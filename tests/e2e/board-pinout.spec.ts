@@ -79,3 +79,17 @@ test('the Pico and ESP32 maps link to their pinout cards and back (MB-b3b)', asy
     await expect(page).toHaveURL(new RegExp(`/electronics/#map-${map}$`));
   }
 });
+
+test('Meet your board for the Pico and the ESP32 opens each board map (MB-b3b2)', async ({
+  page
+}) => {
+  for (const [lesson, map] of [
+    ['p2-mcu-03', 'pico-board'],
+    ['p2-mcu-04', 'esp-board']
+  ] as const) {
+    await page.goto(`/lessons/${lesson}/`);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Meet your board');
+    await page.locator(`a[href$="/electronics/#map-${map}"]`).first().click();
+    await expect(page.locator(`details#map-${map}`)).toBeVisible();
+  }
+});

@@ -1,6 +1,6 @@
 # Spec: Board care first, Meet your board, and lab orientation videos
 
-> **Version:** 0.17 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.18 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Electronics (`docs/specs/electronics.md`, *Microcontroller basics* `p2-mcu-01`), the electronics lab, How-to guides (`docs/specs/guides.md`, *Lab basics* GD-8), Junior tab, access and profile (5 free tries), inventory, the kit line and Robot parts next, Voice.
 
 ## 1. Purpose
@@ -76,6 +76,7 @@ Most broken boards in schools die from handling: shorts, wrong power, static, be
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-17) |
+| 0.18 | 2026-12-20 | MB-b3b2: *Meet your board* for the Pico (`p2-mcu-03`) and the ESP32 (`p2-mcu-04`), picked by the lesson's `controllers`, each opening its board's map and pinout card (MB-7); AI-drafted, in review |
 | 0.17 | 2026-12-20 | MB-b3b1: board maps for the Pico (`pico-board`, 10 parts) and the ESP32 (`esp-board`, 11 parts) in the Electronics library: wordless drawings with numbered parts, Find it and a history fact, AI-drawn and in review (drafts preview until reviewed); each map links to its board's pinout card, and the card back to the map (MB-7) |
 | 0.16 | 2026-12-18 | OV-a2b built: a video's captions and transcript in another language are added from its back-office page (content editors and translators) as a draft, and reviewed on the language's own page by a reviewer who reads it, with its own checklist (meaning, safety words, children's words, local terms, captions in time, transcript matches; migration 0276). `video.json` keeps each language's status in `languages`; the live site offers a language once it is published, the drafts preview all of them |
 | 0.15 | 2026-12-18 | OV-a2a built: *Content → Videos* in the back office lists each video with where it shows, its size and length; a video's page shows its captions and transcripts by language and the English transcript, links to it on the drafts preview, and has its own checklist (hands and screens only, the script matches the tour, captions, transcript, a light file) with no build test (migration 0275). Published videos can be withdrawn, and a withdrawn video leaves the live site. OV-a2 split into a2a and a2b (caption and transcript translations) |
