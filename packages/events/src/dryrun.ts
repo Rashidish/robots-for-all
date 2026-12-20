@@ -734,7 +734,9 @@ const KNOWN = new Set([
   'programme',
   'stream_link',
   // Stands are judged on their own pages, apart from the day's runs (EV-k3a).
-  'exhibition'
+  'exhibition',
+  // Shifts are the staff's roster, apart from the day's runs (EV-k3b).
+  'volunteer_shifts'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */
