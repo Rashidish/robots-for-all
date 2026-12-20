@@ -31,6 +31,22 @@
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(), browsing-topics=()
 
+# AI Lab (ai-lab spec AI-7, AI-10, AI-14): WebUSB for our own site, so a micro:bit can send
+# its readings to a trainer or take the phone's guesses. The sound trainer (AI-12) also allows
+# the microphone for our own site: sound becomes numbers on the phone and is never kept.
+/ai/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
+/:lang/ai/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
+/ai/sound/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
+/:lang/ai/sound/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
+
 # The code panel (electronics lab EL-27): the code editor at /code/lab/ is shown inside the lab
 # page, so it may be framed by our own pages only. The code editor's policy otherwise.
 /code/lab/*

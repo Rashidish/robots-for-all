@@ -23,6 +23,8 @@ const ANON_TABLES = ['module_limits', 'module_subs', 'modules'];
  */
 const ANON_FUNCTIONS = [
   'accept_staff_invitation',
+  // AI-g1: whether the sound trainer is open, so the page can say "sign in" (migration 0318).
+  'ai_sound_check',
   'add_staff',
   'assign_programme',
   'build_together_on',
@@ -282,6 +284,7 @@ describe('the data rules for every table and function (RS-17)', () => {
     // apart from the public switches that say whether a feature is on (and the children's voice
     // consent notice, public wording; BT-C, migration 0259).
     const SWITCHES = new Set([
+      'ai_sound_check',
       'children_voice_notice',
       'children_voice_on',
       'face_blur_on',
