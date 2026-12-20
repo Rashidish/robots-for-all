@@ -1,7 +1,8 @@
 // The issue editor's fixed slots (TB-2, TB-10): every slot of the learners' edition as one form
 // field, grouped by page, with its character limit. The back office draws the fields from
 // `editorPages` and reads them back with `readForm`; a row left empty closes up (TB-3).
-import { COUNTS, LEVELS, LIMITS, type Learners, type Level, type Mission } from './issue';
+import { DROPS } from './fit';
+import { COUNTS, LEVELS, LIMITS, type Learners, type Level, type Mission, STRETCH } from './issue';
 import { clock } from './special';
 
 export { clock };
@@ -22,15 +23,25 @@ export interface EditorPage {
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const LEVEL_NAMES: Record<Level, string> = { starter: 'Starter', pro: 'Pro', expert: 'Expert' };
 
-/** The form, page by page, filled from an issue. */
-export function editorPages(l: Learners): EditorPage[] {
+/**
+ * The form, page by page, filled from an issue. In a language other than English every limit is
+ * the English one + 30% (TB-20).
+ */
+export function editorPages(l: Learners, lang = 'en'): EditorPage[] {
+  const stretch = lang === 'en' ? 1 : STRETCH;
   const f = (
     name: string,
     label: string,
     value: string | null | undefined,
     max: number,
     kind: Field['kind'] = 'text'
-  ): Field => ({ name, label, value: value ?? '', max, kind });
+  ): Field => ({
+    name,
+    label,
+    value: value ?? '',
+    max: kind === 'code' ? max : Math.floor(max * stretch),
+    kind
+  });
   return [
     {
       title: 'Page 1 · Cover',
@@ -265,6 +276,8 @@ export function readForm(get: (name: string) => string | null | undefined): Lear
     .map((i) => ({ team: v(`winners.${i}.team`), result: v(`winners.${i}.result`) }))
     .filter((p) => any(p.team, p.result));
   const winnersTitle = v('winners.title');
+  // The drops a person confirmed so a longer language fits (TB-20): ticked as drop.<name>.
+  const drops = DROPS.filter((d) => v(`drop.${d}`) === 'yes');
   return {
     cover: { line: v('cover.line'), deck: v('cover.deck') },
     note: v('note'),
@@ -315,7 +328,8 @@ export function readForm(get: (name: string) => string | null | undefined): Lear
         answer: v('bug.answer')
       },
       teaser: { headline: v('teaser.headline'), deck: v('teaser.deck') }
-    }
+    },
+    ...(drops.length ? { drops } : {})
   };
 }
 

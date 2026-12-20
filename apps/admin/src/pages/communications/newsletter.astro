@@ -31,6 +31,12 @@ import {
   type Picture,
   problems as learnersProblems
 } from '../../../../../packages/thebuild/src/issue';
+import { fitProblems } from '../../../../../packages/thebuild/src/fit';
+import {
+  isSpecial,
+  type Special,
+  specialProblems
+} from '../../../../../packages/thebuild/src/special';
 
 const { supabase, roles } = Astro.locals;
 if (!canCommunicate(roles)) return Astro.redirect('/', 303);
@@ -209,7 +215,7 @@ if (Astro.request.method === 'POST') {
     // and size itself.
     const { data: lr } = await supabase.rpc('newsletter_learners_read', { p_issue: id });
     const learnersRead = lr as {
-      learners: Record<string, Learners>;
+      learners: Record<string, Learners | Special>;
       pictures: Picture[];
     } | null;
     let worlds: Set<string> | undefined;
@@ -225,7 +231,12 @@ if (Astro.request.method === 'POST') {
         "The site's list of published worlds didn't load, so the mission board can't be checked. Try again in a minute."
       );
     for (const [l, ed] of editions)
-      for (const p of learnersProblems(ed, { worlds, pictures: learnersRead?.pictures ?? [] }))
+      for (const p of isSpecial(ed)
+        ? specialProblems(ed, { worlds, pictures: learnersRead?.pictures ?? [] })
+        : [
+            ...learnersProblems(ed, { worlds, pictures: learnersRead?.pictures ?? [], lang: l }),
+            ...fitProblems(ed, l)
+          ])
         problems.push(`The learners' edition (${l}): ${p}`);
     const { error: e } = problems.length
       ? { error: { message: "The learners' edition can't be approved yet." } }

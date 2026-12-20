@@ -41,6 +41,13 @@ import {
   specialEditorPages
 } from '../../../../../packages/thebuild/src/special-form';
 import { winningTrail } from '../../../../../packages/thebuild/src/trail';
+import {
+  DROP_NAMES,
+  DROP_ORDER,
+  dropsOf,
+  fitProblems,
+  pageFits
+} from '../../../../../packages/thebuild/src/fit';
 
 // Every robot world, to replay the winning run on (TB-i2c); only a published world can be picked.
 const worldFiles = import.meta.glob('../../../../../content/worlds/*.json', {
@@ -228,13 +235,19 @@ const checks = checked
         ...(savedSpecial
           ? specialProblems(savedSpecial, { worlds: worldSet, pictures })
           : saved
-            ? slotProblems(saved, { worlds: worldSet, pictures })
+            ? [
+                ...slotProblems(saved, { worlds: worldSet, pictures, lang }),
+                ...fitProblems(saved, lang)
+              ]
             : []),
         ...(data?.problems ?? [])
       ])
     ]
   : [];
-const pages = special ? specialEditorPages(sp) : editorPages(learners);
+const pages = special ? specialEditorPages(sp) : editorPages(learners, lang);
+// A longer language (TB-20): how each page fits by characters, and the drops to confirm.
+const fits = !special && lang !== 'en' ? pageFits(learners) : [];
+const confirmed = new Set(dropsOf(learners));
 const slots = special ? PICTURE_SLOTS.filter((x) => x === 'cover') : PICTURE_SLOTS;
 const worldOptions = (current: string) =>
   [...new Set([...(worlds ?? []), ...(current ? [current] : [])])].sort();
@@ -434,6 +447,49 @@ const worldOptions = (current: string) =>
         )}
       </fieldset>
     ))}
+    {fits.length > 0 && (
+      <fieldset>
+        <legend>Fit in this language</legend>
+        <p>
+          Every slot may run 30% longer than in English. A page more than 15% over what it holds in
+          English leaves out whole items in a set order, never cut words: tick each drop proposed
+          below to confirm it. The pages themselves are checked by rendering on the drafts site.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Page</th>
+              <th scope="col">Words against English</th>
+              <th scope="col">Drops, in order</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fits.map((f) => (
+              <tr>
+                <td>{f.page}</td>
+                <td>
+                  {Math.round(f.stretch * 100)}%{f.stretch > 1.3 && ': shorten the words'}
+                </td>
+                <td>
+                  {(DROP_ORDER[f.page] ?? []).map((d) => (
+                    <label>
+                      <input
+                        type="checkbox"
+                        name={`drop.${d}`}
+                        value="yes"
+                        checked={confirmed.has(d)}
+                      />{' '}
+                      {DROP_NAMES[d]}
+                      {f.proposed.includes(d) && <strong> (proposed)</strong>}
+                    </label>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </fieldset>
+    )}
     {!special && (
       <button type="submit" name="action" value="draft">
         Draft from this month

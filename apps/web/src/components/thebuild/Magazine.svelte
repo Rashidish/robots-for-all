@@ -426,7 +426,7 @@
           <h2 class="title">{issue.did.headline}</h2>
           <p class="standfirst">{issue.did.standfirst}</p>
           <ol class="did">
-            {#each issue.did.items as d, i (i)}
+            {#each view.did as d, i (i)}
               <li class={`did-${i + 1}`}>
                 <span class="big-num" aria-hidden="true">{i + 1}</span>
                 <div>
@@ -438,7 +438,11 @@
               </li>
             {/each}
           </ol>
-          <p class="names"><strong>{t('build_names_ask')}</strong> {t('build_names_rule')}</p>
+          <p class="names">
+            <strong>{t('build_names_ask')}</strong>{view.namesShort
+              ? ''
+              : ` ${t('build_names_rule')}`}
+          </p>
         {/if}
         {#if issue.maker}
           <div class={view.makerGrows ? 'maker grows' : 'maker'}>
@@ -475,7 +479,9 @@
           <p class="kicker gold-ink">{t('build_cover_story')}</p>
           <h2 class="title big">{issue.story.headline}</h2>
           <p class="standfirst">{issue.story.standfirst}</p>
-          <p class="byline">{fill('build_words', { byline: issue.story.byline })}</p>
+          {#if view.byline}
+            <p class="byline">{fill('build_words', { byline: issue.story.byline })}</p>
+          {/if}
           <div class="columns">
             {#each story as p, i (i)}
               <p class={i === 0 ? 'drop' : ''}>{p}</p>
@@ -537,7 +543,7 @@
           <div>
             <p class="kicker violet">{t('build_robot')}</p>
             <h2 class="title">{issue.robot.headline}</h2>
-            <p class="standfirst">{issue.robot.standfirst}</p>
+            {#if view.robotStandfirst}<p class="standfirst">{issue.robot.standfirst}</p>{/if}
           </div>
           <figure class="cutout">
             {#if pictures.robot}
@@ -621,10 +627,13 @@
                   {#each [1, 2, 3] as g (g)}<span class={g <= mission.gears ? 'gear on' : 'gear'}
                     ></span>{/each}
                 </span>
+                {#if view.recordJoin && mission.record}<span class="record">
+                    {mission.record}
+                  </span>{/if}
               </p>
               <h3 class="headline">{mission.title}</h3>
               <p>{mission.story}</p>
-              {#if mission.record}<p class="record">{mission.record}</p>{/if}
+              {#if mission.record && !view.recordJoin}<p class="record">{mission.record}</p>{/if}
               <p>
                 <a class="try" href={`/code/#world=${mission.world}`}>
                   {fill('build_play', { world: worldName(mission.world) })}
@@ -1383,6 +1392,9 @@
     align-items: center;
     gap: calc(8 * var(--u));
     margin-block-start: calc(5 * var(--u));
+  }
+  .mission-meta .record {
+    margin-block-start: 0;
   }
   .gears {
     display: inline-flex;

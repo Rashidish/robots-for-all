@@ -77,6 +77,12 @@ export interface Learners {
     bug: { code: string; question: string; answer: string };
     teaser: { headline: string; deck: string };
   };
+  /**
+   * Optional items a person chose to leave out so a longer language fits its pages (TB-20,
+   * packages/thebuild/src/fit.ts): "news4", "did3", "names", "byline", "robotStandfirst",
+   * "recordJoin", "coming3". None in English.
+   */
+  drops?: string[];
 }
 
 /** Pictures an issue carries (TB-9), each marked with or without a face. */
@@ -160,6 +166,9 @@ const WORLD_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+/** In a language other than English every slot may run 30% longer (TB-20). */
+export const STRETCH = 1.3;
+
 /** Characters as a reader counts them (an emoji or accented letter is one). */
 export const length = (s: string) => [...s].length;
 
@@ -169,6 +178,8 @@ export interface Context {
   pictures?: readonly Picture[] | undefined;
   /** Learners whose every parent has opted in to their first name (TB-f); none until then. */
   namesAllowed?: ReadonlySet<string> | undefined;
+  /** The edition's language: another language's limits are the English ones + 30% (TB-20). */
+  lang?: string | undefined;
 }
 
 /**
@@ -177,7 +188,9 @@ export interface Context {
  */
 export function problems(l: Learners, ctx: Context = {}): string[] {
   const out: string[] = [];
-  const text = (where: string, value: string, max: number, required = true) => {
+  const stretch = ctx.lang && ctx.lang !== 'en' ? STRETCH : 1;
+  const text = (where: string, value: string, english: number, required = true) => {
+    const max = Math.floor(english * stretch);
     const v = value.trim();
     if (!v) {
       if (required) out.push(`${where}: empty`);
@@ -323,14 +336,27 @@ export function problems(l: Learners, ctx: Context = {}): string[] {
 
 /** How the pages close up empty slots (TB-3); no placeholder text is ever drawn. */
 export function layout(l: Learners) {
-  const news = l.news.filter((n) => n.headline.trim());
+  // A longer language's confirmed drops (TB-20): whole items, never cut words.
+  const drop = new Set(l.drops ?? []);
+  const shown = l.news.filter((n) => n.headline.trim());
+  const news = drop.has('news4') ? shown.slice(0, COUNTS.news - 1) : shown;
+  const coming = [...l.coming].sort((a, b) => a.date.localeCompare(b.date));
   return {
     /** News in brief in two columns, filled left then right, each closing up. */
     newsColumns: [news.filter((_, i) => i % 2 === 0), news.filter((_, i) => i % 2 === 1)],
     /** With fewer than three stories, Meet a maker grows. */
-    makerGrows: l.did.items.length < COUNTS.did,
+    did: drop.has('did3') ? l.did.items.slice(0, COUNTS.did - 1) : l.did.items,
+    makerGrows:
+      (drop.has('did3') ? Math.min(l.did.items.length, COUNTS.did - 1) : l.did.items.length) <
+      COUNTS.did,
     /** With no outside events, Coming up lists only ours. */
-    coming: [...l.coming].sort((a, b) => a.date.localeCompare(b.date)),
+    coming: drop.has('coming3') ? coming.slice(0, COUNTS.coming - 1) : coming,
+    /** The names note as its question only. */
+    namesShort: drop.has('names'),
+    byline: !drop.has('byline'),
+    robotStandfirst: !drop.has('robotStandfirst'),
+    /** Each mission's record on its level line. */
+    recordJoin: drop.has('recordJoin'),
     winners: l.winners && l.winners.places.length > 0 ? l.winners : null
   };
 }
