@@ -5,6 +5,7 @@
   // school or club, they see the month, never where. Hidden while the board register is closed.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
+  import BoardReturn from './BoardReturn.svelte';
 
   interface Report {
     id: string;
@@ -15,6 +16,8 @@
     expires_on: string;
     held: boolean;
     seen_again: string | null;
+    return_id: string | null;
+    return_status: 'asked' | 'contacts' | 'courier' | 'declined' | 'done' | null;
   }
   interface Props {
     client: AccountClient;
@@ -128,6 +131,16 @@
               <span class="warn" role="status">
                 {fill('account_boards_seen_month', r.seen_again)}
               </span>
+            {/if}
+            {#if r.return_id !== null}
+              <BoardReturn
+                {client}
+                {labels}
+                side="owner"
+                status={r.return_status}
+                returnId={r.return_id}
+                onchange={load}
+              />
             {/if}
             <span class="buttons">
               <button

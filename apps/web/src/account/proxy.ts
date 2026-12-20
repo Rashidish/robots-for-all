@@ -481,6 +481,11 @@ export const RPC = new Set([
   'report_board_by_code',
   'my_board_reports',
   'update_my_board_report',
+  'ask_board_return',
+  'withdraw_board_return',
+  'answer_board_return',
+  'board_return_contact',
+  'board_return_id',
   // Admission numbers (ASM-6b3, migration 0093): which learners have one, never the number.
   'class_admission_state',
   'my_marks',

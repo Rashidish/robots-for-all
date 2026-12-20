@@ -4,8 +4,11 @@
   // lost, stolen or broken. A report lasts 12 months unless renewed; five or more in a week wait for
   // a check by support. A reported board seen again elsewhere shows the month only. Hidden while the
   // board register is closed (the `board_register` legal switch); the database checks everything.
+  // EL-l2 (EL-45, EL-46, migration 0338): a board listed as lost by someone else shows a neutral
+  // note with a way to return it through Robots For All; the list opens by itself the first time.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
+  import BoardReturn from './BoardReturn.svelte';
 
   interface Board {
     id: string;
@@ -18,6 +21,10 @@
     expires_on: string | null;
     held: boolean | null;
     seen_again: string | null;
+    lost_elsewhere: boolean;
+    finding: 'asked' | 'contacts' | 'courier' | 'declined' | 'done' | null;
+    return_id: string | null;
+    return_status: 'asked' | 'contacts' | 'courier' | 'declined' | 'done' | null;
   }
   interface Props {
     client: AccountClient;
@@ -40,10 +47,27 @@
   let notice = $state('');
   let busy = $state(false);
   let picking = $state<string | null>(null);
+  let shown = $state(false);
+
+  // Shown once (EL-45): the list opens by itself for a found board this phone hasn't seen yet.
+  const SEEN = 'rfa-found-boards';
+  function firstTime(found: string[]): boolean {
+    try {
+      const seen = JSON.parse(localStorage.getItem(SEEN) ?? '[]') as unknown;
+      const known = Array.isArray(seen) ? seen.filter((x) => typeof x === 'string') : [];
+      const fresh = found.filter((id) => !known.includes(id));
+      if (fresh.length > 0) localStorage.setItem(SEEN, JSON.stringify([...known, ...fresh]));
+      return fresh.length > 0;
+    } catch {
+      return false;
+    }
+  }
 
   async function load() {
     try {
       rows = await client.rpc<Board[]>('org_boards', { p_org: orgId });
+      const found = rows.filter((b) => b.lost_elsewhere && b.finding === null).map((b) => b.id);
+      if (firstTime(found)) shown = true;
     } catch {
       error = t('account_error');
     }
@@ -85,7 +109,7 @@
 </script>
 
 {#if open}
-  <details class="boards" data-testid="org-boards">
+  <details class="boards" data-testid="org-boards" open={shown}>
     <summary>{t('account_boards_title')}</summary>
     <p class="muted">{t('account_boards_intro')}</p>
     {#if error}<p role="alert">{error}</p>{/if}
@@ -101,6 +125,17 @@
             <strong class="code">{b.code}</strong>
             <span>{t(MODELS[b.model] ?? b.model)}</span>
             <span class="muted">{fill('account_boards_last_seen', b.last_seen)}</span>
+            {#if b.lost_elsewhere}
+              <BoardReturn
+                {client}
+                {labels}
+                side="finder"
+                status={b.finding}
+                {orgId}
+                boardId={b.id}
+                onchange={load}
+              />
+            {/if}
             {#if b.reason !== null}
               <span>{fill(`account_boards_reported_${b.reason}`, b.reported_on ?? '')}</span>
               <span class="muted">{fill('account_boards_report_ends', b.expires_on ?? '')}</span>
@@ -109,6 +144,16 @@
                 <span class="warn" role="status">
                   {fill('account_boards_seen_month', b.seen_again)}
                 </span>
+              {/if}
+              {#if b.return_id !== null}
+                <BoardReturn
+                  {client}
+                  {labels}
+                  side="owner"
+                  status={b.return_status}
+                  returnId={b.return_id}
+                  onchange={load}
+                />
               {/if}
               <span class="buttons">
                 <button
@@ -147,7 +192,7 @@
                   </button>
                 </span>
               </fieldset>
-            {:else}
+            {:else if !b.lost_elsewhere}
               <button
                 class="button secondary"
                 type="button"
