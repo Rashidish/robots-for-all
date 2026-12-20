@@ -585,6 +585,12 @@ export const RPC = new Set([
   'save_sponsor_package',
   'delete_sponsor_package',
   'set_package_sponsor',
+  // EV-l1: shared templates (migration 0304).
+  'my_shared_templates',
+  'offer_event_template',
+  'take_down_my_shared_template',
+  'listed_event_templates',
+  'count_shared_template_use',
   // EV-k3d: the post-event impact report block (migration 0299).
   'event_impact',
   'event_impact_public',

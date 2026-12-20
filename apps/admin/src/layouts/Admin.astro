@@ -71,6 +71,11 @@ const nav = [
   { href: '/competitions/services/', label: 'Event services', show: canSeeEventTickets(roles) },
   { href: '/competitions/sample/', label: 'Sample event', show: hasRole(roles, 'super_admin') },
   { href: '/events/', label: 'Event templates', show: canBuildEventTemplates(roles) },
+  {
+    href: '/events/shared/',
+    label: 'Shared templates',
+    show: canBuildEventTemplates(roles)
+  },
   { href: '/competitions/reruns/', label: 'Competition reruns', show: canManagePeople(roles) },
   { href: '/languages/', label: 'Languages', show: canSeeLanguages(roles) },
   { href: '/withdrawn/', label: 'Withdrawn', show: canWithdraw(roles) },
