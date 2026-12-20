@@ -1,6 +1,6 @@
 # Spec: AI Lab
 
-> **Version:** 0.28 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.29 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Cyber, Machines and Electronics formats (`docs/specs/cyber.md`, `docs/specs/machines.md`, `docs/specs/electronics.md`), the block editor and simulator (M3, M4), controller profiles (`content/controllers`, ADR-0030), modules (`docs/specs/modules.md`), Voice (`docs/specs/voice.md`), the submissions face check (SUB-1c1), CAPS reference (`content/caps`), teacher course *AI and robotics with CAPS* (`docs/specs/teacher-pd.md`).
 > Inspired by micro:bit CreateAI (train a model on movement, use it in code). We build our own: CreateAI lives on another site and runs its models in MakeCode, and we use MicroPython and our own domain.
 
@@ -134,5 +134,6 @@ Every trainer follows the same steps and screens: **choose what to teach** (2–
 | 0.24 | 2026-12-19 | AI-f8a: Junior AI, *Teach the computer* in the Junior tab: two moves or two shapes with pictures, five examples each, then try it (AI-23); the *Is it AI?* picture cards wait for their pictures (Claude Code) |
 | 0.25 | 2026-12-20 | AI-e2b1: the *Twisty line* world (`content/worlds/twisty-line.json`, in review) as a second track on `/ai/line/` and in the compete Worker's list; the tuned follower category (AI-e2b2) waits for the planning chat (Claude Code) |
 | 0.26 | 2026-12-20 | AI-g1: the sound trainer at `/ai/sound/` behind `ai_lab_sound` (migration 0318: `ai_sound_check`, the class switch, the parent's consent); sound read as pitch bands only, never kept; signed-out people sign in first, because the page can't tell a child from an adult (Claude Code) |
+| 0.29 | 2026-12-20 | AI-h2: the teacher's *Learners may use the AI Lab camera trainer* class switch (also for a family group) and the parent's *Camera trainer in the AI Lab* consent on the Children page, shown only while `ai_lab_camera` is on (Claude Code) |
 | 0.28 | 2026-12-20 | AI-h1: the camera trainer at `/ai/camera/` behind `ai_lab_camera` (migration 0321, the same gate as sound). Its "small image model" is worked out on the phone (61 numbers: colours, light and dark, edge directions, from a 48 by 48 square), so nothing is downloaded. The face check runs on every picture; a face at least 5% of the picture's short side leaves it out, and no face check means no pictures (Claude Code) |
 | 0.27 | 2026-12-20 | AI-g2: the teacher's *Learners may use the AI Lab sound trainer* switch in the class settings (also for a parent's family group) and the parent's *Sound trainer in the AI Lab* consent on the Children page, both shown only while `ai_lab_sound` is on (Claude Code) |

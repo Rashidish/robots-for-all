@@ -59,6 +59,9 @@
   // AI-g2: the sound trainer's class switch, shown only while its legal switch is on.
   let soundSwitch = $state(false);
   let soundOn = $state(false);
+  // AI-h2: the camera trainer's class switch, the same way.
+  let cameraSwitch = $state(false);
+  let cameraOn = $state(false);
   let helperCount = $state<number | null>(null);
   let awards = $state<{ id: string; learner_id: string; badge_id: string; awarded_at: string }[]>(
     []
@@ -111,13 +114,19 @@
       helper_allowed: boolean;
       badge_wall_off: boolean;
       ai_sound_on: boolean;
+      ai_camera_on: boolean;
     }>(
       'classes',
-      'badges_need_check,helper_allowed,badge_wall_off,ai_sound_on',
+      'badges_need_check,helper_allowed,badge_wall_off,ai_sound_on,ai_camera_on',
       `id=eq.${classId}`
     );
     needCheck = cls?.badges_need_check ?? false;
     soundOn = cls?.ai_sound_on ?? false;
+    cameraOn = cls?.ai_camera_on ?? false;
+    cameraSwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'ai_lab_camera' })
+        .catch(() => null)) === true;
     soundSwitch =
       (await client
         .rpc<boolean | null>('legal_switch_on', { p_key: 'ai_lab_sound' })
@@ -238,6 +247,12 @@
     run(async () => {
       await client.rpc('set_class_ai_sound', { p_class: classId, p_on: on });
       soundOn = on;
+    });
+
+  const setCamera = (on: boolean) =>
+    run(async () => {
+      await client.rpc('set_class_ai_camera', { p_class: classId, p_on: on });
+      cameraOn = on;
     });
 
   const revokeBadge = (a: { id: string; badge_id: string }, nickname: string) => {
@@ -373,6 +388,19 @@
         {t('progress_ai_sound')}
       </label>
       <p class="muted">{t('progress_ai_sound_about')}</p>
+    {/if}
+    {#if cameraSwitch}
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={cameraOn}
+          disabled={busy}
+          data-testid="class-ai-camera"
+          onchange={(e) => setCamera((e.currentTarget as HTMLInputElement).checked)}
+        />
+        {t('progress_ai_camera')}
+      </label>
+      <p class="muted">{t('progress_ai_camera_about')}</p>
     {/if}
     {#if roster && roster.length > 0}
       {#each PAPER as p (p.lesson)}

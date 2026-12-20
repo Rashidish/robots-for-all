@@ -144,6 +144,11 @@
   let soundNotice = $state<string | null>(null);
   let soundOn = $state<Record<string, boolean>>({});
   let soundConsent = $state<Record<string, boolean>>({});
+  // AI-h1/h2: the AI Lab camera trainer, while its legal switch is on (migration 0321).
+  let cameraSwitch = $state(false);
+  let cameraNotice = $state<string | null>(null);
+  let cameraOn = $state<Record<string, boolean>>({});
+  let cameraConsent = $state<Record<string, boolean>>({});
   // EN-b: events approved to show children's names, per child; the parent says Yes or No.
   interface NameOffer {
     request: string;
@@ -267,6 +272,19 @@
           .catch(() => null)) ?? [];
       soundOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.sound_on]));
     }
+    cameraSwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'ai_lab_camera' })
+        .catch(() => null)) === true;
+    if (cameraSwitch) {
+      cameraNotice =
+        (await client.rpc<string | null>('ai_camera_notice').catch(() => null)) ?? null;
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; camera_on: boolean }[] | null>('my_children_ai_camera')
+          .catch(() => null)) ?? [];
+      cameraOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.camera_on]));
+    }
     nameOffers =
       (await client.rpc<NameOffer[] | null>('my_children_event_names').catch(() => null)) ?? [];
   }
@@ -306,6 +324,18 @@
       soundOn[child.id] = on;
       soundConsent[child.id] = false;
       message = on ? t('children_ai_sound_turned_on') : t('children_ai_sound_turned_off');
+    });
+
+  const setCamera = (child: Child, on: boolean) =>
+    run(async () => {
+      await client.rpc('set_ai_camera_consent', {
+        p_learner: child.id,
+        p_on: on,
+        p_notice: on ? cameraNotice : null
+      });
+      cameraOn[child.id] = on;
+      cameraConsent[child.id] = false;
+      message = on ? t('children_ai_camera_turned_on') : t('children_ai_camera_turned_off');
     });
 
   const setGallery = (child: Child, on: boolean) =>
@@ -981,6 +1011,40 @@
                 onclick={() => setSound(child, true)}
               >
                 {t('children_ai_sound_turn_on')}
+              </button>
+            {/if}
+          </details>
+        {/if}
+        {#if cameraSwitch && cameraNotice}
+          <details class="helper-control" data-testid="ai-camera-control">
+            <summary>
+              {t('children_ai_camera_title')}:
+              <strong>
+                {cameraOn[child.id] ? t('children_helper_on') : t('children_helper_off')}
+              </strong>
+            </summary>
+            <p class="muted">{t('children_ai_camera_about')}</p>
+            {#if cameraOn[child.id]}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => setCamera(child, false)}
+              >
+                {t('children_ai_camera_turn_off')}
+              </button>
+            {:else}
+              <label class="check">
+                <input type="checkbox" bind:checked={cameraConsent[child.id]} />
+                {t('children_ai_camera_consent')}
+              </label>
+              <button
+                class="button"
+                type="button"
+                disabled={busy || !cameraConsent[child.id]}
+                onclick={() => setCamera(child, true)}
+              >
+                {t('children_ai_camera_turn_on')}
               </button>
             {/if}
           </details>
