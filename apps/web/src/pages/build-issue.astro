@@ -1,0 +1,44 @@
+---
+// The Build's flipbook (docs/specs/the-build.md TB-10): /build/<yyyy-mm>/learners/ is rewritten
+// here (_redirects). The island reads the month from the address, fetches the published issue
+// for a learner from Grade 3 or a signed-in adult, and keeps it on the phone once opened. Off on
+// the live site until "accounts" is switched on.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/components.css';
+import { m, pageLang } from '../i18n';
+import { featureOn } from '../site';
+import { buildLabels } from '../thebuild/labels';
+
+const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const labels = {
+  ...buildLabels(),
+  news_signin_learner: m.news_signin_learner(),
+  news_signin_adult: m.news_signin_adult(),
+  lesson_phase_junior: m.lesson_phase_junior()
+};
+---
+
+<BaseLayout title={m.build_flip_title()}>
+  <h1 class="visually-hidden">{m.build_flip_title()}</h1>
+  {open ? (
+    <div id="flipbook" data-labels={JSON.stringify(labels)} data-lang={pageLang()}>
+      <p>{m.build_flip_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.enrol_soon()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('flipbook');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const lang = target.dataset['lang'] ?? 'en';
+    void Promise.all([import('svelte'), import('../components/thebuild/Flipbook.svelte')]).then(
+      ([{ mount }, { default: Flipbook }]) => {
+        target.replaceChildren();
+        mount(Flipbook, { target, props: { labels, lang } });
+      }
+    );
+  }
+</script>

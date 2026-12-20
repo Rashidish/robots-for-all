@@ -37,6 +37,8 @@ describe('rewrites', () => {
   it('send every archive month to the archive page', () => {
     expect(rules).toContainEqual(['/newsletter/:month/', '/newsletter-issue/', '200']);
     expect(rules).toContainEqual(['/:lang/newsletter/:month/', '/:lang/newsletter-issue/', '200']);
+    expect(rules).toContainEqual(['/build/:month/learners/', '/build-issue/', '200']);
+    expect(rules).toContainEqual(['/:lang/build/:month/learners/', '/:lang/build-issue/', '200']);
   });
 
   it('send every community project to the project page (project library PL-b2)', () => {

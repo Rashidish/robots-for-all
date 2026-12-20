@@ -253,6 +253,9 @@ export const RPC = new Set([
   'build_together_on',
   // The in-app newsletter (newsletter NL-0, migration 0124).
   'news_issues',
+  // The Build for learners: My magazines and the flipbook (TB-d1, migration 0327).
+  'build_shelf',
+  'build_issue',
   // The community project library's share screens (PL-a3, migrations 0143 and 0145).
   'library_can_share',
   'my_library_handins',

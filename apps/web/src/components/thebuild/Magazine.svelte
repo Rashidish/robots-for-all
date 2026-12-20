@@ -19,6 +19,8 @@
     /** Pages to draw (1 to 8); all by default. */
     only?: number[] | null;
     sample?: boolean;
+    /** Two pages side by side, as a printed magazine opens (the flipbook on a wide screen). */
+    spread?: boolean;
   }
   let {
     labels,
@@ -28,7 +30,8 @@
     lang,
     pictures,
     only = null,
-    sample = false
+    sample = false,
+    spread = false
   }: Props = $props();
 
   const t = (key: string) => labels[key] ?? key;
@@ -71,7 +74,7 @@
   const pageLabel = (n: number) => fill('build_page', { n, title: t(TITLES[n - 1] ?? '') });
 </script>
 
-<div class="magazine" {lang}>
+<div class={spread ? 'magazine spread' : 'magazine'} {lang}>
   {#if shown(1)}
     <article class="page night cover" aria-label={pageLabel(1)}>
       {#if pictures.cover}
@@ -499,6 +502,15 @@
     align-items: center;
     gap: 1rem;
   }
+  .magazine.spread {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+  }
+  .magazine.spread .page {
+    inline-size: 50%;
+  }
   /* One A5 page: 560 units wide, 792 high. */
   .page {
     /* Without container units (old browsers), sized from the screen. */
@@ -507,7 +519,7 @@
     position: relative;
     box-sizing: border-box;
     inline-size: 100%;
-    max-inline-size: 560px;
+    max-inline-size: var(--build-page-max, 560px);
     aspect-ratio: 560 / 792;
     overflow: hidden;
     /* 28, 34 and 44 of 560: percentages follow the page's width. */

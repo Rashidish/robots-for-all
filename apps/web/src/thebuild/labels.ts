@@ -3,7 +3,7 @@
 // challenges (for the mission pictures' alt text).
 import { m } from '../i18n';
 
-const KEEP = ['number', 'month', 'source', 'byline', 'where', 'n', 'world', 'title', 'challenge'];
+const KEEP = ['number', 'month', 'source', 'byline', 'where', 'n', 'world', 'title', 'challenge', 'total', 'next'];
 
 export function buildLabels(): Record<string, string> {
   const vars = Object.fromEntries(KEEP.map((k) => [k, `{${k}}`]));
