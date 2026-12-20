@@ -169,7 +169,7 @@ test.describe("the connected board's label (EL-j2c2)", () => {
       const replies: Record<string, unknown> = {
         board_register_open: true,
         board_seen: true,
-        board_label: '3FA9C2'
+        board_label: 'B-3FA9C2'
       };
       await route.fulfill({
         status: 200,
@@ -182,7 +182,7 @@ test.describe("the connected board's label (EL-j2c2)", () => {
     await page.getByLabel('Your MicroPython program').fill(program);
     await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
     await expect(page.getByTestId('board-label')).toHaveText(
-      "This board is 3FA9C2 on your organisation's Boards list."
+      "This board's code is B-3FA9C2. Write it on a sticker: you need it if the board is ever lost."
     );
     const sent = calls.filter((c) => c.fn === 'board_seen' || c.fn === 'board_label');
     expect(sent.map((c) => c.body)).toEqual([

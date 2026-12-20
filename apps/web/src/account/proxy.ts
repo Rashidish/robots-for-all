@@ -475,7 +475,12 @@ export const RPC = new Set([
   'board_register_open',
   'board_seen',
   'org_boards',
-  'set_board_lost',
+  // Lost and stolen boards (EL-l1, migration 0337).
+  'report_org_board',
+  'update_org_board_report',
+  'report_board_by_code',
+  'my_board_reports',
+  'update_my_board_report',
   // Admission numbers (ASM-6b3, migration 0093): which learners have one, never the number.
   'class_admission_state',
   'my_marks',

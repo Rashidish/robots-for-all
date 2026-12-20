@@ -1,19 +1,23 @@
 <script lang="ts">
-  // Electronics lab EL-k2b1 (docs/specs/electronics-lab.md EL-40, migration 0220): the
-  // organisation's admin sees its boards by a short label, model and dates, and marks one lost or
-  // stolen, or found. A lost board seen again shows the date only. Hidden while the board register
-  // is closed (the `board_register` legal switch); the database checks everything.
+  // Electronics lab EL-k2b1 and EL-l1 (docs/specs/electronics-lab.md EL-40 to EL-44, migration
+  // 0337): the organisation's admin sees its boards by their code, model and dates, and reports one
+  // lost, stolen or broken. A report lasts 12 months unless renewed; five or more in a week wait for
+  // a check by support. A reported board seen again elsewhere shows the month only. Hidden while the
+  // board register is closed (the `board_register` legal switch); the database checks everything.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
 
   interface Board {
     id: string;
-    label: string;
+    code: string;
     model: string;
     first_seen: string;
     last_seen: string;
-    lost_at: string | null;
-    seen_after_lost: string | null;
+    reason: 'lost' | 'stolen' | 'broken' | null;
+    reported_on: string | null;
+    expires_on: string | null;
+    held: boolean | null;
+    seen_again: string | null;
   }
   interface Props {
     client: AccountClient;
@@ -22,16 +26,20 @@
   }
   let { client, labels, orgId }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  const fill = (key: string, n: string) => t(key).replace('{n}', n);
   const MODELS: Record<string, string> = {
     microbit: 'controller_microbit',
     pico: 'controller_pico',
     esp32: 'controller_esp'
   };
+  const REASONS = ['lost', 'stolen', 'broken'] as const;
 
   let open = $state(false);
   let rows = $state<Board[] | null>(null);
   let error = $state('');
+  let notice = $state('');
   let busy = $state(false);
+  let picking = $state<string | null>(null);
 
   async function load() {
     try {
@@ -49,18 +57,31 @@
     if (open) await load();
   });
 
-  async function mark(b: Board, lost: boolean) {
+  async function act(run: () => Promise<unknown>) {
     error = '';
+    notice = '';
     busy = true;
     try {
-      await client.rpc('set_board_lost', { p_org: orgId, p_board: b.id, p_lost: lost });
+      await run();
+      picking = null;
       await load();
-    } catch {
-      error = t('account_error');
+    } catch (e) {
+      error = /already reported/.test(String(e)) ? t('account_boards_already') : t('account_error');
     } finally {
       busy = false;
     }
   }
+  const report = (b: Board, reason: (typeof REASONS)[number]) =>
+    act(async () => {
+      const held = await client.rpc<boolean>('report_org_board', {
+        p_org: orgId,
+        p_board: b.id,
+        p_reason: reason
+      });
+      if (held) notice = t('account_boards_held_now');
+    });
+  const update = (b: Board, back: boolean) =>
+    act(() => client.rpc('update_org_board_report', { p_org: orgId, p_board: b.id, p_back: back }));
 </script>
 
 {#if open}
@@ -68,6 +89,7 @@
     <summary>{t('account_boards_title')}</summary>
     <p class="muted">{t('account_boards_intro')}</p>
     {#if error}<p role="alert">{error}</p>{/if}
+    {#if notice}<p role="status">{notice}</p>{/if}
     {#if rows === null}
       <p>{t('module_list_loading')}</p>
     {:else if rows.length === 0}
@@ -75,31 +97,62 @@
     {:else}
       <ul class="list">
         {#each rows as b (b.id)}
-          <li class:lost={b.lost_at !== null}>
-            <strong>{b.label}</strong>
+          <li class:lost={b.reason !== null}>
+            <strong class="code">{b.code}</strong>
             <span>{t(MODELS[b.model] ?? b.model)}</span>
-            <span class="muted">{t('account_boards_last_seen').replace('{n}', b.last_seen)}</span>
-            {#if b.lost_at !== null}
-              <span>{t('account_boards_lost_since').replace('{n}', b.lost_at)}</span>
-              {#if b.seen_after_lost !== null}
+            <span class="muted">{fill('account_boards_last_seen', b.last_seen)}</span>
+            {#if b.reason !== null}
+              <span>{fill(`account_boards_reported_${b.reason}`, b.reported_on ?? '')}</span>
+              <span class="muted">{fill('account_boards_report_ends', b.expires_on ?? '')}</span>
+              {#if b.held}<span class="muted">{t('account_boards_held')}</span>{/if}
+              {#if b.seen_again !== null}
                 <span class="warn" role="status">
-                  {t('account_boards_seen_again').replace('{n}', b.seen_after_lost)}
+                  {fill('account_boards_seen_month', b.seen_again)}
                 </span>
               {/if}
-              <button
-                class="button secondary"
-                type="button"
-                disabled={busy}
-                onclick={() => mark(b, false)}
-              >
-                {t('account_boards_found')}
-              </button>
+              <span class="buttons">
+                <button
+                  class="button secondary"
+                  type="button"
+                  disabled={busy}
+                  onclick={() => update(b, true)}
+                >
+                  {t('account_boards_back')}
+                </button>
+                <button
+                  class="button secondary"
+                  type="button"
+                  disabled={busy}
+                  onclick={() => update(b, false)}
+                >
+                  {t('account_boards_renew')}
+                </button>
+              </span>
+            {:else if picking === b.id}
+              <fieldset>
+                <legend>{t('account_boards_what')}</legend>
+                <span class="buttons">
+                  {#each REASONS as r (r)}
+                    <button
+                      class="button secondary"
+                      type="button"
+                      disabled={busy}
+                      onclick={() => report(b, r)}
+                    >
+                      {t(`account_boards_reason_${r}`)}
+                    </button>
+                  {/each}
+                  <button class="button plain" type="button" onclick={() => (picking = null)}>
+                    {t('account_boards_cancel')}
+                  </button>
+                </span>
+              </fieldset>
             {:else}
               <button
                 class="button secondary"
                 type="button"
                 disabled={busy}
-                onclick={() => mark(b, true)}
+                onclick={() => (picking = b.id)}
               >
                 {t('account_boards_mark_lost')}
               </button>
@@ -124,6 +177,19 @@
     align-items: center;
     padding: 0.5rem 0;
     border-bottom: 1px solid var(--color-surface-2);
+  }
+  .code {
+    letter-spacing: 0.05em;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
   }
   .muted {
     color: var(--color-muted);

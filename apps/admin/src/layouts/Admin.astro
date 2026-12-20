@@ -28,6 +28,7 @@ import {
   canVerifyOrganisations,
   canVerifyCoaches,
   canSeeLiveReports,
+  canCheckLostBoards,
   canWithdraw
 } from '../lib/roles';
 
@@ -113,6 +114,7 @@ const nav = [
   { href: '/organisations/', label: 'Organisations', show: canVerifyOrganisations(roles) },
   { href: '/live-coaches/', label: 'Live coaches', show: canVerifyCoaches(roles) },
   { href: '/live-reports/', label: 'Live reports', show: canSeeLiveReports(roles) },
+  { href: '/lost-boards/', label: 'Lost boards', show: canCheckLostBoards(roles) },
   { href: '/foundations/', label: 'Foundations', show: canManagePeople(roles) },
   {
     href: '/foundation-reports/',

@@ -52,9 +52,9 @@ describe('board register (EL-k1)', () => {
     expect(none).not.toHaveBeenCalled();
   });
 
-  it('asks for the label of the connected board, and keeps only a six-character label (EL-j2c2)', async () => {
-    const fetch = vi.fn(async () => reply('3FA91C'));
-    expect(await boardLabel({ getDeviceId: () => 42 }, { who, fetch })).toBe('3FA91C');
+  it('asks for the label of the connected board, and keeps only a board code (EL-41)', async () => {
+    const fetch = vi.fn(async () => reply('B-3FA92C'));
+    expect(await boardLabel({ getDeviceId: () => 42 }, { who, fetch })).toBe('B-3FA92C');
     const calls = fetch.mock.calls as unknown as [string, RequestInit][];
     expect(calls[0]?.[0]).toBe('/db/rest/v1/rpc/board_label');
     expect(JSON.parse(String(calls[0]?.[1].body))).toEqual({
@@ -63,6 +63,7 @@ describe('board register (EL-k1)', () => {
     });
     expect(await boardLabel('E661', { who, fetch: vi.fn(async () => reply(null)) })).toBeNull();
     expect(await boardLabel('E661', { who, fetch: vi.fn(async () => reply('<b>')) })).toBeNull();
+    expect(await boardLabel('E661', { who, fetch: vi.fn(async () => reply('3FA91C')) })).toBeNull();
     expect(await boardLabel('E661', { who: async () => null, fetch })).toBeNull();
   });
 

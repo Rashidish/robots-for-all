@@ -135,6 +135,10 @@ export const canSeeLiveReports = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'moderator') ||
   hasRole(mine, 'data_protection_officer');
 
+/** People → Lost boards (electronics lab EL-44, migration 0337): support and the DPO check held reports. */
+export const canCheckLostBoards = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'support') || hasRole(mine, 'data_protection_officer');
+
 /** Opening a session's log on request (live sessions §8): support and the DPO only. */
 export const canOpenLiveLogs = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'support') || hasRole(mine, 'data_protection_officer');

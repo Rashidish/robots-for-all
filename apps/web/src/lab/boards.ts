@@ -57,7 +57,7 @@ export async function recordBoard(
 }
 
 /**
- * The board's six-character label (EL-j2c2), for an admin of an organisation that has the board;
+ * The board code (B- and six characters, EL-41), for an admin of an organisation that has the board or the person using it on their own;
  * null for anyone else, while the register is closed, signed out or offline.
  */
 export async function boardLabel(
@@ -76,7 +76,7 @@ export async function boardLabel(
     });
     if (!res.ok) return null;
     const label: unknown = await res.json();
-    return typeof label === 'string' && /^[0-9A-F]{6}$/.test(label) ? label : null;
+    return typeof label === 'string' && /^B-[2-9A-HJKMNP-TV-Z]{6}$/.test(label) ? label : null;
   } catch {
     return null;
   }

@@ -10,6 +10,7 @@
   import Personal from './Personal.svelte';
   import type { ToolHelp } from '../guides/page';
   import Organisations from './Organisations.svelte';
+  import MyBoardReports from './MyBoardReports.svelte';
   import WhoPrompt from './WhoPrompt.svelte';
   import ConfidencePrompt from './ConfidencePrompt.svelte';
   import { inviteFromHash } from '../account/classes';
@@ -269,6 +270,7 @@
           {guests}
           {classHelp}
         />{/key}
+      <MyBoardReports {client} {labels} />
     {/if}
   {/if}
   {#if message}<p class="message" role="status">{message}</p>{/if}
