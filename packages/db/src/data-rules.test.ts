@@ -120,6 +120,8 @@ const ANON_FUNCTIONS = [
   'shared_parent_badge',
   'staff_sees_learner',
   'store_kits',
+  // FP-1: the foundation page's enquiry form, open to signed-out visitors (migration 0315).
+  'submit_partner_enquiry',
   'touch_adult',
   'tryit_round_challenges',
   'unassign_programme',
