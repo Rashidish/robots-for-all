@@ -1,9 +1,9 @@
 # The Build by Robots For All: design and hand-off (adults and learners)
 
-> **Version:** 1.0 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **From:** RaF Marketing (Cardboard to Innovation renders chat)
+> **Version:** 1.6 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **From:** RaF Marketing (Cardboard to Innovation renders chat)
 > **Answers:** `claude/newsletter-design-brief_v1.1.md` (adult and child editions) and fits `claude/newsletter-content-flow_v1.0.md` (sources, intake cards, editor, two-person rule).
 > **Goes with:** `claude/stem-brief_v1.0.md` (same flipbook viewer, same monthly render).
-> **In the repo:** this folder holds the mock-up (`the-build-mock-up.html`, one file), the February 2027 cover render (`cover-2027-02.jpg`, 1120 × 1584) and robot cut-out (`robot-cutout-2027-02.jpg`, 570 × 495), copied from the project doc `claude/the-build-design_v1.0.md` by the planning chat on 2026-12-20. Owner decisions are recorded in `docs/specs/newsletter.md` v0.14 (NL-28 to NL-38) and `docs/brand.md` v1.25.
+> **In the repo:** this folder holds the mock-up (`the-build-mock-up.html`, one file), the February 2027 cover render (`cover-2027-02.jpg`, 1120 × 1584) and robot cut-out (`robot-cutout-2027-02.jpg`, 570 × 495), copied from the project doc `claude/the-build-design_v1.6.md` (replacing v1.0–v1.5) by the planning chat on 2026-12-20, with `newsletter-production-checklist.md` (v1.3). Owner decisions are recorded in `docs/specs/newsletter.md` v0.15 (NL-28 to NL-46) and `docs/brand.md` v1.25.
 > **Mock-up:** "Newsletter mock-ups: The Build" (Design canvas): https://claude.ai/artifact/EUJ1X9ezJRfh2e8pV5FCV7. Page "The Build · teachers, parents and clubs" holds the adult edition; page "The Build · for learners (A5 flipbook)" holds the learners' edition. Also attached as `The Build mock-up.html` (one file).
 > **CI:** `docs/brand.md` (v1.22) plus the changes in §6. © 2026 Rashid Ishmail.
 
@@ -40,6 +40,19 @@ Page size A5 (148 × 210 mm; 560 × 792 at the mock-up's scale). Spreads 2–3, 
 
 **No buttons on the page.** Every action is a line in petrol: *Try it → Lessons › …*, *Play it → Simulator › …*. In the flipbook the whole story is the tap area and opens that page of our app. On paper the line still tells the reader where to go. **No outside links** in the learners' edition; sources are named in text.
 
+## 2b. Special edition (up to two a term)
+
+A **4-page A5 issue** after a big event, for example a competition final. One A4 sheet folded: front 4 | 1, back 2 | 3. **Out within 3 days of the event**, in the app (flipbook and shelf) and as a one-sheet booklet. Mock-up: page "The Build · for learners", bottom rows ("Special edition").
+
+| Page | Layout | Fed by |
+|---|---|---|
+| **1 · Cover** | The monthly cover style (render, masthead, logo) with a gold **SPECIAL EDITION · event name** band above the cover line; issue chip "Special · date"; three teasers (RESULTS, THE RUN, YOUR TURN) | Cover render (can reuse the month's); event name |
+| **2 · The story** | Kicker with the event and date; serif headline; italic standfirst; two columns with a drop cap; **four big numbers** (teams, missions, winning margin, one more); a team quote (nickname only); **the judges' notes** as three tips learners can use | Marketing writes the story, quote and notes; numbers from the results |
+| **3 · The run and results** | The event's world drawn with `drawWorld()`, with the winning run as a trail (from the replay); the missions listed beside it; the **full results table** (rank, team nickname, school or club, time, points; the winner highlighted); the scoring rule in one line | Confirmed public results and the winner's replay (automatic) |
+| **4 · Back** | Night background: **Your turn** (play the same world, the record to beat, its Starter · Pro · Expert versions); **Well done, every team** (all nicknames, the badge line); **Next challenge**; logo, tagline, © | Seasons and events (automatic); marketing's next-challenge line |
+
+Same rules and approval checks as the monthly issue. Results must match the public leaderboard exactly; a hidden nickname shows as "Learner from <school>".
+
 ## 3. The flipbook, the shelf and print
 
 - **Viewer:** the STEM Brief viewer, at `/build/<yyyy-mm>/learners/`, for learner accounts:
@@ -59,6 +72,90 @@ Page size A5 (148 × 210 mm; 560 × 792 at the mock-up's scale). Spreads 2–3, 
   - the in-app page, in light and dark mode;
   - the short WhatsApp version;
   - **plus** "Booklet to print".
+
+## 3b. Around the newsletters: sponsor slot, alerts, sign-up and unsubscribe
+
+Mock-up: page "The Build · teachers, parents and clubs", bottom row. All in the adult CI (system sans, petrol, Lucide icons in petrol tiles).
+
+- **Sponsor slot** (NL-11, switch off by default): adult edition only; never in the learners' edition or STEM Brief; one bordered block after the content, above the footer: a small label *This issue is supported by*, the sponsor's logo (at most 120 × 40, smaller than ours) and one line; the link, if any, is untracked; partner names only with written permission.
+- **Single alert** (adults who ticked Alerts; at most two a month): **email:** our logo with an *Alert* label, a gold deadline chip, a headline, two lines, a *Who can apply* line and one button; the footer has *Stop alerts* and *Unsubscribe from everything*. **WhatsApp:** an approved text template with one link and the line *Reply STOP to stop these messages*. STOP takes effect at once and is confirmed, with START to rejoin. Never to partners.
+- **Sign-up page `/newsletter/`:** email field; sections (teachers and coaches, parents and families, schools and organisations); *the short version on WhatsApp* and *alerts* as separate ticks; language (English or isiZulu); one tick for "18 or older and I agree"; the button *Send me The Build*. Nothing starts ticked. Double opt-in follows: a **Check your email** page with *send it again*, and for WhatsApp one message to confirm with *Yes*.
+- **Unsubscribe page `/newsletter/unsubscribe/`:** one tap from any email, no sign-in, effective at once; a line saying the address is kept only on the do-not-send list; *Choose sections instead* (secondary button) and *Subscribe again*.
+
+## 3c. Screen readers and accessibility (every edition, flipbook and PDF)
+
+The magazine look must not cost anyone the content. One source of truth: each page template is **real HTML text**, and the flipbook, the reading view, the PDF and the booklet are all made from it. Pages are never pictures of pages.
+
+**Structure**
+- Each page is an `<article>` labelled "Page 3 of 8: Learners who did it". The DOM order is the reading order the template defines, not the visual position. Example for page 2: Inside, then From Robots For All, then News in brief.
+- Headings: `h1` the cover line; `h2` each section (*News in brief*, *Mission board*); `h3` each story. Kickers, folios and running heads are not headings. Running heads and folios are hidden from screen readers after page 1.
+- The parts masthead is one `role="img"` with `aria-label="The Build"`. Decorative stars, section tabs and rules are `aria-hidden`.
+- Code (*Code corner*, *Spot the bug*) is `<pre><code>` and is read line by line.
+
+**Pictures**
+- Every picture has alt text from an **editor field that is required**: approval is blocked if one is empty. The cover render: what the build is. The cover-story illustration is informative, so its alt describes the numbered callouts, for example "1, a drone sees heat; 2, the alert travels; 3, the ranger station's light turns amber".
+- Simulator world pictures get alt text made automatically from the world file. Example: "The Dark tunnel world: a long floor with a dark tunnel to stop in".
+- Information is never in colour alone. Level chips carry their words; gear ratings also read "Difficulty 2 of 3"; the winner's row is marked "1st", not only highlighted.
+
+**The quiz answers:** the upside-down answers are visual only. In the DOM they sit inside a **Show answers** button (a disclosure), so a screen reader user isn't given the answers before the questions.
+
+**The flipbook**
+- Every control is a labelled button: previous and next page; all pages, My magazines, Booklet to print, Class screen, Read to me.
+- Keyboard: arrow keys turn pages, Home and End go to the cover and back page, Tab moves through the current page's stories, and Enter opens a story in the reading view.
+- Turning a page moves focus to the new page's heading and announces "Page 4 of 8" (polite live region). Swiping always has a button alternative.
+- **Text-only view:** the whole issue as one accessible page, every story in order, under 100 KB. Screen readers and slow connections get it from a link in the viewer's first focus stop.
+- Zoom to 200% or a large phone font switches to the reading view (18 px and up), never to a tiny scaled page. Reduced motion means no page-turn animation.
+- `lang="en"` or `lang="zu"` on each issue. Read to me uses the same text and the same order.
+
+**PDF and print:** the page-order PDF is **tagged** (headings, reading order, alt text, document title and language). The booklet (imposed) PDF is marked "for printing". The tagged one is the accessible download. Print contrast passes AA in colour and in black and white (gold numbers have a dark outline on white pages).
+
+**Checks:** an automatic accessibility test (axe) runs on every page template and on the viewer, at 360 px and at A5. A person checks each new template once with TalkBack (Android) and NVDA (Windows): reading order, the Show answers button, page announcements. Approval is blocked when a picture has no alt text (added to §4.6).
+
+## 3d. Dark mode (learners' edition)
+
+The phone's dark setting (CI §2.4) changes the **app around the magazine**, not the magazine itself. Mock-up: the two dark boards beside the laptop flipbook.
+
+- **The pages stay paper.** The A5 pages are never inverted or recoloured. In dark mode the page is **dimmed to 90% brightness** (`filter: brightness(.9)`) so a white page doesn't glare at night. The cover and back cover are already night pages.
+- **The viewer** (top bar, page dots, bottom bar) is the night navy `#0A1630` in both modes.
+- **The reading view and text-only view follow the phone**, with the CI dark tokens: background `#0F1A1C`; text `#E8F0F1`; secondary text `#A9B6BA`; panels `#172427`; links and icons `#7FC9D0`; the Read to me highlight `#3A3214`; the *Next box* button `#7FC9D0` with text `#0B2E33`. Section chips (gold, lilac, aqua) keep their light colours and dark text. Every pair passes AA.
+- **The My magazines shelf** is a night page in both modes. **PDF and booklet:** always paper colours.
+- **Adult edition:** as already designed (light and dark in-app pages). The sponsor logo sits on a white tile in dark mode.
+
+## 3e. isiZulu (and any longer language)
+
+isiZulu is written conjunctively, so words are long, and translated text usually runs longer than the English. There is no reliable published figure for how much, so the design is **tested at +15% and +30%** and the first real translation is measured.
+
+**Stress test of the February mock-up** (every text slot padded by the percentage; overflow at the page foot in px):
+
+| Page | +15% | +30% |
+|---|---|---|
+| 1 Cover, 5 Spread right, 8 Back | fits | fits |
+| 2 Inside | fits | 23 over |
+| 3 Learners who did it | 98 over | 187 over |
+| 4 Spread left | fits | 6 over |
+| 6 This month's robot | 29 over | 47 over |
+| 7 Mission board | 65 over | 127 over |
+
+**Rules**
+
+1. **The page is laid out per language and checked by rendering, not by counting.** The editor shows each page in each language side by side with a fit meter for every slot ("fits" or "over by 2 lines"). Character limits remain as guides: the English limit, and the English limit + 30% for isiZulu.
+2. **English limits leave room.** Every template must fit with its sample content padded by **15%**, an automatic test in CI. To pass it, the English limits in §4 tighten: Learners who did it body ≤ 130 (was 160); robot articles ≤ 260 (was 300); mission stories ≤ 120 (was 150).
+3. **Between +15% and +30%, whole optional items drop, in a set order per page.** The editor proposes the drop and a person confirms. Text is never cut mid-sentence and type never shrinks.
+
+   | Page | Drops first | Then |
+   |---|---|---|
+   | 2 | the 4th News in brief item | — |
+   | 3 | the 3rd story | the "Know a team" note becomes one line |
+   | 4 | the byline | — |
+   | 6 | the standfirst | — |
+   | 7 | the record lines join the level line | Coming up shows 3 dates |
+
+   Beyond that, the translator shortens.
+4. **Long words.** The editor flags any word wider than its column (most likely in serif headlines at 40 px or more). The translator shortens the line or places a soft hyphen (`&shy;`), and the reading view never hyphenates.
+5. **Names that stay in English:** The Build, by Robots For All, Robots For All, micro:bit, world names in the simulator. **Starter · Pro · Expert stay in English in every language** (owner, 2026-12-20), like badge names.
+6. **Fixed strings** are translated once, in `content/i18n/zu.json`: running head and folio text; kickers (Cover story, News in brief, Learners who did it, Mission board, Quick quiz, Spot the bug, Your turn, Next month, Did you know?); "Try it →", "Play it →", "Show answers", "From:"; the flipbook controls.
+7. **One edition per language:** its own flipbook, text-only view, tagged PDF and booklet, `lang="zu"`. Read to me uses an isiZulu voice where one is available; otherwise the button hides for that issue.
+8. **Translator timing:** English words by the 18th, isiZulu by the 20th (production checklist). The translator works in the editor's side-by-side view.
 
 ## 4. How the automation fills it (with `newsletter-content-flow_v1.0.md`)
 
@@ -80,14 +177,14 @@ The layouts are **templates with fixed slots**. The back office fills them; peop
    - quiz (3 questions and answers) and spot the bug (code plus answer);
    - next month teaser;
    - the "From Robots For All" note.
-4. **Slot limits** (the editor counts and warns; the layout never shrinks the type):
+4. **Slot limits for English** (the editor counts and warns; the layout never shrinks the type). isiZulu guides are these + 30%; the fit meter decides (§3e):
 
    | Slot | Limit |
    |---|---|
    | News in brief | headline ≤ 45 characters; body ≤ 110 |
-   | Learners who did it | headline ≤ 40; body ≤ 160 |
-   | Robot articles | body ≤ 300 each; facts ≤ 60 |
-   | Mission stories | ≤ 150 |
+   | Learners who did it | headline ≤ 40; body ≤ 130 |
+   | Robot articles | body ≤ 260 each; facts ≤ 60 |
+   | Mission stories | ≤ 120 |
    | Cover line | ≤ 28 |
    | Standfirst | ≤ 120 |
    | Quiz questions | ≤ 55 each |
@@ -103,7 +200,8 @@ The layouts are **templates with fixed slots**. The back office fills them; peop
    - an outside link in the learners' edition;
    - a picture marked as showing a face;
    - a world that is not published;
-   - a slot over its limit.
+   - a slot over its limit;
+   - a picture without alt text.
 7. **Two-person rule as built.** Then the issue publishes in the app on the 1st, and the PDF and booklet are made from the same pages.
 
 ## 5. Assets
