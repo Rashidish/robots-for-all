@@ -1,13 +1,14 @@
 // Event builder EV-58 (EV-k2a; migration 0294): an event's programme and stream link. Signed out,
 // anyone who can see the event reads the agenda by day; the organiser adds a session and a room
 // and sets the stream link. The database checks every change (packages/db event-programme tests).
+// EV-k2b (migration 0295): a ticket holder books a seat, and the big screen shows Now and next.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const ID = '44444444-4444-4444-8444-444444444444';
 
-function mock(page: Page, canEdit: boolean) {
+function mock(page: Page, canEdit: boolean, extra: (fn: string) => unknown = () => null) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   void page.route('**/db/**', async (route: Route) => {
     const fn = route.request().url().split('/').pop() ?? '';
@@ -45,12 +46,25 @@ function mock(page: Page, canEdit: boolean) {
                 room: null,
                 capacity: null,
                 speakers: []
+              },
+              {
+                id: 's3',
+                title: 'Robot clinic',
+                about: null,
+                starts_at: '2027-03-07T10:00:00Z',
+                ends_at: '2027-03-07T11:00:00Z',
+                room_id: null,
+                room: null,
+                own_capacity: 2,
+                capacity: 2,
+                booked: 1,
+                speakers: []
               }
             ]
           }
         : fn === 'save_event_session' || fn === 'save_event_room'
           ? 'new-id'
-          : null;
+          : extra(fn);
     await route.fulfill({ json: reply });
   });
   return calls;
@@ -76,17 +90,15 @@ test('anyone reads the agenda by day and the stream link, signed out', async ({ 
     'https://stream.example.org/live'
   );
   await expect(page.getByRole('button', { name: 'Save the session' })).toHaveCount(0);
+  const sunday = page.getByRole('region', { name: /^Sunday/ });
+  await expect(sunday.getByTestId('seats')).toContainText('Seats: 2 · Still free: 1');
+  await expect(sunday.getByText('Sign in with the account your tickets are on')).toBeVisible();
   expect(calls.map((c) => c.fn)).toContain('event_programme');
   await check(page);
 });
 
 test('the organiser adds a session and a room and sets the stream link', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      'rfa-session',
-      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
-    );
-  });
+  await signIn(page);
   const calls = mock(page, true);
   await page.goto(`/competitions/programme/?c=${ID}`);
   await expect(page.getByRole('heading', { name: 'Add a session' })).toBeVisible();
@@ -132,4 +144,67 @@ test('the organiser adds a session and a room and sets the stream link', async (
   expect(calls.find((c) => c.fn === 'set_event_stream')?.body).toMatchObject({
     p_url: 'https://live.example.org/x'
   });
+});
+
+const signIn = (page: Page) =>
+  page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+
+test('a ticket holder books a seat, one per ticket', async ({ page }) => {
+  await signIn(page);
+  const calls = mock(page, false, (fn) =>
+    fn === 'my_session_bookings'
+      ? { passes: [{ pass: 'p1', ticket: 'Spectator' }], bookings: [] }
+      : null
+  );
+  await page.goto(`/competitions/programme/?c=${ID}`);
+  const book = page
+    .getByRole('region', { name: /^Sunday/ })
+    .getByRole('button', { name: 'Book a seat (Spectator)' });
+  await expect(book).toBeVisible();
+  await check(page);
+  await book.click();
+  await expect(page.getByText('Seat booked.')).toBeVisible();
+  expect(calls.find((c) => c.fn === 'book_event_session')?.body).toEqual({
+    p_session: 's3',
+    p_pass: 'p1'
+  });
+});
+
+test('the big screen shows Now and next from the programme', async ({ page }) => {
+  const start = Date.parse('2027-03-06T08:10:00Z');
+  await page.clock.install({ time: start });
+  const at = (min: number) => new Date(start + min * 60_000).toISOString();
+  await page.route('**/db/**', async (route: Route) => {
+    const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+    const reply = (body: unknown) => route.fulfill({ json: body });
+    if (fn === 'competition_display')
+      return reply({
+        name: 'Robot Day',
+        format: 'robot_timed',
+        tables: 1,
+        cycle_seconds: 120,
+        confirmed: false,
+        slots: []
+      });
+    if (fn === 'competition_leaderboard') return reply([]);
+    if (fn === 'event_now_next')
+      return reply([
+        { id: 'a', title: 'Opening', room: 'Main hall', starts_at: at(-10), ends_at: at(20) },
+        { id: 'b', title: 'Robot clinic', room: null, starts_at: at(30), ends_at: at(60) }
+      ]);
+    return reply(null);
+  });
+  await page.goto(`/competitions/screen/?c=${ID}`);
+  await expect(page.getByRole('heading', { name: 'Robot Day' })).toBeVisible();
+  await page.clock.fastForward(15_000);
+  const box = page.getByTestId('screen-programme');
+  await expect(box.getByRole('region', { name: 'On now' })).toContainText('Opening · Main hall');
+  await expect(box.getByRole('region', { name: 'Next' })).toContainText(
+    '10:40–11:10 · Robot clinic'
+  );
 });

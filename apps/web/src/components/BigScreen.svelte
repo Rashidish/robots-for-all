@@ -31,6 +31,7 @@
   import { clipSpeaker } from '../voice/clip-speaker';
   import { canPlayOpus } from '../voice/opus';
   import { keepAwake, wantsProjector, withProjector } from '../competitions/projector';
+  import { clock, nowAndNext, type NowNextSession } from '../competitions/programme';
 
   interface Props {
     labels: Record<string, string>;
@@ -53,6 +54,9 @@
   let rows = $state<BoardRow[]>([]);
   // Match play (CPT-4c): the bracket is a view of its own.
   let bracket = $state<BracketData | null>(null);
+  // EV-k2b: today's programme sessions still to finish (null without a programme).
+  let programme = $state<NowNextSession[] | null>(null);
+  const sessions = $derived(nowAndNext(programme ?? [], now));
   let now = $state(Date.now());
   let view = $state(0);
   let stale = $state(false);
@@ -62,14 +66,16 @@
   let browserFull = $state(false);
   let root = $state<HTMLElement | undefined>();
   const canFill = () => typeof document !== 'undefined' && !!document.fullscreenEnabled;
-  const VIEWS = ['deck', 'board', 'bracket', 'schedule', 'awards'] as const;
+  const VIEWS = ['deck', 'programme', 'board', 'bracket', 'schedule', 'awards'] as const;
   const views = $derived(
     VIEWS.filter((v) =>
       v === 'awards'
         ? display?.confirmed && rows.length > 0
         : v === 'bracket'
           ? bracket !== null
-          : v !== 'board' || rows.length > 0
+          : v === 'programme'
+            ? sessions.now.length + sessions.next.length > 0
+            : v !== 'board' || rows.length > 0
     )
   );
   const current = $derived(
@@ -98,11 +104,13 @@
         id
       ).then((b) => (branding = b));
     try {
-      const [d, b, k] = await Promise.all([
+      const [d, b, k, n] = await Promise.all([
         ask<Display | null>('competition_display', who?.token),
         ask<BoardRow[]>('competition_leaderboard', who?.token),
-        ask<BracketData | null>('competition_bracket', who?.token).catch(() => null)
+        ask<BracketData | null>('competition_bracket', who?.token).catch(() => null),
+        ask<NowNextSession[] | null>('event_now_next', who?.token).catch(() => null)
       ]);
+      programme = n;
       display = d;
       rows = b;
       bracket = k;
@@ -282,6 +290,26 @@
           </section>
         {/each}
         {#if display.slots.length === 0}<p>{t('comp_screen_no_schedule')}</p>{/if}
+      </div>
+    {:else if current === 'programme'}
+      <h3>{t('comp_screen_programme')}</h3>
+      <div class="tables" data-testid="screen-programme">
+        {#each [{ key: 'comp_screen_prog_now', list: sessions.now }, { key: 'comp_screen_prog_next', list: sessions.next }] as part (part.key)}
+          {#if part.list.length}
+            <section aria-label={t(part.key)}>
+              <h4>{t(part.key)}</h4>
+              <ol>
+                {#each part.list as s (s.id)}
+                  <li>
+                    {clock(s.starts_at)}–{clock(s.ends_at)} · {s.title}{s.room
+                      ? ` · ${s.room}`
+                      : ''}
+                  </li>
+                {/each}
+              </ol>
+            </section>
+          {/if}
+        {/each}
       </div>
     {:else if current === 'board'}
       <h3>{t('comp_board_title')}</h3>

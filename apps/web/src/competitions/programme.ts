@@ -16,8 +16,12 @@ export interface Session {
   ends_at: string;
   room_id: string | null;
   room: string | null;
+  /** The session's own seats; capacity falls back to its room's. */
+  own_capacity?: number | null;
   capacity: number | null;
   speakers: string[];
+  /** Seats booked (EV-k2b): a count only. */
+  booked?: number;
 }
 export interface Programme {
   id: string;
@@ -85,7 +89,7 @@ export const formFromSession = (s: Session): SessionForm => ({
   starts: clock(s.starts_at),
   ends: clock(s.ends_at),
   room: s.room_id ?? '',
-  capacity: s.capacity === null ? '' : String(s.capacity),
+  capacity: (s.own_capacity ?? null) === null ? '' : String(s.own_capacity),
   speakers: s.speakers.join(', ')
 });
 
@@ -134,3 +138,56 @@ export const sessionPayload = (f: SessionForm) => ({
 export const streamOk = (url: string): boolean =>
   url.trim() === '' ||
   (/^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/\S*)?$/.test(url.trim()) && url.trim().length <= 300);
+
+/** The signed-in adult's tickets for the event and what each has booked (EV-k2b; migration 0295). */
+export interface MyBookings {
+  passes: { pass: string; ticket: string }[];
+  bookings: { session: string; pass: string }[];
+}
+export const noBookings = (): MyBookings => ({ passes: [], bookings: [] });
+
+/** Seats still free in a session, or null when it takes no bookings (anyone comes along). */
+export const seatsLeft = (s: Session): number | null =>
+  s.capacity === null ? null : Math.max(0, s.capacity - (s.booked ?? 0));
+
+/**
+ * What each of the adult's tickets can do for a session: book (a seat is free and the session
+ * isn't over), cancel (it holds a seat), or nothing.
+ */
+export function ticketChoices(
+  s: Session,
+  mine: MyBookings,
+  now: number
+): { pass: string; label: string; booked: boolean; can: boolean }[] {
+  if (s.capacity === null || Date.parse(s.ends_at) <= now) return [];
+  const left = seatsLeft(s) ?? 0;
+  const many = mine.passes.length > 1;
+  return mine.passes.map((p, i) => {
+    const booked = mine.bookings.some((b) => b.session === s.id && b.pass === p.pass);
+    return {
+      pass: p.pass,
+      label: many ? `${p.ticket} ${i + 1}` : p.ticket,
+      booked,
+      can: booked || left > 0
+    };
+  });
+}
+
+export interface NowNextSession {
+  id: string;
+  title: string;
+  room: string | null;
+  starts_at: string;
+  ends_at: string;
+}
+
+/** For the big screen: the sessions on now, and the ones starting next (all at the same time). */
+export function nowAndNext(
+  list: readonly NowNextSession[],
+  now: number
+): { now: NowNextSession[]; next: NowNextSession[] } {
+  const on = list.filter((s) => Date.parse(s.starts_at) <= now && now < Date.parse(s.ends_at));
+  const later = list.filter((s) => Date.parse(s.starts_at) > now);
+  const first = later[0]?.starts_at;
+  return { now: on, next: first ? later.filter((s) => s.starts_at === first) : [] };
+}

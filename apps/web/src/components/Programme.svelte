@@ -3,6 +3,7 @@
   // /competitions/programme/?c=<id>. Anyone who can see the event reads the agenda by day and the
   // link to its live stream (opens the stream's own site, never embedded). The event's organiser
   // also adds rooms and sessions and sets the stream link here; the database checks every change.
+  // EV-k2b (migration 0295): an adult with tickets books a seat per ticket in a session with seats.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
@@ -10,12 +11,16 @@
     clock,
     emptySessionForm,
     formFromSession,
+    type MyBookings,
+    noBookings,
     type Programme,
+    seatsLeft,
     type Session,
     type SessionForm,
     sessionPayload,
     sessionProblems,
-    streamOk
+    streamOk,
+    ticketChoices
   } from '../competitions/programme';
   import { dbCall } from '../competitions/tickets';
 
@@ -35,6 +40,8 @@
   let problems = $state<string[]>([]);
   let room = $state({ name: '', capacity: '' });
   let stream = $state('');
+  let mine = $state<MyBookings>(noBookings());
+  let signedIn = $state(false);
 
   const days = $derived(byDay(prog?.sessions ?? []));
   const dayName = (day: string) =>
@@ -47,12 +54,16 @@
   async function load() {
     try {
       // Signed out too: anyone who can see the event reads its programme.
-      const signedIn = (await client.session().catch(() => null)) !== null;
+      signedIn = (await client.session().catch(() => null)) !== null;
       prog = signedIn
         ? await client.rpc<Programme | null>('event_programme', { p_comp: id })
         : await dbCall<Programme | null>('event_programme', { p_comp: id });
       if (!prog) error = t('comp_prog_not_found');
       else stream = prog.stream_url ?? '';
+      mine = signedIn
+        ? ((await client.rpc<MyBookings | null>('my_session_bookings', { p_comp: id })) ??
+          noBookings())
+        : noBookings();
     } catch {
       error = t('comp_event_need_connection');
     }
@@ -161,7 +172,41 @@
                 {#if s.speakers.length}
                   <p class="muted">{t('comp_prog_speakers')}: {s.speakers.join(', ')}</p>
                 {/if}
-                {#if s.capacity}<p class="muted">{t('comp_prog_capacity')}: {s.capacity}</p>{/if}
+                {#if s.capacity !== null}
+                  {@const choices = ticketChoices(s, mine, Date.now())}
+                  <p class="muted" data-testid="seats">
+                    {t('comp_prog_capacity')}: {s.capacity} · {t('comp_prog_seats_left')}: {seatsLeft(
+                      s
+                    )}
+                  </p>
+                  {#if choices.length}
+                    <div class="actions">
+                      {#each choices as c (c.pass)}
+                        <button
+                          type="button"
+                          disabled={busy || !c.can}
+                          aria-pressed={c.booked}
+                          onclick={() =>
+                            run(
+                              () =>
+                                client.rpc(
+                                  c.booked ? 'cancel_session_booking' : 'book_event_session',
+                                  { p_session: s.id, p_pass: c.pass }
+                                ),
+                              c.booked ? t('comp_prog_unbooked') : t('comp_prog_booked')
+                            )}
+                        >
+                          {c.booked ? t('comp_prog_unbook') : t('comp_prog_book')}
+                          ({c.label})
+                        </button>
+                      {/each}
+                    </div>
+                  {:else if !prog.can_edit && Date.parse(s.ends_at) > Date.now()}
+                    <p class="muted">
+                      {signedIn ? t('comp_prog_book_need_ticket') : t('comp_prog_book_sign_in')}
+                    </p>
+                  {/if}
+                {/if}
                 {#if s.about}<p>{s.about}</p>{/if}
                 {#if prog.can_edit}
                   <div class="actions">
