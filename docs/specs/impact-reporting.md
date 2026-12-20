@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.20 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.22 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -124,6 +124,32 @@ Each measure has an id, a definition, its source and the splits it allows. The c
 ### 4.4 Teacher confidence
 - A two-question check (how confident teaching robotics, how confident with CAPS Coding and Robotics, 1–5), offered at the start and end of each term. Optional, and never asked more than twice a term.
 
+### 4.5 Where active users are (owner, 2026-12-20)
+
+Active signed-in users counted by place, **globally**, down to suburb at most and **never street level**. Counts only: no GPS, no location permission, no pings, and nothing about a person's location is stored.
+
+| # | Requirement |
+|---|---|
+| IR-30 | **Active** = a signed-in user (learner or adult) who signed in or synced in the period (month by default; week and term in reports). Counted from the sign-ins and syncs the app already makes; **no extra pings**, nothing sent from a signed-out device. |
+| IR-31 | **Place from the IP, read and dropped:** the sign-in service (and the sync path) reads Cloudflare's request area (country, region, city) at the edge, adds one to that area's count for the period, and **stores no IP address, no area and no time against the person**. GPS and the browser's location are never used. |
+| IR-32 | **Counted once per period:** the account keeps only a flag *counted in <period>* (no place); a user seen again in the same period is not counted twice. If a user is seen in two areas in one period, the first counts. |
+| IR-33 | **Suburb from the site, not the IP:** a user who belongs to a school, centre or club is also counted at that site's suburb (from its registered address; a school's is public through its EMIS number). Home learners and adults without a site stop at **city**. IP-based suburbs and postal codes are never used (mobile networks route through a few hubs, so they mislead). |
+| IR-34 | **Drill-down:** country → province or state → city (from the IP, labelled **approximate**) → suburb (from sites only). Every level follows the minimum group of 10 (smaller groups hidden and merged into "other"); never below suburb. |
+| IR-35 | **Measures:** `active_users_place` (period, country, region, city, user type: learner or adult) and `active_users_site_suburb` (period, country, region, city, suburb), nightly into `stats_daily` and the report builder, with a table and a choropleth by province or state; schools and centres as map points only when each shows 10 or more. Offered to funders, foundations (their own sites), the department and the public page (country and province only). |
+
+### 4.6 Devices not signed in, lesson and tool use, and hardware (owner, 2026-12-20)
+
+The same rules as §4.5: counts only, no ID, no cookie, nothing linked to a person or account, area read from the request and dropped, minimum group 10, never below city (suburb only through a site). Counted like prints (§4.2): the device adds up and sends **one small batch a day**, queued offline.
+
+| # | Requirement |
+|---|---|
+| IR-36 | **Devices not signed in**, once per device per month, with a "counted in <month>" note kept only in the browser's own storage: **visited** (the app opened), **active** (a lesson or tool used, IR-37) and **registered** (an account made on a device that carried the note). Reported as *devices*, never added to people: a shared computer counts once, one person on two devices twice, a cleared browser again. Search-engine robots and pages fetched without the app running are not counted. |
+| IR-37 | **Lesson and tool use**, once per device per item per day, split signed in and not signed in: opens of each lesson; uses of the code editor, simulator, electronics lab, AI Lab, Junior, and Machines, Electronics and Cyber topics. Signed-in lesson opens sit beside `lessons_completed` to show drop-off. |
+| IR-38 | **Learning actions** (counts, same batch): program runs, micro:bit and other boards flashed, live board connections, sensor readings shown, simulator missions finished, circuits that work in the lab, AI models trained. These, not page views, are the headline use measures. |
+| IR-39 | **Boards by type:** flashes and connections by controller (micro:bit V1 and V2, ESP32, Pico; `content/controllers`). **Distinct boards per month:** on connect the device reads the board's ID (as Meet your board does), scrambles it with a **code that changes every month**, and sends only the scrambled value, the board type and the area. The server keeps scrambled values only to count how many differ that month, then **deletes them and the month's code**, keeping the number. A board can't be followed between months and is never tied to an account, device or time (the board ID rule). |
+| IR-40 | **Expansion boards by driver:** each flash records which robot profile's driver went onto the board (Robotbit, Motor:Bit, Super:bit and others; ADR-0008). Distinct expansion boards are **estimated** from distinct pairs of scrambled micro:bit ID and driver per month (same monthly code, same deletion). During a live connection the app checks for the board's chip and marks the count **confirmed**; otherwise **chosen only**. Boards sharing a chip (PCA9685) are told apart by the profile. Reports label pairs as estimates. |
+| IR-41 | **Measures:** `devices_visited`, `devices_active`, `devices_registered` (month, country, region, city); `lesson_opens` (lesson, signed in or not, area); `tool_uses` (tool, signed in or not, area); `learning_actions` (action, tool, area); `boards_in_use` and `board_flashes` (controller, area); `expansion_boards` and `expansion_flashes` (profile, confirmed or chosen, area); `hardware_share` (lesson uses with a real board against the simulator). Into `stats_daily`, the report builder and, for totals by country and province, the public page. Rate limits and outlier flags as for prints; anonymous counts reported apart from signed-in ones. |
+
 ## 5. Gender and age (owner decision 3)
 
 POPIA treats every learner under 18 as a child: consent comes from a parent or guardian (and the school where relevant), and we collect the minimum (CLAUDE.md §7). So:
@@ -206,7 +232,7 @@ Back office → **Reports**:
 - Scheduled report emails.
 - Case-study collection (consent forms, photos are never collected).
 - Comparing with national results.
-- Mapping (province totals only for now, no maps of schools).
+- Street-level or home locations, ever (§4.5 stops at suburb; points only for schools and centres with 10 or more).
 
 ## 11. Acceptance criteria
 
@@ -244,6 +270,8 @@ One PR per step; ⏸ marks a stop for review.
 6. **IR-6: public impact page** `/impact/` from a reviewed snapshot.
    - *Built (2026-12-03):* `content/site/impact.json` holds `{ "snapshot": null }` until the first one is published, and the page then says the figures are coming. In Reports, an owner runs a report and presses **Publish to the impact page**: it must cover everyone (no scope or filters, no comparison), use at most one split from province, quintile, area, gender, age band, grade, language or kind (kind only where every kind has words: organisations, adults, learning gain, prints), and only measures the page has words for (not teacher confidence). People counted per month show the period's last month. The snapshot keeps hidden cells hidden (null) and is checked on both sides (`packages/settings/src/impact.ts`): no number under the minimum group size, no value without words. It is opened as a pull request; merging it publishes. The page shows totals as cards, each split as a bar chart (plain SVG, built at build time, numbers as text), a "How we count" section with the shown measures' definitions and what isn't counted, and is in the offline app shell and the footer. People check B95.
 7. ⏸ **Owner review** of the reports.
+8. **IR-7: where active users are** (§4.5, IR-30 to IR-35): count once per period at sign-in and sync from the request's country, region and city (nothing stored but the count and a *counted in <period>* flag); suburb from the user's site; measures, report builder filters, a province map and site points with the minimum group of 10; tests that no IP or area is stored per person.
+9. **IR-8: devices, use and hardware** (§4.6, IR-36 to IR-41): the daily device batch (visited, active, registered; lesson and tool use; learning actions); boards by type with the monthly scrambled distinct count and its deletion; expansion boards by driver, confirmed by the chip on live connections; measures and report filters; tests that no board ID, device ID or area is stored with a person and that each month's code and scrambled values are deleted.
 
 ## 13. AI · 14. Revenue · 15. Risks · 16. Owner actions
 
@@ -288,3 +316,5 @@ One PR per step; ⏸ marks a stop for review.
 | 0.18 | 2026-12-10 | Community project library measures (project library PL-d3, PL-11): `library_published` by phase, plus `library_shared` and `library_built` |
 | 0.20 | 2026-12-16 | Read to me plays built (voice VO-b2, VO-12): `voice_plays`, one per page read, counted anonymously on the phone and sent signed out, by item, voice (recording or phone), language and learner or adult |
 | 0.19 | 2026-12-16 | Inventory measures built (inventory IN-c4, IN-12): `inventory_kits` (kits held, not broken, by source, so sponsored kits can be set against all kits) and `inventory_organisations`, once a month; kits held in foundation reports too. An individual adult's My inventory is never counted |
+| 0.21 | 2026-12-20 | §4.5 where active users are (owner): counts by country, region and city from the request's IP area, read and dropped; suburb only from a user's site; never street level; minimum group 10; IR-30 to IR-35, IR-7 |
+| 0.22 | 2026-12-20 | §4.6 (owner): devices not signed in (visited, active, registered), lesson and tool use, learning actions, boards by type with a monthly scrambled distinct count, expansion boards by driver; IR-36 to IR-41, IR-8 |
