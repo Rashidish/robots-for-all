@@ -22,7 +22,7 @@
   }
   let { labels, profile }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
-  const fill = (key: string, n: string) => t(key).replace('{n}', n);
+  const fill = (key: string, n: string) => t(key).replaceAll('{n}', n);
 
   const name = $derived(t(profile.name));
   const firmware = $derived(profile.flash.firmware);
@@ -174,5 +174,23 @@
   }
   progress {
     width: 100%;
+  }
+  .secondary {
+    min-block-size: 44px;
+    padding-inline: var(--space-4, 1rem);
+    border: 1px solid var(--color-accent);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-link);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .secondary:hover {
+    background: var(--color-surface-2);
+  }
+  .secondary:disabled {
+    opacity: 0.6;
+    cursor: default;
   }
 </style>

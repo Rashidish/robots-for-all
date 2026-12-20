@@ -202,18 +202,58 @@ test.describe("the connected board's label (EL-j2c2)", () => {
 });
 
 test.describe('MicroPython on the board once (EL-j2d)', () => {
-  test('the set-up panel shows for a Pico and an ESP32, and says when the file is not on our site yet', async ({
-    page
-  }) => {
+  test('the Pico: the drive steps and our .uf2; none for the micro:bit', async ({ page }) => {
     await pretendBoard(page);
     await pythonFor(page, 'Raspberry Pi Pico');
     const setup = page.getByTestId('board-setup');
     await setup.getByText('First time? Put MicroPython on the Raspberry Pi Pico').click();
-    await expect(page.getByTestId('board-setup-no-file')).toBeVisible();
-    await expect(setup.getByRole('link')).toHaveCount(0);
-    await page.getByLabel('Board').selectOption({ label: 'ESP32 development board' });
-    await expect(setup).toContainText('First time? Put MicroPython on the ESP32 development board');
+    await expect(page.getByTestId('board-setup-steps')).toContainText('RPI-RP2');
+    await expect(page.getByTestId('board-setup-steps')).toContainText(
+      'use Send to the Raspberry Pi Pico'
+    );
+    await expect(setup).not.toContainText('{n}');
+    const link = setup.getByRole('link', { name: 'Download MicroPython 1.29.0' });
+    await expect(link).toHaveAttribute('href', '/firmware/pico-micropython-1.29.0.uf2');
+    const file = await page.request.get('/firmware/pico-micropython-1.29.0.uf2');
+    expect(file.ok()).toBe(true);
     await page.getByLabel('Board').selectOption({ label: 'BBC micro:bit V2' });
     await expect(setup).toHaveCount(0);
+  });
+
+  test('the ESP32: from a computer, or from this phone with esptool-js loaded only on the tap', async ({
+    page
+  }) => {
+    const fetched: string[] = [];
+    page.on('request', (r) => fetched.push(new URL(r.url()).pathname));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'serial', {
+        value: {
+          requestPort: async () => {
+            throw new DOMException('No port chosen', 'NotFoundError');
+          }
+        }
+      });
+    });
+    await pythonFor(page, 'ESP32 development board');
+    const setup = page.getByTestId('board-setup');
+    await setup.getByText('First time? Put MicroPython on the ESP32 development board').click();
+    await expect(page.getByTestId('board-setup-steps')).toContainText(
+      'esptool.py --chip esp32 write_flash -z 0x1000 esp32-micropython-1.29.0.bin'
+    );
+    await expect(setup.getByRole('link', { name: 'Download MicroPython 1.29.0' })).toHaveAttribute(
+      'href',
+      '/firmware/esp32-micropython-1.29.0.bin'
+    );
+    await setup.getByLabel('From this phone or tablet').check();
+    expect(fetched.some((f) => /\/_astro\/esptool\./.test(f))).toBe(false);
+    expect(fetched).not.toContain('/firmware/esp32-micropython-1.29.0.bin');
+    await setup.getByRole('button', { name: 'Set up the ESP32 development board' }).click();
+    // The file is checked and esptool-js loads; closing the port chooser is not an error.
+    await expect.poll(() => fetched.some((f) => /\/_astro\/esptool\./.test(f))).toBe(true);
+    expect(fetched).toContain('/firmware/esp32-micropython-1.29.0.bin');
+    await expect(
+      setup.getByRole('button', { name: 'Set up the ESP32 development board' })
+    ).toBeEnabled();
+    await expect(setup.getByRole('status')).toHaveText('');
   });
 });

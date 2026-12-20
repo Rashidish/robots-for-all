@@ -141,3 +141,26 @@ describe('setUpFromPhone', () => {
     expect(p.closed()).toBe(true);
   });
 });
+
+describe('the firmware files on our domain (EL-j2d2)', () => {
+  for (const id of ['microbit-v2', 'pico', 'esp32']) {
+    it(`${id}: the profile's file is served and matches its SHA-256`, async () => {
+      const fw = profile(id).flash.firmware;
+      expect(fw).not.toBeNull();
+      if (!fw) return;
+      const file = readFileSync(new URL(`../../public${fw.file}`, import.meta.url));
+      expect(await sha(new Uint8Array(file))).toBe(fw.sha256);
+      expect(fw.file).toContain(fw.version);
+    });
+  }
+  it('the Pico file is a UF2 and the ESP32 file starts with its image header', () => {
+    const read = (id: string) => {
+      const fw = profile(id).flash.firmware;
+      return fw
+        ? readFileSync(new URL(`../../public${fw.file}`, import.meta.url))
+        : Buffer.alloc(0);
+    };
+    expect(read('pico').subarray(0, 4).toString('latin1')).toBe('UF2\n');
+    expect(read('esp32')[0]).toBe(0xe9);
+  });
+});
