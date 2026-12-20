@@ -126,6 +126,16 @@ const BRAND = new Set([
   // The big screen's card edge and secondary text (big screen CI v1.1 §1).
   '#2a3b3e',
   '#a9babd',
+  // The newsletters only (brand §10): the night palette and section colours of The Build.
+  '#0a1630',
+  '#16305a',
+  '#24508a',
+  '#f7c11a',
+  '#3b2e05',
+  '#b9b0f2',
+  '#2b2466',
+  '#74b9bd',
+  '#0b2e33',
   // Errors only (brand §2.6), light and dark.
   '#b3261e',
   '#f2b8b5'

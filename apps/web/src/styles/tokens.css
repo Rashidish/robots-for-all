@@ -73,6 +73,29 @@
   --color-screen-muted: #a9babd;
   --color-screen-accent: #7fc9d0;
 
+  /* The Build (brand §10): only inside the newsletters. A magazine page is paper, so these
+     stay the same in dark mode. */
+  --color-build-night-1: #0a1630;
+  --color-build-night-2: #16305a;
+  --color-build-night-3: #24508a;
+  --color-build-paper: #ffffff;
+  --color-build-ink: #1e2a2c;
+  --color-build-muted: #5a6368;
+  --color-build-box: #f6f7f8;
+  --color-build-line: #e1e4e6;
+  --color-build-petrol: #06606a;
+  --color-build-gold: #f7c11a;
+  --color-build-on-gold: #3b2e05;
+  --color-build-lilac: #b9b0f2;
+  --color-build-on-lilac: #2b2466;
+  --color-build-aqua: #74b9bd;
+  --color-build-on-aqua: #0b2e33;
+  --color-build-blue: #1c4c80;
+  --color-build-violet: #463c8f;
+  --color-build-on-night: #ffffff;
+  --color-build-on-night-muted: #e1e4e6;
+  --font-serif: Georgia, Cambria, 'Times New Roman', serif;
+
   /* Errors only (brand §2.6: functional, always with words, never decoration). */
   --color-error: #b3261e;
 

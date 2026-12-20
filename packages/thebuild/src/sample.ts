@@ -70,7 +70,7 @@ export const SAMPLE: Learners = {
     headline: 'Robots on rhino patrol',
     standfirst:
       'Reserves are huge and the nights are dark. Sensors, drones and young coders are giving rangers a new pair of eyes.',
-    byline: 'Words: The Build team',
+    byline: 'The Build team',
     body: 'A rhino is easy to see in the day and almost impossible to find at night. Reserves are huge, some bigger than a city, and most trouble happens in the dark.\n\nFor years, rangers walked or drove for hours with torches. Now machines that never get tired help them watch.',
     steps: [
       { title: 'Sense', body: 'A camera that sees heat spots a warm body, even in the dark.' },
@@ -133,7 +133,7 @@ export const SAMPLE: Learners = {
       gears: 1,
       title: 'Draw with your car',
       story:
-        "Put the pen down and draw the first letter of your name, or a star like this one. The neatest drawing appears in next month's issue.",
+        "Put the pen down and draw the first letter of your name, or a star. The neatest drawing goes in next month's issue.",
       record: 'Best this month: a 5-point star'
     },
     {
@@ -142,7 +142,7 @@ export const SAMPLE: Learners = {
       gears: 2,
       title: 'The seed run',
       story:
-        'Get the seed to the garden in B3 without splashing through the puddle, then drive home to the farm. Plan it on the grid first.',
+        'Take the seed to the garden in B3 without driving through the puddle, then go home to the farm. Plan it first.',
       record: 'Record to beat: Bolts, 0:31.8'
     },
     {

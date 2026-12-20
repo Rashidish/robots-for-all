@@ -1,8 +1,8 @@
 # Spec: The Build by Robots For All (the newsletter as a magazine)
 
-> **Version:** 0.2 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design")
+> **Version:** 0.3 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
 > Builds on: the newsletter spec (`docs/specs/newsletter.md`, NL-0 to NL-11: issues, editor, two-person rule, Draft from this month, archive), the simulator worlds (`content/worlds`, `apps/web/src/code/world-draw.ts`), competitions results and leaderboards, the corporate identity (`docs/brand.md` §10, added from the hand-off's §6), CLAUDE.md §2, §7 and §10.
-> Mock-up: the hand-off's *The Build mock-up* (21 pictures; February 2027 sample issue). Kept outside the repository; the build follows it.
+> Mock-up: the Design canvas "Newsletter mock-ups: The Build" (pages "The Build · teachers, parents and clubs" and "The Build · for learners (A5 flipbook)", February 2027 sample issue, special edition, sponsor slot, alerts, sign-up, unsubscribe, dark mode). Kept outside the repository; the build follows it.
 
 ---
 
@@ -20,10 +20,10 @@ Content is half the world and half us: local and global STEM news and other peop
 1. Two editions, one issue a month, out on the 1st.
 2. The learners' edition is a magazine (8 A5 pages, flipbook), not an app feed.
 3. Every edition can be printed: a **Booklet to print** on every issue (adults, learners and, later, STEM Brief).
-4. Levels are **Starter · Pro · Expert**, never grades.
+4. Levels are **Starter · Pro · Expert**, never grades, and the three names stay in English in every language, like badge names (owner, 2026-12-20).
 5. "Learners who did it": a learner's **first name** appears only when **each parent opted in**; otherwise the item names the team and school. Outside stories use only what was publicly reported. No surnames, no photos of children.
 6. Serif headlines (system Georgia, then Cambria, then Times New Roman) and the night palette, **in the newsletters only** (brand §10).
-7. The parts masthead: BUILD drawn from parts (a bolted B, a magnet U, a battery I, an L of wire and plug, a gear D).
+7. The parts masthead is approved: BUILD drawn from parts (a bolted B, a magnet U, a battery I, an L of wire and plug, a gear D), kept as `brand/newsletter/the-build-masthead.svg` (taken from the mock-up's cover).
 8. The cover picture changes every month: a studio render of one of our builds on the night backdrop, from RaF Marketing.
 9. Issues are filled automatically from our own facts; people write the words and a second person approves (two-person rule). AI writing stays off for The Build.
 
@@ -50,12 +50,12 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 | ID | Requirement |
 |---|---|
 | TB-1 | The learners' edition is a set of **fixed-slot templates** (the 8 pages above). The back office fills the slots; the layout never shrinks the type. |
-| TB-2 | **Slot limits**, counted and warned in the editor and enforced at approval: News in brief headline ≤ 45 characters and body ≤ 110; Learners who did it headline ≤ 40 and body ≤ 160; robot articles ≤ 300 each and facts ≤ 60; mission stories ≤ 150; cover line ≤ 28; standfirsts ≤ 120; quiz questions ≤ 55 each. |
+| TB-2 | **Slot limits**, counted and warned in the editor and enforced at approval: News in brief headline ≤ 45 characters and body ≤ 110; Learners who did it headline ≤ 40 and body ≤ 130; robot articles ≤ 260 each and facts ≤ 60; mission stories ≤ 120; cover line ≤ 28; standfirsts ≤ 120; quiz questions ≤ 55 each. |
 | TB-3 | **Empty slots close up**: a missing news item closes its column; with fewer than three "Learners who did it" stories, Meet a maker grows; with no outside events, Coming up lists only ours. No placeholder text is ever published. |
 | TB-4 | **Draft from this month** fills our own facts: this month's robot and its lesson; the four missions the editor picks from **published worlds**, with level, gears and the leaderboard's record; confirmed public results (top 3, team nicknames); our events coming up. |
 | TB-5 | **Marketing's fields per issue** in the editor: cover render and cover line; cover story text, standfirst, pull quote and How it works steps, with its illustration; three robot articles and facts, with the robot cut-out; maker profile and portrait; quiz (3 questions and answers); spot the bug (code and answer); next month teaser; the From Robots For All note. |
 | TB-6 | **Child-safe items** for News in brief, Learners who did it and Coming up: typed in the editor now; filled from **intake cards marked child-safe** once intake cards exist (NL-e, the content-flow hand-off). |
-| TB-7 | **Checks that block approval**: a learner name without a recorded opt-in from each parent; an outside link (anything that isn't a path in our app); a picture marked as showing a face; a mission world that isn't published; a slot over its limit; a required slot empty with no close-up rule (cover, cover story, robot, back cover). Checked in the database, whoever saves. |
+| TB-7 | **Checks that block approval**: a learner name without a recorded opt-in from each parent; an outside link (anything that isn't a path in our app); a picture marked as showing a face; a mission world that isn't published; a slot over its limit; a picture without alt text; a required slot empty with no close-up rule (cover, cover story, robot, back cover). Checked in the database, whoever saves. |
 | TB-8 | **World pictures** are drawn at build time with `drawWorld()` from `content/worlds/<id>.json` (as SVG, for published worlds only), optionally with the trail (the pen for Art floor, the route for Dark tunnel). |
 | TB-9 | **Pictures** (cover render, robot cut-out, cover story illustration, maker portrait) are stored with the issue as small images (JPEG, PNG or SVG; each one marked *no faces* or *shows a face*), served only from our own domain. The whole issue, pictures included, is under **1.5 MB**, and loads only when opened. |
 | TB-10 | **The flipbook** at `/build/<yyyy-mm>/learners/`, for learner accounts: on a phone one page per screen with swipe; on a tablet or laptop two-page spreads with thumbnails and a **Class screen** button; reduced motion respected (no page-turn animation). |
@@ -66,6 +66,11 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 | TB-15 | Learners' edition rules: no outside links, no sponsor, no shop, no sign-up requests, no prices, no partner names without written permission; "micro:bit" as a word, never "LEGO"; only built features and published worlds. |
 | TB-16 | Every text pair passes WCAG 2.2 AA (gold only with ink `#3B2E05`, or as numbers on the night backdrop at 20 px or more); system fonts only; Lucide icons only; the pages are real text, not pictures of text. |
 | TB-17 | Two-person rule as built: then the issue publishes in the app on the 1st, and the booklet is made from the same pages. |
+| TB-18 | **Screen readers** (hand-off §3c): each page is real HTML text, an `<article>` named "Page 3 of 8: Learners who did it", in the template's reading order; the cover line is the `h1`, sections `h2`, stories `h3`; running heads and folios are hidden from screen readers; the masthead is one picture named "The Build"; decorative stars, tabs and rules are hidden; code is `<pre><code>`; every picture's alt text is required (world pictures get theirs from the world: "The Dark tunnel world: …"); information is never in colour alone (level chips carry their words, gears read "Difficulty 2 of 3", the winner is "1st"); the upside-down quiz answers are for the eye only, and a **Show answers** disclosure gives them to screen readers after the questions. The flipbook's controls are labelled buttons, with arrow keys, Home and End, a polite "Page 4 of 8" announcement and focus on the new page's heading; a **text-only view** (the whole issue as one page, under 100 KB) is linked from the viewer's first focus stop; zoom to 200% or a large font opens the reading view. The page-order PDF is tagged (the browser's print to PDF from the text pages); the imposed booklet is marked for printing. Axe runs on every template and the viewer at 360 px and A5; TalkBack and NVDA checks are in the test plan. |
+| TB-19 | **Dark mode** (hand-off §3d): the pages stay paper (never inverted), dimmed to 90% brightness in dark mode; the viewer's bars are night `#0A1630` in both modes; the reading view and text-only view follow the phone with the CI dark tokens (Read to me highlight `#3A3214`); the shelf is a night page in both modes; PDF and booklet always paper colours. The adult edition's sponsor logo sits on a white tile in dark mode. |
+| TB-20 | **isiZulu and longer languages** (hand-off §3e): every template fits with its sample words 15% longer (an automatic test); the editor shows each page per language side by side with a **fit meter** per slot, checked by rendering; isiZulu guide limits are the English ones + 30%; between +15% and +30% whole optional items drop in a set order per page (2: the 4th news item; 3: the 3rd story, then the names note to one line; 4: the byline; 6: the standfirst; 7: record lines join the level line, then Coming up shows 3 dates), proposed by the editor and confirmed by a person; text is never cut and type never shrinks; words wider than their column are flagged (a soft hyphen or a shorter line); The Build, by Robots For All, Robots For All, micro:bit, world names and Starter · Pro · Expert stay in English; one edition per language with `lang`; Read to me hides when the device has no voice for the language. |
+| TB-21 | **Special edition** (hand-off §2b, up to two a term): 4 A5 pages after a big event, out within 3 days: a cover with a gold SPECIAL EDITION band; the story with four big numbers, a team quote (nickname only) and the judges' notes as tips; the event's world drawn with `drawWorld()` and the winning run as a trail from the replay, with the full results table exactly as the public leaderboard (a hidden nickname shows as "Learner from <school>"); a back page with Your turn on the same world, every team thanked and the next challenge. One A4 sheet folded (front 4 \| 1, back 2 \| 3). Same checks as the monthly issue. |
+| TB-22 | **Around the newsletters** (hand-off §3b, adult edition only): the sponsor slot as one bordered block after the content (a small *This issue is supported by* label, a logo at most 120 × 40, one line, an untracked link) behind its switch; **single alerts** (one urgent item with a deadline, at most two a month, to adults who ticked Alerts; email with a gold deadline chip and *Stop alerts* and *Unsubscribe from everything*; WhatsApp as one approved template with STOP and START); the sign-up page gains a separate *alerts* tick and *Send me The Build*, nothing ticked at first, then a **Check your email** page with *send it again*; the unsubscribe page says the address is kept only on the do-not-send list and offers *Choose sections instead* and *Subscribe again*. |
 
 ## 5. Technical notes
 
@@ -86,11 +91,14 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 
 - **TB-a**: this spec, brand §10, the queue, the cover render optimised.
 - **TB-b**: the learners' edition in the database (slots, limits, checks), pictures, and the editor's fields and Draft from this month.
-- **TB-c**: the eight page templates and the world pictures at build.
-- **TB-d**: the flipbook, reading view and shelf, offline.
-- **TB-e**: Booklet to print for both editions, and How to print and fold.
+- **TB-c**: the eight page templates and the world pictures at build, with the parts masthead and the page structure for screen readers (TB-18), and the +15% fit test (TB-20).
+- **TB-d**: the flipbook, reading view and shelf, offline; the text-only view; dark mode (TB-19).
+- **TB-e**: Booklet to print for both editions, and How to print and fold; the tagged page-order PDF.
 - **TB-f**: names with each parent's opt-in (behind `child_names_in_newsletter`).
 - **TB-g**: intake cards fill the child-safe slots (after NL-e).
+- **TB-i**: the special edition (TB-21).
+- **TB-j**: the fit meter, the drop order and long-word flags in the editor (TB-20).
+- **TB-k**: around the newsletters: sponsor block, single alerts, sign-up and unsubscribe changes (TB-22).
 
 ## 8. Acceptance criteria
 
@@ -108,3 +116,4 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 |---|---|---|
 | 0.1 | 2026-12-20 | First version, from RaF Marketing's hand-off `the-build-design_v1.0.md` (owner's request to build it) (Claude Code) |
 | 0.2 | 2026-12-20 | TB-b built: migration 0326, `packages/thebuild` (slots, limits, close-up, checks, editor form, Draft from this month), Communications → The Build; mission records name a team and school only, never a learner's nickname (Claude Code) |
+| 0.3 | 2026-12-20 | Hand-off v1.6: tighter English limits (Learners who did it 130, robot articles 260, mission stories 120); Starter · Pro · Expert untranslated; the parts masthead approved; alt text required (TB-7); TB-18 screen readers, TB-19 dark mode, TB-20 isiZulu, TB-21 special edition, TB-22 around the newsletters; TB-c built (Claude Code) |

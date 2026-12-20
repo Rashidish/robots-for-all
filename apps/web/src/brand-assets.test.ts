@@ -16,7 +16,12 @@ describe('brand files', () => {
       'apps/web/public/icons/logo-reverse.svg',
       'brand/logo/RFA_logo_horizontal_reverse_no-tagline.svg'
     ],
+    [
+      'apps/web/public/icons/logo-stacked-reverse.svg',
+      'brand/logo/RFA_logo_stacked_reverse_no-tagline.svg'
+    ],
     ['apps/web/public/favicon.svg', 'brand/logo/RFA_mark_color.svg'],
+    ['apps/web/public/thebuild/masthead.svg', 'brand/newsletter/the-build-masthead.svg'],
     ['apps/web/public/icons/icon-192.png', 'brand/logo/RFA_app_icon_192.png'],
     ['apps/web/public/icons/icon-512.png', 'brand/logo/RFA_app_icon_512.png'],
     ['apps/web/public/icons/apple-touch-icon.png', 'brand/logo/RFA_app_icon_180.png']

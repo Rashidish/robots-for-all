@@ -34,14 +34,14 @@ describe('the learners edition checks (TB-2, TB-7)', () => {
     const l = copy();
     l.cover.line = 'Robots on rhino patrol at night';
     l.news[0] = { ...at(SAMPLE.news, 0), headline: 'x'.repeat(46) };
-    l.robot.articles[1] = { ...at(SAMPLE.robot.articles, 1), body: 'y'.repeat(301) };
-    l.missions[0] = { ...at(SAMPLE.missions, 0), story: 'z'.repeat(151) };
+    l.robot.articles[1] = { ...at(SAMPLE.robot.articles, 1), body: 'y'.repeat(261) };
+    l.missions[0] = { ...at(SAMPLE.missions, 0), story: 'z'.repeat(121) };
     l.back.quiz[2] = { q: 'q'.repeat(56), a: 'yes' };
     expect(problems(l, { worlds: WORLDS })).toEqual([
       'Cover line: 31 characters, at most 28',
       'News 1 headline: 46 characters, at most 45',
-      'Pro article: 301 characters, at most 300',
-      'Mission 1 story: 151 characters, at most 150',
+      'Pro article: 261 characters, at most 260',
+      'Mission 1 story: 121 characters, at most 120',
       'Quiz 3: 56 characters, at most 55'
     ]);
   });

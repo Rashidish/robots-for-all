@@ -5,6 +5,12 @@
 
 export const LEVELS = ['starter', 'pro', 'expert'] as const;
 export type Level = (typeof LEVELS)[number];
+/** The level names stay in English in every language, like badge names (owner, 2026-12-20). */
+export const LEVEL_NAMES: Record<Level, string> = {
+  starter: 'Starter',
+  pro: 'Pro',
+  expert: 'Expert'
+};
 
 /** A line to a page of our own app (never an outside link, TB-15): "/lessons/p1-crank-01/". */
 export interface Link {
@@ -97,7 +103,7 @@ export const LIMITS = {
   newsHeadline: 45,
   newsBody: 110,
   didHeadline: 40,
-  didBody: 160,
+  didBody: 130,
   pageHeadline: 40,
   makerName: 40,
   makerJob: 120,
@@ -111,10 +117,10 @@ export const LIMITS = {
   linkLabel: 60,
   robotLabel: 20,
   articleHeadline: 30,
-  articleBody: 300,
+  articleBody: 260,
   fact: 60,
   missionTitle: 30,
-  missionStory: 150,
+  missionStory: 120,
   record: 34,
   winnersTitle: 30,
   team: 16,
@@ -270,7 +276,7 @@ export function problems(l: Learners, ctx: Context = {}): string[] {
     most('Winners', l.winners.places.length, COUNTS.places);
     l.winners.places.forEach((p, i) => {
       text(`Place ${i + 1} team`, p.team, LIMITS.team);
-      text(`Place ${i + 1} result`, p.result, LIMITS.result);
+      text(`Place ${i + 1} result`, p.result, LIMITS.result, false);
     });
   }
   most('Coming up', l.coming.length, COUNTS.coming);

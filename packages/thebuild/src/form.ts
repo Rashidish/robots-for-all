@@ -173,7 +173,7 @@ export function editorPages(l: Learners): EditorPage[] {
           f(`winners.${i}.team`, `Place ${i + 1} team`, l.winners?.places[i]?.team, LIMITS.team),
           f(
             `winners.${i}.result`,
-            `Place ${i + 1} result`,
+            `Place ${i + 1} time or score (optional)`,
             l.winners?.places[i]?.result,
             LIMITS.result
           )
@@ -384,7 +384,8 @@ export function draftMonth(
                 : (p.organisation ?? (p.kind === 'adult' ? 'An adult' : 'A learner')),
               LIMITS.team
             ),
-            result: ['1st', '2nd', '3rd'][p.place - 1] ?? ''
+            // The page numbers the places; the time is typed from the leaderboard when wanted.
+            result: ''
           }))
       }
     : l.winners;

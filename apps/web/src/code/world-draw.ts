@@ -42,6 +42,8 @@ function pattern(ctx: CanvasRenderingContext2D, kind: Area['pattern'], colour: s
   const key = `${kind}|${colour}|${size}`;
   const cached = patterns.get(key);
   if (cached) return cached;
+  // Drawn at build time (The Build's mission pictures) there is no document: plain colour.
+  if (typeof document === 'undefined') return colour;
   // A plain canvas, not OffscreenCanvas: older phone browsers lack it.
   const tile = document.createElement('canvas');
   tile.width = size;

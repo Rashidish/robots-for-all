@@ -84,8 +84,8 @@ describe('Draft from this month (TB-10)', () => {
       'a team from [school] · 80 points'
     );
     expect(d.winners?.places).toEqual([
-      { team: 'Sparks', result: '1st' },
-      { team: '[school B]', result: '2nd' }
+      { team: 'Sparks', result: '' },
+      { team: '[school B]', result: '' }
     ]);
     expect(JSON.stringify(d)).not.toContain('zebra7');
     expect(d.coming.filter((c) => c.ours).map((c) => [c.date, c.what])).toEqual([

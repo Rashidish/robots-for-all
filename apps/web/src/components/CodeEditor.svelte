@@ -1220,6 +1220,14 @@
   }
 
   function openFromLink() {
+    // A mission on The Build's mission board (TB-4): "Play it → Simulator › <world>".
+    const mission = /^#world=([a-z]+(?:-[a-z]+)*)$/.exec(window.location.hash);
+    if (mission?.[1]) {
+      const id = mission[1];
+      history.replaceState(null, '', window.location.pathname);
+      void tick().then(() => sim?.showWorld(id));
+      return;
+    }
     const match =
       /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?(?:&stage=([1-4]))?(?:&checks=([a-z0-9.-]{1,80}))?(?:&machine=([a-z]+(?:-[a-z]+)*))?$/.exec(
         window.location.hash
