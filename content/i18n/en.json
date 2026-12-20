@@ -8211,6 +8211,7 @@
   "comp_names_bodies": "Which body the names are sent to",
   "comp_names_outside": "outside South Africa",
   "comp_names_outside_ask": "This body is outside South Africa",
+  "comp_names_wait_transfer": "Names sent outside South Africa also wait for our lawyer to check the transfer to that body. We can approve the rest without it.",
   "comp_names_level": "How much of the name",
   "comp_names_level_first": "First name only",
   "comp_names_level_first_initial": "First name and surname initial",

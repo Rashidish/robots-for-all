@@ -159,6 +159,7 @@
     name_level: string;
     names_until: string;
     other_bodies: string | null;
+    outside_sa?: boolean;
     yes: boolean | null;
   }
   let nameOffers = $state<NameOffer[]>([]);
@@ -947,7 +948,10 @@
                 .replace('{date}', nameDay(offer.names_until))}
             </p>
             {#if offer.other_bodies}
-              <p>{t('children_event_names_bodies')} {offer.other_bodies}</p>
+              <p>
+                {t('children_event_names_bodies')}
+                {offer.other_bodies}{offer.outside_sa ? ` (${t('comp_names_outside')})` : ''}
+              </p>
             {/if}
             <p class="muted">{t('children_event_names_safe')}</p>
             {#if offer.yes}

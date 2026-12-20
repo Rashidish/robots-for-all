@@ -52,7 +52,8 @@ test('a parent says yes to their child’s name at an event, then stops it', asy
               places: ['results', 'certificates'],
               name_level: 'first',
               names_until: '2027-03-01T10:00:00Z',
-              other_bodies: null,
+              other_bodies: 'An international robotics final',
+              outside_sa: true,
               yes
             }
           ])
@@ -74,6 +75,9 @@ test('a parent says yes to their child’s name at an event, then stops it', asy
     "Robot Club asks to show your child's name (First name only) on: Results and leaderboard, Certificates."
   );
   await expect(control).toContainText('No answer means no.');
+  await expect(control).toContainText(
+    'The name is also sent to: An international robotics final (outside South Africa)'
+  );
   expect(
     (await new AxeBuilder({ page }).include('[data-testid="event-names-control"]').analyze())
       .violations

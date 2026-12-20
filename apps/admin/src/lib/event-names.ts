@@ -44,6 +44,8 @@ export interface NameRequest {
   decided_at: string | null;
   decision_reason: string | null;
   names_until: string | null;
+  /** The lawyer's check of sending names outside South Africa (EN-7, migration 0322). */
+  transfer_check: { reference: string; recorded_at: string } | null;
 }
 
 /** The levels an approval may choose: the one asked for and any lower. */

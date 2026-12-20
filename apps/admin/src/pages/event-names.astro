@@ -3,7 +3,8 @@
 // 0319). The data protection officer checks each event's request to show children's names: that
 // the justification is real and the least name level is chosen. Approve (keeping or lowering the
 // level, places and days), or refuse, always with a reason; the database writes the audit log.
-// A body outside South Africa waits for the lawyer's transfer check (EN-7, comes with EN-c).
+// A body outside South Africa waits for the lawyer's transfer check (EN-7, migration 0322): the
+// officer records it here, with the reference of the lawyer's written advice, before approving.
 import Admin from '../layouts/Admin.astro';
 import {
   LEVEL_LABELS,
@@ -34,7 +35,18 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const req = list.requests.find((r) => r.id === String(form.get('request') ?? ''));
   if (!req || req.status !== 'asked') error = 'That request is not waiting for a decision.';
-  else {
+  else if (form.get('decision') === 'transfer') {
+    const reference = String(form.get('reference') ?? '').trim();
+    if (reference.length < 5) error = "Give the reference of the lawyer's written advice.";
+    else {
+      const { error: e } = await supabase.rpc('record_event_names_transfer_check', {
+        p_id: req.id,
+        p_reference: reference
+      });
+      if (e) error = e.message;
+      else notice = 'Transfer check recorded. The request can now be decided.';
+    }
+  } else {
     const d = readDecision(form, req);
     if ('error' in d) error = d.error;
     else {
@@ -49,7 +61,7 @@ if (Astro.request.method === 'POST') {
       if (e) error = e.message;
       else
         notice = d.approve
-          ? 'Approved. The organiser sees it; parents are asked next (comes with EN-b).'
+          ? 'Approved. The organiser sees it, and each parent is asked in their inbox.'
           : 'Refused. The organiser sees your reason.';
     }
   }
@@ -110,12 +122,19 @@ const places = (r: NameRequest) => r.places.map((p) => PLACE_LABELS[p]).join(', 
               <dt>Sent to</dt>
               <dd>
                 {r.other_bodies}
-                {r.outside_sa && (
-                  <strong class="flag">
-                    {' '}
-                    ⚑ outside South Africa: waits for the lawyer's transfer check
-                  </strong>
-                )}
+                {r.outside_sa &&
+                  (r.transfer_check ? (
+                    <span data-testid="names-transfer-done">
+                      {' '}
+                      (outside South Africa: the lawyer's transfer check was recorded{' '}
+                      {day(r.transfer_check.recorded_at)}, {r.transfer_check.reference})
+                    </span>
+                  ) : (
+                    <strong class="flag">
+                      {' '}
+                      ⚑ outside South Africa: waits for the lawyer's transfer check
+                    </strong>
+                  ))}
               </dd>
             </>
           )}
@@ -124,6 +143,23 @@ const places = (r: NameRequest) => r.places.map((p) => PLACE_LABELS[p]).join(', 
           <dt>Days after the event</dt>
           <dd>{r.days}</dd>
         </dl>
+        {r.outside_sa && !r.transfer_check && (
+          <fieldset data-testid="names-transfer">
+            <legend>The lawyer's transfer check (POPIA s72)</legend>
+            <p>
+              Sending names outside South Africa can't be approved until the lawyer has checked the
+              transfer to this body. Record the reference of the lawyer's written advice, or approve
+              without <em>Sent to another body</em>.
+            </p>
+            <label>
+              Reference of the lawyer's advice
+              <input name="reference" minlength="5" maxlength="300" />
+            </label>
+            <button type="submit" name="decision" value="transfer" class="secondary" formnovalidate>
+              Record the transfer check
+            </button>
+          </fieldset>
+        )}
         <fieldset>
           <legend>If you approve</legend>
           <label>

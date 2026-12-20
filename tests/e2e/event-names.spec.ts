@@ -116,3 +116,27 @@ test('an approved request shows the reason and until when names can show', async
   await expect(req).toContainText('First name only');
   await check(page);
 });
+
+test('names sent outside South Africa wait for the lawyer’s transfer check (EN-7)', async ({
+  page
+}) => {
+  const asked = {
+    id: 'r1',
+    status: 'asked',
+    justification: 'Our winners go to an international final that registers first names.',
+    places: ['results', 'other_body'],
+    name_level: 'first',
+    days: 90,
+    other_bodies: 'An international robotics final',
+    outside_sa: true,
+    decision_reason: null,
+    names_until: null,
+    transfer_check: null
+  };
+  mock(page, { switch_on: true, live: false, request: asked });
+  await page.goto(`/competitions/names/?c=${ID}`);
+  const req = page.getByTestId('names-request');
+  await expect(req).toContainText('An international robotics final (outside South Africa)');
+  await expect(page.getByTestId('names-wait-transfer')).toContainText('lawyer');
+  await check(page);
+});

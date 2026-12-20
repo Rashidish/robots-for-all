@@ -17,7 +17,8 @@ const req: NameRequest = {
   asked_at: '2026-12-20T08:00:00Z',
   decided_at: null,
   decision_reason: null,
-  names_until: null
+  names_until: null,
+  transfer_check: null
 };
 const form = (fields: [string, string][]) => {
   const f = new FormData();

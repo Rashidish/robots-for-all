@@ -17,6 +17,8 @@
     days: number;
     other_bodies: string | null;
     outside_sa: boolean;
+    /** EN-c (migration 0322): the lawyer's check of sending names outside South Africa. */
+    transfer_check?: { reference: string; recorded_at: string } | null;
     decision_reason: string | null;
     names_until: string | null;
   }
@@ -136,6 +138,9 @@
       <section class="card" aria-labelledby="names-request-title" data-testid="names-request">
         <h3 id="names-request-title">{t('comp_names_your_request')}</h3>
         <p><strong>{t(`comp_names_status_${data.request.status}`)}</strong></p>
+        {#if data.request.status === 'asked' && data.request.outside_sa && !data.request.transfer_check}
+          <p data-testid="names-wait-transfer">{t('comp_names_wait_transfer')}</p>
+        {/if}
         {#if data.request.status === 'approved' && data.request.names_until}
           <p>
             {(data.live ? t('comp_names_live') : t('comp_names_not_live')).replace(
