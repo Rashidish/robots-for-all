@@ -3,7 +3,7 @@
   // as plain text, page by page, in the phone's own colours; no pictures, no page layout, and
   // under 100 KB. Linked from the flipbook's first focus stop. The quiz answers stay folded.
   import { onMount } from 'svelte';
-  import type { BuildIssue } from '../../thebuild/reader';
+  import { type BuildIssue, edition } from '../../thebuild/reader';
   import { magazineAddress, openIssue } from '../../thebuild/open';
   import { readingStories } from '../../thebuild/stories';
 
@@ -31,15 +31,26 @@
   let status = $state<'loading' | 'ready' | 'signed-out' | 'missing' | 'forbidden'>('loading');
   let offline = $state(false);
   let back = $state('');
+  const SPECIAL_TITLES = [
+    'build_special_cover',
+    'build_special_story',
+    'build_special_run',
+    'build_back'
+  ];
+  const ed = $derived(issue ? edition(issue.learners) : null);
   const stories = $derived(issue ? readingStories(issue.learners, t, fill) : []);
+  const pageName = (n: number) =>
+    ed?.special
+      ? fill('build_page_special', { n, title: t(SPECIAL_TITLES[n - 1] ?? '') })
+      : fill('build_page', { n, title: t(TITLES[n - 1] ?? '') });
   const pages = $derived(
-    [1, 2, 3, 4, 5, 6, 7, 8]
+    Array.from({ length: ed?.pages ?? 8 }, (_, i) => i + 1)
       .map((n) => ({ n, stories: stories.filter((s) => s.page === n) }))
       .filter((p) => p.stories.length)
   );
   const answers = $derived(
-    issue
-      ? `${issue.learners.back.quiz.map((q, i) => `${i + 1}. ${q.a}`).join(' · ')} · ${t('build_answer_bug')} ${issue.learners.back.bug.answer}`
+    ed && !ed.special
+      ? `${ed.monthly.back.quiz.map((q, i) => `${i + 1}. ${q.a}`).join(' · ')} · ${t('build_answer_bug')} ${ed.monthly.back.bug.answer}`
       : ''
   );
 
@@ -72,7 +83,7 @@
     {#each pages as page (page.n)}
       <section aria-labelledby={`text-page-${page.n}`}>
         <h2 id={`text-page-${page.n}`}>
-          {fill('build_page', { n: page.n, title: t(TITLES[page.n - 1] ?? '') })}
+          {pageName(page.n)}
         </h2>
         {#each page.stories as story (story.id)}
           <article>
@@ -80,7 +91,7 @@
             <h3>{story.title}</h3>
             {#each story.paragraphs as p, i (i)}<p>{p}</p>{/each}
             {#if story.code}<pre><code>{story.code}</code></pre>{/if}
-            {#if story.id === 'quiz'}
+            {#if story.id === 'quiz' && answers}
               <details>
                 <summary>{t('build_show_answers')}</summary>
                 <p>{answers}</p>

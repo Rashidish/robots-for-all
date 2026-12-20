@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAMPLE } from '../../../../packages/thebuild/src/sample';
+import { SAMPLE, SPECIAL_SAMPLE } from '../../../../packages/thebuild/src/sample';
 import { readingStories } from './stories';
 import { loadSize, saveSize, voiceFor, wantsBigText } from './reading';
 
@@ -69,5 +69,24 @@ describe('The Build reading settings', () => {
     expect(wantsBigText(24, 360, 360)).toBe(true);
     expect(wantsBigText(16, 1280, 640)).toBe(true);
     expect(wantsBigText(16, 0, 0)).toBe(false);
+  });
+
+  it('reads a special edition over its four pages, the results row by row', () => {
+    const sp = readingStories(SPECIAL_SAMPLE, t, fill);
+    expect(sp.map((s) => s.id)).toEqual([
+      'cover',
+      'story',
+      'tips',
+      'missions',
+      'results',
+      'turn',
+      'thanks',
+      'next'
+    ]);
+    expect(new Set(sp.map((s) => s.page))).toEqual(new Set([1, 2, 3, 4]));
+    const results = sp.find((s) => s.id === 'results');
+    expect(results?.paragraphs[0]).toContain('[build_special_winner]');
+    expect(results?.paragraphs).toHaveLength(SPECIAL_SAMPLE.run.results.length + 1);
+    expect(sp.find((s) => s.id === 'turn')?.paragraphs[0]).toContain('Starter · Pro · Expert');
   });
 });

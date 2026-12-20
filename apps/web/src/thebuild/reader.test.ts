@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { SAMPLE, SPECIAL_SAMPLE } from '../../../../packages/thebuild/src/sample';
 import {
   collect,
   collected,
   comingSlots,
+  edition,
   isCollected,
   issueHref,
   loadIssue,
@@ -33,12 +35,22 @@ function cacheStorage() {
 }
 
 describe('The Build reader', () => {
+  it('tells a special edition (4 pages) from a monthly issue (8)', () => {
+    expect(edition(SAMPLE)).toMatchObject({ monthly: SAMPLE, special: null, pages: 8 });
+    const sp = edition(SPECIAL_SAMPLE);
+    expect(sp.special).toBe(SPECIAL_SAMPLE);
+    expect(sp.pages).toBe(4);
+    expect(sp.monthly.cover.line).toBe('');
+  });
+
   it('reads the month and special edition from the address', () => {
     expect(monthFromAddress('/build/2027-02/learners/')).toBe('2027-02');
     expect(monthFromAddress('/zu/build/2027-02/learners/')).toBe('2027-02');
     expect(monthFromAddress('/build/2027-02-s1/learners/')).toBe('2027-02');
     expect(specialFromAddress('/build/2027-02-s1/learners/')).toBe(1);
     expect(specialFromAddress('/build/2027-02/learners/')).toBe(0);
+    expect(specialFromAddress('/build-issue/', '?month=2027-02&special=2')).toBe(2);
+    expect(specialFromAddress('/build-issue/', '?special=x')).toBe(0);
     expect(monthFromAddress('/build-issue/', '?month=2027-03')).toBe('2027-03');
     expect(monthFromAddress('/build/2027-13/learners/')).toBeNull();
     expect(monthFromAddress('/build/')).toBeNull();

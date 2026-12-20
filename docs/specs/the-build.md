@@ -1,6 +1,6 @@
 # Spec: The Build by Robots For All (the newsletter as a magazine)
 
-> **Version:** 0.8 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
+> **Version:** 0.9 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
 > Builds on: the newsletter spec (`docs/specs/newsletter.md`, NL-0 to NL-11: issues, editor, two-person rule, Draft from this month, archive), the simulator worlds (`content/worlds`, `apps/web/src/code/world-draw.ts`), competitions results and leaderboards, the corporate identity (`docs/brand.md` §10, added from the hand-off's §6), CLAUDE.md §2, §7 and §10.
 > Mock-up: the Design canvas "Newsletter mock-ups: The Build" (pages "The Build · teachers, parents and clubs" and "The Build · for learners (A5 flipbook)", February 2027 sample issue, special edition, sponsor slot, alerts, sign-up, unsubscribe, dark mode). Kept outside the repository; the build follows it.
 
@@ -121,6 +121,7 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 | 0.3 | 2026-12-20 | Hand-off v1.6: tighter English limits (Learners who did it 130, robot articles 260, mission stories 120); Starter · Pro · Expert untranslated; the parts masthead approved; alt text required (TB-7); TB-18 screen readers, TB-19 dark mode, TB-20 isiZulu, TB-21 special edition, TB-22 around the newsletters; TB-c built (Claude Code) |
 | 0.7 | 2026-12-20 | TB-e2 built (Claude Code): the adult edition's Booklet to print |
 | 0.8 | 2026-12-20 | TB-i1 built (Claude Code): the special edition's format, checks and four page templates; the back page thanks every team in a plain line (no badge for taking part yet) |
+| 0.9 | 2026-12-20 | TB-i2a built (Claude Code): the special edition in the flipbook, shelf, reading and text views and the one-sheet booklet |
 | 0.6 | 2026-12-20 | TB-e split into TB-e1 (learners' booklet, page order, How to print and fold; built by Claude Code) and TB-e2 (adult edition booklet) |
 | 0.5 | 2026-12-20 | TB-d2 built (Claude Code): reading view and text-only view |
 | 0.4 | 2026-12-20 | TB-d split into TB-d1 (flipbook, shelf, offline, built by Claude Code) and TB-d2 (reading view, text-only view) |

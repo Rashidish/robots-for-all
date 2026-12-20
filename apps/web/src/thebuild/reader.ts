@@ -2,7 +2,8 @@
 // an issue come from the database through /db/ (migration 0327); an issue opened once is kept in
 // this device's cache so it reads with no signal, and the months opened are the shelf's
 // "collected" issues. Nothing about reading is sent anywhere.
-import type { Learners, PictureSlot } from '../../../../packages/thebuild/src/issue';
+import { blank, type Learners, type PictureSlot } from '../../../../packages/thebuild/src/issue';
+import { isSpecial, type Special } from '../../../../packages/thebuild/src/special';
 
 export interface ShelfIssue {
   month: string;
@@ -20,8 +21,23 @@ export interface BuildIssue {
   special: number;
   number: number | null;
   lang: string;
-  learners: Learners;
+  /** The monthly issue's slots, or a special edition's (TB-21). */
+  learners: Learners | Special;
   pictures: Partial<Record<PictureSlot, { src: string; alt: string }>>;
+}
+
+/**
+ * What the magazine needs to draw an issue: the monthly slots (blank for a special edition), the
+ * special edition if it is one, and its number of pages (8, or 4 for a special edition).
+ */
+export function edition(learners: Learners | Special): {
+  monthly: Learners;
+  special: Special | null;
+  pages: 4 | 8;
+} {
+  return isSpecial(learners)
+    ? { monthly: blank(), special: learners, pages: 4 }
+    : { monthly: learners, special: null, pages: 8 };
 }
 
 /** The cache that keeps opened issues (never cleared by a new version of the site). */
@@ -38,10 +54,11 @@ export function monthFromAddress(path: string, search = ''): string | null {
   return month && MONTH.test(month) ? month : null;
 }
 
-/** The special edition number in the address ("/build/2027-02-s1/learners/"), else 0. */
-export function specialFromAddress(path: string): number {
+/** The special edition number in the address ("/build/2027-02-s1/learners/", or ?special=), else 0. */
+export function specialFromAddress(path: string, search = ''): number {
   const m = /\/build\/\d{4}-\d{2}-s(\d)\/learners\/?$/.exec(path);
-  return m ? Number(m[1]) : 0;
+  const n = m?.[1] ?? new URLSearchParams(search).get('special') ?? '0';
+  return /^[1-9]$/.test(n) ? Number(n) : 0;
 }
 
 /** The address of an issue in the flipbook. */

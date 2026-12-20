@@ -8,7 +8,7 @@
   // Printing is counted anonymously (paper use, print kind newsletter) when "counting" is on.
   import { onMount, tick } from 'svelte';
   import Magazine from './Magazine.svelte';
-  import type { BuildIssue } from '../../thebuild/reader';
+  import { type BuildIssue, edition } from '../../thebuild/reader';
   import { magazineAddress, openIssue, viewAddress } from '../../thebuild/open';
   import { bookletSheets, impose, printItem } from '../../thebuild/booklet';
 
@@ -24,14 +24,16 @@
   const fill = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
   const prefix = lang === 'en' ? '' : `/${lang}`;
-  const PAGES = 8;
-  const sides = impose(PAGES);
 
   let issue = $state<BuildIssue | null>(null);
   let status = $state<'loading' | 'ready' | 'signed-out' | 'missing' | 'forbidden'>('loading');
   let ink = $state<'colour' | 'bw'>('colour');
   let back = $state('');
   let other = $state('');
+  const ed = $derived(issue ? edition(issue.learners) : null);
+  // Eight pages are two A4 sheets; a special edition's four are one (4 | 1, 2 | 3).
+  const PAGES = $derived(ed?.pages ?? 8);
+  const sides = $derived(impose(PAGES));
 
   onMount(async () => {
     back = magazineAddress();
@@ -109,7 +111,8 @@
               <div class="half">
                 <Magazine
                   {labels}
-                  issue={issue.learners}
+                  issue={ed?.monthly ?? issue.learners}
+                  special={ed?.special ?? null}
                   month={issue.month}
                   number={issue.number ?? 1}
                   lang={issue.lang}
@@ -126,7 +129,8 @@
     <div class={ink === 'bw' ? 'in-order bw' : 'in-order'}>
       <Magazine
         {labels}
-        issue={issue.learners}
+        issue={ed?.monthly ?? issue.learners}
+        special={ed?.special ?? null}
         month={issue.month}
         number={issue.number ?? 1}
         lang={issue.lang}

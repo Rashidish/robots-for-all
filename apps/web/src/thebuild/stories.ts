@@ -2,7 +2,8 @@
 // view shows one at a time, with the Next box, and what the text-only view lists. Each story
 // knows its page and the heading the flipbook shows for it, so tapping that box (or pressing
 // Enter on its heading) opens it. The quiz answers stay out: they wait behind Show answers.
-import { LEVEL_NAMES, type Learners } from '../../../../packages/thebuild/src/issue';
+import { LEVEL_NAMES, LEVELS, type Learners } from '../../../../packages/thebuild/src/issue';
+import { isSpecial, type Special } from '../../../../packages/thebuild/src/special';
 
 export interface Story {
   id: string;
@@ -24,11 +25,11 @@ const split = (s: string) =>
 const some = (...xs: (string | null | undefined)[]) =>
   xs.map((x) => x?.trim() ?? '').filter(Boolean);
 
-export function readingStories(
-  issue: Learners,
-  t: (key: string) => string,
-  fill: (key: string, vars: Record<string, string | number>) => string
-): Story[] {
+type T = (key: string) => string;
+type Fill = (key: string, vars: Record<string, string | number>) => string;
+
+export function readingStories(issue: Learners | Special, t: T, fill: Fill): Story[] {
+  if (isSpecial(issue)) return specialStories(issue, t, fill);
   const out: Story[] = [];
   const add = (s: Story) => {
     if (s.title.trim() && (s.paragraphs.length || s.code)) out.push(s);
@@ -140,6 +141,86 @@ export function readingStories(
     kicker: t('build_next'),
     title: issue.back.teaser.headline,
     paragraphs: some(issue.back.teaser.deck)
+  });
+  return out;
+}
+
+/** A special edition's four pages in reading order (TB-21). The results table reads row by row. */
+function specialStories(sp: Special, t: T, fill: Fill): Story[] {
+  const out: Story[] = [];
+  const add = (s: Story) => {
+    if (s.title.trim() && s.paragraphs.length) out.push(s);
+  };
+  const world = t(`world_${sp.event.world.replaceAll('-', '_')}_name`);
+  add({
+    id: 'cover',
+    page: 1,
+    kicker: fill('build_special_band', { event: sp.event.name }),
+    title: sp.cover.line,
+    paragraphs: some(sp.cover.deck)
+  });
+  add({
+    id: 'story',
+    page: 2,
+    kicker: sp.event.name,
+    title: sp.story.headline,
+    paragraphs: [
+      ...some(sp.story.standfirst),
+      ...split(sp.story.body),
+      ...sp.story.numbers.filter((n) => n.value.trim()).map((n) => `${n.value}: ${n.label}`),
+      ...some(sp.story.quote && `“${sp.story.quote}” (${sp.story.quoteBy})`)
+    ]
+  });
+  add({
+    id: 'tips',
+    page: 2,
+    kicker: t('build_special_tips_intro'),
+    title: t('build_special_tips'),
+    paragraphs: some(...sp.story.tips).map((tip, i) => `${i + 1}. ${tip}`)
+  });
+  add({
+    id: 'missions',
+    page: 3,
+    kicker: t('build_special_teaser_run'),
+    title: t('build_special_missions'),
+    paragraphs: some(...sp.run.missions).map((m, i) => `${i + 1}. ${m}`)
+  });
+  add({
+    id: 'results',
+    page: 3,
+    kicker: '',
+    title: t('build_special_results'),
+    paragraphs: [
+      ...sp.run.results.map(
+        (r, i) =>
+          `${r.rank}. ${r.team}${i === 0 ? ` (${t('build_special_winner')})` : ''} · ${r.where} · ${r.time} · ${r.points} ${t('build_special_points')}`
+      ),
+      ...some(sp.run.scoring && fill('build_special_scoring', { rule: sp.run.scoring }))
+    ]
+  });
+  add({
+    id: 'turn',
+    page: 4,
+    kicker: t('build_special_teaser_turn'),
+    title: t('build_special_turn_title'),
+    paragraphs: [
+      `${fill('build_special_turn_body', { world })} ${LEVELS.map((l) => LEVEL_NAMES[l]).join(' · ')}`,
+      ...some(sp.back.record && `${t('build_special_record')}: ${sp.back.record}`)
+    ]
+  });
+  add({
+    id: 'thanks',
+    page: 4,
+    kicker: '',
+    title: t('build_special_thanks'),
+    paragraphs: [...some(sp.back.teams.join(' · ')), t('build_special_thanks_line')]
+  });
+  add({
+    id: 'next',
+    page: 4,
+    kicker: t('build_special_next'),
+    title: sp.back.next.headline,
+    paragraphs: some(sp.back.next.deck)
   });
   return out;
 }

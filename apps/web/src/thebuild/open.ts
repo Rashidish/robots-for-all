@@ -16,7 +16,7 @@ export type Opened =
 
 export async function openIssue(lang: string): Promise<Opened> {
   const month = monthFromAddress(location.pathname, location.search);
-  const special = specialFromAddress(location.pathname);
+  const special = specialFromAddress(location.pathname, location.search);
   if (!month) return { state: 'missing', issue: null, offline: false };
   const reader = await whoEnters();
   const cache = 'caches' in window ? window.caches : null;

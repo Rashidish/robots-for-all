@@ -9,7 +9,7 @@
   import { onMount, tick } from 'svelte';
   import Magazine from './Magazine.svelte';
   import ReadingView from './ReadingView.svelte';
-  import { type BuildIssue, viewOf, views } from '../../thebuild/reader';
+  import { type BuildIssue, edition, viewOf, views } from '../../thebuild/reader';
   import { bookletAddress, openIssue, textAddress } from '../../thebuild/open';
   import { readingStories } from '../../thebuild/stories';
   import { wantsBigText } from '../../thebuild/reading';
@@ -25,7 +25,6 @@
   const fill = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
   const prefix = lang === 'en' ? '' : `/${lang}`;
-  const PAGES = 8;
 
   let issue = $state<BuildIssue | null>(null);
   let status = $state<'loading' | 'ready' | 'signed-out' | 'missing' | 'forbidden'>('loading');
@@ -41,6 +40,8 @@
   let textHref = $state('?view=text');
   let bookletHref = $state('?view=booklet');
 
+  const ed = $derived(issue ? edition(issue.learners) : null);
+  const PAGES = $derived(ed?.pages ?? 8);
   const list = $derived(views(PAGES, wide));
   const shown = $derived(list[at] ?? [1]);
   const where = $derived(
@@ -235,7 +236,8 @@
     >
       <Magazine
         {labels}
-        issue={issue.learners}
+        issue={ed?.monthly ?? issue.learners}
+        special={ed?.special ?? null}
         month={issue.month}
         number={issue.number ?? 1}
         lang={issue.lang}
