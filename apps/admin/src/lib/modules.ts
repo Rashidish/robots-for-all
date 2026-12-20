@@ -72,6 +72,7 @@ export const MODULE_LABELS: Record<string, string> = {
   event_exhibition: 'Events: exhibition',
   event_shifts: 'Events: volunteer shifts',
   event_feedback: 'Events: feedback survey',
+  event_impact: 'Events: post-event impact report',
   parent_engagement: 'Parent engagement: weekly question, Try at home',
   parent_whatsapp: 'Parent channel: WhatsApp',
   parent_sms: 'Parent channel: SMS',

@@ -1,0 +1,37 @@
+---
+// Event builder EV-58 (EV-k3d; docs/specs/event-builder.md): an event's post-event impact report,
+// /competitions/impact/?c=<id>: the published report for anyone who can see the event, and the
+// organiser's figures, story and publishing (the database checks it).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { competitionsShown } from '../../site';
+
+const open = competitionsShown();
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('comp_'))
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+---
+
+<BaseLayout title={m.comp_imp_title()}>
+  <h1>{m.comp_imp_title()}</h1>
+  <p>{m.comp_imp_intro()}</p>
+  {open ? (
+    <div id="impact" data-labels={JSON.stringify(labels)}>
+      <p>{m.comp_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.comp_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('impact');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../../competitions/event-start').then(({ start }) =>
+      start(target, labels, 'impact')
+    );
+  }
+</script>

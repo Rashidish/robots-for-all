@@ -1179,3 +1179,44 @@ export const feedbackSurvey = block({
 });
 
 LIBRARY.push(feedbackSurvey);
+
+// --- New blocks (EV-58), fifth set: the post-event impact report (EV-k3d)
+
+/** The figures the impact report shows, in order (migration 0299, event_impact_figures). */
+export const IMPACT_FIGURES = [
+  'teams',
+  'teams_arrived',
+  'participants',
+  'female',
+  'male',
+  'schools',
+  'categories',
+  'people_at_door',
+  'tickets',
+  'staff',
+  'shift_hours',
+  'sessions',
+  'stands',
+  'awards',
+  'feedback_answers',
+  'feedback_stars'
+] as const;
+
+export const impactReport = block({
+  id: 'impact_report',
+  version: 1,
+  role: 'results',
+  about:
+    "A post-event impact report: counts from the event's own records (teams, learners who took part with female and male, schools, people at the door, tickets, staff and shift hours, sessions, stands, awards, feedback), people counted only in groups of the minimum size, and the organiser's few words. Published, it is frozen and shows on the event's public impact page.",
+  screens: ['impact report (organiser)', 'impact page (public)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ["the organiser's story", 'a frozen copy of the figures once published'],
+  module: 'event_impact',
+  requires: ['registration'],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(impactReport);
