@@ -1,7 +1,8 @@
 // Event builder EV-47 (migrations 0288 to 0290): the organiser chooses event services and a
 // package, sees the total, orders by invoice or card, and pays by card through the shop service.
 // The database works out every total again (packages/db event-services tests). EV-56: the
-// preview of event day and its dry run; EV-59: the cart saved as the organisation's template.
+// preview of event day and its dry run; EV-59: the cart saved as the organisation's template;
+// EV-60: a template offered to other organisers, and a listed one used to fill the cart.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -55,11 +56,20 @@ const items = [
 function mock(
   page: Page,
   ordered: { method: string } | null = null,
-  templates: { id: string; name: string; items: string[] }[] | null = null
+  templates: { id: string; name: string; items: string[] }[] | null = null,
+  listed: unknown[] = []
 ) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   let order = ordered;
   let mine = templates;
+  let offers: {
+    id: string;
+    template: string;
+    name: string;
+    status: string;
+    note: null;
+    uses: number;
+  }[] = [];
   void page.route('**/db/**', async (route: Route) => {
     const fn = route.request().url().split('/').pop() ?? '';
     const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
@@ -71,6 +81,19 @@ function mock(
         ...mine,
         { id: 't2', name: String(body['p_name']), items: body['p_items'] as string[] }
       ];
+    if (fn === 'offer_event_template')
+      offers = [
+        {
+          id: 'o1',
+          template: String(body['p_template']),
+          name: 'League Day 2026',
+          status: 'in_review',
+          note: null,
+          uses: 0
+        }
+      ];
+    if (fn === 'take_down_my_shared_template')
+      offers = offers.map((o) => ({ ...o, status: 'taken_down' }));
     if (fn === 'delete_my_event_template' && mine) mine = mine.filter((m) => m.id !== body['p_id']);
     const placed = order && {
       reference: REF,
@@ -105,7 +128,11 @@ function mock(
             ? ID
             : fn === 'my_event_templates'
               ? mine
-              : null;
+              : fn === 'my_shared_templates'
+                ? offers
+                : fn === 'listed_event_templates'
+                  ? listed
+                  : null;
     await route.fulfill({ json: reply });
   });
   return calls;
@@ -239,4 +266,53 @@ test('the organiser saves the cart as a template and fills the cart from it', as
   await mine.getByRole('button', { name: 'Delete' }).first().click();
   await expect(page.getByRole('status')).toContainText('Template deleted.');
   await expect(mine).not.toContainText('League Day 2026');
+});
+
+test('the organiser offers a template to others and fills the cart from a shared one', async ({
+  page
+}) => {
+  await signIn(page);
+  const calls = mock(
+    page,
+    null,
+    [{ id: 't1', name: 'League Day 2026', items: ['registration'] }],
+    [
+      {
+        id: 's1',
+        name: 'Club sumo night',
+        about: 'A short evening of timed runs for a club.',
+        items: ['registration', 'timed_run'],
+        by: 'Riverside Robotics Club',
+        uses: 4
+      }
+    ]
+  );
+  await page.goto(`/competitions/services/?c=${ID}`);
+  const shared = page.getByTestId('shared-templates');
+  await expect(shared).toContainText('by Riverside Robotics Club');
+  await shared.getByRole('button', { name: 'Use this template' }).click();
+  await expect(page.getByLabel('Timed runs')).toBeChecked();
+  expect(calls.find((c) => c.fn === 'count_shared_template_use')?.body).toEqual({
+    p_comp: ID,
+    p_id: 's1'
+  });
+  const mine = page.getByTestId('my-templates');
+  await mine.getByRole('button', { name: 'Offer to other organisers' }).click();
+  await mine.getByLabel('What is this template for?').fill('Too short');
+  await mine.getByRole('button', { name: 'Send for review' }).click();
+  await expect(page.getByRole('alert')).toContainText('10 to 300');
+  await mine.getByLabel('What is this template for?').fill('A league day for six schools.');
+  await mine.getByRole('button', { name: 'Send for review' }).click();
+  await expect(page.getByRole('status')).toContainText('Sent for review');
+  expect(calls.find((c) => c.fn === 'offer_event_template')?.body).toEqual({
+    p_comp: ID,
+    p_template: 't1',
+    p_about: 'A league day for six schools.'
+  });
+  const offers = page.getByTestId('my-offers');
+  await expect(offers).toContainText('Waiting for review');
+  await expect(mine.getByRole('button', { name: 'Offer to other organisers' })).toHaveCount(0);
+  await check(page);
+  await offers.getByRole('button', { name: 'Take down' }).click();
+  await expect(offers).toContainText('Taken down');
 });

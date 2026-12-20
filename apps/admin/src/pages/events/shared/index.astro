@@ -1,0 +1,141 @@
+---
+// Events → Shared templates (event builder EV-60, migration 0304): organisers offer their own
+// templates to others; a competition manager lists or declines each offer (with a note the
+// organiser sees) and can take a listed one down at once. Every step is audited.
+import Admin from '../../../layouts/Admin.astro';
+import { canBuildEventTemplates } from '../../../lib/roles';
+import { sharedTemplateCall } from '../../../lib/shared-templates';
+
+const { supabase, roles } = Astro.locals;
+if (!canBuildEventTemplates(roles)) return Astro.redirect('/', 303);
+
+interface Offer {
+  id: string;
+  name: string;
+  about: string;
+  items: string[];
+  status: 'in_review' | 'listed';
+  organisation: string;
+  kind: string;
+  offered_at: string;
+  uses: number;
+}
+const load = async () => {
+  const { data, error } = await supabase.rpc('shared_templates_review');
+  return { offers: (data ?? []) as Offer[], error };
+};
+let { offers, error: listError } = await load();
+
+let notice = '';
+let problems: string[] = [];
+if (Astro.request.method === 'POST') {
+  const call = sharedTemplateCall(await Astro.request.formData());
+  if ('problems' in call) problems = call.problems;
+  else {
+    const { error } = await supabase.rpc(call.fn, call.args);
+    if (error) problems = [error.message];
+    else
+      notice =
+        call.fn === 'take_down_shared_template'
+          ? 'Taken down: organisers no longer see it.'
+          : call.args.p_list
+            ? 'Listed: every organiser can use it now.'
+            : 'Declined: the organiser sees your note.';
+  }
+  if (problems.length > 0) Astro.response.status = 400;
+  else ({ offers, error: listError } = await load());
+}
+const waiting = offers.filter((o) => o.status === 'in_review');
+const listed = offers.filter((o) => o.status === 'listed');
+const day = (iso: string) => iso.slice(0, 10);
+---
+
+<Admin title="Shared templates">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(problems.length > 0 || listError) && (
+    <div class="error" role="alert">
+      <ul>
+        {problems.map((p) => (
+          <li>{p}</li>
+        ))}
+        {listError && <li>{listError.message}</li>}
+      </ul>
+    </div>
+  )}
+  <p>
+    Organisers can offer one of their own saved templates to every other organiser. Check that the
+    blocks fit together and the line about it is clear and fair, then list it or decline it with a
+    note. A listed template shows its organisation's name as the credit. A template holds blocks
+    only: no people, teams or children's data. Foundations' templates stay in their workspace.
+  </p>
+
+  <h2>Waiting for review ({waiting.length})</h2>
+  {waiting.length === 0 ? (
+    <p>Nothing waiting.</p>
+  ) : (
+    <ul class="offers">
+      {waiting.map((o) => (
+        <li>
+          <strong>{o.name}</strong> · {o.organisation} ({o.kind}) · offered {day(o.offered_at)}
+          <p>{o.about}</p>
+          <p>Blocks: {o.items.join(', ')}</p>
+          <form method="post">
+            <input type="hidden" name="id" value={o.id} />
+            <button type="submit" name="action" value="list">
+              List it
+            </button>
+            <label>
+              Note to the organiser (to decline)
+              <input name="note" maxlength="300" />
+            </label>
+            <button type="submit" name="action" value="decline">
+              Decline
+            </button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <h2>Listed ({listed.length})</h2>
+  {listed.length === 0 ? (
+    <p>None listed yet.</p>
+  ) : (
+    <ul class="offers">
+      {listed.map((o) => (
+        <li>
+          <strong>{o.name}</strong> · {o.organisation} · used {o.uses} times
+          <p>{o.about}</p>
+          <p>Blocks: {o.items.join(', ')}</p>
+          <form method="post">
+            <input type="hidden" name="id" value={o.id} />
+            <label>
+              Reason (the organiser sees it)
+              <input name="note" maxlength="300" />
+            </label>
+            <button type="submit" name="action" value="take_down">
+              Take down now
+            </button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  )}
+</Admin>
+
+<style>
+  .offers {
+    padding: 0;
+    list-style: none;
+  }
+  .offers li {
+    margin-block: 1rem;
+  }
+  .offers p {
+    margin-block: 0.25rem;
+  }
+</style>
