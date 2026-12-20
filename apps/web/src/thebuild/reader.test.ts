@@ -5,13 +5,16 @@ import {
   collected,
   comingSlots,
   edition,
+  fetchNames,
   isCollected,
   issueHref,
   loadIssue,
   monthFromAddress,
+  namesLearners,
   specialFromAddress,
   viewOf,
-  views
+  views,
+  withNames
 } from './reader';
 
 function memory() {
@@ -122,5 +125,53 @@ describe('The Build reader', () => {
       offline: false,
       forbidden: true
     });
+  });
+});
+
+describe('first names in an issue (TB-f2)', () => {
+  const A = '66666666-6666-4666-8666-666666666666';
+  const B = '77777777-7777-4777-8777-777777777777';
+  const issue = {
+    month: '2027-02',
+    special: 0,
+    number: 2,
+    lang: 'en',
+    learners: {
+      ...SAMPLE,
+      did: {
+        ...SAMPLE.did,
+        items: SAMPLE.did.items.map((d, i) => (i === 0 ? { ...d, learners: [A, B] } : d))
+      }
+    },
+    pictures: {}
+  };
+
+  it('adds only the opened names to a copy, never to the issue itself', () => {
+    expect(namesLearners(issue)).toBe(true);
+    expect(namesLearners({ ...issue, learners: SAMPLE })).toBe(false);
+    const named = withNames(issue, { [A]: 'Thandi' });
+    expect(edition(named.learners).monthly.did.items[0]?.names).toEqual(['Thandi']);
+    expect(edition(named.learners).monthly.did.items[1]?.names).toBeUndefined();
+    expect(edition(issue.learners).monthly.did.items[0]?.names).toBeUndefined();
+    expect(withNames({ ...issue, learners: SPECIAL_SAMPLE }, { [A]: 'Thandi' }).learners).toBe(
+      SPECIAL_SAMPLE
+    );
+  });
+
+  it('asks the certificate service, and gives nothing on any failure', async () => {
+    let asked: RequestInit | undefined;
+    const ok = (async (_url: string, init?: RequestInit) => {
+      asked = init;
+      return Response.json({ names: { [A]: 'Thandi', [B]: 7 } });
+    }) as unknown as typeof fetch;
+    expect(await fetchNames(ok, 'tok', issue)).toEqual({ [A]: 'Thandi' });
+    expect(asked?.cache).toBe('no-store');
+    expect(JSON.parse(String(asked?.body))).toEqual({ month: '2027-02', special: 0, lang: 'en' });
+    const down = (async () => new Response('', { status: 503 })) as unknown as typeof fetch;
+    expect(await fetchNames(down, 'tok', issue)).toEqual({});
+    const offline = (async () => {
+      throw new Error('offline');
+    }) as unknown as typeof fetch;
+    expect(await fetchNames(offline, 'tok', issue)).toEqual({});
   });
 });

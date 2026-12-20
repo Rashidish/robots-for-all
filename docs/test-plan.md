@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.11 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
+> **Version:** 5.12 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -249,6 +249,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B519 | **The Build: sign-up and unsubscribe** (TB-k2): on `/newsletter/` with the switch on, nothing is ticked; tick only *Alerts* and subscribe with no section; the Check your email page names your address, and *Send it again* brings the same link once more (wait two minutes; a fourth try brings nothing). Confirm, then open an unsubscribe link: the page says the address is kept only on the do-not-send list; *Choose sections instead* opens the form with The Build ticked; *Subscribe again* moves to the email box. A screen reader reads both pages in order. |
 | B520 | **The Build: single alerts** (TB-k3): with the newsletter switch and the email channel on, write an alert in *Communications → Newsletter → Alerts* (title, words, a link, a deadline); you can't approve your own; a second person approves it. A subscriber who ticked Alerts gets one plain-text email with the deadline line, the link, *Stop alerts* and *Leave the list*; a subscriber without Alerts gets nothing. A third alert in the same month is refused. *Stop alerts* on a phone turns alerts off and the monthly issue still comes. |
 | B521 | **The Build: each parent's yes to a first name** (TB-f1): with `child_names_in_newsletter` off, no card shows on the account page. With it on (after the lawyer's sign-off), a parent of a child with two linked parents says yes: the card says the other parent still has to say yes, and the editor can't approve a story naming the child; once the second parent says yes it can; either parent's Stop blocks it again. A screen reader reads the card and its buttons. |
+| B522 | **The Build: first names in an issue** (TB-f2): with the switch on and every parent's yes, pick the child in a *Learners who did it* story, approve, and open the issue on a phone: "Learners: <first name>" shows under the story in the flipbook, reading and text views, and in the Booklet to print; page 3 still fits on A5 with all three stories named. Turn the phone to flight mode and reopen the issue from the shelf: no first name. A parent's Stop: reopen online, the name is gone. |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -725,6 +726,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.09 | 2026-12-20 | B519: The Build sign-up and unsubscribe |
 | 5.10 | 2026-12-20 | B520: The Build single alerts |
 | 5.11 | 2026-12-20 | B521: The Build each parent's yes to a first name |
+| 5.12 | 2026-12-20 | B522: The Build first names in an issue |
 | 4.92 | 2026-12-20 | B502: the names file for another body |
 | 4.91 | 2026-12-20 | B501: names sent outside South Africa |
 | 4.90 | 2026-12-20 | B500: the camera trainer switches |

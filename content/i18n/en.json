@@ -8742,6 +8742,7 @@
   "build_news": "News in brief",
   "build_news_tag": "Near and far",
   "build_from": "From: {source}",
+  "build_did_names": "Learners: {names}",
   "build_names_ask": "Know a team that did something amazing?",
   "build_names_rule": "Ask your teacher to tell us. We print a learner's first name only when their parent says yes; otherwise we name the team and school.",
   "build_words": "Words: {byline}",

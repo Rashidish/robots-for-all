@@ -5,9 +5,12 @@ import { whoEnters } from '../competitions/entrant';
 import {
   type BuildIssue,
   collect,
+  fetchNames,
   loadIssue,
+  namesLearners,
   monthFromAddress,
-  specialFromAddress
+  specialFromAddress,
+  withNames
 } from './reader';
 
 export type Opened =
@@ -28,6 +31,11 @@ export async function openIssue(lang: string): Promise<Opened> {
     collect(window.localStorage, month, special);
   } catch {
     // Storage blocked: the shelf just won't mark it.
+  }
+  // TB-f2: first names only online, opened for this reading and never kept on the device.
+  if (!got.offline && reader?.token && namesLearners(got.issue)) {
+    const names = await fetchNames(fetch, reader.token, got.issue);
+    return { state: 'ready', issue: withNames(got.issue, names), offline: false };
   }
   return { state: 'ready', issue: got.issue, offline: got.offline };
 }

@@ -21,7 +21,8 @@ const KEEP = [
   'date',
   'rule',
   'words',
-  'over'
+  'over',
+  'names'
 ];
 
 export function buildLabels(locale?: string): Record<string, string> {

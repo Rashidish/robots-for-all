@@ -229,6 +229,12 @@ const learners = typed ?? saved ?? blank();
 const sp = typedSpecial ?? savedSpecial ?? blankSpecial();
 const pictures = data?.pictures ?? [];
 const worldSet = worlds ? new Set(worlds) : undefined;
+// TB-f2: which named learners every parent said yes to now (none if the check can't be made).
+const named = saved ? [...new Set(saved.did.items.flatMap((d) => d.learners))] : [];
+const { data: allowedData } = named.length
+  ? await supabase.rpc('newsletter_names_allowed', { p_learners: named })
+  : { data: [] };
+const namesAllowed = new Set((allowedData ?? []) as string[]);
 const checked = special ? savedSpecial : saved;
 const checks = checked
   ? [
@@ -237,7 +243,7 @@ const checks = checked
           ? specialProblems(savedSpecial, { worlds: worldSet, pictures })
           : saved
             ? [
-                ...slotProblems(saved, { worlds: worldSet, pictures, lang }),
+                ...slotProblems(saved, { worlds: worldSet, pictures, lang, namesAllowed }),
                 ...fitProblems(saved, lang)
               ]
             : []),
@@ -246,6 +252,19 @@ const checks = checked
     ]
   : [];
 const pages = special ? specialEditorPages(sp) : editorPages(learners, lang);
+// TB-f2: the learners a story may name (every parent said yes), by nickname and grade only.
+const { data: namesSwitch } = await supabase.rpc('legal_switch_on', {
+  p_key: 'child_names_in_newsletter'
+});
+const namesOn = namesSwitch === true;
+const { data: candidateData } = namesOn
+  ? await supabase.rpc('newsletter_name_candidates')
+  : { data: [] };
+const candidates = (candidateData ?? []) as {
+  learner_id: string;
+  nickname: string;
+  grade: number;
+}[];
 // A longer language (TB-20): how each page fits by characters, and the drops to confirm.
 const fits = !special && lang !== 'en' ? pageFits(learners) : [];
 const confirmed = new Set(dropsOf(learners));
@@ -435,6 +454,40 @@ const worldOptions = (current: string) =>
                 </option>
               </select>
             </label>
+          ) : f.kind === 'learners' ? (
+            <fieldset class="named">
+              <legend>
+                {f.label} <span class="hint">(every parent said yes; up to {f.max})</span>
+              </legend>
+              {namesOn ? (
+                Array.from({ length: f.max }, (_, k) => {
+                  const now = f.value.split(',').filter(Boolean)[k] ?? '';
+                  return (
+                    <label>
+                      Learner {k + 1}
+                      <select name={`${f.name}.${k}`}>
+                        <option value="">Nobody</option>
+                        {now && !candidates.some((c) => c.learner_id === now) && (
+                          <option value={now} selected>
+                            A learner whose parents no longer all say yes
+                          </option>
+                        )}
+                        {candidates.map((c) => (
+                          <option value={c.learner_id} selected={c.learner_id === now}>
+                            {c.nickname} (Grade {c.grade})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  );
+                })
+              ) : (
+                <p class="hint">
+                  Names are off (the child_names_in_newsletter legal switch): the story names the
+                  team and school.
+                </p>
+              )}
+            </fieldset>
           ) : f.kind === 'world' ? (
             <label>
               {f.label}

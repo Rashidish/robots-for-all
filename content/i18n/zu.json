@@ -3694,6 +3694,7 @@
   "build_news": "Izindaba ngamafuphi",
   "build_news_tag": "Eduze nakude",
   "build_from": "Kusuka: {source}",
+  "build_did_names": "Abafundi: {names}",
   "build_names_ask": "Uyalazi ithimba elenze okuthile okumangalisayo?",
   "build_names_rule": "Cela uthisha wakho asitshele. Sibhala igama lokuqala lomfundi kuphela uma umzali wakhe evuma; uma kungenjalo sibhala igama lethimba nelesikole.",
   "build_words": "Amagama: {byline}",

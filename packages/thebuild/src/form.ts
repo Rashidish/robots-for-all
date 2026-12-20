@@ -13,7 +13,7 @@ export interface Field {
   value: string;
   /** Characters allowed; for code, characters per line. */
   max: number;
-  kind: 'text' | 'area' | 'level' | 'gears' | 'date' | 'ours' | 'world' | 'code';
+  kind: 'text' | 'area' | 'level' | 'gears' | 'date' | 'ours' | 'world' | 'code' | 'learners';
 }
 export interface EditorPage {
   title: string;
@@ -21,6 +21,9 @@ export interface EditorPage {
 }
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+/** Learners one story may name (TB-f2). */
+export const NAMED_MAX = 3;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LEVEL_NAMES: Record<Level, string> = { starter: 'Starter', pro: 'Pro', expert: 'Expert' };
 
 /**
@@ -82,7 +85,15 @@ export function editorPages(l: Learners, lang = 'en'): EditorPage[] {
               LIMITS.didBody,
               'area'
             ),
-            f(`did.${i}.source`, `Story ${i + 1} source`, d?.source, LIMITS.source)
+            f(`did.${i}.source`, `Story ${i + 1} source`, d?.source, LIMITS.source),
+            // TB-f2: up to three learners by id, from those every parent said yes to.
+            f(
+              `did.${i}.learners`,
+              `Story ${i + 1} learners named by first name`,
+              d?.learners.join(','),
+              NAMED_MAX,
+              'learners'
+            )
           ];
         }),
         f('maker.name', 'Meet a maker name', l.maker?.name, LIMITS.makerName),
@@ -226,8 +237,9 @@ export function editorPages(l: Learners, lang = 'en'): EditorPage[] {
 }
 
 /**
- * The issue from the form. Rows with every field empty are left out (they close up); the names
- * learners are given stay empty here: they come only with each parent's opt-in (TB-f).
+ * The issue from the form. Rows with every field empty are left out (they close up). A story's
+ * named learners come as `did.<i>.learners.<k>` (ids; TB-f2), checked against every parent's yes
+ * at approval.
  */
 export function readForm(get: (name: string) => string | null | undefined): Learners {
   const v = (name: string) => (get(name) ?? '').replace(/\r\n/g, '\n').trim();
@@ -248,7 +260,9 @@ export function readForm(get: (name: string) => string | null | undefined): Lear
       headline: v(`did.${i}.headline`),
       body: v(`did.${i}.body`),
       source: v(`did.${i}.source`),
-      learners: [] as string[]
+      learners: [...new Set(range(NAMED_MAX).map((k) => v(`did.${i}.learners.${k}`)))].filter((x) =>
+        UUID.test(x)
+      )
     }))
     .filter((d) => any(d.kicker, d.headline, d.body, d.source));
   const maker = { name: v('maker.name'), job: v('maker.job'), quote: v('maker.quote') };

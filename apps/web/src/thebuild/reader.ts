@@ -167,3 +167,56 @@ export async function loadIssue(
   const hit = cache ? await (await cache.open(ISSUE_CACHE)).match(kept) : undefined;
   return { issue: hit ? ((await hit.json()) as BuildIssue) : null, offline: true };
 }
+
+/** Does any "Learners who did it" story name a learner (TB-f)? */
+export function namesLearners(issue: BuildIssue): boolean {
+  return !isSpecial(issue.learners) && issue.learners.did.items.some((d) => d.learners.length > 0);
+}
+
+/**
+ * The first names of the learners the issue names, from the certificate service while online
+ * (TB-f2): only learners whose every parent said yes. Kept in memory only; nothing when offline
+ * or on any failure, so the stories name the team and school.
+ */
+export async function fetchNames(
+  fetcher: typeof fetch,
+  token: string,
+  issue: BuildIssue
+): Promise<Record<string, string>> {
+  try {
+    const res = await fetcher('/cert/build-names', {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ month: issue.month, special: issue.special, lang: issue.lang })
+    });
+    if (!res.ok) return {};
+    const body = (await res.json()) as { names?: unknown };
+    const names = body.names;
+    if (!names || typeof names !== 'object') return {};
+    return Object.fromEntries(
+      Object.entries(names).filter((e): e is [string, string] => typeof e[1] === 'string')
+    );
+  } catch {
+    return {};
+  }
+}
+
+/** A copy of the issue with each story's opened first names (TB-f2); the issue itself is unchanged. */
+export function withNames(issue: BuildIssue, names: Record<string, string>): BuildIssue {
+  if (isSpecial(issue.learners)) return issue;
+  const l = issue.learners;
+  return {
+    ...issue,
+    learners: {
+      ...l,
+      did: {
+        ...l.did,
+        items: l.did.items.map((d) => {
+          const shown = d.learners.map((id) => names[id]).filter((n): n is string => !!n);
+          return shown.length ? { ...d, names: shown } : d;
+        })
+      }
+    }
+  };
+}

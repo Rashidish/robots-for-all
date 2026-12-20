@@ -63,7 +63,11 @@ export function readingStories(issue: Learners | Special, t: T, fill: Fill): Sto
       page: 3,
       kicker: d.kicker,
       title: d.headline,
-      paragraphs: some(d.body, d.source)
+      paragraphs: some(
+        d.body,
+        d.names?.length ? fill('build_did_names', { names: d.names.join(', ') }) : null,
+        d.source
+      )
     })
   );
   if (issue.maker)

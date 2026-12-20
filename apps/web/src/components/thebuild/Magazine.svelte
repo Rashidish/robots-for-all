@@ -433,6 +433,11 @@
                   <p class="kicker">{d.kicker}</p>
                   <h3 class="headline">{d.headline}</h3>
                   <p>{d.body}</p>
+                  {#if d.names?.length}
+                    <p class="did-names">
+                      {fill('build_did_names', { names: d.names.join(', ') })}
+                    </p>
+                  {/if}
                   <p class="source">{fill('build_from', { source: d.source })}</p>
                 </div>
               </li>
@@ -865,6 +870,11 @@
   }
   .aqua-text {
     color: var(--color-build-aqua);
+  }
+  .did-names {
+    font-size: calc(10.5 * var(--u));
+    font-weight: 700;
+    margin-block-start: calc(3 * var(--u));
   }
   .source {
     font-size: calc(10.5 * var(--u));

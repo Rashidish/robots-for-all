@@ -32,6 +32,11 @@ export interface DidItem {
   source: string;
   /** Learners named by id (TB-f: first names only with each parent's opt-in), else none. */
   learners: string[];
+  /**
+   * The first names opened for this reading only (TB-f2, from the certificate service); never
+   * saved in the issue or kept on the device.
+   */
+  names?: string[];
 }
 
 export interface Mission {

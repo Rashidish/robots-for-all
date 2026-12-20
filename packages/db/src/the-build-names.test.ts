@@ -138,4 +138,62 @@ describe('The Build names (TB-f1)', () => {
     expect(await mine(PARENT)).toEqual([]);
     await expect(t.as(PARENT, `select * from public.newsletter_name_answers`)).rejects.toThrow();
   });
+
+  it('hands the certificate service only the named learners of a published issue (TB-f2)', async () => {
+    await switchTo(true);
+    await answer(PARENT, thandi, true);
+    const did = (ids: string[]) =>
+      JSON.stringify({
+        en: { cover: { line: 'Robots on patrol' }, did: { items: [{ learners: ids }] } }
+      });
+    const add = (month: string, status: string, ids: string[]) =>
+      t.owner(
+        `insert into public.newsletter_issues (month, special, status, adult, child, learners, published_at)
+         values ($1, 0, $2, '{}'::jsonb, '{}'::jsonb, $3::jsonb, $4)`,
+        [month, status, did(ids), status === 'published' ? '2026-11-01T08:00:00Z' : null]
+      );
+    await add('2027-01', 'published', [thandi, lulu]);
+    await add('2027-02', 'draft', [thandi]);
+    const shown = (month: string, lang = 'en') =>
+      t.service<{ learner_id: string }>(
+        `select learner_id from public.build_display_names($1, 0, $2)`,
+        [month, lang]
+      );
+    // Lulu's parent never said yes; a draft names nobody; another language falls back to English.
+    expect((await shown('2027-01')).map((r) => r.learner_id)).toEqual([thandi]);
+    expect((await shown('2027-01', 'zu')).map((r) => r.learner_id)).toEqual([thandi]);
+    expect(await shown('2027-02')).toEqual([]);
+    const may = async (who: string, month: string) =>
+      (
+        await one(
+          t.as<{ v: boolean }>(who, `select public.may_read_build_names($1, 0, 'en') as v`, [month])
+        )
+      ).v;
+    expect(await may(PARENT, '2027-01')).toBe(true);
+    expect(await may(PARENT, '2027-02')).toBe(false);
+    await expect(
+      t.as(PARENT, `select * from public.build_display_names('2027-01', 0, 'en')`)
+    ).rejects.toThrow();
+    // Approval: Lulu (no yes) blocks it; naming only Thandi doesn't.
+    const blocks = async (month: string) =>
+      (
+        await one(
+          t.owner<{ v: string[] }>(
+            `select public.newsletter_learners_problems(id) as v from public.newsletter_issues
+              where month = $1`,
+            [month]
+          )
+        )
+      ).v.includes("a learner's name without each parent's opt-in");
+    expect(await blocks('2027-01')).toBe(true);
+    await t.owner(
+      `update public.newsletter_issues set learners = $1::jsonb where month = '2027-02'`,
+      [did([thandi])]
+    );
+    expect(await blocks('2027-02')).toBe(false);
+    // A parent's no takes the name out of the issue at once, and blocks approval again.
+    await answer(PARENT, thandi, false);
+    expect(await shown('2027-01')).toEqual([]);
+    expect(await blocks('2027-02')).toBe(true);
+  });
 });

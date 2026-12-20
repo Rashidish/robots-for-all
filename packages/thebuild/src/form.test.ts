@@ -33,6 +33,33 @@ describe('the issue editor form (TB-10)', () => {
     expect(roundTrip(blank())).toEqual(blank());
   });
 
+  it('reads up to three named learners per story, by id only (TB-f2)', () => {
+    const a = '66666666-6666-4666-8666-666666666666';
+    const b = '77777777-7777-4777-8777-777777777777';
+    const l = readForm(
+      (n) =>
+        ({
+          'did.0.headline': 'A rhino that waves',
+          'did.0.body': 'Sizwe Primary built it.',
+          'did.0.learners.0': a,
+          'did.0.learners.1': a,
+          'did.0.learners.2': 'Thandi'
+        })[n]
+    );
+    expect(l.did.items[0]?.learners).toEqual([a]);
+    const item = {
+      kicker: '',
+      headline: 'A rhino',
+      body: 'Built it.',
+      source: '',
+      learners: [a, b]
+    };
+    const field = editorPages({ ...l, did: { ...l.did, items: [item] } })
+      .flatMap((p) => p.fields)
+      .find((f) => f.name === 'did.0.learners');
+    expect(field).toMatchObject({ kind: 'learners', value: `${a},${b}`, max: 3 });
+  });
+
   it('names every slot with its limit, and the checks match the form', () => {
     const names = editorPages(SAMPLE).flatMap((p) => p.fields.map((f) => f.name));
     expect(new Set(names).size).toBe(names.length);
