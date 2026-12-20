@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.23 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.25 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -70,6 +70,14 @@ Error messages use error red `#B3261E` (dark mode `#F2B8B5`), always with words 
 
 The phone's own system fonts for all UI (no web fonts: data and zero-rating, CLAUDE.md §2.2); Calibri or Arial in Office templates. **Poppins appears only inside the outlined logo files**, never as a font. Two weights: regular and medium. Sentence case. Headings 22/18/16 px; body 16 px; never below 12 px for learners.
 
+**Editorial serif: newsletters and motion pieces only** (owner, 2026-12-20; widened from the STEM Brief): The Build, the STEM Brief and motion pieces may set **headlines, standfirsts, pull quotes and big numbers** in a serif already on the device: `Georgia, Cambria, "Times New Roman", "Noto Serif", "Droid Serif", serif` (no web font, no extra data; Noto Serif covers Android). Body text stays system sans. PDFs embed **Noto Serif** (SIL Open Font License) for those parts only. Nowhere else: the app's pages, lessons, certificates and sheets stay system sans.
+
+**Night palette (The Build · for learners):** backdrop gradient `#0A1630` → `#16305A` → `#24508A`; white text (8.1 : 1 or more); gold `#F7C11A` for numbers, rules and chips (4.9 : 1 on `#24508A`, numbers at 20 px or larger), never body text on white; lilac `#B9B0F2` with text `#2B2466` (6.8 : 1); aqua `#74B9BD` with text `#0B2E33` (6.5 : 1). Only in the learners' newsletter and motion pieces.
+
+**Magazine details (newsletters only):** a **section tab**, a 14 px colour bar on the outer edge at the top of each page in the section's colour; a 3 px ink rule above a section; a 1 px `#E1E4E6` line between stories; gold rules around pull quotes.
+
+**The parts masthead** (`brand/newsletter/the-build-masthead.svg`): the word BUILD drawn from parts (a bolted B, a magnet U, a battery I, an L of wire and plug, a gear D), white with gold details, with *by Robots For All*: a **newsletter-only lockup** for The Build, never a replacement for the Robots For All logo.
+
 ## 5. Icons and tiles
 
 - Outlined line icons from **Lucide** (2 px stroke, §5b), in petrol `#087E8B`, inside **rounded square tiles** (12 px radius, 1 px `#E1E4E6` border, white), label below in text colour. Four tiles per row on a 360 px phone.
@@ -135,6 +143,8 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.19 | 2026-12-16 | Form controls on the palette by default (`base.css`, CI-1c1): ink text, control-grey borders, petrol ticks and radios, white selects and buttons, muted when disabled |
+| 1.25 | 2026-12-20 | Owner (The Build design): serif widened to newsletters and motion pieces (Georgia, Cambria, Times New Roman); the night palette; section tabs and magazine rules; the parts masthead as a newsletter-only lockup |
+| 1.24 | 2026-12-20 | Owner: editorial serif for the STEM Brief only (headlines, standfirsts, pull quotes; device fonts Georgia/Cambria/Noto Serif; Noto Serif embedded in the PDF) |
 | 1.23 | 2026-12-20 | Owner: the new public home page (`docs/design/home-page.md`): pastels, petrol 3 and gold tint as icon squares and step numbers there and on the foundation page; About and the language tiles move from under the banner (1.11) to the footer and Menu |
 | 1.22 | 2026-12-18 | Two icons for the home tiles (AI Lab AI-1, AI-2): Cyber = `shield`, AI Lab = `brain`; 34 icons |
 | 1.21 | 2026-12-17 | Two icons for the Junior screens' frame (junior-tab JT-5, JT-6): Say it again = `volume-2`, For grown-ups = `lock`; 32 icons |
