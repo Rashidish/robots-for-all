@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.24 (draft) · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
+> **Version:** 1.25 (draft) · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -309,7 +309,7 @@ Teachers and content editors must be able to add a lesson without touching code.
 8. **Update docs** (spec, ADR, this file) in the same PR when behaviour or decisions change.
 9. **Ask, don't guess,** when a requirement is unclear or touches money, children's data or safety.
 10. **Deferred people checks:** anything only a person or real device can check (lesson review, build tests, printing, screen readers) goes into `docs/test-plan.md`, to be run when the full application is done. Automated tests still gate every merge.
-11. **The build queue:** `docs/next.md` is the ordered list of what to build next. The owner plans with Claude on claude.ai (the planning chat writes specs and the queue, never code); Claude Code builds. When asked to "do the next item", pull `main`, take the first unticked item, and tick it (date, PR) in the same PR. Stop at ⏸. **Version line and history:** only Claude Code changes this file's version line and adds its history rows. The planning chat edits the content only and lists the change under *CLAUDE.md changes to log* in `docs/next.md`; Claude Code logs each one as a history row in its next PR and deletes the line there.
+11. **The build queue:** `docs/next.md` is the ordered list of what to build next. The owner plans with Claude on claude.ai (the planning chat writes specs and the queue, never code); Claude Code builds. When asked to "do the next item", pull `main`, take the first unticked item, and tick it (date, PR) in the same PR. Stop at ⏸. CI fails when an unticked item disappears from the queue without being ticked (QUEUE-1, `scripts/queue.test.ts`). **Version line and history:** only Claude Code changes this file's version line and adds its history rows. The planning chat edits the content only and lists the change under *CLAUDE.md changes to log* in `docs/next.md`; Claude Code logs each one as a history row in its next PR and deletes the line there.
 12. **The open/closed boundary** (owner, 2026-12-12): nothing outside `apps/admin` depends on `apps/admin`; back-office-only logic (module grants, packages, bulk changes, reports, AI generation, the review workflow) lives in `apps/admin`, never in shared packages; shared packages, the site and Workers' code hold nothing that must stay private (no secrets, no real settings), so the public half can be split off cleanly in version 2 (`docs/next.md`, REPO-a to REPO-c). **Build with the split in mind** (owner, 2026-12-14): ADR-0029's classes apply to new work now: every new app, package, script, spec and migration is classed **public** or **private** when it is created (`docs/split-classes.json`); private parts (the back office, `apps/helper` and its prompts, back-office specs, the module grants and packages, AI generation, reports) are never imported by public code; a new migration keeps public and private objects apart (one class per migration) so the M3 baseline stays mechanical.
 
 ### Commands
@@ -489,3 +489,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.22 | 2026-12-19 | Lesson format: optional `level` (learn your way LW-8); left out, the build works it out from phase, grades, hardware, AI and prerequisites and lists each lesson's level in the build log |
 | 1.23 | 2026-12-19 | Lesson format: `interests` built (learn your way LW-13), facts left out of `translated_from`; a repeated `level` line removed |
 | 1.24 | 2026-12-19 | Lesson format: `family` (family projects, learn your way LW-18): a younger and an older role in the same build; translations carry their words |
+| 1.25 | 2026-12-21 | §9.11: the queue check (QUEUE-1, `scripts/queue.test.ts`): CI fails when an unticked item leaves `docs/next.md` without being ticked or named as removed |
