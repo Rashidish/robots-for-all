@@ -7,7 +7,17 @@ mechanism: lever
 history: "Oxpeckers ride on rhinos and call out when people come near; in Swahili the bird has long been called askari wa kifaru, the rhino's guard."
 home_question: "What does your family do to check that a message really comes from the person it says?"
 machines: [lever, pin-and-key]
+interests: [animals, nature]
 cyber: [fake-giveaways, one-time-codes]
+family:                  # a family project (LW-18): two roles in the same build
+  younger:
+    - "Colour the lookout bird"
+    - "Pull the string to lift the bird"
+    - "Shout the warning when the bird flaps"
+  older:
+    - "Cut out the lever and the bird"
+    - "Fit the pivot with a split pin and tie the string"
+    - "Move the pivot and measure how high the bird lifts"
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.3 Components of a robot - motion about a pivot (to confirm against CAPS)

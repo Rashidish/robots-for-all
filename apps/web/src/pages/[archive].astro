@@ -8,6 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/components.css';
 import { m, pageLang } from '../i18n';
 import { featureOn } from '../site';
+import { buildLabels } from '../thebuild/labels';
 
 export function getStaticPaths() {
   return featureOn('newsletter') || __RFA_SHOW_DRAFTS__
@@ -17,14 +18,35 @@ export function getStaticPaths() {
 
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('newsletter_archive_') || key === 'news_special')
+    .filter(
+      ([key]) =>
+        key.startsWith('newsletter_archive_') ||
+        key === 'news_special' ||
+        key === 'news_sponsor_label'
+    )
     .map(([key, message]) => [key, (message as () => string)()])
 );
+// The adult edition's Booklet to print (?view=booklet&issue=<n>, The Build TB-14).
+const bookletLabels = {
+  ...labels,
+  ...Object.fromEntries(
+    Object.entries(buildLabels()).filter(
+      ([key]) => key.startsWith('build_print_') || key.startsWith('build_adult_')
+    )
+  )
+};
+const counting = featureOn('counting');
 ---
 
 <BaseLayout title={m.newsletter_archive_title()} description={m.newsletter_archive_intro()}>
   <h1>{m.newsletter_archive_title()}</h1>
-  <div id="archive" data-labels={JSON.stringify(labels)} data-lang={pageLang()}>
+  <div
+    id="archive"
+    data-labels={JSON.stringify(labels)}
+    data-booklet-labels={JSON.stringify(bookletLabels)}
+    data-lang={pageLang()}
+    data-counting={counting ? 'on' : 'off'}
+  >
     <p>{m.newsletter_archive_loading()}</p>
   </div>
 </BaseLayout>
@@ -32,13 +54,25 @@ const labels = Object.fromEntries(
 <script>
   const target = document.getElementById('archive');
   if (target) {
-    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const lang = target.dataset['lang'] ?? 'en';
-    void Promise.all([import('svelte'), import('../components/NewsletterArchive.svelte')]).then(
-      ([{ mount }, { default: NewsletterArchive }]) => {
+    if (new URLSearchParams(location.search).get('view') === 'booklet') {
+      const labels = JSON.parse(target.dataset['bookletLabels'] ?? '{}') as Record<string, string>;
+      const counting = target.dataset['counting'] === 'on';
+      void Promise.all([
+        import('svelte'),
+        import('../components/thebuild/AdultBooklet.svelte')
+      ]).then(([{ mount }, { default: AdultBooklet }]) => {
         target.replaceChildren();
-        mount(NewsletterArchive, { target, props: { labels, lang } });
-      }
-    );
+        mount(AdultBooklet, { target, props: { labels, lang, counting } });
+      });
+    } else {
+      const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+      void Promise.all([import('svelte'), import('../components/NewsletterArchive.svelte')]).then(
+        ([{ mount }, { default: NewsletterArchive }]) => {
+          target.replaceChildren();
+          mount(NewsletterArchive, { target, props: { labels, lang } });
+        }
+      );
+    }
   }
 </script>

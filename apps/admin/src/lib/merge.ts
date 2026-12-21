@@ -32,6 +32,7 @@ const PACK_FILE = /^content\/assessment-packs\/(?:foundation|intermediate|senior
 const RUBRIC_FILE = /^content\/assessment-packs\/rubrics\/[a-z]+(?:-[a-z]+)*\.json$/;
 const CIRCUIT_FILE = /^content\/circuits\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 const CONTROLLER_FILE = /^content\/controllers\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
+const PATH_FILE = /^content\/paths\/[a-z]+(?:-[a-z]+)*\/path\.json$/;
 const GUIDE_FILE = /^content\/guides\/[a-z]+\/[a-z]+(?:-[a-z]+)*\.json$/;
 const VIDEO_FILE = /^content\/videos\/[a-z]+(?:-[a-z]+)*\/video\.json$/;
 const EVENT_TEMPLATE_FILE = /^content\/events\/[a-z0-9]+(?:-[a-z0-9]+)*\/template\.json$/;
@@ -81,6 +82,7 @@ export async function checkMerge(
           : BADGE_FILE.test(file.filename) ||
               CIRCUIT_FILE.test(file.filename) ||
               GUIDE_FILE.test(file.filename) ||
+              PATH_FILE.test(file.filename) ||
               VIDEO_FILE.test(file.filename) ||
               CONTROLLER_FILE.test(file.filename) ||
               MAP_FILE.test(file.filename) ||
@@ -98,7 +100,7 @@ export async function checkMerge(
       : null;
   if (!file || !kind) {
     waiting.push(
-      'it changes more than one content file (lesson, translation, Machines, Electronics, Cyber or Understand AI topic, map, world, lab circuit, guide, video, badge, course, course module, assessment pack, rubric, event template, language status or the withdrawn list)'
+      'it changes more than one content file (lesson, translation, Machines, Electronics, Cyber or Understand AI topic, map, world, lab circuit, guide, learning path, video, badge, course, course module, assessment pack, rubric, event template, language status or the withdrawn list)'
     );
   } else {
     const [before, after] = await Promise.all([

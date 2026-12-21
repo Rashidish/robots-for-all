@@ -3,10 +3,9 @@ import { expect, test } from './fixtures';
 test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
   test('the Electronics tab lists topics by body family', async ({ page }) => {
     await page.goto('/');
-    await page
-      .getByRole('navigation', { name: 'Start here' })
-      .getByRole('link', { name: 'Electronics' })
-      .click();
+    const menu = page.getByRole('navigation', { name: 'Main' });
+    await menu.getByText('Menu').click();
+    await menu.getByRole('link', { name: 'Electronics', exact: true }).click();
     await expect(page).toHaveURL(/\/electronics\/$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Electronics library');
     const families = page.getByRole('heading', { level: 2 });

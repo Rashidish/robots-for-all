@@ -1,6 +1,6 @@
 # Spec: The Junior tab — all Junior content in one place
 
-> **Version:** 0.8 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.10 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: Junior (`docs/specs/junior.md`), Junior stories, Cyber (Book 1 picture story), Machines and Robot parts next (Junior part cards), Voice (`docs/specs/voice.md`), How-to guides (`docs/specs/guides.md`, picture guides), M5 sign-in (QR card and picture PIN).
 
 ## 1. Purpose
@@ -20,7 +20,7 @@ Junior content (Grades R–2) is spread across other tabs today: picture blocks 
 | JT-1 | **The tab:** *Junior* sits on the home page with the other tabs (Lessons, Code, Simulate, Machines, Electronics, Cyber, Compete, Together, Badges), with its own picture icon from the brand icon set, at `/junior/`. Everyone sees it; nobody needs to sign in to open it. |
 | JT-2 | **Only here:** every Junior item is shown in the Junior tab and nowhere else: phase 0 lessons, Junior missions and the picture-block editor (at `/junior/code/`; the old `/code/junior/` addresses redirect, JT-a2), Junior stories and Retell, the Cyber Book 1 picture story, Junior part cards, Junior badges and the Junior picture check. Other tabs, lesson lists, search, *Next lesson* links and topic pages no longer list or link to them. A build check fails if a page outside `/junior/` links to a Junior item. |
 | JT-3 | **One source:** content stays where it is stored today (`content/lessons` phase 0, `content/junior`, `content/cyber`, the Junior part cards); each item is marked Junior once, and the Junior tab is built from those marks. Nothing is copied. |
-| JT-4 | **Junior home:** six big picture tiles, each speaking its name when tapped and opening on a second tap (or a long press): **Code** (picture blocks and missions), **Stories**, **Build** (cardboard picture lessons), **Parts** (picture part cards), **Stay safe** (the *Stop! Think! Ask!* picture story), **My badges**. No text menus or text links. |
+| JT-4 | **Junior home:** six big picture tiles, each speaking its name when tapped and opening on a second tap (or a long press): **Code** (picture blocks and missions), **Stories**, **Build** (cardboard picture lessons), **Parts** (picture part cards), **Stay safe** (the *Stop! Think! Ask!* picture story), **My badges**, and **Teach the computer** (Junior AI, `docs/specs/ai-lab.md` AI-23) when the AI Lab is on too. No text menus or text links. |
 | JT-5 | **Spoken and shown:** every Junior screen reads its prompt aloud on arrival (Voice; the phone's voice until a reviewed file exists), with a *Say it again* button; picture guides (guides GD-6) show what to tap. Text appears only as a small caption for adults. |
 | JT-6 | **Always a way home:** one big Home button in the same corner on every Junior screen, back to the Junior home. A child can't leave the Junior tab from inside it: going to another tab needs a grown-up gate (a parent's or teacher's sign-in, or for a signed-out device a simple *ask a grown-up* hold-to-open). |
 | JT-7 | **Sign-in lands here:** a learner in Grade R, 1 or 2 signs in with their **two pictures and four number tiles, then the picture PIN** (access and profile AP-12; no card, no reading) and lands on the Junior home, not the general home page. A teacher can set a class to land on Junior; a parent can set it for a child. Signed out, the Junior tab gives the first 5 of each tile (AP-1). |
@@ -55,6 +55,8 @@ A child wandering into adult pages (the grown-up gate, JT-6); a Junior item stil
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10 | 2026-12-19 | The Build tile has learn your way's pair (LW-5): *Grade R–2* by grade or *Ages 5–8* with no grade, the same choice as the Lessons page (Claude Code) |
+| 0.9 | 2026-12-19 | JT-4: a seventh tile, *Teach the computer* (Junior AI, AI Lab AI-23), shown when the AI Lab is on too (Claude Code) |
 | 0.8 | 2026-12-18 | JT-c3a built: sign-in lands on the Junior home for Grades R–2, a class its teacher set to Junior, or a child their parent set (migration 0274); offline, the learner's own home page. JT-c3 split into c3a and c3b (the gate becomes a grown-up's sign-in) |
 | 0.7 | 2026-12-17 | JT-c2 built: the grown-ups' corner behind the gate (the teacher's page, now with the Junior lessons by grade and their CAPS codes); the editor's arrow cards, pairs guide and teacher link move behind the gate; Junior lesson pages have the Junior frame |
 | 0.6 | 2026-12-17 | JT-c1 built: the Junior frame on every Junior screen (Home, Say it again, For grown-ups held for 2 seconds), no back links or bottom menu, no helper on Junior lessons; JT-c split into c1 to c3 |

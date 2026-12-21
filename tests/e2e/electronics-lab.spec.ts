@@ -847,7 +847,7 @@ test.describe('The parts library (electronics lab EL-17 to EL-19)', () => {
     const library = page.getByRole('dialog', { name: 'Parts library' });
     await expect(library).toBeVisible();
     // No lesson here, so every part shows and there's no kit to lift.
-    await expect(library.getByRole('listitem')).toHaveCount(11);
+    await expect(library.getByRole('listitem')).toHaveCount(12);
     await expect(library.getByRole('button', { name: 'Show all parts' })).toHaveCount(0);
     await library.getByRole('button', { name: 'Muscles' }).click();
     await expect(library.getByRole('button', { name: /^Add / })).toHaveText([
@@ -915,7 +915,7 @@ test.describe('The parts library (electronics lab EL-17 to EL-19)', () => {
       'Add LED'
     ]);
     await library.getByRole('button', { name: 'Show all parts' }).click();
-    await expect(library.getByRole('button', { name: /^Add / })).toHaveCount(11);
+    await expect(library.getByRole('button', { name: /^Add / })).toHaveCount(12);
   });
 });
 
@@ -1052,5 +1052,48 @@ test.describe('Sensors to play with while running (electronics lab EL-28)', () =
     await expect(serial.getByRole('log')).toContainText('200', { timeout: 15_000 });
     await panel.getByRole('button', { name: 'Stop' }).click();
     await expect(panel.getByText('Play with the micro:bit')).toBeHidden();
+  });
+});
+
+test.describe('Electronics lab: the distance sensor (EL-28)', () => {
+  test('drag the hand nearer and OUT goes up; letting go is one Undo', async ({ page }) => {
+    await page.goto('/electronics/lab/');
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    await page.getByText('Place by hole name').click();
+    const hole = page.getByRole('textbox', { name: 'Hole' });
+    const place = async (part: string, at: string) => {
+      await tray.getByRole('button', { name: part, exact: true }).click();
+      await hole.fill(at);
+      await page.getByRole('button', { name: 'Place', exact: true }).click();
+    };
+    const wire = async (from: string, to: string) => {
+      await page.getByRole('textbox', { name: 'From' }).fill(from);
+      await page.getByRole('textbox', { name: 'To', exact: true }).fill(to);
+      await page.getByRole('button', { name: 'Add wire' }).click();
+    };
+    await place('Battery pack', 'a1');
+    await place('Distance sensor (3 V)', 'b10');
+    const sensor = page.getByRole('list').getByRole('button', { name: /^Distance sensor/ });
+    await expect(sensor).toContainText('Needs 3 V between VCC and GND');
+    await wire('+t3', 'e10');
+    await wire('e11', '-t4');
+    await expect(sensor).toContainText('Hand 80 cm away, OUT 0.3 V');
+
+    // Drag the hand to the right, up to the sensor's eyes.
+    const hand = page.getByTestId('lab-hand');
+    await hand.scrollIntoViewIfNeeded();
+    const box = await hand.boundingBox();
+    if (!box) throw new Error('no hand on the board');
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 40, y, { steps: 4 });
+    await page.mouse.move(x + 300, y, { steps: 4 });
+    await page.mouse.up();
+    await expect(sensor).toContainText('Hand 2 cm away, OUT 2.7 V');
+
+    await page.getByRole('button', { name: 'Undo' }).first().click();
+    await expect(sensor).toContainText('Hand 80 cm away');
   });
 });

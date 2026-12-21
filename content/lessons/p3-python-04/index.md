@@ -7,6 +7,7 @@ mechanism: radio
 history: "In the 1960s the Craighead brothers fitted grizzly bears in Yellowstone with some of the first radio tracking collars."
 home_question: "What did the collar send to the ranger, and what did the ranger's micro:bit do with it?"
 electronics: [microcontroller, temperature-sensor, motion-sensor, radio-bluetooth, buzzer-speaker, battery-pack]
+interests: [animals, nature]
 syllabus_links:
   - subject: Python pathway (enrichment beyond CAPS)
     topic: Stage 4 Build - a whole project in Python from a plan (python-pathway spec PY-2)

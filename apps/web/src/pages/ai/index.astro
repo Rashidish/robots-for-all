@@ -25,7 +25,16 @@ const sections = [
       { href: localHref('/ai/predict/'), label: m.ai_predict_title() },
       { href: localHref('/ai/robots/'), label: m.ai_robots_title() },
       { href: localHref('/ai/line/'), label: m.ai_line_title() },
-      { href: localHref('/ai/next/'), label: m.ai_next_title() }
+      { href: localHref('/ai/next/'), label: m.ai_next_title() },
+      // AI-g1: the sound trainer waits for the lawyer (ai_lab_sound), so only the drafts
+      // preview lists it until it is switched on; its page asks the database who may open it.
+      ...(__RFA_SHOW_DRAFTS__
+        ? [{ href: localHref('/ai/sound/'), label: m.ai_sound_title() }]
+        : []),
+      // AI-h1: the camera trainer waits for the lawyer (ai_lab_camera) in the same way.
+      ...(__RFA_SHOW_DRAFTS__
+        ? [{ href: localHref('/ai/camera/'), label: m.ai_camera_title() }]
+        : [])
     ]
   },
   { id: 'robots', title: m.ai_robots_title(), body: m.ai_robots_body() },

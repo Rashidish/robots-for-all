@@ -8,6 +8,7 @@ history: "Before computers, banks sent money by telegraph with a secret test key
 home_question: "Before you approve anything in a banking app, what do you read first?"
 cyber: [one-time-codes, two-step-verification, account-takeover]
 electronics: [microcontroller, radio-bluetooth]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Builds on Grades 7-9 - variables, conditions and radio between micro:bits (Book 3 is for Grades 10-12 and adults)

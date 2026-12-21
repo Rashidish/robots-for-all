@@ -8,6 +8,7 @@ history: "Roman soldiers changed their watchword every night and passed it on a 
 home_question: "What is a family code word for, and when would you use it?"
 cyber: [passwords-and-code-words, account-takeover]
 electronics: [microcontroller, radio-bluetooth]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: C.1-C.4 algorithms, code, carry out and debug; conditions with text

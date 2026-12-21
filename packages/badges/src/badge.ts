@@ -20,12 +20,19 @@ export type Rule =
   | { kind: 'python_track' }
   /** `count` Try it challenges solved (machines spec TI-14), in one Machines topic or in all. */
   | { kind: 'challenges_solved'; count: number; topic?: string }
+  /** `count` lessons of one Learn your way level done (learn your way LW-9): lessons in a path at
+   * that level count, so finishing a path counts towards its level's badge (LW-15). */
+  | { kind: 'level_done'; level: BadgeLevel; count: number }
   /** A parent badge (parent engagement PE-18): earned in the database (migration 0067), on
    * trust, never from a learner's records. */
   | { kind: 'parent' }
   /** A maker badge (project library PL-8): earned in the database from the community project
    * library (migration 0152), by learners and adults alike, never from a learner's records. */
   | { kind: 'maker' };
+
+/** The Learn your way levels (apps/web/src/lessons/levels.ts LEVELS; a test keeps them the same). */
+export const BADGE_LEVELS = ['explorer', 'builder', 'maker', 'innovator', 'entrepreneur'] as const;
+export type BadgeLevel = (typeof BADGE_LEVELS)[number];
 
 /** The parent badges the database awards (migrations 0067, 0216); a parent badge file must be one. */
 export const PARENT_BADGES = [
@@ -72,6 +79,8 @@ export interface LessonFacts {
   mechanism: string;
   /** Python pathway lessons only: their stage, 1 Read to 4 Build. */
   stage?: number;
+  /** Its Learn your way level (LW-7), worked out at build. */
+  level?: string;
 }
 
 /** A Try it challenge on the site and the Machines topic it belongs to (TI-14). */
@@ -163,6 +172,19 @@ export function checkBadge(
       }
       break;
     }
+    case 'level_done': {
+      const level = r['level'];
+      for (const k of Object.keys(r)) {
+        if (!['kind', 'level', 'count'].includes(k)) err(`$.rule.${k}`, 'is not a rule field');
+      }
+      if (!(BADGE_LEVELS as readonly unknown[]).includes(level)) {
+        err('$.rule.level', `must be one of ${BADGE_LEVELS.join(', ')}`);
+      } else if (!goodCount) err('$.rule.count', 'must be a whole number from 1 to 50');
+      else if (lessons.filter((l) => l.level === level).length < (count as number)) {
+        err('$.rule.count', `is more than the ${String(level)} level's published lessons`);
+      }
+      break;
+    }
     case 'mechanism_done':
       if (!lessons.some((l) => l.mechanism === r['mechanism'])) {
         err('$.rule.mechanism', 'no published lesson has this mechanism');
@@ -228,7 +250,7 @@ export function checkBadge(
     default:
       err(
         '$.rule.kind',
-        'must be lessons_done, all_ican, phase_done, mechanism_done, lessons_all, python_stage, python_track or challenges_solved'
+        'must be lessons_done, all_ican, phase_done, level_done, mechanism_done, lessons_all, python_stage, python_track or challenges_solved'
       );
   }
   return out;
@@ -256,6 +278,8 @@ export function earns(
       return results.filter((r) => r.allYes && facts.has(r.lesson)).length >= rule.count;
     case 'phase_done':
       return done.filter((r) => facts.get(r.lesson)?.phase === rule.phase).length >= rule.count;
+    case 'level_done':
+      return done.filter((r) => facts.get(r.lesson)?.level === rule.level).length >= rule.count;
     case 'parent':
     case 'maker':
       return false;
@@ -348,6 +372,8 @@ export function stillToDo(
       return pick(() => true, yes, rule.count);
     case 'phase_done':
       return pick((l) => l.phase === rule.phase, done, rule.count);
+    case 'level_done':
+      return pick((l) => l.level === rule.level, done, rule.count);
     case 'mechanism_done':
       return pick((l) => l.mechanism === rule.mechanism, done, null);
     case 'lessons_all':

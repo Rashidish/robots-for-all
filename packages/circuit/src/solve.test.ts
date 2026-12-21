@@ -169,6 +169,32 @@ describe('the solver (electronics lab EL-4, worked examples)', () => {
     expect(mid(1)).toBeCloseTo((3 * 10_000) / (11_000 + 0.6), 3);
   });
 
+  it('a distance sensor: nearer hand, higher OUT; no supply, nothing', () => {
+    const make = (level: number, volts = 3): Circuit =>
+      circuit(
+        [
+          battery(volts),
+          { id: 'ds', kind: 'distance', at: { VCC: 'a1', GND: 'a2', OUT: 'a3' }, props: { level } }
+        ],
+        [
+          { id: 'w1', from: '+t1', to: 'e1' },
+          { id: 'w2', from: 'e2', to: '-t2' }
+        ]
+      );
+    const out = (level: number, volts?: number) =>
+      solve(make(level, volts)).parts['ds']?.volts ?? 0;
+    const s0 = solve(make(0));
+    const supply = (s0.volts['a1'] ?? 0) - (s0.volts['a2'] ?? 0);
+    expect(supply).toBeGreaterThan(2.9);
+    expect(out(0)).toBeCloseTo(supply * 0.1, 1);
+    expect(out(1)).toBeCloseTo(supply * 0.9, 1);
+    expect(out(0.5)).toBeGreaterThan(out(0.2));
+    expect(solve(make(1)).parts['ds']?.level).toBe(1);
+    // 1.5 V is too little for it to work: OUT stays at 0.
+    expect(Math.abs(out(1, 1.5))).toBeLessThan(0.01);
+    expect(solve(make(1, 1.5)).parts['ds']?.level).toBe(0);
+  });
+
   it('a potentiometer sets the wiper voltage', () => {
     const make = (level: number): Circuit =>
       circuit(

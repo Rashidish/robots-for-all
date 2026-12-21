@@ -1,0 +1,11 @@
+{
+  "id": "explorer-level",
+  "rule": {
+    "kind": "level_done",
+    "level": "explorer",
+    "count": 3
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

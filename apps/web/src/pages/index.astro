@@ -3,106 +3,518 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/components.css';
 import Icon from '../components/Icon.astro';
 import type { IconName } from '../brand-icons';
-import { localHref, m, pageLang } from '../i18n';
-import { aiLabShown, competitionsShown, moduleShown } from '../site';
-import { siteLanguages } from '../site-languages';
+import { localHref, m } from '../i18n';
+import { aiLabShown, competitionsShown, featureOn, moduleShown } from '../site';
 
-// Brand §5b: the banner with the tagline, then icon tiles, 4 per row. Only places the public
-// site has: Compete needs accounts, so it shows once the owner switches "accounts" on.
-// About and the other languages are tiles too (owner, 2026-12-08), each language named in itself;
-// tapping one is remembered on this device (the language switch in the bottom menu's script).
-const tiles: { icon: IconName; href: string; label: string }[] = [
-  { icon: 'lessons', href: '/lessons/', label: m.tile_lessons() },
-  { icon: 'code', href: '/code/', label: m.tile_code() },
-  { icon: 'machines', href: '/machines/', label: m.tile_machines() },
-  { icon: 'electronics', href: '/electronics/', label: m.tile_electronics() },
-  // AI Lab AI-2: Machines, Electronics, Cyber, AI Lab and Junior, each one tap from home; a tile
-  // is hidden when its module is off.
-  { icon: 'cyber', href: '/cyber/', label: m.nav_cyber() },
-  ...(aiLabShown() ? [{ icon: 'ai lab' as const, href: '/ai/', label: m.nav_ai_lab() }] : []),
+// The home page (home redesign v1.0, owner-approved 2026-12-19): the banner, what the platform is
+// and who it is for, what's inside, the four phases and the schools and families bands. Every
+// tile follows today's switches: a module that is off shows no tile, so nothing planned is sold.
+// Tints come from brand §2.3 (v1.23: icon squares on home tiles and step numbers, always with
+// their deep colour). Machines, Badges, About and the languages stay one tap away: Machines in
+// the bottom menu, Badges in its Menu, About and the languages in the site footer (HP-2).
+type Tint = 'petrol' | 'clubs' | 'courses' | 'schools' | 'junior' | 'gold';
+const ai = aiLabShown();
+const competitions = competitionsShown();
+const tiles: { icon: IconName; href: string; title: string; line: string; tint: Tint }[] = [
+  {
+    icon: 'lessons',
+    href: '/lessons/',
+    title: m.tile_lessons(),
+    line: ai ? m.landing_lessons_line_ai() : m.landing_lessons_line(),
+    tint: 'petrol'
+  },
+  ...(moduleShown('electronics_lab')
+    ? [
+        {
+          icon: 'electronics' as const,
+          href: '/electronics/lab/',
+          title: m.landing_lab_title(),
+          line: m.landing_lab_line(),
+          tint: 'clubs' as const
+        }
+      ]
+    : []),
+  ...(featureOn('robot_world')
+    ? [
+        {
+          icon: 'simulate' as const,
+          href: '/code/',
+          title: m.landing_worlds_title(),
+          line: m.landing_worlds_line(),
+          tint: 'courses' as const
+        }
+      ]
+    : []),
+  {
+    icon: 'code',
+    href: '/code/',
+    title: m.tile_code(),
+    line: m.landing_code_line(),
+    tint: 'schools'
+  },
   // The Junior tab (junior-tab JT-1): Grades R–2, with the Junior module's switch.
   ...(moduleShown('junior')
-    ? [{ icon: 'junior' as const, href: '/junior/', label: m.tile_junior() }]
+    ? [
+        {
+          icon: 'junior' as const,
+          href: '/junior/',
+          title: m.tile_junior(),
+          line: m.landing_junior_line(),
+          tint: 'junior' as const
+        }
+      ]
     : []),
-  { icon: 'badges', href: '/badges/', label: m.tile_badges() },
-  ...(competitionsShown()
-    ? [{ icon: 'compete' as const, href: '/competitions/', label: m.tile_compete() }]
+  // AI Lab AI-2: its tile follows its switch (and the drafts preview).
+  ...(ai
+    ? [
+        {
+          icon: 'ai lab' as const,
+          href: '/ai/',
+          title: m.nav_ai_lab(),
+          line: m.landing_ai_line(),
+          tint: 'courses' as const
+        }
+      ]
     : []),
-  { icon: 'about', href: '/about/', label: m.nav_about() }
+  // Read to me (cyber CY-14, voice VO-d1): the libraries' sub-switch and the lessons' voice.
+  ...(moduleShown('libraries') && featureOn('read_to_me') && featureOn('voice_lessons')
+    ? [
+        {
+          icon: 'say it again' as const,
+          href: '/lessons/',
+          title: m.landing_read_title(),
+          line: m.landing_read_line(),
+          tint: 'gold' as const
+        }
+      ]
+    : []),
+  // Build together lives in the code editor and needs accounts (its module's switch).
+  ...(moduleShown('build_together')
+    ? [
+        {
+          icon: 'together' as const,
+          href: '/code/',
+          title: m.landing_buddy_title(),
+          line: m.landing_buddy_line(),
+          tint: 'petrol' as const
+        }
+      ]
+    : []),
+  {
+    icon: 'home',
+    href: '/help-at-home/',
+    title: m.landing_families_title(),
+    line: m.landing_families_line(),
+    tint: 'schools'
+  },
+  ...(competitions
+    ? [
+        {
+          icon: 'compete' as const,
+          href: '/competitions/',
+          title: m.landing_clubs_title(),
+          line: m.landing_clubs_line(),
+          tint: 'clubs' as const
+        }
+      ]
+    : []),
+  // The Cyber library (cyber CY-a): part of the libraries module.
+  ...(moduleShown('libraries')
+    ? [
+        {
+          icon: 'cyber' as const,
+          href: '/cyber/',
+          title: m.landing_cyber_title(),
+          line: m.landing_cyber_line(),
+          tint: 'petrol' as const
+        }
+      ]
+    : [])
 ];
-const current = pageLang();
-const languages = siteLanguages.length > 1 ? siteLanguages.filter((l) => l.code !== current) : [];
+
+// I am a… (§2.5): one button per kind of person, each in its space's colour.
+const who: { icon: IconName; href: string; label: string; colour: string }[] = [
+  { icon: 'simulate', href: '/lessons/', label: m.landing_who_learner(), colour: 'learner' },
+  { icon: 'home', href: '/help-at-home/', label: m.landing_who_parent(), colour: 'parent' },
+  ...(moduleShown('teacher_courses')
+    ? [
+        {
+          icon: 'teacher' as const,
+          href: '/courses/',
+          label: m.landing_who_teacher(),
+          colour: 'teacher'
+        }
+      ]
+    : []),
+  ...(competitions
+    ? [
+        {
+          icon: 'compete' as const,
+          href: '/competitions/',
+          label: m.landing_who_organiser(),
+          colour: 'organiser'
+        }
+      ]
+    : []),
+  // Foundations: the public foundation page (foundation page v1.0), always on. The Foundation
+  // console (/foundation/) is reached from that page's sign-in link while its switch is on.
+  {
+    icon: 'foundation' as const,
+    href: '/for-foundations/',
+    label: m.landing_who_foundation(),
+    colour: 'foundation'
+  }
+];
+
+const points = [
+  m.landing_point_phones(),
+  m.landing_point_offline(),
+  m.landing_point_caps(),
+  m.landing_point_data()
+];
+
+const steps: { n: number; name: string; text: string; tint: Tint | 'brand' }[] = [
+  { n: 0, name: m.landing_step_junior(), text: m.landing_step_junior_text(), tint: 'junior' },
+  { n: 1, name: m.landing_step_build(), text: m.landing_step_build_text(), tint: 'schools' },
+  { n: 2, name: m.landing_step_control(), text: m.landing_step_control_text(), tint: 'clubs' },
+  { n: 3, name: m.landing_step_integrate(), text: m.landing_step_integrate_text(), tint: 'brand' }
+];
 ---
 
-<BaseLayout>
-  <section class="banner">
-    <h1>{m.app_tagline()}</h1>
+<BaseLayout signIn>
+  <section class="banner hero">
+    <span class="free">{m.landing_free_chip()}</span>
+    <h1>{m.landing_title()}</h1>
+    <p>{m.landing_tagline()}</p>
   </section>
-  <nav aria-label={m.home_tiles_label()} class="start">
-    <ul class="tiles">
-      {tiles.map((tile) => (
+
+  <section class="intro">
+    <p class="lead">{m.landing_lead()}</p>
+    <p class="actions">
+      <a class="button" href={localHref('/lessons/')}>
+        {m.landing_start()}
+      </a>
+      <a class="button secondary" href="#inside">
+        {m.landing_see_inside()}
+      </a>
+    </p>
+    <ul class="points" aria-label={m.landing_points_label()}>
+      {points.map((p) => (
+        <li>{p}</li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="who-title">
+    <h2 id="who-title">{m.landing_who_title()}</h2>
+    <ul class="who">
+      {who.map((w) => (
         <li>
-          <a class="tile" href={localHref(tile.href)}>
-            <Icon name={tile.icon} />
-            <span>{tile.label}</span>
+          <a class:list={['who-button', w.colour]} href={localHref(w.href)}>
+            <Icon name={w.icon} />
+            <span>{w.label}</span>
           </a>
         </li>
       ))}
-      {languages.map((l) => (
+    </ul>
+  </section>
+
+  <nav id="inside" aria-labelledby="inside-title">
+    <h2 id="inside-title">{m.landing_inside_title()}</h2>
+    <ul class="inside">
+      {tiles.map((t) => (
         <li>
-          <a
-            class="tile"
-            href={localHref('/', l.code)}
-            hreflang={l.code}
-            lang={l.code}
-            data-lang={l.code}
-          >
-            <Icon name="language" />
-            <span>{l.native}</span>
+          <a class="feature" href={localHref(t.href)}>
+            <span class:list={['square', t.tint]}>
+              <Icon name={t.icon} />
+            </span>
+            <b>{t.title}</b>
+            <span class="line">{t.line}</span>
           </a>
         </li>
       ))}
     </ul>
   </nav>
-  <div class="card about">
-    <p class="intro">{m.home_intro()}</p>
-    <ul class="points">
-      <li>{m.home_point_free()}</li>
-      <li>{m.home_point_cheap()}</li>
-      <li>{m.home_point_offline()}</li>
-    </ul>
-    <p class="actions">
-      <a class="button" href={localHref('/lessons/')}>
-        {m.home_browse()}
-      </a>
-      <a href={localHref('/about/')}>{m.home_learn_more()}</a>
-    </p>
-  </div>
+
+  <section aria-labelledby="steps-title">
+    <h2 id="steps-title">{m.landing_steps_title()}</h2>
+    <ol class="steps">
+      {steps.map((s) => (
+        <li>
+          <span class:list={['number', s.tint]} aria-hidden="true">
+            {s.n}
+          </span>
+          <span>
+            <b>{s.name}</b>
+            <span class="line">{s.text}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="band band-schools dots" aria-labelledby="schools-title">
+    <h2 id="schools-title">{m.landing_schools_title()}</h2>
+    <p>{m.landing_schools_text()}</p>
+    <a class="band-button" href={localHref('/courses/')}>
+      {m.landing_schools_button()}
+    </a>
+  </section>
+
+  <section class="band band-families dots" aria-labelledby="families-title">
+    <h2 id="families-title">{m.landing_families_band_title()}</h2>
+    <p>{m.landing_families_text()}</p>
+    <a class="band-button" href={localHref('/help-at-home/')}>
+      {m.landing_families_button()}
+    </a>
+  </section>
 </BaseLayout>
 
 <style>
-  .start {
-    margin: var(--space-4) 0;
+  /* The banner (§2.2): petrol 1, a gold chip, white text 24 px and up. */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-5);
   }
 
-  .intro {
+  .hero h1 {
+    font-size: 1.9375rem;
+    line-height: 1.18;
+  }
+
+  .free {
+    align-self: flex-start;
+    padding: 0.375rem var(--space-3);
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  section,
+  nav {
+    margin-block: var(--space-6);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-3);
+    font-size: 1.375rem;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lead {
     margin-top: 0;
-    font-size: var(--text-lg);
-  }
-
-  .points {
-    padding-left: var(--space-6);
-  }
-
-  .points li {
-    margin-bottom: var(--space-2);
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .button.secondary {
+    border: 1.5px solid var(--color-accent);
+    background: var(--color-surface);
+    color: var(--color-link);
+  }
+
+  .points,
+  .who,
+  .inside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .points li {
+    padding: var(--space-3);
+    border-radius: 0.625rem;
+    background: var(--color-tint);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+  }
+
+  .who-button {
+    display: flex;
     align-items: center;
-    gap: var(--space-4);
-    margin-bottom: 0;
+    gap: var(--space-3);
+    min-height: var(--tap);
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    color: var(--color-on-banner);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .who-button.learner {
+    background: var(--color-brand);
+  }
+
+  .who-button.parent {
+    background: var(--color-banner-families);
+  }
+
+  .who-button.teacher {
+    background: var(--color-banner-schools);
+  }
+
+  .who-button.organiser {
+    background: var(--color-banner-clubs);
+  }
+
+  .who-button.foundation {
+    background: var(--color-banner-schools);
+  }
+
+  .feature {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    box-sizing: border-box;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .feature:hover {
+    border-color: var(--color-accent);
+  }
+
+  .feature b,
+  .steps b {
+    display: block;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .line {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  /* Icon squares and step numbers: a small-tag tint with its deep colour (brand §2.3). */
+  .square,
+  .number {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap);
+    height: var(--tap);
+    border-radius: var(--radius);
+    font-weight: 700;
+  }
+
+  .number {
+    border-radius: 50%;
+  }
+
+  .petrol {
+    background: var(--color-tint);
+    color: var(--color-on-tint);
+  }
+
+  .clubs {
+    background: var(--color-tint-clubs);
+    color: var(--color-on-tint-clubs);
+  }
+
+  .courses {
+    background: var(--color-tint-courses);
+    color: var(--color-on-tint-courses);
+  }
+
+  .schools {
+    background: var(--color-tint-schools);
+    color: var(--color-on-tint-schools);
+  }
+
+  .junior {
+    background: var(--color-tint-junior);
+    color: var(--color-on-tint-junior);
+  }
+
+  .gold {
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
+  }
+
+  .number.brand {
+    background: var(--color-brand);
+    color: var(--color-on-banner);
+  }
+
+  .steps li {
+    display: flex;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+
+  /* The schools and families bands (§2.2): white text at any size on aqua sky and sea glass. */
+  .band {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-5);
+    border-radius: var(--radius-banner);
+    color: var(--color-on-banner);
+  }
+
+  .band-schools {
+    background-color: var(--color-banner-schools);
+  }
+
+  .band-families {
+    background-color: var(--color-banner-families);
+  }
+
+  .band h2 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  .band p {
+    margin: 0;
+  }
+
+  .band-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius);
+    background: var(--color-on-banner);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .band-schools .band-button {
+    color: var(--color-banner-schools);
+  }
+
+  .band-families .band-button {
+    color: var(--color-banner-families);
+  }
+
+  @media (min-width: 40rem) {
+    .inside {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 </style>

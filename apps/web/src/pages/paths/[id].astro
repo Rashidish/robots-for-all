@@ -1,0 +1,153 @@
+---
+// A learning path (learn your way LW-14): its name, what you make at the end, its level and what
+// you need, then its lessons in order, each with its time. No grades and no CAPS (LW-6).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/components.css';
+import { localHref, m, pageLang } from '../../i18n';
+import { getLessons } from '../../lessons/load';
+import { localTitles } from '../../lessons/translations';
+import type { Level } from '../../lessons/levels';
+import type { Kit } from '../../lessons/you-filters';
+import { getPaths, pathAbout, pathName } from '../../paths/load';
+import { badgeKey } from '../../lessons/badges';
+import type { LearningPath } from '../../paths/schema';
+
+export async function getStaticPaths() {
+  const paths = await getPaths();
+  return paths.map((path) => ({ params: { id: path.id }, props: { path } }));
+}
+
+interface Props {
+  path: LearningPath;
+}
+
+const { path } = Astro.props;
+const lessons = await getLessons();
+const byId = new Map(lessons.map((l) => [l.id, l]));
+const titles = await localTitles(lessons, pageLang());
+const LEVEL_NAMES: Record<Level, string> = {
+  explorer: m.level_explorer_name(),
+  builder: m.level_builder_name(),
+  maker: m.level_maker_name(),
+  innovator: m.level_innovator_name(),
+  entrepreneur: m.level_entrepreneur_name()
+};
+const KIT_NAMES: Record<Kit, string> = {
+  cardboard: m.lessons_you_kit_cardboard(),
+  phone: m.lessons_you_kit_phone(),
+  microbit: m.lessons_you_kit_microbit(),
+  motor: m.lessons_you_kit_motor()
+};
+const name = pathName(path.id);
+const badgeName =
+  (m as unknown as Record<string, (() => string) | undefined>)[
+    `badge_${badgeKey(path.badge)}_name`
+  ]?.() ?? path.badge;
+---
+
+<BaseLayout title={name}>
+  <h1>{name}</h1>
+  <p>{pathAbout(path.id)}</p>
+  <p class="muted" data-testid="path-facts">
+    {m.paths_level({ level: LEVEL_NAMES[path.level] })} ·{' '}
+    {m.paths_kit({ kit: KIT_NAMES[path.kit] })} ·{' '}
+    {m.paths_lessons({ n: String(path.lessons.length) })}
+  </p>
+  {path.family && (
+    <p>
+      <span class="chip">{m.lesson_family_tag()}</span>
+    </p>
+  )}
+  {path.status !== 'published' && <p class="draft">{m.paths_draft()}</p>}
+  <p class="badge" data-testid="path-badge">
+    <img src={`/badges/${path.badge}.svg`} alt="" width="48" height="58" />
+    <span>{m.paths_badge({ badge: badgeName })}</span>
+  </p>
+  <div
+    class="progress"
+    data-path-progress
+    data-testid="path-progress"
+    data-lessons={JSON.stringify(path.lessons)}
+    data-words={m.paths_progress({ done: '{done}', total: String(path.lessons.length) })}
+    hidden
+  >
+    <progress
+      id="path-bar"
+      max={path.lessons.length}
+      value="0"
+      aria-describedby="path-words"
+    ></progress>
+    <p id="path-words" data-progress-words></p>
+  </div>
+  <ol class="steps" data-testid="path-lessons">
+    {path.lessons.map((id) => {
+      const lesson = byId.get(id);
+      return (
+        lesson && (
+          <li data-path-lesson={id}>
+            <a href={localHref(`/lessons/${id}/`)}>{titles[id] ?? lesson.data.title}</a>
+            <span class="muted">
+              {m.lesson_duration({ minutes: lesson.data.duration_minutes })}
+            </span>
+            <span class="mark done" data-mark-done hidden>
+              {m.paths_lesson_done()}
+            </span>
+            <span class="mark next" data-mark-next hidden>
+              {m.paths_lesson_next()}
+            </span>
+          </li>
+        )
+      );
+    })}
+  </ol>
+  <p>
+    <a href={localHref('/lessons/#for-you')}>{m.paths_back()}</a>
+  </p>
+</BaseLayout>
+
+<script>
+  import '../../paths/progress-start';
+</script>
+
+<style>
+  .progress:not([hidden]) {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .progress progress {
+    inline-size: 100%;
+    block-size: var(--space-3);
+    accent-color: var(--color-accent);
+  }
+
+  .progress p {
+    margin: 0;
+  }
+
+  .mark {
+    justify-self: start;
+    font-weight: 700;
+  }
+
+  .badge {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .steps {
+    display: grid;
+    gap: var(--space-3);
+    padding-left: var(--space-5);
+  }
+
+  .steps li {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .steps a {
+    font-weight: 600;
+  }
+</style>

@@ -1,6 +1,6 @@
 # Spec: Learn your way (For School and For You)
 
-> **Version:** 0.1 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
+> **Version:** 0.17 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
 > Builds on: lesson format (CLAUDE.md §6), access and profile (`docs/specs/access-and-profile.md`), Junior tab (`docs/specs/junior-tab.md`), robot parts next (kit lists, `content/parts`), badges (`content/badges`), foundations programmes (`docs/specs/foundations.md`), modules (`docs/specs/modules.md`), impact reporting (`docs/specs/impact-reporting.md`).
 
 ## 1. Purpose
@@ -94,3 +94,19 @@ The site is organised around school: lessons are found by grade, with CAPS on ev
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-18 | First draft from the planning chat (owner, 2026-12-18) |
+| 0.2 | 2026-12-19 | LW-a1 built: the level rule (`apps/web/src/lessons/levels.ts`): Junior Explorer; AI or Integrate Innovator; Control Maker with a motor board, else Builder; Build Explorer for a first lesson up to Grade 6, else Builder; Entrepreneur only by hand. The build log lists each lesson's level (Claude Code) |
+| 0.3 | 2026-12-19 | LW-a2 built: the two buttons and the switch on the Lessons page, *For You* by level with time, cost and what you need; until the first choice the page shows For School's list under the two buttons (Claude Code) |
+| 0.4 | 2026-12-19 | LW-a3 built: the way kept on the profile (migration 0310, `lesson_way_settings`, a setting only) and the defaults of LW-3 from who is signed in; teachers are a school's staff (Claude Code) |
+| 0.5 | 2026-12-19 | LW-a4 built: Junior's pair on the Junior tab's Build page (*Grade R–2* by grade, *Ages 5–8* one list with no grade), the same choice as the Lessons page (Claude Code) |
+| 0.6 | 2026-12-19 | LW-a3b built: *How I learn* on the account page and the learner's own page, the same setting as the Lessons page's switch (Claude Code) |
+| 0.7 | 2026-12-19 | LW-b1 built: For You's filters (interest, time, what I have, cost) and `interests` in front matter. What you need: a motor board or a micro:bit from `hardware`, else a phone when the lesson opens a program, else cardboard; less kit fits more. Cost from the catalogue total with stand-ins (Claude Code) |
+| 0.8 | 2026-12-19 | LW-b2 built: the start quiz. Rule: ages 5 to 8 or never built: Explorer; a little: Builder; yes with cardboard or a phone: Builder, with a micro:bit: Maker, with a motor board: Innovator from 13 (else Maker). The first lesson is the first at that level (or the nearest below) that fits the kit. Level and kit kept (migration 0311) (Claude Code) |
+| 0.9 | 2026-12-19 | LW-b3 built: test out from a level's lesson `checks` (up to five, one per lesson in turn; 80% to pass; only levels with 3+ questions). Today only Builder has enough (Claude Code) |
+| 0.10 | 2026-12-19 | LW-c1 built: path format and checks, paths at the top of their level in For You, the path page; a path hides while any of its lessons is off. `badge` comes with LW-c2 (Claude Code) |
+| 0.11 | 2026-12-19 | LW-c1b built: Content → Learning paths in the back office (review with its own checklist, no build test, migration 0312) and paths on the withdrawn list (Claude Code) |
+| 0.12 | 2026-12-19 | LW-c2a built: `badge` in path.json (a `lessons_all` badge with exactly the path's lessons), rule `level_done` (lessons done at a level: a path's lessons count towards its level's badge), three path badges and four level badges drafted for review (Claude Code) |
+| 0.13 | 2026-12-19 | LW-c2b built: the path page's progress bar (done and next, from the learner's answer sheet records, offline from the badge wall's copy). Certificates never showed a grade; level badges name their level (Claude Code) |
+| 0.14 | 2026-12-19 | LW-c3 built: a club leader, a parent with a family group or a foundation centre picks a path for a group on the account page (`classes.path_id`, migration 0313; school classes keep grades, refused by the database too); the group's learners see the path's next lesson first on their page, with how many are done, offline from what the phone kept (Claude Code) |
+| 0.15 | 2026-12-19 | LW-c4a built: `family` in lesson front matter (a younger and an older role, one to four jobs each; translations job for job, English shown until translated), the *Build it as a family* box on the lesson page, a *Family project* tag in For You and on family paths (`family: true` in path.json: every lesson needs roles). Roles drafted for the six *robot pet* lessons, which makes that path a family path (Claude Code) |
+| 0.17 | 2026-12-20 | LW-c5 built: four monthly measures in the back office's report builder (migration 0316): people by way into lessons, starting level, learners on group paths by kind of organisation, and lessons recorded by way and kind of organisation; groups under the minimum size hidden. Lessons by level are read per lesson, as a lesson's level is worked out at build (Claude Code) |
+| 0.16 | 2026-12-19 | LW-c4b built: clubs and family groups set an age range (5 to 99) instead of a grade band (`classes.age_from`/`age_to`, `set_class_ages`, migration 0314; refused for school classes), shown as *Ages 9 to 12*; their progress grid filters by level as well as phase. Badges and certificates already show levels and paths (Claude Code) |

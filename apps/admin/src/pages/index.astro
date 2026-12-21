@@ -138,9 +138,7 @@ const when = (iso: string) =>
           .map((t) => (
             <li>
               <a href={t.href}>
-                <Fragment
-                  set:html={iconSvg(t.icon).replace('<svg ', '<svg width="24" height="24" ')}
-                />
+                <Fragment set:html={iconSvg(t.icon, 24)} />
                 <span>{t.label}</span>
               </a>
             </li>

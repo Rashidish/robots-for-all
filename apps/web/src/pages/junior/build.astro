@@ -1,8 +1,11 @@
 ---
 // The Junior tab's Build tile (junior-tab JT-2, JT-3): the cardboard picture lessons, read from
-// their mark (phase 0). Each opens its lesson page.
+// their mark (phase 0). Each opens its lesson page. Learn your way's Junior pair (LW-5): *Grade R–2*
+// lists them by grade, *Ages 5–8* as one list with no grade shown; the choice is the Lessons
+// page's (For School | For You).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
+import WaySwitch from '../../components/WaySwitch.astro';
 import { localHref, m, pageLang } from '../../i18n';
 import { getLessons } from '../../lessons/load';
 import { localLesson } from '../../lessons/translations';
@@ -13,6 +16,13 @@ const on = moduleShown('junior');
 const all = await getLessons();
 const junior = on ? all.filter((l) => isJuniorLesson(l.data)) : [];
 const local = await Promise.all(junior.map((l) => localLesson(l, pageLang(), all)));
+const items = junior.map((lesson, i) => ({
+  id: lesson.id,
+  title: local[i]?.data.title ?? lesson.data.title,
+  grade: Math.min(...lesson.data.grades)
+}));
+// Grade R–2: by each lesson's first grade (Grade R is 0).
+const grades = [...new Set(items.map((l) => l.grade))].sort((a, b) => a - b);
 ---
 
 <BaseLayout title={m.junior_tile_build()} junior={{ say: m.junior_say_build() }}>
@@ -20,16 +30,61 @@ const local = await Promise.all(junior.map((l) => localLesson(l, pageLang(), all
   {junior.length === 0 ? (
     <p class="muted">{on ? m.junior_build_empty() : m.junior_home_off()}</p>
   ) : (
-    <ul class="build" data-testid="junior-build">
-      {junior.map((lesson, i) => (
-        <li>
-          <a class="card" href={localHref(`/lessons/${lesson.id}/`)}>
-            <Icon name="build" size={40} />
-            <span>{local[i]?.data.title ?? lesson.data.title}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <>
+      <WaySwitch
+        label={m.junior_way_label()}
+        school={{
+          name: m.junior_way_school(),
+          line: m.junior_way_school_line(),
+          href: '#junior-grades',
+          icon: 'lessons'
+        }}
+        you={{
+          name: m.junior_way_you(),
+          line: m.junior_way_you_line(),
+          href: '#junior-ages',
+          icon: 'together'
+        }}
+      />
+      <section id="junior-grades" data-way-list="school" aria-label={m.junior_way_school()}>
+        {grades.map((grade) => (
+          <section aria-labelledby={`junior-grade-${grade}`} data-testid="junior-grade">
+            <h2 id={`junior-grade-${grade}`}>
+              {grade === 0 ? m.junior_way_grade_r() : m.lesson_grade({ grade })}
+            </h2>
+            <ul class="build" data-testid="junior-build">
+              {items
+                .filter((l) => l.grade === grade)
+                .map((l) => (
+                  <li>
+                    <a class="card" href={localHref(`/lessons/${l.id}/`)}>
+                      <Icon name="build" size={40} />
+                      <span>{l.title}</span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))}
+      </section>
+      <section
+        id="junior-ages"
+        data-way-list="you"
+        aria-label={m.junior_way_you()}
+        data-testid="junior-ages"
+      >
+        <ul class="build">
+          {items.map((l) => (
+            <li>
+              <a class="card" href={localHref(`/lessons/${l.id}/`)}>
+                <Icon name="build" size={40} />
+                <span>{l.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   )}
 </BaseLayout>
 

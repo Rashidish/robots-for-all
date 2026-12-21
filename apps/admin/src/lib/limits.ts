@@ -78,6 +78,10 @@ export const SUB_HELP: Record<string, string> = {
   'lessons.answer_sheets': 'Answer sheets: the one-page printable sheet on each lesson (MOD-g4d).',
   'inventory.consumable_alerts':
     'Running-low alerts when a consumable falls to its reorder level (IN-4).',
+  'inventory.tools':
+    'Tools: adult-only flags, sign out to an adult or a class and back in, overdue list (IN-5).',
+  'inventory.reorder':
+    'Reorder: a kit store basket or a shopping list from the items running low (IN-6).',
   'inventory.individual_stored':
     'Individual adults may keep My inventory on their account instead of only on their phone (IN-8). While off, lists already stored stay readable for export, moving to the phone and deletion.'
 };

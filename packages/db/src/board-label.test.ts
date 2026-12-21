@@ -1,5 +1,6 @@
-// The connected board's label (electronics lab EL-j2c2, migration 0222): an organisation's admin
-// who connects one of its boards sees the same label as on the Boards list; nobody else does.
+// The connected board's label (electronics lab EL-j2c2, migration 0222; its code since EL-l1,
+// migration 0337): an organisation's admin who connects one of its boards sees the same code as on
+// the Boards list; nobody else does.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';
 
@@ -90,10 +91,10 @@ describe('board label (EL-j2c2)', () => {
     expect((await seenAsLearner()).ok).toBe(true);
     const [row] = await t.as<{ label: string }>(
       TEACHER,
-      `select label from public.org_boards($1)`,
+      `select code as label from public.org_boards($1)`,
       [org]
     );
-    expect(row?.label).toMatch(/^[0-9A-F]{6}$/);
+    expect(row?.label).toMatch(/^B-[2-9A-HJKMNP-TV-Z]{6}$/);
     expect((await label(TEACHER)).label).toBe(row?.label);
     // The ID is matched however it is written.
     expect((await label(TEACHER, '9904abcd')).label).toBe(row?.label);
@@ -107,6 +108,16 @@ describe('board label (EL-j2c2)', () => {
     expect((await label(TEACHER, 'FFFF0000')).label).toBeNull();
     expect((await label(TEACHER, '9904ABCD', 'pico')).label).toBeNull();
     expect((await label(TEACHER, "x'; --")).label).toBeNull();
+  });
+
+  it('shows a person their own board code, so they can report it lost (EL-41)', async () => {
+    await switchOn();
+    await t.as(MAKER, `select public.board_seen('microbit', '00C0FFEE')`);
+    const own = (await label(MAKER, '00C0FFEE')).label;
+    expect(own).toMatch(/^B-[2-9A-HJKMNP-TV-Z]{6}$/);
+    // A school board stays the school's: someone who only holds it at home gets nothing.
+    await seenAsLearner();
+    expect((await label(MAKER)).label).toBeNull();
   });
 
   it('gives nothing while the register is closed', async () => {

@@ -3,6 +3,9 @@
 # Newsletter NL-d1: each month of the public archive is one page that reads the month itself.
 /newsletter/:month/ /newsletter-issue/ 200
 /:lang/newsletter/:month/ /:lang/newsletter-issue/ 200
+# The Build TB-10: each issue's flipbook is one page that reads the month itself.
+/build/:month/learners/ /build-issue/ 200
+/:lang/build/:month/learners/ /:lang/build-issue/ 200
 # Project library PL-b2: each community project is one page that reads the project itself.
 /project/:id/ /project-page/ 200
 /:lang/project/:id/ /:lang/project-page/ 200

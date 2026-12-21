@@ -4,7 +4,7 @@
 // tab only counts them from their marks, so nothing is copied. Browser-safe: no content imports.
 import type { IconName } from '../brand-icons';
 
-export const JUNIOR_TILES = ['code', 'stories', 'build', 'parts', 'safe', 'badges'] as const;
+export const JUNIOR_TILES = ['code', 'stories', 'build', 'parts', 'safe', 'badges', 'ai'] as const;
 export type JuniorTileId = (typeof JUNIOR_TILES)[number];
 
 export interface JuniorTile {
@@ -22,7 +22,8 @@ const ICONS: Record<JuniorTileId, IconName> = {
   build: 'build',
   parts: 'parts',
   safe: 'stay safe',
-  badges: 'badges'
+  badges: 'badges',
+  ai: 'ai lab'
 };
 
 /**
@@ -35,20 +36,28 @@ const HREFS: Record<JuniorTileId, string> = {
   build: '/junior/build/',
   parts: '/junior/parts/',
   safe: '/junior/safe/',
-  badges: '/junior/badges/'
+  badges: '/junior/badges/',
+  // Junior AI (ai-lab AI-23): only when the AI Lab is on too.
+  ai: '/junior/ai/'
 };
 
-/** The six tiles in the spec's order (JT-4). Stories hides with its own switch. */
+/**
+ * The tiles in the spec's order (JT-4). Stories hides with its own switch; Junior AI shows only
+ * when the AI Lab is on as well (ai-lab AI-23).
+ */
 export function juniorTiles(
   counts: Readonly<Record<JuniorTileId, number>>,
-  storiesOn: boolean
+  storiesOn: boolean,
+  aiOn = false
 ): JuniorTile[] {
-  return JUNIOR_TILES.filter((id) => id !== 'stories' || storiesOn).map((id) => ({
-    id,
-    icon: ICONS[id],
-    href: HREFS[id],
-    count: counts[id]
-  }));
+  return JUNIOR_TILES.filter((id) => (id !== 'stories' || storiesOn) && (id !== 'ai' || aiOn)).map(
+    (id) => ({
+      id,
+      icon: ICONS[id],
+      href: HREFS[id],
+      count: counts[id]
+    })
+  );
 }
 
 /** A lesson is Junior when it is phase 0 (CLAUDE.md §6): the mark the Build tile reads. */

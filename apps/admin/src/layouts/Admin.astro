@@ -28,6 +28,7 @@ import {
   canVerifyOrganisations,
   canVerifyCoaches,
   canSeeLiveReports,
+  canCheckLostBoards,
   canWithdraw
 } from '../lib/roles';
 
@@ -45,6 +46,7 @@ const nav = [
   { href: '/circuits/', label: 'Lab circuits', show: canSeeLessons(roles) },
   { href: '/controllers/', label: 'Controllers', show: canSeeLessons(roles) },
   { href: '/guides/', label: 'Guides', show: canSeeLessons(roles) },
+  { href: '/paths/', label: 'Learning paths', show: canSeeLessons(roles) },
   { href: '/videos/', label: 'Videos', show: canSeeVideos(roles) },
   { href: '/machines/', label: 'Machines', show: canSeeLessons(roles) },
   { href: '/electronics/', label: 'Electronics', show: canSeeLessons(roles) },
@@ -87,6 +89,7 @@ const nav = [
   { href: '/video/', label: 'Video hand-ins', show: canManagePeople(roles) },
   { href: '/voices/', label: 'Voices', show: canEditPronunciations(roles) },
   { href: '/legal-switches/', label: 'Legal switches', show: canManagePeople(roles) },
+  { href: '/enquiries/', label: 'Foundation enquiries', show: canManagePeople(roles) },
   { href: '/modules/', label: 'Modules', show: canManagePeople(roles) },
   { href: '/capacity/', label: 'Capacity', show: canManagePeople(roles) },
   {
@@ -111,6 +114,7 @@ const nav = [
   { href: '/organisations/', label: 'Organisations', show: canVerifyOrganisations(roles) },
   { href: '/live-coaches/', label: 'Live coaches', show: canVerifyCoaches(roles) },
   { href: '/live-reports/', label: 'Live reports', show: canSeeLiveReports(roles) },
+  { href: '/lost-boards/', label: 'Lost boards', show: canCheckLostBoards(roles) },
   { href: '/foundations/', label: 'Foundations', show: canManagePeople(roles) },
   {
     href: '/foundation-reports/',
@@ -118,6 +122,7 @@ const nav = [
     show: canManagePeople(roles)
   },
   { href: '/privacy/', label: 'Privacy', show: canConfirmDeletions(roles) },
+  { href: '/event-names/', label: 'Names at events', show: canConfirmDeletions(roles) },
   { href: '/reports/', label: 'Reports', show: canRunReports(roles) },
   { href: '/profile/', label: 'Profile', show: roles.length > 0 }
 ].filter((n) => n.show);

@@ -139,6 +139,63 @@ describe('foundation competitions and events (FO-38, FO-39)', () => {
     await set(`entry = 'open', visibility = 'public'`);
   });
 
+  it('take guest teams only at invite-only or open events (EV-67)', async () => {
+    await switches(true, 'open', 500);
+    const id = await save({ format: 'robot_timed' });
+    await t.owner(`insert into public.event_templates (id, version, format) values
+      ('league-run', 1, 'robot_timed')`);
+    await t.as(LEAD, `select public.set_competition_template($1, 'league-run', 1)`, [id]);
+    const guests = `event_settings = '{"registration": {"guest_teams": true}}'`;
+    await expect(
+      t.owner(`update public.competitions set ${guests} where id = $1`, [id])
+    ).rejects.toThrow(/members-only event takes no guest teams/);
+    await t.owner(
+      `update public.competitions set entry = 'invited', visibility = 'invited', ${guests}
+        where id = $1`,
+      [id]
+    );
+    await expect(
+      t.owner(
+        `update public.competitions set entry = 'own', visibility = 'entrants' where id = $1`,
+        [id]
+      )
+    ).rejects.toThrow(/members-only event takes no guest teams/);
+  });
+
+  it('are read-only to staff once the agreement ends, and listed for the owner (EV-68)', async () => {
+    await switches(true, 'members_only');
+    const id = await save({ format: 'robot_timed' });
+    await t.owner(`insert into public.event_templates (id, version, format) values
+      ('league-run', 1, 'robot_timed')`);
+    await t.as(
+      ROOT,
+      `select public.set_foundation_events_on_end($1, 'refund', 'Licence clause 9')`,
+      [org]
+    );
+    await t.owner(
+      `update public.foundation_licences set starts_on = current_date - 60,
+         ends_on = current_date - 1 where organisation_id = $1`,
+      [org]
+    );
+    await expect(
+      t.as(LEAD, `select public.set_competition_template($1, 'league-run', 1)`, [id])
+    ).rejects.toThrow(/agreement has ended: its events are read-only/);
+    const rows = await t.as<{ competition_id: string; events_on_end: string; paid_orders: number }>(
+      ROOT,
+      `select competition_id, events_on_end, paid_orders
+         from public.foundation_events_at_end_for_back_office()`
+    );
+    expect(rows).toEqual([{ competition_id: id, events_on_end: 'refund', paid_orders: 0 }]);
+    await expect(
+      t.as(LEAD, `select * from public.foundation_events_at_end_for_back_office()`)
+    ).rejects.toThrow(/only an owner/);
+    await expect(
+      t.as(ROOT, `select public.set_foundation_events_on_end($1, 'keep', 'Licence clause 9')`, [
+        org
+      ])
+    ).rejects.toThrow(/refunded or handed over/);
+  });
+
   it('stop with the foundations legal switch and the organiser_foundation switch', async () => {
     await switches(true, 'off');
     await t.as(

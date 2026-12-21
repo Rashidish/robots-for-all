@@ -200,7 +200,11 @@
   ],
   "flash": {
     "route": "raw-repl-serial",
-    "firmware": null,
+    "firmware": {
+      "file": "/firmware/esp32-micropython-1.29.0.bin",
+      "version": "1.29.0",
+      "sha256": "e67ad6015a0a504c1fec9aa9bbf589d0432ed28e62546f4f8dd8a147f8bd95f6"
+    },
     "setup": ["computer", "phone"]
   },
   "sim": {

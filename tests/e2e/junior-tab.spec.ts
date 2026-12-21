@@ -2,13 +2,23 @@ import { expect, test } from './fixtures';
 
 // The Junior tab (junior-tab JT-1, JT-4) on a 360 px phone: a Junior tile on the home page, six
 // picture tiles that speak their name on the first tap and open on the second.
-test('the home page opens the Junior tab with six picture tiles', async ({ page }) => {
+test('the home page opens the Junior tab with its picture tiles', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Junior', exact: true }).click();
+  // The tile's name is its title and its line ("Junior Grades R–2: …").
+  await page.getByRole('link', { name: /^Junior Grades/ }).click();
   await expect(page).toHaveURL(/\/junior\/$/);
   const tiles = page.locator('a[data-tile]');
-  await expect(tiles).toHaveCount(6);
-  await expect(tiles).toHaveText(['Code', 'Stories', 'Build', 'Parts', 'Stay safe', 'My badges']);
+  // Seven with the AI Lab on: Teach the computer is Junior AI (ai-lab AI-23).
+  await expect(tiles).toHaveCount(7);
+  await expect(tiles).toHaveText([
+    'Code',
+    'Stories',
+    'Build',
+    'Parts',
+    'Stay safe',
+    'My badges',
+    'Teach the computer'
+  ]);
   const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scroll).toBeLessThanOrEqual(360);
 });

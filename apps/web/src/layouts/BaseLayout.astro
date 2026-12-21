@@ -29,6 +29,8 @@ interface Props {
   /** A Junior screen (junior-tab JT-5, JT-6): the Junior frame with its Home button, spoken prompt
    * and grown-up gate, in place of the header, banner, footer, bottom menu and back links. */
   junior?: { say: string; grown?: { href: string; label: string }[] };
+  /** Sign in in the header (the home page, home redesign v1.0 §2.1). */
+  signIn?: boolean;
 }
 
 const {
@@ -38,7 +40,8 @@ const {
   bottomNav = true,
   space,
   bare = false,
-  junior
+  junior,
+  signIn = false
 } = Astro.props;
 const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.app_tagline()}`;
 ---
@@ -74,7 +77,7 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
       {m.skip_link()}
     </a>
     {!bare && junior && <JuniorFrame say={junior.say} grown={junior.grown ?? []} />}
-    {!bare && !junior && <SiteHeader />}
+    {!bare && !junior && <SiteHeader signIn={signIn} />}
     {!bare && !junior && <Banner />}
     <main id="main" tabindex="-1" class:list={[{ wide }]} data-space={space}>
       <slot />

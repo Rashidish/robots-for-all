@@ -91,15 +91,15 @@ describe('event day helpers (CPT-4b)', () => {
     });
   });
 
-  it('keeps the last state of three events on the phone', () => {
+  it('keeps the last state of eight events on the device (All events view)', () => {
     const data = new Map<string, string>();
     const store = {
       getItem: (k: string) => data.get(k) ?? null,
       setItem: (k: string, v: string) => void data.set(k, v)
     };
-    for (const id of ['a', 'b', 'c', 'd']) keep(store, 'k', id, { id });
-    expect(kept(store, 'k', 'd')?.value).toEqual({ id: 'd' });
-    expect(Object.keys(JSON.parse(data.get('k') ?? '{}') as object)).toHaveLength(3);
+    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) keep(store, 'k', id, { id });
+    expect(kept(store, 'k', 'i')?.value).toEqual({ id: 'i' });
+    expect(Object.keys(JSON.parse(data.get('k') ?? '{}') as object)).toHaveLength(8);
     expect(kept(undefined, 'k', 'a')).toBeNull();
   });
 });

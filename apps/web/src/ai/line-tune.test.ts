@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildWorld } from '../../../../packages/sim/src/index';
 import spec from '../../../../content/worlds/follow-the-line.json';
+import twistySpec from '../../../../content/worlds/twisty-line.json';
 import { along, cost, follower, runOnce, Tuner } from './line-tune';
 
 const world = buildWorld(spec);
@@ -42,5 +43,15 @@ describe('the self-tuning line follower', () => {
     expect(tuner.tries.length).toBeGreaterThan(3);
     // Every try it kept was at least as good as the start.
     expect(cost(tuner.best)).toBeLessThanOrEqual(Math.min(...tuner.tries.map(cost)));
+  });
+
+  it('on the twisty line (AI-e2b) a turn that is enough for Follow the line is not, and tuning finds one', () => {
+    const twisty = buildWorld(twistySpec);
+    expect(runOnce(world, { speed: 60, turn: 30 }).finished).toBe(true);
+    expect(runOnce(twisty, { speed: 60, turn: 30 }).lost).toBe(true);
+    const tuner = new Tuner(twisty, 60, 10);
+    for (let i = 0; i < 20 && !tuner.done; i++) tuner.round();
+    expect(tuner.best.finished).toBe(true);
+    expect(tuner.best.turn).toBeGreaterThan(30);
   });
 });

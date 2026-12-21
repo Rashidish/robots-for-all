@@ -83,7 +83,13 @@ if (Astro.request.method === 'POST') {
                     p_items: menuFromForm(form, serviceItems),
                     p_reason: String(form.get('reason') ?? '').trim()
                   })
-                : null;
+                : action === 'events_on_end'
+                  ? supabase.rpc('set_foundation_events_on_end', {
+                      p_org: org,
+                      p_choice: String(form.get('events_on_end') ?? '') || null,
+                      p_reason: String(form.get('reason') ?? '').trim()
+                    })
+                  : null;
   const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
   if (e) {
     error = e.message;
@@ -100,7 +106,9 @@ if (Astro.request.method === 'POST') {
               ? 'Competition and event switches saved.'
               : action === 'menu'
                 ? 'Event menu saved.'
-                : 'Switches saved.';
+                : action === 'events_on_end'
+                  ? 'Saved what happens to future paid events.'
+                  : 'Switches saved.';
 }
 
 interface Row {
@@ -164,6 +172,32 @@ for (const m of ((await supabase.rpc('foundation_event_menus_for_back_office')).
   forOrg.set(m.service_id, m.basis);
   menus.set(m.organisation_id, forOrg);
 }
+// When the agreement ends (EV-68; migration 0309): the licence's choice for future paid events,
+// and the future events of foundations whose agreement has ended or ends within 30 days.
+const eventsOnEnd = new Map(
+  (
+    ((await supabase.rpc('foundation_events_on_end_for_back_office')).data as
+      { organisation_id: string; events_on_end: string | null }[] | null) ?? []
+  ).map((d) => [d.organisation_id, d.events_on_end])
+);
+interface EndEvent {
+  organisation_id: string;
+  competition_id: string;
+  name: string;
+  opens_at: string;
+  paid_orders: number;
+  paid_cents: number;
+}
+const endEvents = new Map<string, EndEvent[]>();
+for (const e of ((await supabase.rpc('foundation_events_at_end_for_back_office')).data as
+  EndEvent[] | null) ?? []) {
+  endEvents.set(e.organisation_id, [...(endEvents.get(e.organisation_id) ?? []), e]);
+}
+const EVENTS_ON_END: Record<string, string> = {
+  '': 'Not recorded yet',
+  refund: 'Refund the buyers',
+  hand_over: 'Hand the event over'
+};
 const EVENTS: Record<string, string> = {
   off: 'Off',
   members_only: 'Members only: its own centres and classes enter',
@@ -315,6 +349,57 @@ const ON_END: Record<string, string> = {
             </form>
           );
         })()}
+      {r.signed_on && (
+        <form method="post" class="stack">
+          <input type="hidden" name="org" value={r.organisation_id} />
+          <h3>Future paid events when the agreement ends (EV-68)</h3>
+          <p>
+            Once the end date has passed, the foundation's events are read-only to its staff. Past
+            events stay as they are; future paid events are refunded or handed over as the licence
+            says. Refunds go through the ticket refund tools.
+          </p>
+          <label>
+            The licence says
+            <select name="events_on_end">
+              {Object.entries(EVENTS_ON_END).map(([v, label]) => (
+                <option value={v} selected={(eventsOnEnd.get(r.organisation_id) ?? '') === v}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Where the licence says this
+            <input type="text" name="reason" minlength="5" maxlength="300" required />
+          </label>
+          <button name="action" value="events_on_end">
+            Save
+          </button>
+          {(endEvents.get(r.organisation_id) ?? []).length > 0 && (
+            <table>
+              <caption>Events after the end date ({r.ends_on})</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Event</th>
+                  <th scope="col">Opens</th>
+                  <th scope="col">Paid orders</th>
+                  <th scope="col">Paid</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(endEvents.get(r.organisation_id) ?? []).map((e) => (
+                  <tr>
+                    <td>{e.name}</td>
+                    <td>{e.opens_at.slice(0, 10)}</td>
+                    <td>{e.paid_orders}</td>
+                    <td>{rand(Number(e.paid_cents))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </form>
+      )}
       {r.signed_on && (
         <form method="post" class="stack">
           <input type="hidden" name="org" value={r.organisation_id} />

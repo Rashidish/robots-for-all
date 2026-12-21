@@ -62,3 +62,34 @@ test('Junior Code shows Meet your board after Board care', async ({ page }) => {
   expect(order).toBeTruthy();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
+
+test('the Pico and ESP32 maps link to their pinout cards and back (MB-b3b)', async ({ page }) => {
+  for (const [map, board] of [
+    ['pico-board', 'pico'],
+    ['esp-board', 'esp32']
+  ] as const) {
+    await page.goto(`/electronics/#map-${map}`);
+    const details = page.locator(`details#map-${map}`);
+    if ((await details.getAttribute('open')) === null) await details.locator('summary').click();
+    await expect(details.locator('figure svg text', { hasText: /^[A-Za-z]/ })).toHaveCount(0);
+    await expect(details.locator('ol.parts li').first()).toBeVisible();
+    await details.getByTestId('pinout-card-link').click();
+    await expect(page).toHaveURL(new RegExp(`/electronics/boards/${board}/card/$`));
+    await page.getByTestId('board-map-link').click();
+    await expect(page).toHaveURL(new RegExp(`/electronics/#map-${map}$`));
+  }
+});
+
+test('Meet your board for the Pico and the ESP32 opens each board map (MB-b3b2)', async ({
+  page
+}) => {
+  for (const [lesson, map] of [
+    ['p2-mcu-03', 'pico-board'],
+    ['p2-mcu-04', 'esp-board']
+  ] as const) {
+    await page.goto(`/lessons/${lesson}/`);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Meet your board');
+    await page.locator(`a[href$="/electronics/#map-${map}"]`).first().click();
+    await expect(page.locator(`details#map-${map}`)).toBeVisible();
+  }
+});

@@ -6,6 +6,19 @@ export const BOARD_CARDS: Readonly<Record<string, readonly string[]>> = {
 
 export const hasCard = (mapId: string): boolean => Object.hasOwn(BOARD_CARDS, mapId);
 
+/** Each other board's map (MB-b3b), by controller profile id: the map shows its board's card. */
+export const PROFILE_MAPS: Readonly<Record<string, string>> = {
+  pico: 'pico-board',
+  esp32: 'esp-board'
+};
+
+/** The pinout card a board map links to: its own card, its profile's card, or none. */
+export function cardHref(mapId: string): string | null {
+  if (hasCard(mapId)) return `/electronics/maps/${mapId}/card/`;
+  const profile = Object.keys(PROFILE_MAPS).find((id) => PROFILE_MAPS[id] === mapId);
+  return profile ? `/electronics/boards/${profile}/card/` : null;
+}
+
 /** A pin on a generated card (MB-7): its marking, what it can do and why to leave it, if so. */
 export interface CardPin {
   name: string;

@@ -15,6 +15,8 @@ export async function juniorCounts(): Promise<Record<JuniorTileId, number>> {
     build: lessons.filter((l) => isJuniorLesson(l.data)).length,
     parts: parts?.cards.length ?? 0,
     safe: 0,
-    badges: 0
+    badges: 0,
+    // Junior AI: the moves and shapes trainers (ai-lab AI-23).
+    ai: 2
   };
 }

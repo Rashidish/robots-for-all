@@ -21,8 +21,9 @@ export const SHELL_PAGES = [
  * so visitors who never code don't spend data on them. The micro:bit file and USB code
  * (`microbit`) is fetched and cached on the first Download or Send. The face check
  * (`facecheck`, submissions SUB-1c1) is fetched and cached when a learner first adds a photo.
+ * esptool-js (`esptool`, EL-j2d) only when someone sets up an ESP32 from this phone.
  */
-export const EDITOR_ASSET = /^_astro\/(editor-vendor|blockly|microbit|facecheck)\./;
+export const EDITOR_ASSET = /^_astro\/(editor-vendor|blockly|microbit|facecheck|esptool)\./;
 
 /**
  * Recorded narration for Read to me (cyber CY-7): kept on the phone the first time its page plays
@@ -41,6 +42,8 @@ export function precacheList(distFiles: readonly string[]): string[] {
         f === 'manifest.webmanifest' ||
         // Answer sheet codes, so learners can record a sheet offline (answer-sheets Part B).
         f === 'sheets.json' ||
+        // Learning paths, so a group's next lesson shows on the learner's page offline (LW-16).
+        f === 'paths.json' ||
         // Board care's Junior picture (board-care BC-2), at the top of the Junior Code tile.
         f === 'junior/care/picture.svg' ||
         f === 'junior/board/picture.svg' ||

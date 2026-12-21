@@ -8,7 +8,7 @@ import { localHref, m, pageLang } from '../../i18n';
 import { juniorCounts } from '../../junior/counts';
 import { juniorTiles, type JuniorTileId } from '../../junior/tab';
 import { guidePhrases } from '../../guides/read-aloud';
-import { featureOn, moduleShown } from '../../site';
+import { aiLabShown, featureOn, moduleShown } from '../../site';
 import { pageVoice } from '../../voice/page-voice';
 
 const on = moduleShown('junior');
@@ -18,9 +18,12 @@ const names: Record<JuniorTileId, string> = {
   build: m.junior_tile_build(),
   parts: m.junior_tile_parts(),
   safe: m.junior_tile_safe(),
-  badges: m.junior_tile_badges()
+  badges: m.junior_tile_badges(),
+  ai: m.junior_tile_ai()
 };
-const tiles = on ? juniorTiles(await juniorCounts(), featureOn('junior_stories')) : [];
+const tiles = on
+  ? juniorTiles(await juniorCounts(), featureOn('junior_stories'), aiLabShown())
+  : [];
 // Only the recordings of the tiles' names travel with the page (Voice VO-8).
 const voice = pageVoice(pageLang());
 const pageVoiceData = {

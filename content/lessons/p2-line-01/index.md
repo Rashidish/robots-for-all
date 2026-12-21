@@ -8,6 +8,7 @@ history: "In the 1950s the first driverless carts followed a wire in a warehouse
 home_question: "How does a robot stay on a line?"
 machines: [wheel-and-axle]
 electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack, wires-connectors]
+interests: [transport]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.6 Mimic the operations of a robot - sensors give inputs that decide the outputs (to confirm)

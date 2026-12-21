@@ -1,0 +1,10 @@
+{
+  "name": "@robots-for-all/thebuild",
+  "private": true,
+  "description": "The Build (docs/specs/the-build.md): the learners' edition's slots, limits, close-up rules and checks, shared by the site and the back office",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/issue.ts"
+  }
+}

@@ -7,7 +7,14 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import PrintButton from '../../../../components/PrintButton.astro';
 import { localHref, m } from '../../../../i18n';
-import { PROFILE_CARD_SKIP, profileCardPins } from '../../../../electronics/board-card';
+import {
+  PROFILE_CARD_SKIP,
+  PROFILE_MAPS,
+  profileCardPins
+} from '../../../../electronics/board-card';
+import { loadMaps } from '../../../../electronics/maps';
+import { getCollection } from 'astro:content';
+import { hidden } from '../../../../withdrawn';
 import { CAUTIONS, type ControllerProfile } from '../../../../lab/controllers';
 import { editorBoards } from '../../../../lab/profiles';
 import { showDrafts } from '../../../../lessons/load';
@@ -29,6 +36,15 @@ const words = m as unknown as Record<
 const word = (key: string) => words[key]?.() ?? key;
 const name = word(profile.name);
 const pins = profileCardPins(profile, CAUTIONS);
+// The board's own map (MB-b3b), when it is shown in this build.
+const mapId = PROFILE_MAPS[profile.id];
+const topics = new Set((await getCollection('electronics')).map((t) => t.id));
+const mapShown =
+  mapId !== undefined &&
+  !hidden('electronics_map', mapId) &&
+  loadMaps(topics, (status) => status === 'published' || showDrafts).some(
+    ({ map }) => map.id === mapId
+  );
 ---
 
 <BaseLayout title={`${m.pinout_card_title()}: ${name}`}>
@@ -37,6 +53,13 @@ const pins = profileCardPins(profile, CAUTIONS);
   </p>
   <h1>{m.pinout_card_title()}</h1>
   <p class="about">{m.pinout_card_profile_about()}</p>
+  {mapShown && (
+    <p class="map-link">
+      <a href={localHref(`/electronics/#map-${mapId}`)} data-testid="board-map-link">
+        {m.pinout_card_map()}
+      </a>
+    </p>
+  )}
   <PrintButton
     label={m.pinout_card_print()}
     count={{ item: `board-${profile.id}`, kind: 'pinout_card', sheets: 1 }}
@@ -119,6 +142,7 @@ const pins = profileCardPins(profile, CAUTIONS);
   @media print {
     .back,
     .about,
+    .map-link,
     h1 {
       display: none;
     }

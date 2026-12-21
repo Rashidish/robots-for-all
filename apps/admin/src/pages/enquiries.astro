@@ -1,0 +1,156 @@
+---
+// Foundation page enquiries (foundation page v1.0 §3, migration 0315): what foundations and NGOs
+// sent through "Talk to us". Owners only. The form takes enquiries only while the
+// partner_enquiries legal switch is on. Nothing is emailed yet: the owner replies from here until
+// an address for enquiries is chosen. Closed enquiries stay listed for 90 days.
+import Admin from '../layouts/Admin.astro';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const { error: e } =
+    action === 'settings'
+      ? await supabase.rpc('set_partner_enquiry_settings', {
+          p_email: String(form.get('email') ?? ''),
+          p_email_on: form.get('email_on') === 'on'
+        })
+      : await supabase.rpc('set_partner_enquiry_handled', {
+          p_id: String(form.get('id') ?? ''),
+          p_handled: action === 'handled'
+        });
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else
+    notice =
+      action === 'settings'
+        ? 'Saved.'
+        : action === 'handled'
+          ? 'Marked as answered.'
+          : 'Opened again.';
+}
+
+interface Settings {
+  email: string | null;
+  email_on: boolean;
+}
+const { data: settingsData } = await supabase.rpc('partner_enquiry_settings_view');
+const settings = ((settingsData as Settings[] | null) ?? [])[0] ?? { email: null, email_on: false };
+
+interface Enquiry {
+  id: string;
+  created_at: string;
+  organisation: string;
+  contact_name: string;
+  contact: string;
+  province: string;
+  centres: number;
+  message: string;
+  handled_at: string | null;
+}
+const { data, error: readError } = await supabase.rpc('partner_enquiries_view');
+const enquiries = (data as Enquiry[] | null) ?? [];
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+---
+
+<Admin title="Foundation enquiries">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Foundations and NGOs who used <q>Talk to us</q> on the foundation page. The form takes enquiries
+    only while the <a href="/legal-switches/">legal switch</a>
+    <code>partner_enquiries</code> is on. Reply to each one yourself, then mark it answered.
+  </p>
+
+  <h2>Where enquiries go</h2>
+  <p>
+    {settings.email_on && settings.email
+      ? `Saved: new enquiries are to be emailed to ${settings.email}.`
+      : 'Not set: enquiries stay here only.'}
+  </p>
+  <p class="muted">
+    A placeholder for now: sending the emails is built later (FP-2), through the parent messaging
+    service. Until then nothing is emailed, whatever is saved here.
+  </p>
+  <form method="post">
+    <input type="hidden" name="action" value="settings" />
+    <label>
+      Email address for enquiries (for example one on robotsforall.org.za)
+      <input type="email" name="email" maxlength="120" value={settings.email ?? ''} />
+    </label>
+    <label>
+      <input type="checkbox" name="email_on" checked={settings.email_on} />
+      Email each new enquiry to this address
+    </label>
+    <button type="submit">Save</button>
+  </form>
+
+  <h2>Enquiries</h2>
+  {enquiries.length === 0 ? (
+    <p>No enquiries.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Sent</th>
+            <th scope="col">Organisation</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Province</th>
+            <th scope="col">Centres</th>
+            <th scope="col">Message</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {enquiries.map((q) => (
+            <tr>
+              <td>{when(q.created_at)}</td>
+              <td>{q.organisation}</td>
+              <td>
+                {q.contact_name}
+                <br />
+                {q.contact}
+              </td>
+              <td>{q.province}</td>
+              <td>{q.centres}</td>
+              <td>{q.message}</td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="id" value={q.id} />
+                  {q.handled_at ? (
+                    <>
+                      <span>Answered {when(q.handled_at)}</span>
+                      <input type="hidden" name="action" value="open" />
+                      <button type="submit">Open again</button>
+                    </>
+                  ) : (
+                    <>
+                      <input type="hidden" name="action" value="handled" />
+                      <button type="submit">Mark answered</button>
+                    </>
+                  )}
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>

@@ -50,9 +50,10 @@ h1 {
 /* Every page's title sits in its space's banner (brand §2.2, §3, §5b): petrol 1 for public and
    learner pages, aqua sky for schools and teachers, sea glass for families (BaseLayout's
    `space`). White text on petrol 1 is large text only, so the title is 24 px. Titles already in
-   a banner, hidden titles and slide titles stay as they are; printed pages print it as ink. */
+   a banner, hidden titles, slide titles and The Build's cover line stay as they are; printed
+   pages print it as ink. */
 @media screen {
-  main h1:not(.visually-hidden, .banner h1, .slide h1, .space-head h1) {
+  main h1:not(.visually-hidden, .banner h1, .slide h1, .space-head h1, .magazine h1) {
     margin-block: 0 var(--space-4);
     padding: var(--space-5) var(--space-4);
     border-radius: var(--radius-banner);

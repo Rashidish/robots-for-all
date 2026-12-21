@@ -202,6 +202,10 @@ export const RPC = new Set([
   'newsletter_unsubscribe',
   'my_newsletter',
   'newsletter_update_mine',
+  // The Build TB-k2 (migration 0333): Send it again on the Check your email page.
+  'newsletter_resend',
+  // TB-k3 (migration 0334): Stop alerts from an alert email.
+  'newsletter_stop_alerts',
   // NL-d1: the public archive (migration 0140), anyone signed in or not.
   'newsletter_archive',
   'count_school_prints',
@@ -233,6 +237,16 @@ export const RPC = new Set([
   // Sign-in lands on Junior (JT-c3a, migration 0274).
   'set_junior_landing',
   'my_landing',
+  // Learn your way (LW-a3, migration 0310): the default way into lessons and the learning style.
+  'my_lesson_way',
+  'set_my_lesson_way',
+  'set_my_start',
+  // Paths for groups (LW-c3, migration 0313): a group's learning path.
+  'set_class_path',
+  'set_class_ages',
+  // Foundation page Talk to us (migration 0315): anyone, while its legal switch is on.
+  'submit_partner_enquiry',
+  'my_group_paths',
   // Build together (BT-A2, migrations 0120 and 0121): circles, invitations, open rooms.
   'room_circles',
   'room_circle_members',
@@ -243,6 +257,9 @@ export const RPC = new Set([
   'build_together_on',
   // The in-app newsletter (newsletter NL-0, migration 0124).
   'news_issues',
+  // The Build for learners: My magazines and the flipbook (TB-d1, migration 0327).
+  'build_shelf',
+  'build_issue',
   // The community project library's share screens (PL-a3, migrations 0143 and 0145).
   'library_can_share',
   'my_library_handins',
@@ -324,6 +341,18 @@ export const RPC = new Set([
   'children_voice_notice',
   'my_children_build_voice',
   'set_build_voice_consent',
+  // AI-h1: the camera trainer's gate, the parent's consent and the class switch (migration 0321).
+  'ai_camera_check',
+  'ai_camera_notice',
+  'my_children_ai_camera',
+  'set_ai_camera_consent',
+  'set_class_ai_camera',
+  // AI-g1: the sound trainer's gate, the parent's consent and the class switch (migration 0318).
+  'ai_sound_check',
+  'ai_sound_notice',
+  'my_children_ai_sound',
+  'set_ai_sound_consent',
+  'set_class_ai_sound',
   'class_room_voice',
   'set_room_voice',
   'set_video_consent',
@@ -446,7 +475,17 @@ export const RPC = new Set([
   'board_register_open',
   'board_seen',
   'org_boards',
-  'set_board_lost',
+  // Lost and stolen boards (EL-l1, migration 0337).
+  'report_org_board',
+  'update_org_board_report',
+  'report_board_by_code',
+  'my_board_reports',
+  'update_my_board_report',
+  'ask_board_return',
+  'withdraw_board_return',
+  'answer_board_return',
+  'board_return_contact',
+  'board_return_id',
   // Admission numbers (ASM-6b3, migration 0093): which learners have one, never the number.
   'class_admission_state',
   'my_marks',
@@ -502,6 +541,7 @@ export const RPC = new Set([
   'my_children_competition_awards',
   // Competitions CPT-4b: event day.
   'set_event_day',
+  'set_screen_details',
   'check_in_team',
   // Event builder EV-h: event passes and QR check-in.
   'my_event_passes',
@@ -618,6 +658,14 @@ export const RPC = new Set([
   'answer_feedback',
   // EV-k3b: the volunteer shifts block (migration 0297).
   'event_shifts',
+  'event_names_request',
+  'ask_event_names',
+  'withdraw_event_names',
+  'my_children_event_names',
+  'answer_event_names',
+  // The Build TB-f1: a parent's one yes for their child's first name (migration 0335).
+  'my_children_newsletter_names',
+  'answer_newsletter_names',
   'events_with_shifts',
   'save_event_shift',
   'delete_event_shift',
@@ -732,6 +780,11 @@ export const RPC = new Set([
   'inventory_stocktake_start',
   'inventory_stocktake_finish',
   'inventory_alert_seen',
+  'inventory_boards',
+  'inventory_board_spare',
+  'inventory_sign_out',
+  'inventory_sign_in',
+  'inventory_reorder_on',
   // My inventory stored by Robots For All, for adults who choose it (IN-c2; migration 0245).
   'my_inventory_get',
   'my_inventory_store',

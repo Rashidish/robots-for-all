@@ -8,6 +8,7 @@ history: "In 1973 Harold Cohen's computer program AARON began making drawings wi
 home_question: "How did your program make the pen draw a shape?"
 machines: [collar, wheel-and-axle]
 electronics: [microcontroller, servo, motor-driver, battery-pack, switch-fuse, wires-connectors]
+interests: [games]
 syllabus_links:
   - subject: Mathematics (CAPS, Intermediate Phase)
     topic: Space and shape - 2D shapes, angles and turns; a square has four equal sides and four right angles (to confirm)

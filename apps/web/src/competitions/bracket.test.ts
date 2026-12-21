@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Bracket,
+  champion,
   groupTables,
   keepResult,
   knockoutRounds,
@@ -10,6 +11,7 @@ import {
   resultProblem,
   roundKey,
   scoreLine,
+  winnerOf,
   sendResults,
   waitingResults
 } from './bracket';
@@ -152,5 +154,40 @@ describe('match play helpers (CPT-4c)', () => {
     expect(waitingResults(store)).toEqual([
       expect.objectContaining({ match: 'y', problem: 'the next match already has a result' })
     ]);
+  });
+});
+
+describe('the champion on the big screen', () => {
+  const m = (
+    round: number,
+    position: number,
+    a: string,
+    b: string,
+    result: Match['result']
+  ): Match => ({
+    id: `${round}-${position}`,
+    stage: 'knockout',
+    group: null,
+    round,
+    position,
+    a,
+    b,
+    has_a: true,
+    has_b: true,
+    score_a: null,
+    score_b: null,
+    penalties_a: 0,
+    penalties_b: 0,
+    result,
+    dq: null
+  });
+  it('is the final winner once the final is played', () => {
+    const semis = [m(1, 1, 'Bolts', 'Nuts', 'a'), m(1, 2, 'Gears', 'Cogs', 'b')];
+    expect(champion({ matches: [...semis, m(2, 1, 'Bolts', 'Cogs', null)] } as Bracket)).toBeNull();
+    expect(champion({ matches: [...semis, m(2, 1, 'Bolts', 'Cogs', 'b')] } as Bracket)).toBe(
+      'Cogs'
+    );
+    expect(winnerOf(m(1, 1, 'Bolts', 'Nuts', 'a'))).toBe('Bolts');
+    expect(winnerOf(m(1, 1, 'Bolts', 'Nuts', 'draw'))).toBeNull();
   });
 });

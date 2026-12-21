@@ -1,0 +1,42 @@
+---
+// My magazines (docs/specs/the-build.md TB-11): the shelf of The Build issues for learners from
+// Grade 3 and signed-in adults. Off on the live site until "accounts" is switched on.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/components.css';
+import { m, pageLang } from '../../i18n';
+import { featureOn } from '../../site';
+import { buildLabels } from '../../thebuild/labels';
+
+const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const labels = {
+  ...buildLabels(),
+  news_signin_learner: m.news_signin_learner(),
+  news_signin_adult: m.news_signin_adult()
+};
+---
+
+<BaseLayout title={m.build_shelf_title()} description={m.build_shelf_intro()}>
+  <h1>{m.build_shelf_title()}</h1>
+  <p>{m.build_shelf_intro()}</p>
+  {open ? (
+    <div id="shelf" data-labels={JSON.stringify(labels)} data-lang={pageLang()}>
+      <p>{m.build_flip_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.enrol_soon()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('shelf');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const lang = target.dataset['lang'] ?? 'en';
+    void Promise.all([import('svelte'), import('../../components/thebuild/Shelf.svelte')]).then(
+      ([{ mount }, { default: Shelf }]) => {
+        target.replaceChildren();
+        mount(Shelf, { target, props: { labels, lang } });
+      }
+    );
+  }
+</script>

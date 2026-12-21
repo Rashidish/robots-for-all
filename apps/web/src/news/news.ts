@@ -12,6 +12,8 @@ export interface NewsBlock {
   text?: string;
   href?: string;
   items?: NewsItem[];
+  /** A sponsor's logo on our own site, /sponsors/… (The Build TB-22). */
+  logo?: string;
 }
 export interface Issue {
   id: string;
@@ -49,11 +51,25 @@ export function safeHref(href: string | undefined, child: boolean, prefix = ''):
   return null;
 }
 
-/** The blocks a learner may see: never a sponsor line, never a link off the site. */
+/**
+ * The blocks to draw. A learner never sees a sponsor; an adult sees at most one sponsor block,
+ * after the content (The Build TB-22).
+ */
 export function visibleBlocks(issue: Issue): NewsBlock[] {
   return issue.edition === 'child'
     ? issue.blocks.filter((b) => b.type !== 'sponsor')
-    : issue.blocks;
+    : sponsorLast(issue.blocks);
+}
+
+/** The content, then the first sponsor block (if any): the sponsor never sits in the middle. */
+export function sponsorLast<B extends { type: string }>(blocks: readonly B[]): B[] {
+  const sponsor = blocks.find((b) => b.type === 'sponsor');
+  return [...blocks.filter((b) => b.type !== 'sponsor'), ...(sponsor ? [sponsor] : [])];
+}
+
+/** A sponsor's logo: only a file on our own site under /sponsors/ (migration 0332). */
+export function sponsorLogo(logo: string | undefined): string | null {
+  return logo && /^\/sponsors\/[a-z0-9]+(-[a-z0-9]+)*\.(png|webp|svg)$/.test(logo) ? logo : null;
 }
 
 export interface Reader {

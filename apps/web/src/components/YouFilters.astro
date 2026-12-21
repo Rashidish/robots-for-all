@@ -1,0 +1,98 @@
+---
+// For You's filters (learn your way LW-12): interest, time, what you have and cost. They combine;
+// the kit is remembered on this phone. Hidden without JavaScript, when every lesson simply shows.
+import { m } from '../i18n';
+import { COSTS, INTERESTS, KITS, TIMES, type Interest } from '../lessons/you-filters';
+
+interface Props {
+  /** The interests some lesson has: only those are offered. */
+  interests: readonly string[];
+}
+
+const used = new Set(Astro.props.interests);
+const INTEREST_WORDS: Record<Interest, string> = {
+  animals: m.interest_animals_name(),
+  games: m.interest_games_name(),
+  music: m.interest_music_name(),
+  home: m.interest_home_name(),
+  transport: m.interest_transport_name(),
+  space: m.interest_space_name(),
+  nature: m.interest_nature_name()
+};
+const TIME_WORDS = {
+  short: m.lessons_you_time_short(),
+  lesson: m.lessons_you_time_lesson(),
+  weekend: m.lessons_you_time_weekend()
+};
+const KIT_WORDS = {
+  cardboard: m.lessons_you_kit_cardboard(),
+  phone: m.lessons_you_kit_phone(),
+  microbit: m.lessons_you_kit_microbit(),
+  motor: m.lessons_you_kit_motor()
+};
+const COST_WORDS = {
+  free: m.lessons_you_cost_free(),
+  under50: m.lessons_you_cost_under_fifty(),
+  under200: m.lessons_you_cost_under_two_hundred()
+};
+const groups = [
+  {
+    name: 'interest',
+    label: m.lessons_you_filter_interest(),
+    options: INTERESTS.filter((i) => used.has(i)).map((i) => [i, INTEREST_WORDS[i]])
+  },
+  {
+    name: 'time',
+    label: m.lessons_you_filter_time(),
+    options: TIMES.map((t) => [t, TIME_WORDS[t]])
+  },
+  { name: 'kit', label: m.lessons_you_filter_kit(), options: KITS.map((k) => [k, KIT_WORDS[k]]) },
+  {
+    name: 'cost',
+    label: m.lessons_you_filter_cost(),
+    options: COSTS.map((c) => [c, COST_WORDS[c]])
+  }
+];
+---
+
+<form class="you-filters" data-you-filters hidden aria-label={m.lessons_you_filter_label()}>
+  {groups.map((g) => (
+    <label>
+      {g.label}
+      <select name={g.name} data-testid={`you-filter-${g.name}`}>
+        <option value="">{m.lessons_filter_any()}</option>
+        {g.options.map(([value, words]) => (
+          <option value={value}>{words}</option>
+        ))}
+      </select>
+    </label>
+  ))}
+</form>
+<p class="muted" data-you-none hidden>
+  {m.lessons_you_none()}
+</p>
+
+<script>
+  import '../lessons/you-start';
+</script>
+
+<style>
+  .you-filters:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-3);
+    margin: var(--space-3) 0 var(--space-4);
+  }
+
+  .you-filters label {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .you-filters select {
+    min-height: var(--tap);
+    min-width: 0;
+  }
+</style>

@@ -1,0 +1,17 @@
+{
+  "id": "path-robot-pet",
+  "rule": {
+    "kind": "lessons_all",
+    "lessons": [
+      "p1-wheel-01",
+      "p1-lever-01",
+      "p1-cam-01",
+      "p1-crank-01",
+      "p1-linkage-02",
+      "p1-lookout-01"
+    ]
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

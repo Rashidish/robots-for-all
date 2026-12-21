@@ -8,6 +8,7 @@ history: "In 1948, William Grey Walter built robot tortoises in England that ste
 home_question: "Which hand moves did your robot follow, and what did it do when it wasn't sure?"
 ai: [movement, robots-and-ai-together]
 electronics: [microcontroller, motor-driver]
+interests: [games]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Robotics - inputs, processing and outputs to control motors (2021 draft, to confirm)

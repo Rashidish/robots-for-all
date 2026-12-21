@@ -1,0 +1,44 @@
+---
+// Learn your way's learning style setting (LW-17), on the adult's account page and the learner's
+// own page: *I follow school grades* or *I learn at my own pace*. It is the same setting as the
+// Lessons page's For School | For You switch (script: lessons/way-style.ts), kept on the phone and the
+// profile. Hidden until someone is signed in on this phone.
+import { m } from '../i18n';
+---
+
+<fieldset class="style card" data-learning-style hidden>
+  <legend>{m.lessons_style_legend()}</legend>
+  <label>
+    <input type="radio" name="learning-style" value="school" data-testid="style-school" />
+    {m.lessons_style_school()}
+  </label>
+  <label>
+    <input type="radio" name="learning-style" value="you" data-testid="style-you" />
+    {m.lessons_style_you()}
+  </label>
+  <p class="muted">{m.lessons_style_note()}</p>
+</fieldset>
+
+<script>
+  import '../lessons/way-style';
+</script>
+
+<style>
+  .style:not([hidden]) {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+  }
+
+  .style label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+  }
+
+  .style p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+</style>

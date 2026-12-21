@@ -1,6 +1,6 @@
 # Spec: Showing children's names at events
 
-> **Version:** 0.2 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.8 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: competitions (`docs/specs/competitions.md`, nicknames only), event builder (`docs/specs/event-builder.md`), access and profile (`docs/specs/access-and-profile.md`), parent engagement (the parent's channels), legal switches (CLAUDE.md §7).
 
 ## 1. Purpose
@@ -18,7 +18,7 @@ Learners appear by nickname everywhere. Some competitions and events have a real
 | ID | Requirement |
 |---|---|
 | EN-1 | **Legal switch** `child_names_at_events` (back office, Legal switches): off by default; switched on only after the owner records the lawyer's sign-off on this spec, its consent wording and its notice; can always be switched off, which stops every event's names at once. The server checks it. |
-| EN-2 | **Per event, never platform-wide:** an event's organiser asks to show names, giving the **justification** (why names are needed: prize-giving, certificates, a governing body's rules, a results list for the school), **where** they will appear (results page, big screen, certificates, printed sheets, sent to another body) and **for how long**. A document can be attached (for example a body's rules). |
+| EN-2 | **Per event, never platform-wide:** an event's organiser asks to show names, giving the **justification** (why names are needed: prize-giving, certificates, a governing body's rules, a results list for the school), **where** they will appear (results page, big screen, certificates, printed sheets, sent to another body) and **for how long**. A link to a document can be added (for example a body's published rules; owner decision 2026-12-20: a link, not an uploaded file). |
 | EN-3 | **Robots For All approves each request** in the back office (a person with the privacy role), checking the justification is real and the least name level is chosen (EN-5); approved, refused or approved with changes, with a reason, all in the audit log. |
 | EN-4 | **Each parent opts in per child, per event:** after approval, the parent gets a message on their chosen channel (and in the app) saying which event, who runs it, where the name will show, the name level and for how long, with *Yes* and *No*. No answer means no. A child whose parent says no is shown by nickname and still takes part where the event's rules allow. Parents can withdraw at any time before or after; the name goes back to the nickname at once wherever we control it. |
 | EN-5 | **The least name needed,** chosen per event: first name only; first name and surname initial; or full name (only where the justification needs it, such as a governing body's registration). Never with a photo, a home area or contact details; the school or club name only if the event needs it. |
@@ -54,3 +54,10 @@ Names used to find a child (least name level, no photo or area, time limit, pare
 |---|---|---|
 | 0.2 | 2026-12-20 | EN-11: one shared record of parents' name opt-ins for events and the newsletter |
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-16) |
+| 0.7 | 2026-12-20 | EN-2: a link to the rules instead of an attached document (owner decision); EN-a2 built: migration 0324, the optional *Link to the rules* on the request, seen by the organiser and the data protection officer (Claude Code) |
+| 0.8 | 2026-12-20 | EN-b3 built: the names question on the parent's WhatsApp, email or SMS through notify (its own words and link; a WhatsApp template kind in the back office) (Claude Code) |
+| 0.6 | 2026-12-20 | EN-c2 built: migration 0323 and `POST /cert/event-names` for `other_body`: the organiser downloads the names file for the body the approval names (Yes children only, at the approved level), each download logged (`events.names_sent`) (Claude Code) |
+| 0.5 | 2026-12-20 | EN-c1 built: migration 0322, the lawyer's transfer check recorded by the data protection officer with a reference (audited, once) before a body outside South Africa can be approved; approving without *Sent to another body* needs no check; parents and the organiser are told the body is outside South Africa (Claude Code) |
+| 0.4 | 2026-12-20 | EN-b2 built: names on the big screen and the organiser's printed exports (team list and winners), each asked for its own place; the CSV downloads keep nicknames, since a file leaving the platform is a name sent on (EN-7, EN-c) (Claude Code) |
+| 0.3 | 2026-12-20 | EN-b built: migration 0320, parents' Yes or No per child and event on the account page, an in-app message on approval, names on the event's results for signed-in adults through `POST /cert/event-names` (nicknames unique within the event only), *expired* after the approved days. Big screen, sheets and other channels later (EN-b2, EN-b3) (Claude Code) |
+| 0.2 | 2026-12-20 | EN-a built: migration 0319, the organiser's request page and the back office's *Names at events* for the data protection officer. Names show until the event's end plus the approved days. The attached document (EN-2) comes later with EN-c (Claude Code) |

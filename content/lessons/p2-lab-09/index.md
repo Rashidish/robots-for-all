@@ -7,6 +7,7 @@ mechanism: light-sensor
 history: "Gustav Kirchhoff described in 1845 how voltage shares out around a circuit, the rule behind every voltage divider."
 home_question: "Why do streetlights switch on by themselves in the evening?"
 electronics: [microcontroller, light-sensor, voltage-current, led]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Robotics - analogue sensors and thresholds (Grade 8-9; to confirm against CAPS)

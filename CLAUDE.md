@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.21 (draft) · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 1.24 (draft) · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -207,9 +207,10 @@ history: "Cars were started with a hand crank until 1912." # one brief fact from
 home_question: "What did the crank do to make the rhino's head nod?" # with a ## Try at home section only: one question for parents (PE-1)
 machines: [crank, bushing] # Machines topics it uses (content/machines/<id>); not words, so no translation
 electronics: []          # Electronics topics it uses (content/electronics/<id>); not words
+family: null             # a family project: { younger: [1–4 jobs], older: [1–4 jobs] }, shown together (learn your way LW-18)
 cyber: []                # Cyber topics it uses (content/cyber/<id>); not words
 ai: []                   # AI Lab topics and trainers it uses (content/ai/<id>); not words
-level: null              # optional: explorer | builder | maker | innovator | entrepreneur; worked out from grades and prerequisites when null (learn your way LW-8)
+level: null              # optional: explorer | builder | maker | innovator | entrepreneur; left out, the build works it out (learn your way LW-8)
 interests: []            # For You filters, from a checked list (animals, games, music, home, transport, space, nature)
 syllabus_links:          # CAPS topic references
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -250,7 +251,7 @@ ai_generated: true
 reviewed_by: null        # required to publish
 build_tested_by: null    # required to publish: who built it from the printed lesson
 ```
-A translation, `index.<lang>.md`, holds only the translated words (`title`, `history`, `outcomes`, `concepts`, `parts` item/substitute, `safety_notes`, `assessment`, `checks` (each question and its choices), `templates` (each sheet's title and part names/notes), `program_name` (the starter program's name), `home_question`, `shot_names` (the lesson's own photo shots), the body with the same `##` sections) plus `status`, `ai_generated`, `reviewed_by` and `translated_from` (`npm run translation-hash -- <id>`, covering `index.md` and the lesson's template files); facts come from `index.md` (spec `docs/specs/back-office-more-content.md` §2.7).
+A translation, `index.<lang>.md`, holds only the translated words (`title`, `history`, `outcomes`, `concepts`, `parts` item/substitute, `safety_notes`, `assessment`, `checks` (each question and its choices), `templates` (each sheet's title and part names/notes), `program_name` (the starter program's name), `home_question`, `family` (the same number of jobs), `shot_names` (the lesson's own photo shots), the body with the same `##` sections) plus `status`, `ai_generated`, `reviewed_by` and `translated_from` (`npm run translation-hash -- <id>`, covering `index.md` and the lesson's template files); facts come from `index.md` (spec `docs/specs/back-office-more-content.md` §2.7).
 
 The body holds the five PRIMM steps as `##` headings in order: Predict, Run, Investigate, Modify, Make, optionally followed by `## Teacher notes` and `## Try at home` (for families: about 10 minutes, household things, safe; shown on `/home/<lesson>/`, parent engagement spec §10). Junior lessons have four: Predict, Run, Try, Make; they use the picture mission sheets instead of an answer sheet. Links to other lessons must point to lessons that exist (build fails otherwise).
 Languages are worked out from the files present, never typed by hand.
@@ -485,3 +486,6 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.19 | 2026-12-18 | Logged from the planning chat: §3 front office "Event builder" line: QR check-in, tickets (free and paid) and door sales, money straight to outside organisers, booking fees, event services priced with switches (event builder §4.4) |
 | 1.20 | 2026-12-18 | AI Lab AI-a1: the `ai_lab` and `junior` site switches and modules, `ai_lab_sound` and `ai_lab_camera` behind their legal switches (migration 0277); `ai: []` names AI Lab trainers until the topics come |
 | 1.21 | 2026-12-18 | Logged from the planning chat: §3 front office "Learn your way" line (spec `docs/specs/learn-your-way.md`); §6 repo layout `content/paths`; lesson format `level` (optional override) and `interests` |
+| 1.22 | 2026-12-19 | Lesson format: optional `level` (learn your way LW-8); left out, the build works it out from phase, grades, hardware, AI and prerequisites and lists each lesson's level in the build log |
+| 1.23 | 2026-12-19 | Lesson format: `interests` built (learn your way LW-13), facts left out of `translated_from`; a repeated `level` line removed |
+| 1.24 | 2026-12-19 | Lesson format: `family` (family projects, learn your way LW-18): a younger and an older role in the same build; translations carry their words |

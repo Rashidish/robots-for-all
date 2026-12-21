@@ -7,6 +7,7 @@ mechanism: light-sensor
 history: "Light sensors began in 1873, when Willoughby Smith noticed that selenium let electricity through more easily in light."
 home_question: "How can a garden light know when the sun is shining?"
 electronics: [light-sensor, led, battery-pack]
+interests: [home, nature]
 syllabus_links:
   - subject: Natural Sciences and Technology
     topic: Energy and change - systems to solve problems using circuits (Grade 6 Term 3; to confirm against CAPS)

@@ -1,0 +1,28 @@
+{
+  "kind": "tour",
+  "title": "guide_junior_tour_title",
+  "steps": [
+    {
+      "control": "junior-missions",
+      "say": "guide_junior_tour_missions"
+    },
+    {
+      "control": "junior-board",
+      "say": "guide_junior_tour_board"
+    },
+    {
+      "control": "junior-palette",
+      "say": "guide_junior_tour_palette"
+    },
+    {
+      "control": "junior-row",
+      "say": "guide_junior_tour_row"
+    },
+    {
+      "control": "junior-play",
+      "say": "guide_junior_tour_play"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

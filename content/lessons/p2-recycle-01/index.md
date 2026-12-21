@@ -8,6 +8,7 @@ history: "In 1971, the state of Oregon in the United States began paying people 
 home_question: "Which rubbish at home can be recycled, and how could a machine tell them apart?"
 ai: [sensors, data-and-more-data, ai-at-home-school-work]
 electronics: [microcontroller]
+interests: [home, nature]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Microcontrollers - sensors and decisions; solving a real problem (2021 draft, to confirm)

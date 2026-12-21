@@ -7,6 +7,7 @@ mechanism: random-numbers
 history: "Dice about 5,000 years old were found at Shahr-e Sukhteh in Iran. They had the same six faces as ours."
 home_question: "How did your program choose a number, and was every number as likely?"
 electronics: [microcontroller, button]
+interests: [games]
 syllabus_links:
   - subject: Python pathway (enrichment beyond CAPS)
     topic: Stage 2 Edit - changing a working program in typed Python (python-pathway spec PY-2)

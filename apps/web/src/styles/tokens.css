@@ -42,6 +42,64 @@
   --color-gold-tint: #ffe7a3;
   --color-on-gold: #3b2e05;
 
+  /* Petrol and clubs blue as fills with white text, kept in dark mode (home "I am a…" buttons). */
+  --color-brand: #087e8b;
+  --color-banner-clubs: #1c4c80;
+  --color-ink: #1e2a2c;
+  /* On the ink footer (home redesign HP-2): the big screen's light text, link and muted tones. */
+  --color-on-ink: #e8f0f1; /* the ink footer (HP-2): same as --color-screen-text */
+  --color-on-ink-link: #7fc9d0;
+  --color-on-ink-muted: #a9babd;
+
+  /* Small-tag tints (brand §2.3, v1.23): tags, badges, icon squares on home tiles and step
+     numbers, always with their deep colour. The same in dark mode. */
+  --color-tint: #e0f0f2;
+  --color-on-tint: #06606a;
+  --color-tint-schools: #e8f5ec;
+  --color-on-tint-schools: #1f5a33;
+  --color-tint-clubs: #e6f0fb;
+  --color-on-tint-clubs: #1c4c80;
+  --color-tint-courses: #efedfb;
+  --color-on-tint-courses: #463c8f;
+  --color-tint-junior: #fbf4dc;
+  --color-on-tint-junior: #6e5108;
+
+  /* The big screen in projector mode (big screen CI v1.1 §1): always dark, whatever the device
+     setting, so these stay the same in dark mode. */
+  --color-screen-bg: #0f1a1c;
+  --color-screen-card: #172427;
+  --color-screen-edge: #2a3b3e;
+  --color-screen-text: #e8f0f1;
+  --color-screen-muted: #a9babd;
+  --color-screen-accent: #7fc9d0;
+
+  /* The Build (brand §10): only inside the newsletters. A magazine page is paper, so these
+     stay the same in dark mode. */
+  --color-build-night-1: #0a1630;
+  --color-build-night-2: #16305a;
+  --color-build-night-3: #24508a;
+  --color-build-paper: #ffffff;
+  --color-build-ink: #1e2a2c;
+  --color-build-muted: #5a6368;
+  --color-build-box: #f6f7f8;
+  --color-build-line: #e1e4e6;
+  --color-build-petrol: #06606a;
+  --color-build-gold: #f7c11a;
+  --color-build-on-gold: #3b2e05;
+  --color-build-lilac: #b9b0f2;
+  --color-build-on-lilac: #2b2466;
+  --color-build-aqua: #74b9bd;
+  --color-build-on-aqua: #0b2e33;
+  --color-build-blue: #1c4c80;
+  --color-build-violet: #463c8f;
+  --color-build-on-night: #ffffff;
+  --color-build-on-night-muted: #e1e4e6;
+  /* The reading view (hand-off §3d): Read to me's highlight and the Next box; dark values below. */
+  --color-build-read-mark: #ffe7a3;
+  --color-build-next: #e0f0f2;
+  --color-build-on-next: #06606a;
+  --font-serif: Georgia, Cambria, 'Times New Roman', serif;
+
   /* Errors only (brand §2.6: functional, always with words, never decoration). */
   --color-error: #b3261e;
 
@@ -83,6 +141,9 @@
     --color-on-accent: #0f1a1c;
     --color-focus: #7fc9d0;
     --color-error: #f2b8b5;
+    --color-build-read-mark: #3a3214;
+    --color-build-next: #7fc9d0;
+    --color-build-on-next: #0b2e33;
   }
 }
 

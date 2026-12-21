@@ -1,0 +1,152 @@
+---
+// Where should I start? (learn your way LW-10) on For You: three picture questions, then a level
+// and a first lesson. Only the level and the kit are kept (lessons/start-quiz.ts). Hidden without
+// JavaScript, when For You's list simply shows.
+import Icon from './Icon.astro';
+import type { IconName } from '../brand-icons';
+import { localHref, m } from '../i18n';
+import type { Level } from '../lessons/levels';
+import { moduleShown } from '../site';
+
+interface Props {
+  levelNames: Record<Level, string>;
+}
+
+const questions: { name: string; legend: string; options: [string, string, IconName | null][] }[] =
+  [
+    {
+      name: 'age',
+      legend: m.start_age_legend(),
+      options: [
+        ['five', m.start_age_five(), null],
+        ['nine', m.start_age_nine(), null],
+        ['thirteen', m.start_age_thirteen(), null],
+        ['adult', m.start_age_adult(), null]
+      ]
+    },
+    {
+      name: 'built',
+      legend: m.start_built_legend(),
+      options: [
+        ['never', m.start_built_never(), 'learn'],
+        ['little', m.start_built_little(), 'try it'],
+        ['yes', m.start_built_yes(), 'well done']
+      ]
+    },
+    {
+      name: 'kit',
+      legend: m.start_kit_legend(),
+      options: [
+        ['cardboard', m.lessons_you_kit_cardboard(), 'build'],
+        ['phone', m.lessons_you_kit_phone(), 'code'],
+        ['microbit', m.lessons_you_kit_microbit(), 'electronics'],
+        ['motor', m.lessons_you_kit_motor(), 'machines']
+      ]
+    }
+  ];
+---
+
+<section class="start" data-start-quiz data-levels={JSON.stringify(Astro.props.levelNames)} hidden>
+  <button
+    type="button"
+    class="button"
+    data-start-open
+    aria-expanded="false"
+    data-testid="start-open"
+  >
+    {m.start_open()}
+  </button>
+  <form data-start-form hidden>
+    {questions.map((q) => (
+      <fieldset>
+        <legend>{q.legend}</legend>
+        <div class="choices">
+          {q.options.map(([value, words, icon]) => (
+            <label class="choice">
+              <input type="radio" name={q.name} value={value} required />
+              {icon && <Icon name={icon} size={32} />}
+              <span>{words}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    <button type="submit" class="button">
+      {m.start_show()}
+    </button>
+  </form>
+  <div class="result" data-start-result data-testid="start-result" hidden aria-live="polite">
+    <p>
+      <strong data-start-level></strong>
+    </p>
+    <p data-start-first hidden>
+      {m.start_first()} <a data-start-lesson href="#for-you"></a>
+    </p>
+    {moduleShown('junior') && (
+      <p data-start-junior hidden>
+        <a href={localHref('/junior/')}>{m.start_junior()}</a>
+      </p>
+    )}
+  </div>
+  <template data-start-words data-level-line={m.start_level({ level: '{level}' })}></template>
+</section>
+
+<script>
+  import '../lessons/start-start';
+</script>
+
+<style>
+  .start:not([hidden]) {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--space-3) 0;
+  }
+
+  form:not([hidden]) {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: var(--space-2);
+    font-weight: 700;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: var(--tap);
+    padding: var(--space-2);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    text-align: center;
+  }
+
+  .choice:has(input:checked) {
+    border-color: var(--color-accent);
+  }
+
+  .choice :global(svg) {
+    color: var(--color-accent);
+  }
+
+  .result p {
+    margin: 0 0 var(--space-2);
+  }
+</style>

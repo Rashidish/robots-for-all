@@ -172,3 +172,21 @@ export async function sendResults(
   }
   return sent;
 }
+
+/** The knockout's champion: the final's winner, once it is played (big screen CI §2). */
+export function champion(b: Bracket): string | null {
+  const rounds = knockoutRounds(b);
+  const final = rounds[rounds.length - 1]?.matches[0];
+  if (!final || rounds[rounds.length - 1]?.matches.length !== 1) return null;
+  if (final.result === 'a') return final.a;
+  if (final.result === 'b') return final.b;
+  return null;
+}
+
+/** The match's winner, when there is one. */
+export function winnerOf(m: Match): string | null {
+  if (m.result === 'a') return m.a;
+  if (m.result === 'b') return m.b;
+  if (m.result === 'bye') return m.a ?? m.b;
+  return null;
+}

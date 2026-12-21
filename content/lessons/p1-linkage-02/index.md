@@ -7,6 +7,15 @@ mechanism: linkage
 history: "In 1784 James Watt invented a linkage that moved a steam engine's rod in a nearly straight line."
 home_question: "Which bar in your waving robot moved the arm?"
 machines: [linkage, crank, pin-and-key]
+family:                  # a family project (LW-18): two roles in the same build
+  younger:
+    - "Decorate the robot"
+    - "Turn the crank to make the arm wave"
+    - "Count the waves in ten turns"
+  older:
+    - "Cut out the four links"
+    - "Join the links with split pins and fold the legs flat"
+    - "Measure the arm's swing with the protractor"
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: Motion - rotational motion changed into a back-and-forth swing; R.6 Build a robot that mimics a human movement

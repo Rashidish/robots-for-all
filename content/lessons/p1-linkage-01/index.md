@@ -7,6 +7,7 @@ mechanism: linkage
 history: "Christoph Scheiner invented the pantograph, a linkage that copies drawings bigger or smaller, around 1603."
 home_question: "How did your grabber reach further when you squeezed it?"
 machines: [linkage, pin-and-key]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.3 Components of a robot - grippers and attachments (Grade 5)

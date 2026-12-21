@@ -1,0 +1,11 @@
+{
+  "id": "builder-level",
+  "rule": {
+    "kind": "level_done",
+    "level": "builder",
+    "count": 6
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

@@ -2,6 +2,7 @@
 // Learners (M5 step 5a, ADR-0013): the learner's own page on this phone.
 // Off on the live site until "accounts" is switched on.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LearningStyle from '../components/LearningStyle.astro';
 import BottomNav from '../components/BottomNav.astro';
 import '../styles/components.css';
 import { iconSvg, type IconName } from '../brand-icons';
@@ -26,7 +27,7 @@ const tileList: [IconName, string, string][] = [
 const tiles = tileList.map(([icon, href, label]) => ({
   href: localHref(href),
   label,
-  svg: iconSvg(icon)
+  svg: iconSvg(icon, 24)
 }));
 const seasonFiles = import.meta.glob<{ id: string; from: string; to: string }>(
   '../../../../content/seasons/*.json',
@@ -79,6 +80,10 @@ labels['badge_wall_todo_python_stage'] = m.badge_wall_todo_python_stage({
   stage: '{stage}'
 });
 labels['badge_wall_todo_python_track'] = m.badge_wall_todo_python_track({ left: '{left}' });
+labels['learner_group_path_progress'] = m.learner_group_path_progress({
+  done: '{done}',
+  all: '{all}'
+});
 labels['learner_programme_progress'] = m.learner_programme_progress({
   done: '{done}',
   all: '{all}'
@@ -106,6 +111,7 @@ labels['learner_programme_progress'] = m.learner_programme_progress({
       </p>
     </>
   )}
+  {open && <LearningStyle />}
   {open && <BottomNav current="home" />}
 </BaseLayout>
 

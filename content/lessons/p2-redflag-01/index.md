@@ -8,6 +8,7 @@ history: "In 1920 Charles Ponzi promised investors 50% profit in 45 days; his sc
 home_question: "What are three red flags that a prize or giveaway is a scam?"
 cyber: [fake-giveaways]
 electronics: [microcontroller]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: C.1-C.4 algorithms, code, carry out and debug; events, variables and if-then decisions

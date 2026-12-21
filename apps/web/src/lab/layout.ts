@@ -79,6 +79,7 @@ export const TRAY: readonly PartKind[] = [
   'motor',
   'ldr',
   'potentiometer',
+  'distance',
   'microbit',
   'motor-driver'
 ];
@@ -93,6 +94,7 @@ const SPAN: Partial<Record<PartKind, readonly number[]>> = {
   motor: [0, 2],
   ldr: [0, 1],
   potentiometer: [0, 1, 2],
+  distance: [0, 1, 2],
   // A micro:bit on an edge-connector breakout (3V, GND, P0, P1, P2) and the driver's six pins,
   // one pin per row.
   microbit: [0, 1, 2, 3, 4],
@@ -107,7 +109,8 @@ export const DEFAULT_PROPS: Partial<Record<PartKind, PartProps>> = {
   switch: { on: false },
   button: { on: false },
   ldr: { level: 0.5 },
-  potentiometer: { ohms: 10_000, level: 0.5 }
+  potentiometer: { ohms: 10_000, level: 0.5 },
+  distance: { level: 0 }
 };
 
 const PREFIX: Record<PartKind, string> = {
@@ -120,6 +123,7 @@ const PREFIX: Record<PartKind, string> = {
   motor: 'm',
   ldr: 'ldr',
   potentiometer: 'pot',
+  distance: 'ds',
   microbit: 'mb',
   'motor-driver': 'drv'
 };

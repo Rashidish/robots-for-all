@@ -158,7 +158,11 @@
   ],
   "flash": {
     "route": "raw-repl-serial",
-    "firmware": null,
+    "firmware": {
+      "file": "/firmware/pico-micropython-1.29.0.uf2",
+      "version": "1.29.0",
+      "sha256": "e1160e602e277d85920adb5fe741435edccba9ba6ecadc85fdab75252eeff4e9"
+    },
     "setup": ["uf2-drive"]
   },
   "sim": {

@@ -25,6 +25,7 @@ interface FakeItem {
   flagged: boolean;
   updated_at: string;
   kit_parts: unknown[];
+  adult_only?: boolean;
 }
 
 const base = (over: Partial<FakeItem>): FakeItem => ({
@@ -63,6 +64,9 @@ async function fake(page: Page, calls: { fn: string; body: unknown }[], admin = 
         })
       ];
   let n = 0;
+  let spare = false;
+  /** Open tool sign-outs (IN-b2), by item. */
+  const out: { id: string; item: string; out_to: string; due_on: string }[] = [];
   await page.addInitScript(() => {
     localStorage.setItem(
       'rfa-session',
@@ -75,6 +79,14 @@ async function fake(page: Page, calls: { fn: string; body: unknown }[], admin = 
   await page.route('**/db/rest/v1/classes?*', (route) =>
     route.fulfill(json([{ id: 'c1', name: 'Grade 5', organisation_id: 'o1' }]))
   );
+  await page.route('**/db/rest/v1/rpc/organisation_staff_list', (route) =>
+    route.fulfill(
+      json([
+        { user_id: 'u1', display_name: 'Mr Admin', role: 'admin' },
+        { user_id: 'u2', display_name: 'Ms Dlamini', role: 'teacher' }
+      ])
+    )
+  );
   await page.route('**/db/rest/v1/rpc/inventory_*', async (route) => {
     if (net.offline) return route.abort('internetdisconnected');
     const fn = route.request().url().split('/').pop() ?? '';
@@ -84,7 +96,31 @@ async function fake(page: Page, calls: { fn: string; body: unknown }[], admin = 
       return route.fulfill(
         json({
           admin,
-          items: items.map((i) => ({ ...i, may_change: admin || i.class_id === 'c1' })),
+          items: items.map((i) => ({
+            ...i,
+            may_change: admin || i.class_id === 'c1',
+            signouts: out
+              .filter((o) => o.item === i.id)
+              .map((o) => ({
+                id: o.id,
+                out_to: o.out_to,
+                class: false,
+                quantity: 1,
+                out_at: '2026-12-10T08:00:00Z',
+                due_on: o.due_on,
+                overdue: o.due_on < '2026-12-20'
+              }))
+          })),
+          tools: true,
+          overdue: out
+            .filter((o) => o.due_on < '2026-12-20')
+            .map((o) => ({
+              id: o.id,
+              item_id: o.item,
+              out_to: o.out_to,
+              quantity: 1,
+              due_on: o.due_on
+            })),
           alerts: [],
           stocktake: null
         })
@@ -102,10 +138,58 @@ async function fake(page: Page, calls: { fn: string; body: unknown }[], admin = 
           quantity: Number(p['quantity']),
           place: (p['place'] as string | null) ?? null,
           reorder_level: (p['reorder_level'] as number | null) ?? null,
-          class_id: (p['class_id'] as string | null) ?? null
+          class_id: (p['class_id'] as string | null) ?? null,
+          adult_only: p['adult_only'] === true
         })
       );
       return route.fulfill(json(`new${n}`));
+    }
+    if (fn === 'inventory_sign_out') {
+      out.push({
+        id: `s${out.length + 1}`,
+        item: String(body['p_item']),
+        out_to: 'Ms Dlamini',
+        due_on: '2026-12-18'
+      });
+      return route.fulfill(json(`s${out.length}`));
+    }
+    if (fn === 'inventory_reorder_on') return route.fulfill(json(true));
+    if (fn === 'inventory_sign_in') {
+      out.splice(
+        out.findIndex((o) => o.id === body['p_signout']),
+        1
+      );
+      return route.fulfill(json(null));
+    }
+    if (fn === 'inventory_boards') {
+      return route.fulfill(
+        json([
+          {
+            id: 'b1',
+            code: 'B-3FA9C2',
+            model: 'microbit',
+            first_seen: '2026-11-02',
+            last_seen: '2026-12-15',
+            class_name: 'Grade 5',
+            status: spare ? 'spare' : 'in_use',
+            may_change: admin
+          },
+          {
+            id: 'b2',
+            code: 'B-7KQ2MX',
+            model: 'pico',
+            first_seen: '2026-11-04',
+            last_seen: '2026-12-01',
+            class_name: null,
+            status: 'stolen',
+            may_change: admin
+          }
+        ])
+      );
+    }
+    if (fn === 'inventory_board_spare') {
+      spare = body['p_spare'] === true;
+      return route.fulfill(json(null));
     }
     if (fn === 'inventory_count') {
       const it = items.find((i) => i.id === body['p_item']);
@@ -145,6 +229,7 @@ test('an admin adds a consumable and counts it down to running low', async ({ pa
       source: null,
       reorder_level: 5,
       class_id: null,
+      adult_only: false,
       broken_reason: null,
       care_bag: null,
       care_case: null,
@@ -240,6 +325,116 @@ test('a teacher changes only their own class’s items', async ({ page }) => {
   await expect(shared.getByRole('button', { name: 'Change' })).toHaveCount(0);
   await expect(mine.getByRole('button', { name: 'Change' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove' })).toHaveCount(0);
+});
+
+test('boards by code with their last class and status; the admin marks one spare (IN-b1)', async ({
+  page
+}) => {
+  const calls: { fn: string; body: unknown }[] = [];
+  await fake(page, calls);
+  await page.goto('/inventory/');
+  const boards = page.getByTestId('inventory-boards');
+  await expect(boards.getByText('B-3FA9C2')).toBeVisible();
+  await expect(boards).toContainText('last used in Grade 5');
+  await expect(boards.getByTestId('inventory-boards-counts')).toHaveText('In use: 1 · Stolen: 1');
+  await boards.getByRole('button', { name: 'Mark as spare' }).click();
+  await expect(boards.getByTestId('inventory-boards-counts')).toHaveText('Spare: 1 · Stolen: 1');
+  expect(calls.find((c) => c.fn === 'inventory_board_spare')?.body).toEqual({
+    p_org: 'o1',
+    p_board: 'b1',
+    p_spare: true
+  });
+  // A stolen board has no button here: reports live on Your account.
+  await expect(boards.getByRole('button')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});
+
+test('a tool flagged adults only goes to an adult, shows overdue, and comes back (IN-b2)', async ({
+  page
+}) => {
+  const calls: { fn: string; body: unknown }[] = [];
+  await fake(page, calls);
+  await page.goto('/inventory/');
+  await page.getByRole('button', { name: 'Add an item' }).click();
+  await page.getByLabel('A tool (craft knife, glue gun, screwdriver)').check();
+  await page.getByLabel('Name', { exact: true }).fill('Craft knife');
+  await page.getByLabel('How many').fill('2');
+  await page.getByLabel('Adults only (the lesson safety notes say so)').check();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect
+    .poll(() => calls.find((c) => c.fn === 'inventory_save')?.body)
+    .toMatchObject({
+      p_item: { kind: 'tool', name: 'Craft knife', adult_only: true }
+    });
+  const tool = page.getByTestId('inventory-tool');
+  await expect(tool).toContainText('Adults only');
+  await expect(tool).toContainText('In the cupboard: 2');
+  await tool.getByRole('button', { name: 'Sign out' }).click();
+  // An adult-only tool offers adults, never classes, and never a box to type a name in.
+  const to = tool.getByLabel('Signed out to');
+  await expect(to.locator('option', { hasText: 'Grade 5' })).toHaveCount(0);
+  await expect(tool.locator('input[type="text"]')).toHaveCount(0);
+  await to.selectOption({ label: 'Ms Dlamini' });
+  await tool.getByRole('button', { name: 'Sign out' }).click();
+  await expect
+    .poll(() => calls.find((c) => c.fn === 'inventory_sign_out')?.body)
+    .toMatchObject({ p_user: 'u2', p_class: null, p_quantity: 1 });
+  await expect(tool).toContainText('Signed out to Ms Dlamini');
+  await expect(page.getByTestId('inventory-overdue')).toContainText('Craft knife: Ms Dlamini');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+  await tool.getByRole('button', { name: 'Signed back in' }).click();
+  await expect(tool).toContainText('In the cupboard: 2');
+  await expect(page.getByTestId('inventory-overdue')).toHaveCount(0);
+});
+
+test('running low: a shopping list with rand ranges, and a kit store basket (IN-b3)', async ({
+  page
+}) => {
+  const calls: { fn: string; body: unknown }[] = [];
+  await fake(page, calls);
+  await page.route('**/db/rest/v1/rpc/store_kits', (route) =>
+    route.fulfill(
+      json([
+        {
+          id: 'craft-refill',
+          kind: 'refill',
+          name: 'Craft refill',
+          about: null,
+          source: null,
+          groups: null,
+          status: 'available',
+          price_cents: 25000,
+          vat_cents: 3750,
+          delivery_cents: 6000,
+          parts: [{ part: 'glue-stick', qty: 20 }]
+        }
+      ])
+    )
+  );
+  await page.goto('/inventory/');
+  for (const [part, name, qty] of [
+    ['glue-stick', '', '2'],
+    ['', 'Paper clips', '0']
+  ] as const) {
+    await page.getByRole('button', { name: 'Add an item' }).click();
+    await page.getByLabel('Something that gets used up').check();
+    if (part) await page.getByLabel('Part from the catalogue').selectOption(part);
+    else await page.getByLabel('Name', { exact: true }).fill(name);
+    await page.getByLabel('How many').fill(qty);
+    await page.getByLabel('Reorder when it falls to').fill('5');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('button', { name: 'Add an item' })).toBeVisible();
+  }
+  const box = page.getByTestId('inventory-reorder');
+  await box.getByRole('button', { name: 'Shopping list' }).click();
+  const list = page.getByTestId('inventory-shopping');
+  await expect(list).toContainText('8 × Glue stick: R120–R240');
+  await expect(list).toContainText('10 × Paper clips');
+  await box.getByRole('button', { name: 'Reorder from the kit store' }).click();
+  await expect(box).toContainText('Kits added to your basket: 1.');
+  await expect(box).toContainText('Some items are not in any kit');
+  expect(await page.evaluate(() => localStorage.getItem('rfa-cart'))).toBe('{"craft-refill":1}');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
 
 test('signed out, the page asks an adult to sign in', async ({ page }) => {

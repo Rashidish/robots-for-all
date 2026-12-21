@@ -2,14 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { iconFile } from '../brand-icons';
 import { isJuniorLesson, JUNIOR_TILES, juniorTiles, tapAction } from './tab';
 
-const counts = { code: 9, stories: 8, build: 6, parts: 8, safe: 0, badges: 0 };
+const counts = { code: 9, stories: 8, build: 6, parts: 8, safe: 0, badges: 0, ai: 2 };
 
 describe('the Junior tab (junior-tab JT-1, JT-4)', () => {
-  it('has six tiles in the spec order, each with a brand icon', () => {
-    const tiles = juniorTiles(counts, true);
+  it('has its tiles in the spec order, each with a brand icon', () => {
+    const tiles = juniorTiles(counts, true, true);
     expect(tiles.map((t) => t.id)).toEqual([...JUNIOR_TILES]);
     for (const t of tiles) expect(iconFile(t.icon)).toBeTruthy();
     expect(tiles.find((t) => t.id === 'build')?.count).toBe(6);
+  });
+
+  it('shows Junior AI only when the AI Lab is on too (AI-23)', () => {
+    expect(juniorTiles(counts, true).map((t) => t.id)).not.toContain('ai');
+    expect(juniorTiles(counts, true, true).map((t) => t.id)).toContain('ai');
   });
 
   it('leaves Stories out when its switch is off', () => {

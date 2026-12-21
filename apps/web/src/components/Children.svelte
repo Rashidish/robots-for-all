@@ -139,6 +139,32 @@
   let buildVoiceNotice = $state<string | null>(null);
   let buildVoiceOn = $state<Record<string, boolean>>({});
   let buildVoiceConsent = $state<Record<string, boolean>>({});
+  // AI-g1/g2: the AI Lab sound trainer, while its legal switch is on (migration 0318).
+  let soundSwitch = $state(false);
+  let soundNotice = $state<string | null>(null);
+  let soundOn = $state<Record<string, boolean>>({});
+  let soundConsent = $state<Record<string, boolean>>({});
+  // AI-h1/h2: the AI Lab camera trainer, while its legal switch is on (migration 0321).
+  let cameraSwitch = $state(false);
+  let cameraNotice = $state<string | null>(null);
+  let cameraOn = $state<Record<string, boolean>>({});
+  let cameraConsent = $state<Record<string, boolean>>({});
+  // EN-b: events approved to show children's names, per child; the parent says Yes or No.
+  interface NameOffer {
+    request: string;
+    learner: string;
+    event: string;
+    organiser: string;
+    places: string[];
+    name_level: string;
+    names_until: string;
+    other_bodies: string | null;
+    outside_sa?: boolean;
+    yes: boolean | null;
+  }
+  let nameOffers = $state<NameOffer[]>([]);
+  /** The Build TB-f1: this parent's answer per child (null: none), and whether every parent said yes. */
+  let buildNames = $state<Record<string, { yes: boolean | null; named: boolean }>>({});
   let gallerySwitch = $state(false);
   let galleryOn = $state<Record<string, boolean>>({});
   let galleryConsent = $state<Record<string, boolean>>({});
@@ -237,6 +263,42 @@
           .catch(() => null)) ?? [];
       buildVoiceOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.voice_on]));
     }
+    soundSwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'ai_lab_sound' })
+        .catch(() => null)) === true;
+    if (soundSwitch) {
+      soundNotice = (await client.rpc<string | null>('ai_sound_notice').catch(() => null)) ?? null;
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; sound_on: boolean }[] | null>('my_children_ai_sound')
+          .catch(() => null)) ?? [];
+      soundOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.sound_on]));
+    }
+    cameraSwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'ai_lab_camera' })
+        .catch(() => null)) === true;
+    if (cameraSwitch) {
+      cameraNotice =
+        (await client.rpc<string | null>('ai_camera_notice').catch(() => null)) ?? null;
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; camera_on: boolean }[] | null>('my_children_ai_camera')
+          .catch(() => null)) ?? [];
+      cameraOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.camera_on]));
+    }
+    nameOffers =
+      (await client.rpc<NameOffer[] | null>('my_children_event_names').catch(() => null)) ?? [];
+    const build =
+      (await client
+        .rpc<{ learner_id: string; yes: boolean | null; named: boolean }[] | null>(
+          'my_children_newsletter_names'
+        )
+        .catch(() => null)) ?? [];
+    buildNames = Object.fromEntries(
+      build.map((r) => [r.learner_id, { yes: r.yes, named: r.named }])
+    );
   }
 
   const setBuildVoice = (child: Child, on: boolean) =>
@@ -249,6 +311,56 @@
       buildVoiceOn[child.id] = on;
       buildVoiceConsent[child.id] = false;
       message = on ? t('children_build_voice_turned_on') : t('children_build_voice_turned_off');
+    });
+
+  const answerNames = (offer: NameOffer, yes: boolean) =>
+    run(async () => {
+      await client.rpc('answer_event_names', {
+        p_request: offer.request,
+        p_learner: offer.learner,
+        p_yes: yes
+      });
+      offer.yes = yes;
+      message = yes ? t('children_event_names_said_yes') : t('children_event_names_said_no');
+    });
+  const answerBuildNames = (child: Child, yes: boolean) =>
+    run(async () => {
+      await client.rpc('answer_newsletter_names', { p_learner: child.id, p_yes: yes });
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; yes: boolean | null; named: boolean }[] | null>(
+            'my_children_newsletter_names'
+          )
+          .catch(() => null)) ?? [];
+      const row = rows.find((r) => r.learner_id === child.id);
+      buildNames[child.id] = { yes, named: row?.named ?? false };
+      message = yes ? t('children_build_names_said_yes') : t('children_build_names_said_no');
+    });
+  const nameDay = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+
+  const setSound = (child: Child, on: boolean) =>
+    run(async () => {
+      await client.rpc('set_ai_sound_consent', {
+        p_learner: child.id,
+        p_on: on,
+        p_notice: on ? soundNotice : null
+      });
+      soundOn[child.id] = on;
+      soundConsent[child.id] = false;
+      message = on ? t('children_ai_sound_turned_on') : t('children_ai_sound_turned_off');
+    });
+
+  const setCamera = (child: Child, on: boolean) =>
+    run(async () => {
+      await client.rpc('set_ai_camera_consent', {
+        p_learner: child.id,
+        p_on: on,
+        p_notice: on ? cameraNotice : null
+      });
+      cameraOn[child.id] = on;
+      cameraConsent[child.id] = false;
+      message = on ? t('children_ai_camera_turned_on') : t('children_ai_camera_turned_off');
     });
 
   const setGallery = (child: Child, on: boolean) =>
@@ -835,6 +947,182 @@
                 onclick={() => setBuildVoice(child, true)}
               >
                 {t('children_build_voice_turn_on')}
+              </button>
+            {/if}
+          </details>
+        {/if}
+        {#each nameOffers.filter((o) => o.learner === child.id) as offer (offer.request)}
+          <details
+            class="helper-control"
+            data-testid="event-names-control"
+            open={offer.yes === null}
+          >
+            <summary>
+              {t('children_event_names_title')}
+              {offer.event}:
+              <strong>
+                {offer.yes ? t('children_event_names_yes') : t('children_event_names_no')}
+              </strong>
+            </summary>
+            <p>
+              {t('children_event_names_about')
+                .replace('{organiser}', offer.organiser)
+                .replace('{level}', t(`comp_names_level_${offer.name_level}`))
+                .replace('{places}', offer.places.map((p) => t(`comp_names_place_${p}`)).join(', '))
+                .replace('{date}', nameDay(offer.names_until))}
+            </p>
+            {#if offer.other_bodies}
+              <p>
+                {t('children_event_names_bodies')}
+                {offer.other_bodies}{offer.outside_sa ? ` (${t('comp_names_outside')})` : ''}
+              </p>
+            {/if}
+            <p class="muted">{t('children_event_names_safe')}</p>
+            {#if offer.yes}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => answerNames(offer, false)}
+              >
+                {t('children_event_names_withdraw')}
+              </button>
+            {:else}
+              <button
+                class="button"
+                type="button"
+                disabled={busy}
+                onclick={() => answerNames(offer, true)}
+              >
+                {t('children_event_names_allow')}
+              </button>
+              {#if offer.yes === null}
+                <button
+                  class="button secondary"
+                  type="button"
+                  disabled={busy}
+                  onclick={() => answerNames(offer, false)}
+                >
+                  {t('children_event_names_refuse')}
+                </button>
+              {/if}
+            {/if}
+          </details>
+        {/each}
+        {#if buildNames[child.id]}
+          <details
+            class="helper-control"
+            data-testid="build-names-control"
+            open={buildNames[child.id]?.yes === null}
+          >
+            <summary>
+              {t('children_build_names_title')}:
+              <strong>
+                {buildNames[child.id]?.yes
+                  ? t('children_event_names_yes')
+                  : t('children_event_names_no')}
+              </strong>
+            </summary>
+            <p>{t('children_build_names_about')}</p>
+            {#if buildNames[child.id]?.yes && !buildNames[child.id]?.named}
+              <p>{t('children_build_names_waiting')}</p>
+            {/if}
+            <p class="muted">{t('children_build_names_safe')}</p>
+            {#if buildNames[child.id]?.yes}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => answerBuildNames(child, false)}
+              >
+                {t('children_build_names_withdraw')}
+              </button>
+            {:else}
+              <button
+                class="button"
+                type="button"
+                disabled={busy}
+                onclick={() => answerBuildNames(child, true)}
+              >
+                {t('children_build_names_allow')}
+              </button>
+              {#if buildNames[child.id]?.yes === null}
+                <button
+                  class="button secondary"
+                  type="button"
+                  disabled={busy}
+                  onclick={() => answerBuildNames(child, false)}
+                >
+                  {t('children_build_names_refuse')}
+                </button>
+              {/if}
+            {/if}
+          </details>
+        {/if}
+        {#if soundSwitch && soundNotice}
+          <details class="helper-control" data-testid="ai-sound-control">
+            <summary>
+              {t('children_ai_sound_title')}:
+              <strong>
+                {soundOn[child.id] ? t('children_helper_on') : t('children_helper_off')}
+              </strong>
+            </summary>
+            <p class="muted">{t('children_ai_sound_about')}</p>
+            {#if soundOn[child.id]}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => setSound(child, false)}
+              >
+                {t('children_ai_sound_turn_off')}
+              </button>
+            {:else}
+              <label class="check">
+                <input type="checkbox" bind:checked={soundConsent[child.id]} />
+                {t('children_ai_sound_consent')}
+              </label>
+              <button
+                class="button"
+                type="button"
+                disabled={busy || !soundConsent[child.id]}
+                onclick={() => setSound(child, true)}
+              >
+                {t('children_ai_sound_turn_on')}
+              </button>
+            {/if}
+          </details>
+        {/if}
+        {#if cameraSwitch && cameraNotice}
+          <details class="helper-control" data-testid="ai-camera-control">
+            <summary>
+              {t('children_ai_camera_title')}:
+              <strong>
+                {cameraOn[child.id] ? t('children_helper_on') : t('children_helper_off')}
+              </strong>
+            </summary>
+            <p class="muted">{t('children_ai_camera_about')}</p>
+            {#if cameraOn[child.id]}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => setCamera(child, false)}
+              >
+                {t('children_ai_camera_turn_off')}
+              </button>
+            {:else}
+              <label class="check">
+                <input type="checkbox" bind:checked={cameraConsent[child.id]} />
+                {t('children_ai_camera_consent')}
+              </label>
+              <button
+                class="button"
+                type="button"
+                disabled={busy || !cameraConsent[child.id]}
+                onclick={() => setCamera(child, true)}
+              >
+                {t('children_ai_camera_turn_on')}
               </button>
             {/if}
           </details>

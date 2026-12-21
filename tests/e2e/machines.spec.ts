@@ -7,8 +7,8 @@ test.describe('Machines', () => {
   test('the Machines tab opens the library, grouped by family (FR-1)', async ({ page }) => {
     await page.goto('/');
     await page
-      .getByRole('navigation', { name: 'Start here' })
-      .getByRole('link', { name: 'Machines' })
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Machines', exact: true })
       .click();
     await expect(page).toHaveURL(/\/machines\/$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Machine library');
@@ -126,7 +126,7 @@ test.describe('Machines', () => {
 
   test('the lessons list filters by part (FR-13)', async ({ page }) => {
     await page.goto('/lessons/?machine=bushing');
-    await expect(page.getByLabel('Part')).toHaveValue('bushing');
+    await expect(page.locator('select[name="machine"]')).toHaveValue('bushing');
     await expect(page.getByRole('link', { name: 'Crank-powered waving rhino' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Spinning gear train' })).toBeVisible();
     const lever = page.locator('[data-lesson][data-mechanism="lever"]').first();

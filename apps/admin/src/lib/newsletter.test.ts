@@ -59,3 +59,32 @@ describe('links and months', () => {
     expect(monthOk('2026-13')).toBe(false);
   });
 });
+
+describe('the sponsor block (The Build TB-22)', () => {
+  it('reads words, link and logo, and writes them back', () => {
+    const src =
+      '# Hi\n~ A local business | https://sponsor.example/ | /sponsors/local-business.png';
+    const { edition, problems } = parseEdition('December', src, false);
+    expect(problems).toEqual([]);
+    expect(edition.blocks[1]).toEqual({
+      type: 'sponsor',
+      text: 'A local business',
+      href: 'https://sponsor.example/',
+      logo: '/sponsors/local-business.png'
+    });
+    expect(formatEdition(edition)).toContain(
+      '~ A local business | https://sponsor.example/ | /sponsors/local-business.png'
+    );
+    expect(formatEdition(parseEdition('A', '~ Just words', false).edition)).toContain(
+      '~ Just words'
+    );
+  });
+
+  it('allows one short line and a logo of ours only', () => {
+    expect(parseEdition('A', '~ One\n~ Two', false).problems.join()).toMatch(/one sponsor line/);
+    expect(parseEdition('A', `~ ${'x'.repeat(121)}`, false).problems.join()).toMatch(/over 120/);
+    expect(
+      parseEdition('A', '~ A | | https://elsewhere.example/logo.png', false).problems.join()
+    ).toMatch(/under \/sponsors\//);
+  });
+});

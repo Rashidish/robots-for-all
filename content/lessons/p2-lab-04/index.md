@@ -7,6 +7,7 @@ mechanism: motor
 history: "Michael Faraday showed the first electric motor in 1821: a wire that spun round a magnet when current flowed."
 home_question: "What turns electricity into movement in a fan?"
 electronics: [dc-motor, switch-fuse, battery-pack]
+interests: [home]
 syllabus_links:
   - subject: Natural Sciences and Technology
     topic: Energy and change - electrical energy changed to movement; a switch controls a circuit (Grade 6 Term 3; to confirm against CAPS)

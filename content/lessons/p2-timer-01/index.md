@@ -7,6 +7,7 @@ mechanism: radio
 history: "Electric timing came to the Olympic Games in 1912, in Stockholm, alongside the officials' hand-held stopwatches."
 home_question: "How does a timer know exactly when a race starts and stops?"
 electronics: [microcontroller, radio-bluetooth, switch-fuse, timing-gate]
+interests: [games, transport]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Grade 7 robotics, Table 2-8 - radio between two micro:bits (set group; send and receive numbers)

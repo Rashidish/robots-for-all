@@ -1,0 +1,17 @@
+{
+  "id": "path-cardboard-to-coding",
+  "rule": {
+    "kind": "lessons_all",
+    "lessons": [
+      "p1-crank-01",
+      "p2-mcu-01",
+      "p2-mcu-02",
+      "p2-display-01",
+      "p2-button-01",
+      "p2-light-01"
+    ]
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

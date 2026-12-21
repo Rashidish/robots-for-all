@@ -2,7 +2,16 @@
 // they reach the database (migration 0066), which checks roles, the second person and the audit.
 import { PROVINCES } from '../../../web/src/account/classes';
 
-export const KINDS = ['question', 'badge', 'notice', 'plan', 'report', 'live'] as const;
+export const KINDS = [
+  'question',
+  'badge',
+  'notice',
+  'plan',
+  'report',
+  'live',
+  'event_names',
+  'library_share'
+] as const;
 export type Kind = (typeof KINDS)[number];
 export const KIND_LABELS: Record<Kind, string> = {
   question: 'Weekly question',
@@ -10,7 +19,9 @@ export const KIND_LABELS: Record<Kind, string> = {
   notice: 'Notice',
   plan: 'School assessment plan published',
   report: 'Term report entries signed off',
-  live: 'Live help session reminder'
+  live: 'Live help session reminder',
+  event_names: "Children's names at an event: Yes or No",
+  library_share: "A child's project waits to be shared: Yes, share it or Not yet"
 };
 export const META_STATUSES = ['not_submitted', 'pending', 'approved', 'rejected'] as const;
 export type MetaStatus = (typeof META_STATUSES)[number];

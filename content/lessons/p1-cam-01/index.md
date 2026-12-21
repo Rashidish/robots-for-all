@@ -7,6 +7,16 @@ mechanism: cam
 history: "Music boxes from the 1700s use a turning drum with pins, working like cams, to play a tune."
 home_question: "How does a cam turn a round-and-round movement into an up-and-down one?"
 machines: [cam, crank, bushing]
+interests: [animals]
+family:                  # a family project (LW-18): two roles in the same build
+  younger:
+    - "Draw and colour the animal"
+    - "Turn the handle to make it bounce"
+    - "Say which cam shape bounces the animal highest"
+  older:
+    - "Cut out the cams and the follower"
+    - "Fit the skewer and straw axle through the box"
+    - "Measure how high the animal lifts for each cam"
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: Motion - turning (rotational) motion changed into up-and-down (linear) motion

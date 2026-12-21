@@ -9,7 +9,12 @@ const open = aiLabShown();
 // The trainer's words; placeholders stay for the trainer to fill in (e.g. "{n}").
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('ai_'))
+    .filter(
+      ([key]) =>
+        key.startsWith('ai_') ||
+        key === 'world_follow_the_line_name' ||
+        key === 'world_twisty_line_name'
+    )
     .map(([key, message]) => [
       key,
       (message as (i: Record<string, string>) => string)(

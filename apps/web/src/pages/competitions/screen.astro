@@ -1,5 +1,6 @@
 ---
-// Competitions CPT-4b (docs/specs/competitions.md §4.3a): the big screen and on deck (CP-17, CP-18): any screen, no install; &table=<n> for one table. The page is kept by the
+// Competitions CPT-4b (docs/specs/competitions.md §4.3a): the big screen and on deck (CP-17, CP-18): any screen, no install; &table=<n> for one table;
+// ?events=a,b,c for the All events view and no event for the organiser's picker (docs/design/big-screen-ci.md, event builder EV-69). The page is kept by the
 // service worker after one visit, and the last state seen stays on the device (CP-19).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { m, pageLang } from '../../i18n';
@@ -7,10 +8,13 @@ import { competitionsShown, featureOn } from '../../site';
 import { pageVoice } from '../../voice/page-voice';
 
 const open = competitionsShown();
+// Messages with {placeholders} keep them, filled in on the screen (big screen CI: "{n} events
+// live", "results as at {time}").
+const keepPlaceholders = new Proxy({}, { get: (_, key) => `{${String(key)}}` });
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => key.startsWith('comp_'))
-    .map(([key, message]) => [key, (message as () => string)()])
+    .map(([key, message]) => [key, (message as (i: unknown) => string)(keepPlaceholders)])
 );
 // Voice VO-d5: spoken countdowns, when the voice module and its big-screen switch are on.
 const voice = featureOn('voice_events')

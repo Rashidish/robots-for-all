@@ -52,6 +52,7 @@
   import { modulesFor } from '../code/robot';
   import type { ControllerProfile } from '../lab/controllers';
   import Simulator from './Simulator.svelte';
+  import BoardSetup from './BoardSetup.svelte';
   import { delivers } from '../code/radio';
   import { CHANNEL, joinTabs } from '../code/radio-tabs';
   import { featureOn } from '../site';
@@ -1220,6 +1221,14 @@
   }
 
   function openFromLink() {
+    // A mission on The Build's mission board (TB-4): "Play it → Simulator › <world>".
+    const mission = /^#world=([a-z]+(?:-[a-z]+)*)$/.exec(window.location.hash);
+    if (mission?.[1]) {
+      const id = mission[1];
+      history.replaceState(null, '', window.location.pathname);
+      void tick().then(() => sim?.showWorld(id));
+      return;
+    }
     const match =
       /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?(?:&stage=([1-4]))?(?:&checks=([a-z0-9.-]{1,80}))?(?:&machine=([a-z]+(?:-[a-z]+)*))?$/.exec(
         window.location.hash
@@ -1664,6 +1673,9 @@
     <p class="status" role="status">{status}{progress !== null ? ` ${progress}%` : ''}</p>
     {#if boardTag}
       <p class="note" data-testid="board-label">{t('code_board_tag').replace('{n}', boardTag)}</p>
+    {/if}
+    {#if serialBoard && (hasSerial || hasUsb) && featureOn('send_to_microbit')}
+      <BoardSetup {labels} profile={serialBoard} />
     {/if}
   </div>
 </div>

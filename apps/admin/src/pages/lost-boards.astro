@@ -1,0 +1,191 @@
+---
+// People → Lost boards (electronics lab EL-44, migration 0337). When one school, club or person
+// reports five or more boards lost, stolen or broken in a week, the unchecked reports are held:
+// nobody is told a held board was seen again until support or the data protection officer checks
+// them. Clear them (the reports go ahead) or refuse them (they end), with the reason; both go
+// into the audit log. Boards show by code only, never by who uses them.
+//
+// EL-l2 (EL-46, migration 0338): returns where the owner said yes but the two sides' email
+// addresses aren't exchanged. Support emails both and arranges the courier, without telling either
+// side where the board is, then closes the return with a note (audit log).
+import Admin from '../layouts/Admin.astro';
+import { canCheckLostBoards } from '../lib/roles';
+
+interface Held {
+  id: string;
+  code: string;
+  reason: 'lost' | 'stolen' | 'broken';
+  reported_on: string;
+  organisation: string | null;
+  individual: boolean;
+  week_count: number;
+}
+
+interface Courier {
+  id: string;
+  code: string;
+  asked_on: string;
+  answered_on: string | null;
+  finder: string;
+  finder_email: string | null;
+  owner: string;
+  owner_email: string | null;
+}
+
+const { supabase, roles } = Astro.locals;
+if (!canCheckLostBoards(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const ids = form.getAll('report').map(String);
+  const ok = action === 'clear';
+  const why = String(form.get('why') ?? '').trim();
+  if (action === 'close') {
+    if (why.length < 5 || why.length > 300) error = 'Give a note in 5 to 300 characters.';
+    else {
+      const { error: e } = await supabase.rpc('close_board_return', {
+        p_return: String(form.get('return') ?? ''),
+        p_note: why
+      });
+      if (e) error = e.message;
+      else notice = 'Return closed.';
+    }
+  } else if (ids.length === 0) error = 'Tick at least one report.';
+  else if (why.length < 5 || why.length > 300) error = 'Give the reason in 5 to 300 characters.';
+  else {
+    const { data, error: e } = await supabase.rpc('check_board_reports', {
+      p_ids: ids,
+      p_ok: ok,
+      p_reason: why
+    });
+    if (e) error = e.message;
+    else notice = `${String(data ?? 0)} ${ok ? 'cleared' : 'refused'}.`;
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: listError } = await supabase.rpc('held_board_reports');
+const held = (data ?? []) as Held[];
+const { data: courierData, error: courierError } = await supabase.rpc('courier_board_returns');
+const couriers = (courierData ?? []) as Courier[];
+const who = (h: Held) => (h.individual ? 'A person on their own' : (h.organisation ?? '?'));
+---
+
+<Admin title="Lost boards">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || listError || courierError) && (
+    <p class="error" role="alert">
+      {error || listError?.message || courierError?.message}
+    </p>
+  )}
+  <h2>Held reports</h2>
+  <p>
+    Five or more boards reported in a week by one school, club or person are held here before anyone
+    is told a board was seen again. Clear the reports you are happy with, or refuse them. Say why:
+    it goes into the audit log.
+  </p>
+  {held.length > 0 ? (
+    <form method="post">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Board</th>
+            <th scope="col">Reported</th>
+            <th scope="col">By</th>
+            <th scope="col">That week</th>
+          </tr>
+        </thead>
+        <tbody>
+          {held.map((h) => (
+            <tr>
+              <td>
+                <input type="checkbox" name="report" value={h.id} aria-label={`Check ${h.code}`} />
+              </td>
+              <td>{h.code}</td>
+              <td>
+                {h.reason} on {h.reported_on}
+              </td>
+              <td>{who(h)}</td>
+              <td>{h.week_count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <label>
+        Why
+        <input type="text" name="why" minlength="5" maxlength="300" required />
+      </label>
+      <p>
+        <button type="submit" name="action" value="clear">
+          Clear: the reports go ahead
+        </button>
+        <button type="submit" name="action" value="refuse">
+          Refuse: the reports end
+        </button>
+      </p>
+    </form>
+  ) : (
+    <p>No held reports.</p>
+  )}
+
+  <h2>Returns to arrange</h2>
+  <p>
+    The owner said yes, but the two sides' email addresses aren't exchanged. Email both, arrange the
+    courier, and never tell either side where the board is or who has it. Close the return with a
+    note when it's done, or if it couldn't be arranged.
+  </p>
+  {couriers.length > 0 ? (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Board</th>
+          <th scope="col">Has it</th>
+          <th scope="col">Owner</th>
+          <th scope="col">Close</th>
+        </tr>
+      </thead>
+      <tbody>
+        {couriers.map((c) => (
+          <tr>
+            <td>
+              {c.code}
+              <br />
+              asked {c.asked_on}, yes on {c.answered_on}
+            </td>
+            <td>
+              {c.finder}
+              <br />
+              {c.finder_email}
+            </td>
+            <td>
+              {c.owner}
+              <br />
+              {c.owner_email}
+            </td>
+            <td>
+              <form method="post">
+                <input type="hidden" name="action" value="close" />
+                <input type="hidden" name="return" value={c.id} />
+                <label>
+                  Note
+                  <input type="text" name="why" minlength="5" maxlength="300" required />
+                </label>
+                <button type="submit">Close</button>
+              </form>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ) : (
+    <p>No returns to arrange.</p>
+  )}
+</Admin>

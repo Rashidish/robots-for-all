@@ -17,6 +17,7 @@
     reportValue,
     withGuestNames
   } from '../competitions/exports';
+  import { namedList } from '../competitions/event-names';
 
   interface Props {
     labels: Record<string, string>;
@@ -28,6 +29,17 @@
   let data = $state<Exports | null>(null);
   let error = $state('');
   let namesNote = $state('');
+  // Children's names on the printed sheets (EN-b2): only where the approval lists printed sheets
+  // and the parent said Yes; on the page and its print only, in memory. The CSV downloads keep
+  // nicknames, because a file that leaves the platform is a name sent on (EN-7, EN-c).
+  let childNames = $state<Map<string, string>>(new Map());
+  const NAMED: Record<string, string> = { team_list: 'nicknames', winners: 'members' };
+  const shownCell = (file: string, row: Record<string, unknown>, c: string) =>
+    cell(
+      NAMED[file] === c && typeof row['guest_team'] !== 'string'
+        ? namedList(row[c], childNames)
+        : row[c]
+    );
   const fewer = $derived(data ? `${t('comp_exports_fewer')} ${data.min_group}` : '');
 
   onMount(() => {
@@ -55,6 +67,15 @@
           }
         }
         data = d;
+        try {
+          const r = await client.cert<{ names: { nickname: string; name: string }[] }>(
+            'event-names',
+            { competition: id, place: 'sheets' }
+          );
+          childNames = new Map(r.names.map((n) => [n.nickname, n.name]));
+        } catch {
+          // Signed out, offline or no names at this event: the sheets keep nicknames.
+        }
       } catch (err) {
         error = err instanceof AccountError ? err.message : t('comp_exports_failed');
       }
@@ -134,7 +155,7 @@
             <tbody>
               {#each rows as row, i (i)}
                 <tr>
-                  {#each COLUMNS[file] as c (c)}<td>{cell(row[c])}</td>{/each}
+                  {#each COLUMNS[file] as c (c)}<td>{shownCell(file, row, c)}</td>{/each}
                 </tr>
               {/each}
             </tbody>

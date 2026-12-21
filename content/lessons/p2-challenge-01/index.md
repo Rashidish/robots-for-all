@@ -8,6 +8,7 @@ history: "On D-Day in 1944, soldiers in the dark called the challenge 'Flash'; a
 home_question: "If someone calls sounding just like a family member and asks for money, what do we ask them?"
 cyber: [voice-cloning, passwords-and-code-words]
 electronics: [microcontroller, radio-bluetooth]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: C.1-C.4 algorithms, code, carry out and debug; conditions with AND

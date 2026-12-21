@@ -13,6 +13,27 @@ export interface Slot {
   /** The team's name on the display; the team's id on the event page. */
   team: string | null;
 }
+/** One scored run as the big screen shows it (EV-BS3, migration 0317). */
+export interface ScreenRun {
+  team: string | null;
+  run: number;
+  arena: number | null;
+  slot: number | null;
+  time_ms: number | null;
+  penalties: number;
+  did_not_finish: boolean;
+  /** A mission sheet's points, computed by the database from the referee's counts. */
+  points: number | null;
+  /** The sheet's counted items (Rhinos found 2 of 3); null when the run has no sheet. */
+  items: { label: string; count: number; max: number }[] | null;
+  at: string;
+}
+/** A special award once results are confirmed (EV-BS3): a listed kind, or the organiser's own. */
+export interface SpecialAward {
+  kind: string;
+  name: string | null;
+  team: string;
+}
 export interface Display {
   name: string;
   format: string;
@@ -20,6 +41,13 @@ export interface Display {
   cycle_seconds: number;
   confirmed: boolean;
   slots: Slot[];
+  /** EV-BS3: where the event runs (the hall) and the day it is part of; null when not named. */
+  venue?: string | null;
+  day_name?: string | null;
+  /** EV-BS3: each table's last scored run, and the last run across the event. */
+  tables_last?: ScreenRun[];
+  last_run?: ScreenRun | null;
+  special_awards?: SpecialAward[];
 }
 export interface EventTeam {
   id: string;
@@ -204,13 +232,14 @@ export function heatNeeds(h: KnockoutRow): 'teams' | 'scores' | 'replay' | null 
 export function keep<T>(store: Store | undefined, key: string, id: string, value: T): void {
   try {
     const all = JSON.parse(store?.getItem(key) ?? '{}') as Record<string, { at: number; value: T }>;
-    // Keep the three most recent events only (the one just kept first).
+    // Keep the eight most recent events only (the one just kept first): the All events view
+    // shows up to eight at once (big screen CI §2a).
     const recent = [
       [id, { at: Date.now(), value }] as const,
       ...Object.entries(all)
         .filter(([k]) => k !== id)
         .sort((a, b) => b[1].at - a[1].at)
-    ].slice(0, 3);
+    ].slice(0, 8);
     store?.setItem(key, JSON.stringify(Object.fromEntries(recent)));
   } catch {
     // A full or blocked store: the page still works while online.

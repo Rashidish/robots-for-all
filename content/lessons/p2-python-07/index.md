@@ -7,6 +7,7 @@ mechanism: sensor-control
 history: "Factories used robot carts that followed painted lines on the floor from the 1950s."
 home_question: "What did your robot do when the left sensor saw the line?"
 electronics: [microcontroller, ir-proximity-sensor, dc-motor, motor-driver]
+interests: [transport]
 syllabus_links:
   - subject: Python pathway (enrichment beyond CAPS)
     topic: Stage 2 Edit - changing a working program in typed Python (python-pathway spec PY-2)

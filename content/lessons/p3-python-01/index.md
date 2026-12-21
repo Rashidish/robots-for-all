@@ -7,6 +7,7 @@ mechanism: sensor-control
 history: "Micromouse, a contest where small robots race through mazes, began in the late 1970s and is still held today."
 home_question: "What rule did your robot follow to get out of the maze?"
 electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack]
+interests: [games]
 syllabus_links:
   - subject: Python pathway (enrichment beyond CAPS)
     topic: Stage 4 Build - a whole project in Python from a plan (python-pathway spec PY-2)

@@ -7,6 +7,7 @@ mechanism: circuit
 history: "The first electric traffic light with red and green lights was put up in Cleveland, USA, in 1914."
 home_question: "In what order do the lights of a traffic light change?"
 electronics: [microcontroller, led, breakout-board]
+interests: [transport]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Algorithms and coding - sequences with timing that control outputs (Grade 7; to confirm against CAPS)

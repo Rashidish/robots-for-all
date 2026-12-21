@@ -7,6 +7,7 @@ mechanism: light-sensor
 history: "In 1873 Willoughby Smith found that selenium lets electricity through more easily in light: the start of light sensors."
 home_question: "How does a night light know when it is dark?"
 electronics: [microcontroller, light-sensor, led, battery-pack]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.5 Use the light sensor on the microcontroller to control an LED - analogue input and IF-THEN-ELSE (Grade 6 Term 1; to confirm)

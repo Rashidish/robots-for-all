@@ -8,6 +8,7 @@ history: "In 1950, Claude Shannon built a robot mouse called Theseus that learne
 home_question: "How did your robot learn the maze, and how is that like you learning something new?"
 ai: [how-ai-learns, robots-and-ai-together, testing-and-how-sure]
 electronics: []
+interests: [games]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Algorithms - searching and solving problems step by step (2021 draft, to confirm)

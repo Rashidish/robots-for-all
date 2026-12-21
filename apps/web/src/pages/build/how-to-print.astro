@@ -1,0 +1,51 @@
+---
+// How to print and fold The Build (docs/specs/the-build.md TB-19): one A4 sheet for every edition,
+// always on, printable, counted as a guide sheet when "counting" is on.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PrintButton from '../../components/PrintButton.astro';
+import { m } from '../../i18n';
+
+const steps = [
+  m.build_fold_two_sided(),
+  m.build_fold_one_sided(),
+  m.build_fold_ink(),
+  m.build_fold_fold(),
+  m.build_fold_nest(),
+  m.build_fold_staple()
+];
+---
+
+<BaseLayout title={m.build_fold_title()}>
+  <h1>{m.build_fold_title()}</h1>
+  <p>{m.build_fold_intro()}</p>
+  <img
+    class="fold"
+    src="/thebuild/fold.svg"
+    alt={m.build_fold_picture()}
+    width="600"
+    height="200"
+    loading="lazy"
+  />
+  <ol class="steps">
+    {steps.map((s) => (
+      <li>{s}</li>
+    ))}
+  </ol>
+  <PrintButton
+    label={m.build_fold_print()}
+    count={{ item: 'the-build-how-to-print', kind: 'guide_sheet', sheets: 1 }}
+  />
+</BaseLayout>
+
+<style>
+  .fold {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 36rem;
+    block-size: auto;
+    margin-block: 1rem;
+  }
+  .steps li {
+    margin-block-end: 0.5rem;
+  }
+</style>

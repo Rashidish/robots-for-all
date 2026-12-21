@@ -8,6 +8,7 @@ history: "In 1935 the Send-a-Dime chain letter swamped the post office in Denver
 home_question: "What would you do if a message said 'Send this to 10 friends for free data'?"
 cyber: [fake-giveaways, digital-footprint]
 electronics: [microcontroller, radio-bluetooth]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: C.1-C.4 algorithms, code, carry out and debug; events and variables

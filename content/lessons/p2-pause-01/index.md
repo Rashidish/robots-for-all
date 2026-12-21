@@ -8,6 +8,7 @@ history: "In 1982 Scott Fahlman suggested the first smiley, :-), so jokes in onl
 home_question: "Before you post or forward something about someone, what do you ask yourself?"
 cyber: [cyberbullying, digital-footprint]
 electronics: [microcontroller, radio-bluetooth]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: C.1-C.4 algorithms, code, carry out and debug; loops, variables and if-then-else

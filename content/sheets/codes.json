@@ -1737,6 +1737,70 @@
       "I can say why a motor needs a motor board"
     ]
   },
+  "p2-mcu-03-183c35": {
+    "lesson": "p2-mcu-03",
+    "lang": "en",
+    "title": "Meet your board: the Raspberry Pi Pico",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 8
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can point to the processor, the memory chip, the BOOTSEL button and the LED",
+      "I can find the 3V3, GND and VSYS pins",
+      "I can say two ways the Pico is different from the micro:bit"
+    ]
+  },
+  "p2-mcu-04-7d04e8": {
+    "lesson": "p2-mcu-04",
+    "lang": "en",
+    "title": "Meet your board: the ESP32",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 7
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can point to the ESP32 under its metal lid, the aerial and the USB chip",
+      "I can say what the BOOT and EN buttons do",
+      "I can name a pin to use with care and say why"
+    ]
+  },
   "p2-motor-01-373a03": {
     "lesson": "p2-motor-01",
     "lang": "en",

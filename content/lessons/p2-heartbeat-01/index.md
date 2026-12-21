@@ -8,6 +8,7 @@ history: "For over 100 years trains have used a dead man's switch: if the driver
 home_question: "If your phone suddenly has no signal for no reason, who do you call and how?"
 cyber: [sim-swap, account-takeover]
 electronics: [microcontroller, radio-bluetooth]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Builds on Grades 7-9 - variables, conditions and radio between micro:bits (Book 3 is for Grades 10-12 and adults)

@@ -8,6 +8,7 @@ history: "Since the Cold War, launching a nuclear missile has needed two officer
 home_question: "If a message from the boss or a family member asks for an urgent payment, how do we check it's really them?"
 cyber: [invoice-fraud, voice-cloning]
 electronics: [microcontroller, radio-bluetooth]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Builds on Grades 7-9 - variables, conditions and radio between micro:bits (Book 3 is for Grades 10-12 and adults)

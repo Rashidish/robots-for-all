@@ -6,6 +6,7 @@ describe('newsletter links (NL-a2a)', () => {
     const token = 'a'.repeat(32);
     expect(readLink(`#confirm=${token}`)).toEqual({ kind: 'confirm', token });
     expect(readLink(`#unsubscribe=${token}`)).toEqual({ kind: 'unsubscribe', token });
+    expect(readLink(`#stopalerts=${token}`)).toEqual({ kind: 'stopalerts', token });
   });
 
   it('ignores anything else', () => {

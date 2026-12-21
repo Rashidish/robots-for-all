@@ -7,6 +7,7 @@ mechanism: timing
 history: "Electronic timing with photo-finish cameras was first used at the 1932 Los Angeles Olympics."
 home_question: "How did the finish micro:bit know when the race started?"
 electronics: [microcontroller, radio-bluetooth, timing-gate]
+interests: [games]
 syllabus_links:
   - subject: Python pathway (enrichment beyond CAPS)
     topic: Stage 4 Build - a whole project in Python from a plan (python-pathway spec PY-2)

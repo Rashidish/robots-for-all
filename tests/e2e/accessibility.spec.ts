@@ -31,6 +31,7 @@ const pages = [
   '/ai/topics/what-ai-is/',
   '/ai/sensors/',
   '/foundation/',
+  '/for-foundations/',
   '/courses/',
   '/competitions/',
   '/store/',

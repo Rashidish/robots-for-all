@@ -51,6 +51,8 @@ export interface DailyReport {
   foundationEmails: number;
   /** No answer in 60 days: kept because in use, or listed for the data protection officer. */
   foundationExpired: number;
+  /** Approvals to show children's names whose days after the event ran out (event names EN-6). */
+  eventNamesExpired: number;
 }
 
 interface ReminderRow {
@@ -91,7 +93,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
     formalExpired: 0,
     foundationEnded: 0,
     foundationEmails: 0,
-    foundationExpired: 0
+    foundationExpired: 0,
+    eventNamesExpired: 0
   };
 
   if (mailer) {
@@ -240,6 +243,7 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
   Object.assign(report, await rekeyNames(env, deps, keys));
   // Guest teams past their date go whatever the legal switch says (migration 0103).
   report.guestTeams = await count(env, deps, 'delete_expired_guest_teams');
+  report.eventNamesExpired = await count(env, deps, 'expire_event_names');
   // Build together rooms a stopped service left open past their 2 hours (migration 0120).
   report.staleRooms = await count(env, deps, 'close_stale_rooms');
   // Build together voice reports past a year (migration 0258).

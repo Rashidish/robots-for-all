@@ -63,6 +63,7 @@ beforeEach(async () => {
     job_due: true,
     build_stats: 7,
     delete_expired_guest_teams: 2,
+    expire_event_names: 1,
     close_stale_rooms: 1,
     live_purge: 2,
     expire_formal_records: 4,
@@ -110,7 +111,8 @@ describe('the daily job', () => {
       formalExpired: 4,
       foundationEnded: 1,
       foundationEmails: 0,
-      foundationExpired: 0
+      foundationExpired: 0,
+      eventNamesExpired: 1
     });
     expect(calls).not.toContain('pending_reminders_due');
     expect(calls).not.toContain('dormancy_warnings_due');

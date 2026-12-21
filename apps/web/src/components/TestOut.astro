@@ -1,0 +1,87 @@
+---
+// Test out (learn your way LW-11) at the top of a For You level: a short check from the level's
+// lessons; pass it and you start at the next level. Marked on the phone; the answers are never
+// kept. Shown only when the level's lessons have enough check questions, and only with JavaScript.
+import { m } from '../i18n';
+import type { Level } from '../lessons/levels';
+import type { CheckQuestion } from '../lessons/test-out';
+
+interface Props {
+  level: Level;
+  next: Level;
+  levelName: string;
+  nextName: string;
+  questions: CheckQuestion[];
+}
+
+const { level, next, levelName, nextName, questions } = Astro.props;
+---
+
+<div class="test-out" data-test-out data-next={next} hidden>
+  <button
+    type="button"
+    class="button"
+    data-test-out-open
+    aria-expanded="false"
+    data-testid={`test-out-${level}`}
+  >
+    {m.testout_open({ level: levelName })}
+  </button>
+  <form data-test-out-form data-answers={JSON.stringify(questions.map((q) => q.answer))} hidden>
+    <p class="muted">{m.testout_intro({ level: nextName })}</p>
+    {questions.map((q, i) => (
+      <fieldset>
+        <legend>{q.q}</legend>
+        {q.choices.map((choice, c) => (
+          <label>
+            <input type="radio" name={`q${i}`} value={c} required />
+            {choice}
+          </label>
+        ))}
+      </fieldset>
+    ))}
+    <button type="submit" class="button">
+      {m.testout_check()}
+    </button>
+  </form>
+  <p data-test-out-pass hidden aria-live="polite">
+    {m.testout_pass({ level: nextName })} <a href={`#level-${next}`}>{m.testout_go()}</a>
+  </p>
+  <p data-test-out-fail hidden aria-live="polite">
+    {m.testout_fail({ level: levelName })}
+  </p>
+</div>
+
+<script>
+  import '../lessons/test-out-start';
+</script>
+
+<style>
+  .test-out:not([hidden]) {
+    margin: var(--space-2) 0 var(--space-4);
+  }
+
+  form:not([hidden]) {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: var(--space-1);
+    font-weight: 700;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+  }
+</style>

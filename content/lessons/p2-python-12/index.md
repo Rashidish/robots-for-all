@@ -7,6 +7,7 @@ mechanism: lists
 history: "Around 1600 the Chinese writer Xie Zhaozhe wrote that hand games like rock, paper, scissors went back to the Han dynasty."
 home_question: "How did the micro:bit choose rock, paper or scissors?"
 electronics: [microcontroller, button, led]
+interests: [games]
 syllabus_links:
   - subject: Python pathway (enrichment beyond CAPS)
     topic: Stage 3 Write - writing small programs from a near-empty file with hints (python-pathway spec PY-2)

@@ -23,6 +23,10 @@ const ANON_TABLES = ['module_limits', 'module_subs', 'modules'];
  */
 const ANON_FUNCTIONS = [
   'accept_staff_invitation',
+  // AI-h1: whether the camera trainer is open, so the page can say "sign in" (migration 0321).
+  'ai_camera_check',
+  // AI-g1: whether the sound trainer is open, so the page can say "sign in" (migration 0318).
+  'ai_sound_check',
   'add_staff',
   'assign_programme',
   'build_together_on',
@@ -99,6 +103,8 @@ const ANON_FUNCTIONS = [
   'module_stopped_by',
   'newsletter_archive',
   'newsletter_confirm',
+  'newsletter_resend',
+  'newsletter_stop_alerts',
   'newsletter_subscribe',
   'newsletter_subscribe_whatsapp',
   'newsletter_unsubscribe',
@@ -120,6 +126,8 @@ const ANON_FUNCTIONS = [
   'shared_parent_badge',
   'staff_sees_learner',
   'store_kits',
+  // FP-1: the foundation page's enquiry form, open to signed-out visitors (migration 0315).
+  'submit_partner_enquiry',
   'touch_adult',
   'tryit_round_challenges',
   'unassign_programme',
@@ -280,6 +288,8 @@ describe('the data rules for every table and function (RS-17)', () => {
     // apart from the public switches that say whether a feature is on (and the children's voice
     // consent notice, public wording; BT-C, migration 0259).
     const SWITCHES = new Set([
+      'ai_camera_check',
+      'ai_sound_check',
       'children_voice_notice',
       'children_voice_on',
       'face_blur_on',

@@ -7,6 +7,7 @@ mechanism: buttons
 history: "Douglas Engelbart made the first computer mouse in 1964: a wooden box with one button."
 home_question: "What face did your program show when you pressed button A?"
 electronics: [microcontroller, button, led]
+interests: [games]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.1-R.3 Components of a robot - sensors (input), controller and output (Grade 5; to confirm)

@@ -4,6 +4,7 @@
   // for each reader, so it opens with no signal. The dot in the bottom menu can be switched off.
   import { onMount } from 'svelte';
   import { whoEnters } from '../competitions/entrant';
+  import SponsorBlock from './SponsorBlock.svelte';
   import {
     fetchIssues,
     type Issue,
@@ -101,7 +102,7 @@
       {@const href = safeHref(block.href, child(issue), prefix)}
       {#if href}<p><a class="button" {href}>{block.text}</a></p>{/if}
     {:else if block.type === 'sponsor'}
-      <p class="muted sponsor">{block.text}</p>
+      <SponsorBlock {block} label={t('news_sponsor_label')} />
     {/if}
   {/each}
 {/snippet}
@@ -179,9 +180,6 @@
   }
   .items span {
     display: block;
-  }
-  .sponsor {
-    font-size: 0.875rem;
   }
   .mute {
     display: flex;

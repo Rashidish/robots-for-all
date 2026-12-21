@@ -5,8 +5,10 @@
 // while the newsletter_subscriptions legal switch is off: the database gives no rows.
 
 import {
+  type AlertWords,
   type EmailEdition,
   type EmailWords,
+  alertEmail,
   archiveLink,
   issueEmail,
   unsubscribeLink
@@ -181,5 +183,46 @@ export function whatsappIssueBody(
         }
       ]
     }
+  };
+}
+
+/** One alert for one subscriber (newsletter_alert_send_due, migration 0334). */
+export interface AlertDue {
+  alert: string;
+  subscriber: string;
+  email: string;
+  language: string;
+  unsubscribe_token: string;
+  title: string;
+  body: string;
+  link: string | null;
+  deadline: string;
+  monthly: boolean;
+}
+
+export function alertWords(
+  words: Record<string, Record<string, string>>,
+  language: string
+): AlertWords {
+  const w = (k: string) => words[language]?.[k] ?? words['en']?.[k] ?? k;
+  return {
+    subject: w('newsletter_email_alert_subject'),
+    deadline: w('newsletter_email_alert_deadline'),
+    stop: w('newsletter_email_alert_stop'),
+    leave: w('newsletter_email_alert_leave'),
+    footer: w('newsletter_email_alert_footer')
+  };
+}
+
+/** One single alert for one subscriber (The Build TB-k3), with List-Unsubscribe. */
+export function subscriberAlertEmail(
+  d: AlertDue,
+  site: string,
+  words: Record<string, Record<string, string>>
+): { to: string; subject: string; text: string; headers: Record<string, string> } {
+  return {
+    to: d.email,
+    ...alertEmail(d, site, d.unsubscribe_token, alertWords(words, d.language), d.language),
+    headers: { 'List-Unsubscribe': `<${unsubscribeLink(site, d.unsubscribe_token)}>` }
   };
 }

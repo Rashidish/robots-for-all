@@ -1,8 +1,14 @@
 ---
 // The header: the logo only (owner, 2026-12-08). The menu is the bottom bar (BottomNav).
+// The home page adds Sign in (home redesign v1.0 §2.1) once accounts are on.
 import { localHref, m } from '../i18n';
+import { featureOn } from '../site';
 
+interface Props {
+  signIn?: boolean;
+}
 const home = localHref('/');
+const signIn = (Astro.props.signIn ?? false) && (featureOn('accounts') || __RFA_SHOW_DRAFTS__);
 ---
 
 <header class="site-header">
@@ -12,6 +18,11 @@ const home = localHref('/');
       <img src="/icons/logo-color.svg" alt={m.app_name()} width="132" height="44" />
     </picture>
   </a>
+  {signIn && (
+    <a class="sign-in" href={localHref('/account/')}>
+      {m.account_sign_in()}
+    </a>
+  )}
 </header>
 
 <style>
@@ -20,6 +31,17 @@ const home = localHref('/');
     padding: var(--space-2) var(--space-4);
     border-bottom: 1px solid var(--color-border);
     background: var(--color-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sign-in {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: var(--space-2);
+    font-weight: 600;
   }
 
   .brand {

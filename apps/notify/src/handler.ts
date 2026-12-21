@@ -32,12 +32,14 @@ import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import {
+  type AlertDue as NewsletterAlertDue,
   type IssueDue,
   type NewsletterConfirmDue,
   type NewsletterWhatsAppDue,
   type TestDue,
   type WhatsAppIssueDue,
   confirmEmail,
+  subscriberAlertEmail,
   subscriberEmail,
   testEmail,
   whatsappConfirmBody,
@@ -123,8 +125,15 @@ export const isMakerBadge = (id: string) =>
   /^(level|title)-[a-z]+$/.test(id) || id === 'featured-maker';
 
 /** What the message says. A badge note holds only the badge's id (migrations 0067, 0155); its
- * words come from the parent's language here. */
+ * words come from the parent's language here. A names-at-an-event note holds only the event's
+ * name (event names EN-4, EN-b3): the question itself is answered on the account page. A project
+ * share note holds only the project's title (PL-a3b): answered by its buttons or on the account
+ * page. */
 export function messageBody(d: Pick<Due, 'kind' | 'body' | 'language'>): string {
+  if (d.kind === 'event_names')
+    return `${words(d.language, 'parent_event_names_channel')} ${d.body}`;
+  if (d.kind === 'library_share')
+    return `${words(d.language, 'parent_library_share_channel')} ${d.body}`;
   if (d.kind !== 'badge') return d.body;
   const name = words(d.language, `badge_${d.body.replace(/-/g, '_')}_name`);
   const lead = isMakerBadge(d.body) ? 'parent_child_badge_message' : 'parent_badge_message';
@@ -443,6 +452,32 @@ export async function sendNewsletterIssues(env: Env, deps: Deps): Promise<number
 }
 
 /**
+ * Single alerts by email (The Build TB-k3): the next batch of approved alerts to subscribers who
+ * ticked Alerts, within the email channel's cap. A refusal for good is recorded (a bounce);
+ * anything else ends the run, and what is left goes on the next one. Returns how many were sent.
+ */
+export async function sendNewsletterAlerts(env: Env, deps: Deps): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const send = deps.email ?? (() => sendEmail(env));
+  const words = { en, zu };
+  let sent = 0;
+  const due = await rpc<NewsletterAlertDue[]>(env, deps, 'newsletter_alert_send_due', {
+    p_limit: NEWSLETTER_BATCH
+  });
+  for (const d of due ?? []) {
+    const r = await send(subscriberAlertEmail(d, site, words));
+    if (!r.ok && !r.final) break;
+    await rpc(env, deps, 'newsletter_alert_sent', {
+      p_alert: d.alert,
+      p_subscriber: d.subscriber,
+      p_ok: r.ok
+    });
+    if (r.ok) sent++;
+  }
+  return sent;
+}
+
+/**
  * The newsletter's WhatsApp confirmations (NL-a2b): one template with a "Yes, subscribe" button
  * per new subscriber, sent only once the template is set up; one not sent stays queued (until its
  * request expires after 7 days). Returns how many were sent.
@@ -554,6 +589,26 @@ async function whatsappWebhook(request: Request, env: Env, deps: Deps) {
         p_phone: e.phone,
         p_reply: e.reply
       });
+    } else if (e.kind === 'library') {
+      // PL-a3b: the same decision as the account page, only from the parent's own number.
+      const said = await rpc<string | null>(env, deps, 'notify_library_reply', {
+        p_message: e.messageId,
+        p_phone: e.phone,
+        p_yes: e.yes
+      });
+      await sendWhatsAppText(
+        env,
+        deps.fetch,
+        e.phone,
+        words(
+          'en',
+          said === 'shared'
+            ? 'notify_library_shared'
+            : said === 'not_yet'
+              ? 'notify_library_not_yet'
+              : 'notify_library_stale'
+        )
+      );
     } else if (e.kind === 'newsletter') {
       const language = await rpc<string | null>(env, deps, 'newsletter_confirm_whatsapp', {
         p_token: e.token,

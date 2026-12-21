@@ -334,7 +334,8 @@ export function accountClient(deps: Deps) {
         | 'sace'
         | 'admission'
         | 'guest-team'
-        | 'guest-names',
+        | 'guest-names'
+        | 'event-names',
       body: Record<string, unknown>
     ): Promise<T> {
       return call<T>(deps, path, json(body, await token()), '/cert');

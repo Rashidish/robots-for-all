@@ -1,0 +1,10 @@
+{
+  "id": "path-first-ai-robot",
+  "rule": {
+    "kind": "lessons_all",
+    "lessons": ["p2-moves-01", "p2-gesture-01", "p2-steps-01", "p2-fall-01", "p2-collar-01"]
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

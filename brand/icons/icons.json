@@ -307,6 +307,51 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Home page, I am a… (home redesign v1.0)",
+      "label": "Teacher",
+      "lucide": "graduation-cap",
+      "file": "icon_teacher.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Foundation page and home \"I am a…\" (foundation page v1.0)",
+      "label": "Foundation",
+      "lucide": "handshake",
+      "file": "icon_foundation.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Foundation page and home \"I am a…\" (foundation page v1.0)",
+      "label": "Live class",
+      "lucide": "video",
+      "file": "icon_live.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Junior picture guides (guides GD-6, GD-c5)",
+      "label": "Point",
+      "lucide": "pointer",
+      "file": "icon_point.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Junior picture guides (guides GD-6, GD-c5)",
+      "label": "Next",
+      "lucide": "arrow-big-right",
+      "file": "icon_next.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }

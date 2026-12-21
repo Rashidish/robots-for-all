@@ -7,6 +7,16 @@ mechanism: lever
 history: "The shaduf, a lever for lifting water, was used in Egypt over 4,000 years ago and is still used today."
 home_question: "Where is the pivot on your crocodile's jaw?"
 machines: [lever, spring, pin-and-key]
+interests: [animals]
+family:                  # a family project (LW-18): two roles in the same build
+  younger:
+    - "Colour the crocodile"
+    - "Press the lever to snap the jaws"
+    - "Count how many snaps before a jaw comes loose"
+  older:
+    - "Cut out the parts with safety scissors"
+    - "Make the pivot hole and fit the split pin"
+    - "Move the pivot and measure how wide the jaws open"
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.3 Components of a robot - grippers and attachments (Grade 5); Motion - rotational movement about a pivot

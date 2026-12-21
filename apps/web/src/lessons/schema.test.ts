@@ -46,6 +46,18 @@ describe('lesson front matter', () => {
     expect(lessonSchema.safeParse({ ...valid, world: '../x' }).success).toBe(false);
   });
 
+  it('takes family roles: one to four jobs for each (LW-18)', () => {
+    expect(lessonSchema.parse(valid).family).toBeNull();
+    const family = { younger: ['Colour the rhino', 'Turn the crank'], older: ['Cut the parts'] };
+    expect(lessonSchema.parse({ ...valid, family }).family).toEqual(family);
+    expect(lessonSchema.safeParse({ ...valid, family: { ...family, older: [] } }).success).toBe(
+      false
+    );
+    expect(lessonSchema.safeParse({ ...valid, family: { younger: ['Colour it'] } }).success).toBe(
+      false
+    );
+  });
+
   it('takes the Python pathway track and stage (PY-1)', () => {
     const parsed = lessonSchema.parse(valid);
     expect(parsed.track).toBe('blocks');

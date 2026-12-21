@@ -13,6 +13,8 @@
 //   POST /cert/competition  competition certificates (competitions.ts, CPT-5)
 //   POST /cert/parent-badge  a parent's certificate for one of their badges (parents.ts, PE-19)
 //   POST /cert/guest-team, /cert/guest-names  guest teams for events (guests.ts, event builder EV-c)
+//   POST /cert/event-names  children's names on an event's results, parents' Yes only (event-names.ts, EN-b)
+//   POST /cert/build-names  first names in an issue of The Build, every parent's yes only (build-names.ts, TB-f2)
 // Certificates and badge files (step 7) come later. Names are never logged, cached or echoed in
 // errors; every answer is no-store.
 import { cleanName, decryptName, encryptName, fromBytea, loadKeys, toBytea } from './crypto';
@@ -22,6 +24,8 @@ import { competitionCertificates } from './competitions';
 import { courseCertificate, sace, saceExport } from './courses';
 import { parentBadgeCertificate } from './parents';
 import { badgePoster } from './poster';
+import { buildNames } from './build-names';
+import { eventNames } from './event-names';
 import { guestNames, guestTeam } from './guests';
 import { admissionNumber, recordSheet } from './records';
 import type { Fonts } from './pdf';
@@ -175,7 +179,9 @@ const ROUTES = [
   '/cert/sa-sams',
   '/cert/admission',
   '/cert/guest-team',
-  '/cert/guest-names'
+  '/cert/guest-names',
+  '/cert/event-names',
+  '/cert/build-names'
 ];
 
 const hex = (b: ArrayBuffer) =>
@@ -213,6 +219,14 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     if (!me.ok || !me.body) return fail(401, 'Please sign in again.');
     const mailer = deps.mailer === undefined ? mailerFrom(env) : deps.mailer;
     return reply(200, { awarded: await checkLearner(me.body, env, deps, mailer) });
+  }
+  if (pathname === '/cert/build-names') {
+    // A learner's or an adult's session: the database decides, as that person, who may read.
+    const token = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(
+      request.headers.get('authorization') ?? ''
+    )?.[1];
+    if (!token) return fail(401, 'Please sign in again.');
+    return buildNames(body, token, await loadKeys(env.NAME_KEYS), env, deps);
   }
   const who = await caller(request, env, deps);
   if (!who) return fail(401, 'Please sign in again.');
@@ -279,6 +293,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     );
   }
   if (pathname === '/cert/guest-team') return guestTeam(body, who, keys, env, deps);
+  if (pathname === '/cert/event-names') return eventNames(body, who, keys, env, deps);
   if (pathname === '/cert/guest-names') {
     // Children's full names: only with a recent sign-in (as Show names).
     if (deps.now() / 1000 - who.signedInAt > RECENT_SIGN_IN) {

@@ -102,7 +102,8 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist code code-editor 450
           node scripts/measure-build.mjs apps/web/dist code/lab code-panel 450
           node scripts/measure-build.mjs apps/web/dist junior junior-home 30
-          node scripts/measure-build.mjs apps/web/dist junior/code junior 50
+          # 55 KB (was 50) since the picture guide (GD-c5): 52.5 KB with it, its two icons drawn at build.
+          node scripts/measure-build.mjs apps/web/dist junior/code junior 55
           node scripts/measure-build.mjs apps/web/dist junior/stories junior-stories 60
           node scripts/measure-build.mjs apps/web/dist junior/parts junior-parts 15
           node scripts/measure-build.mjs apps/web/dist machines machine-library 60
@@ -110,12 +111,14 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist machines/print machine-print 60
           node scripts/measure-build.mjs apps/web/dist machines/round machine-round 60
           node scripts/measure-build.mjs apps/web/dist electronics electronics-library 60
-          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 140
+          # 145 KB (was 140) since 2026-12-21: electronics lab spec 0.51.
+          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 145
           node scripts/measure-build.mjs apps/web/dist home/p1-crank-01 try-at-home 60
           node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 60
           node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 60
           node scripts/measure-facecheck.mjs apps/web/dist 1024
           node scripts/measure-ontap.mjs apps/web/dist livekit-client 170
+          node scripts/measure-ontap.mjs apps/web/dist esptool 120
       - name: Install browser for tests
         run: npx playwright install --with-deps chromium
       - name: Browser tests (360 px phone, offline, accessibility)

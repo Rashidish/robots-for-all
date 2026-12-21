@@ -85,6 +85,14 @@ const TOOLS: Record<string, { sources: Record<string, string>; events: string[] 
     ),
     events: []
   },
+  // Junior's picture blocks on /junior/code/ (GD-6, GD-c5): picture-only, words read aloud.
+  junior: {
+    sources: import.meta.glob<string>(
+      ['../components/Junior.svelte', '../components/JuniorGuide.svelte'],
+      { eager: true, query: '?raw', import: 'default' }
+    ),
+    events: []
+  },
   // The back office (GD-14, GD-d4c): read on its How do I…? page (apps/admin/src/pages/help.astro),
   // so its controls are the data-guide ids in the back office's pages. Never on the public site.
   admin: {

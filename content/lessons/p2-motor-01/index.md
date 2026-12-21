@@ -7,6 +7,7 @@ mechanism: motor-control
 history: "Michael Faraday showed electricity making motion in 1821, and Thomas Davenport patented an electric motor in 1837."
 home_question: "What did you tell the motor to do to make it go and stop?"
 electronics: [microcontroller, dc-motor, motor-driver, battery-pack, switch-fuse, wires-connectors]
+interests: [transport]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.1-R.3 Components of a robot - controller and actuators (motors); digital output signals (on/off) (to confirm)

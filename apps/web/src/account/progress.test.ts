@@ -97,6 +97,10 @@ describe('progress from answer sheets', () => {
     expect(gridLessons(withPython, 'python')).toEqual(['p2-python-03', 'p3-python-01']);
     expect(gridLessons(withPython, 3)).toEqual(['p3-python-01']);
     expect(phaseOf('p3-linemaze-01')).toBe(3);
+    // Clubs and families see progress by level (LW-19).
+    const levels = { 'p1-crank-01': 'explorer', 'p2-motor-01': 'builder' };
+    expect(gridLessons(grid, { level: 'builder' }, [], levels)).toEqual(['p2-motor-01']);
+    expect(gridLessons(grid, { level: 'maker' }, [], levels)).toEqual([]);
     expect(lessonTitle('p1-crank-01', sheets, 'zu')).toBe('Ubhejane');
     expect(lessonTitle('p1-crank-01', sheets, 'xh')).toBe('Crank rhino');
     expect(lessonTitle('p2-motor-01', sheets)).toBe('p2-motor-01');

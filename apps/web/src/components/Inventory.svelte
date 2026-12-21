@@ -6,6 +6,9 @@
   // do what, refuses learners, and refuses everything while the inventory module is off.
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
+  import InventoryBoards from './InventoryBoards.svelte';
+  import InventoryTool from './InventoryTool.svelte';
+  import InventoryReorder from './InventoryReorder.svelte';
   import {
     BROKEN_REASONS,
     CARE_STATES,
@@ -42,8 +45,12 @@
     labels: Record<string, string>;
     /** Catalogue part ids and their names, for the part picker and item names. */
     partNames: Record<string, string>;
+    /** Catalogue part ids and the rand range for one (IN-b3 shopping list). */
+    prices?: Record<string, [number, number]>;
+    /** The kit store page is built on this site (IN-b3 reorder). */
+    storeOn?: boolean;
   }
-  let { labels, partNames }: Props = $props();
+  let { labels, partNames, prices = {}, storeOn = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const partName = (id: string) => partNames[id] ?? id;
   const partIds = $derived(
@@ -93,6 +100,25 @@
     id ? (classes.find((c) => c.id === id)?.name ?? '') : t('inventory_shared');
   const lowItems = $derived((shown?.items ?? []).filter(isLow));
   const alertFor = (itemId: string) => shown?.alerts.find((a) => a.item_id === itemId);
+  // Tools (IN-5): offered only while the tools sub-switch is on (lists from before say nothing).
+  const kinds = $derived(KINDS.filter((k) => k !== 'tool' || shown?.tools === true));
+  const overdue = $derived(shown?.tools ? (shown.overdue ?? []) : []);
+  const itemById = (id: string) => shown?.items.find((i) => i.id === id);
+  let staff = $state<{ user_id: string; display_name: string }[]>([]);
+  async function loadStaff(id: string) {
+    try {
+      staff = await client.rpc('organisation_staff_list', { p_org: id });
+    } catch {
+      staff = [];
+    }
+  }
+  $effect(() => {
+    if (org && shown?.tools && !offline) void loadStaff(org);
+  });
+  async function toolChanged(done: string) {
+    note = t(done);
+    await load();
+  }
 
   // --- Loading and sending ----------------------------------------------------------------------
 
@@ -478,6 +504,16 @@
             </li>
           {/each}
         </ul>
+        <InventoryReorder
+          {client}
+          {labels}
+          {org}
+          items={shown.items}
+          {partName}
+          {prices}
+          {storeOn}
+          {offline}
+        />
       </section>
     {/if}
 
@@ -518,7 +554,7 @@
         <h2>{t(editing === 'new' ? 'inventory_add_title' : 'inventory_change_title')}</h2>
         <fieldset>
           <legend>{t('inventory_kind')}</legend>
-          {#each KINDS as k (k)}
+          {#each kinds as k (k)}
             <label class="choice">
               <input type="radio" bind:group={form.kind} value={k} />
               {t(`inventory_kind_${k}`)}
@@ -558,6 +594,12 @@
             {/each}
           </select>
         </label>
+        {#if form.kind === 'tool'}
+          <label class="choice">
+            <input type="checkbox" bind:checked={form.adult_only} />
+            {t('inventory_tool_adult_only')}
+          </label>
+        {/if}
         {#if form.kind === 'consumable'}
           <label class="field">
             {t('inventory_reorder')}
@@ -654,6 +696,21 @@
       {#if shown.items.length === 0}
         <p>{t('inventory_empty')}</p>
       {/if}
+      {#if overdue.length > 0}
+        <section class="low" data-testid="inventory-overdue">
+          <h2>{t('inventory_overdue_title')}</h2>
+          <ul>
+            {#each overdue as o (o.id)}
+              {@const tool = itemById(o.item_id)}
+              <li>
+                {tool ? itemName(tool, partName) : ''}: {o.out_to} ({t('inventory_overdue_due')}
+                {o.due_on})
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+      <InventoryBoards {client} {labels} {org} {offline} />
       {#each grouped(shown.items, partName) as g (g.kind)}
         <section class="group">
           <h2>{t(`inventory_group_${g.kind}`)}</h2>
@@ -669,6 +726,17 @@
                     · {i.place}{/if} · {t(`inventory_condition_${i.condition}`)}{#if i.source}
                     · {t(`inventory_source_${i.source}`)}{/if}
                 </p>
+                {#if i.kind === 'tool'}
+                  <InventoryTool
+                    {client}
+                    {labels}
+                    item={i}
+                    {staff}
+                    classes={orgClasses}
+                    {offline}
+                    onchange={toolChanged}
+                  />
+                {/if}
                 {#if missingParts(i).length > 0}
                   <p>
                     {t('inventory_kit_missing_list')}

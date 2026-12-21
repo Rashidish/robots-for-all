@@ -141,6 +141,13 @@ export default defineConfig({
                 test: (id: string) => /[\\/]src[\\/]lab[\\/](controllers|profiles)\.ts$/.test(id)
               },
               {
+                // esptool-js (EL-j2d): one chunk, fetched only when someone sets up an ESP32 from
+                // this phone; never precached (sw/precache.ts) and outside the page budgets.
+                name: 'esptool',
+                priority: 16,
+                test: (id: string) => /[\\/]node_modules[\\/](esptool-js|atob-lite)[\\/]/.test(id)
+              },
+              {
                 name: 'editor-vendor',
                 priority: 10,
                 test: (id: string) =>

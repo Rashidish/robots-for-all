@@ -2,12 +2,25 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LessonCard from '../../components/LessonCard.astro';
 import LessonFilters from '../../components/LessonFilters.astro';
+import LessonYouCard from '../../components/LessonYouCard.astro';
 import { localHref, m, pageLang } from '../../i18n';
 import { getLessons } from '../../lessons/load';
 import { localLesson } from '../../lessons/translations';
 import { getMachines } from '../../machines/load';
 import { featureOn, moduleShown } from '../../site';
 import { isJuniorLesson } from '../../junior/tab';
+import { byLevel } from '../../lessons/way';
+import WaySwitch from '../../components/WaySwitch.astro';
+import YouFilters from '../../components/YouFilters.astro';
+import StartQuiz from '../../components/StartQuiz.astro';
+import TestOut from '../../components/TestOut.astro';
+import { nextLevel, testOutQuestions } from '../../lessons/test-out';
+import { getPaths, pathAbout, pathName } from '../../paths/load';
+import { getCatalogue } from '../../parts/load';
+import { lessonNeeds } from '../../parts/needs';
+import { totals } from '../../../../../packages/settings/src/parts';
+import { costBands, kitNeeded, timeBand, type YouFacts } from '../../lessons/you-filters';
+import type { Level } from '../../lessons/levels';
 
 // Junior lessons (phase 0) live in the Junior tab only (junior-tab JT-2); this list links to the tab.
 const allLessons = await getLessons();
@@ -15,42 +28,237 @@ const lessons = allLessons.filter((l) => !isJuniorLesson(l.data));
 const machines = (await getMachines()).map((t) => ({ id: t.id, title: t.data.title }));
 // Titles in this page's language where a translation may be shown (spec §2.7).
 const local = await Promise.all(lessons.map((l) => localLesson(l, pageLang(), allLessons)));
+const localOf = new Map(lessons.map((l, i) => [l.id, local[i]]));
+// For You (learn your way LW-4): the same lessons by level.
+const levels = byLevel(lessons.map((l) => ({ ...l.data, entry: l })));
+// What For You's filters read (LW-12, LW-13): interests, time band, the least kit, cost bands from
+// the lesson's catalogue total with stand-ins (the high end).
+const catalogue = await getCatalogue();
+const partName = (id: string) =>
+  (m as unknown as Record<string, () => string>)[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id;
+const youFacts = new Map<string, YouFacts>(
+  lessons.map((l) => [
+    l.id,
+    {
+      interests: l.data.interests,
+      time: timeBand(l.data.duration_minutes),
+      kit: kitNeeded(l.data),
+      costs: costBands(totals(lessonNeeds(l.data, catalogue, partName)).standIns[1])
+    }
+  ])
+);
+// Learning paths (LW-14), shown under their level in For You.
+const paths = await getPaths();
+const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
+  explorer: { name: m.level_explorer_name(), line: m.level_explorer_line() },
+  builder: { name: m.level_builder_name(), line: m.level_builder_line() },
+  maker: { name: m.level_maker_name(), line: m.level_maker_line() },
+  innovator: { name: m.level_innovator_name(), line: m.level_innovator_line() },
+  entrepreneur: { name: m.level_entrepreneur_name(), line: m.level_entrepreneur_line() }
+};
 ---
 
 <BaseLayout title={m.lessons_title()}>
   <h1>{m.lessons_title()}</h1>
   <p>{m.lessons_intro()}</p>
-  <p>
-    <a href={localHref('/kit/')}>{m.kit_make_many()}</a>
-  </p>
-  {moduleShown('junior') && (
-    <p>
-      <a href={localHref('/junior/')}>{m.lessons_junior_link()}</a>
-    </p>
+  {lessons.length > 0 && (
+    <WaySwitch
+      label={m.lessons_way_label()}
+      school={{
+        name: m.lessons_way_school(),
+        line: m.lessons_way_school_line(),
+        href: '#for-school',
+        icon: 'lessons'
+      }}
+      you={{
+        name: m.lessons_way_you(),
+        line: m.lessons_way_you_line(),
+        href: '#for-you',
+        icon: 'together'
+      }}
+    />
   )}
-  {featureOn('caps_page') && (
-    <p>
-      <a href={localHref('/caps/')}>{m.lessons_caps_link()}</a>
-    </p>
-  )}
-  {(featureOn('projects') || __RFA_SHOW_DRAFTS__) && (
-    <p>
-      <a href={localHref('/projects/')}>{m.library_see()}</a>
-    </p>
-  )}
-  {lessons.length > 0 && <LessonFilters lessons={lessons} machines={machines} />}
-  {lessons.length === 0 ? (
-    <p class="muted">{m.lessons_empty()}</p>
-  ) : (
-    lessons.map((lesson, i) => {
-      const view = local[i];
-      return (
-        <LessonCard
-          lesson={lesson}
-          title={view?.data.title ?? lesson.data.title}
-          titleLang={view && view.lang !== pageLang() ? view.lang : undefined}
-        />
-      );
-    })
+  <section id="for-school" data-way-list="school" aria-label={m.lessons_way_school()}>
+    {lessons.length > 0 && <LessonFilters lessons={lessons} machines={machines} />}
+    <div class="goto" role="group" aria-label={m.lessons_more_label()}>
+      <a class="go" href={localHref('/kit/')}>
+        {m.kit_make_many()}
+      </a>
+      {moduleShown('junior') && (
+        <a class="go" href={localHref('/junior/')}>
+          {m.lessons_junior_link()}
+        </a>
+      )}
+      {featureOn('caps_page') && (
+        <a class="go" href={localHref('/caps/')}>
+          {m.lessons_caps_link()}
+        </a>
+      )}
+      {(featureOn('projects') || __RFA_SHOW_DRAFTS__) && (
+        <a class="go" href={localHref('/projects/')}>
+          {m.library_see()}
+        </a>
+      )}
+    </div>
+    {lessons.length === 0 ? (
+      <p class="muted">{m.lessons_empty()}</p>
+    ) : (
+      lessons.map((lesson, i) => {
+        const view = local[i];
+        return (
+          <LessonCard
+            lesson={lesson}
+            title={view?.data.title ?? lesson.data.title}
+            titleLang={view && view.lang !== pageLang() ? view.lang : undefined}
+          />
+        );
+      })
+    )}
+  </section>
+  {lessons.length > 0 && (
+    <section
+      id="for-you"
+      data-way-list="you"
+      aria-label={m.lessons_way_you()}
+      data-testid="for-you"
+    >
+      <p>{m.lessons_you_intro()}</p>
+      <StartQuiz
+        levelNames={
+          Object.fromEntries(
+            Object.entries(LEVEL_WORDS).map(([level, words]) => [level, words.name])
+          ) as Record<Level, string>
+        }
+      />
+      <YouFilters interests={lessons.flatMap((l) => l.data.interests)} />
+      <div class="goto" role="group" aria-label={m.lessons_more_label()}>
+        <a class="go" href={localHref('/kit/')}>
+          {m.kit_make_many()}
+        </a>
+        {moduleShown('junior') && (
+          <a class="go" href={localHref('/junior/')}>
+            {m.lessons_junior_link()}
+          </a>
+        )}
+        {featureOn('caps_page') && (
+          <a class="go" href={localHref('/caps/')}>
+            {m.lessons_caps_link()}
+          </a>
+        )}
+        {(featureOn('projects') || __RFA_SHOW_DRAFTS__) && (
+          <a class="go" href={localHref('/projects/')}>
+            {m.library_see()}
+          </a>
+        )}
+      </div>
+      {levels.map((g) => (
+        <section class="level" aria-labelledby={`level-${g.level}`} data-level={g.level}>
+          <h2 id={`level-${g.level}`}>{LEVEL_WORDS[g.level].name}</h2>
+          <p class="muted">{LEVEL_WORDS[g.level].line}</p>
+          {(() => {
+            const next = nextLevel(g.level);
+            const questions = testOutQuestions(
+              g.lessons.map((l) => localOf.get(l.entry.id)?.data.checks ?? l.entry.data.checks)
+            );
+            return (
+              next &&
+              questions.length > 0 && (
+                <TestOut
+                  level={g.level}
+                  next={next}
+                  levelName={LEVEL_WORDS[g.level].name}
+                  nextName={LEVEL_WORDS[next].name}
+                  questions={questions}
+                />
+              )
+            );
+          })()}
+          {paths.some((p) => p.level === g.level) && (
+            <div class="paths" data-testid={`paths-${g.level}`}>
+              <h3>{m.paths_title()}</h3>
+              <ul>
+                {paths
+                  .filter((p) => p.level === g.level)
+                  .map((p) => (
+                    <li>
+                      <a href={localHref(`/paths/${p.id}/`)}>{pathName(p.id)}</a>
+                      <span class="muted">{pathAbout(p.id)}</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
+          {g.lessons.map((l) => {
+            const view = localOf.get(l.entry.id);
+            return (
+              <LessonYouCard
+                lesson={l.entry}
+                title={view?.data.title ?? l.entry.data.title}
+                titleLang={view && view.lang !== pageLang() ? view.lang : undefined}
+                facts={
+                  youFacts.get(l.entry.id) ?? {
+                    interests: [],
+                    time: 'lesson',
+                    kit: 'motor',
+                    costs: []
+                  }
+                }
+              />
+            );
+          })}
+        </section>
+      ))}
+    </section>
   )}
 </BaseLayout>
+
+<style>
+  .goto {
+    display: grid;
+    gap: var(--space-2);
+    margin-block: var(--space-4);
+  }
+
+  .go {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius);
+    color: var(--color-link);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .go:hover {
+    background: var(--color-soft);
+  }
+
+  .paths {
+    margin: var(--space-3) 0 var(--space-4);
+    padding: var(--space-3);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-card);
+  }
+
+  .paths h3 {
+    margin: 0 0 var(--space-2);
+  }
+
+  .paths ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .paths li {
+    display: grid;
+  }
+
+  .paths a {
+    font-weight: 600;
+  }
+</style>

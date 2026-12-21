@@ -8,6 +8,7 @@ history: "In 2007, smartphones began turning their screens when you turned the p
 home_question: "Who might a fall alarm help, and what should it do when it isn't sure?"
 ai: [movement, testing-and-how-sure, bias-and-fairness]
 electronics: [microcontroller]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Microcontrollers - sensors, conditions and outputs; testing a solution (2021 draft, to confirm)

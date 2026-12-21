@@ -15,19 +15,27 @@ test('NL-a2a: an adult subscribes, confirms and unsubscribes', async ({ page }) 
       body: route.request().postDataJSON(),
       auth: route.request().headers()['authorization']
     });
-    if (fn === 'newsletter_subscribe') return route.fulfill({ status: 204, body: '' });
+    if (fn === 'newsletter_subscribe' || fn === 'newsletter_resend')
+      return route.fulfill({ status: 204, body: '' });
     return route.fulfill({ json: true });
   });
   await page.goto('/newsletter/');
+  // The Build TB-k2: nothing ticked at first; sections only with the monthly issue.
+  await expect(page.getByRole('checkbox', { name: /^Send me The Build/ })).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /^Alerts/ })).not.toBeChecked();
+  await expect(page.getByLabel('Teaching and coaching')).toHaveCount(0);
   await page.getByRole('button', { name: 'Subscribe' }).click();
   await expect(page.getByText('confirm you are 18 or older')).toBeVisible();
   expect(calls).toEqual([]);
 
   await page.getByLabel('Your email address').fill('Teacher@Example.org');
+  await page.getByRole('checkbox', { name: /^Send me The Build/ }).check();
+  await page.getByRole('checkbox', { name: /^Alerts/ }).check();
   await page.getByLabel('Teaching and coaching').check();
   await page.getByLabel('I am 18 or older').check();
   await page.getByRole('button', { name: 'Subscribe' }).click();
-  await expect(page.getByText('Check your email: we sent a link to confirm.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await expect(page.getByText('We sent it to Teacher@Example.org.')).toBeVisible();
   expect(calls).toEqual([
     {
       fn: 'newsletter_subscribe',
@@ -36,11 +44,19 @@ test('NL-a2a: an adult subscribes, confirms and unsubscribes', async ({ page }) 
         p_sections: ['teachers'],
         p_language: 'en',
         p_adult: true,
-        p_wording: '0.1'
+        p_wording: '0.2',
+        p_monthly: true,
+        p_alerts: true
       },
       auth: undefined
     }
   ]);
+  await page.getByRole('button', { name: 'Send it again' }).click();
+  await expect(page.getByText('we sent the link again')).toBeVisible();
+  expect(calls.at(-1)).toMatchObject({
+    fn: 'newsletter_resend',
+    body: { p_email: 'Teacher@Example.org' }
+  });
 
   await page.goto(`/newsletter/#confirm=${CONFIRM}`);
   await expect(page.getByText('your newsletter is confirmed')).toBeVisible();
@@ -50,9 +66,20 @@ test('NL-a2a: an adult subscribes, confirms and unsubscribes', async ({ page }) 
     body: { p_token: CONFIRM }
   });
 
+  // The Build TB-k3: the Stop alerts link in an alert email.
+  await page.goto(`/newsletter/#stopalerts=${LEAVE}`);
+  await expect(page.getByText('Alerts are off.')).toBeVisible();
+  expect(calls.at(-1)).toMatchObject({ fn: 'newsletter_stop_alerts', body: { p_token: LEAVE } });
+
   await page.goto(`/newsletter/#unsubscribe=${LEAVE}`);
   await expect(page.getByText("You're unsubscribed.")).toBeVisible();
   expect(calls.at(-1)).toMatchObject({ fn: 'newsletter_unsubscribe' });
+  await expect(page.getByText('only on our do-not-send list')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Subscribe', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Choose sections instead' }).click();
+  await expect(page.getByRole('checkbox', { name: /^Send me The Build/ })).toBeChecked();
+  await expect(page.getByLabel('Teaching and coaching')).toBeVisible();
+  await expect(page.getByText('only on our do-not-send list')).toHaveCount(0);
 });
 
 test('NL-a2b: an adult subscribes on WhatsApp', async ({ page }) => {
@@ -65,6 +92,7 @@ test('NL-a2b: an adult subscribes on WhatsApp', async ({ page }) => {
   await page.goto('/newsletter/');
   await page.getByLabel('On WhatsApp').check();
   await page.getByLabel('Your WhatsApp number').fill('12345');
+  await page.getByRole('checkbox', { name: /^Send me The Build/ }).check();
   await page.getByLabel('Parents and families').check();
   await page.getByLabel('I am 18 or older').check();
   await expect(page.getByText('reply STOP at any time')).toBeVisible();
@@ -78,7 +106,9 @@ test('NL-a2b: an adult subscribes on WhatsApp', async ({ page }) => {
     p_sections: ['parents'],
     p_language: 'en',
     p_adult: true,
-    p_wording: '0.1'
+    p_wording: '0.2',
+    p_monthly: true,
+    p_alerts: false
   });
 });
 
@@ -98,6 +128,7 @@ test('NL-d1: anyone reads a month in the archive, and again with no signal', asy
             title: 'Robots For All news: December 2026',
             published_at: '2026-12-01T08:00:00Z',
             blocks: [
+              { type: 'sponsor', text: 'A made-up sponsor', href: 'https://sponsor.example/' },
               { type: 'headline', text: 'New lessons' },
               {
                 type: 'items',
@@ -121,6 +152,21 @@ test('NL-d1: anyone reads a month in the archive, and again with no signal', asy
     '/lessons/p1-crank-01/'
   );
   await expect(page.getByRole('link', { name: 'Off the site' })).toHaveCount(0);
+  // The sponsor block (The Build TB-22) comes after the content, labelled, with no referrer.
+  const sponsor = page.getByRole('complementary', { name: 'This issue is supported by' });
+  await expect(sponsor.getByRole('link', { name: 'A made-up sponsor' })).toHaveAttribute(
+    'rel',
+    'noreferrer'
+  );
+  expect(
+    await sponsor.evaluate(
+      (el) =>
+        !!(
+          document.querySelector('h3')?.compareDocumentPosition(el) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        )
+    )
+  ).toBe(true);
   await expect(page.getByRole('link', { name: 'November 2026' })).toHaveAttribute(
     'href',
     '/newsletter/2026-11/'

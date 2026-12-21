@@ -7,6 +7,7 @@ mechanism: sensor-control
 history: "Robot vacuum cleaners sold from 2002 used a bumper switch, like a whisker, to feel walls and turn away."
 home_question: "How does a whisker tell a robot that it touched something?"
 electronics: [microcontroller, touch-force-sensor, dc-motor, motor-driver, switch-fuse, wires-connectors]
+interests: [transport]
 syllabus_links:
   - subject: Natural Sciences and Technology (CAPS, Intermediate Phase)
     topic: Energy and change - electric circuits; switches, open and closed circuits (Grade 6; to confirm)

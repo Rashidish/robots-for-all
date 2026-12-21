@@ -3,7 +3,6 @@
   "colours": {},
   "unframed": [],
   "svgs": {
-    "apps/admin/src/pages/index.astro": 1,
     "apps/web/src/components/BottomNav.astro": 2,
     "apps/web/src/components/CircuitDiagram.svelte": 1,
     "apps/web/src/components/CircuitLab.svelte": 1,
@@ -16,8 +15,6 @@
     "apps/web/src/components/LabBreakout.svelte": 1,
     "apps/web/src/components/LabSerial.svelte": 1,
     "apps/web/src/components/LabSheet.svelte": 1,
-    "apps/web/src/components/Me.svelte": 1,
-    "apps/web/src/components/ProjectShare.svelte": 1,
     "apps/web/src/components/RobotWorld.svelte": 1,
     "apps/web/src/components/Simulator.svelte": 1,
     "apps/web/src/components/Stories.svelte": 19,

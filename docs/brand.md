@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.25 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.28 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -44,8 +44,12 @@ Mint teal is not used (owner, 2026-12-06: learners see petrol).
 ### 2.3 Small tags
 The earlier pastels survive only as small space tags and badges, with their deep text: Schools `#E8F5EC`/`#1F5A33`, Clubs `#E6F0FB`/`#1C4C80`, Family `#FCEDE6`/`#8A3A1E`, Teacher courses `#EFEDFB`/`#463C8F`, Junior `#FBF4DC`/`#6E5108`. **On the public home page and the foundation page** (owner, 2026-12-20) these pastels, petrol 3 `#74B9BD`/`#0B2E33` and gold tint `#FFE7A3`/`#3B2E05` are also the icon squares on tiles and cards and the step numbers, always with their deep colour (`docs/design/home-page.md`, `docs/design/foundation-page.md`).
 
+**Also as icon squares and step numbers (v1.23, owner 2026-12-19, home redesign):** these tints, **petrol tint** `#E0F0F2` (with petrol deep `#06606A`) and gold tint (with gold ink) may also fill the icon squares on home tiles and the numbered circles of steps, always with their deep colour for the icon or number, the same in dark mode. On the home page's *I am a…* buttons, clubs blue `#1C4C80` and the teacher-courses violet `#463C8F` are also used as fills with white text (8.8 : 1 and 9.1 : 1). The planning chat's hand-offs (`docs/design/home-page.md`, `docs/design/foundation-page.md`, 2026-12-20) apply the same to the foundation page's cards and steps, and also allow petrol 3 `#74B9BD` with ink on petrol `#0B2E33` there.
+
 ### 2.4 Dark mode
 Kept. Page `#0F1A1C`, cards `#172427`, text `#E8F0F1`, secondary text `#B4C3C5`, lines `#2F4246`, form field edges `#8FA3A6`; banners use the same hues; links, buttons and focus `#7FC9D0` (with page-colour text on buttons). Every pair still meets AA; tests check it.
+
+**The big screen is always dark** (big screen CI v1.1, `docs/design/big-screen-ci.md`), whatever the device's setting: page `#0F1A1C`, cards `#172427` with a `#2A3B3E` edge, text `#E8F0F1`, secondary text `#A9BABD`, light teal `#7FC9D0` accents (tokens `--color-screen-*`). Gold stays for chips and shapes; petrol, aqua sky, sea glass and clubs blue for bands.
 
 ### 2.5 Print
 Certificates, sheets and cut templates print in black and white or in petrol `#087E8B` and deep tones only: pastels and petrol 1 fade on school printers. Process values (CMYK) come from the marketing chat with the logo.
@@ -95,7 +99,7 @@ The reference is `brand/layouts/RFA_app_layouts_v1.1.png` (and its HTML page): t
 
 **Back-office home, in order:** header with the logo and the label "Back office"; banner with the greeting; summary cards 2 per row (Waiting for review, Legal switches on, Events this month, AI spend this month; label ink 2, number ink); tiles Review, Events, Impact, Switches.
 
-**Icons: Lucide only.** Lucide (open source, ISC licence) is the only icon set allowed; icons are served as our own SVG files in petrol (`brand/icons/`), never from a CDN. `brand/icons/icons.json` (the icon map) links each label to its Lucide name, and the code uses that map so every screen uses the same icon. The 34 icons include Machines = `bolt`, Together = `users`, Switches = `toggle-right`, Simulate = `bot` (a robot head: the closest Lucide has). New icons need a new row in the map and a new version of this file. The licence is in `brand/icons/LICENSE`. In the site, `Icon.astro` draws a mapped icon inline in the current colour (petrol on tiles), and the header shows `logo-color.svg` (`logo-reverse.svg` in dark mode), copies of the no-tagline lockups; the favicon is the colour mark and the app icons are `RFA_app_icon_*` (a test keeps the copies identical).
+**Icons: Lucide only.** Lucide (open source, ISC licence) is the only icon set allowed; icons are served as our own SVG files in petrol (`brand/icons/`), never from a CDN. `brand/icons/icons.json` (the icon map) links each label to its Lucide name, and the code uses that map so every screen uses the same icon. The 41 icons include Machines = `bolt`, Together = `users`, Switches = `toggle-right`, Simulate = `bot` (a robot head: the closest Lucide has). New icons need a new row in the map and a new version of this file. The licence is in `brand/icons/LICENSE`. In the site, `Icon.astro` draws a mapped icon inline in the current colour (petrol on tiles), and the header shows `logo-color.svg` (`logo-reverse.svg` in dark mode), copies of the no-tagline lockups; the favicon is the colour mark and the app icons are `RFA_app_icon_*` (a test keeps the copies identical).
 
 **Fixes the reference makes to the first mock-ups:** straight banner edge (not curved); the logo file instead of typed text; no white text under 24 px on banners (subtitle enlarged, "Back office" moved to the header); progress track grey `#E1E4E6` (the pale teal is not in the palette); "This season" heading in ink, not petrol; the "New" chip in v1.1 gold, not the old pale yellow.
 
@@ -136,6 +140,26 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 - **Cardboard to Innovation renders chat:** logo files (done, v1.1), slide and document templates, renders and marketing in this CI; the motion spec for the logo (open).
 - **Planning chat:** changes to this file (a new version and a history row), the queue and the lawyer pack.
 
+## 10. Newsletters: The Build and STEM Brief (RaF Marketing, The Build hand-off v1.0 §6, 2026-12-20)
+
+These apply **only inside the newsletters** (The Build, STEM Brief) and motion pieces; the rest of the platform keeps §2–§5.
+
+- **Serif for magazine headlines:** `Georgia, Cambria, 'Times New Roman', serif` (system fonts, no web font), for headlines, standfirsts, pull quotes and big numbers. Body text stays in the system sans.
+- **Night palette for the learners' edition:**
+  | Name | Hex | Use |
+  |---|---|---|
+  | Night 1 | `#0A1630` | Backdrop (top), cover and back cover |
+  | Night 2 | `#16305A` | Backdrop (middle) |
+  | Night 3 | `#24508A` | Backdrop (bottom) |
+  | White | `#FFFFFF` | Text on the night backdrop |
+  | Sunflower gold | `#F7C11A` | Numbers, rules and chips; never body text on white (on gold, text is gold ink `#3B2E05`; on the night backdrop, numbers of 20 px or more) |
+  | Lilac | `#B9B0F2` | Section and level chips, with text `#2B2466` |
+  | Aqua (petrol 3) | `#74B9BD` | Section and level chips, with text `#0B2E33` |
+- **Section tab:** a 14 px bar in the section's colour on the page's outer edge, at the top of each page.
+- **Magazine rules:** a 3 px ink rule above a section, a 1 px line `#E1E4E6` between stories, gold rules around pull quotes.
+- **The parts masthead** (`brand/newsletter/the-build-masthead.svg`, white with gold details): BUILD drawn from parts (a bolted B, a magnet U, a battery I, an L of wire and plug, a gear D), a newsletter-only logo lockup with *by Robots For All*; the Robots For All logo stays on the cover and back cover.
+- **Pictures:** robots are the characters; people appear only as illustrations, never photos of children. The monthly cover is a studio render of one of our builds on the night backdrop.
+
 ## Version history
 
 | Version | Date | Change |
@@ -143,9 +167,12 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.19 | 2026-12-16 | Form controls on the palette by default (`base.css`, CI-1c1): ink text, control-grey borders, petrol ticks and radios, white selects and buttons, muted when disabled |
-| 1.25 | 2026-12-20 | Owner (The Build design): serif widened to newsletters and motion pieces (Georgia, Cambria, Times New Roman); the night palette; section tabs and magazine rules; the parts masthead as a newsletter-only lockup |
-| 1.24 | 2026-12-20 | Owner: editorial serif for the STEM Brief only (headlines, standfirsts, pull quotes; device fonts Georgia/Cambria/Noto Serif; Noto Serif embedded in the PDF) |
-| 1.23 | 2026-12-20 | Owner: the new public home page (`docs/design/home-page.md`): pastels, petrol 3 and gold tint as icon squares and step numbers there and on the foundation page; About and the language tiles move from under the banner (1.11) to the footer and Menu |
+| 1.28 | 2026-12-20 | Two icons for the Junior picture guides (guides GD-6, GD-c5): Point = `pointer` (the pointing finger) and Next = `arrow-big-right` (Claude Code) |
+| 1.27 | 2026-12-20 | §10 Newsletters (RaF Marketing's The Build hand-off v1.0 §6, owner's request): serif headlines, the night palette, section tab, magazine rules and the parts masthead, only inside the newsletters (Claude Code) |
+| 1.26 | 2026-12-20 | Logged from the planning chat (#699, its v1.23): the home and foundation page hand-offs in `docs/design/`; the icon-square tints also on the foundation page, with petrol 3 and ink on petrol allowed there (§2.3). About and the languages already moved to the footer with HP-2 |
+| 1.25 | 2026-12-20 | Big screen (big screen CI v1.1, `docs/design/big-screen-ci.md`): always dark, with its own tokens `--color-screen-*` (page `#0F1A1C`, card `#172427`, edge `#2A3B3E`, text `#E8F0F1`, muted `#A9BABD`, accent `#7FC9D0`), §2.4 |
+| 1.24 | 2026-12-20 | Foundation page (owner, 2026-12-20): Foundation = `handshake`, Live class = `video`; aqua sky as the home page's Foundation button; 37 icons |
+| 1.23 | 2026-12-19 | Home redesign (owner, 2026-12-19): small-tag tints, petrol tint `#E0F0F2` and gold tint also as icon squares on home tiles and step numbers, with their deep colour; clubs blue and teacher-courses violet as button fills with white text; Teacher = `graduation-cap`; 35 icons |
 | 1.22 | 2026-12-18 | Two icons for the home tiles (AI Lab AI-1, AI-2): Cyber = `shield`, AI Lab = `brain`; 34 icons |
 | 1.21 | 2026-12-17 | Two icons for the Junior screens' frame (junior-tab JT-5, JT-6): Say it again = `volume-2`, For grown-ups = `lock`; 32 icons |
 | 1.20 | 2026-12-17 | Five icons for the Junior tab (junior-tab JT-1, JT-4): Junior = `smile`, Stories = `book-open`, Build = `scissors`, Parts = `puzzle`, Stay safe = `shield-check` (Code and Badges keep theirs); 30 icons |
