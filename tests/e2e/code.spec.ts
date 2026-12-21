@@ -371,11 +371,21 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
   });
 
   test('button A on micro:bit 1 sends a number that micro:bit 2 shows', async ({ page }) => {
+    test.setTimeout(45_000);
     await openPair(page, 1);
     await page.getByRole('button', { name: 'Run', exact: true }).first().click();
     await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(0);
-    await board(page, 1).locator('#ButtonA').click();
-    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBeGreaterThan(0);
+    // micro:bit 1's program may still be starting when micro:bit 2 goes dark, and a press before
+    // it runs is lost: press again each second until micro:bit 2 shows the number.
+    await expect
+      .poll(
+        async () => {
+          await board(page, 1).locator('#ButtonA').click();
+          return lit(page, 2);
+        },
+        { timeout: 20_000, intervals: [1_000] }
+      )
+      .toBeGreaterThan(0);
     await expect(page.getByText('📶')).toBeVisible();
   });
 
