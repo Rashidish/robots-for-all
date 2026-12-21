@@ -1,0 +1,112 @@
+---
+// Partners and funders → Fit tags and what we have (funders register FR-7, FR-8, FR-14; migration
+// 0355): the fit tags with the keywords the collectors will match (FR-b), and which papers we
+// already have, so the register shows "ready now" or "after registration".
+import Admin from '../../layouts/Admin.astro';
+import { NEEDS } from '../../lib/funders';
+import { canSeeFunders } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeFunders(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const { error: e } =
+    action === 'have'
+      ? await supabase.rpc('fr_set_have', {
+          p_have: form
+            .getAll('have')
+            .map(String)
+            .filter((h) => h in NEEDS)
+        })
+      : await supabase.rpc('fr_save_fit_tag', {
+          p_id: String(form.get('id') ?? '')
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z]+/g, '_')
+            .replace(/^_|_$/g, ''),
+          p_label: String(form.get('label') ?? ''),
+          p_keywords: String(form.get('keywords') ?? '').split(',')
+        });
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else notice = 'Saved.';
+}
+
+interface Labels {
+  fit_tags: { id: string; label: string; keywords: string[] }[];
+  have: string[];
+}
+const { data, error: readError } = await supabase.rpc('fr_labels');
+const labels = (data as Labels | null) ?? { fit_tags: [], have: [] };
+---
+
+<Admin title="Fit tags and what we have">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Back to <a href="/funders/">Partners and funders</a>.
+  </p>
+
+  <h2>What we have</h2>
+  <p class="muted">
+    A funder whose needs we all have is <q>ready now</q> and scores higher for likelihood.
+  </p>
+  <form method="post">
+    <input type="hidden" name="action" value="have" />
+    {Object.entries(NEEDS).map(([k, l]) => (
+      <label>
+        <input type="checkbox" name="have" value={k} checked={labels.have.includes(k)} />
+        {l}
+      </label>
+    ))}
+    <button type="submit">Save</button>
+  </form>
+
+  <h2>Fit tags</h2>
+  <p class="muted">Keywords, separated by commas, are what the collectors will match (later).</p>
+  {labels.fit_tags.map((t) => (
+    <form method="post">
+      <input type="hidden" name="action" value="tag" />
+      <input type="hidden" name="id" value={t.id} />
+      <label>
+        Name
+        <input name="label" required minlength="2" maxlength="60" value={t.label} />
+      </label>
+      <label>
+        Keywords
+        <input name="keywords" maxlength="1000" value={t.keywords.join(', ')} />
+      </label>
+      <button type="submit">Save</button>
+    </form>
+  ))}
+  <h3>Add a fit tag</h3>
+  <form method="post">
+    <input type="hidden" name="action" value="tag" />
+    <label>
+      Short id (letters, for example school_gardens)
+      <input name="id" required maxlength="40" />
+    </label>
+    <label>
+      Name
+      <input name="label" required minlength="2" maxlength="60" />
+    </label>
+    <label>
+      Keywords
+      <input name="keywords" maxlength="1000" />
+    </label>
+    <button type="submit">Add</button>
+  </form>
+</Admin>

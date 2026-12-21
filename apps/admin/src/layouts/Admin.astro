@@ -22,6 +22,7 @@ import {
   canSeeEventTickets,
   canRunReports,
   canSeeCourses,
+  canSeeFunders,
   canSeeLanguages,
   canSeeLessons,
   canSeeVideos,
@@ -90,6 +91,8 @@ const nav = [
   { href: '/voices/', label: 'Voices', show: canEditPronunciations(roles) },
   { href: '/legal-switches/', label: 'Legal switches', show: canManagePeople(roles) },
   { href: '/enquiries/', label: 'Foundation enquiries', show: canManagePeople(roles) },
+  { href: '/funders/', label: 'Partners and funders', show: canSeeFunders(roles) },
+  { href: '/funders/queue/', label: 'Funders to check', show: canSeeFunders(roles) },
   { href: '/modules/', label: 'Modules', show: canManagePeople(roles) },
   { href: '/capacity/', label: 'Capacity', show: canManagePeople(roles) },
   {
