@@ -97,7 +97,17 @@ describe('active users by place (IR-7a)', () => {
     const rows = await t.owner<Record<string, unknown>>(`select * from public.place_counts`);
     for (const row of rows) {
       expect(Object.keys(row).sort()).toEqual(
-        ['city', 'country', 'id', 'measure', 'month', 'region', 'user_type', 'value'].sort()
+        [
+          'city',
+          'country',
+          'id',
+          'measure',
+          'month',
+          'region',
+          'suburb',
+          'user_type',
+          'value'
+        ].sort()
       );
     }
   });

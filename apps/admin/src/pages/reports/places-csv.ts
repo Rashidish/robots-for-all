@@ -11,7 +11,8 @@ export const GET: APIRoute = async ({ locals, url }) => {
     locals.supabase.rpc('place_cells', {
       p_month: `${q.month}-01`,
       p_splits: q.splits,
-      p_filters: q.filters
+      p_filters: q.filters,
+      p_measure: q.measure
     })
   ]);
   if (res.error) return new Response(res.error.message, { status: 400 });

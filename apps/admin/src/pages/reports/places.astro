@@ -7,8 +7,9 @@ import Admin from '../../layouts/Admin.astro';
 import {
   type PlaceCell,
   PLACE_LABELS,
-  PLACE_SPLITS,
+  PLACE_MEASURES,
   placeQuery,
+  placeSplitsFor,
   shownPlace
 } from '../../lib/places';
 import { canRunReports } from '../../lib/roles';
@@ -23,7 +24,8 @@ const [minRes, switchRes, res] = await Promise.all([
   supabase.rpc('place_cells', {
     p_month: `${q.month}-01`,
     p_splits: q.splits,
-    p_filters: q.filters
+    p_filters: q.filters,
+    p_measure: q.measure
   })
 ]);
 const min = Number(minRes.data ?? 10);
@@ -50,6 +52,11 @@ const n = (r: PlaceCell) =>
     city. Nothing about the place is kept against a person. Any group under {min} is merged into
     "Other".
   </p>
+  <p>
+    <strong>At their school or club</strong> counts each active user once at the suburb of every
+    school or club they belong to, from the site's city and suburb on Organisations (never from the
+    connection). Home learners and adults without a site are not in it.
+  </p>
   {!counting && (
     <p class="notice" role="status">
       Not counting yet: the <code>place_counts</code> legal switch is off until the lawyer signs it
@@ -59,11 +66,21 @@ const n = (r: PlaceCell) =>
 
   <form method="get" action="/reports/places/">
     <label>
+      Count
+      <select name="measure">
+        {Object.entries(PLACE_MEASURES).map(([k, label]) => (
+          <option value={k} selected={q.measure === k}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
       Month <input type="month" name="month" value={q.month} required />
     </label>
     <fieldset>
       <legend>Split by (up to three)</legend>
-      {PLACE_SPLITS.map((s) => (
+      {placeSplitsFor(q.measure).map((s) => (
         <label>
           <input type="checkbox" name="split" value={s} checked={q.splits.includes(s)} />
           {PLACE_LABELS[s]}
@@ -105,7 +122,10 @@ const n = (r: PlaceCell) =>
   </form>
 
   <section aria-labelledby="places-title">
-    <h2 id="places-title">Active users, {q.month} (approximate)</h2>
+    <h2 id="places-title">
+      Active users, {q.month}
+      {q.measure === 'active_users_site_suburb' ? ', at their school or club' : ' (approximate)'}
+    </h2>
     {rows.length === 0 ? (
       <p>No active users counted by place in this month.</p>
     ) : (

@@ -4,6 +4,7 @@ import { placeQuery, placesCsv, shownPlace } from './places';
 describe('where active users are (IR-7b1)', () => {
   it('reads the form: last month by default, known splits only, at most three', () => {
     expect(placeQuery(new URLSearchParams(), '2026-01-15')).toEqual({
+      measure: 'active_users_place',
       month: '2025-12',
       splits: [],
       filters: {}
@@ -15,9 +16,22 @@ describe('where active users are (IR-7b1)', () => {
       '2026-12-21'
     );
     expect(q).toEqual({
+      measure: 'active_users_place',
       month: '2026-11',
       splits: ['region', 'city'],
       filters: { country: 'ZA' }
+    });
+    // IR-7b2a: at the users' sites, the suburb split is allowed and the country isn't.
+    expect(
+      placeQuery(
+        new URLSearchParams('measure=active_users_site_suburb&split=country&split=suburb'),
+        '2026-12-21'
+      )
+    ).toEqual({
+      measure: 'active_users_site_suburb',
+      month: '2026-11',
+      splits: ['suburb'],
+      filters: {}
     });
   });
 
@@ -30,7 +44,7 @@ describe('where active users are (IR-7b1)', () => {
 
   it('writes CSV with hidden groups in words', () => {
     const csv = placesCsv(
-      { month: '2026-11', splits: ['city'], filters: {} },
+      { measure: 'active_users_place', month: '2026-11', splits: ['city'], filters: {} },
       [
         { cell: { city: 'other' }, value: null, suppressed: true },
         { cell: { city: 'Cape Town, CBD' }, value: 20, suppressed: false }

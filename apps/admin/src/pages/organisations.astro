@@ -25,7 +25,16 @@ if (Astro.request.method === 'POST') {
   const id = String(form.get('organisation') ?? '');
   const route = String(form.get('route') ?? '') as VerificationRoute;
   const confirmed = form.get('confirmed') === 'on';
-  if (!confirmed) {
+  if (form.get('action') === 'place') {
+    // Impact reporting IR-7b2a: the site's city and suburb, never the street.
+    const { error: e } = await supabase.rpc('set_organisation_place', {
+      p_org: id,
+      p_city: String(form.get('city') ?? ''),
+      p_suburb: String(form.get('suburb') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Saved the city and suburb. Active users are counted there from now on.';
+  } else if (!confirmed) {
     error = 'Tick the box to confirm you did the check yourself.';
   } else {
     const { error: e } = await supabase.rpc('verify_organisation', { p_org: id, p_route: route });
@@ -40,7 +49,7 @@ if (Astro.request.method === 'POST') {
 const { data, error: readError } = await supabase
   .from('organisations')
   .select(
-    'id, kind, name, province, emis, register_no, registered, verified_at, verified_route, reverify_by, created_at'
+    'id, kind, name, province, city, suburb, emis, register_no, registered, verified_at, verified_route, reverify_by, created_at'
   )
   // Family groups aren't verified and aren't listed (M5 family spec FF-1).
   .neq('kind', 'family')
@@ -95,6 +104,7 @@ const when = (iso: string) =>
         <p>
           <strong>{STATE_LABELS[o.state]}</strong>
           {o.province && ` · ${o.province}`}
+          {o.suburb && ` · ${o.suburb}, ${o.city ?? ''}`}
           {o.emis && ` · EMIS ${o.emis}`}
           {o.register_no && ` · Reg. ${o.register_no}`}· registered on the site {when(o.created_at)}
           {o.verified_at && o.verified_route && (
@@ -124,6 +134,25 @@ const when = (iso: string) =>
             </label>
             <div class="actions">
               <button type="submit">{o.state === 'waiting' ? 'Verify' : 'Re-confirm'}</button>
+            </div>
+          </form>
+        )}
+        {(o.kind === 'school' || o.kind === 'club') && (
+          <form method="post">
+            <input type="hidden" name="organisation" value={o.id} />
+            <input type="hidden" name="action" value="place" />
+            <p>
+              Where the site is, for counting active users by suburb (impact reporting): the city
+              and suburb of its registered address only, never the street.
+            </p>
+            <label>
+              City <input type="text" name="city" maxlength="60" value={o.city ?? ''} />
+            </label>
+            <label>
+              Suburb <input type="text" name="suburb" maxlength="60" value={o.suburb ?? ''} />
+            </label>
+            <div class="actions">
+              <button type="submit">Save city and suburb</button>
             </div>
           </form>
         )}
