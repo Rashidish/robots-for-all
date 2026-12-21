@@ -26,9 +26,15 @@ export async function connect(): Promise<void> {
   const usb = createUSBConnection();
   let kept = '';
   let first = true;
+  let chipsChecked = false;
   usb.addEventListener('serialdata', (e: { data: string }) => {
     const r = readSensorLines(kept, e.data);
     kept = r.rest;
+    // Impact reporting IR-8c2: the expansion board's chip, once a connection.
+    if (r.chips && !chipsChecked) {
+      chipsChecked = true;
+      void import('../impact/chips').then(({ confirmChips }) => confirmChips(r.chips ?? [], usb));
+    }
     // Impact reporting IR-8b: sensor readings shown, once a connection.
     if (first && r.readings.length > 0) {
       first = false;

@@ -136,3 +136,12 @@ class _Uart:
 
 
 uart = _Uart()
+
+
+class _I2C:
+    # The addresses found on the board's pins, from the scenario ("i2c").
+    def scan(self):
+        return list(SCENARIO.get("i2c", []))
+
+
+i2c = _I2C()

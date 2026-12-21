@@ -71,25 +71,30 @@ export function motionFeatures(samples: readonly (readonly [number, number, numb
 export type Reading = [number, number, number, number, number, number, number, number, number];
 export const READING_COUNT = 9;
 const READING = /^\s*rfa:(-?\d{1,7}(?:,-?\d{1,7}){8})\s*$/;
+/** The sender's once-a-connection line of I2C addresses (IR-8c2): "rfa-i2c:25,64". */
+const CHIPS = /^\s*rfa-i2c:((?:\d{1,3}(?:,\d{1,3}){0,15})?)\s*$/;
 
 /**
  * Reads the sender's serial text as it arrives (in pieces): the readings in the whole lines so
- * far and the unfinished end to keep for next time. Other lines are ignored; a runaway line
- * without an end is dropped.
+ * far, the I2C addresses when the sender listed them (`chips`), and the unfinished end to keep
+ * for next time. Other lines are ignored; a runaway line without an end is dropped.
  */
 export function readSensorLines(
   kept: string,
   chunk: string
-): { readings: Reading[]; rest: string } {
+): { readings: Reading[]; rest: string; chips?: number[] } {
   const lines = (kept + chunk).split(/\r?\n/);
   let rest = lines.pop() ?? '';
   if (rest.length > 200) rest = '';
   const readings: Reading[] = [];
+  let chips: number[] | undefined;
   for (const line of lines) {
     const m = READING.exec(line);
     if (m?.[1]) readings.push(m[1].split(',').map(Number) as Reading);
+    const c = CHIPS.exec(line);
+    if (c) chips = (c[1] ? c[1].split(',').map(Number) : []).filter((a) => a >= 8 && a <= 119);
   }
-  return { readings, rest };
+  return chips ? { readings, rest, chips } : { readings, rest };
 }
 
 /**
@@ -273,7 +278,21 @@ def sensors(samples):
     return out
 
 
+_chips = False
+
+
 def send():
+    global _chips
+    if not _chips:
+        # Once a connection: the I2C addresses on the board's pins, so the phone can tell
+        # which expansion board is plugged in (impact reporting IR-8c2). Only numbers.
+        _chips = True
+        try:
+            from microbit import i2c
+
+            print("rfa-i2c:" + ",".join(str(a) for a in i2c.scan()))
+        except Exception:
+            pass
     print("rfa:" + ",".join(str(int(v)) for v in read()))
 
 

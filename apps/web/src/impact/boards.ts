@@ -86,8 +86,12 @@ export async function noteBoard(
   if (!store) return null;
   const month = monthOf(d);
   const event: BoardEvent = { kind: ev.kind, controller: ev.controller, month };
+  // A micro:bit's profile: the driver flashed onto it, or its chip found on a live connection
+  // (IR-8c2). A plain connection carries none.
   const profile =
-    ev.kind === 'flash' && ev.controller.startsWith('microbit') ? ev.profile : undefined;
+    ev.controller.startsWith('microbit') && (ev.kind === 'flash' || ev.confirmed === true)
+      ? ev.profile
+      : undefined;
   if (profile) {
     event.profile = profile;
     event.confirmed = ev.confirmed === true;
