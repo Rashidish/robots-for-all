@@ -1,0 +1,230 @@
+---
+// Partners and funders register (funders register FR-a, FR-26; migration 0355): the kept
+// organisations, highest priority score first, in six views with theme filters (kind, fit tag,
+// where), and CSV export for owners. New ones are added as cards to check (FR-18). Business data
+// only: role-based contacts, never a named person (lawyer review §3.11). Nothing is sent from
+// here (FR-19). The fundraising role and owners only.
+import Admin from '../../layouts/Admin.astro';
+import {
+  byStage,
+  type FunderRow,
+  isView,
+  KINDS,
+  REGIONS,
+  sortForView,
+  STAGES,
+  todaySA,
+  type View,
+  VIEWS,
+  viewRows,
+  website
+} from '../../lib/funders';
+import { canManagePeople, canSeeFunders } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeFunders(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const { data, error: e } = await supabase.rpc('fr_add_card', {
+    p_name: String(form.get('name') ?? ''),
+    p_website: website(String(form.get('website') ?? '')) || null,
+    p_fact: String(form.get('fact') ?? ''),
+    p_source_url: website(String(form.get('source') ?? ''))
+  });
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else {
+    notice = 'Added to the cards to check (or joined to the organisation already listed).';
+    if (typeof data === 'string') return Astro.redirect(`/funders/${data}/`, 303);
+  }
+}
+
+const params = Astro.url.searchParams;
+const v = params.get('view');
+const view: View = isView(v) ? v : 'all';
+const filters = {
+  kind: params.get('kind') ?? '',
+  tag: params.get('tag') ?? '',
+  region: params.get('region') ?? ''
+};
+const [{ data, error: readError }, { data: labels }] = await Promise.all([
+  supabase.rpc('fr_register'),
+  supabase.rpc('fr_labels')
+]);
+const tags = ((labels as { fit_tags?: { id: string; label: string }[] } | null)?.fit_tags ??
+  []) as { id: string; label: string }[];
+const tagLabel = Object.fromEntries(tags.map((t) => [t.id, t.label]));
+const rows = sortForView(
+  viewRows((data as FunderRow[] | null) ?? [], view, filters, todaySA()),
+  view
+);
+const query = (p: Record<string, string>) =>
+  `?${new URLSearchParams(Object.entries({ view, ...filters, ...p }).filter(([, x]) => x))}`;
+---
+
+<Admin title="Partners and funders">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Foundations, companies, government bodies and international funders for STEM education. New ones
+    wait in <a href="/funders/queue/">Funders to check</a> until someone keeps them. Contacts are
+    roles (for example <q>CSI manager</q>), never a named person. Nothing is sent from here.
+    <a href="/funders/labels/">Fit tags and what we have</a>.
+  </p>
+
+  <nav aria-label="Views">
+    <ul class="inline">
+      {(Object.keys(VIEWS) as View[]).map((k) => (
+        <li>
+          <a href={query({ view: k })} aria-current={k === view ? 'page' : undefined}>
+            {VIEWS[k]}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <form method="get">
+    <input type="hidden" name="view" value={view} />
+    <label>
+      Kind
+      <select name="kind">
+        <option value="">Any kind</option>
+        {Object.entries(KINDS).map(([k, l]) => (
+          <option value={k} selected={filters.kind === k}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Fit tag
+      <select name="tag">
+        <option value="">Any tag</option>
+        {tags.map((t) => (
+          <option value={t.id} selected={filters.tag === t.id}>
+            {t.label}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Where
+      <select name="region">
+        <option value="">Anywhere</option>
+        {Object.entries(REGIONS).map(([k, l]) => (
+          <option value={k} selected={filters.region === k}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
+    <button type="submit">Show</button>
+  </form>
+  {canManagePeople(roles) && (
+    <p>
+      <a href={`/funders/csv/${query({})}`} download>
+        Download these as CSV
+      </a>
+    </p>
+  )}
+
+  <h2>
+    {VIEWS[view]} ({rows.length})
+  </h2>
+  {rows.length === 0 ? (
+    <p>None.</p>
+  ) : view === 'pipeline' ? (
+    byStage(rows).map((col) => (
+      <section>
+        <h3>
+          {STAGES[col.stage]} ({col.rows.length})
+        </h3>
+        {col.rows.length > 0 && (
+          <ul>
+            {col.rows.map((r) => (
+              <li>
+                <a href={`/funders/${r.id}/`}>{r.name}</a> · score {r.score}
+                {r.next_deadline && ` · deadline ${r.next_deadline}`}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ))
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Organisation</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Fit tags</th>
+            <th scope="col">Stage</th>
+            <th scope="col">Score</th>
+            <th scope="col">Ready</th>
+            <th scope="col">Next deadline</th>
+            <th scope="col">Report due</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td>
+                <a href={`/funders/${r.id}/`}>{r.name}</a>
+              </td>
+              <td>{r.kind ? KINDS[r.kind] : ''}</td>
+              <td>{r.fit_tags.map((t) => tagLabel[t] ?? t).join(', ')}</td>
+              <td>{STAGES[r.stage]}</td>
+              <td>
+                {r.score}{' '}
+                <span class="muted">
+                  ({r.fit}×{r.size}×{r.likelihood})
+                </span>
+              </td>
+              <td>{r.ready ? 'Ready now' : 'After registration'}</td>
+              <td>{r.next_deadline ?? ''}</td>
+              <td>{r.report_due ?? ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  <h2>Add one to check</h2>
+  <p class="muted">
+    A website or name already listed joins that organisation and keeps the new source.
+  </p>
+  <form method="post">
+    <label>
+      Name
+      <input name="name" required minlength="2" maxlength="160" />
+    </label>
+    <label>
+      Website (optional)
+      <input name="website" maxlength="300" />
+    </label>
+    <label>
+      Where you found it (link)
+      <input name="source" required maxlength="500" />
+    </label>
+    <label>
+      What it says (optional)
+      <input name="fact" maxlength="300" />
+    </label>
+    <button type="submit">Add to check</button>
+  </form>
+</Admin>

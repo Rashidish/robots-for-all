@@ -23,7 +23,9 @@ export const ROLES = [
   // Teacher courses TPD-5a (teacher PD spec §7): course reports and flagged reflections.
   'pd_manager',
   // Teacher courses TPD-5b (PD-10): SACE's own reviewer, read only.
-  'sace_reviewer'
+  'sace_reviewer',
+  // Partners and funders register FR-a (funders register spec §10): the register only.
+  'fundraising'
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -44,7 +46,8 @@ export const ROLE_LABELS: Record<Role, string> = {
   data_protection_officer: 'Data protection officer',
   reports: 'Reports (impact numbers only)',
   pd_manager: 'PD manager (teacher courses)',
-  sace_reviewer: 'SACE reviewer (read only)'
+  sace_reviewer: 'SACE reviewer (read only)',
+  fundraising: 'Fundraising (partners and funders register)'
 };
 
 export const isRole = (v: unknown): v is Role =>
@@ -68,6 +71,10 @@ export const canEditPronunciations = (mine: readonly Role[]): boolean =>
 /** Read to me files (voice VO-a2b2): content editors and owners upload; reviewers listen and approve. */
 export const canSeeNarrations = (mine: readonly Role[]): boolean =>
   canEditPronunciations(mine) || hasRole(mine, 'reviewer');
+
+/** Partners and funders register (funders register FR-a): the fundraising role and owners. */
+export const canSeeFunders = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'fundraising') || hasRole(mine, 'owner');
 
 /** Owners and super admins see the roles screen and the audit log. */
 export const canManagePeople = (mine: readonly Role[]): boolean => hasRole(mine, 'owner');

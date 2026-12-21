@@ -1,0 +1,115 @@
+---
+// Partners and funders → Funders to check (funders register FR-18; migration 0355): the weekly
+// approval queue. Cards to check (and snoozed ones that are due), highest score first, each with
+// where it was found. Keep (once its kind is chosen), reject with a reason so the rules can be
+// tuned, or snooze. Nothing enters the register's lists until kept.
+import Admin from '../../layouts/Admin.astro';
+import { type FunderRow, KINDS } from '../../lib/funders';
+import { canSeeFunders } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeFunders(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const decision = String(form.get('decision') ?? '');
+  const until = String(form.get('until') ?? '');
+  const { error: e } = await supabase.rpc('fr_decide', {
+    p_id: String(form.get('id') ?? ''),
+    p_decision: decision,
+    p_reason: String(form.get('reason') ?? ''),
+    p_until: /^\d{4}-\d{2}-\d{2}$/.test(until) ? until : null
+  });
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else notice = decision === 'keep' ? 'Kept.' : decision === 'reject' ? 'Rejected.' : 'Snoozed.';
+}
+
+const { data, error: readError } = await supabase.rpc('fr_queue');
+const cards = (data as FunderRow[] | null) ?? [];
+---
+
+<Admin title="Funders to check">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    New organisations wait here until someone keeps them. Open one to choose its kind and labels
+    before keeping it. A reason for rejecting helps tune the rules. Snoozed cards come back on the
+    date chosen (a week if none). Back to <a href="/funders/">Partners and funders</a>.
+  </p>
+  {cards.length === 0 ? (
+    <p>Nothing to check.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Organisation</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Score</th>
+            <th scope="col">Found</th>
+            <th scope="col">Decide</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cards.map((c) => (
+            <tr>
+              <td>
+                <a href={`/funders/${c.id}/`}>{c.name}</a>
+                {c.domain && (
+                  <>
+                    <br />
+                    <span class="muted">{c.domain}</span>
+                  </>
+                )}
+              </td>
+              <td>{c.kind ? KINDS[c.kind] : 'Not chosen'}</td>
+              <td>{c.score}</td>
+              <td>
+                {c.found && (
+                  <a href={c.found} rel="noopener noreferrer nofollow">
+                    Source
+                  </a>
+                )}{' '}
+                ({c.sources})
+              </td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="id" value={c.id} />
+                  <label>
+                    Reason (to reject)
+                    <input name="reason" maxlength="300" />
+                  </label>
+                  <label>
+                    Snooze until
+                    <input type="date" name="until" />
+                  </label>
+                  <button type="submit" name="decision" value="keep">
+                    Keep
+                  </button>
+                  <button type="submit" name="decision" value="reject">
+                    Reject
+                  </button>
+                  <button type="submit" name="decision" value="snooze">
+                    Snooze
+                  </button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>

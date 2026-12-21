@@ -1,0 +1,524 @@
+---
+// Partners and funders → one organisation (funders register FR-1 to FR-10, FR-17; migration
+// 0355): details and labels, the score's parts (each can be overridden), the pipeline stage,
+// sources for every fact, funding calls, role-based contacts, every touch, and merging a
+// duplicate. The fundraising role and owners only; every change is in the audit log.
+import Admin from '../../layouts/Admin.astro';
+import {
+  ACTIVITY_KINDS,
+  type FunderRow,
+  formatRand,
+  GIVES,
+  KINDS,
+  NEEDS,
+  OPPORTUNITY_STATUS,
+  organisationFromForm,
+  rand,
+  REGIONS,
+  STAGES,
+  website
+} from '../../lib/funders';
+import { canSeeFunders } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeFunders(roles)) return Astro.redirect('/', 303);
+const id = Astro.params.id ?? '';
+if (!/^[0-9a-f-]{36}$/.test(id)) return Astro.redirect('/funders/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const get = (k: string) => String(form.get(k) ?? '');
+  const date = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(get(k)) ? get(k) : null);
+  let result: { error: { message: string } | null } = { error: null };
+  if (action === 'save')
+    result = await supabase.rpc('fr_save_organisation', {
+      p_id: id,
+      p: organisationFromForm(form)
+    });
+  else if (action === 'stage')
+    result = await supabase.rpc('fr_set_stage', {
+      p_id: id,
+      p_stage: get('stage'),
+      p_reason: get('reason'),
+      p_try_again: date('try_again_on')
+    });
+  else if (action === 'source')
+    result = await supabase.rpc('fr_add_source', {
+      p_id: id,
+      p_fact: get('fact'),
+      p_url: website(get('url')),
+      p_found: date('found_on')
+    });
+  else if (action === 'opportunity')
+    result = await supabase.rpc('fr_save_opportunity', {
+      p_id: get('opportunity') || null,
+      p_org: id,
+      p: {
+        title: get('title'),
+        amount_min: rand(get('amount_min')),
+        amount_max: rand(get('amount_max')),
+        deadline: date('deadline') ?? '',
+        pays_for: get('pays_for'),
+        eligibility: get('eligibility'),
+        link: website(get('link')),
+        status: get('status')
+      }
+    });
+  else if (action === 'contact')
+    result = await supabase.rpc('fr_add_contact', {
+      p_org: id,
+      p_role: get('role'),
+      p_email: get('email'),
+      p_form_link: website(get('form_link'))
+    });
+  else if (action === 'remove_contact')
+    result = await supabase.rpc('fr_remove_contact', { p_id: get('contact') });
+  else if (action === 'activity')
+    result = await supabase.rpc('fr_add_activity', {
+      p_org: id,
+      p_kind: get('kind'),
+      p_on: date('happened_on'),
+      p_note: get('note')
+    });
+  else if (action === 'merge') {
+    result = await supabase.rpc('fr_merge', { p_keep: id, p_drop: get('drop') });
+  }
+  if (result.error) {
+    error = result.error.message;
+    Astro.response.status = 400;
+  } else notice = 'Saved.';
+}
+
+interface Source {
+  id: string;
+  fact: string;
+  url: string;
+  found_on: string;
+  checked_on: string;
+}
+interface Opportunity {
+  id: string;
+  title: string;
+  amount_min: number | null;
+  amount_max: number | null;
+  deadline: string | null;
+  pays_for: string;
+  eligibility: string;
+  link: string | null;
+  status: keyof typeof OPPORTUNITY_STATUS;
+}
+interface Contact {
+  id: string;
+  role: string;
+  email: string | null;
+  form_link: string | null;
+}
+interface Activity {
+  id: string;
+  kind: keyof typeof ACTIVITY_KINDS;
+  happened_on: string;
+  note: string;
+}
+type Org = FunderRow & {
+  how_to_apply: string;
+  gives_to_similar: boolean;
+  fit_set: number | null;
+  size_set: number | null;
+  likelihood_set: number | null;
+  source_list: Source[];
+  opportunities: Opportunity[];
+  contacts: Contact[];
+  activities: Activity[];
+};
+const [{ data, error: readError }, { data: labels }, { data: all }] = await Promise.all([
+  supabase.rpc('fr_organisation', { p_id: id }),
+  supabase.rpc('fr_labels'),
+  supabase.rpc('fr_register')
+]);
+const org = data as Org | null;
+const tags = ((labels as { fit_tags?: { id: string; label: string }[] } | null)?.fit_tags ??
+  []) as { id: string; label: string }[];
+const others = ((all as FunderRow[] | null) ?? []).filter((r) => r.id !== id);
+const parts = [
+  ['fit_set', 'Fit', 'fit'],
+  ['size_set', 'Size', 'size'],
+  ['likelihood_set', 'Likelihood', 'likelihood']
+] as const;
+const link = (u: string | null) => u ?? '';
+---
+
+<Admin title={org?.name ?? 'Organisation'}>
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/funders/">Partners and funders</a> · <a href="/funders/queue/">Funders to check</a>
+  </p>
+  {org && (
+    <>
+      <p>
+        {org.card === 'kept'
+          ? `In the register: ${STAGES[org.stage]}.`
+          : org.card === 'rejected'
+            ? `Rejected: ${org.card_reason ?? ''}`
+            : 'Waiting to be checked.'}{' '}
+        Score <strong>{org.score}</strong> = fit {org.fit} × size {org.size} × likelihood{' '}
+        {org.likelihood}.{' '}
+        {org.ready ? 'Ready now.' : 'After registration (we lack something they need).'}
+      </p>
+
+      <h2>Details</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="save" />
+        <label>
+          Name
+          <input name="name" required minlength="2" maxlength="160" value={org.name} />
+        </label>
+        <label>
+          Website
+          <input name="website" maxlength="300" value={link(org.website)} />
+        </label>
+        <label>
+          Kind
+          <select name="kind">
+            <option value="">Not chosen</option>
+            {Object.entries(KINDS).map(([k, l]) => (
+              <option value={k} selected={org.kind === k}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
+        <fieldset>
+          <legend>What they give</legend>
+          {Object.entries(GIVES).map(([k, l]) => (
+            <label>
+              <input type="checkbox" name="gives" value={k} checked={org.gives.includes(k)} />
+              {l}
+            </label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>Fit tags</legend>
+          {tags.map((t) => (
+            <label>
+              <input
+                type="checkbox"
+                name="fit_tags"
+                value={t.id}
+                checked={org.fit_tags.includes(t.id)}
+              />
+              {t.label}
+            </label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>Where they fund</legend>
+          {Object.entries(REGIONS).map(([k, l]) => (
+            <label>
+              <input type="checkbox" name="regions" value={k} checked={org.regions.includes(k)} />
+              {l}
+            </label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>What they need from us</legend>
+          {Object.entries(NEEDS).map(([k, l]) => (
+            <label>
+              <input type="checkbox" name="needs" value={k} checked={org.needs.includes(k)} />
+              {l}
+            </label>
+          ))}
+        </fieldset>
+        <label>
+          How to apply
+          <textarea name="how_to_apply" maxlength="2000" rows="3">{org.how_to_apply}</textarea>
+        </label>
+        <label>
+          <input type="checkbox" name="gives_to_similar" checked={org.gives_to_similar} />
+          They have given to groups like ours
+        </label>
+        <fieldset>
+          <legend>Override the score (leave on Rules to work it out)</legend>
+          {parts.map(([name, label, now]) => (
+            <label>
+              {label} (rules give {org[now]})
+              <select name={name}>
+                <option value="">Rules</option>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <option value={String(n)} selected={org[name] === n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </fieldset>
+        <button type="submit">Save details</button>
+      </form>
+
+      {org.card === 'kept' && (
+        <>
+          <h2>Pipeline</h2>
+          <form method="post">
+            <input type="hidden" name="action" value="stage" />
+            <label>
+              Stage
+              <select name="stage">
+                {Object.entries(STAGES)
+                  .filter(([k]) => k !== 'to_check')
+                  .map(([k, l]) => (
+                    <option value={k} selected={org.stage === k}>
+                      {l}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label>
+              Reason (when declined)
+              <input name="reason" maxlength="300" value={org.declined_reason ?? ''} />
+            </label>
+            <label>
+              Try again on (when declined)
+              <input type="date" name="try_again_on" value={org.try_again_on ?? ''} />
+            </label>
+            <button type="submit">Move</button>
+          </form>
+        </>
+      )}
+
+      <h2>Sources</h2>
+      <ul>
+        {org.source_list.map((s) => (
+          <li>
+            {s.fact}:{' '}
+            <a href={s.url} rel="noopener noreferrer nofollow">
+              {s.url}
+            </a>{' '}
+            <span class="muted">
+              (found {s.found_on}, checked {s.checked_on})
+            </span>
+          </li>
+        ))}
+      </ul>
+      <form method="post">
+        <input type="hidden" name="action" value="source" />
+        <label>
+          Fact
+          <input name="fact" required minlength="2" maxlength="300" />
+        </label>
+        <label>
+          Link
+          <input name="url" required maxlength="500" />
+        </label>
+        <label>
+          Found on
+          <input type="date" name="found_on" />
+        </label>
+        <button type="submit">Add source</button>
+      </form>
+
+      <h2>Funding calls</h2>
+      {org.opportunities.length === 0 ? (
+        <p>None yet.</p>
+      ) : (
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Call</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Deadline</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {org.opportunities.map((p) => (
+                <tr>
+                  <td>
+                    {p.link ? (
+                      <a href={p.link} rel="noopener noreferrer nofollow">
+                        {p.title}
+                      </a>
+                    ) : (
+                      p.title
+                    )}
+                    {p.pays_for && (
+                      <>
+                        <br />
+                        <span class="muted">{p.pays_for}</span>
+                      </>
+                    )}
+                  </td>
+                  <td>
+                    {formatRand(p.amount_min)}
+                    {p.amount_max !== null &&
+                      p.amount_max !== p.amount_min &&
+                      ` to ${formatRand(p.amount_max)}`}
+                  </td>
+                  <td>{p.deadline ?? ''}</td>
+                  <td>
+                    <form method="post">
+                      <input type="hidden" name="action" value="opportunity" />
+                      <input type="hidden" name="opportunity" value={p.id} />
+                      <input type="hidden" name="title" value={p.title} />
+                      <input type="hidden" name="amount_min" value={p.amount_min ?? ''} />
+                      <input type="hidden" name="amount_max" value={p.amount_max ?? ''} />
+                      <input type="hidden" name="deadline" value={p.deadline ?? ''} />
+                      <input type="hidden" name="pays_for" value={p.pays_for} />
+                      <input type="hidden" name="eligibility" value={p.eligibility} />
+                      <input type="hidden" name="link" value={p.link ?? ''} />
+                      <label>
+                        <span class="visually-hidden">Status of {p.title}</span>
+                        <select name="status">
+                          {Object.entries(OPPORTUNITY_STATUS).map(([k, l]) => (
+                            <option value={k} selected={p.status === k}>
+                              {l}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <button type="submit">Set</button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <form method="post">
+        <input type="hidden" name="action" value="opportunity" />
+        <label>
+          Title
+          <input name="title" required minlength="2" maxlength="200" />
+        </label>
+        <label>
+          Amount from (rand)
+          <input name="amount_min" inputmode="numeric" maxlength="14" />
+        </label>
+        <label>
+          Amount to (rand)
+          <input name="amount_max" inputmode="numeric" maxlength="14" />
+        </label>
+        <label>
+          Deadline
+          <input type="date" name="deadline" />
+        </label>
+        <label>
+          What it pays for
+          <input name="pays_for" maxlength="500" />
+        </label>
+        <label>
+          Eligibility
+          <input name="eligibility" maxlength="500" />
+        </label>
+        <label>
+          Link
+          <input name="link" maxlength="500" />
+        </label>
+        <input type="hidden" name="status" value="open" />
+        <button type="submit">Add funding call</button>
+      </form>
+
+      <h2>Contacts</h2>
+      <p class="muted">Roles only, with a business email or a form link: never a person's name.</p>
+      <ul>
+        {org.contacts.map((c) => (
+          <li>
+            <form method="post">
+              {c.role}: {c.email ?? ''}{' '}
+              {c.form_link && (
+                <a href={c.form_link} rel="noopener noreferrer nofollow">
+                  form
+                </a>
+              )}
+              <input type="hidden" name="action" value="remove_contact" />
+              <input type="hidden" name="contact" value={c.id} />
+              <button type="submit">Remove</button>
+            </form>
+          </li>
+        ))}
+      </ul>
+      <form method="post">
+        <input type="hidden" name="action" value="contact" />
+        <label>
+          Role (for example CSI manager)
+          <input name="role" required minlength="2" maxlength="80" />
+        </label>
+        <label>
+          Business email
+          <input type="email" name="email" maxlength="120" />
+        </label>
+        <label>
+          Or a form link
+          <input name="form_link" maxlength="500" />
+        </label>
+        <button type="submit">Add contact</button>
+      </form>
+
+      <h2>Activity</h2>
+      <ul>
+        {org.activities.map((a) => (
+          <li>
+            {a.happened_on}: {ACTIVITY_KINDS[a.kind]}
+            {a.note && ` · ${a.note}`}
+          </li>
+        ))}
+      </ul>
+      <form method="post">
+        <input type="hidden" name="action" value="activity" />
+        <label>
+          What
+          <select name="kind">
+            {Object.entries(ACTIVITY_KINDS).map(([k, l]) => (
+              <option value={k}>{l}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          When
+          <input type="date" name="happened_on" />
+        </label>
+        <label>
+          Note
+          <input name="note" maxlength="1000" />
+        </label>
+        <button type="submit">Record</button>
+      </form>
+
+      {others.length > 0 && (
+        <>
+          <h2>Merge a duplicate into this one</h2>
+          <p class="muted">The other one's sources, calls, contacts and activity move here.</p>
+          <form method="post">
+            <input type="hidden" name="action" value="merge" />
+            <label>
+              Duplicate
+              <select name="drop" required>
+                <option value="">Choose</option>
+                {others.map((o) => (
+                  <option value={o.id}>
+                    {o.name}
+                    {o.domain && ` (${o.domain})`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit">Merge</button>
+          </form>
+        </>
+      )}
+    </>
+  )}
+</Admin>
