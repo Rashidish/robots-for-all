@@ -4,7 +4,8 @@ import { expect, test } from './fixtures';
 // picture tiles that speak their name on the first tap and open on the second.
 test('the home page opens the Junior tab with its picture tiles', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Junior', exact: true }).click();
+  // The tile's name is its title and its line ("Junior Grades R–2: …").
+  await page.getByRole('link', { name: /^Junior Grades/ }).click();
   await expect(page).toHaveURL(/\/junior\/$/);
   const tiles = page.locator('a[data-tile]');
   // Seven with the AI Lab on: Teach the computer is Junior AI (ai-lab AI-23).
