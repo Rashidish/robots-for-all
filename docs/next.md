@@ -42,6 +42,7 @@ The rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cybe
 ## Tell marketing
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
+- 2026-12-21: **Build together mock-up video (owner exception):** it may show children's voice (teacher-enabled, "Your teacher can listen", push to talk, Report) even though voice is off until the lawyer signs off. Conditions: the label "Mock-up · voice not yet available" on every frame; captions only, no children's voices (real or synthetic) in the audio; internal only until the lawyer's sign-off is recorded. Don't say children can talk in Build together yet (build together §6a).
 - 2026-12-21: **Event money (owner):** Robots For All is the software provider and never holds anyone's money. Every host, co-hosts included, takes ticket money straight into its own payment account; hosts pay for the event functions they switch on, on an invoice; we never take a cut of ticket money. Hosts can use PayFast or Paystack. Card payments go through the payment provider's own page, so card details never reach us. Say "money goes straight to the organiser" and "we never see card details"; don't name a payment provider or claim PCI certification until it is chosen and recorded.
 
 ## CLAUDE.md changes to log

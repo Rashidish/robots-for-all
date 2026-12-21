@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.15 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.16 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -104,6 +104,15 @@ The teacher turns **voice** on for a team room. The children see a 🎙 button (
 - **AI:** none in rooms. The helper is not in the room.
 - **Threats:** someone joining a room they shouldn't (membership check on every join, expiring QR); a member recording another's voice with another app (can't be prevented; covered by class rules and the consent wording); data cost (push to talk, Wi-Fi default); a teacher misusing listen-in (the 🔴 sign and the audit log).
 
+### 6a. Owner exception: the mock-up video (2026-12-21)
+
+The Build together mock-up video may **show** children's voice as it will work once switched on (teacher-enabled, *Your teacher can listen*, push to talk, *Report*), although `children_voice` stays off until the lawyer signs off. Conditions:
+- every frame carries the label **"Mock-up · voice not yet available"**;
+- **captions only**: no child's voice, real or synthetic, in the audio;
+- **internal only** until the owner records the lawyer's sign-off on `children_voice`; then it may be shown outside with the label kept until voice is live.
+
+This changes nothing in the product: the switch, consent and teacher rules in §4 and §6 stand.
+
 ## 7. Cost, accessibility and scale
 
 - Editing costs almost nothing (small WebSocket messages; Durable Objects bill by use).
@@ -166,3 +175,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | 0.13 | 2026-12-16 | BT-C3a built: the parent's *Voice in Build together* consent (only while the switch is on, for the current wording version); the 🔴 *Your teacher can listen in* sign while children talk; the children's reasons in plain words |
 | 0.14 | 2026-12-16 | BT-C3b built: the teacher's *Voice for children in this room* switch per open class or team room, in the class's Build together rooms, only while the switch is on |
 | 0.15 | 2026-12-16 | BT-C3c built: the back office's *Children's voice* section (state, the lawyer's confirmation with the BT-18 fields, the consent wording version). BT-C done; people checks in `docs/test-plan.md` B396 |
+| 0.16 | 2026-12-21 | Planning: §6a owner exception for the mock-up video (voice shown with a "Mock-up · voice not yet available" label on every frame, captions only, internal only until the lawyer signs off) |
