@@ -13,12 +13,20 @@ import {
   shownPlace
 } from '../../lib/places';
 import { canRunReports } from '../../lib/roles';
+import { provinceFills, provinceLabel } from '../../lib/za-map';
+import { ZA_VIEWBOX } from '../../lib/za-provinces';
 
 const { supabase, roles } = Astro.locals;
 if (!canRunReports(roles)) return Astro.redirect('/', 303);
 
 const q = placeQuery(Astro.url.searchParams, new Date().toISOString().slice(0, 10));
-const [minRes, switchRes, res] = await Promise.all([
+// IR-7b2b1: the map reads South Africa by province with the same minimum and merging.
+const mapFilters = {
+  country: 'ZA',
+  ...(q.filters.user_type ? { user_type: q.filters.user_type } : {})
+};
+const showMap = !q.filters.country || q.filters.country === 'ZA';
+const [minRes, switchRes, res, mapRes] = await Promise.all([
   supabase.rpc('report_min_group'),
   supabase.rpc('legal_switch_on', { p_key: 'place_counts' }),
   supabase.rpc('place_cells', {
@@ -26,12 +34,22 @@ const [minRes, switchRes, res] = await Promise.all([
     p_splits: q.splits,
     p_filters: q.filters,
     p_measure: q.measure
-  })
+  }),
+  showMap
+    ? supabase.rpc('place_cells', {
+        p_month: `${q.month}-01`,
+        p_splits: ['region'],
+        p_filters: mapFilters,
+        p_measure: q.measure
+      })
+    : Promise.resolve({ data: [], error: null })
 ]);
 const min = Number(minRes.data ?? 10);
 const counting = switchRes.data === true;
 const rows = (res.data ?? []) as PlaceCell[];
 if (res.error) Astro.response.status = 400;
+const fills = provinceFills((mapRes.data ?? []) as PlaceCell[]);
+const mapped = fills.some((f) => f.value !== null);
 const csv = `/reports/places-csv/?${Astro.url.searchParams.toString()}`;
 const n = (r: PlaceCell) =>
   r.suppressed || r.value === null ? `fewer than ${min}` : r.value.toLocaleString('en-ZA');
@@ -120,6 +138,35 @@ const n = (r: PlaceCell) =>
     </fieldset>
     <button type="submit">Show</button>
   </form>
+
+  {showMap && (
+    <section aria-labelledby="map-title">
+      <h2 id="map-title">South Africa by province, {q.month}</h2>
+      {mapped ? (
+        <>
+          <svg class="za-map" data-picture="not an icon" viewBox={ZA_VIEWBOX} role="img">
+            <title>Map of South Africa's provinces, shaded by active users</title>
+            {fills.map((f) => (
+              <path class={`shade-${f.shade}`} d={f.d}>
+                <title>{provinceLabel(f, min)}</title>
+              </path>
+            ))}
+          </svg>
+          <p>
+            Darker means more active users, by share of the largest province. Grey: fewer than {min}
+            , merged into "Other", or not known.
+          </p>
+          <ul>
+            {fills.map((f) => (
+              <li>{provinceLabel(f, min)}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p>No province has {min} or more active users in this month.</p>
+      )}
+    </section>
+  )}
 
   <section aria-labelledby="places-title">
     <h2 id="places-title">

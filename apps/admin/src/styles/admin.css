@@ -285,3 +285,29 @@ section {
 .help-steps li {
   margin-bottom: 0.5rem;
 }
+/* IR-7b2b1: the province map on Where active users are. Shades of the brand colour only. */
+.za-map {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  height: auto;
+}
+.za-map path {
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+.za-map .shade-0 {
+  fill: var(--rule);
+}
+.za-map .shade-1 {
+  fill: color-mix(in srgb, var(--brand) 25%, var(--paper));
+}
+.za-map .shade-2 {
+  fill: color-mix(in srgb, var(--brand) 50%, var(--paper));
+}
+.za-map .shade-3 {
+  fill: color-mix(in srgb, var(--brand) 75%, var(--paper));
+}
+.za-map .shade-4 {
+  fill: var(--brand);
+}
