@@ -241,17 +241,17 @@ To report active users by place, our sign-in service reads the area Cloudflare d
 
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 
-Robots For All provides the event software only. Every host, including each co-host, links its own merchant account at a South African payment provider; ticket, door and link payments land directly in that host's account, and our fee comes off as a split at the provider or on a monthly invoice. Buyers pay on the provider's own checkout page by redirect, so no card data reaches us (PCI DSS v4.0.1, SAQ A). Behind `event_payments` and `event_payments_external`.
+Robots For All provides the event software only. Every host, including each co-host, links its own merchant account at a South African payment provider; ticket, door and link payments land directly in that host's account at PayFast or Paystack (the host chooses); we never split a payment or take a fee from it, and invoice the host for our services as agreed (owner, 2026-12-21). Buyers pay on the provider's own checkout page by redirect, so no card data reaches us (PCI DSS v4.0.1, SAQ A). Behind `event_payments` and `event_payments_external`.
 
 Questions for the lawyer:
 
-1. **Payments to third parties:** with money going straight from the provider to each host and our fee split off by the provider, are we outside SARB Directive 1 of 2007 (payments to third persons) and outside the third-party payment provider role in SARB's draft authorisation framework that is to replace it? What in our contracts or flows would bring us inside it (for example, invoicing a host's ticket money, or a provider settling to us first)?
-2. **Split fees:** does taking our booking fee as a split at the provider change that answer, compared with invoicing it monthly?
+1. **Payments to third parties:** with money going straight from the provider to each host and our fees only on the host's invoice, are we outside SARB Directive 1 of 2007 (payments to third persons) and outside the third-party payment provider role in SARB's draft authorisation framework that is to replace it? What in our contracts or flows would bring us inside it (for example, invoicing a host's ticket money, or a provider settling to us first)?
+2. **The organiser agreement:** wording for invoices, prepayment, payment terms, credit limits, deposits and stopping new paid events while an invoice is overdue; and whether we may hold a host's provider keys (encrypted, read-only where possible) to run checkout and see its sales.
 3. **Who is the seller** under ECTA §43 and the CPA when a host sells tickets on our platform: is naming the host as the seller and us as the platform on the public page and receipt enough, and what must our organiser terms say (refunds, chargebacks, cancelled events, fraud)?
 4. **Cooling-off:** does ECTA §44's cooling-off right apply to tickets for an event on a set date, or does the §42 exclusion for leisure services on a specific date cover them? Wording for the refund rule (EV-45, §3.9).
 5. **Co-hosts:** do co-hosts need a written agreement between themselves for an event's money, or do our terms (each takes only its own sales) suffice?
 6. **VAT and tax:** VAT on our booking fees and service fees, and whether we must issue anything to hosts beyond the monthly invoice and payout statement.
-7. **Provider contract:** which terms to check in the marketplace or split-payment agreement (liability for hosts' chargebacks, KYC duties, data sharing under POPIA).
+7. **Provider terms:** which PayFast and Paystack terms to check for a platform that runs checkout on a host's own account (liability for chargebacks, KYC duties, data sharing under POPIA).
 
 ## 4. Outcomes (filled in after the review)
 
@@ -328,4 +328,4 @@ Questions for the lawyer:
 | 0.50 | 2026-12-20 | §3.12: active users by place from the request's IP area, counts only |
 | 0.51 | 2026-12-20 | §3.12: devices not signed in, use counts and board counts added |
 
-| 0.52 | 2026-12-21 | §3.13: hosts' own money, co-hosts and card payments (EV-72 to EV-78) |
+| 0.52 | 2026-12-21 | §3.13: hosts' own money, co-hosts, invoices (no splits) and card payments (EV-72 to EV-79) |
