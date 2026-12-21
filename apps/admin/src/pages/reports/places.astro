@@ -1,0 +1,139 @@
+---
+// Reports → Where active users are (impact reporting IR-7b1, IR-34; migration 0344): one month
+// of active users by country, province or state, city and user type. Places come from the
+// request's IP area (IR-7a), so every figure is approximate; any group under the minimum is merged
+// into "other" by the database. Counting only happens while the place_counts legal switch is on.
+import Admin from '../../layouts/Admin.astro';
+import {
+  type PlaceCell,
+  PLACE_LABELS,
+  PLACE_SPLITS,
+  placeQuery,
+  shownPlace
+} from '../../lib/places';
+import { canRunReports } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canRunReports(roles)) return Astro.redirect('/', 303);
+
+const q = placeQuery(Astro.url.searchParams, new Date().toISOString().slice(0, 10));
+const [minRes, switchRes, res] = await Promise.all([
+  supabase.rpc('report_min_group'),
+  supabase.rpc('legal_switch_on', { p_key: 'place_counts' }),
+  supabase.rpc('place_cells', {
+    p_month: `${q.month}-01`,
+    p_splits: q.splits,
+    p_filters: q.filters
+  })
+]);
+const min = Number(minRes.data ?? 10);
+const counting = switchRes.data === true;
+const rows = (res.data ?? []) as PlaceCell[];
+if (res.error) Astro.response.status = 400;
+const csv = `/reports/places-csv/?${Astro.url.searchParams.toString()}`;
+const n = (r: PlaceCell) =>
+  r.suppressed || r.value === null ? `fewer than ${min}` : r.value.toLocaleString('en-ZA');
+---
+
+<Admin title="Where active users are">
+  {res.error && (
+    <p class="error" role="alert">
+      {res.error.message}
+    </p>
+  )}
+  <p>
+    <a href="/reports/">← Reports</a>
+  </p>
+  <p>
+    Active users in one month, each counted once, by the area their connection came from. Places
+    from a connection are <strong>approximate</strong>: mobile networks often route through a nearby
+    city. Nothing about the place is kept against a person. Any group under {min} is merged into
+    "Other".
+  </p>
+  {!counting && (
+    <p class="notice" role="status">
+      Not counting yet: the <code>place_counts</code> legal switch is off until the lawyer signs it
+      off (Legal switches).
+    </p>
+  )}
+
+  <form method="get" action="/reports/places/">
+    <label>
+      Month <input type="month" name="month" value={q.month} required />
+    </label>
+    <fieldset>
+      <legend>Split by (up to three)</legend>
+      {PLACE_SPLITS.map((s) => (
+        <label>
+          <input type="checkbox" name="split" value={s} checked={q.splits.includes(s)} />
+          {PLACE_LABELS[s]}
+        </label>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>Only</legend>
+      <label>
+        Country (two letters){' '}
+        <input
+          type="text"
+          name="f_country"
+          maxlength="2"
+          pattern="[A-Za-z]{2}"
+          value={q.filters.country ?? ''}
+        />
+      </label>
+      <label>
+        Province or state{' '}
+        <input type="text" name="f_region" maxlength="60" value={q.filters.region ?? ''} />
+      </label>
+      <label>
+        User type
+        <select name="f_user_type">
+          <option value="" selected={!q.filters.user_type}>
+            Everyone
+          </option>
+          <option value="learner" selected={q.filters.user_type === 'learner'}>
+            Learners
+          </option>
+          <option value="adult" selected={q.filters.user_type === 'adult'}>
+            Adults
+          </option>
+        </select>
+      </label>
+    </fieldset>
+    <button type="submit">Show</button>
+  </form>
+
+  <section aria-labelledby="places-title">
+    <h2 id="places-title">Active users, {q.month} (approximate)</h2>
+    {rows.length === 0 ? (
+      <p>No active users counted by place in this month.</p>
+    ) : (
+      <>
+        <table>
+          <thead>
+            <tr>
+              {q.splits.map((s) => (
+                <th scope="col">{PLACE_LABELS[s]}</th>
+              ))}
+              <th scope="col">Active users</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                {q.splits.map((s) => (
+                  <td>{shownPlace(s, r.cell[s])}</td>
+                ))}
+                <td>{n(r)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          <a href={csv}>Download CSV</a>
+        </p>
+      </>
+    )}
+  </section>
+</Admin>
