@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.21 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.23 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -319,3 +319,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.19 | 2026-12-16 | Inventory measures built (inventory IN-c4, IN-12): `inventory_kits` (kits held, not broken, by source, so sponsored kits can be set against all kits) and `inventory_organisations`, once a month; kits held in foundation reports too. An individual adult's My inventory is never counted |
 | 0.21 | 2026-12-20 | §4.5 where active users are (owner): counts by country, region and city from the request's IP area, read and dropped; suburb only from a user's site; never street level; minimum group 10; IR-30 to IR-35, IR-7 |
 | 0.22 | 2026-12-20 | §4.6 (owner): devices not signed in (visited, active, registered), lesson and tool use, learning actions, boards by type with a monthly scrambled distinct count, expansion boards by driver; IR-36 to IR-41, IR-8 |
+| 0.23 | 2026-12-21 | IR-7a built (IR-30 to IR-32): behind a new `place_counts` legal switch, off. Adults are counted in `touch_adult` from the `x-rfa-area` header the `/db/` proxy sets from Cloudflare; learners by the sign-in service after a sign-in. Counts go live into their own count-only table, `place_counts`, rather than `stats_daily` (whose cell key has no place columns); IR-7b reads them into the report builder with the minimum group of 10. Only `place_counted_month` is kept against a person. |

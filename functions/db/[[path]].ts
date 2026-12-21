@@ -3,7 +3,12 @@
 // Secrets (Cloudflare Pages settings): SUPABASE_URL, SUPABASE_ANON_KEY (and DRAFTS_SITE_KEY on the
 // drafts deployment only). Without them the
 // function answers 503, so the site works unchanged until accounts are set up.
-import { allowedPath, FORWARDED_HEADERS } from '../../apps/web/src/account/proxy';
+import {
+  allowedPath,
+  areaHeader,
+  FORWARDED_HEADERS,
+  type RequestArea
+} from '../../apps/web/src/account/proxy';
 
 interface Env {
   SUPABASE_URL?: string;
@@ -13,7 +18,7 @@ interface Env {
 }
 
 interface Context {
-  request: Request;
+  request: Request & { cf?: RequestArea };
   env: Env;
   params: { path?: string | string[] };
 }
@@ -33,6 +38,10 @@ export async function onRequest({ request, env, params }: Context): Promise<Resp
   }
   // The drafts marker (migration 0292): set only on the drafts deployment, never from the browser.
   if (env.DRAFTS_SITE_KEY) headers.set('x-rfa-drafts', env.DRAFTS_SITE_KEY);
+  // Where the request came from (impact reporting IR-31, migration 0343): the database counts it
+  // once a month while the place_counts legal switch is on, and keeps nothing against the person.
+  const area = areaHeader(request.cf);
+  if (area) headers.set('x-rfa-area', area);
   headers.set('apikey', env.SUPABASE_ANON_KEY);
   if (!headers.has('authorization'))
     headers.set('authorization', `Bearer ${env.SUPABASE_ANON_KEY}`);

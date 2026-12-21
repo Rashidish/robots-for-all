@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allowedPath, RPC } from './proxy';
+import { allowedPath, areaHeader, FORWARDED_HEADERS, RPC } from './proxy';
 
 describe('the /db/ proxy forwards only what the account pages need (ADR-0017)', () => {
   it('sign-in calls', () => {
@@ -75,5 +75,25 @@ describe('every database function the pages call is allowed', () => {
     }
     expect(called.size).toBeGreaterThan(10);
     expect([...called].filter((fn) => !RPC.has(fn))).toEqual([]);
+  });
+});
+
+describe('the request area for place counts (impact reporting IR-31)', () => {
+  it('is set by the proxy from Cloudflare, never passed on from the browser', () => {
+    expect(FORWARDED_HEADERS).not.toContain('x-rfa-area');
+    expect(
+      JSON.parse(areaHeader({ country: 'ZA', region: 'Gauteng', city: 'Johannesburg' }) ?? '')
+    ).toEqual({ country: 'ZA', region: 'Gauteng', city: 'Johannesburg' });
+  });
+
+  it('stays plain ASCII and gives null without a country', () => {
+    const header = areaHeader({ country: 'BR', region: 'São Paulo', city: 'São Paulo' }) ?? '';
+    expect(header).toMatch(/^[\x20-\x7e]+$/);
+    expect(JSON.parse(header)).toMatchObject({ city: 'São Paulo' });
+    expect(areaHeader(undefined)).toBeNull();
+    expect(areaHeader({ country: 'za' })).toBeNull();
+    expect(areaHeader({ country: 'ZA', region: 7, city: '  ' })).toBe(
+      '{"country":"ZA","region":null,"city":null}'
+    );
   });
 });

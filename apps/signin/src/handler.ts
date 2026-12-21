@@ -62,6 +62,33 @@ async function rpc<T>(env: Env, deps: Deps, fn: string, args: Record<string, unk
   return (text ? JSON.parse(text) : null) as T;
 }
 
+/** What Cloudflare tells the Worker about where a request came from. */
+interface RequestArea {
+  country?: unknown;
+  region?: unknown;
+  city?: unknown;
+}
+
+/**
+ * Counts the learner once this month by the request's area (impact reporting IR-31, migration
+ * 0343; nothing is counted while the place_counts legal switch is off). The area goes to the
+ * database and is dropped there; a failure here never stops the sign-in.
+ */
+async function countPlace(request: Request, env: Env, deps: Deps, learner: string) {
+  const cf = (request as Request & { cf?: RequestArea }).cf;
+  const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : null);
+  const country = text(cf?.country);
+  if (!country || !/^[A-Z]{2}$/.test(country)) return;
+  try {
+    await rpc(env, deps, 'count_learner_place', {
+      p_learner: learner,
+      p_area: { country, region: text(cf?.region), city: text(cf?.city) }
+    });
+  } catch {
+    // Counting is best effort.
+  }
+}
+
 interface SignInRow {
   learner_id: string;
   nickname: string;
@@ -140,6 +167,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     if (allowed === false) return reply(423, { message: 'locked' });
     if (!ok) return reply(401, { message: 'wrong pin' });
   }
+  await countPlace(request, env, deps, row.learner_id);
   const session = await learnerToken(
     env.SUPABASE_JWT_SECRET,
     learner,
@@ -179,6 +207,7 @@ async function card(
   >(env, deps, 'card_for_sign_in', { p_hash: await sha256(secret) });
   const row = rows?.[0];
   if (!row) return reply(404, { message: 'card not valid' });
+  await countPlace(request, env, deps, row.learner_id);
   const session = await learnerToken(
     env.SUPABASE_JWT_SECRET,
     row.learner_id,
@@ -222,6 +251,7 @@ async function learnAs(
       { learner_id: string; nickname: string; avatar: string; session_version: number }[] | null
   )?.[0];
   if (!row) return reply(403, { message: 'not your child' });
+  await countPlace(request, env, deps, row.learner_id);
   const session = await learnerToken(
     env.SUPABASE_JWT_SECRET,
     row.learner_id,
