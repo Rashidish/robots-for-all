@@ -37,6 +37,7 @@ describe('site settings (back-office spec §6.7)', () => {
       inventory: false,
       inventory_stored: false,
       caps_page: false,
+      use_counts: false,
       ai_lab: false
     });
   });

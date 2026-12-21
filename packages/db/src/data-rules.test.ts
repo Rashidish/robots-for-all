@@ -63,6 +63,8 @@ const ANON_FUNCTIONS = [
   'ticket_transfer_view',
   'transfer_ticket',
   'count_guide_events',
+  // IR-8a: devices, lesson and tool use and learning actions, counted from signed-out phones.
+  'count_use',
   'count_home_view',
   'count_prints',
   'count_voice_plays',

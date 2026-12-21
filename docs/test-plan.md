@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.22 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail
+> **Version:** 5.23 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -259,6 +259,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B530 | **A hand on the distance sensor** (EL-h2b2, a low-end phone at 360 px): in the lab, add a battery pack and the distance sensor, wire VCC and GND, then drag the hand with a finger. Does the hand follow the finger without the board panning or zooming? Does the reading change as you go, and is one Undo enough to put it back? With a micro:bit and a `read_analog` program on P0, does the number rise as the hand comes nearer? Is the slider in the part's panel easy to use with TalkBack? | |
 | B531 | **Place counts on the real site** (IR-7a; staging with the `place_counts` switch on after the lawyer's sign-off): sign in as an adult on a phone on mobile data and as a learner on school Wi-Fi. In the back office (database), does `place_counts` gain one row per person for this month with the country, province and city you expect (city may be the network's hub, not your town)? Sign in again: is nobody counted twice? Check that `adults` and `learners` hold only the month, and that nothing in the logs keeps the area against the account. |
 | B532 | **Where active users are** (IR-7b1; staging, after B531): in the back office, open Reports → *Where active users are* for this month, split by country and province, then by city within your province. Do the figures match B531, does every group under 10 sit in "Other", and does the page say *approximate*? Download the CSV: does it match the table? |
+| B533 | **Devices and use on the real site** (IR-8a; staging with the `use_counts` legal switch and site switch on after the lawyer's sign-off): on a phone with cleared storage, open the home page, then a lesson, then the code editor, twice each. In the database, does `use_counts` show one visited and one active device this month, one opening of that lesson and one use of the code editor today, with your area? Open them again tomorrow: do only the lesson and tool count again? Sign in for the first time on that phone: is one registered device counted? Check that nothing in the requests carries an account, cookie or device id. |
 | B529 | **Junior picture guide** (GD-c5, drafts preview): with a Grade R–2 child on a cheap phone, tap the pointing hand on Junior's code page with the speaker on. Can the child follow the finger from mission to play without reading? Is the finger in the right place on each control, also in the projector (big) view? With a screen reader, is each step read? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
@@ -740,6 +741,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.20 | 2026-12-20 | B530: a hand on the distance sensor (EL-h2b2) |
 | 5.21 | 2026-12-21 | B531: place counts on the real site (IR-7a) |
 | 5.22 | 2026-12-21 | B532: where active users are in the report builder (IR-7b1) |
+| 5.23 | 2026-12-21 | B533: devices and use on the real site (IR-8a) |
 | 5.19 | 2026-12-20 | B529: Junior picture guide (GD-c5) |
 | 5.18 | 2026-12-20 | B528: Meet your board for the Pico and ESP32 (MB-b3b2) |
 | 5.17 | 2026-12-20 | B527: Pico and ESP32 board maps (MB-b3b1) |

@@ -75,6 +75,8 @@ export const SUB_HELP: Record<string, string> = {
   'guides.counts': 'Anonymous counts of guides opened, finished and skipped (GD-12).',
   'junior.stories': 'Junior Stories: characters act out a story on a scene (MOD-g4c).',
   'lessons.caps_page': 'The CAPS reference page /caps/ and its links (off until further notice).',
+  'lessons.use_counts':
+    'Devices, lesson and tool use and learning actions counted anonymously (IR-8a; also needs the use_counts legal switch).',
   'lessons.answer_sheets': 'Answer sheets: the one-page printable sheet on each lesson (MOD-g4d).',
   'inventory.consumable_alerts':
     'Running-low alerts when a consumable falls to its reorder level (IN-4).',
