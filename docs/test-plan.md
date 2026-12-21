@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.31 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail
+> **Version:** 5.32 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -265,6 +265,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B536 | **Devices, use and boards report** (IR-8d1; staging with counts in `use_counts` and `board_counts`): open Reports → Devices, use and boards as a reports user and try each measure with its splits. Does every group under 10 merge into "Other" so no small group can be worked out, are devices shown apart from people, are expansion boards labelled as estimates, and does the CSV match the table? |
 | B537 | **Site suburbs** (IR-7b2a; staging with `place_counts` on): set a school's city and suburb on Organisations (try a street address: is it refused?), then sign in as a teacher and a learner of that school. Does Reports → Where active users are, *At their school or club*, split by suburb, show them there (or merged into "Other" while under 10), and a home learner not at all? |
 | B541 | **The chip check** (IR-8c2; staging with both `use_counts` switches on, once a published robot profile lists its chip's `detect` addresses): plug that expansion board into a micro:bit V2 and a V1, run an AI Lab sensor sender and connect in the AI Lab. Does the serial line show `rfa-i2c:` with the chip's address, does `board_seen` gain the pair as confirmed, and does `board_counts` show one connection (not two) and no extra expansion flash? Without the board, is nothing confirmed? |
+| B542 | **Partners and funders register** (FR-a; back office, staging): give a test account the *Fundraising* role; it sees *Partners and funders* and *Funders to check* and nothing new besides. Add a card by hand, then another with the same website (with `www.` or a path): the second joins the first with both sources. Choose its kind and labels, keep it from the queue, reject another with a reason, snooze a third. Add a funding call with an amount and a deadline in the next 30 days and check the score's parts change and *This month* lists it; move it along the pipeline and decline it (a reason is asked). Filter by fit tag and province (a national funder shows in every province). As an owner, download the CSV and open it in a spreadsheet: labels, not codes, and nothing runs as a formula. |
 | B540 | **Countries on the public page** (IR-7b2b3; drafts preview after publishing *Active users by where they connect from* split by kind): are the countries named in words, in English and isiZulu, and does a country under 10 say *fewer than 10*? |
 | B539 | **The province map** (IR-7b2b1; staging with `place_counts` on and a month of counts): open Reports → *Where active users are*. Is each province where you expect it, is a darker province really the larger one, do provinces under 10 show grey with no number, and can a screen reader read every province and its figure from the list? |
 | B538 | **Place and use on the public page** (IR-8d2; staging after a night's `build_stats` with both switches on): in the report builder, run *Active users by country and province* and *Devices that opened a lesson or tool* by province, publish one to the impact page and look at `/impact/` on the drafts preview. Are the provinces right, small provinces hidden, and do the words say the places are approximate and devices are not people? |
@@ -756,6 +757,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.27 | 2026-12-21 | B537: site suburbs (IR-7b2a) |
 | 5.28 | 2026-12-21 | B538: place and use on the public page (IR-8d2) |
 | 5.29 | 2026-12-21 | B539: the province map (IR-7b2b1) |
+| 5.32 | 2026-12-22 | B542: the partners and funders register (FR-a) |
 | 5.31 | 2026-12-21 | B541: the chip check (IR-8c2) |
 | 5.30 | 2026-12-21 | B540: countries on the public page (IR-7b2b3) |
 | 5.19 | 2026-12-20 | B529: Junior picture guide (GD-c5) |

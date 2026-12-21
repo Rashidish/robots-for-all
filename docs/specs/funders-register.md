@@ -103,7 +103,7 @@ Keep an up-to-date list of the foundations, companies, government bodies and int
 
 ## 12. Work plan (queued in `docs/next.md`)
 
-- FR-a: records, labels, pipeline, priority score, views, approval queue, back-office role (FR-1 to FR-10, FR-17 to FR-19, FR-26).
+- FR-a: records, labels, pipeline, priority score, views, approval queue, back-office role (FR-1 to FR-10, FR-17 to FR-19, FR-26). *(built 2026-12-22, migration 0355: cards are added by hand until the collectors come; the score's rules are fit = 1 + matching fit tags, size from the biggest open amount (none 1, under R50 000 2, under R250 000 3, under R1m 4, else 5), likelihood = 1, +2 when we have every paper they need, +1 for a past touch, +1 when they gave to similar groups, each at most 5; reports due come from Activity entries of the kind *Report due*)*
 - FR-b: collectors: feeds, page watcher, funding inbox, keyword and pattern rules, uploads, platform signals (FR-11 to FR-16).
 - FR-d: mailing list and newsletter links (FR-28 to FR-31), with newsletter NL-e.
 - FR-c: upkeep, reminders, templates and facts library, report pre-fill, weekly digest (FR-20 to FR-25).
