@@ -15,6 +15,29 @@
 - If an item is unclear or touches money, children's data or safety, stop and ask the owner (CLAUDE.md §9.9).
 - **CLAUDE.md versions:** only Claude Code bumps the version line and adds history rows (CLAUDE.md §9.11), so the two never collide. The planning chat lists its content changes below; Claude Code logs them in its next PR and removes them here.
 
+## Lanes (owner, 2026-12-21)
+
+To build faster, the queue runs in **four lanes at once**, each in its own Claude Code session (started by a scheduled task or by hand: "do the next item in Lane X"). The lanes override the order of the sections below; items not named in a lane keep their place and are taken after the lanes are done.
+
+**Rules for every lane**
+- Take the first item in your lane that is unticked, not marked ⏸ and not waiting on the owner, the lawyer or the planning chat; skip those and say why in the PR.
+- Pull `main` first and rebase before merging. Tick only your own lane's items in this file; never move, reword or delete another lane's lines.
+- **At most 10 queue items per PR** (no more combined PRs like #716, which dropped unbuilt items from this file).
+- Merge your own PR when "Lint, types, test, build" is green; if it conflicts, rebase on `main` and keep every line from both sides.
+
+**Lane A, launch: access and sign-in** (launch-critical: free at the core, CLAUDE.md §2.6)
+1. - [ ] **QUEUE-1: no item goes missing** (owner, 2026-12-21): a CI check (`scripts/queue.test.ts`) that compares `docs/next.md` with the base branch and fails when an unticked item (a `- [ ]` line with a bold ID) disappears or loses its ID without being ticked; a line may move. Public class.
+2. AP-a, AP-b, AP-c, AP-e, AP-d (access tiers and the profile for life), then JT-c3b (the Junior gate becomes a grown-up's sign-in), then MOD-c and MOD-g4.
+
+**Lane B, events**
+EV-FO (follow this event remotely), EV-PAY (hosts' own accounts, invoices and PCI), then the rest of EV-k and l3b when their conditions are met.
+
+**Lane C, back office and running the platform**
+FR-a, FR-b, FR-d and NL-e, NL-f, FR-c (partners and funders register, STEM Brief, Wider world), TB-g (after NL-e), then the resilience items in order: RS-b2b, RS-c, RS-d2b, RS-g3b, RS-g4b, RS-f, RS-h, RS-a; then IN-a3 once the planning chat answers.
+
+**Lane D, learning and the site**
+The rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cyber parents, adults and helper), GD-b3b, AI-e2b, PL-a5b, OV-a, VO-d2, EL-j2b, IR-8c2; then EL-i3b and AI-b2b once the planning chat answers.
+
 ## Tell marketing
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
