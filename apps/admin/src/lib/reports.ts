@@ -3,6 +3,7 @@
 // hides small groups (stats_cells, migrations 0039 and 0040); this file only shapes the page.
 import {
   impactProblems,
+  isCountryKind,
   PUBLIC_KINDS,
   PUBLIC_MEASURES,
   PUBLIC_SPLITS,
@@ -1012,6 +1013,7 @@ export function toSnapshot(
         (r) =>
           s !== 'kind' ||
           r.key === null ||
+          (isCountryKind(t.measure.id as PublicMeasure, s) && /^[a-z]{2}$/.test(r.key)) ||
           PUBLIC_KINDS[t.measure.id as PublicMeasure]?.includes(r.key)
       );
     out.push({
