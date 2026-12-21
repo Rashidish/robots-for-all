@@ -1,8 +1,10 @@
 ---
-// Device and use counts (impact reporting IR-8a, IR-36 to IR-38). BaseLayout renders this only
-// while the site switch use_counts is on, so its script is on no page while the switch is off.
+// Device and use counts (impact reporting IR-8a, IR-8b; IR-36 to IR-38). BaseLayout renders this
+// only while the site switch use_counts is on, so its script and marker are on no page while the
+// switch is off. The tools count learning actions only where the marker is (impact/actions.ts).
 ---
 
+<span hidden data-use-counts></span>
 <script>
   import '../impact/use-start';
 </script>

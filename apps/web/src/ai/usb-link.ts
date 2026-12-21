@@ -3,6 +3,7 @@
 // them. Readings from the sensor sender come in; the phone's guesses go out. Chrome or Edge only
 // (WebUSB). Nothing is stored.
 import type { Reading } from '../../../../packages/blocks/src/ai';
+import { countAction } from '../impact/actions';
 
 type Listener = (r: Reading) => void;
 let listeners: Listener[] = [];
@@ -23,13 +24,20 @@ export async function connect(): Promise<void> {
   ]);
   const usb = createUSBConnection();
   let kept = '';
+  let first = true;
   usb.addEventListener('serialdata', (e: { data: string }) => {
     const r = readSensorLines(kept, e.data);
     kept = r.rest;
+    // Impact reporting IR-8b: sensor readings shown, once a connection.
+    if (first && r.readings.length > 0) {
+      first = false;
+      countAction('sensor_reading');
+    }
     for (const reading of r.readings) listeners.forEach((l) => l(reading));
   });
   await usb.connect();
   link = usb;
+  countAction('board_connect');
 }
 
 /** Hears each reading the sensor sender prints; returns the way to stop listening. */

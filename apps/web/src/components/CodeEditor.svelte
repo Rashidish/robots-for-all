@@ -56,6 +56,7 @@
   import { delivers } from '../code/radio';
   import { CHANNEL, joinTabs } from '../code/radio-tabs';
   import { featureOn } from '../site';
+  import { countAction } from '../impact/actions';
   import simulatorBuild from '../../simulator.json';
   import '../code/toolbox.css';
   import { addVersion, writeDraft } from '../submit/versions';
@@ -957,6 +958,7 @@
       await usb.disconnect();
       progress = null;
       status = t('code_sent');
+      countAction('board_flash');
     } catch {
       progress = null;
       status = t('code_failed');
@@ -987,6 +989,7 @@
       });
       progress = null;
       status = t('code_sent_board').replace('{n}', name);
+      countAction('board_flash');
       // The board register (EL-k1): only while its legal switch is on, never the person.
       if (id)
         void import('../lab/boards')

@@ -80,6 +80,7 @@
   import { featureOn } from '../site';
   import { labPrograms, type Outputs, pinInputs, programCode, withOutputs } from '../lab/program';
   import { type GoalCheck, goalMet, goalWords } from '../lab/goal';
+  import { countAction } from '../impact/actions';
   import { type Guide, guidedStart, guideStep, itemBuilt, itemPoints } from '../lab/guide';
 
   interface Props {
@@ -401,6 +402,13 @@
   );
   const result = $derived(solve(shown));
   const met = $derived(goal ? goalMet(shown, goal, result) : []);
+  // Impact reporting IR-8b: the circuit working, each time every goal becomes met.
+  let allMet = false;
+  $effect(() => {
+    const now = met.length > 0 && met.every(Boolean);
+    if (now && !allMet) countAction('circuit_works');
+    allMet = now;
+  });
   /** The status bar (EL-23) and the lab's own warnings (EL-26). */
   const warned = $derived(warnings(circuit));
   const status = $derived(statusOf(circuit, result, past.length > 0));

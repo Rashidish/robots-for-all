@@ -2,6 +2,7 @@
   // The Robot tab (M4 spec step 2, FR-1–FR-7): a 2D world from above, driven by the robot calls
   // of the program running on the on-screen micro:bit. The world answers the robot's sensors.
   import { onDestroy, tick } from 'svelte';
+  import { countAction } from '../impact/actions';
   import type { RobotCall } from '../../../../packages/robots/src/index';
   import type { World } from '../../../../packages/sim/src/index';
   import { drawWorld } from '../code/world-draw';
@@ -262,7 +263,11 @@
     if (!link || !world) return;
     sinceSample = 0;
     sample = monitorSample(link.sim);
+    const before = missions.filter((m) => m.done).length;
     missions = missionList(link.sim);
+    // Impact reporting IR-8b: each mission finished in this run.
+    for (let i = missions.filter((m) => m.done).length; i > before; i--)
+      countAction('mission_finished');
     history = [...history, sample].slice(-GRAPH_SAMPLES);
     const p = link.sim.pose;
     readout = {

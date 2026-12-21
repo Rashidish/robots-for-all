@@ -1,8 +1,10 @@
 <script lang="ts">
   // The lab's serial window (electronics lab EL-29): what the running program prints, from the
   // on-screen micro:bit (passed in by LabMicrobit) or a real micro:bit over USB. Text, a live
-  // graph of up to 3 numbers per line, pause, clear and save as CSV on the phone. Nothing is sent
-  // anywhere; the last log stays on this phone for a hand-in (EL-31).
+  // graph of up to 3 numbers per line, pause, clear and save as CSV on the phone. What it prints is
+  // never sent anywhere; the last log stays on this phone for a hand-in (EL-31). With the use counts
+  // on (IR-8b), a real board connected and its first readings each add one anonymous count.
+  import { countAction } from '../impact/actions';
   import PanelHint from './PanelHint.svelte';
   import { onDestroy } from 'svelte';
   import { graphLines, serialCsv, type SerialLog } from '../lab/serial';
@@ -36,8 +38,15 @@
     try {
       const { createUSBConnection } = await import('@microbit/microbit-connection/usb');
       const usb = createUSBConnection();
-      usb.addEventListener('serialdata', (e: { data: string }) => onchunk(e.data));
+      let first = true;
+      usb.addEventListener('serialdata', (e: { data: string }) => {
+        // Impact reporting IR-8b: readings shown, once a connection.
+        if (first) countAction('sensor_reading');
+        first = false;
+        onchunk(e.data);
+      });
       await usb.connect();
+      countAction('board_connect');
       // The board register (EL-k1): only while its legal switch is on, never the person.
       void import('../lab/boards').then((b) => b.recordConnectedBoard(usb)).catch(() => undefined);
       link = usb;

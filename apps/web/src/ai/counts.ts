@@ -4,6 +4,7 @@
 // (voice/plays.ts): no session, no cookie, no account id, only "learner" or "adult" when someone
 // is signed in on the phone. Only the kind of model is sent: never samples, words, sounds or
 // pictures (AI-6). The counts feed impact reports (minimum group 10).
+import { countAction } from '../impact/actions';
 import { whoHint } from '../impact/prints';
 import type { AiTrainer } from './trainers';
 
@@ -74,6 +75,8 @@ export async function sendCounts(
 
 /** What this page has counted already, so training again or retesting adds nothing. */
 const counted = new Set<string>();
+/** The same, for the use counts' learning actions (IR-8b). */
+const used = new Set<string>();
 /** One send at a time, so two counts close together are never sent twice. */
 let sending: Promise<unknown> = Promise.resolve();
 
@@ -95,6 +98,11 @@ export function countAiModel(
   } = {}
 ): boolean {
   const key = `${item}.${kind}`;
+  // Impact reporting IR-8b: a model trained, once per page, under the use counts' own switch.
+  if (kind === 'trained' && !used.has(key)) {
+    used.add(key);
+    countAction('model_trained');
+  }
   const on =
     opts.on ??
     (typeof document !== 'undefined' && document.querySelector('[data-ai-counting]') !== null);
@@ -121,4 +129,5 @@ export function countAiModel(
 /** For tests: forget what this page has counted. */
 export function resetCounted(): void {
   counted.clear();
+  used.clear();
 }
