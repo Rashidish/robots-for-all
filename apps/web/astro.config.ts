@@ -140,7 +140,7 @@ export default defineConfig({
                 // the lab and the AI Lab: their own chunk, for the same reason.
                 name: 'use-counts',
                 priority: 14,
-                test: (id: string) => /[\\/]src[\\/]impact[\\/](use|actions)\.ts$/.test(id)
+                test: (id: string) => /[\\/]src[\\/]impact[\\/](use|actions|boards)\.ts$/.test(id)
               },
               {
                 name: 'controllers',

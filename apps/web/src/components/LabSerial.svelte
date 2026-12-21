@@ -5,6 +5,7 @@
   // never sent anywhere; the last log stays on this phone for a hand-in (EL-31). With the use counts
   // on (IR-8b), a real board connected and its first readings each add one anonymous count.
   import { countAction } from '../impact/actions';
+  import { countMicrobit } from '../impact/boards';
   import PanelHint from './PanelHint.svelte';
   import { onDestroy } from 'svelte';
   import { graphLines, serialCsv, type SerialLog } from '../lab/serial';
@@ -47,6 +48,7 @@
       });
       await usb.connect();
       countAction('board_connect');
+      countMicrobit('connect', usb);
       // The board register (EL-k1): only while its legal switch is on, never the person.
       void import('../lab/boards').then((b) => b.recordConnectedBoard(usb)).catch(() => undefined);
       link = usb;

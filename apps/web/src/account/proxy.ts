@@ -181,6 +181,8 @@ export const RPC = new Set([
   // Impact reporting IR-8a (migration 0345): devices, lesson and tool use and learning actions,
   // counted anonymously (nothing while the use_counts switches are off).
   'count_use',
+  'count_boards',
+  'board_month_code',
   // Electronics lab EL-k (migration 0222): a board's label on a teacher's class kit.
   'board_label',
   // Kit store KS-a2 (migration 0127): the kits on sale (nothing while kit_store is off).

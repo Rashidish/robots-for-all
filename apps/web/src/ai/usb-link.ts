@@ -4,6 +4,7 @@
 // (WebUSB). Nothing is stored.
 import type { Reading } from '../../../../packages/blocks/src/ai';
 import { countAction } from '../impact/actions';
+import { countMicrobit } from '../impact/boards';
 
 type Listener = (r: Reading) => void;
 let listeners: Listener[] = [];
@@ -38,6 +39,7 @@ export async function connect(): Promise<void> {
   await usb.connect();
   link = usb;
   countAction('board_connect');
+  countMicrobit('connect', usb);
 }
 
 /** Hears each reading the sensor sender prints; returns the way to stop listening. */
