@@ -10,6 +10,7 @@
   - ticks the item here (`[x]`, date, PR number) in the same PR;
   - marks the step *(built)* in the spec's work plan;
   - if the build had to change the plan, adds a dated note under **Notes from the build**.
+- **No item goes missing** (QUEUE-1): CI compares this file with the base branch and fails when an unticked item with a bold ID (`- [ ] **AP-a: …**`) is gone without being ticked; items may move. To take one out on purpose, add a line `Removed from the queue: ID, ID (why)`.
 - An item marked ⏸ is a stop. Claude Code finishes everything before it, then waits for the owner. The planning chat removes the ⏸ when the owner approves.
 - Anything only a person can check goes into `docs/test-plan.md`, as CLAUDE.md §9.10 says.
 - If an item is unclear or touches money, children's data or safety, stop and ask the owner (CLAUDE.md §9.9).
@@ -26,7 +27,7 @@ To build faster, the queue runs in **four lanes at once**, each in its own Claud
 - Merge your own PR when "Lint, types, test, build" is green; if it conflicts, rebase on `main` and keep every line from both sides.
 
 **Lane A, launch: access and sign-in** (launch-critical: free at the core, CLAUDE.md §2.6)
-1. - [ ] **QUEUE-1: no item goes missing** (owner, 2026-12-21): a CI check (`scripts/queue.test.ts`) that compares `docs/next.md` with the base branch and fails when an unticked item (a `- [ ]` line with a bold ID) disappears or loses its ID without being ticked; a line may move. Public class.
+1. - [x] **QUEUE-1: no item goes missing** (2026-12-21, #726) (owner, 2026-12-21): a CI check (`scripts/queue.test.ts`) that compares `docs/next.md` with the base branch and fails when an unticked item (a `- [ ]` line with a bold ID) disappears or loses its ID without being ticked; a line may move. Public class.
 2. AP-a, AP-b, AP-c, AP-e, AP-d (access tiers and the profile for life), then JT-c3b (the Junior gate becomes a grown-up's sign-in), then MOD-c and MOD-g4.
 
 **Lane B, events**

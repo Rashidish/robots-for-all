@@ -65,6 +65,14 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
+      - name: No queue item goes missing (QUEUE-1)
+        env:
+          RFA_QUEUE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          RFA_REQUIRE_QUEUE_BASE: '1'
+        run: |
+          case "$RFA_QUEUE_BASE" in ''|0000000000000000000000000000000000000000) echo "No base commit"; exit 0;; esac
+          git fetch --no-tags --depth=1 origin "$RFA_QUEUE_BASE"
+          npx vitest run scripts/queue.test.ts
       - name: On-screen micro:bit (cached; built from source when its version or patches change)
         id: simulator-cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
