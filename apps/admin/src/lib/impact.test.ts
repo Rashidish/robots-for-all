@@ -48,6 +48,26 @@ describe('publishing to the impact page (IR-6)', () => {
     expect(r.snapshot?.min_group).toBe(10);
   });
 
+  it('places by country: the kind is a two-letter code, anything else is left off (IR-7b2b3)', () => {
+    const r = toSnapshot(
+      spec('measure=active_users_place&split1=kind&period=year&value=2026'),
+      [
+        table('active_users_place', ['kind'], '2026-12', [
+          { cell: { kind: 'za' }, value: 900, suppressed: false },
+          { cell: { kind: 'bw' }, value: null, suppressed: true },
+          { cell: { kind: 'unknown' }, value: 40, suppressed: false }
+        ])
+      ],
+      10,
+      '2026-12-21'
+    );
+    expect(r.problems).toEqual([]);
+    expect(r.snapshot?.tables[0]?.rows).toEqual([
+      { key: 'za', value: 900 },
+      { key: 'bw', value: null }
+    ]);
+  });
+
   it('a total keeps one row, with numbers as text keys only for splits', () => {
     const r = toSnapshot(
       spec('measure=learners_enrolled&split1=quintile&period=year&value=2026'),

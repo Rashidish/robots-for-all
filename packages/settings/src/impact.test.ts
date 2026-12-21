@@ -69,6 +69,16 @@ describe('the impact page snapshot (IR-6)', () => {
           rows: [{ key: 'school', value: 20 }]
         },
         {
+          measure: 'active_users_place',
+          split: 'kind',
+          from: '2026-10-01',
+          to: '2026-12-31',
+          rows: [
+            { key: 'za', value: 20 },
+            { key: 'South Africa', value: 30 }
+          ]
+        },
+        {
           measure: 'prints',
           split: 'language',
           from: '2026-10-01',
@@ -90,6 +100,7 @@ describe('the impact page snapshot (IR-6)', () => {
     expect(impactProblems(bad)).toEqual([
       'prints by province: "Atlantis" has no words on the page',
       'learners_enrolled by kind: this measure has no kinds to show',
+      'active_users_place by kind: "South Africa" is not a country code',
       'prints by language: "Zulu!" is not a language code',
       'prints by language: "Zulu!" is not a language code',
       'prints by language: a value appears twice',

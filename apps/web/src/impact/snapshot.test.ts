@@ -6,7 +6,8 @@ const w: Words = {
   fewer: 'fewer than 10',
   quintile: (n) => `Quintile ${n}`,
   grade: (g) => (g === '0' ? 'Grade R' : `Grade ${g}`),
-  values: { 'gender:female': 'Female', 'gender:male': 'Male' }
+  values: { 'gender:female': 'Female', 'gender:male': 'Male' },
+  country: (c) => (c === 'za' ? 'South Africa' : c.toUpperCase())
 };
 const f = (n: number) => String(n);
 const range = { from: '2026-10-01', to: '2026-12-31' };
@@ -19,6 +20,10 @@ describe('impact page figures (IR-6)', () => {
     expect(valueLabel('language', 'zu', w)).toBe('isiZulu');
     expect(valueLabel('gender', 'female', w)).toBe('Female');
     expect(valueLabel('gender', null, w)).toBe('Not given');
+    // IR-7b2b3: the kind of a place measure is its country, named in words.
+    expect(valueLabel('kind', 'za', w, 'active_users_place')).toBe('South Africa');
+    expect(valueLabel('kind', 'za', w, 'devices_active')).toBe('South Africa');
+    expect(valueLabel('kind', 'school', w, 'organisations')).toBe('school');
   });
 
   it('bars: biggest first, hidden groups and not given last, hidden ones have no bar', () => {
