@@ -208,25 +208,28 @@ describe('booking sessions (EV-58)', () => {
 
 describe('Now and next (EV-58)', () => {
   it("today's sessions still to finish, for the big screen", async () => {
-    await session({
-      title: 'Over',
-      starts_at: new Date(Date.now() - 9 * 60_000).toISOString(),
-      ends_at: new Date(Date.now() - 6 * 60_000).toISOString()
-    });
-    await session({
-      title: 'Now on',
-      starts_at: new Date(Date.now() - 5 * 60_000).toISOString(),
-      ends_at: new Date(Date.now() + 5 * 60_000).toISOString()
-    });
-    await session({
-      title: 'Up next',
-      starts_at: new Date(Date.now() + 6 * 60_000).toISOString(),
-      ends_at: new Date(Date.now() + 8 * 60_000).toISOString()
-    });
+    const at = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+    await session({ title: 'Over', starts_at: at(-9), ends_at: at(-6) });
+    await session({ title: 'Now on', starts_at: at(-5), ends_at: at(5) });
+    await session({ title: 'Up next', starts_at: at(6), ends_at: at(8) });
+    // Only sessions that start on the venue's today count: just after the venue's midnight,
+    // 'Now on' started yesterday (and just before it, 'Up next' starts tomorrow).
+    const today = async (iso: string) =>
+      (
+        await one(
+          t.owner<{ ok: boolean }>(`select public.venue_day($1) = public.venue_day(now()) as ok`, [
+            iso
+          ])
+        )
+      ).ok;
+    const expected: string[] = [];
+    if (await today(at(-5))) expected.push('Now on');
+    if (await today(at(6))) expected.push('Up next');
+    expect(expected.length).toBeGreaterThan(0);
     const v = await one(
       t.anon<{ v: { title: string }[] | null }>(`select public.event_now_next($1) as v`, [comp])
     );
-    expect(v.v?.map((s) => s.title)).toEqual(['Now on', 'Up next']);
+    expect(v.v?.map((s) => s.title)).toEqual(expected);
     await t.owner(
       `update public.module_kind_defaults set is_on = false
         where module = 'event_programme' and kind = 'club'`
