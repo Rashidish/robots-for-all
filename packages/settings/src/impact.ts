@@ -17,7 +17,9 @@ export const PUBLIC_MEASURES = [
   'learning_gain',
   'adults_active',
   'organisations',
-  'paper_sheets'
+  'paper_sheets',
+  'active_users_place',
+  'devices_active'
 ] as const;
 export type PublicMeasure = (typeof PUBLIC_MEASURES)[number];
 
