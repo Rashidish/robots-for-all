@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.52 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.53 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -239,6 +239,10 @@ To report active users by place, our sign-in service reads the area Cloudflare d
 
 **Added (owner, 2026-12-20; IR-36 to IR-41):** devices that aren't signed in are counted once a month (visited, active, registered) using a note kept only in the browser's own storage, and lesson and tool use and learning actions are sent as one daily batch of counts with no ID. Physical boards are counted by reading a board's ID, scrambling it with a code that changes monthly, counting distinct values on the server and then deleting the values and the code; expansion boards are counted by the driver flashed with them. **For the lawyer:** whether the browser note needs consent or a cookie-style notice under POPIA or ECTA (it is never sent); whether a monthly scrambled board ID, deleted after counting, is personal information; the privacy notice wording for all of these counts.
 
+### 3.14 Build together mock-up video (owner exception, 2026-12-21; build together §6a)
+
+The mock-up video shows children's voice in Build together (teacher-enabled, *Your teacher can listen*, push to talk, *Report*) while `children_voice` is off. Every frame is labelled "Mock-up · voice not yet available", captions only, no children's voices in the audio, and it stays internal until the lawyer's sign-off on `children_voice` is recorded. Question for the lawyer: once signed off, may it be shown publicly with the label, and is any further wording needed (for example on consent and that sessions are never recorded)?
+
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 
 Robots For All provides the event software only. Every host, including each co-host, links its own merchant account at a South African payment provider; ticket, door and link payments land directly in that host's account at PayFast or Paystack (the host chooses); we never split a payment or take a fee from it, and invoice the host for our services as agreed (owner, 2026-12-21). Buyers pay on the provider's own checkout page by redirect, so no card data reaches us (PCI DSS v4.0.1, SAQ A). Behind `event_payments` and `event_payments_external`.
@@ -329,3 +333,4 @@ Questions for the lawyer:
 | 0.51 | 2026-12-20 | §3.12: devices not signed in, use counts and board counts added |
 
 | 0.52 | 2026-12-21 | §3.13: hosts' own money, co-hosts, invoices (no splits) and card payments (EV-72 to EV-79) |
+| 0.53 | 2026-12-21 | §3.14: Build together mock-up video (owner exception) |
