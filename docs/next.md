@@ -10,6 +10,7 @@
   - ticks the item here (`[x]`, date, PR number) in the same PR;
   - marks the step *(built)* in the spec's work plan;
   - if the build had to change the plan, adds a dated note under **Notes from the build**.
+- **No item goes missing** (QUEUE-1): CI fails when an unticked item (a `- [ ]` line with a bold ID) disappears or loses its ID without being ticked; lines may move. To drop an item on purpose, add a line `- Removed **<ID>**: <why, and who decided>` (`scripts/queue.test.ts`).
 - An item marked ⏸ is a stop. Claude Code finishes everything before it, then waits for the owner. The planning chat removes the ⏸ when the owner approves.
 - Anything only a person can check goes into `docs/test-plan.md`, as CLAUDE.md §9.10 says.
 - If an item is unclear or touches money, children's data or safety, stop and ask the owner (CLAUDE.md §9.9).
