@@ -132,7 +132,7 @@ describe('AI models in programs (AI-4)', () => {
   });
 });
 
-function runStub(source: string, scenario: Record<string, number | string>) {
+function runStub(source: string, scenario: Record<string, unknown>) {
   const dir = mkdtempSync(join(tmpdir(), 'rfa-ai-'));
   writeFileSync(join(dir, 'rfa_ai.py'), AI_PY);
   const script = fileURLToPath(new URL('../test-support/run_stub.py', import.meta.url));
@@ -172,6 +172,15 @@ describe('sensors from the micro:bit (AI-7, AI-10)', () => {
     expect(readSensorLines('', 'x'.repeat(300)).rest).toBe('');
   });
 
+  it('reads the I2C addresses the sender lists once (IR-8c2)', () => {
+    expect(readSensorLines('', 'rfa-i2c:25,64,112\n').chips).toEqual([25, 64, 112]);
+    expect(readSensorLines('', 'rfa-i2c:\n').chips).toEqual([]);
+    // Reserved addresses are left out; a bad line is ignored.
+    expect(readSensorLines('', 'rfa-i2c:3,64,127\n').chips).toEqual([64]);
+    expect(readSensorLines('', 'rfa-i2c:sixty\n').chips).toBeUndefined();
+    expect(readSensorLines('', 'rfa:1,2,3,4,5,6,7,8,9\n').chips).toBeUndefined();
+  });
+
   it('turns half a second of readings into six numbers', () => {
     const r: Reading = [0, 0, -1000, 255, 20, 51, 50000, 1, 0];
     const f = sensorFeatures([r, r]);
@@ -201,8 +210,16 @@ describe('sensors from the micro:bit (AI-7, AI-10)', () => {
         }
       ]
     } as unknown as Program;
-    const { printed } = runStub(toPython(sender), { limit_ms: 100, light: 40, sound: 9 });
+    const { printed } = runStub(toPython(sender), {
+      limit_ms: 100,
+      light: 40,
+      sound: 9,
+      i2c: [25, 64]
+    });
     expect(printed.length).toBeGreaterThan(2);
+    // The I2C addresses come once, first (IR-8c2).
+    expect(printed.filter((l) => l.startsWith('rfa-i2c:'))).toEqual(['rfa-i2c:25,64']);
+    expect(readSensorLines('', `${printed.join('\n')}\n`).chips).toEqual([25, 64]);
     expect(readSensorLines('', `${printed.join('\n')}\n`).readings[0]).toEqual([
       0, 0, -1024, 40, 21, 9, 50000, 0, 0
     ]);

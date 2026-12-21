@@ -37,6 +37,20 @@ describe('board counts on the phone (IR-8c)', () => {
     expect(store.m.get(BOARD_QUEUE_KEY)).not.toContain('9904');
   });
 
+  it('keeps a profile on a connection only when its chip was found (IR-8c2)', async () => {
+    const store = memory();
+    const code = async () => CODE;
+    const base = { kind: 'connect' as const, controller: 'microbit-v2' as const, id: '1234ABCD' };
+    await noteBoard(store, { ...base, profile: 'pca-board' }, code, DEC);
+    await noteBoard(store, { ...base, profile: 'pca-board', confirmed: true }, code, DEC);
+    const q = readBoardQueue(store);
+    expect(q.map((e) => [e.profile ?? null, e.confirmed ?? null, Boolean(e.scrambled)])).toEqual([
+      [null, null, true],
+      // The pair is new this month, so its scrambled value goes too.
+      ['pca-board', true, true]
+    ]);
+  });
+
   it('adds the scrambled value once a month, and the driver only on a micro:bit flash', async () => {
     const store = memory();
     let asked = 0;

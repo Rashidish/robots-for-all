@@ -119,6 +119,39 @@ describe('board counts (IR-8c)', () => {
     expect(seen[0]?.n).toBe(3);
   });
 
+  it('takes a profile on a connection only when its chip was found (IR-8c2)', async () => {
+    await switchesOn();
+    const [r] = await count([
+      // The chip check found the board: the pair waits in board_seen as confirmed.
+      {
+        kind: 'connect',
+        controller: 'microbit-v2',
+        profile: 'pca-board',
+        confirmed: true,
+        scrambled: S1
+      },
+      // No chip found: the profile is dropped, as before.
+      { kind: 'connect', controller: 'microbit-v2', profile: 'pca-board', scrambled: S2 },
+      // Only a micro:bit takes a robot profile.
+      { kind: 'connect', controller: 'pico', profile: 'pca-board', confirmed: true }
+    ]);
+    expect(r?.n).toBe(3);
+    // The chip check is neither an expansion flash nor a second connection.
+    const measures = (await rows()).map(
+      (x) => `${String(x['measure'])}:${String(x['controller'])}`
+    );
+    expect(measures).toEqual(['board_connects:microbit-v2', 'board_connects:pico']);
+    const pairs = await t.owner<{ profile: string | null; confirmed: boolean; scrambled: string }>(
+      `select profile, confirmed, scrambled from public.board_seen
+        order by scrambled, profile nulls first`
+    );
+    expect(pairs).toEqual([
+      { profile: null, confirmed: false, scrambled: S1 },
+      { profile: 'pca-board', confirmed: true, scrambled: S1 },
+      { profile: null, confirmed: false, scrambled: S2 }
+    ]);
+  });
+
   it('closes an old month: keeps the numbers, deletes the values and the code', async () => {
     await switchesOn();
     const last = `(date_trunc('month', current_date) - interval '1 month')::date`;
