@@ -236,6 +236,28 @@ describe('the sign-in service', () => {
     expect((await post('/signin/card', { secret: 'short' })).status).toBe(400);
   });
 
+  it('counts a signed-in learner by the request area, and signs in even if counting fails', async () => {
+    // Impact reporting IR-31 (migration 0343): the area Cloudflare gives, never the address.
+    const request = new Request('https://robotsforall.org.za/signin/card', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '198.51.100.7' },
+      body: JSON.stringify({ secret: CARD })
+    });
+    Object.defineProperty(request, 'cf', {
+      value: { country: 'ZA', region: 'Gauteng', city: 'Soweto', latitude: '-26.2' }
+    });
+    const res = await handle(request, env, { fetch: fakeFetch, now: () => NOW });
+    expect(res.status).toBe(200);
+    expect(calls.find((c) => c.fn === 'count_learner_place')?.body).toEqual({
+      p_learner: LEARNER,
+      p_area: { country: 'ZA', region: 'Gauteng', city: 'Soweto' }
+    });
+    // Without an area (local runs, tests) nothing is sent.
+    calls = [];
+    expect((await post('/signin/card', { secret: CARD })).status).toBe(200);
+    expect(calls.some((c) => c.fn === 'count_learner_place')).toBe(false);
+  });
+
   it('"Learn as <child>": with the parent’s own session, for their own child only', async () => {
     const as = (token: string | null, e: Env = { ...env, SUPABASE_ANON_KEY: 'anon' }) =>
       handle(

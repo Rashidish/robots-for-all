@@ -870,3 +870,26 @@ export const FORWARDED_HEADERS = [
   'accept-profile',
   'content-profile'
 ] as const;
+
+/** What Cloudflare tells a Function about where a request came from (request.cf). */
+export interface RequestArea {
+  country?: unknown;
+  region?: unknown;
+  city?: unknown;
+}
+
+/**
+ * The x-rfa-area header for the database (impact reporting IR-31, migration 0343): the request's
+ * country, region and city as JSON, with anything outside plain ASCII escaped so the header stays
+ * valid. Null when Cloudflare gave no country. The database counts the area and drops it.
+ */
+export function areaHeader(cf: RequestArea | undefined): string | null {
+  const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : null);
+  const country = text(cf?.country);
+  if (!country || !/^[A-Z]{2}$/.test(country)) return null;
+  const json = JSON.stringify({ country, region: text(cf?.region), city: text(cf?.city) });
+  return json.replace(
+    /[^\x20-\x7e]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`
+  );
+}
