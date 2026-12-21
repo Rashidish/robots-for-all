@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { countAction, countTool } from '../impact/actions';
   // The on-screen micro:bit (M3 spec step 4, ADR-0006): the micro:bit Foundation's MicroPython
   // simulator, built from source and served from our own site, in a same-origin iframe. It runs
   // the same MicroPython as a real micro:bit V2, for blocks and typed Python alike.
@@ -241,6 +242,11 @@
     wanted = true;
     const current = files();
     if (!current) return;
+    // Impact reporting IR-8b: a run the learner asked for, and the simulator used today.
+    if (fromTap) {
+      countAction('program_run');
+      countTool('simulator');
+    }
     try {
       let context: AudioContext | undefined;
       if (fromTap) {

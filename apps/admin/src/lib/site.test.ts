@@ -38,6 +38,7 @@ describe('Configuration → Site', () => {
             'feature_inventory',
             'feature_inventory_stored',
             'feature_caps_page',
+            'feature_use_counts',
             'feature_ai_lab'
           ].includes(k)
       )

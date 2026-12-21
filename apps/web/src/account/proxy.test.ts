@@ -69,7 +69,12 @@ describe('every database function the pages call is allowed', () => {
     walk(join(import.meta.dirname, '..'));
     const called = new Set<string>();
     for (const f of files) {
-      for (const m of readFileSync(f, 'utf8').matchAll(/\.rpc(?:<[^>]*>)?\(\s*'([a-z_]+)'/g)) {
+      const text = readFileSync(f, 'utf8');
+      for (const m of text.matchAll(/\.rpc(?:<[^>]*>)?\(\s*'([a-z_]+)'/g)) {
+        if (m[1]) called.add(m[1]);
+      }
+      // Calls made with fetch, such as the anonymous counters.
+      for (const m of text.matchAll(/\/db\/rest\/v1\/rpc\/([a-z_]+)/g)) {
         if (m[1]) called.add(m[1]);
       }
     }

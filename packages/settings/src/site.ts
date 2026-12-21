@@ -114,7 +114,11 @@ export const FEATURES = [
   // ai_lab module's platform switch on the site; off until its trainers are in), and the Junior
   // tab's (the junior module's; on).
   'ai_lab',
-  'junior'
+  'junior',
+  // Impact reporting IR-8a (migration 0345): devices, lesson and tool use and learning actions,
+  // counted anonymously from the phone (a sub-switch of the lessons module; off until the lawyer
+  // signs off §3.12, like the use_counts legal switch the server checks).
+  'use_counts'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

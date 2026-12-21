@@ -136,6 +136,13 @@ export default defineConfig({
                 test: (id: string) => /[\\/]src[\\/](site|withdrawn)\.ts$/.test(id)
               },
               {
+                // The use counts (impact reporting IR-8b), shared by the editor, the simulator,
+                // the lab and the AI Lab: their own chunk, for the same reason.
+                name: 'use-counts',
+                priority: 14,
+                test: (id: string) => /[\\/]src[\\/]impact[\\/](use|actions|boards)\.ts$/.test(id)
+              },
+              {
                 name: 'controllers',
                 priority: 14,
                 test: (id: string) => /[\\/]src[\\/]lab[\\/](controllers|profiles)\.ts$/.test(id)

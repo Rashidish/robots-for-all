@@ -319,6 +319,72 @@ export const MEASURES: readonly Measure[] = [
     splits: ['item', 'kind', ...LEARNER_SPLITS],
     counting: 'month'
   },
+  // Where people are and how the tools are used (IR-8d2, migration 0349): counts with no person
+  // behind them, rolled up nightly. Kind is the country (za, na…); Province only for South Africa.
+  {
+    id: 'active_users_place',
+    label: 'Active users by country and province',
+    definition:
+      'Learners and adults active in the month, each counted once, by the country (Kind) and province their connection came from (approximate; IR-7a). User type: learner or adult. Only while the place_counts legal switch is on.',
+    splits: ['kind', 'province', 'user_type'],
+    counting: 'month'
+  },
+  {
+    id: 'devices_active',
+    label: 'Devices that opened a lesson or tool',
+    definition:
+      'Phones and computers that opened a lesson or tool in the month, each once (IR-8a). Devices are never added to people. User type: account (someone was signed in) or anonymous. Only while the use_counts switches are on.',
+    splits: ['kind', 'province', 'user_type'],
+    counting: 'month'
+  },
+  {
+    id: 'devices_visited',
+    label: 'Devices that visited',
+    definition:
+      'Phones and computers that opened any page in the month, each once (IR-8a). User type: account or anonymous.',
+    splits: ['kind', 'province', 'user_type'],
+    counting: 'month'
+  },
+  {
+    id: 'lesson_opens',
+    label: 'Lesson opens',
+    definition:
+      'Lessons opened (Item), once a device a day, added up over the month (IR-8a). User type: account or anonymous.',
+    splits: ['item', 'kind', 'province', 'user_type'],
+    counting: 'month'
+  },
+  {
+    id: 'tool_uses',
+    label: 'Tool uses',
+    definition:
+      'Tools used (Item: code, simulator, lab, ai-lab, junior, machines, electronics, cyber), once a device a day, added up over the month (IR-8a).',
+    splits: ['item', 'kind', 'province', 'user_type'],
+    counting: 'month'
+  },
+  {
+    id: 'hardware_share',
+    label: 'Real board or simulator',
+    definition:
+      'Programs sent to a real board (Item: board) against runs tapped in the simulator (Item: simulator) in the month (IR-8b).',
+    splits: ['item', 'kind', 'province', 'user_type'],
+    counting: 'month'
+  },
+  {
+    id: 'board_flashes',
+    label: 'Programs sent to a board, by board',
+    definition:
+      'Programs sent to a board in the month by the kind of board (Item: microbit-v1, microbit-v2, pico, esp32; IR-8c).',
+    splits: ['item', 'kind', 'province'],
+    counting: 'month'
+  },
+  {
+    id: 'boards_in_use',
+    label: 'Distinct boards in use',
+    definition:
+      'Different boards used in the month (Item: the kind of board), counted from scrambled IDs that are deleted when the month closes (IR-8c). Last month is complete once the new month has begun.',
+    splits: ['item', 'kind', 'province'],
+    counting: 'month'
+  },
   {
     id: 'adults_active',
     label: 'Teachers, coaches and parents active',

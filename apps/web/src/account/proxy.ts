@@ -176,6 +176,15 @@ export const RPC = new Set([
   'count_voice_plays',
   // AI Lab AI-26 (migration 0280): models trained, counted anonymously.
   'count_ai_models',
+  // Guides GD-12 (migration 0269): guides opened, finished and skipped, counted anonymously.
+  'count_guide_events',
+  // Impact reporting IR-8a (migration 0345): devices, lesson and tool use and learning actions,
+  // counted anonymously (nothing while the use_counts switches are off).
+  'count_use',
+  'count_boards',
+  'board_month_code',
+  // Electronics lab EL-k (migration 0222): a board's label on a teacher's class kit.
+  'board_label',
   // Kit store KS-a2 (migration 0127): the kits on sale (nothing while kit_store is off).
   'store_kits',
   // Kit store KS-a3 (migration 0128): quotes for signed-in adults.

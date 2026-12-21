@@ -47,6 +47,7 @@
     "guides_counts": true,
     "caps_page": false,
     "ai_lab": false,
-    "junior": true
+    "junior": true,
+    "use_counts": false
   }
 }

@@ -49,13 +49,15 @@
     type AiProgramModel
   } from '../../../../packages/blocks/src/ai';
   import { senderProgram, takeForCode, starterProgram } from '../ai/to-code';
-  import { modulesFor } from '../code/robot';
+  import { DEFAULT_PROFILE, modulesFor } from '../code/robot';
   import type { ControllerProfile } from '../lab/controllers';
   import Simulator from './Simulator.svelte';
   import BoardSetup from './BoardSetup.svelte';
   import { delivers } from '../code/radio';
   import { CHANNEL, joinTabs } from '../code/radio-tabs';
   import { featureOn } from '../site';
+  import { countAction } from '../impact/actions';
+  import { countBoard, countMicrobit } from '../impact/boards';
   import simulatorBuild from '../../simulator.json';
   import '../code/toolbox.css';
   import { addVersion, writeDraft } from '../submit/versions';
@@ -954,9 +956,12 @@
             progress = Math.round(percentage * (percentage <= 1 ? 100 : 1));
         }
       });
+      // Impact reporting IR-8c: the board type, the robot profile's driver and the scrambled ID.
+      countMicrobit('flash', usb, DEFAULT_PROFILE.id);
       await usb.disconnect();
       progress = null;
       status = t('code_sent');
+      countAction('board_flash');
     } catch {
       progress = null;
       status = t('code_failed');
@@ -987,6 +992,8 @@
       });
       progress = null;
       status = t('code_sent_board').replace('{n}', name);
+      countAction('board_flash');
+      countBoard({ kind: 'flash', controller: model, id });
       // The board register (EL-k1): only while its legal switch is on, never the person.
       if (id)
         void import('../lab/boards')

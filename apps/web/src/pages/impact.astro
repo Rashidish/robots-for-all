@@ -69,7 +69,9 @@ const MEASURE: Record<PublicMeasure, () => string> = {
   learning_gain: m.impact_measure_learning_gain,
   adults_active: m.impact_measure_adults_active,
   organisations: m.impact_measure_organisations,
-  paper_sheets: m.impact_measure_paper_sheets
+  paper_sheets: m.impact_measure_paper_sheets,
+  active_users_place: m.impact_measure_active_users_place,
+  devices_active: m.impact_measure_devices_active
 };
 const ABOUT: Record<PublicMeasure, () => string> = {
   learners_enrolled: m.impact_about_learners_enrolled,
@@ -83,7 +85,9 @@ const ABOUT: Record<PublicMeasure, () => string> = {
   learning_gain: m.impact_about_learning_gain,
   adults_active: m.impact_about_adults_active,
   organisations: m.impact_about_organisations,
-  paper_sheets: m.impact_about_paper_sheets
+  paper_sheets: m.impact_about_paper_sheets,
+  active_users_place: m.impact_about_active_users_place,
+  devices_active: m.impact_about_devices_active
 };
 const BY: Record<PublicSplit, () => string> = {
   province: m.impact_by_province,

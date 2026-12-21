@@ -38,6 +38,9 @@ export interface OrganisationRow {
   kind: OrganisationKind;
   name: string;
   province: string | null;
+  /** The site's city and suburb (IR-7b2a), never the street. */
+  city?: string | null;
+  suburb?: string | null;
   emis: string | null;
   register_no: string | null;
   registered: boolean;

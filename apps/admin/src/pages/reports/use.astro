@@ -1,0 +1,149 @@
+---
+// Reports → Devices, use and boards (impact reporting IR-8d1, IR-41; migration 0347): one month of
+// one measure: devices (never added to people), lesson opens, tool uses, learning actions, the
+// share of real boards against the simulator, and boards by type and driver. Anonymous counts:
+// "signed in" only says whether someone was signed in on the phone. Any group under the minimum
+// is merged into "other" by the database. Counting only happens while both use_counts switches
+// are on.
+import Admin from '../../layouts/Admin.astro';
+import { canRunReports } from '../../lib/roles';
+import {
+  isEstimate,
+  shownUse,
+  splitsFor,
+  type UseCell,
+  USE_MEASURES,
+  USE_SPLIT_LABELS,
+  useQuery
+} from '../../lib/use-report';
+
+const { supabase, roles } = Astro.locals;
+if (!canRunReports(roles)) return Astro.redirect('/', 303);
+
+const q = useQuery(Astro.url.searchParams, new Date().toISOString().slice(0, 10));
+const [minRes, switchRes, res] = await Promise.all([
+  supabase.rpc('report_min_group'),
+  supabase.rpc('legal_switch_on', { p_key: 'use_counts' }),
+  supabase.rpc('use_cells', {
+    p_measure: q.measure,
+    p_month: `${q.month}-01`,
+    p_splits: q.splits,
+    p_filters: q.filters
+  })
+]);
+const min = Number(minRes.data ?? 10);
+const counting = switchRes.data === true;
+const rows = (res.data ?? []) as UseCell[];
+if (res.error) Astro.response.status = 400;
+const allowed = splitsFor(q.measure);
+const csv = `/reports/use-csv/?${Astro.url.searchParams.toString()}`;
+const n = (r: UseCell) =>
+  r.suppressed || r.value === null ? `fewer than ${min}` : r.value.toLocaleString('en-ZA');
+---
+
+<Admin title="Devices, use and boards">
+  {res.error && (
+    <p class="error" role="alert">
+      {res.error.message}
+    </p>
+  )}
+  <p>
+    <a href="/reports/">← Reports</a>
+  </p>
+  <p>
+    Counts from phones and computers, with no account, device or person behind them. Devices are
+    counted once a month and never added to people. Places come from the connection and are
+    <strong>approximate</strong>. Distinct boards appear once the month has closed, and expansion
+    boards are <strong>estimates</strong>. Any group under {min} is merged into "Other".
+  </p>
+  {!counting && (
+    <p class="notice" role="status">
+      Not counting yet: the <code>use_counts</code> legal switch is off until the lawyer signs it
+      off (Legal switches), and the lessons module's <code>use_counts</code> switch must be on too.
+    </p>
+  )}
+
+  <form method="get" action="/reports/use/">
+    <label>
+      Measure
+      <select name="measure">
+        {Object.entries(USE_MEASURES).map(([k, label]) => (
+          <option value={k} selected={q.measure === k}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Month <input type="month" name="month" value={q.month} required />
+    </label>
+    <fieldset>
+      <legend>Split by (up to three; choose Show after changing the measure)</legend>
+      {allowed.map((s) => (
+        <label>
+          <input type="checkbox" name="split" value={s} checked={q.splits.includes(s)} />
+          {USE_SPLIT_LABELS[s]}
+        </label>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>Only</legend>
+      <label>
+        Country (two letters){' '}
+        <input
+          type="text"
+          name="f_country"
+          maxlength="2"
+          pattern="[A-Za-z]{2}"
+          value={q.filters.country ?? ''}
+        />
+      </label>
+      <label>
+        Province or state{' '}
+        <input type="text" name="f_region" maxlength="60" value={q.filters.region ?? ''} />
+      </label>
+      {allowed.includes('item') && (
+        <label>
+          Lesson, tool or action{' '}
+          <input type="text" name="f_item" maxlength="60" value={q.filters.item ?? ''} />
+        </label>
+      )}
+    </fieldset>
+    <button type="submit">Show</button>
+  </form>
+
+  <section aria-labelledby="use-title">
+    <h2 id="use-title">
+      {USE_MEASURES[q.measure]}, {q.month}
+    </h2>
+    {rows.length === 0 ? (
+      <p>Nothing counted for this measure in this month.</p>
+    ) : (
+      <>
+        <table>
+          <thead>
+            <tr>
+              {q.splits.map((s) => (
+                <th scope="col">{USE_SPLIT_LABELS[s]}</th>
+              ))}
+              <th scope="col">{isEstimate(q.measure) ? 'Count (estimate)' : 'Count'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                {q.splits.map((s) => (
+                  <td>{shownUse(s, r.cell[s])}</td>
+                ))}
+                <td>{n(r)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          <a href={csv}>Download CSV</a>
+        </p>
+      </>
+    )}
+  </section>
+</Admin>

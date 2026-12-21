@@ -76,6 +76,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'AI Lab: the /ai/ tab, its home tile, lessons and blocks (AI-3; off until its trainers are in)',
   junior: 'The Junior tab for Grades R–2: /junior/, its home tile and Junior lessons (AI-3, JT-1)',
   junior_stories: 'Junior Stories: characters act out a story on a scene (MOD-g4c)',
+  use_counts:
+    'Devices, lesson and tool use and learning actions counted anonymously from phones (impact reporting IR-8a; off until the lawyer signs off; the use_counts legal switch is checked by the server too)',
   caps_page:
     'The CAPS reference page /caps/ and its links (owner, 2026-12-17: off until further notice; off hides it on the drafts preview too)',
   answer_sheets: 'Answer sheets: the printable sheet link on each lesson page (MOD-g4d)',
