@@ -9,6 +9,7 @@ import {
   sendDistrictMail,
   queueLiveReminders,
   sendDue,
+  sendEnquiryMail,
   sendFoundationReportMail,
   sendNewsletterConfirmations,
   sendNewsletterAlerts,
@@ -38,6 +39,7 @@ export default {
               .then(() => sendDue(env, deps)),
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
+        sendEnquiryMail(env, deps),
         Promise.allSettled([
           recordDatabaseFigures(env, deps),
           recordCloudflareFigures(env, deps)
