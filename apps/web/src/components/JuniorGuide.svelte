@@ -4,11 +4,10 @@
   // is read out by Junior's own voice (when the speaker is on) and given to screen readers, so a
   // grown-up or a screen reader still has the words. Opened by the pointing-hand button; never
   // starts by itself. Steps whose control isn't on screen for this mission are skipped.
-  import { iconSvg } from '../brand-icons';
-  import type { PageGuide } from '../../../../packages/ui/src/guide';
+  import type { JuniorPageGuide } from '../junior/guide';
 
   interface Props {
-    guide: PageGuide;
+    guide: JuniorPageGuide;
     /** Where the controls are (Junior's root). */
     root: HTMLElement | undefined;
     /** Says the step's sentence (Junior's voice and its live region). */
@@ -87,14 +86,14 @@
   data-testid="junior-guide-open"
 >
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon -->
-  {@html iconSvg('point')}
+  {@html guide.icons.point}
 </button>
 
 {#if step !== null}
   <div class="ring" bind:this={ring} aria-hidden="true" data-testid="junior-guide-ring"></div>
   <div class="finger" bind:this={finger} aria-hidden="true" data-testid="junior-guide-finger">
     <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon -->
-    {@html iconSvg('point')}
+    {@html guide.icons.point}
   </div>
   <div class="bar" role="group" aria-label={guide.title} data-testid="junior-guide">
     <span class="dots" aria-hidden="true">
@@ -113,7 +112,7 @@
       data-testid="junior-guide-next"
     >
       <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon -->
-      {@html iconSvg('next')}
+      {@html guide.icons.next}
     </button>
   </div>
 {/if}

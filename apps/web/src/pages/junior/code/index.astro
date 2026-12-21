@@ -9,6 +9,8 @@ import { getPartCards } from '../../../junior/part-cards';
 import { pageVoice } from '../../../voice/page-voice';
 import { featureOn } from '../../../site';
 import { toolGuides } from '../../../guides/load';
+import { iconSvg } from '../../../brand-icons';
+import type { JuniorPageGuide } from '../../../junior/guide';
 
 // The page needs the boards and programs, not the planning facts (grades, term, CAPS codes): those
 // are for teachers (the build checks them; teacher tools list them), and leaving them out keeps the
@@ -26,10 +28,13 @@ const missionsForPage = juniorMissions().map((m) => {
 const voice = pageVoice(pageLang());
 // The picture guide (guides GD-c5): its words are read aloud and given to screen readers only.
 const words = m as unknown as Record<string, (() => string) | undefined>;
-const guide =
-  toolGuides('junior', __RFA_SHOW_DRAFTS__, (key) => words[key]?.() ?? key).find(
-    (g) => g.kind === 'tour'
-  ) ?? null;
+// Its two icons are drawn here, so the page doesn't ship every brand icon.
+const tour = toolGuides('junior', __RFA_SHOW_DRAFTS__, (key) => words[key]?.() ?? key).find(
+  (g) => g.kind === 'tour'
+);
+const guide: JuniorPageGuide | null = tour
+  ? { ...tour, icons: { point: iconSvg('point'), next: iconSvg('next') } }
+  : null;
 const SERVER_ONLY = new Set([
   'junior_title',
   'junior_intro',
@@ -133,14 +138,14 @@ const escapeText = (text: string) =>
 
 <script>
   import type { Mission } from '../../../../../../packages/sim/src/junior';
-  import type { PageGuide } from '../../../../../../packages/ui/src/guide';
+  import type { JuniorPageGuide } from '../../../junior/guide';
   const target = document.getElementById('junior');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const missions = JSON.parse(target.dataset['missions'] ?? '[]') as Mission[];
     const language = target.dataset['language'] ?? 'en';
     const voice = target.dataset['voice'] ? JSON.parse(target.dataset['voice']) : undefined;
-    const guide = JSON.parse(target.dataset['guide'] ?? 'null') as PageGuide | null;
+    const guide = JSON.parse(target.dataset['guide'] ?? 'null') as JuniorPageGuide | null;
     void import('../../../junior/start').then(({ start }) =>
       start(target, labels, missions, language, voice, guide)
     );

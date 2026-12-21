@@ -3,7 +3,7 @@ import { mount } from 'svelte';
 import Junior from '../components/Junior.svelte';
 import type { PageVoice } from '../voice/clip-speaker';
 import type { Mission } from '../../../../packages/sim/src/junior';
-import type { PageGuide } from '../../../../packages/ui/src/guide';
+import type { JuniorPageGuide } from './guide';
 
 export function start(
   target: HTMLElement,
@@ -11,7 +11,7 @@ export function start(
   missions: Mission[],
   language: string,
   voice?: PageVoice,
-  guide: PageGuide | null = null
+  guide: JuniorPageGuide | null = null
 ): void {
   target.replaceChildren();
   mount(Junior, {

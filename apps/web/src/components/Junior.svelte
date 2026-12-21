@@ -5,7 +5,7 @@
   // No dragging and no reading: every block has a picture, a colour and a spoken name. The program
   // runs one step at a time with the current block lit up (FR-3). Stars are kept on this phone.
   import JuniorGuide from './JuniorGuide.svelte';
-  import type { PageGuide } from '../../../../packages/ui/src/guide';
+  import type { JuniorPageGuide } from '../junior/guide';
   import { onMount } from 'svelte';
   import { browserClock, browserLog, browserSpeaker, oneVoice } from '../junior/one-voice';
   import { clipSpeaker, type PageVoice } from '../voice/clip-speaker';
@@ -59,7 +59,7 @@
      */
     voice?: PageVoice;
     /** The picture guide (guides GD-c5), or null when this build has none. */
-    guide?: PageGuide | null;
+    guide?: JuniorPageGuide | null;
   }
   let {
     labels,
