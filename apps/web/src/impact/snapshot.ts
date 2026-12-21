@@ -5,6 +5,7 @@ import raw from '../../../../content/site/impact.json';
 import languages from '../../../../content/i18n/languages.json';
 import {
   buildImpact,
+  isCountryKind,
   type ImpactSnapshot,
   type ImpactTable,
   type PublicSplit
@@ -18,6 +19,8 @@ export interface Words {
   fewer: string;
   quintile: (n: string) => string;
   grade: (g: string) => string;
+  /** A country's name from its two-letter code (IR-7b2b3), in the page's language. */
+  country: (code: string) => string;
   /** Keyed by split value (gender, area, age band, kind). */
   values: Readonly<Record<string, string>>;
 }
@@ -25,8 +28,14 @@ export interface Words {
 const LANGUAGE_NAMES = new Map(languages.languages.map((l) => [l.code, l.native] as const));
 
 /** A split value as words on the page. */
-export function valueLabel(split: PublicSplit, key: string | null, w: Words): string {
+export function valueLabel(
+  split: PublicSplit,
+  key: string | null,
+  w: Words,
+  measure?: ImpactTable['measure']
+): string {
   if (key === null) return w.notGiven;
+  if (measure && isCountryKind(measure, split)) return w.country(key);
   if (split === 'province') return key;
   if (split === 'quintile') return w.quintile(key);
   if (split === 'grade') return w.grade(key);
@@ -55,7 +64,7 @@ export function bars(t: ImpactTable, w: Words, format: (n: number) => string): B
         String(a.key).localeCompare(String(b.key))
     )
     .map((r) => ({
-      label: valueLabel(split, r.key, w),
+      label: valueLabel(split, r.key, w, t.measure),
       shown: r.value === null ? w.fewer : format(r.value),
       percent: r.value === null ? 0 : Math.round((r.value / top) * 100)
     }));

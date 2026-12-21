@@ -5,7 +5,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { m, pageLang } from '../i18n';
 import { bars, loadImpact, totalShown, type Words } from '../impact/snapshot';
-import type { PublicMeasure, PublicSplit } from '../../../../packages/settings/src/impact';
+import {
+  isCountryKind,
+  type PublicMeasure,
+  type PublicSplit
+} from '../../../../packages/settings/src/impact';
 
 const snapshot = loadImpact();
 const min = snapshot?.min_group ?? 10;
@@ -19,8 +23,11 @@ const day = (d: string) =>
     timeZone: 'UTC'
   });
 
+// Country names from the runtime's own data, in the page's language (IR-7b2b3).
+const countryNames = new Intl.DisplayNames([lang, 'en'], { type: 'region' });
 const words: Words = {
   notGiven: m.impact_not_given(),
+  country: (code) => countryNames.of(code.toUpperCase()) ?? code.toUpperCase(),
   fewer: m.impact_fewer({ n: String(min) }),
   quintile: (n) => m.impact_quintile({ n }),
   grade: (g) => (g === '0' ? m.impact_grade_r() : m.impact_grade({ grade: g })),
@@ -130,7 +137,8 @@ const period = (t: { from: string; to: string }) =>
       {charts.map((t) => (
         <section class="chart">
           <h2>
-            {MEASURE[t.measure]()}, {t.split && BY[t.split]()}
+            {MEASURE[t.measure]()},{' '}
+            {isCountryKind(t.measure, t.split) ? m.impact_by_country() : t.split && BY[t.split]()}
           </h2>
           <p class="muted">{period(t)}</p>
           <table>

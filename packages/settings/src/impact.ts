@@ -48,6 +48,19 @@ export const PUBLIC_KINDS: Partial<Record<PublicMeasure, readonly string[]>> = {
   paper_sheets: ['handbook', 'slides', 'answer_sheet', 'template', 'mission_sheet']
 };
 
+/**
+ * IR-7b2b3: measures whose kind is the country (stats_daily keeps it as a lower-case ISO code);
+ * the page names each country in words in its own language.
+ */
+export const COUNTRY_KIND_MEASURES: readonly PublicMeasure[] = [
+  'active_users_place',
+  'devices_active'
+];
+
+/** True when a table's kind split is the country. */
+export const isCountryKind = (measure: PublicMeasure, split: PublicSplit | null): boolean =>
+  split === 'kind' && COUNTRY_KIND_MEASURES.includes(measure);
+
 /** Split values with words on the page; province names are proper nouns and stay as they are. */
 export const PUBLIC_VALUES: Partial<Record<PublicSplit, readonly string[]>> = {
   province: [
@@ -129,6 +142,10 @@ export function impactProblems(s: ImpactSnapshot): string[] {
         out.push(`${name}: ${r.value} is under the minimum group size (${s.min_group})`);
       if (t.split === null && r.key !== null) out.push(`${name}: a total has no key`);
       if (t.split === null || r.key === null) continue;
+      if (isCountryKind(t.measure, t.split)) {
+        if (!/^[a-z]{2}$/.test(r.key)) out.push(`${name}: "${r.key}" is not a country code`);
+        continue;
+      }
       const allowed =
         t.split === 'kind'
           ? PUBLIC_KINDS[t.measure]
