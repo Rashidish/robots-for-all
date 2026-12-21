@@ -80,4 +80,27 @@ describe('partner enquiries', () => {
     );
     expect(audit).toHaveLength(1);
   });
+
+  it('emails only enquiries sent after emailing went on, each once (FP-2)', async () => {
+    await switchOn();
+    await send('before@example.org', 'Early Trust');
+    const due = () =>
+      t.service<{ id: string; email: string; organisation: string }>(
+        `select id, email, organisation from public.partner_enquiry_mail_due()`
+      );
+    expect(await due()).toEqual([]);
+    await expect(t.as(ROOT, `select * from public.partner_enquiry_mail_due()`)).rejects.toThrow();
+    await t.as(ROOT, `select public.set_partner_enquiry_settings('partners@example.org', true)`);
+    expect(await due()).toEqual([]);
+    await send('after@example.org', 'Hope Foundation');
+    const rows = await due();
+    expect(rows.map((r) => [r.email, r.organisation])).toEqual([
+      ['partners@example.org', 'Hope Foundation']
+    ]);
+    await t.service(`select public.partner_enquiry_mailed($1)`, [rows[0]?.id]);
+    expect(await due()).toEqual([]);
+    await send('later@example.org', 'Kind Fund');
+    await t.as(ROOT, `select public.set_partner_enquiry_settings('partners@example.org', false)`);
+    expect(await due()).toEqual([]);
+  });
 });

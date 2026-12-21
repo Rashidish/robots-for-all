@@ -80,12 +80,13 @@ const when = (iso: string) =>
   <h2>Where enquiries go</h2>
   <p>
     {settings.email_on && settings.email
-      ? `Saved: new enquiries are to be emailed to ${settings.email}.`
+      ? `On: each new enquiry is emailed to ${settings.email}.`
       : 'Not set: enquiries stay here only.'}
   </p>
   <p class="muted">
-    A placeholder for now: sending the emails is built later (FP-2), through the parent messaging
-    service. Until then nothing is emailed, whatever is saved here.
+    The parent messaging service sends each enquiry that arrives while this is on, once, within a
+    few minutes: the organisation, contact, province, centres and message, with a link back here.
+    Switching it on doesn't send the enquiries already in the list.
   </p>
   <form method="post">
     <input type="hidden" name="action" value="settings" />

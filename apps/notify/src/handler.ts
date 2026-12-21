@@ -30,6 +30,7 @@ import { type AlertDue, alertEmail } from './alerts';
 import { type CloudflareEnv, cloudflareConfigured, fetchCloudflare } from './cloudflare';
 import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
+import { type EnquiryDue, enquiryEmail } from './enquiry';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import {
   type AlertDue as NewsletterAlertDue,
@@ -376,6 +377,21 @@ export async function sendSponsorMail(env: Env, deps: Deps): Promise<number> {
     due,
     (d) => send({ to: d.email, ...sponsorEmail(d, site, en) }),
     (d) => rpc(env, deps, 'sponsor_mail_sent', { p_id: d.id })
+  );
+}
+
+/**
+ * New foundation page enquiries (FP-2), to the address an owner set, while emailing is on. One not
+ * sent stays queued for the next run. Returns how many were sent.
+ */
+export async function sendEnquiryMail(env: Env, deps: Deps): Promise<number> {
+  const admin = env.ADMIN_URL ?? 'https://admin.robotsforall.org.za';
+  const due = await rpc<EnquiryDue[]>(env, deps, 'partner_enquiry_mail_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  return drainMail(
+    due,
+    (d) => send({ to: d.email, ...enquiryEmail(d, admin) }),
+    (d) => rpc(env, deps, 'partner_enquiry_mailed', { p_id: d.id })
   );
 }
 
