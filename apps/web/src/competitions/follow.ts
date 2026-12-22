@@ -27,7 +27,15 @@ export interface FollowInfo {
   announcements?: Announcement[];
   /** The caller is the organiser and may post and remove announcements. */
   can_post?: boolean;
+  /** Following needs a Follow ticket (EV-FO-b3c, migration 0388). */
+  ticket?: boolean;
+  /** The caller may follow: free following, the organiser, or a Follow ticket holder. */
+  may_follow?: boolean;
 }
+
+/** The Follow page asks for a Follow ticket first: needed and not held (older news: free). */
+export const needsFollowTicket = (info: FollowInfo | null): boolean =>
+  !!info?.on && !!info.ticket && info.may_follow === false;
 
 /** The longest announcement (characters), as the database keeps it. */
 export const ANNOUNCEMENT_MAX = 280;

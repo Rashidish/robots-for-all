@@ -1,7 +1,8 @@
 // Event builder EV-39, EV-46, EV-48 (migration 0284): the organiser's ticket page. Paid tickets
 // wait for the database's say-so (the reason shows and Paid can't be chosen); a ticket type is
 // checked on the phone before it is saved; an invoice booking is marked paid. The database checks
-// every rule again (packages/db tests).
+// every rule again (packages/db tests). EV-FO-b3c (migration 0388): a free ticket type saved as a
+// Follow ticket, and following the event switched to need one.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -58,7 +59,7 @@ const order = {
   expired: false
 };
 
-function mock(page: Page, block: string | null) {
+function mock(page: Page, block: string | null, follow = false) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   let paid = false;
   void page.route('**/db/**', async (route: Route) => {
@@ -74,13 +75,17 @@ function mock(page: Page, block: string | null) {
             types: block ? [] : [type],
             charge_block: block,
             fee_paid_by: 'buyer',
-            waiting: 0
+            waiting: 0,
+            follow_on: follow,
+            follow_ticket: false
           }
-        : fn === 'event_ticket_orders'
-          ? block
-            ? []
-            : [{ ...order, status: paid ? 'paid' : 'awaiting_payment' }]
-          : null;
+        : fn === 'save_ticket_type'
+          ? TYPE
+          : fn === 'event_ticket_orders'
+            ? block
+              ? []
+              : [{ ...order, status: paid ? 'paid' : 'awaiting_payment' }]
+            : null;
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -133,4 +138,31 @@ test('an invoice booking is marked paid', async ({ page }) => {
   });
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
+});
+
+test('a Follow ticket is saved and following is switched to need one', async ({ page }) => {
+  await signedIn(page);
+  const calls = mock(page, 'paid tickets are not open yet', true);
+  await page.goto(`/competitions/tickets/?c=${ID}`);
+  const access = page.getByTestId('follow-access');
+  await expect(access).toContainText('Following from home');
+  await expect(access.getByLabel('Anyone who can see the event follows it free')).toBeChecked();
+  await page.getByLabel('Name (for example Spectator or Team entry)').fill('Follow from home');
+  await page.getByLabel('Seats', { exact: true }).fill('500');
+  await page.getByTestId('tkt-follow').check();
+  await page.getByRole('button', { name: 'Save the ticket type' }).click();
+  await expect(page.getByRole('status')).toContainText('Saved.');
+  expect(calls.find((c) => c.fn === 'set_follow_ticket')?.body).toEqual({
+    p_type: TYPE,
+    p_follow: true
+  });
+  await access.getByLabel('Following needs a Follow ticket').check();
+  await expect.poll(() => calls.some((c) => c.fn === 'set_event_follow_access')).toBe(true);
+  expect(calls.find((c) => c.fn === 'set_event_follow_access')?.body).toEqual({
+    p_comp: ID,
+    p_ticket: true
+  });
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

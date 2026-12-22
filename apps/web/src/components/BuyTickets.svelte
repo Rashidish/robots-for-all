@@ -5,7 +5,8 @@
   // payment provider's page (no card details reach us); a school books seats by invoice; anyone can
   // sponsor seats for learners who can't pay; a sold-out ticket has a waiting list that offers
   // freed seats in turn. The order's link is kept on this phone; the shop service and the database
-  // check everything again.
+  // check everything again. A Follow ticket (EV-FO-b3c) is marked as for following from home; the
+  // Follow page shows only those (followOnly).
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
   import { learnerHere } from '../store/cart';
@@ -24,8 +25,10 @@
   interface Props {
     id: string;
     labels: Record<string, string>;
+    /** Only the event's Follow tickets (the Follow page). */
+    followOnly?: boolean;
   }
-  let { id, labels }: Props = $props();
+  let { id, labels, followOnly = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   let types = $state<TicketType[] | null>(null);
@@ -72,7 +75,8 @@
 
   async function load() {
     try {
-      types = (await dbCall<TicketType[]>('event_tickets', { p_comp: id })) ?? [];
+      const all = (await dbCall<TicketType[]>('event_tickets', { p_comp: id })) ?? [];
+      types = followOnly ? all.filter((x) => x.follow) : all;
       await loadPlaces();
     } catch {
       types = [];
@@ -187,6 +191,9 @@
       {#each types as x (x.id)}
         <li>
           <strong>{x.name}</strong> · {priceOf(x)}
+          {#if x.follow}<small data-testid="follow-ticket-note">
+              ({t('comp_tkt_follow_note')})
+            </small>{/if}
           {#if x.early_until && x.price_now < x.price_cents}
             <small>
               ({t('comp_tkt_early_note')}

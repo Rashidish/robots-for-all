@@ -23,6 +23,8 @@ export interface TicketType {
   left: number;
   sponsored_left: number;
   on_sale: boolean;
+  /** A Follow ticket: for following the event from home, never entry (EV-FO-b3c). */
+  follow?: boolean;
 }
 
 export interface TicketSetup {
@@ -32,6 +34,10 @@ export interface TicketSetup {
   charge_block: string | null;
   fee_paid_by: 'buyer' | 'organiser';
   waiting: number;
+  /** Following is on for the event (module event_follow, EV-71). */
+  follow_on?: boolean;
+  /** Following needs a Follow ticket (EV-FO-b3c, migration 0388). */
+  follow_ticket?: boolean;
 }
 
 export interface TicketOrder {
@@ -159,6 +165,8 @@ export interface TypeForm {
   sponsorable: boolean;
   offerHours: string;
   open: boolean;
+  /** A Follow ticket (set apart from the other fields with set_follow_ticket). */
+  follow: boolean;
 }
 
 export const emptyTypeForm = (): TypeForm => ({
@@ -174,7 +182,8 @@ export const emptyTypeForm = (): TypeForm => ({
   allowInvoice: false,
   sponsorable: false,
   offerHours: '24',
-  open: true
+  open: true,
+  follow: false
 });
 
 export const formFromType = (t: TicketType): TypeForm => ({
@@ -190,7 +199,8 @@ export const formFromType = (t: TicketType): TypeForm => ({
   allowInvoice: t.allow_invoice,
   sponsorable: t.sponsorable,
   offerHours: String(t.offer_hours ?? 24),
-  open: t.open ?? true
+  open: t.open ?? true,
+  follow: t.follow ?? false
 });
 
 const whole = (s: string, min: number, max: number) =>
