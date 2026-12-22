@@ -526,3 +526,115 @@ export async function runCollectors(
   }
   return result;
 }
+
+// --- The funding inbox (FR-13; FR-b2b, migrations 0372 and 0373) -----------------------------
+
+export interface InboxMail {
+  id: string;
+  sender_domain: string;
+  subject: string;
+  body_type: 'html' | 'text';
+  body: string;
+  collector: Pick<Source, 'id' | 'url' | 'label' | 'funder_name'>;
+}
+
+const SKIP_LINK = /unsubscribe|optout|opt-out|preferences|view.*(?:browser|online)|mailto:/i;
+
+/** The first https link in a piece of mail that isn't an unsubscribe or "view online" link. */
+function firstLink(html: string): string | null {
+  for (const m of html.matchAll(/https:\/\/[^\s"'<>)]+/gi)) {
+    const u = safeUrl(decode(m[0]));
+    if (u && !SKIP_LINK.test(u.href)) return u.href;
+  }
+  return null;
+}
+
+/**
+ * A newsletter's items (FR-13): in HTML, each heading with what follows it up to the next heading;
+ * plain text, or HTML without headings, is one item named by the subject. At most 30.
+ */
+export function mailItems(
+  mail: Pick<InboxMail, 'subject' | 'body_type' | 'body'>
+): { title: string; text: string; link: string | null }[] {
+  if (mail.body_type === 'html') {
+    const body = mail.body
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, ' ');
+    const heads = [...body.matchAll(/<h([1-4])\b[^>]*>([\s\S]*?)<\/h\1>/gi)];
+    if (heads.length > 0) {
+      const items = heads.map((h, i) => {
+        const start = (h.index ?? 0) + h[0].length;
+        const end = heads[i + 1]?.index ?? body.length;
+        const rest = body.slice(start, end);
+        return {
+          title: short(pageText(h[2] ?? '').replace(/\n/g, ' '), 300),
+          text: short(pageText(rest), 2000),
+          link: firstLink(h[0] + rest)
+        };
+      });
+      return items.filter((i) => i.title || i.text).slice(0, 30);
+    }
+    return [{ title: mail.subject, text: short(pageText(body), 2000), link: firstLink(body) }];
+  }
+  const text = mail.body.replace(/\r\n/g, '\n').trim();
+  return [{ title: mail.subject, text: short(text, 2000), link: firstLink(text) }];
+}
+
+/**
+ * Reads the waiting funding mail (FR-13): each mail's items become cards or low matches by the
+ * FR-14 rules, as a feed's would, seen once each; then the mail is marked taken (its body
+ * cleared). A mail that fails stays waiting for the next run.
+ */
+export async function runInbox(
+  mails: InboxMail[],
+  plan: Pick<Plan, 'fit_tags' | 'kinds' | 'names'>,
+  rpc: Rpc,
+  today: string
+): Promise<RunResult> {
+  const result: RunResult = { checked: 0, cards: 0, low: 0, problems: [] };
+  for (const mail of mails) {
+    const c = mail.collector;
+    const source = {
+      kind: c.funder_name ? ('page' as const) : ('feed' as const),
+      url: c.url,
+      label: c.label,
+      funder_name: c.funder_name
+    };
+    try {
+      const items = mailItems(mail);
+      let cards = 0;
+      // Seen once each, so a run that stopped part-way doesn't add an item twice.
+      const keys = await Promise.all(items.map((_, i) => sha256(`${mail.id}:${i}`)));
+      const unseen = new Set(
+        ((await rpc('fr_unseen', { p_collector: c.id, p_keys: keys })) as string[] | null) ?? []
+      );
+      for (const [i, item] of items.entries()) {
+        const key = keys[i] ?? '';
+        if (!unseen.has(key)) continue;
+        const shaped = shapeItem(
+          { title: item.title, text: item.text, url: item.link ?? c.url },
+          source,
+          plan,
+          today
+        );
+        const extra = { collector_id: c.id, item_key: key };
+        if ('card' in shaped) {
+          await rpc('fr_collect_card', { p: { ...shaped.card, ...extra } });
+          result.cards++;
+          cards++;
+        } else {
+          await rpc('fr_collect_low', { p: { ...shaped.low, ...extra } });
+          result.low++;
+        }
+      }
+      await rpc('fr_inbox_taken', {
+        p_id: mail.id,
+        p_status: `ok: ${items.length} ${items.length === 1 ? 'item' : 'items'}, ${cards} to check`
+      });
+      result.checked++;
+    } catch {
+      result.problems.push({ label: `${c.label} (${mail.subject})`, status: 'could not be read' });
+    }
+  }
+  return result;
+}
