@@ -95,7 +95,7 @@ if (Astro.request.method === 'POST') {
 interface Source {
   id: string;
   fact: string;
-  url: string;
+  url: string | null;
   found_on: string;
   checked_on: string;
   excerpt: string;
@@ -303,10 +303,15 @@ const link = (u: string | null) => u ?? '';
       <ul>
         {org.source_list.map((s) => (
           <li>
-            {s.fact}:{' '}
-            <a href={s.url} rel="noopener noreferrer nofollow">
-              {s.url}
-            </a>{' '}
+            {s.fact}
+            {s.url && (
+              <>
+                :{' '}
+                <a href={s.url} rel="noopener noreferrer nofollow">
+                  {s.url}
+                </a>
+              </>
+            )}{' '}
             <span class="muted">
               (found {s.found_on}, checked {s.checked_on})
             </span>

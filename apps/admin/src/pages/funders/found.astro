@@ -1,0 +1,271 @@
+---
+// Partners and funders → Links and uploads (funders register FR-15; FR-b2a, migration 0371).
+// Staff paste a link, upload a PDF or paste words (an annual report, a magazine like Hello World);
+// the names of organisations in it are found by matching against the register, the known funder
+// names below and funder-shaped names. A person ticks the ones to add: each becomes a card in
+// Funders to check, or joins the one already there, with where it was found. An uploaded PDF is
+// read in memory and never kept. Links are read under our own name, following robots rules, never
+// with a login. No AI calls; nothing is sent.
+import Admin from '../../layouts/Admin.astro';
+import {
+  type Found,
+  type FoundPlan,
+  findNames,
+  MAX_PDF_BYTES,
+  pdfText,
+  readable,
+  readLink
+} from '../../lib/funder-found';
+import { canSeeFunders } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeFunders(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+let found: Found[] | null = null;
+let fact = '';
+let link: string | null = null;
+const fail = (m: string) => {
+  error = m;
+  Astro.response.status = 400;
+};
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+
+  if (action === 'read') {
+    const from = field('from');
+    const label = field('label');
+    let text = '';
+    let ok = true;
+    if (from === 'link') {
+      const r = await readLink(field('url'), fetch);
+      if (!r.ok) {
+        fail(r.why);
+        ok = false;
+      } else {
+        text = r.text;
+        link = r.url;
+        fact = label || `Named on ${new URL(r.url).hostname}`;
+        if (r.pdf && !readable(text)) {
+          fail(
+            "The words in this PDF couldn't be read (a scanned page or an unusual font). Copy the text from the PDF and paste it below instead."
+          );
+          ok = false;
+        }
+      }
+    } else if (from === 'upload') {
+      const file = form.get('file');
+      if (label.length < 2) {
+        fail('Say where the PDF came from, for example "Hello World issue 25".');
+        ok = false;
+      } else if (!(file instanceof File) || file.size === 0) {
+        fail('Choose a PDF to upload.');
+        ok = false;
+      } else if (file.size > MAX_PDF_BYTES) {
+        fail('The PDF is too big (over 10 MB).');
+        ok = false;
+      } else {
+        text = await pdfText(new Uint8Array(await file.arrayBuffer()));
+        fact = `${label} (uploaded PDF)`;
+        if (!readable(text)) {
+          fail(
+            "The words in this PDF couldn't be read (a scanned page, an unusual font or not a PDF). Copy the text from the PDF and paste it below instead."
+          );
+          ok = false;
+        }
+      }
+    } else {
+      text = String(form.get('text') ?? '').slice(0, 400_000);
+      if (label.length < 2) {
+        fail('Say where the words came from, for example "Hello World issue 25".');
+        ok = false;
+      } else if (text.trim().length < 20) {
+        fail('Paste the words to look through.');
+        ok = false;
+      }
+      fact = label;
+    }
+    if (ok) {
+      const { data, error: e } = await supabase.rpc('fr_found_plan');
+      if (e) fail(e.message);
+      else {
+        found = findNames(text, data as FoundPlan);
+        if (found.length === 0) notice = 'No organisation names were found in it.';
+      }
+    }
+  } else if (action === 'add') {
+    const picked = form.getAll('pick').map(String);
+    fact = field('fact').slice(0, 300);
+    link = field('link') || null;
+    let added = 0;
+    for (const raw of picked) {
+      let f: Found;
+      try {
+        f = JSON.parse(raw) as Found;
+      } catch {
+        continue;
+      }
+      const { error: e } = await supabase.rpc('fr_collect_found', {
+        p: {
+          name: f.name,
+          fact: fact || 'Found here',
+          url: link,
+          excerpt: f.excerpt,
+          fit_tags: f.fit_tags,
+          kind: f.kind
+        }
+      });
+      if (e) {
+        fail(`${f.name}: ${e.message}`);
+        break;
+      }
+      added++;
+    }
+    if (!error)
+      notice =
+        added === 0
+          ? 'Nothing was ticked.'
+          : `Added ${added} to Funders to check (or to the organisation already there).`;
+  } else if (action === 'known') {
+    const names = String(form.get('names') ?? '')
+      .split(/\r?\n/)
+      .map((n) => n.trim())
+      .filter(Boolean);
+    const { data, error: e } = await supabase.rpc('fr_save_known_names', { p_names: names });
+    if (e) fail(e.message);
+    else notice = `Saved ${data as number} known funder names.`;
+  }
+}
+
+const { data: kData, error: readError } = await supabase.rpc('fr_known_name_list');
+const known = (kData as string[] | null) ?? [];
+---
+
+<Admin title="Links and uploads">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Paste a link, upload a PDF or paste words (an annual report, a magazine, a list of winners) to
+    find the organisations it names. Names are matched against the register, the known funder names
+    below and names shaped like a funder's ("… Foundation", "… Trust", "Department of …", "… SETA").
+    Tick the ones to add: each becomes a card in
+    <a href="/funders/queue/">Funders to check</a>, or joins the one already there, with where it
+    was found. An uploaded PDF is read and then forgotten, never kept. Back to
+    <a href="/funders/">Partners and funders</a>.
+  </p>
+
+  {found && found.length > 0 && (
+    <>
+      <h2>Names found</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="add" />
+        <input type="hidden" name="link" value={link ?? ''} />
+        <label>
+          Where it was found
+          <input name="fact" required minlength="2" maxlength="300" value={fact} />
+        </label>
+        <ul>
+          {found.map((f) => (
+            <li>
+              <label>
+                <input
+                  type="checkbox"
+                  name="pick"
+                  value={JSON.stringify(f)}
+                  checked={f.id === null && f.known}
+                />
+                {f.name}
+              </label>{' '}
+              <span class="muted">
+                {f.id ? (
+                  <>
+                    In the register (
+                    <a href={`/funders/${f.id}/`}>{f.card === 'to_check' ? 'to check' : f.card}</a>
+                    ): ticking adds this as a source
+                  </>
+                ) : f.known ? (
+                  'A known funder name'
+                ) : (
+                  'Shaped like a funder name'
+                )}
+                {f.fit_tags.length > 0 && <>; fit tags: {f.fit_tags.join(', ')}</>}
+              </span>
+              <blockquote>{f.excerpt}</blockquote>
+            </li>
+          ))}
+        </ul>
+        <button type="submit">Add the ticked ones</button>
+      </form>
+    </>
+  )}
+
+  <h2>Look through a link</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="read" />
+    <input type="hidden" name="from" value="link" />
+    <label>
+      Address (https: a page or a PDF up to 10 MB)
+      <input name="url" type="url" required maxlength="500" />
+    </label>
+    <label>
+      Where it was found (optional, for example "Hope Trust annual report 2026")
+      <input name="label" maxlength="200" />
+    </label>
+    <button type="submit">Find names</button>
+  </form>
+
+  <h2>Upload a PDF</h2>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="action" value="read" />
+    <input type="hidden" name="from" value="upload" />
+    <label>
+      PDF (up to 10 MB)
+      <input name="file" type="file" accept="application/pdf,.pdf" required />
+    </label>
+    <label>
+      Where it came from (for example "Hello World issue 25")
+      <input name="label" required minlength="2" maxlength="200" />
+    </label>
+    <button type="submit">Find names</button>
+  </form>
+
+  <h2>Paste words</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="read" />
+    <input type="hidden" name="from" value="text" />
+    <label>
+      The words
+      <textarea name="text" rows="8" required maxlength="400000"></textarea>
+    </label>
+    <label>
+      Where they came from
+      <input name="label" required minlength="2" maxlength="200" />
+    </label>
+    <button type="submit">Find names</button>
+  </form>
+
+  <h2>Known funder names</h2>
+  <p class="muted">
+    Funders we know of but haven't added, one per line. A name here is found even when it isn't
+    shaped like a funder's, and is ticked for adding.
+  </p>
+  <form method="post">
+    <input type="hidden" name="action" value="known" />
+    <label>
+      Names ({known.length})<textarea name="names" rows="10">{known.join('\n')}</textarea>
+    </label>
+    <button type="submit">Save the names</button>
+  </form>
+</Admin>
