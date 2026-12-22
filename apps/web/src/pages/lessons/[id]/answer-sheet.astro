@@ -4,6 +4,8 @@
 // never a surname (CLAUDE.md §7). The sheet code says which version of the questions was used,
 // so answers can later be entered in the app against the right lesson.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TryGate from '../../../components/TryGate.astro';
+import { lessonTryOrder, pastTries } from '../../../access/tiers';
 import PrintButton from '../../../components/PrintButton.astro';
 import { localHref, m, pageLang } from '../../../i18n';
 import { localLesson } from '../../../lessons/translations';
@@ -32,12 +34,16 @@ const sections = answerSheet(local.body, local.steps);
 const dense = sheetIsDense(sections);
 const code = await sheetCode(lesson.id, local.lang, sections, data.assessment);
 let number = 0;
+// Access tiers (AP-a2a): the answer sheet of a lesson past the tries asks to register, as the lesson
+// does (codes on sheets already printed still work).
+const tryPast = pastTries(lesson.id, lessonTryOrder(lessons));
 ---
 
 <BaseLayout title={m.sheet_title({ title: data.title })}>
   <p class="back">
     <a href={localHref(`/lessons/${lesson.id}/`)}>← {data.title}</a>
   </p>
+  {tryPast && <TryGate past />}
   <PrintButton
     label={m.sheet_print()}
     count={{

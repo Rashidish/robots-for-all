@@ -6,6 +6,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TopicCards from '../../components/TopicCards.astro';
 import WhereToBuy from '../../components/WhereToBuy.astro';
 import WhereToBuyAll from '../../components/WhereToBuyAll.astro';
+import TryGate from '../../components/TryGate.astro';
+import { pastTries } from '../../access/tiers';
 import { localHref, m, pageLang } from '../../i18n';
 import { getLessons } from '../../lessons/load';
 import { localTitles } from '../../lessons/translations';
@@ -38,6 +40,12 @@ interface Props {
 
 const { recipe } = Astro.props;
 const name = recipeName(recipe.id);
+// Access tiers (AP-a2a): recipes past the first 5 of the recipe list (Robots and how they're made)
+// ask signed-out visitors to register; the name, facts and picture stay.
+const tryPast = pastTries(
+  recipe.id,
+  (await getRecipes()).map((r) => r.id)
+);
 
 // Each part, with its topic card when the topic is in this build (a withdrawn or draft topic in a
 // production build shows as plain text).
@@ -106,6 +114,8 @@ const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
   <figure class="picture" role="img" aria-label={recipeAlt(recipe.id)}>
     <Fragment set:html={recipePicture(recipe.id)} />
   </figure>
+
+  {tryPast && <TryGate past />}
 
   <section aria-labelledby="recipe-parts-title">
     <h2 id="recipe-parts-title">{m.recipe_parts_title()}</h2>

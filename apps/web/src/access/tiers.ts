@@ -11,11 +11,11 @@
 export const TRY_LIMIT = 5;
 
 /**
- * The libraries counted for tries so far (AP-1), each in the order its own list shows. Junior (with
- * its picture-first, spoken gate), recipes, worlds, circuits, stories and course modules follow in
- * AP-a2.
+ * The libraries counted for tries so far (AP-1), each in the order its own list shows. A lesson's
+ * slides, answer sheet and Try at home pages follow the lesson (AP-a2a). Junior (with its
+ * picture-first, spoken gate), simulator worlds, lab circuits and stories follow in AP-a2b.
  */
-export const TRY_LIBRARIES = ['lessons', 'machines', 'electronics'] as const;
+export const TRY_LIBRARIES = ['lessons', 'machines', 'electronics', 'recipes', 'courses'] as const;
 export type TryLibrary = (typeof TRY_LIBRARIES)[number];
 
 /**
@@ -49,6 +49,14 @@ export function tryIds(listed: readonly string[], limit: number = TRY_LIMIT): Re
   const n = Number.isInteger(limit) && limit > 0 ? limit : 0;
   return new Set(listed.slice(0, n));
 }
+
+/**
+ * The Lessons list's order for tries: every lesson but Junior ones (phase 0, in the Junior tab), in
+ * the order the lessons load. A lesson's page, slides, answer sheet and Try at home page all use it.
+ */
+export const lessonTryOrder = (
+  lessons: readonly { id: string; data: { phase: number } }[]
+): string[] => lessons.filter((l) => l.data.phase !== 0).map((l) => l.id);
 
 /** Is this item past the tries, so its page carries the gate (AP-4)? */
 export const pastTries = (

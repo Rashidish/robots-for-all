@@ -3,6 +3,8 @@
 // One slide per screen; swipe or scroll sideways without JavaScript; arrow keys and buttons with it.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PrintCount from '../../../components/PrintCount.astro';
+import TryGate from '../../../components/TryGate.astro';
+import { lessonTryOrder, pastTries } from '../../../access/tiers';
 import { localHref, m, pageLang } from '../../../i18n';
 import { getLessons, type LessonEntry } from '../../../lessons/load';
 import { stepsFor } from '../../../lessons/schema';
@@ -41,6 +43,9 @@ const steps = splitSections(resolveImages(html, urlFor)).filter((_, i) =>
   stepsFor(data.phase).includes(local.steps[i] ?? '')
 );
 const total = 3 + steps.length + 1;
+// Access tiers (AP-a2a): the slides of a lesson past the tries ask signed-out visitors to register,
+// as the lesson does.
+const tryPast = data.phase !== 0 && pastTries(lesson.id, lessonTryOrder(lessons));
 ---
 
 <BaseLayout title={`${data.title}: ${m.lesson_slides_link()}`}>
@@ -54,6 +59,7 @@ const total = 3 + steps.length + 1;
   <p class="back">
     <a href={localHref(`/lessons/${lesson.id}/`)}>← {m.slides_back()}</a>
   </p>
+  {tryPast && <TryGate past />}
   <p class="muted hint">{m.slides_hint()}</p>
 
   <div class="deck" tabindex="0" aria-label={data.title} data-deck data-last-lesson={lesson.id}>

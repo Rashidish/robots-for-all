@@ -7,6 +7,7 @@ import {
   TRY_LIMIT,
   alwaysOpen,
   gateRuns,
+  lessonTryOrder,
   pastTries,
   registeredHere,
   tryIds
@@ -14,6 +15,20 @@ import {
 
 const listed = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 const store = (v: string | null) => ({ getItem: () => v });
+
+describe('the Lessons list order for tries (AP-a2a)', () => {
+  it('leaves out Junior lessons and keeps the loaded order', () => {
+    const lessons = [
+      { id: 'p1-a', data: { phase: 1 } },
+      { id: 'j-a', data: { phase: 0 } },
+      { id: 'p2-a', data: { phase: 2 } },
+      { id: 'p1-b', data: { phase: 1 } }
+    ];
+    expect(lessonTryOrder(lessons)).toEqual(['p1-a', 'p2-a', 'p1-b']);
+    expect(pastTries('j-a', lessonTryOrder(lessons), 1)).toBe(false);
+    expect(pastTries('p2-a', lessonTryOrder(lessons), 1)).toBe(true);
+  });
+});
 
 describe('the tries (AP-1, AP-4)', () => {
   it('are the first five in the listed order', () => {
