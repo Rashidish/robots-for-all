@@ -622,6 +622,15 @@ export const MEASURES: readonly Measure[] = [
     splits: ['item'],
     counting: 'sum'
   },
+  // Newsletter NL-f (migration 0380): STEM Brief flipbook opens and PDF downloads, anonymous.
+  {
+    id: 'newsletter_flipbook',
+    label: 'STEM Brief flipbook opens and PDF downloads',
+    definition:
+      'Opens of an issue’s flipbook and downloads of its PDF (Kind), by the issue’s month (Lesson). Anonymous: no account, cookie, IP address or pages read.',
+    splits: ['kind', 'item'],
+    counting: 'sum'
+  },
   // Community project library PL-17 (migration 0157). Makers carry their facts (learners) or their
   // own province, gender and age band (adults, user type "adult"); reactions are counted by kind.
   {

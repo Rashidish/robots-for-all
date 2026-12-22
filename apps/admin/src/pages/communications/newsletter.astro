@@ -15,7 +15,7 @@
 import Admin from '../../layouts/Admin.astro';
 import languageList from '../../../../../content/i18n/languages.json';
 import { canCommunicate, hasRole } from '../../lib/roles';
-import { type Edition, formatEdition, monthOk, parseEdition } from '../../lib/newsletter';
+import { type Edition, formatEdition, monthOk, parseEdition, withPdf } from '../../lib/newsletter';
 import en from '../../../../../content/i18n/en.json';
 import impactFile from '../../../../../content/site/impact.json';
 import { SITE_URL } from 'astro:env/server';
@@ -73,6 +73,7 @@ let typed: {
   special: string;
   adultTitle: string;
   adultBody: string;
+  adultPdf: string;
   childTitle: string;
   childBody: string;
 } | null = null;
@@ -104,12 +105,13 @@ if (Astro.request.method === 'POST') {
       special: String(form.get('special') ?? '0'),
       adultTitle: String(form.get('adult_title') ?? ''),
       adultBody: String(form.get('adult_body') ?? ''),
+      adultPdf: String(form.get('adult_pdf') ?? ''),
       childTitle: String(form.get('child_title') ?? ''),
       childBody: String(form.get('child_body') ?? '')
     };
     const adult = parseEdition(typed.adultTitle, typed.adultBody, false);
     const child = parseEdition(typed.childTitle, typed.childBody, true);
-    problems = [...adult.problems, ...child.problems];
+    problems = [...adult.problems, ...withPdf(adult.edition, typed.adultPdf), ...child.problems];
     if (!monthOk(typed.month)) problems.unshift('Give the month as yyyy-mm, such as 2027-01.');
     const special = Number(typed.special);
     if (!Number.isInteger(special) || special < 0 || special > 6)
@@ -202,6 +204,7 @@ if (Astro.request.method === 'POST') {
           special: String(form.get('special') ?? '0'),
           adultTitle: d.adultTitle,
           adultBody: d.adultBody,
+          adultPdf: '',
           childTitle: d.childTitle,
           childBody: d.childBody
         };
@@ -355,6 +358,13 @@ const sends = new Map(
 );
 // NL-d2: views of each month in the public archive (anonymous counts, migration 0140).
 const { data: viewData } = await supabase.rpc('newsletter_archive_views');
+// NL-f: STEM Brief flipbook opens and PDF downloads per issue (anonymous counts, migration 0380).
+const { data: flipData } = await supabase.rpc('newsletter_flipbook_views');
+const flips = new Map(
+  ((flipData ?? []) as { month: string; special: number; opens: number; downloads: number }[]).map(
+    (f) => [`${f.month}/${f.special}`, f]
+  )
+);
 const views = new Map(
   ((viewData ?? []) as { month: string; views: number }[]).map((v) => [v.month, Number(v.views)])
 );
@@ -408,6 +418,7 @@ const fields = typed ?? {
   special: String(editing?.special ?? 0),
   adultTitle: editing?.adult[lang]?.title ?? '',
   adultBody: formatEdition(editing?.adult[lang]),
+  adultPdf: editing?.adult[lang]?.pdf ?? '',
   childTitle: editing?.child[lang]?.title ?? '',
   childBody: formatEdition(editing?.child[lang])
 };
@@ -483,6 +494,8 @@ const state = (r: IssueRow) =>
           {r.special === 0 &&
             views.has(r.month) &&
             ` · ${views.get(r.month) ?? 0} archive views (${r.month})`}
+          {flips.has(`${r.month}/${r.special}`) &&
+            ` · flipbook opened ${flips.get(`${r.month}/${r.special}`)?.opens ?? 0}, PDF downloaded ${flips.get(`${r.month}/${r.special}`)?.downloads ?? 0}`}
         </li>
       ))}
     </ul>
@@ -541,6 +554,20 @@ const state = (r: IssueRow) =>
         Adult edition
         <textarea name="adult_body" rows="10">{fields.adultBody}</textarea>
       </label>
+      <label>
+        Adult edition: the STEM Brief PDF (optional; NL-24)
+        <input
+          name="adult_pdf"
+          value={fields.adultPdf}
+          maxlength="120"
+          placeholder="/newsletter/pdf/stem-brief-2027-01.pdf"
+        />
+      </label>
+      <p>
+        A file on our site, added to <code>apps/web/public/newsletter/pdf/</code> by a pull request.
+        It is approved with the issue, offered as Download PDF in the flipbook, and its links must
+        point to our domain.
+      </p>
       <label>
         Child edition: title
         <input name="child_title" value={fields.childTitle} maxlength="120" />

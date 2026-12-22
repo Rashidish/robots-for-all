@@ -35,6 +35,22 @@ const bookletLabels = {
     )
   )
 };
+// The STEM Brief flipbook (NL-20 to NL-26): /newsletter/<month>/flipbook/ or ?view=flipbook.
+const flipLabels = {
+  ...labels,
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => key.startsWith('newsletter_flip_'))
+      .map(([key, message]) => [
+        key,
+        (message as (v: Record<string, string>) => string)({
+          n: '{n}',
+          total: '{total}',
+          heading: '{heading}'
+        })
+      ])
+  )
+};
 const counting = featureOn('counting');
 ---
 
@@ -44,6 +60,7 @@ const counting = featureOn('counting');
     id="archive"
     data-labels={JSON.stringify(labels)}
     data-booklet-labels={JSON.stringify(bookletLabels)}
+    data-flip-labels={JSON.stringify(flipLabels)}
     data-lang={pageLang()}
     data-counting={counting ? 'on' : 'off'}
   >
@@ -55,7 +72,18 @@ const counting = featureOn('counting');
   const target = document.getElementById('archive');
   if (target) {
     const lang = target.dataset['lang'] ?? 'en';
-    if (new URLSearchParams(location.search).get('view') === 'booklet') {
+    const flipbook =
+      /\/newsletter\/[0-9]{4}-[0-9]{2}\/flipbook\/?$/.test(location.pathname) ||
+      new URLSearchParams(location.search).get('view') === 'flipbook';
+    if (flipbook) {
+      const labels = JSON.parse(target.dataset['flipLabels'] ?? '{}') as Record<string, string>;
+      void Promise.all([import('svelte'), import('../components/StemBriefFlipbook.svelte')]).then(
+        ([{ mount }, { default: StemBriefFlipbook }]) => {
+          target.replaceChildren();
+          mount(StemBriefFlipbook, { target, props: { labels, lang } });
+        }
+      );
+    } else if (new URLSearchParams(location.search).get('view') === 'booklet') {
       const labels = JSON.parse(target.dataset['bookletLabels'] ?? '{}') as Record<string, string>;
       const counting = target.dataset['counting'] === 'on';
       void Promise.all([
