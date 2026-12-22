@@ -8,6 +8,8 @@
   import type { AccountClient } from '../account/client';
   import { moduleNotice, myModules } from '../account/modules';
   import type { ParentMessage, Reply } from '../account/parent';
+  import { venueTime } from '../competitions/eventday';
+  import { followHref, parseTeamNote, teamNoteText } from '../competitions/follow-team';
   import RoomVoiceAsks from './RoomVoiceAsks.svelte';
   import type { Speaker } from '../junior/one-voice';
   import { voiceOffForMe } from '../voice/module';
@@ -22,6 +24,8 @@
   }
   let { client, labels, lang, voice = null }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  const fill = (key: string, vars: Record<string, string | number>) =>
+    Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
   const KEY = 'rfa-parent-inbox';
   const REPLIES: Reply[] = ['did_it', 'not_yet', 'help'];
   const prefix = lang === 'en' ? '' : `/${lang}`;
@@ -171,6 +175,15 @@
           <!-- PL-a3b: the body is the project's title; the parent says yes or not yet on the account page. -->
           <p class="body">{t('parent_library_share_message')} {msg.body}</p>
           <p><a href={`${prefix}/account/`}>{t('parent_library_share_link')}</a></p>
+        {:else if msg.kind === 'event_team'}
+          <!-- EV-FO-b2: a team this adult follows; the body is the note, nicknames only. -->
+          {@const note = parseTeamNote(msg.body)}
+          {#if note}
+            <p class="body">{teamNoteText(note, t, fill, venueTime)}</p>
+            <p><a href={followHref(note, prefix)}>{t('parent_team_link')}</a></p>
+          {:else}
+            <p class="body">{t('parent_team_unknown')}</p>
+          {/if}
         {:else if msg.kind === 'live'}
           <!-- LS-7c2: the body is only the start time (South African time); nothing else. -->
           <p class="body">{t('parent_live_message')} {msg.body}</p>

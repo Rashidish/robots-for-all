@@ -232,6 +232,16 @@ export async function queueLiveReminders(env: Env, deps: Deps): Promise<number> 
   return (await rpc<number>(env, deps, 'live_queue_reminders', {})) ?? 0;
 }
 
+/**
+ * Followed teams (event builder EV-71, EV-FO-b2): the database writes each follower's due notes
+ * (a run about to start, a scored run, the next match, a played match, confirmed results) to
+ * their in-app inbox, once each. Inbox only: never sent on by WhatsApp, SMS or email. Returns how
+ * many were written.
+ */
+export async function queueTeamNotes(env: Env, deps: Deps): Promise<number> {
+  return (await rpc<number>(env, deps, 'event_team_queue_notes', {})) ?? 0;
+}
+
 /** The cron job: send what is due and report each result. Returns how many were sent. Nothing
  * goes out in quiet hours (PE-5); it waits for the morning. The settings are read again each
  * round, so a cap reached mid-run stops that channel. */

@@ -620,6 +620,10 @@ export const RPC = new Set([
   'post_event_announcement',
   'delete_event_announcement',
   'count_event_follow',
+  // EV-FO-b2: follow a team, its notes in the inbox (migration 0379).
+  'event_follow_teams',
+  'follow_event_team',
+  'my_event_team_follows',
   // EV-k3e: the hackathon block (migration 0300).
   'event_hackathon',
   'events_with_hackathon',

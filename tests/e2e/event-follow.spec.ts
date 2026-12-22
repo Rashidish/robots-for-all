@@ -3,7 +3,8 @@
 // as leaving our site); the results once confirmed; the last news kept with "as at" when the
 // connection drops; and a plain message when following is switched off for the event. EV-FO-b1
 // (migration 0357): the organiser's announcements for everyone, the organiser's form checked
-// on the page, and one anonymous count of the opening.
+// on the page, and one anonymous count of the opening. EV-FO-b2 (migration 0379): a signed-in
+// adult follows a team by its nickname; signed out, the page says to sign in.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -27,6 +28,7 @@ function serve(
   opts: { on?: boolean; confirmed?: boolean; down?: { now: boolean }; organiser?: boolean }
 ) {
   const calls: string[] = [];
+  const followed = new Set<string>();
   void page.route('**/db/**', async (route: Route) => {
     const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
     calls.push(fn);
@@ -61,6 +63,22 @@ function serve(
           { arena: 1, slot: 2, starts_at: at(1), kind: 'run', run: 1, team: 'Thunder Hooves' }
         ]
       });
+    if (fn === 'event_follow_teams')
+      return reply([
+        {
+          id: 't1',
+          name: 'Rhino Rangers',
+          school: 'Sunrise Primary',
+          following: followed.has('t1')
+        },
+        { id: 't2', name: null, school: 'Hill School', following: followed.has('t2') }
+      ]);
+    if (fn === 'follow_event_team') {
+      const b = route.request().postDataJSON() as { p_team: string; p_follow: boolean };
+      if (b.p_follow) followed.add(b.p_team);
+      else followed.delete(b.p_team);
+      return reply(null);
+    }
     if (fn === 'competition_leaderboard')
       return reply([row(1, 'Bush Patrol'), row(2, 'Dust Devils'), row(3, 'Horn Heroes')]);
     return reply(null);
@@ -152,5 +170,39 @@ test('the organiser sees the announcement form, checked on the page', async ({ p
   await form.getByLabel('Post an announcement').fill('Watch at https://example.org');
   await form.getByRole('button', { name: 'Post' }).click();
   await expect(form.getByRole('status')).toContainText("can't have links");
+  await check(page);
+});
+
+test('signed out, Follow a team asks to sign in', async ({ page }) => {
+  await page.clock.install({ time: start });
+  serve(page, {});
+  await page.goto(`/competitions/follow/?c=${ID}`);
+  const box = page.getByTestId('follow-team');
+  await expect(box).toContainText('Sign in as an adult to follow a team.');
+  await expect(box.getByRole('button')).toHaveCount(0);
+});
+
+test('a signed-in adult follows a team by its nickname', async ({ page }) => {
+  await page.clock.install({ time: start });
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  const calls = serve(page, {});
+  await page.goto(`/competitions/follow/?c=${ID}`);
+  const box = page.getByTestId('follow-team');
+  await expect(box).toContainText('Rhino Rangers');
+  // A name waiting for a moderator shows as its school.
+  await expect(box).toContainText('Team from Hill School');
+  const row = box.getByRole('listitem').filter({ hasText: 'Rhino Rangers' });
+  await row.getByRole('button', { name: 'Follow' }).click();
+  await expect(row.getByRole('button', { name: 'Stop following' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await expect(box).toContainText('You follow 1 of at most 10 teams.');
+  expect(calls).toContain('follow_event_team');
   await check(page);
 });
