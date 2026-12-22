@@ -18,6 +18,7 @@ import {
   STAGES,
   website
 } from '../../lib/funders';
+import { WIDER_SECTIONS } from '../../lib/newsletter';
 import { canSeeFunders } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -90,13 +91,39 @@ if (Astro.request.method === 'POST') {
       p_on: date('happened_on'),
       p_note: get('note')
     });
-  else if (action === 'merge') {
+  else if (action === 'wider') {
+    // FR-31: the card also feeds the newsletter's Wider world (NL-12), in our own words.
+    const saved = await supabase.rpc('newsletter_wider_save', {
+      p_id: null,
+      p_organisation: id,
+      p_section: get('section'),
+      p_headline: get('headline'),
+      p_lines: get('lines'),
+      p_link: get('link'),
+      p_child_safe: false
+    });
+    result = { error: saved.error };
+    if (!saved.error) notice = 'Queued for the newsletter’s Wider world.';
+  } else if (action === 'send_newsletter') {
+    result = await supabase.rpc('fr_set_send_newsletter', {
+      p_org: id,
+      p_on: get('on') === 'true'
+    });
+  } else if (action === 'do_not_contact') {
+    result = await supabase.rpc('fr_set_do_not_contact', {
+      p_org: id,
+      p_on: get('on') === 'true'
+    });
+  } else if (action === 'invite') {
+    result = await supabase.rpc('fr_invite_newsletter', { p_contact: get('contact') });
+    notice = 'Invitation queued: it goes once, and the subscription starts only when they say yes.';
+  } else if (action === 'merge') {
     result = await supabase.rpc('fr_merge', { p_keep: id, p_drop: get('drop') });
   }
   if (result.error) {
     error = result.error.message;
     Astro.response.status = 400;
-  } else notice = 'Saved.';
+  } else notice ||= 'Saved.';
 }
 
 interface Source {
@@ -147,11 +174,32 @@ type Org = FunderRow & {
   contacts: Contact[];
   activities: Activity[];
 };
-const [{ data, error: readError }, { data: labels }, { data: all }] = await Promise.all([
-  supabase.rpc('fr_organisation', { p_id: id }),
-  supabase.rpc('fr_labels'),
-  supabase.rpc('fr_register')
-]);
+interface MailState {
+  state: 'none' | 'on_the_list' | 'subscribed' | 'invited' | 'declined' | 'do_not_contact';
+  send_newsletter: boolean;
+  do_not_contact: boolean;
+  unsubscribed: boolean;
+  register_on: boolean;
+  invite_on: boolean;
+  contacts: { id: string; invite: 'invited' | 'declined' | 'subscribed' | null }[];
+}
+const MAIL_STATES: Record<MailState['state'], string> = {
+  none: 'Not on the STEM Brief list',
+  on_the_list: 'On the list',
+  subscribed: 'Subscribed',
+  invited: 'Invited, no answer',
+  declined: 'Declined or unsubscribed',
+  do_not_contact: 'Do not contact'
+};
+const [{ data, error: readError }, { data: labels }, { data: all }, { data: mailData }] =
+  await Promise.all([
+    supabase.rpc('fr_organisation', { p_id: id }),
+    supabase.rpc('fr_labels'),
+    supabase.rpc('fr_register'),
+    supabase.rpc('fr_newsletter', { p_org: id })
+  ]);
+const mail = mailData as MailState | null;
+const invite = (c: string) => mail?.contacts.find((x) => x.id === c)?.invite ?? null;
 const org = data as Org | null;
 const tags = ((labels as { fit_tags?: { id: string; label: string }[] } | null)?.fit_tags ??
   []) as { id: string; label: string }[];
@@ -363,6 +411,42 @@ const link = (u: string | null) => u ?? '';
         <button type="submit">Add source</button>
       </form>
 
+      <h2>Use in the newsletter</h2>
+      <p class="muted">
+        Puts this on the newsletter’s <a href="/communications/wider-world/">Wider world</a> queue:
+        a headline and one or two lines <strong>in our own words</strong> (never copied text), and
+        the source link. The newsletter’s writers choose what goes in an issue and mark what is
+        child-safe.
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="wider" />
+        <label>
+          Section
+          <select name="section">
+            {Object.entries(WIDER_SECTIONS).map(([k, v]) => (
+              <option value={k}>{v}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Headline
+          <input name="headline" required minlength="2" maxlength="120" />
+        </label>
+        <label>
+          One or two lines, in our own words
+          <textarea name="lines" required minlength="2" maxlength="300" rows="2" />
+        </label>
+        <label>
+          Source link (https)
+          <input
+            name="link"
+            maxlength="500"
+            value={org.source_list.find((x) => x.url?.startsWith('https://'))?.url ?? ''}
+          />
+        </label>
+        <button type="submit">Use in the newsletter</button>
+      </form>
+
       <h2>Funding calls</h2>
       {org.opportunities.length === 0 ? (
         <p>None yet.</p>
@@ -502,7 +586,20 @@ const link = (u: string | null) => u ?? '';
               <input type="hidden" name="action" value="remove_contact" />
               <input type="hidden" name="contact" value={c.id} />
               <button type="submit">Remove</button>
+              {invite(c.id) && <span class="muted"> STEM Brief: {invite(c.id)}</span>}
             </form>
+            {mail?.invite_on &&
+              c.email &&
+              !invite(c.id) &&
+              org.card === 'kept' &&
+              !mail.do_not_contact &&
+              !mail.unsubscribed && (
+                <form method="post">
+                  <input type="hidden" name="action" value="invite" />
+                  <input type="hidden" name="contact" value={c.id} />
+                  <button type="submit">Invite to newsletter</button>
+                </form>
+              )}
           </li>
         ))}
       </ul>
@@ -522,6 +619,38 @@ const link = (u: string | null) => u ?? '';
         </label>
         <button type="submit">Add contact</button>
       </form>
+
+      <h2>STEM Brief</h2>
+      {mail && (
+        <>
+          <p>
+            <strong>{MAIL_STATES[mail.state]}</strong>.{' '}
+            {mail.register_on
+              ? 'Organisations on the list get the STEM Brief at their business addresses, with an unsubscribe that works at once.'
+              : 'Sending to the list waits for the lawyer (legal switch partners_mailing_register is off): ticking it only marks the organisation.'}{' '}
+            {!mail.invite_on && 'Invitations wait for the newsletter_invite legal switch.'}
+          </p>
+          {org.card === 'kept' && !mail.do_not_contact && !mail.unsubscribed && (
+            <form method="post">
+              <input type="hidden" name="action" value="send_newsletter" />
+              <input type="hidden" name="on" value={mail.send_newsletter ? 'false' : 'true'} />
+              <button type="submit">
+                {mail.send_newsletter ? 'Stop sending the STEM Brief' : 'Send newsletter'}
+              </button>
+            </form>
+          )}
+          <form method="post">
+            <input type="hidden" name="action" value="do_not_contact" />
+            <input type="hidden" name="on" value={mail.do_not_contact ? 'false' : 'true'} />
+            <button type="submit">
+              {mail.do_not_contact ? 'Allow contact again' : 'Do not contact'}
+            </button>
+          </form>
+          <p class="muted">
+            Do not contact unsubscribes them at once and blocks every send and invitation.
+          </p>
+        </>
+      )}
 
       <h2>Activity</h2>
       <ul>

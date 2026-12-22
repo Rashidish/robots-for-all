@@ -151,6 +151,8 @@ export interface WhatsAppIssueDue {
   language: string;
   month: string;
   title: string;
+  /** NL-15: up to three headlines, " · " between them (migration 0383). */
+  headlines?: string;
 }
 
 /**
@@ -163,9 +165,11 @@ export function whatsappIssueBody(
   d: WhatsAppIssueDue,
   template: string,
   languages: string[],
-  site: string
+  site: string,
+  headlines = false
 ) {
   const language = languages.includes(d.language) ? d.language : 'en';
+  const line = (t: string, n: number) => t.replace(/\s+/g, ' ').trim().slice(0, n);
   return {
     messaging_product: 'whatsapp',
     to: d.phone.replace(/^\+/, ''),
@@ -177,7 +181,9 @@ export function whatsappIssueBody(
         {
           type: 'body',
           parameters: [
-            { type: 'text', text: d.title.replace(/\s+/g, ' ').trim().slice(0, 120) },
+            { type: 'text', text: line(d.title, 120) },
+            // NL-15, the short version: a template made with three parameters gets the headlines.
+            ...(headlines ? [{ type: 'text', text: line(d.headlines || d.title, 200) }] : []),
             { type: 'text', text: archiveLink(site, d.month, language) }
           ]
         }
@@ -224,5 +230,125 @@ export function subscriberAlertEmail(
     to: d.email,
     ...alertEmail(d, site, d.unsubscribe_token, alertWords(words, d.language), d.language),
     headers: { 'List-Unsubscribe': `<${unsubscribeLink(site, d.unsubscribe_token)}>` }
+  };
+}
+
+export interface InviteDue {
+  id: string;
+  email: string;
+  language: string;
+  token: string;
+  unsubscribe_token: string;
+  organisation: string;
+}
+
+/**
+ * The one-time invitation to the STEM Brief (FR-29, NL-18): Yes is the double opt-in link, No
+ * thanks the unsubscribe link (which records the decline). Sent only while the newsletter_invite
+ * legal switch is on: the database gives no rows otherwise.
+ */
+export function inviteEmail(
+  d: InviteDue,
+  site: string,
+  words: Record<string, Record<string, string>>
+): { to: string; subject: string; text: string; headers: Record<string, string> } {
+  const base = site.replace(/\/$/, '');
+  const leave = unsubscribeLink(site, d.unsubscribe_token);
+  const v = {
+    organisation: d.organisation.replace(/\s+/g, ' ').trim(),
+    link: `${base}/newsletter/#confirm=${d.token}`
+  };
+  const w = (k: string, extra: Record<string, string> = {}) =>
+    fill(words[d.language]?.[k] ?? words['en']?.[k] ?? k, { ...v, ...extra });
+  return {
+    to: d.email,
+    subject: w('newsletter_email_invite_subject'),
+    text: [
+      w('newsletter_email_invite_intro'),
+      w('newsletter_email_invite_yes'),
+      w('newsletter_email_invite_no', { link: leave }),
+      w('newsletter_email_footer')
+    ].join('\n\n'),
+    headers: { 'List-Unsubscribe': `<${leave}>` }
+  };
+}
+
+export interface RegisterDue {
+  issue: string;
+  outside: string;
+  email: string;
+  unsubscribe_token: string;
+  month: string;
+  edition: EmailEdition;
+}
+
+/**
+ * The STEM Brief to a register address (FR-28, NL-17), only while partners_mailing_register is
+ * on; its footer says why it came and unsubscribes at once.
+ */
+export function registerEmail(
+  d: RegisterDue,
+  site: string,
+  words: Record<string, Record<string, string>>
+): { to: string; subject: string; text: string; headers: Record<string, string> } {
+  const leave = unsubscribeLink(site, d.unsubscribe_token);
+  const w = emailWords(words, 'en');
+  return {
+    to: d.email,
+    ...issueEmail(
+      d.edition,
+      site,
+      leave,
+      { ...w, footer: words['en']?.['newsletter_email_brief_footer'] ?? w.footer },
+      { month: d.month, language: 'en' }
+    ),
+    headers: { 'List-Unsubscribe': `<${leave}>` }
+  };
+}
+
+/** One alert for one WhatsApp subscriber (newsletter_alert_whatsapp_due, migration 0383). */
+export interface WhatsAppAlertDue {
+  alert: string;
+  subscriber: string;
+  phone: string;
+  language: string;
+  title: string;
+  link: string | null;
+  deadline: string;
+}
+
+/**
+ * A single alert on WhatsApp (NL-15, NL-41): the approved alert template with the headline and one
+ * link (the alert's own, else the newsletter page); the template's fixed words say Reply STOP.
+ */
+export function whatsappAlertBody(
+  d: WhatsAppAlertDue,
+  template: string,
+  languages: string[],
+  site: string
+) {
+  const base = site.replace(/\/$/, '');
+  const link = d.link
+    ? d.link.startsWith('/')
+      ? `${base}${d.link}`
+      : d.link
+    : `${base}/newsletter/`;
+  return {
+    messaging_product: 'whatsapp',
+    to: d.phone.replace(/^\+/, ''),
+    type: 'template',
+    template: {
+      name: template,
+      language: { code: languages.includes(d.language) ? d.language : 'en' },
+      components: [
+        {
+          type: 'body',
+          parameters: [
+            { type: 'text', text: d.title.replace(/\s+/g, ' ').trim().slice(0, 120) },
+            { type: 'text', text: link }
+          ]
+        }
+      ]
+    }
   };
 }

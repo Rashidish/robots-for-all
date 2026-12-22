@@ -9,7 +9,10 @@ import {
   sendDue,
   sendFoundationReportMail,
   sendNewsletterAlerts,
+  sendNewsletterAlertsWhatsApp,
   sendNewsletterConfirmations,
+  sendNewsletterInvites,
+  sendNewsletterRegister,
   sendNewsletterIssues,
   sendNewsletterIssuesWhatsApp,
   sendNewsletterWhatsApp,
@@ -841,5 +844,129 @@ describe("a foundation's monthly report (FO-33)", () => {
     );
     expect(n).toBe(1);
     expect(calls.at(-1)).toEqual({ fn: 'foundation_report_mail_sent', body: { p_id: 'm1' } });
+  });
+});
+
+describe('the STEM Brief to the register and invitations (FR-d)', () => {
+  const calls: { fn: string; body: unknown }[] = [];
+  const reply = (rows: Record<string, unknown[]>) =>
+    (async (url: string, init?: RequestInit) => {
+      const fn = String(url).split('/rpc/')[1] ?? '';
+      calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) });
+      return new Response(JSON.stringify(rows[fn] ?? ''), { status: 200 });
+    }) as typeof globalThis.fetch;
+
+  it('sends the invitation with Yes and No thanks links, then marks it mailed', async () => {
+    calls.length = 0;
+    const mails: { to: string; text: string; headers?: Record<string, string> }[] = [];
+    const n = await sendNewsletterInvites(env, {
+      fetch: reply({
+        newsletter_invite_due: [
+          {
+            id: 'n1',
+            email: 'grants@hope.example.org',
+            language: 'en',
+            token: 'c'.repeat(32),
+            unsubscribe_token: 'u'.repeat(32),
+            organisation: 'Hope Trust'
+          }
+        ]
+      }),
+      email: (m) => {
+        mails.push(m);
+        return Promise.resolve({ ok: true, providerId: null });
+      }
+    });
+    expect(n).toBe(1);
+    expect(mails[0]?.text).toContain('Hope Trust');
+    expect(mails[0]?.text).toContain(`/newsletter/#confirm=${'c'.repeat(32)}`);
+    expect(mails[0]?.headers?.['List-Unsubscribe']).toContain('u'.repeat(32));
+    expect(calls.at(-1)).toEqual({ fn: 'newsletter_invite_mailed', body: { p_id: 'n1' } });
+  });
+
+  it('sends the STEM Brief to register addresses and records each', async () => {
+    calls.length = 0;
+    const mails: { to: string; subject: string; text: string }[] = [];
+    const n = await sendNewsletterRegister(env, {
+      fetch: reply({
+        newsletter_register_due: [
+          {
+            issue: 'i1',
+            outside: 'x1',
+            email: 'grants@hope.example.org',
+            unsubscribe_token: 'u'.repeat(32),
+            month: '2026-12',
+            edition: { title: 'STEM Brief', blocks: [{ type: 'text', text: 'Counts.' }] }
+          }
+        ]
+      }),
+      email: (m) => {
+        mails.push(m);
+        return Promise.resolve({ ok: true, providerId: null });
+      }
+    });
+    expect(n).toBe(1);
+    expect(mails[0]?.subject).toBe('STEM Brief');
+    expect(mails[0]?.text).toContain('business address');
+    expect(calls.at(-1)).toEqual({
+      fn: 'newsletter_outside_sent',
+      body: { p_issue: 'i1', p_outside: 'x1', p_ok: true }
+    });
+  });
+});
+
+describe('the short WhatsApp version and WhatsApp alerts (NL-15)', () => {
+  it('adds the headlines only for a three-parameter template', async () => {
+    const { whatsappIssueBody } = await import('./newsletter');
+    const d = {
+      issue: 'i1',
+      subscriber: 's1',
+      phone: '+27820000001',
+      language: 'en',
+      month: '2026-12',
+      title: 'December news',
+      headlines: 'A · B · C'
+    };
+    const two = whatsappIssueBody(d, 't', ['en'], 'https://robotsforall.org.za');
+    const three = whatsappIssueBody(d, 't', ['en'], 'https://robotsforall.org.za', true);
+    expect(two.template.components[0]?.parameters).toHaveLength(2);
+    expect(three.template.components[0]?.parameters.map((p) => p.text)).toEqual([
+      'December news',
+      'A · B · C',
+      expect.stringContaining('/newsletter/2026-12/')
+    ]);
+  });
+
+  it('sends alerts only once the alert template is set, and records each', async () => {
+    const calls: { url: string; body: unknown }[] = [];
+    const row = {
+      alert: 'a1',
+      subscriber: 's1',
+      phone: '+27820000001',
+      language: 'en',
+      title: 'Entries close Friday',
+      link: '/competitions/',
+      deadline: '2026-12-30'
+    };
+    const fetch = (async (url: string, init?: RequestInit) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body ?? '{}')) });
+      if (String(url).endsWith('newsletter_alert_whatsapp_due'))
+        return new Response(JSON.stringify([row]));
+      if (String(url).endsWith('/messages'))
+        return new Response(JSON.stringify({ messages: [{ id: 'wamid.1' }] }));
+      return new Response('');
+    }) as typeof globalThis.fetch;
+    const wa = { ...env, WHATSAPP_TOKEN: 'x', WHATSAPP_PHONE_ID: '1' };
+    expect(await sendNewsletterAlertsWhatsApp(wa, { fetch })).toBe(0);
+    expect(calls).toEqual([]);
+    const on = { ...wa, WHATSAPP_NEWSLETTER_ALERT_TEMPLATE: 'rfa_newsletter_alert' };
+    expect(await sendNewsletterAlertsWhatsApp(on, { fetch })).toBe(1);
+    const sent = calls.find((c) => c.url.endsWith('/messages'))?.body as {
+      template: { components: { parameters: { text: string }[] }[] };
+    };
+    expect(sent.template.components[0]?.parameters[1]?.text).toBe(
+      'https://robotsforall.org.za/competitions/'
+    );
+    expect(calls.at(-1)?.body).toEqual({ p_alert: 'a1', p_subscriber: 's1', p_ok: true });
   });
 });

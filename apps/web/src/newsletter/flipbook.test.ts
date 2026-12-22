@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   PER_PAGE,
   countFlip,
+  flipEdition,
   flipPages,
   flipbookHref,
   isFlipbook,
@@ -49,6 +50,23 @@ describe('the STEM Brief flipbook (NL-20 to NL-26)', () => {
     // The sponsor line comes last, after the content.
     const last = pages[4];
     expect(last?.kind === 'section' && last.blocks.map((b) => b.type)).toEqual(['text', 'sponsor']);
+  });
+
+  it('shows the STEM Brief when the issue has one (NL-16)', () => {
+    const issue = {
+      special: 0,
+      title: 'News',
+      published_at: '',
+      blocks: [text(1)],
+      pdf: '/newsletter/pdf/a.pdf'
+    };
+    expect(flipEdition(issue)).toBe(issue);
+    const brief = flipEdition({ ...issue, brief: { title: 'STEM Brief', blocks: [text(2)] } });
+    expect([brief.title, brief.blocks, brief.pdf]).toEqual([
+      'STEM Brief',
+      [text(2)],
+      '/newsletter/pdf/a.pdf'
+    ]);
   });
 
   it('reads the address and keeps the PDF on our own site', () => {

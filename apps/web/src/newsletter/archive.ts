@@ -10,6 +10,8 @@ export interface ArchiveIssue {
   published_at: string;
   /** NL-24: the issue's designed PDF on our own site, if it has one. */
   pdf?: string | null;
+  /** NL-16: the STEM Brief (partners and funders edition), when the issue has one. */
+  brief?: { title: string; blocks: NewsBlock[]; pdf?: string | null } | null;
 }
 export interface Archive {
   month: string;
