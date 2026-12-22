@@ -47,7 +47,10 @@ const labels = Object.fromEntries(
           key
         ) ||
         key === 'stories_scene' ||
-        /^tryit_ch_[a-z_]+_name$/.test(key)
+        /^tryit_ch_[a-z_]+_name$/.test(key) ||
+        // EV-FO-b2: a followed team's notes in the inbox name it as the leaderboard does.
+        /^comp_board_(team|team_from|points|not_finished)$/.test(key) ||
+        key === 'comp_follow_team_penalties'
     )
     .map(([key, message]) => [
       key,
@@ -92,7 +95,15 @@ const labels = Object.fromEntries(
         to: '{to}',
         organiser: '{organiser}',
         level: '{level}',
-        places: '{places}'
+        places: '{places}',
+        team: '{team}',
+        run: '{run}',
+        table: '{table}',
+        time: '{time}',
+        result: '{result}',
+        round: '{round}',
+        mine: '{mine}',
+        theirs: '{theirs}'
       })
     ])
 );
