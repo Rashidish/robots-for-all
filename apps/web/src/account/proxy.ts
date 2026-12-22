@@ -420,6 +420,7 @@ export const RPC = new Set([
   'allocate_task',
   'remove_allocation',
   'set_learner_option',
+  'set_allocation_lab_guide',
   'class_formal_tasks',
   'my_formal_tasks',
   'save_school_rubric',
