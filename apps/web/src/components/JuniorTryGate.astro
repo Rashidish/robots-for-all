@@ -19,6 +19,10 @@ const say = m.try_gate_junior_say();
 // Only the recording of these words travels with the page (Voice VO-8).
 const voice = pageVoice(pageLang());
 const voiceData = { on: voice.on, phrases: guidePhrases(voice.phrases, [say]) };
+const ways = [
+  { href: localHref('/me/'), label: m.try_gate_signin(), testid: 'junior-try-signin' },
+  { href: localHref('/account/'), label: m.try_gate_register(), testid: 'junior-try-register' }
+];
 ---
 
 {shown && (
@@ -32,6 +36,7 @@ const voiceData = { on: voice.on, phrases: guidePhrases(voice.phrases, [say]) };
     data-say={say}
     data-lang={pageLang()}
     data-voice={JSON.stringify(voiceData)}
+    data-ways={JSON.stringify(ways)}
     data-testid="junior-try-gate"
     hidden
   >
@@ -44,23 +49,11 @@ const voiceData = { on: voice.on, phrases: guidePhrases(voice.phrases, [say]) };
       <span>{m.junior_say_again()}</span>
     </button>
     <p class="grown">{m.try_gate_junior_grownups({ count: TRY_LIMIT })}</p>
-    <template data-try-ways>
-      <li>
-        <a href={localHref('/me/')} data-testid="junior-try-signin">
-          {m.try_gate_signin()}
-        </a>
-      </li>
-      <li>
-        <a href={localHref('/account/')} data-testid="junior-try-register">
-          {m.try_gate_register()}
-        </a>
-      </li>
-    </template>
   </section>
 )}
 
 <script>
-  import { runGate } from '../access/gate-start';
+  import { addGrownWays, runGate, type GrownWay } from '../access/gate-start';
   import { juniorVoice } from '../junior/voice';
 
   const gate = document.querySelector<HTMLElement>('[data-junior-try-gate]');
@@ -68,9 +61,7 @@ const voiceData = { on: voice.on, phrases: guidePhrases(voice.phrases, [say]) };
     void runGate(gate).then((shownHere) => {
       if (!shownHere) return;
       // The grown-up's ways in go into the frame's held corner, first.
-      const ways = gate.querySelector<HTMLTemplateElement>('[data-try-ways]');
-      const corner = document.querySelector<HTMLElement>('[data-junior-frame] [data-grown]');
-      if (ways && corner) corner.prepend(ways.content.cloneNode(true));
+      addGrownWays(JSON.parse(gate.dataset['ways'] ?? '[]') as GrownWay[]);
       const voice = juniorVoice(gate);
       const words = gate.dataset['say'] ?? '';
       voice.say(words);

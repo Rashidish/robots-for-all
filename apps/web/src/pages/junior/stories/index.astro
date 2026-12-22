@@ -6,10 +6,15 @@ import { m, pageLang } from '../../../i18n';
 import { retellStories, storyCharacters, storyProps, storyScenes } from '../../../junior/stories';
 import { pageVoice } from '../../../voice/page-voice';
 import { featureOn } from '../../../site';
+import { juniorGateSetup } from '../../../access/junior-gate';
 
 // Modules MOD-g4c: Stories is a sub-switch of the Junior module (site switch junior_stories, on).
 // Switched off, the page says so and loads nothing; Junior's missions still work.
 const on = featureOn('junior_stories');
+// Access tiers (AP-a2b2): the first 5 stories of the list are tries signed out (Say no, tell a
+// grown-up is always open); the picture gate takes the place of the rest until someone is
+// registered on the phone.
+const tryGate = juniorGateSetup(__RFA_SHOW_DRAFTS__);
 
 const BLOCKS = [
   'junior_block_north',
@@ -60,6 +65,7 @@ const labels = Object.fromEntries(
       data-props={JSON.stringify(storyProps())}
       data-language={pageLang()}
       data-voice={JSON.stringify(pageVoice(pageLang()))}
+      data-try-gate={JSON.stringify(tryGate)}
     >
       <p>{m.junior_loading()}</p>
     </div>
@@ -69,6 +75,7 @@ const labels = Object.fromEntries(
 <script>
   import type { Character, Prop, Scene } from '../../../junior/story-looks';
   import type { RetellStory } from '../../../../../../packages/sim/src/stories';
+  import type { JuniorGateSetup } from '../../../access/junior-gate';
   const target = document.getElementById('stories');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
@@ -78,8 +85,9 @@ const labels = Object.fromEntries(
     const props = JSON.parse(target.dataset['props'] ?? '[]') as Prop[];
     const language = target.dataset['language'] ?? 'en';
     const voice = target.dataset['voice'] ? JSON.parse(target.dataset['voice']) : undefined;
+    const tryGate = JSON.parse(target.dataset['tryGate'] ?? 'null') as JuniorGateSetup | null;
     void import('../../../junior/stories-start').then(({ start }) =>
-      start(target, labels, scenes, characters, stories, props, language, voice)
+      start(target, labels, scenes, characters, stories, props, language, voice, tryGate)
     );
   }
 </script>

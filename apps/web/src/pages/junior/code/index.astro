@@ -11,6 +11,7 @@ import { featureOn } from '../../../site';
 import { toolGuides } from '../../../guides/load';
 import { iconSvg } from '../../../brand-icons';
 import type { JuniorPageGuide } from '../../../junior/guide';
+import { juniorGateSetup } from '../../../access/junior-gate';
 
 // The page needs the boards and programs, not the planning facts (grades, term, CAPS codes): those
 // are for teachers (the build checks them; teacher tools list them), and leaving them out keeps the
@@ -35,6 +36,9 @@ const tour = toolGuides('junior', __RFA_SHOW_DRAFTS__, (key) => words[key]?.() ?
 const guide: JuniorPageGuide | null = tour
   ? { ...tour, icons: { point: iconSvg('point'), next: iconSvg('next') } }
   : null;
+// Access tiers (AP-a2b2): the first 5 missions of the list are tries signed out; the picture gate
+// takes the place of the rest until someone is registered on the phone.
+const tryGate = juniorGateSetup(__RFA_SHOW_DRAFTS__);
 const SERVER_ONLY = new Set([
   'junior_title',
   'junior_intro',
@@ -124,7 +128,7 @@ const escapeText = (text: string) =>
     </p>
   )}
   <Fragment
-    set:html={`<div id="junior" data-labels=${attr(labels)} data-missions=${attr(missionsForPage)} data-language=${attr(pageLang())} data-voice=${attr(voice)} data-guide=${attr(guide)}><p>${escapeText(m.junior_loading())}</p></div>`}
+    set:html={`<div id="junior" data-labels=${attr(labels)} data-missions=${attr(missionsForPage)} data-language=${attr(pageLang())} data-voice=${attr(voice)} data-guide=${attr(guide)} data-try-gate=${attr(tryGate)}><p>${escapeText(m.junior_loading())}</p></div>`}
   />
   {partCards && (
     <p class="for-parts">
@@ -139,6 +143,7 @@ const escapeText = (text: string) =>
 <script>
   import type { Mission } from '../../../../../../packages/sim/src/junior';
   import type { JuniorPageGuide } from '../../../junior/guide';
+  import type { JuniorGateSetup } from '../../../access/junior-gate';
   const target = document.getElementById('junior');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
@@ -146,8 +151,9 @@ const escapeText = (text: string) =>
     const language = target.dataset['language'] ?? 'en';
     const voice = target.dataset['voice'] ? JSON.parse(target.dataset['voice']) : undefined;
     const guide = JSON.parse(target.dataset['guide'] ?? 'null') as JuniorPageGuide | null;
+    const tryGate = JSON.parse(target.dataset['tryGate'] ?? 'null') as JuniorGateSetup | null;
     void import('../../../junior/start').then(({ start }) =>
-      start(target, labels, missions, language, voice, guide)
+      start(target, labels, missions, language, voice, guide, tryGate)
     );
   }
 </script>

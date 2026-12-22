@@ -90,6 +90,28 @@ export const lessonPastTries = (
     lesson.data.phase === 0 ? juniorLessonTryOrder(lessons) : lessonTryOrder(lessons)
   );
 
+/**
+ * Junior stories that are always open, signed out (AP-2): *Say no, tell a grown-up* is a staying
+ * safe story, open in full like Cyber's Stay safe (child protection). AP-a2b2.
+ */
+export const STORIES_ALWAYS_OPEN: readonly string[] = ['say-no'];
+
+/**
+ * Is this Junior story past the tries (AP-a2b2)? The tries are the first `limit` stories of the
+ * Stories list (content/junior/stories/order.json), not counting the always-open ones.
+ */
+export const storyPastTries = (
+  id: string,
+  listed: readonly string[],
+  limit: number = TRY_LIMIT
+): boolean =>
+  !STORIES_ALWAYS_OPEN.includes(id) &&
+  pastTries(
+    id,
+    listed.filter((s) => !STORIES_ALWAYS_OPEN.includes(s)),
+    limit
+  );
+
 /** Is this item past the tries, so its page carries the gate (AP-4)? */
 export const pastTries = (
   id: string,

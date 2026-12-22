@@ -7,6 +7,9 @@
   import JuniorGuide from './JuniorGuide.svelte';
   import type { JuniorPageGuide } from '../junior/guide';
   import { onMount } from 'svelte';
+  import JuniorTryPanel from './JuniorTryPanel.svelte';
+  import { addGrownWays, gateLocks } from '../access/gate-start';
+  import type { JuniorGateSetup } from '../access/junior-gate';
   import { browserClock, browserLog, browserSpeaker, oneVoice } from '../junior/one-voice';
   import { clipSpeaker, type PageVoice } from '../voice/clip-speaker';
   import { voiceOffForMe } from '../voice/module';
@@ -60,12 +63,15 @@
     voice?: PageVoice;
     /** The picture guide (guides GD-c5), or null when this build has none. */
     guide?: JuniorPageGuide | null;
+    /** Access tiers (AP-a2b2): the Junior picture gate's set-up, or null when it can't run. */
+    tryGate?: JuniorGateSetup | null;
   }
   let {
     labels,
     missions,
     language,
     guide = null,
+    tryGate = null,
     voice: voiceSetup = { on: true, phrases: null }
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
@@ -78,6 +84,10 @@
 
   let index = $state(0);
   const mission = $derived(missions[index] as Mission);
+  // Access tiers (AP-1, AP-4, AP-a2b2): signed out, the first missions of the list are tries; past
+  // them, the picture gate takes the mission's place until someone is registered on this phone.
+  let gated = $state(false);
+  const locked = $derived(gated && tryGate !== null && index >= tryGate.limit);
   // The learner's program. In a "complete" mission it is made from the given program, with each
   // gap filled from `fills` (FR-12); in other kinds it is edited freely (fix and shorten start
   // from the given program). Predict and choose missions have no row to edit.
@@ -155,7 +165,7 @@
     picked = null;
     result = null;
     place();
-    say(taskText(m));
+    say(locked && tryGate ? tryGate.words.say : taskText(m));
   };
   const taskText = (m: Mission) =>
     [
@@ -176,6 +186,15 @@
     }
     const fromHash = missions.findIndex((m) => `#${m.id}` === location.hash);
     choose(fromHash >= 0 ? fromHash : 0);
+    if (tryGate) {
+      const setup = tryGate;
+      void gateLocks(setup.switchOn, setup.drafts).then((locks) => {
+        if (!locks) return;
+        gated = true;
+        addGrownWays(setup.ways);
+        if (locked) say(setup.words.say);
+      });
+    }
   });
 
   // One voice at a time (junior-stories S-10): directions wait while the robot runs and beeps.
@@ -586,415 +605,421 @@
       <JuniorGuide {guide} {root} onsay={(text) => say(text)} nextLabel={t('junior_guide_next')} />
     {/if}
   </div>
-  <p class="task">{taskText(mission)}</p>
-  {#if pairs}
-    <p class="pairs" role="note">{t('junior_pairs_on')}</p>
-  {/if}
+  {#if locked && tryGate}
+    <JuniorTryPanel setup={tryGate} onsay={(words) => say(words)} />
+  {:else}
+    <p class="task">{taskText(mission)}</p>
+    {#if pairs}
+      <p class="pairs" role="note">{t('junior_pairs_on')}</p>
+    {/if}
 
-  {#if mission.kind === 'pattern'}
-    {#if mission.task === 'copy' || mission.task === 'error'}
-      <!-- The pattern to copy, or to find the odd card in (FR-12 pattern). -->
-      <ol class="strip" aria-label={t('junior_pattern')}>
-        {#each mission.pattern ?? [] as b, i (i)}
+    {#if mission.kind === 'pattern'}
+      {#if mission.task === 'copy' || mission.task === 'error'}
+        <!-- The pattern to copy, or to find the odd card in (FR-12 pattern). -->
+        <ol class="strip" aria-label={t('junior_pattern')}>
+          {#each mission.pattern ?? [] as b, i (i)}
+            <li>
+              {#if mission.task === 'error'}
+                <button
+                  type="button"
+                  class="block"
+                  class:picked={picked === i}
+                  style={cardStyle(b ?? 'start')}
+                  aria-label={`${i + 1}. ${b ? blockName(b) : ''}`}
+                  disabled={running}
+                  onclick={() => tapOdd(i)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={BLOCK_ICON[b as keyof typeof BLOCK_ICON]} />
+                  </svg>
+                </button>
+              {:else}
+                <span
+                  class="block"
+                  style={cardStyle(b ?? 'start')}
+                  role="img"
+                  aria-label={b ? blockName(b) : ''}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={BLOCK_ICON[b as keyof typeof BLOCK_ICON]} />
+                  </svg>
+                </span>
+              {/if}
+            </li>
+          {/each}
+        </ol>
+      {/if}
+    {:else}
+      <div class="boardwrap" data-guide="junior-board">
+        <svg
+          class="board"
+          class:bump={flash === 'bump'}
+          viewBox={`${-pad} ${-pad} ${mission.grid.cols * SIZE + 2 * pad} ${mission.grid.rows * SIZE + 2 * pad}`}
+          role="img"
+          aria-label={`${missionName(mission)}. ${where}, ${t('junior_goal_at')} ${mission.target}.`}
+        >
+          {#each Array.from({ length: mission.grid.rows }, (_, r) => r) as r (r)}
+            {#each Array.from({ length: mission.grid.cols }, (_, c) => c) as c (c)}
+              <rect
+                class="cell"
+                x={c * SIZE + 2}
+                y={r * SIZE + 2}
+                width={SIZE - 4}
+                height={SIZE - 4}
+                rx="8"
+              />
+            {/each}
+          {/each}
+          {#each mission.tiles ?? [] as o (o)}
+            {@const p = parseCell(o)}
+            {#if p}
+              <rect
+                class="tile"
+                x={p.col * SIZE + 2}
+                y={p.row * SIZE + 2}
+                width={SIZE - 4}
+                height={SIZE - 4}
+                rx="8"
+              />
+            {/if}
+          {/each}
+          {#each mission.no_go ?? [] as o (o)}
+            {@const p = parseCell(o)}
+            {#if p}
+              <rect
+                class="fire"
+                x={p.col * SIZE + 2}
+                y={p.row * SIZE + 2}
+                width={SIZE - 4}
+                height={SIZE - 4}
+                rx="8"
+              />
+              <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
+                <path d={FIRE_ICON} fill={PIC.fire} />
+              </g>
+            {/if}
+          {/each}
+          {#each mission.logs ?? [] as o (o)}
+            {@const p = parseCell(o)}
+            {#if p}
+              <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
+                <path d={LOG_ICON} fill={PIC.log} fill-rule="evenodd" />
+              </g>
+            {/if}
+          {/each}
+          {#each mission.collect ?? [] as o, k (o)}
+            {@const p = parseCell(o)}
+            {#if p && !(got & (1 << k))}
+              <g transform={`translate(${p.col * SIZE + 14} ${p.row * SIZE + 14}) scale(1.5)`}>
+                <path d={COLLECT_ICON} fill={theme.targetColour} />
+              </g>
+              {#if mission.in_order}
+                <text class="order" x={p.col * SIZE + 52} y={p.row * SIZE + 20}>{k + 1}</text>
+              {/if}
+            {/if}
+          {/each}
+          {#each mission.obstacles as o (o)}
+            {@const p = parseCell(o)}
+            {#if p}
+              <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
+                <path d={ROCK_ICON} fill={PIC.rock} />
+              </g>
+            {/if}
+          {/each}
+          {#if showGoal}
+            <rect
+              class="goal"
+              x={target.col * SIZE + 2}
+              y={target.row * SIZE + 2}
+              width={SIZE - 4}
+              height={SIZE - 4}
+              rx="8"
+            />
+            <g transform={`translate(${target.col * SIZE + 8} ${target.row * SIZE + 8}) scale(2)`}>
+              <path d={theme.target} fill={theme.targetColour} />
+            </g>
+          {/if}
+          {#if guess}
+            <rect
+              class="guess"
+              x={guess.col * SIZE + 6}
+              y={guess.row * SIZE + 6}
+              width={SIZE - 12}
+              height={SIZE - 12}
+              rx="6"
+            />
+          {/if}
+          <g
+            class="robot"
+            style={`transform: translate(${robot.col * SIZE}px, ${robot.row * SIZE}px)`}
+          >
+            <g transform={`rotate(${angle[robot.heading]} 32 32)`}>
+              <path d="M32 1l7 9H25z" fill={PIC.arrow} />
+            </g>
+            <circle
+              cx="32"
+              cy="32"
+              r="22"
+              fill={PIC.robot}
+              stroke={theme.robotColour}
+              stroke-width="4"
+            />
+            <g transform="translate(16 16) scale(1.333)">
+              <path
+                d={theme.robot}
+                fill={theme.robotColour}
+                stroke={theme.robotColour}
+                stroke-width="0.6"
+              />
+            </g>
+            {#if flash === 'light'}
+              <circle cx="32" cy="32" r="28" fill="none" stroke={PIC.gold} stroke-width="6" />
+            {/if}
+          </g>
+        </svg>
+        {#if mission.kind === 'predict'}
+          <!-- Tap a square: see-through buttons over the board's squares (FR-12 predict). -->
+          <div
+            class="squares"
+            style={`--cols:${mission.grid.cols};--rows:${mission.grid.rows}`}
+            role="group"
+            aria-label={t('junior_task_predict')}
+          >
+            {#each Array.from({ length: mission.grid.rows }, (_, r) => r) as r (r)}
+              {#each Array.from({ length: mission.grid.cols }, (_, c) => c) as c (c)}
+                <button
+                  type="button"
+                  class="square"
+                  class:chosen={guess?.col === c && guess?.row === r}
+                  aria-label={t('junior_square').replace('{cell}', cellName({ col: c, row: r }))}
+                  disabled={running || result !== null}
+                  onclick={() => predict(c, r)}
+                ></button>
+              {/each}
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/if}
+
+    {#if mission.kind === 'choose'}
+      <div class="options" role="group" aria-label={t('junior_task_choose')}>
+        {#each mission.options ?? [] as option, i (i)}
+          {@const label = toCards(option)
+            .map((c) => cardName(c))
+            .join(', ')}
+          <button
+            type="button"
+            class="option"
+            class:picked={picked === i}
+            aria-label={`${t('junior_option').replace('{n}', String(i + 1))}: ${label}`}
+            disabled={running}
+            onclick={() => pick(i)}
+          >
+            <span class="way" aria-hidden="true">{i + 1}</span>
+            {#each toCards(option) as c (c.from)}
+              <span
+                class="block small"
+                class:lit={picked === i && lit !== null && lit >= c.from && lit <= c.to}
+                style={cardStyle(c.action ?? 'start')}
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path d={BLOCK_ICON[c.action as keyof typeof BLOCK_ICON]} />
+                </svg>
+                {#if c.times}<span class="under">{c.times.slice(1)}</span>{/if}
+              </span>
+            {/each}
+          </button>
+        {/each}
+      </div>
+    {/if}
+
+    {#if mission.kind !== 'choose' && editable}
+      <p class="label">{t('junior_program')}</p>
+      <!-- The blocks keep their own colours (brand §2.6, Junior cards v1.7). -->
+      <ol class="row" aria-label={t('junior_program')} data-real-colour data-guide="junior-row">
+        <li>
+          <span
+            class="block start"
+            style={cardStyle('start')}
+            role="img"
+            aria-label={t('junior_start')}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={START_ICON} /></svg>
+          </span>
+        </li>
+        {#each cards as c, k (`${k}-${c.from}`)}
           <li>
-            {#if mission.task === 'error'}
+            {#if c.action === null}
+              <span class="block gap" role="img" aria-label={t('junior_gap')}></span>
+            {:else}
               <button
                 type="button"
                 class="block"
-                class:picked={picked === i}
-                style={cardStyle(b ?? 'start')}
-                aria-label={`${i + 1}. ${b ? blockName(b) : ''}`}
-                disabled={running}
-                onclick={() => tapOdd(i)}
+                class:kept={c.kept}
+                class:lit={lit !== null && lit >= c.from && lit <= c.to}
+                style={cardStyle(c.action)}
+                aria-label={`${cardName(c)}. ${c.kept ? t('junior_kept') : editable ? t('junior_take_out') : ''}`}
+                disabled={running || !editable}
+                onclick={() => removeCard(c)}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={BLOCK_ICON[b as keyof typeof BLOCK_ICON]} />
+                  <path d={BLOCK_ICON[c.action as keyof typeof BLOCK_ICON]} />
                 </svg>
+                {#if c.times}
+                  <span class="under" aria-hidden="true">{c.times.slice(1)}</span>
+                {/if}
               </button>
-            {:else}
-              <span
-                class="block"
-                style={cardStyle(b ?? 'start')}
-                role="img"
-                aria-label={b ? blockName(b) : ''}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={BLOCK_ICON[b as keyof typeof BLOCK_ICON]} />
-                </svg>
-              </span>
             {/if}
           </li>
         {/each}
       </ol>
     {/if}
-  {:else}
-    <div class="boardwrap" data-guide="junior-board">
-      <svg
-        class="board"
-        class:bump={flash === 'bump'}
-        viewBox={`${-pad} ${-pad} ${mission.grid.cols * SIZE + 2 * pad} ${mission.grid.rows * SIZE + 2 * pad}`}
-        role="img"
-        aria-label={`${missionName(mission)}. ${where}, ${t('junior_goal_at')} ${mission.target}.`}
-      >
-        {#each Array.from({ length: mission.grid.rows }, (_, r) => r) as r (r)}
-          {#each Array.from({ length: mission.grid.cols }, (_, c) => c) as c (c)}
-            <rect
-              class="cell"
-              x={c * SIZE + 2}
-              y={r * SIZE + 2}
-              width={SIZE - 4}
-              height={SIZE - 4}
-              rx="8"
-            />
-          {/each}
-        {/each}
-        {#each mission.tiles ?? [] as o (o)}
-          {@const p = parseCell(o)}
-          {#if p}
-            <rect
-              class="tile"
-              x={p.col * SIZE + 2}
-              y={p.row * SIZE + 2}
-              width={SIZE - 4}
-              height={SIZE - 4}
-              rx="8"
-            />
-          {/if}
-        {/each}
-        {#each mission.no_go ?? [] as o (o)}
-          {@const p = parseCell(o)}
-          {#if p}
-            <rect
-              class="fire"
-              x={p.col * SIZE + 2}
-              y={p.row * SIZE + 2}
-              width={SIZE - 4}
-              height={SIZE - 4}
-              rx="8"
-            />
-            <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-              <path d={FIRE_ICON} fill={PIC.fire} />
-            </g>
-          {/if}
-        {/each}
-        {#each mission.logs ?? [] as o (o)}
-          {@const p = parseCell(o)}
-          {#if p}
-            <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-              <path d={LOG_ICON} fill={PIC.log} fill-rule="evenodd" />
-            </g>
-          {/if}
-        {/each}
-        {#each mission.collect ?? [] as o, k (o)}
-          {@const p = parseCell(o)}
-          {#if p && !(got & (1 << k))}
-            <g transform={`translate(${p.col * SIZE + 14} ${p.row * SIZE + 14}) scale(1.5)`}>
-              <path d={COLLECT_ICON} fill={theme.targetColour} />
-            </g>
-            {#if mission.in_order}
-              <text class="order" x={p.col * SIZE + 52} y={p.row * SIZE + 20}>{k + 1}</text>
-            {/if}
-          {/if}
-        {/each}
-        {#each mission.obstacles as o (o)}
-          {@const p = parseCell(o)}
-          {#if p}
-            <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-              <path d={ROCK_ICON} fill={PIC.rock} />
-            </g>
-          {/if}
-        {/each}
-        {#if showGoal}
-          <rect
-            class="goal"
-            x={target.col * SIZE + 2}
-            y={target.row * SIZE + 2}
-            width={SIZE - 4}
-            height={SIZE - 4}
-            rx="8"
-          />
-          <g transform={`translate(${target.col * SIZE + 8} ${target.row * SIZE + 8}) scale(2)`}>
-            <path d={theme.target} fill={theme.targetColour} />
-          </g>
-        {/if}
-        {#if guess}
-          <rect
-            class="guess"
-            x={guess.col * SIZE + 6}
-            y={guess.row * SIZE + 6}
-            width={SIZE - 12}
-            height={SIZE - 12}
-            rx="6"
-          />
-        {/if}
-        <g
-          class="robot"
-          style={`transform: translate(${robot.col * SIZE}px, ${robot.row * SIZE}px)`}
-        >
-          <g transform={`rotate(${angle[robot.heading]} 32 32)`}>
-            <path d="M32 1l7 9H25z" fill={PIC.arrow} />
-          </g>
-          <circle
-            cx="32"
-            cy="32"
-            r="22"
-            fill={PIC.robot}
-            stroke={theme.robotColour}
-            stroke-width="4"
-          />
-          <g transform="translate(16 16) scale(1.333)">
-            <path
-              d={theme.robot}
-              fill={theme.robotColour}
-              stroke={theme.robotColour}
-              stroke-width="0.6"
-            />
-          </g>
-          {#if flash === 'light'}
-            <circle cx="32" cy="32" r="28" fill="none" stroke={PIC.gold} stroke-width="6" />
-          {/if}
-        </g>
-      </svg>
-      {#if mission.kind === 'predict'}
-        <!-- Tap a square: see-through buttons over the board's squares (FR-12 predict). -->
-        <div
-          class="squares"
-          style={`--cols:${mission.grid.cols};--rows:${mission.grid.rows}`}
-          role="group"
-          aria-label={t('junior_task_predict')}
-        >
-          {#each Array.from({ length: mission.grid.rows }, (_, r) => r) as r (r)}
-            {#each Array.from({ length: mission.grid.cols }, (_, c) => c) as c (c)}
-              <button
-                type="button"
-                class="square"
-                class:chosen={guess?.col === c && guess?.row === r}
-                aria-label={t('junior_square').replace('{cell}', cellName({ col: c, row: r }))}
-                disabled={running || result !== null}
-                onclick={() => predict(c, r)}
-              ></button>
-            {/each}
-          {/each}
-        </div>
-      {/if}
-    </div>
-  {/if}
 
-  {#if mission.kind === 'choose'}
-    <div class="options" role="group" aria-label={t('junior_task_choose')}>
-      {#each mission.options ?? [] as option, i (i)}
-        {@const label = toCards(option)
-          .map((c) => cardName(c))
-          .join(', ')}
+    {#if editable}
+      {#if allLeft !== null}
+        <p class="left" aria-live="polite">
+          {t('junior_left').replace('{n}', String(Math.max(0, allLeft)))}
+        </p>
+      {/if}
+      <div
+        class="palette"
+        aria-label={t('junior_blocks')}
+        role="group"
+        data-real-colour
+        data-guide="junior-palette"
+      >
+        {#each palette as bs (bs.join(' '))}
+          {@const b = bs.at(-1) as Block}
+          {@const count = left?.get(bs.join(' '))}
+          {@const name =
+            bs.length === 2 ? `${blockName(b)}, ${blockName(bs[0] as Block)}` : blockName(b)}
+          <button
+            type="button"
+            class="block big"
+            style={cardStyle(b)}
+            aria-label={count === undefined
+              ? name
+              : `${name}, ${t('junior_left').replace('{n}', String(count))}`}
+            disabled={running || count === 0}
+            onclick={() => addCard(bs)}
+          >
+            {#if b.startsWith('x')}
+              <span class="times" aria-hidden="true">×{b.slice(1)}</span>
+            {:else}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={BLOCK_ICON[b as keyof typeof BLOCK_ICON]} />
+              </svg>
+            {/if}
+            {#if bs.length === 2}
+              <span class="under" aria-hidden="true">{(bs[0] as string).slice(1)}</span>
+            {/if}
+            {#if count !== undefined}
+              <span class="count" aria-hidden="true">{count}</span>
+            {/if}
+          </button>
+        {/each}
+      </div>
+    {/if}
+
+    <div class="controls">
+      {#if mission.kind === 'fix' || mission.kind === 'shorten'}
         <button
           type="button"
-          class="option"
-          class:picked={picked === i}
-          aria-label={`${t('junior_option').replace('{n}', String(i + 1))}: ${label}`}
+          class="tool"
+          aria-label={t('junior_reset')}
           disabled={running}
-          onclick={() => pick(i)}
-        >
-          <span class="way" aria-hidden="true">{i + 1}</span>
-          {#each toCards(option) as c (c.from)}
-            <span
-              class="block small"
-              class:lit={picked === i && lit !== null && lit >= c.from && lit <= c.to}
-              style={cardStyle(c.action ?? 'start')}
-              aria-hidden="true"
-            >
-              <svg viewBox="0 0 24 24">
-                <path d={BLOCK_ICON[c.action as keyof typeof BLOCK_ICON]} />
-              </svg>
-              {#if c.times}<span class="under">{c.times.slice(1)}</span>{/if}
-            </span>
-          {/each}
-        </button>
-      {/each}
-    </div>
-  {/if}
-
-  {#if mission.kind !== 'choose' && editable}
-    <p class="label">{t('junior_program')}</p>
-    <!-- The blocks keep their own colours (brand §2.6, Junior cards v1.7). -->
-    <ol class="row" aria-label={t('junior_program')} data-real-colour data-guide="junior-row">
-      <li>
-        <span
-          class="block start"
-          style={cardStyle('start')}
-          role="img"
-          aria-label={t('junior_start')}
+          onclick={reset}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={START_ICON} /></svg>
-        </span>
-      </li>
-      {#each cards as c, k (`${k}-${c.from}`)}
-        <li>
-          {#if c.action === null}
-            <span class="block gap" role="img" aria-label={t('junior_gap')}></span>
-          {:else}
-            <button
-              type="button"
-              class="block"
-              class:kept={c.kept}
-              class:lit={lit !== null && lit >= c.from && lit <= c.to}
-              style={cardStyle(c.action)}
-              aria-label={`${cardName(c)}. ${c.kept ? t('junior_kept') : editable ? t('junior_take_out') : ''}`}
-              disabled={running || !editable}
-              onclick={() => removeCard(c)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={BLOCK_ICON[c.action as keyof typeof BLOCK_ICON]} />
-              </svg>
-              {#if c.times}
-                <span class="under" aria-hidden="true">{c.times.slice(1)}</span>
-              {/if}
-            </button>
-          {/if}
-        </li>
-      {/each}
-    </ol>
-  {/if}
-
-  {#if editable}
-    {#if allLeft !== null}
-      <p class="left" aria-live="polite">
-        {t('junior_left').replace('{n}', String(Math.max(0, allLeft)))}
-      </p>
-    {/if}
-    <div
-      class="palette"
-      aria-label={t('junior_blocks')}
-      role="group"
-      data-real-colour
-      data-guide="junior-palette"
-    >
-      {#each palette as bs (bs.join(' '))}
-        {@const b = bs.at(-1) as Block}
-        {@const count = left?.get(bs.join(' '))}
-        {@const name =
-          bs.length === 2 ? `${blockName(b)}, ${blockName(bs[0] as Block)}` : blockName(b)}
+        </button>
+      {/if}
+      {#if editable}
         <button
           type="button"
-          class="block big"
-          style={cardStyle(b)}
-          aria-label={count === undefined
-            ? name
-            : `${name}, ${t('junior_left').replace('{n}', String(count))}`}
-          disabled={running || count === 0}
-          onclick={() => addCard(bs)}
+          class="tool"
+          aria-label={t('junior_undo')}
+          data-guide="junior-undo"
+          disabled={running || !program.length}
+          onclick={undo}
         >
-          {#if b.startsWith('x')}
-            <span class="times" aria-hidden="true">×{b.slice(1)}</span>
-          {:else}
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={BLOCK_ICON[b as keyof typeof BLOCK_ICON]} />
-            </svg>
-          {/if}
-          {#if bs.length === 2}
-            <span class="under" aria-hidden="true">{(bs[0] as string).slice(1)}</span>
-          {/if}
-          {#if count !== undefined}
-            <span class="count" aria-hidden="true">{count}</span>
-          {/if}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={UNDO_ICON} fill-rule="evenodd" />
+          </svg>
         </button>
-      {/each}
-    </div>
-  {/if}
-
-  <div class="controls">
-    {#if mission.kind === 'fix' || mission.kind === 'shorten'}
-      <button
-        type="button"
-        class="tool"
-        aria-label={t('junior_reset')}
-        disabled={running}
-        onclick={reset}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={START_ICON} /></svg>
-      </button>
-    {/if}
-    {#if editable}
-      <button
-        type="button"
-        class="tool"
-        aria-label={t('junior_undo')}
-        data-guide="junior-undo"
-        disabled={running || !program.length}
-        onclick={undo}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={UNDO_ICON} fill-rule="evenodd" /></svg>
-      </button>
-      <button
-        type="button"
-        class="tool"
-        aria-label={t('junior_clear')}
-        disabled={running || !program.length}
-        onclick={clear}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
-      </button>
-    {/if}
-    {#if voiceOn}
-      <button
-        type="button"
-        class="tool"
-        aria-label={t('junior_say')}
-        aria-pressed={speak}
-        onclick={() => (speak = !speak)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SPEAK_ICON} /></svg>
-      </button>
-    {/if}
-    <button
-      type="button"
-      class="tool"
-      aria-label={t('junior_big')}
-      aria-pressed={big}
-      onclick={toggleBig}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={BIG_ICON} /></svg>
-    </button>
-    <button
-      type="button"
-      class="tool"
-      aria-label={t('junior_pairs')}
-      aria-pressed={pairs}
-      onclick={() => (pairs = !pairs)}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PAIRS_ICON} /></svg>
-    </button>
-    {#if editable}
-      <button
-        type="button"
-        class="play"
-        data-real-colour
-        data-guide="junior-play"
-        aria-label={t('junior_run')}
-        disabled={running}
-        onclick={() => run()}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY_ICON} /></svg>
-      </button>
-    {/if}
-  </div>
-  {#if speak && voiceOn && aiVoice}
-    <p class="ai-voice">{t('junior_voice_ai')}</p>
-  {/if}
-
-  <p class="result" aria-live="polite">
-    {#if result}
-      {#if result.stars > 0}
-        <span aria-hidden="true" class="won">
-          {#each Array.from({ length: result.stars }, (_, s) => s) as s (s)}
-            <svg viewBox="0 0 24 24"><path d={STAR_ICON} /></svg>
-          {/each}
-        </span>
+        <button
+          type="button"
+          class="tool"
+          aria-label={t('junior_clear')}
+          disabled={running || !program.length}
+          onclick={clear}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
+        </button>
       {/if}
-      {announce}
-    {:else}
-      <span class="visually-hidden">{announce}</span>
+      {#if voiceOn}
+        <button
+          type="button"
+          class="tool"
+          aria-label={t('junior_say')}
+          aria-pressed={speak}
+          onclick={() => (speak = !speak)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SPEAK_ICON} /></svg>
+        </button>
+      {/if}
+      <button
+        type="button"
+        class="tool"
+        aria-label={t('junior_big')}
+        aria-pressed={big}
+        onclick={toggleBig}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={BIG_ICON} /></svg>
+      </button>
+      <button
+        type="button"
+        class="tool"
+        aria-label={t('junior_pairs')}
+        aria-pressed={pairs}
+        onclick={() => (pairs = !pairs)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PAIRS_ICON} /></svg>
+      </button>
+      {#if editable}
+        <button
+          type="button"
+          class="play"
+          data-real-colour
+          data-guide="junior-play"
+          aria-label={t('junior_run')}
+          disabled={running}
+          onclick={() => run()}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY_ICON} /></svg>
+        </button>
+      {/if}
+    </div>
+    {#if speak && voiceOn && aiVoice}
+      <p class="ai-voice">{t('junior_voice_ai')}</p>
     {/if}
-  </p>
+
+    <p class="result" aria-live="polite">
+      {#if result}
+        {#if result.stars > 0}
+          <span aria-hidden="true" class="won">
+            {#each Array.from({ length: result.stars }, (_, s) => s) as s (s)}
+              <svg viewBox="0 0 24 24"><path d={STAR_ICON} /></svg>
+            {/each}
+          </span>
+        {/if}
+        {announce}
+      {:else}
+        <span class="visually-hidden">{announce}</span>
+      {/if}
+    </p>
+  {/if}
 </div>
 
 <style>
