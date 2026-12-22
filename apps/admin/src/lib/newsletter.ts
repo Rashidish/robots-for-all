@@ -173,3 +173,50 @@ export function formatEdition(edition: Edition | undefined): string {
 export function monthOk(month: string): boolean {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(month);
 }
+
+// --- Wider world (NL-e1; newsletter NL-12 to NL-14, migration 0380) ---------------------------
+
+export type WiderSection = 'opportunities' | 'news' | 'community' | 'thanks';
+export const WIDER_SECTIONS: Record<WiderSection, string> = {
+  opportunities: 'Opportunities',
+  news: 'In the news',
+  community: 'From our community',
+  thanks: 'Thank you'
+};
+export interface WiderItem {
+  id: string;
+  section: WiderSection;
+  headline: string;
+  lines: string;
+  link: string | null;
+  child_safe: boolean;
+  status: 'queued' | 'used' | 'dropped';
+  organisation: string | null;
+}
+
+/**
+ * Queued items as plain editor lines, a "# Section" headline then "- headline | lines | link"
+ * per item, in the sections' order. The child edition gets only items marked child-safe, and
+ * keeps a link only when it stays inside our site (NL-14).
+ */
+export function widerLines(items: readonly WiderItem[], child: boolean): string {
+  const out: string[] = [];
+  for (const section of Object.keys(WIDER_SECTIONS) as WiderSection[]) {
+    const mine = items.filter(
+      (i) => i.status === 'queued' && i.section === section && (!child || i.child_safe)
+    );
+    if (mine.length === 0) continue;
+    out.push(`# ${WIDER_SECTIONS[section]}`);
+    for (const i of mine) {
+      const one = (s: string) => s.replace(/[|\s]+/g, ' ').trim();
+      const link = i.link && linkOk(i.link, child) ? i.link : '';
+      out.push(`- ${[one(i.headline), one(i.lines), link].filter(Boolean).join(' | ')}`);
+    }
+    out.push('');
+  }
+  return out.join('\n').trim();
+}
+
+/** Adds lines to the end of an edition's text, with a blank line between. */
+export const appendLines = (body: string, lines: string) =>
+  lines ? (body.trim() ? `${body.trimEnd()}\n\n${lines}` : lines) : body;

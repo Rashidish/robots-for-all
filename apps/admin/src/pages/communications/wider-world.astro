@@ -1,0 +1,211 @@
+---
+// Communications → Wider world (newsletter NL-12 to NL-14, funders register FR-31; migration
+// 0380): news from outside Robots For All for the newsletter. Intake cards in the register queue
+// items here (Use in the newsletter); writers add or change them, mark the ones fit for learners
+// child-safe, and the newsletter editor's "Add Wider world" puts the queued ones into an issue.
+// Each item is a headline, one or two lines in our own words and the source link. No AI calls.
+import Admin from '../../layouts/Admin.astro';
+import { WIDER_SECTIONS, type WiderItem, type WiderSection } from '../../lib/newsletter';
+import { canCommunicate, canSeeFunders } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canCommunicate(roles) && !canSeeFunders(roles)) return Astro.redirect('/', 303);
+const writer = canCommunicate(roles);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const get = (k: string) => String(form.get(k) ?? '');
+  let result: { error: { message: string } | null };
+  if (action === 'save') {
+    result = await supabase.rpc('newsletter_wider_save', {
+      p_id: get('id') || null,
+      p_organisation: get('organisation') || null,
+      p_section: get('section'),
+      p_headline: get('headline'),
+      p_lines: get('lines'),
+      p_link: get('link'),
+      p_child_safe: writer && form.get('child_safe') === 'on'
+    });
+    notice = get('id') ? 'Changed.' : 'Queued.';
+  } else {
+    result = await supabase.rpc('newsletter_wider_mark', {
+      p_id: get('id'),
+      p_status: action === 'use' ? 'used' : action === 'drop' ? 'dropped' : 'queued'
+    });
+    notice =
+      action === 'use' ? 'Marked as used.' : action === 'drop' ? 'Dropped.' : 'Queued again.';
+  }
+  if (result.error) {
+    error = result.error.message;
+    notice = '';
+    Astro.response.status = 400;
+  }
+}
+
+const { data, error: readError } = await supabase.rpc('newsletter_wider_list');
+const list = (data as {
+  items: (WiderItem & { organisation_id: string | null })[];
+  calls: {
+    id: string;
+    title: string;
+    organisation: string;
+    deadline: string | null;
+    link: string | null;
+    pays_for: string;
+  }[];
+} | null) ?? { items: [], calls: [] };
+const queued = list.items.filter((i) => i.status === 'queued');
+const done = list.items.filter((i) => i.status !== 'queued');
+const editId = Astro.url.searchParams.get('edit');
+const editing = list.items.find((i) => i.id === editId) ?? null;
+const call = list.calls.find((c) => c.id === Astro.url.searchParams.get('call')) ?? null;
+const fields = editing ?? {
+  id: '',
+  section: (call ? 'opportunities' : 'news') as WiderSection,
+  headline: call?.title.slice(0, 120) ?? '',
+  lines: '',
+  link: call?.link?.startsWith('https://') ? call.link : '',
+  child_safe: false,
+  organisation_id: null
+};
+---
+
+<Admin title="Wider world">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    News from outside Robots For All for the newsletter: <strong>Opportunities</strong>
+    (competitions, free kits, training and funding calls schools can apply for),
+    <strong>In the news</strong>, <strong>From our community</strong> (consent and nicknames only)
+    and <strong>Thank you</strong> (funders and partners; it goes out only while the sponsor slot is
+    on). Write each in our own words, never copied text, with the source link. Only items marked
+    child-safe go into the child edition, without outside links; funding calls and thanks never do.
+    The <a href="/communications/newsletter/">newsletter editor</a>’s
+    <em>Add Wider world</em> puts the queued items into an issue; mark them used once it is saved.
+  </p>
+
+  <h2>Queued</h2>
+  {queued.length === 0 ? (
+    <p>Nothing queued.</p>
+  ) : (
+    <ul>
+      {queued.map((i) => (
+        <li>
+          <strong>{i.headline}</strong> · {WIDER_SECTIONS[i.section]}
+          {i.child_safe && ' · child-safe'}
+          {i.organisation && <span class="muted"> · from {i.organisation}</span>}
+          <br />
+          {i.lines}
+          {i.link && (
+            <>
+              <br />
+              <a href={i.link} rel="noopener noreferrer nofollow">
+                {i.link}
+              </a>
+            </>
+          )}
+          <form method="post">
+            <input type="hidden" name="id" value={i.id} />
+            <a href={`?edit=${i.id}#item`}>Change</a>{' '}
+            <button type="submit" name="action" value="use">
+              Used in an issue
+            </button>
+            <button type="submit" name="action" value="drop">
+              Drop
+            </button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <h2 id="item">{editing ? 'Change an item' : 'Add an item'}</h2>
+  <form method="post" action="?">
+    <input type="hidden" name="action" value="save" />
+    <input type="hidden" name="id" value={fields.id} />
+    <input type="hidden" name="organisation" value={fields.organisation_id ?? ''} />
+    <label>
+      Section
+      <select name="section">
+        {Object.entries(WIDER_SECTIONS).map(([k, v]) => (
+          <option value={k} selected={k === fields.section}>
+            {v}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Headline
+      <input name="headline" required minlength="2" maxlength="120" value={fields.headline} />
+    </label>
+    <label>
+      One or two lines, in our own words
+      <textarea
+        name="lines"
+        required
+        minlength="2"
+        maxlength="300"
+        rows="2"
+      >{fields.lines}</textarea>
+    </label>
+    <label>
+      Link (https://…, or a page on our site such as /events/)
+      <input name="link" maxlength="500" value={fields.link ?? ''} />
+    </label>
+    {writer && (
+      <label>
+        <input type="checkbox" name="child_safe" checked={fields.child_safe} />
+        Child-safe: fine for learners (In the news and From our community only)
+      </label>
+    )}
+    <button type="submit">{editing ? 'Save changes' : 'Queue it'}</button>
+  </form>
+
+  <h2>Open funding calls in the register</h2>
+  <p class="muted">
+    From kept organisations, still open. <em>Write it up</em> starts an Opportunities item; check
+    that schools can apply before using it.
+  </p>
+  {list.calls.length === 0 ? (
+    <p>None open.</p>
+  ) : (
+    <ul>
+      {list.calls.map((c) => (
+        <li>
+          {c.title} · {c.organisation}
+          {c.deadline && ` · closes ${c.deadline}`} · <a href={`?call=${c.id}#item`}>Write it up</a>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {done.length > 0 && (
+    <>
+      <h2>Used or dropped (last 60 days)</h2>
+      <ul>
+        {done.map((i) => (
+          <li>
+            {i.headline} · {WIDER_SECTIONS[i.section]} · {i.status}
+            <form method="post">
+              <input type="hidden" name="id" value={i.id} />
+              <button type="submit" name="action" value="queue">
+                Queue again
+              </button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</Admin>

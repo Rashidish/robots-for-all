@@ -98,6 +98,31 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const action = String(form.get('action') ?? '');
   const id = String(form.get('id') ?? '');
+  if (action === 'wider') {
+    // NL-e1: the queued Wider world items added to the end of both editions (the child edition
+    // only child-safe ones, without outside links). Nothing is saved until the writer saves.
+    lang = languages.includes(String(form.get('lang'))) ? String(form.get('lang')) : 'en';
+    editId = id;
+    aiHash = String(form.get('ai_hash') ?? '');
+    const { data: w, error: e } = await supabase.rpc('newsletter_wider_list');
+    const items = ((w as { items: WiderItem[] } | null)?.items ?? []).filter(
+      (i) => i.status === 'queued'
+    );
+    typed = {
+      month: String(form.get('month') ?? '').trim(),
+      special: String(form.get('special') ?? '0'),
+      adultTitle: String(form.get('adult_title') ?? ''),
+      adultBody: appendLines(String(form.get('adult_body') ?? ''), widerLines(items, false)),
+      adultPdf: String(form.get('adult_pdf') ?? ''),
+      childTitle: String(form.get('child_title') ?? ''),
+      childBody: appendLines(String(form.get('child_body') ?? ''), widerLines(items, true))
+    };
+    if (e) error = e.message;
+    else
+      notice = items.length
+        ? `Added ${items.length} Wider world ${items.length === 1 ? 'item' : 'items'} at the end. Change the words, preview, then save; mark them used on the Wider world page.`
+        : 'Nothing is queued on the Wider world page.';
+  }
   if (action === 'save' || action === 'preview') {
     lang = languages.includes(String(form.get('lang'))) ? String(form.get('lang')) : 'en';
     typed = {
@@ -581,6 +606,9 @@ const state = (r: IssueRow) =>
       </button>
       <button type="submit" name="action" value="draft_ai" formnovalidate>
         Draft from this month, with AI wording
+      </button>
+      <button type="submit" name="action" value="wider" formnovalidate>
+        Add Wider world
       </button>
       <button type="submit" name="action" value="preview">
         Preview

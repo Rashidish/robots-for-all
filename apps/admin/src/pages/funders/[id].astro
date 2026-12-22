@@ -18,6 +18,7 @@ import {
   STAGES,
   website
 } from '../../lib/funders';
+import { WIDER_SECTIONS } from '../../lib/newsletter';
 import { canSeeFunders } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -83,13 +84,26 @@ if (Astro.request.method === 'POST') {
       p_on: date('happened_on'),
       p_note: get('note')
     });
-  else if (action === 'merge') {
+  else if (action === 'wider') {
+    // FR-31: the card also feeds the newsletter's Wider world (NL-12), in our own words.
+    const saved = await supabase.rpc('newsletter_wider_save', {
+      p_id: null,
+      p_organisation: id,
+      p_section: get('section'),
+      p_headline: get('headline'),
+      p_lines: get('lines'),
+      p_link: get('link'),
+      p_child_safe: false
+    });
+    result = { error: saved.error };
+    if (!saved.error) notice = 'Queued for the newsletter’s Wider world.';
+  } else if (action === 'merge') {
     result = await supabase.rpc('fr_merge', { p_keep: id, p_drop: get('drop') });
   }
   if (result.error) {
     error = result.error.message;
     Astro.response.status = 400;
-  } else notice = 'Saved.';
+  } else notice ||= 'Saved.';
 }
 
 interface Source {
@@ -334,6 +348,42 @@ const link = (u: string | null) => u ?? '';
           <input type="date" name="found_on" />
         </label>
         <button type="submit">Add source</button>
+      </form>
+
+      <h2>Use in the newsletter</h2>
+      <p class="muted">
+        Puts this on the newsletter’s <a href="/communications/wider-world/">Wider world</a> queue:
+        a headline and one or two lines <strong>in our own words</strong> (never copied text), and
+        the source link. The newsletter’s writers choose what goes in an issue and mark what is
+        child-safe.
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="wider" />
+        <label>
+          Section
+          <select name="section">
+            {Object.entries(WIDER_SECTIONS).map(([k, v]) => (
+              <option value={k}>{v}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Headline
+          <input name="headline" required minlength="2" maxlength="120" />
+        </label>
+        <label>
+          One or two lines, in our own words
+          <textarea name="lines" required minlength="2" maxlength="300" rows="2" />
+        </label>
+        <label>
+          Source link (https)
+          <input
+            name="link"
+            maxlength="500"
+            value={org.source_list.find((x) => x.url?.startsWith('https://'))?.url ?? ''}
+          />
+        </label>
+        <button type="submit">Use in the newsletter</button>
       </form>
 
       <h2>Funding calls</h2>

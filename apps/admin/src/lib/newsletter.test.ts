@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatEdition, linkOk, monthOk, parseEdition } from './newsletter';
+import {
+  appendLines,
+  formatEdition,
+  linkOk,
+  monthOk,
+  parseEdition,
+  widerLines
+} from './newsletter';
 
 const SOURCE = `# New this month
 Two new lessons
@@ -86,5 +93,80 @@ describe('the sponsor block (The Build TB-22)', () => {
     expect(
       parseEdition('A', '~ A | | https://elsewhere.example/logo.png', false).problems.join()
     ).toMatch(/under \/sponsors\//);
+  });
+});
+
+describe('Wider world lines (NL-e1)', () => {
+  const base = { status: 'queued' as const, organisation: null };
+  const items = [
+    {
+      ...base,
+      id: '1',
+      section: 'news' as const,
+      headline: 'A centre | opens',
+      lines: 'Two\nlines.',
+      link: 'https://example.org/c',
+      child_safe: true
+    },
+    {
+      ...base,
+      id: '2',
+      section: 'opportunities' as const,
+      headline: 'Grants',
+      lines: 'Apply by May.',
+      link: 'https://fund.example',
+      child_safe: false
+    },
+    {
+      ...base,
+      id: '3',
+      section: 'community' as const,
+      headline: 'A class build',
+      lines: 'Grade 5 built a rhino.',
+      link: '/projects/',
+      child_safe: true
+    },
+    {
+      ...base,
+      id: '4',
+      section: 'news' as const,
+      headline: 'Old',
+      lines: 'Used already.',
+      link: null,
+      child_safe: true,
+      status: 'used' as const
+    }
+  ];
+  it('gives the adult edition every queued item in section order', () => {
+    expect(widerLines(items, false)).toBe(
+      [
+        '# Opportunities',
+        '- Grants | Apply by May. | https://fund.example',
+        '',
+        '# In the news',
+        '- A centre opens | Two lines. | https://example.org/c',
+        '',
+        '# From our community',
+        '- A class build | Grade 5 built a rhino. | /projects/'
+      ].join('\n')
+    );
+    // The lines parse back into a valid edition.
+    const parsed = parseEdition('News', widerLines(items, false), false);
+    expect(parsed.problems).toEqual([]);
+  });
+  it('gives the child edition child-safe items only, without outside links', () => {
+    const lines = widerLines(items, true);
+    expect(lines).toBe(
+      [
+        '# In the news',
+        '- A centre opens | Two lines.',
+        '',
+        '# From our community',
+        '- A class build | Grade 5 built a rhino. | /projects/'
+      ].join('\n')
+    );
+    expect(parseEdition('News', lines, true).problems).toEqual([]);
+    expect(appendLines('Hello.', lines).startsWith('Hello.\n\n# In the news')).toBe(true);
+    expect(appendLines('', '')).toBe('');
   });
 });
