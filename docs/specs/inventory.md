@@ -72,4 +72,4 @@ A lost report used to find a person (EL-43 misuse check); a learner's name in a 
 | 0.2 | 2026-12-15 | Owner: individual adults choose phone only or stored by us (IN-8); platform and per-part on/off switches in the back office (IN-13) |
 | 0.1 | 2026-12-15 | First draft from the planning chat (owner, 2026-12-15) |
 | 0.14 | 2026-12-22 | IN-4a: the staff inbox (answers IN-a3), email by opt-in, items tagged by centre |
-| 0.15 | 2026-12-23 | IN-a3 split; IN-a3a built (migration 0385): the staff inbox, running-low notices to each admin (a family group's stay on its inventory page, as its admins are parents), done for everyone once filled or seen, email choice per kind, done notices pruned after 90 days |
+| 0.15 | 2026-12-23 | IN-a3 split; IN-a3a built (migration 0387): the staff inbox, running-low notices to each admin (a family group's stay on its inventory page, as its admins are parents), done for everyone once filled or seen, email choice per kind, done notices pruned after 90 days |

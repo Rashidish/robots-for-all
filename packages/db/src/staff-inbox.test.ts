@@ -1,4 +1,4 @@
-// The staff inbox (inventory IN-a3a, IN-4a; migration 0385): running-low alerts reach each admin
+// The staff inbox (inventory IN-a3a, IN-4a; migration 0387): running-low alerts reach each admin
 // of the organisation, done for everyone once filled or seen, email by choice per kind of notice,
 // only the adult's own notices, and none for a family group's parents.
 import { beforeEach, describe, expect, it } from 'vitest';
