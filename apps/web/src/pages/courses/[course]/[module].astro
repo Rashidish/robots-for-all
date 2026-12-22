@@ -5,6 +5,8 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ReadAloud from '../../../components/ReadAloud.astro';
+import TryGate from '../../../components/TryGate.astro';
+import { pastTries } from '../../../access/tiers';
 import { narrationFor } from '../../../read/narration';
 import { localHref, m } from '../../../i18n';
 import { getCourses, type LoadedCourse, type ModuleEntry } from '../../../courses/load';
@@ -34,6 +36,12 @@ const nextHref = localHref(
 // Read to me (voice VO-d4): the module read aloud, a page per section, so a teacher can listen on
 // the way to school; a reviewed recording of exactly these words plays before the phone's voice.
 const narration = narrationFor('courses', entry.id, 'en', entry.body ?? '');
+// Access tiers (AP-a2a): modules past the first 5 of a course's list ask signed-out visitors to
+// register (a shared module counts by its place in each course).
+const tryPast = pastTries(
+  entry.id,
+  loaded.modules.map((e) => e.id)
+);
 const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c.id, c.title]));
 ---
 
@@ -47,6 +55,7 @@ const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c
     {entry.data.caps.length > 0 && <> · CAPS {entry.data.caps.join(', ')}</>}
   </p>
   <h1 tabindex="-1">{entry.data.title}</h1>
+  {tryPast && <TryGate past />}
   <div
     class="already"
     data-module-already
