@@ -164,6 +164,9 @@ interface Activity {
   note: string;
 }
 type Org = FunderRow & {
+  /** FR-b3: on the platform (linked to its workspace), and whether its sign-up made this entry. */
+  on_platform?: boolean;
+  from_signup?: boolean;
   how_to_apply: string;
   gives_to_similar: boolean;
   fit_set: number | null;
@@ -244,6 +247,13 @@ const link = (u: string | null) => u ?? '';
         {org.likelihood}.{' '}
         {org.ready ? 'Ready now.' : 'After registration (we lack something they need).'}
       </p>
+      {org.on_platform && (
+        <p>
+          {org.from_signup
+            ? 'Added by its own sign-up on the platform (organisation details only). If it unticks the register in its settings, this entry is deleted.'
+            : 'Linked to its workspace on the platform by its sign-up. If it unticks the register, the link and Send newsletter are removed; what we found stays.'}
+        </p>
+      )}
 
       <h2>Details</h2>
       <form method="post">

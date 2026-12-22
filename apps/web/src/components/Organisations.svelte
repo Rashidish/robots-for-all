@@ -25,6 +25,8 @@
   import OrgLimits from './OrgLimits.svelte';
   import OrgBoards from './OrgBoards.svelte';
   import OrgModules from './OrgModules.svelte';
+  import PartnerRegister from './PartnerRegister.svelte';
+  import { partnerSwitches, partnerWords, saveSignupTicks } from '../account/partner-register';
   import ClassModules from './ClassModules.svelte';
   import {
     enrolLink,
@@ -169,6 +171,11 @@
     }
   }
 
+  // FR-b3: an outside organiser may tick to join the partners register (optional, switch first).
+  let partner = $state({ open: false, mailing: false });
+  let regPartner = $state(false);
+  let regMailing = $state(false);
+
   let form = $state<OrganisationForm>({
     kind: 'school',
     name: '',
@@ -179,6 +186,7 @@
     quintile: '',
     area: ''
   });
+  const partnerText = $derived(partnerWords(labels, form.name));
 
   const count = (rows: { class_id: string }[]) =>
     rows.reduce<Record<string, number>>(
@@ -313,6 +321,7 @@
       (await client
         .rpc<boolean | null>('legal_switch_on', { p_key: 'children_voice' })
         .catch(() => null)) === true;
+    if (guests) partner = await partnerSwitches(client);
     if (o.some((x) => x.organisations && x.organisations.kind !== 'family') && !staffCode)
       staffCode = (await client.rpc<string | null>('my_staff_code', {}).catch(() => null)) ?? '';
     const before = new Map(orgs.map((x) => [x.id, x.form]));
@@ -402,6 +411,15 @@
       if (id && (form.province || form.quintile || form.area)) {
         await client.rpc('set_organisation_place', placeArgs(id, form));
       }
+      if (id && form.kind === 'organiser')
+        await saveSignupTicks(
+          client,
+          id,
+          partner.open && regPartner,
+          partner.mailing && regMailing
+        );
+      regPartner = false;
+      regMailing = false;
       message = t('account_org_registered_ok');
       form = { ...form, name: '', emis: '', registerNo: '', quintile: '', area: '' };
       await load();
@@ -852,6 +870,9 @@
           <OrgModules {client} {labels} orgId={org.id} />
           <OrgLimits {client} {labels} orgId={org.id} />
           <OrgBoards {client} {labels} orgId={org.id} />
+          {#if org.kind === 'organiser'}
+            <PartnerRegister {client} {labels} orgId={org.id} orgName={org.name} />
+          {/if}
         {/if}
         {#if formal && org.kind === 'school'}
           <FormalEnrolment {client} {labels} orgId={org.id} verified={org.verified} />
@@ -988,6 +1009,19 @@
           {#if form.registered}
             <label for="org-reg">{t('account_org_register_no')}</label>
             <input id="org-reg" required maxlength="40" bind:value={form.registerNo} />
+          {/if}
+        {/if}
+        {#if form.kind === 'organiser' && partner.open}
+          <p class="muted">{t('partner_register_optional')}</p>
+          <label class="check">
+            <input type="checkbox" bind:checked={regPartner} />
+            {partnerText.register}
+          </label>
+          {#if partner.mailing && regPartner}
+            <label class="check">
+              <input type="checkbox" bind:checked={regMailing} />
+              {partnerText.mailing}
+            </label>
           {/if}
         {/if}
         <button class="button" type="submit" disabled={busy}>

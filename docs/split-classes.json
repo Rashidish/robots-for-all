@@ -299,7 +299,9 @@
       "0381": "private",
       "0382": "public",
       "0383": "public",
-      "0384": "private"
+      "0384": "private",
+      "0385": "public",
+      "0386": "private"
     }
   }
 }

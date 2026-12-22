@@ -171,6 +171,9 @@ export const RPC = new Set([
   'learner_who',
   'set_learner_who',
   'set_organisation_place',
+  // FR-b3: the partners register ticks (migration 0385; the database checks the switch and admin).
+  'set_partner_register',
+  'partner_register_mine',
   // Impact reporting IR-2: the anonymous print counter and "I taught this" (migration 0038).
   'count_prints',
   'count_voice_plays',

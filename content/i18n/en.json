@@ -9128,5 +9128,12 @@
   "guide_junior_tour_palette": "Tap a block to add it to your row.",
   "guide_junior_tour_row": "Your blocks go here, in order. Tap a block to take it out.",
   "guide_junior_tour_play": "Tap play to make the robot go.",
-  "junior_guide_next": "Next"
+  "junior_guide_next": "Next",
+  "partner_register_title": "Robots For All's partners register",
+  "partner_register_optional": "Optional. Signing up works without it, and you can change it later in your settings.",
+  "partner_register_tick": "Add {name} to Robots For All's partners register: its name, kind, sector, province and what it does with us on the platform. We use it to manage our work together and to tell you about partnerships and funding calls that fit. We never sell it. You can ask us to remove it at any time at privacy@robotsforall.org.za.",
+  "partner_register_mailing": "Also send {name} the STEM Brief and partnership news by email. Unsubscribe any time.",
+  "partner_register_your_org": "your organisation",
+  "partner_register_save": "Save",
+  "partner_register_saved": "Saved. Unticking removes your organisation from the register."
 }

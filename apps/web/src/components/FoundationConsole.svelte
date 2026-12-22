@@ -19,6 +19,8 @@
   import FoundationProgrammes from './FoundationProgrammes.svelte';
   import OrgLimits from './OrgLimits.svelte';
   import OrgModules from './OrgModules.svelte';
+  import PartnerRegister from './PartnerRegister.svelte';
+  import { partnerSwitches, partnerWords, saveSignupTicks } from '../account/partner-register';
   import {
     auditKey,
     colourProblems,
@@ -74,6 +76,11 @@
   let regName = $state('');
   let regProvince = $state('');
   let regNumber = $state('');
+  // FR-b3: the optional partners register ticks, shown once their legal switch is on.
+  let partner = $state({ open: false, mailing: false });
+  let regPartner = $state(false);
+  let regMailing = $state(false);
+  const partnerText = $derived(partnerWords(labels, regName));
 
   // Authenticator app (FO-3: admins, editors and checkers)
   let factorId = $state('');
@@ -160,12 +167,13 @@
     void (async () => {
       signedIn = (await client.session().catch(() => null)) !== null;
       if (signedIn) await run(loadList);
+      if (signedIn) partner = await partnerSwitches(client);
     })();
   });
 
   const register = () =>
     run(async () => {
-      await client.rpc('register_organisation', {
+      const id = await client.rpc<string>('register_organisation', {
         p_kind: 'foundation',
         p_name: regName.trim(),
         p_province: regProvince || null,
@@ -173,8 +181,11 @@
         p_register_no: regNumber.trim() || null,
         p_registered: true
       });
+      await saveSignupTicks(client, id, partner.open && regPartner, partner.mailing && regMailing);
       regName = '';
       regNumber = '';
+      regPartner = false;
+      regMailing = false;
       await loadList();
     }, t('foundation_registered'));
 
@@ -460,6 +471,7 @@
           <FoundationLeavers {client} {labels} org={chosen} />
           <OrgModules {client} {labels} orgId={chosen} />
           <OrgLimits {client} {labels} orgId={chosen} />
+          <PartnerRegister {client} {labels} orgId={chosen} orgName={current.name} />
         {/if}
       {/key}
 
@@ -574,6 +586,19 @@
         </select>
         <label for="fo-reg-number">{t('foundation_register_number')}</label>
         <input id="fo-reg-number" maxlength="40" bind:value={regNumber} />
+        {#if partner.open}
+          <p class="muted">{t('partner_register_optional')}</p>
+          <label class="check">
+            <input type="checkbox" bind:checked={regPartner} />
+            {partnerText.register}
+          </label>
+          {#if partner.mailing && regPartner}
+            <label class="check">
+              <input type="checkbox" bind:checked={regMailing} />
+              {partnerText.mailing}
+            </label>
+          {/if}
+        {/if}
         <button type="submit" class="button" disabled={busy}>
           {t('foundation_register_send')}
         </button>
