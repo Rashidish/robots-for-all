@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Display, Slot } from './eventday';
-import { followId, followParts, followTables, streamShown } from './follow';
+import {
+  announcementProblem,
+  countFollow,
+  followId,
+  followParts,
+  followTables,
+  streamShown
+} from './follow';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const T0 = Date.parse('2027-03-06T08:00:00Z');
@@ -62,5 +69,41 @@ describe('follow this event (EV-71)', () => {
     expect(streamShown('http://stream.example.org/live')).toBe(false);
     expect(streamShown('javascript:alert(1)')).toBe(false);
     expect(streamShown(null)).toBe(false);
+  });
+});
+
+describe('announcements and the count (EV-FO-b1)', () => {
+  it('checks an announcement as the database does', () => {
+    expect(announcementProblem('  Lunch until 13:00 ')).toBeNull();
+    expect(announcementProblem('Final at 14:30. Score 3-2.')).toBeNull();
+    expect(announcementProblem('   ')).toBe('empty');
+    expect(announcementProblem('x'.repeat(281))).toBe('long');
+    expect(announcementProblem('Watch https://example.org')).toBe('link');
+    expect(announcementProblem('See www.example.org')).toBe('link');
+    expect(announcementProblem('Go to example.co.za now')).toBe('link');
+    expect(announcementProblem('4111 1111 1111 1111')).toBe('card');
+  });
+
+  it('counts one opening per tab, signed out', async () => {
+    const kept = new Map<string, string>();
+    const session = {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => void kept.set(k, v)
+    };
+    const calls: [string, RequestInit | undefined][] = [];
+    const post = (async (url: string, init?: RequestInit) => {
+      calls.push([url, init]);
+      return new Response('true', { status: 200 });
+    }) as typeof fetch;
+    expect(await countFollow(A, post, session)).toBe(true);
+    expect(await countFollow(A, post, session)).toBe(false);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.[0]).toBe('/db/rest/v1/rpc/count_event_follow');
+    expect(calls[0]?.[1]?.credentials).toBe('omit');
+    expect(JSON.parse(String(calls[0]?.[1]?.body))).toEqual({ p_comp: A });
+    const offline = (async () => {
+      throw new Error('offline');
+    }) as typeof fetch;
+    expect(await countFollow(A, offline, null)).toBe(false);
   });
 });

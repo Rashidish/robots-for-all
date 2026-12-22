@@ -612,6 +612,10 @@ export const RPC = new Set([
   // EV-FO: follow this event remotely (migration 0356).
   'event_follow',
   'events_with_follow',
+  // EV-FO-b1: announcements and the Follow page's anonymous count (migration 0357).
+  'post_event_announcement',
+  'delete_event_announcement',
+  'count_event_follow',
   // EV-k3e: the hackathon block (migration 0300).
   'event_hackathon',
   'events_with_hackathon',

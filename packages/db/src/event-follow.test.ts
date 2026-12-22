@@ -21,6 +21,8 @@ interface Follow {
   name: string;
   on: boolean;
   stream_url: string | null;
+  announcements: { id: string; body: string; at: string }[];
+  can_post: boolean;
 }
 const followAs = async (who: string | null, id = comp) => {
   const sql = `select public.event_follow($1) as f`;
@@ -112,5 +114,79 @@ describe('follow this event (EV-71)', () => {
       [comp]
     );
     expect(await listedAs(null)).not.toContain(comp);
+  });
+});
+
+// EV-FO-b1 (migration 0357): the organiser's announcements and the Follow page's anonymous count.
+describe('announcements and follower counts (EV-71)', () => {
+  const post = (who: string, body: string) =>
+    t.as<{ id: string }>(who, `select public.post_event_announcement($1, $2) as id`, [comp, body]);
+
+  it('lets the organiser post plain text that everyone who can see the event reads', async () => {
+    expect((await followAs(LEAD))?.can_post).toBe(true);
+    expect((await followAs(STRANGER))?.can_post).toBe(false);
+    expect((await followAs(null))?.can_post).toBe(false);
+    await post(LEAD, '  Lunch   until 13:00  ');
+    await post(LEAD, 'Table 2 starts 10 minutes late');
+    const f = await followAs(null);
+    expect(f?.announcements.map((a) => a.body)).toEqual([
+      'Table 2 starts 10 minutes late',
+      'Lunch until 13:00'
+    ]);
+    await expect(t.anon(`select * from public.event_announcements`)).rejects.toThrow();
+    await expect(t.as(STRANGER, `select * from public.event_announcements`)).rejects.toThrow();
+  });
+
+  it('refuses strangers, links, card numbers, empty and long text', async () => {
+    await expect(post(STRANGER, 'Hello')).rejects.toThrow(/only the organiser/);
+    await expect(post(LEAD, 'Watch at https://example.org/live')).rejects.toThrow(/no links/);
+    await expect(post(LEAD, 'See www.example.org')).rejects.toThrow(/no links/);
+    await expect(post(LEAD, 'Go to example.co.za now')).rejects.toThrow(/no links/);
+    await expect(post(LEAD, 'Pay with 4111 1111 1111 1111')).rejects.toThrow(/card numbers/);
+    await expect(post(LEAD, '   ')).rejects.toThrow(/1 to 280/);
+    await expect(post(LEAD, 'x'.repeat(281))).rejects.toThrow(/1 to 280/);
+    // Times, tables and scores are fine.
+    await post(LEAD, 'Final at 14:30. Score 3-2.');
+  });
+
+  it('shows the latest ten, lets the organiser remove one, and hides them when switched off', async () => {
+    for (let i = 1; i <= 12; i++) await post(LEAD, `News ${i}`);
+    const f = await followAs(STRANGER);
+    expect(f?.announcements).toHaveLength(10);
+    const first = f?.announcements[0];
+    expect(first?.body).toBe('News 12');
+    await expect(
+      t.as(STRANGER, `select public.delete_event_announcement($1, $2)`, [comp, first?.id])
+    ).rejects.toThrow(/only the organiser/);
+    await t.as(LEAD, `select public.delete_event_announcement($1, $2)`, [comp, first?.id]);
+    expect((await followAs(STRANGER))?.announcements[0]?.body).toBe('News 11');
+    await switchOff('event_follow');
+    expect((await followAs(STRANGER))?.announcements).toEqual([]);
+    expect((await followAs(LEAD))?.can_post).toBe(false);
+    await expect(post(LEAD, 'Hello')).rejects.toThrow(/switched off/);
+  });
+
+  it("counts openings anonymously into the organiser's statistics, never for drafts", async () => {
+    const count = () =>
+      t.anon<{ ok: boolean }>(`select public.count_event_follow($1) as ok`, [comp]);
+    expect((await count())[0]?.ok).toBe(true);
+    expect((await count())[0]?.ok).toBe(true);
+    await expect(t.anon(`select * from public.event_follow_views`)).rejects.toThrow();
+    const [s] = await t.as<{ s: { views: Record<string, number> } }>(
+      LEAD,
+      `select public.competition_statistics($1) as s`,
+      [comp]
+    );
+    expect(s?.s.views).toMatchObject({ follow: 2, competition: 0 });
+    await expect(
+      t.as(STRANGER, `select public.competition_statistics($1)`, [comp])
+    ).rejects.toThrow(/only the organiser/);
+    await expect(
+      t.as(LEAD, `select public.competition_statistics_core($1)`, [comp])
+    ).rejects.toThrow();
+    await switchOff('event_follow');
+    expect((await count())[0]?.ok).toBe(false);
+    await t.owner(`update public.competitions set status = 'draft' where id = $1`, [comp]);
+    expect((await count())[0]?.ok).toBe(false);
   });
 });
