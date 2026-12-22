@@ -15,6 +15,8 @@ export interface AlertEmail {
   readonly to?: string;
   readonly headers: Headers;
   readonly rawSize: number;
+  /** The whole mail, read only for our mailboxes (inbox.ts), never for alerts. */
+  readonly raw?: ReadableStream<Uint8Array>;
   setReject(reason: string): void;
   forward(rcptTo: string): Promise<unknown>;
 }

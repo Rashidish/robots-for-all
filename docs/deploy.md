@@ -416,6 +416,17 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
      mailbox.
    - `security.txt` expires on 1 December 2027; a test fails 30 days before. Move the date on by a year
      then (at most 366 days ahead).
+9. **The funding inbox (funders register FR-b2b, FR-13):** funder newsletters for the partners and
+   funders register.
+   - In Email Routing add the rule `funding@alerts.robotsforall.org.za` → *Send to a Worker* →
+     `robots-for-all-notify`.
+   - Subscribe to funders' newsletters with that address directly, not through a mailbox that forwards:
+     a forwarded mail fails SPF and is refused.
+   - In the back office, **Funder feeds and pages → The funding inbox**, list each newsletter's sender
+     domain. Mail from anyone else is refused unread. *Read now* reads the waiting mail with the feeds.
+   - If a listed newsletter is refused, check its `Authentication-Results` header (DKIM must pass for the
+     sender's domain or a parent of it, and SPF must pass) and tell the builder: the check is in
+     `apps/notify/src/inbox.ts`.
 
 Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between

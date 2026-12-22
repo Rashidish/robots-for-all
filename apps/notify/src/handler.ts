@@ -13,6 +13,7 @@
 // SMS and email providers are not chosen yet (ADR-0021): those channels report "not set up",
 // which falls back at once, so nothing waits on them.
 import { type AlertEmail, receiveAlertEmail } from './intake';
+import { mailboxOf, receiveInboxEmail } from './inbox';
 import en from '../../../content/i18n/en.json';
 import zu from '../../../content/i18n/zu.json';
 import {
@@ -303,10 +304,24 @@ export async function sendDistrictMail(env: Env, deps: Deps, now = new Date()): 
 }
 
 /**
- * One alert email from Cloudflare (RS-g4a): checked and cleaned in `intake.ts`, recorded with
- * `intake_alert`, which turns it into a telemetry alert for the owners.
+ * One email on the alerts subdomain. To a mailbox (funding@, FR-b2b): checked in `inbox.ts` and
+ * kept with `mail_inbox_receive`. Otherwise an alert email from Cloudflare (RS-g4a): checked and
+ * cleaned in `intake.ts`, recorded with `intake_alert`, which turns it into a telemetry alert for
+ * the owners.
  */
 export function receiveAlert(message: AlertEmail, env: Env, deps: Deps) {
+  // A newsletter for one of our mailboxes (FR-b2b, migration 0372), kept for a listed sender.
+  const mailbox = mailboxOf(message.to);
+  if (mailbox)
+    return receiveInboxEmail(message, mailbox, (box, domain, subject, type, body) =>
+      rpc(env, deps, 'mail_inbox_receive', {
+        p_mailbox: box,
+        p_sender_domain: domain,
+        p_subject: subject,
+        p_body_type: type,
+        p_body: body
+      })
+    );
   return receiveAlertEmail(message, env, (kind, domain, subject) =>
     rpc(env, deps, 'intake_alert', {
       p_kind: kind,

@@ -10,7 +10,9 @@ import {
   patternName,
   type Plan,
   robotsAllows,
+  mailItems,
   runCollectors,
+  runInbox,
   safeUrl,
   shapeItem,
   USER_AGENT
@@ -342,5 +344,98 @@ describe('a run (FR-11, FR-12, acceptance 1 and 2)', () => {
     expect(r).toMatchObject({
       card: { name: 'Hope Trust', fit_tags: ['ai_digital_skills'], deadline: null, amount: null }
     });
+  });
+});
+
+describe('the funding inbox (FR-13)', () => {
+  const html =
+    '<html><head><style>h2{}</style></head><body><p><a href="https://hope.example.org/view-online">View in browser</a></p>' +
+    '<h2>Coding grants for the Foundation Phase</h2><p>Closing date 31 March 2027. Up to R 500 000. <a href="https://hope.example.org/grants?a=1&amp;b=2">Apply</a></p>' +
+    '<h2>Our new office</h2><p>We moved.</p>' +
+    '<p><a href="https://hope.example.org/unsubscribe">Unsubscribe</a></p></body></html>';
+
+  it("splits a newsletter into items at its headings, with each item's own link", () => {
+    expect(mailItems({ subject: 'News', body_type: 'html', body: html })).toEqual([
+      {
+        title: 'Coding grants for the Foundation Phase',
+        text: 'Closing date 31 March 2027. Up to R 500 000. Apply',
+        link: 'https://hope.example.org/grants?a=1&b=2'
+      },
+      { title: 'Our new office', text: 'We moved.\nUnsubscribe', link: null }
+    ]);
+    expect(
+      mailItems({
+        subject: 'News',
+        body_type: 'text',
+        body: 'Girls in STEM https://x.example.org/a'
+      })
+    ).toEqual([
+      {
+        title: 'News',
+        text: 'Girls in STEM https://x.example.org/a',
+        link: 'https://x.example.org/a'
+      }
+    ]);
+  });
+
+  it('makes cards and low matches seen once, then marks the mail taken', async () => {
+    const calls: [string, Record<string, unknown>][] = [];
+    const rpc = async (fn: string, args: Record<string, unknown>) => {
+      calls.push([fn, args]);
+      if (fn === 'fr_unseen') return args.p_keys;
+      return null;
+    };
+    const mail = {
+      id: 'm1',
+      sender_domain: 'hope.example.org',
+      subject: 'News',
+      body_type: 'html' as const,
+      body: html,
+      collector: {
+        id: 'c1',
+        url: 'https://hope.example.org',
+        label: 'Hope newsletter',
+        funder_name: 'Hope Trust'
+      }
+    };
+    const r = await runInbox([mail], { ...rules, names: [] }, rpc, TODAY);
+    expect([r.checked, r.cards, r.low]).toEqual([1, 1, 1]);
+    const card = calls.find((c) => c[0] === 'fr_collect_card')?.[1].p as Record<string, unknown>;
+    expect(card).toMatchObject({
+      name: 'Hope Trust',
+      website: 'https://hope.example.org',
+      collector_id: 'c1',
+      deadline: '2027-03-31',
+      amount: 500000,
+      url: 'https://hope.example.org/grants?a=1&b=2'
+    });
+    const low = calls.find((c) => c[0] === 'fr_collect_low')?.[1].p as Record<string, unknown>;
+    expect(low.url).toBe('https://hope.example.org');
+    expect(calls.at(-1)).toEqual([
+      'fr_inbox_taken',
+      { p_id: 'm1', p_status: 'ok: 2 items, 1 to check' }
+    ]);
+
+    // Seen before: nothing again, and a failure leaves the mail waiting.
+    const again: string[] = [];
+    await runInbox(
+      [mail],
+      { ...rules, names: [] },
+      async (fn) => {
+        again.push(fn);
+        return fn === 'fr_unseen' ? [] : null;
+      },
+      TODAY
+    );
+    expect(again).toEqual(['fr_unseen', 'fr_inbox_taken']);
+    const failed = await runInbox(
+      [mail],
+      { ...rules, names: [] },
+      async () => {
+        throw new Error('down');
+      },
+      TODAY
+    );
+    expect(failed.problems).toHaveLength(1);
   });
 });
