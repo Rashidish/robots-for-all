@@ -7,6 +7,8 @@ import {
   TRY_LIMIT,
   alwaysOpen,
   gateRuns,
+  juniorLessonTryOrder,
+  lessonPastTries,
   lessonTryOrder,
   pastTries,
   registeredHere,
@@ -27,6 +29,39 @@ describe('the Lessons list order for tries (AP-a2a)', () => {
     expect(lessonTryOrder(lessons)).toEqual(['p1-a', 'p2-a', 'p1-b']);
     expect(pastTries('j-a', lessonTryOrder(lessons), 1)).toBe(false);
     expect(pastTries('p2-a', lessonTryOrder(lessons), 1)).toBe(true);
+  });
+});
+
+describe('the Junior lessons order for tries (AP-a2b1)', () => {
+  const lessons = [
+    { id: 'p1-a', data: { phase: 1, grades: [3] } },
+    { id: 'j-g2', data: { phase: 0, grades: [2] } },
+    { id: 'j-r', data: { phase: 0, grades: [0, 1] } },
+    { id: 'j-g1', data: { phase: 0, grades: [1] } },
+    { id: 'j-r2', data: { phase: 0, grades: [0] } },
+    { id: 'p1-b', data: { phase: 1, grades: [4] } }
+  ];
+
+  it('is the Build list for school: by first grade, then the loaded order', () => {
+    expect(juniorLessonTryOrder(lessons)).toEqual(['j-r', 'j-r2', 'j-g1', 'j-g2']);
+  });
+
+  it('counts each lesson in its own list', () => {
+    const pastAt1 = (id: string) => {
+      const lesson = lessons.find((l) => l.id === id);
+      if (!lesson) throw new Error(id);
+      return pastTries(
+        id,
+        lesson.data.phase === 0 ? juniorLessonTryOrder(lessons) : lessonTryOrder(lessons),
+        1
+      );
+    };
+    expect(pastAt1('j-r')).toBe(false);
+    expect(pastAt1('j-g2')).toBe(true);
+    expect(pastAt1('p1-a')).toBe(false);
+    expect(pastAt1('p1-b')).toBe(true);
+    // With the usual five, none of four Junior lessons or two others is past.
+    for (const l of lessons) expect(lessonPastTries(l, lessons)).toBe(false);
   });
 });
 

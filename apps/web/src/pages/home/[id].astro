@@ -6,7 +6,7 @@
 // from a message, and cached for offline once opened (the service worker keeps visited pages).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TryGate from '../../components/TryGate.astro';
-import { lessonTryOrder, pastTries } from '../../access/tiers';
+import { lessonPastTries } from '../../access/tiers';
 import { localHref, m, pageLang } from '../../i18n';
 import { getLessons, type LessonEntry } from '../../lessons/load';
 import { localLesson } from '../../lessons/translations';
@@ -69,8 +69,9 @@ const narration = narrationFor(
   )
 );
 // Access tiers (AP-a2a): Try at home for a lesson past the tries asks to register, as the lesson
-// does. Junior lessons' Try at home follows with the Junior gate (AP-a2b).
-const tryPast = data.phase !== 0 && pastTries(lesson.id, lessonTryOrder(lessons));
+// does. A Junior lesson's counts by the Junior list (AP-a2b1); this page is for families, so it
+// uses the grown-ups' gate.
+const tryPast = lessonPastTries(lesson, lessons);
 ---
 
 <BaseLayout title={`${m.home_title()}: ${data.title}`} description={m.home_about()}>
