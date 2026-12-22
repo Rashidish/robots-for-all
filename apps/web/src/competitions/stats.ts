@@ -39,7 +39,7 @@ export const STAT_GROUPS: readonly { key: Group; items: readonly string[] }[] = 
     items: ['attempts', 'finished', 'runs', 'runs_finished', 'offline', 'first_entry_hours']
   },
   { key: 'judging', items: ['judges', 'scores', 'appeals', 'upheld', 'results_hours'] },
-  { key: 'views', items: ['competition', 'leaderboard', 'results', 'signed_in'] },
+  { key: 'views', items: ['competition', 'leaderboard', 'results', 'signed_in', 'follow'] },
   { key: 'outcomes', items: ['certificates', 'learning_after'] }
 ];
 

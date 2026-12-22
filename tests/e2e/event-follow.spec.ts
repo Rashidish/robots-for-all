@@ -1,7 +1,9 @@
 // Event builder EV-71 (EV-FO; migration 0356): follow this event remotely on a phone. Signed out,
 // anyone who can see the event follows now and next, the leaderboard and the stream link (marked
 // as leaving our site); the results once confirmed; the last news kept with "as at" when the
-// connection drops; and a plain message when following is switched off for the event.
+// connection drops; and a plain message when following is switched off for the event. EV-FO-b1
+// (migration 0357): the organiser's announcements for everyone, the organiser's form checked
+// on the page, and one anonymous count of the opening.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -20,7 +22,10 @@ const row = (place: number, name: string) => ({
   time_ms: 12470 + place * 1000
 });
 
-function serve(page: Page, opts: { on?: boolean; confirmed?: boolean; down?: { now: boolean } }) {
+function serve(
+  page: Page,
+  opts: { on?: boolean; confirmed?: boolean; down?: { now: boolean }; organiser?: boolean }
+) {
   const calls: string[] = [];
   void page.route('**/db/**', async (route: Route) => {
     const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
@@ -32,8 +37,17 @@ function serve(page: Page, opts: { on?: boolean; confirmed?: boolean; down?: { n
         id: ID,
         name: 'Robot Day',
         on: opts.on ?? true,
-        stream_url: 'https://stream.example.org/live'
+        stream_url: 'https://stream.example.org/live',
+        announcements: [
+          { id: 'a2', body: 'Table 1 starts 10 minutes late', at: at(-2) },
+          { id: 'a1', body: 'Lunch until 13:00', at: at(-30) }
+        ],
+        can_post: opts.organiser ?? false
       });
+    if (fn === 'count_event_follow') {
+      expect(route.request().headers()['authorization']).toBeUndefined();
+      return reply(true);
+    }
     if (fn === 'competition_display')
       return reply({
         name: 'Robot Day',
@@ -77,11 +91,17 @@ test('anyone follows now and next, the leaderboard and the stream link, signed o
     'https://stream.example.org/live'
   );
   await expect(stream).toContainText('another site');
+  const news = page.getByTestId('follow-news');
+  await expect(news.getByRole('listitem').first()).toContainText('Table 1 starts 10 minutes late');
+  await expect(news).toContainText('Lunch until 13:00');
+  await expect(news.getByRole('button')).toHaveCount(0);
+  await expect(page.getByTestId('follow-post')).toHaveCount(0);
   await check(page);
   // No chat, comments or video: only the big screen's own calls and the follow check.
   expect(new Set(calls)).toEqual(
     new Set([
       'event_follow',
+      'count_event_follow',
       'competition_display',
       'competition_leaderboard',
       'competition_bracket',
@@ -117,5 +137,20 @@ test('says so when following is switched off for the event', async ({ page }) =>
   await page.goto(`/competitions/follow/?c=${ID}`);
   await expect(page.getByTestId('follow-off')).toContainText("Following isn't switched on");
   expect(calls).not.toContain('competition_display');
+  await check(page);
+});
+
+test('the organiser sees the announcement form, checked on the page', async ({ page }) => {
+  await page.clock.install({ time: start });
+  serve(page, { organiser: true });
+  await page.goto(`/competitions/follow/?c=${ID}`);
+  const form = page.getByTestId('follow-post');
+  await expect(form).toBeVisible();
+  await expect(page.getByTestId('follow-news').getByRole('button', { name: 'Remove' })).toHaveCount(
+    2
+  );
+  await form.getByLabel('Post an announcement').fill('Watch at https://example.org');
+  await form.getByRole('button', { name: 'Post' }).click();
+  await expect(form.getByRole('status')).toContainText("can't have links");
   await check(page);
 });

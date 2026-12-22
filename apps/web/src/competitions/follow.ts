@@ -10,12 +10,85 @@ import { nowAndNext, type NowNextSession } from './programme';
 /** How often the Follow page asks for news (seconds): half as often as the big screen. */
 export const FOLLOW_POLL_SECONDS = 30;
 
-/** What the Follow page is told about an event (event_follow, migration 0356). */
+/** One of the organiser's short text announcements (migration 0357). */
+export interface Announcement {
+  id: string;
+  body: string;
+  at: string;
+}
+
+/** What the Follow page is told about an event (event_follow, migrations 0356 and 0357). */
 export interface FollowInfo {
   id: string;
   name: string;
   on: boolean;
   stream_url: string | null;
+  /** The latest ten, newest first. */
+  announcements?: Announcement[];
+  /** The caller is the organiser and may post and remove announcements. */
+  can_post?: boolean;
+}
+
+/** The longest announcement (characters), as the database keeps it. */
+export const ANNOUNCEMENT_MAX = 280;
+
+/**
+ * Why an announcement can't be posted, checked on the page before sending (the database checks
+ * the same): empty, too long, a link (the stream link has its own place), or what looks like a
+ * card number. Null when it may be posted.
+ */
+export function announcementProblem(text: string): 'empty' | 'long' | 'link' | 'card' | null {
+  const body = text.replace(/\s+/g, ' ').trim();
+  if (body.length === 0) return 'empty';
+  if (body.length > ANNOUNCEMENT_MAX) return 'long';
+  if (
+    /(https?:\/\/|www\.|[a-z0-9-]+\.(com|org|net|za|io|co|me|ly|tv|app|link)(\/|\s|$))/i.test(body)
+  )
+    return 'link';
+  if (/[0-9]{13,19}/.test(body.replace(/[ -]/g, ''))) return 'card';
+  return null;
+}
+
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
+
+/**
+ * Counts one opening of the Follow page (count_event_follow, migration 0357), once per tab and
+ * sent signed out: no session, cookie or account id. Offline openings aren't counted.
+ */
+export async function countFollow(
+  id: string,
+  post: typeof fetch = fetch,
+  session: Store | null = (() => {
+    try {
+      return window.sessionStorage;
+    } catch {
+      return null;
+    }
+  })()
+): Promise<boolean> {
+  const key = `rfa-followed-${id}`;
+  try {
+    if (session?.getItem(key)) return false;
+  } catch {
+    // Blocked storage: count it.
+  }
+  try {
+    const r = await post('/db/rest/v1/rpc/count_event_follow', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      credentials: 'omit',
+      body: JSON.stringify({ p_comp: id })
+    });
+    if (!r.ok) return false;
+  } catch {
+    return false;
+  }
+  try {
+    session?.setItem(key, '1');
+  } catch {
+    // Not kept: a reload may count again.
+  }
+  return true;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -6,7 +6,9 @@
   // our site. The news is the big screen's own (screen-data.ts), so visibility and the
   // leaderboard setting are kept. Text only: asked for every 30 seconds while the page is shown,
   // and the last news is kept on this device with "as at <time>" when the connection drops.
-  // No chat, comments or video from us; nicknames only.
+  // No chat, comments or video from us; nicknames only. The organiser's short text announcements
+  // show at the top (EV-FO-b1), and the organiser posts and removes them here; each opening of the
+  // page is counted once per tab, signed out (anonymous follower counts).
   import { onDestroy, onMount } from 'svelte';
   import Bracket from './Bracket.svelte';
   import type { Bracket as BracketData } from '../competitions/bracket';
@@ -15,7 +17,11 @@
   import { whoEnters } from '../competitions/entrant';
   import { clock, type NowNextSession } from '../competitions/programme';
   import { asker, boardValue, loadScreen, podium } from '../competitions/screen-data';
+  import { AccountError, browserClient } from '../account/client';
   import {
+    ANNOUNCEMENT_MAX,
+    announcementProblem,
+    countFollow,
     FOLLOW_POLL_SECONDS,
     type FollowInfo,
     followId,
@@ -49,6 +55,9 @@
   let stale = $state(false);
   let problem = $state('');
   let loaded = $state(false);
+  let draft = $state('');
+  let posting = $state(false);
+  let postMessage = $state('');
 
   const parts = $derived(followParts({ display, rows, bracket, programme }, now));
   const groups = $derived(byBracket(rows));
@@ -76,21 +85,22 @@
   async function refresh() {
     if (!id) return;
     const who = await whoEnters().catch(() => null);
-    if (info === null) {
-      try {
-        info = await loadInfo(who?.token);
-      } catch {
-        // Offline on the first visit: the kept news below still shows.
-      }
-      if (info === null && navigator.onLine) {
-        problem = t('comp_board_refused');
-        loaded = true;
-        return;
-      }
-      if (info && !info.on) {
-        loaded = true;
-        return;
-      }
+    // Asked every time, for the organiser's latest announcements; offline, the last stays.
+    let fresh: FollowInfo | null | undefined;
+    try {
+      fresh = await loadInfo(who?.token);
+    } catch {
+      fresh = undefined;
+    }
+    if (fresh !== undefined) info = fresh;
+    if (info === null && (fresh === null || navigator.onLine)) {
+      problem = t('comp_board_refused');
+      loaded = true;
+      return;
+    }
+    if (info && !info.on) {
+      loaded = true;
+      return;
     }
     const s = await loadScreen(id, asker(id, who?.token), store());
     loaded = true;
@@ -109,6 +119,41 @@
     stale = s.kind === 'stale';
   }
 
+  async function post(e: SubmitEvent) {
+    e.preventDefault();
+    const why = announcementProblem(draft);
+    if (why) {
+      postMessage = t(`comp_follow_news_${why}`);
+      return;
+    }
+    posting = true;
+    postMessage = '';
+    try {
+      await browserClient().rpc('post_event_announcement', { p_comp: id, p_body: draft });
+      draft = '';
+      postMessage = t('comp_follow_news_posted');
+      await refresh();
+    } catch (err) {
+      postMessage = err instanceof AccountError && err.message ? err.message : t('comp_error');
+    } finally {
+      posting = false;
+    }
+  }
+
+  async function remove(annId: string) {
+    posting = true;
+    postMessage = '';
+    try {
+      await browserClient().rpc('delete_event_announcement', { p_comp: id, p_id: annId });
+      postMessage = t('comp_follow_news_removed');
+      await refresh();
+    } catch (err) {
+      postMessage = err instanceof AccountError && err.message ? err.message : t('comp_error');
+    } finally {
+      posting = false;
+    }
+  }
+
   let ticker: ReturnType<typeof setInterval> | undefined;
   let poller: ReturnType<typeof setInterval> | undefined;
   const onShow = () => {
@@ -122,6 +167,7 @@
       return;
     }
     void refresh();
+    void countFollow(id);
     ticker = setInterval(() => (now = Date.now()), 1000);
     // Only while the page is shown, to keep the data low.
     poller = setInterval(() => {
@@ -160,6 +206,41 @@
         <a href={info?.stream_url} rel="noopener noreferrer external">{t('comp_prog_watch')}</a>
         <span class="muted">{t('comp_follow_stream_note')}</span>
       </p>
+    {/if}
+
+    {#if info?.announcements?.length}
+      <section aria-labelledby="follow-news" data-testid="follow-news">
+        <h3 id="follow-news">{t('comp_follow_news')}</h3>
+        <ul class="list">
+          {#each info.announcements as a (a.id)}
+            <li class="card news">
+              <p><span class="muted">{venueTime(a.at)}</span> {a.body}</p>
+              {#if info.can_post}
+                <button
+                  type="button"
+                  class="secondary"
+                  disabled={posting}
+                  onclick={() => void remove(a.id)}
+                >
+                  {t('comp_follow_news_remove')}
+                </button>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    {#if info?.can_post}
+      <form class="card post" onsubmit={post} data-testid="follow-post">
+        <label for="follow-draft">{t('comp_follow_news_label')}</label>
+        <p class="muted">{t('comp_follow_news_about')}</p>
+        <textarea id="follow-draft" bind:value={draft} maxlength={ANNOUNCEMENT_MAX} rows="3"
+        ></textarea>
+        <p class="muted" aria-live="polite">{draft.length} / {ANNOUNCEMENT_MAX}</p>
+        <button type="submit" disabled={posting}>{t('comp_follow_news_post')}</button>
+        {#if postMessage}<p role="status">{postMessage}</p>{/if}
+      </form>
     {/if}
 
     {#if parts.empty && newsAt}
@@ -336,6 +417,28 @@
     gap: var(--space-2);
     padding: var(--space-1) 0;
     border-block-end: 1px solid var(--color-border);
+  }
+  .news {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .post {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .post p {
+    margin: 0;
+  }
+  textarea {
+    font: inherit;
+    padding: 0.6rem;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius);
+  }
+  button {
+    min-height: 44px;
   }
   .rank {
     font-weight: 700;

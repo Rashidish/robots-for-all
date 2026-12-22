@@ -42,7 +42,8 @@ export const STAT_LABELS: Record<string, { title: string; rows: Record<string, s
       competition: 'Competition link',
       leaderboard: 'Leaderboard',
       results: 'Results',
-      signed_in: 'By someone signed in'
+      signed_in: 'By someone signed in',
+      follow: 'Follow page openings'
     }
   },
   outcomes: {

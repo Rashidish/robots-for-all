@@ -53,6 +53,8 @@ const ANON_FUNCTIONS = [
   // (the Follow page and the event cards; migration 0356).
   'event_follow',
   'events_with_follow',
+  // EV-FO-b1: one anonymous opening of the Follow page, like the other view counters (0357).
+  'count_event_follow',
   'event_now_next',
   'event_programme',
   'event_sponsor_packages',
