@@ -48,6 +48,7 @@
     "caps_page": false,
     "ai_lab": false,
     "junior": true,
-    "use_counts": false
+    "use_counts": false,
+    "access_tiers": false
   }
 }

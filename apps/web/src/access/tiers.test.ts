@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import {
+  PREVIEW_FLAG,
+  TRY_LIMIT,
+  alwaysOpen,
+  gateRuns,
+  pastTries,
+  registeredHere,
+  tryIds
+} from './tiers';
+
+const listed = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+const store = (v: string | null) => ({ getItem: () => v });
+
+describe('the tries (AP-1, AP-4)', () => {
+  it('are the first five in the listed order', () => {
+    expect(TRY_LIMIT).toBe(5);
+    expect([...tryIds(listed)]).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(pastTries('e', listed)).toBe(false);
+    expect(pastTries('f', listed)).toBe(true);
+    expect(pastTries('g', listed)).toBe(true);
+  });
+
+  it('follow the limit, and a bad limit opens nothing', () => {
+    expect(pastTries('c', listed, 2)).toBe(true);
+    expect([...tryIds(listed, 0)]).toEqual([]);
+    expect([...tryIds(listed, -1)]).toEqual([]);
+    expect([...tryIds(listed, 2.5)]).toEqual([]);
+  });
+
+  it('never gate an item that is not in the list', () => {
+    expect(pastTries('z', listed)).toBe(false);
+  });
+});
+
+describe('always open (AP-2)', () => {
+  it('keeps Stay safe, privacy, impact, help and enrolment open, in any language', () => {
+    for (const p of ['/cyber/', '/cyber/scams/', '/zu/cyber/scams/', '/privacy/', '/impact/'])
+      expect(alwaysOpen(p)).toBe(true);
+    for (const p of ['/security/', '/help-at-home/', '/enrol/', '/account/', '/me/'])
+      expect(alwaysOpen(p)).toBe(true);
+  });
+
+  it('does not open the libraries', () => {
+    for (const p of ['/lessons/p1-crank-01/', '/machines/gear/', '/zu/electronics/led/'])
+      expect(alwaysOpen(p)).toBe(false);
+  });
+});
+
+describe('registered on this phone', () => {
+  it('is an adult’s kept session or any learner signed in here', async () => {
+    expect(await registeredHere({ adult: () => 'u1', learners: async () => 0 })).toBe(true);
+    expect(await registeredHere({ adult: () => null, learners: async () => 2 })).toBe(true);
+    expect(await registeredHere({ adult: () => null, learners: async () => 0 })).toBe(false);
+  });
+
+  it('counts a failure as not registered', async () => {
+    const throws = () => {
+      throw new Error('blocked');
+    };
+    expect(await registeredHere({ adult: throws, learners: async () => 1 })).toBe(true);
+    expect(
+      await registeredHere({ adult: () => null, learners: () => Promise.reject(new Error('x')) })
+    ).toBe(false);
+  });
+});
+
+describe('the gate runs', () => {
+  it('when the switch is on', () => {
+    expect(gateRuns(true, false, null)).toBe(true);
+  });
+
+  it('on the drafts site only with the owner’s preview flag', () => {
+    expect(gateRuns(false, true, store('1'))).toBe(true);
+    expect(gateRuns(false, true, store(null))).toBe(false);
+    expect(gateRuns(false, false, store('1'))).toBe(false);
+    expect(
+      gateRuns(false, true, {
+        getItem: () => {
+          throw new Error('blocked');
+        }
+      })
+    ).toBe(false);
+    expect(PREVIEW_FLAG).toBe('rfa-try-preview');
+  });
+});

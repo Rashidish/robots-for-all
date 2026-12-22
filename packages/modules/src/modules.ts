@@ -158,7 +158,13 @@ export const MODULES: readonly ModuleDef[] = [
   }),
   m({ id: 'seasons', group: 'learning', kind: 'addon', feature: 'seasons' }),
   // Teaching
-  m({ id: 'accounts', group: 'teaching', kind: 'core', feature: 'accounts' }),
+  m({
+    id: 'accounts',
+    group: 'teaching',
+    kind: 'core',
+    feature: 'accounts',
+    subFeatures: ['access_tiers']
+  }),
   m({
     id: 'certificates',
     group: 'teaching',

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.34 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail
+> **Version:** 5.35 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -268,6 +268,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B543 | **Enquiries emailed** (FP-2; staging with the `partner_enquiries` legal switch on and the notify service's email provider set): in the back office set *Where enquiries go* to a test mailbox and tick *Email each new enquiry*; send *Talk to us* on `/for-foundations/`. Does one plain-text email arrive within ten minutes with the organisation, contact, province, centres and message and a back-office link that asks you to sign in? Is an enquiry sent before you switched emailing on never emailed, and does switching it off stop new ones? |
 | B541 | **The chip check** (IR-8c2; staging with both `use_counts` switches on, once a published robot profile lists its chip's `detect` addresses): plug that expansion board into a micro:bit V2 and a V1, run an AI Lab sensor sender and connect in the AI Lab. Does the serial line show `rfa-i2c:` with the chip's address, does `board_seen` gain the pair as confirmed, and does `board_counts` show one connection (not two) and no extra expansion flash? Without the board, is nothing confirmed? |
 | B542 | **Partners and funders register** (FR-a; back office, staging): give a test account the *Fundraising* role; it sees *Partners and funders* and *Funders to check* and nothing new besides. Add a card by hand, then another with the same website (with `www.` or a path): the second joins the first with both sources. Choose its kind and labels, keep it from the queue, reject another with a reason, snooze a third. Add a funding call with an amount and a deadline in the next 30 days and check the score's parts change and *This month* lists it; move it along the pipeline and decline it (a reason is asked). Filter by fit tag and province (a national funder shows in every province). As an owner, download the CSV and open it in a spreadsheet: labels, not codes, and nothing runs as a formula. |
+| B545 | **Register free to keep going** (AP-a1; drafts site, signed out, with `localStorage.setItem('rfa-try-preview', '1')` set in the browser, or staging with `accounts` and `access_tiers` on): on a cheap phone, open the first five lessons in the Lessons list, then the sixth: does the panel read kindly to a Grade 4 learner and to a parent, and is it clear what each button does? Do the same for the sixth Machines and Electronics topic (*Look after your board* and Cyber stay open). Sign in as a parent, then as a learner on the same phone: the sixth lesson opens whole. TalkBack reads the panel's heading and both buttons. | AP-1, AP-4 | |
 | B540 | **Countries on the public page** (IR-7b2b3; drafts preview after publishing *Active users by where they connect from* split by kind): are the countries named in words, in English and isiZulu, and does a country under 10 say *fewer than 10*? |
 | B539 | **The province map** (IR-7b2b1; staging with `place_counts` on and a month of counts): open Reports → *Where active users are*. Is each province where you expect it, is a darker province really the larger one, do provinces under 10 show grey with no number, and can a screen reader read every province and its figure from the list? |
 | B538 | **Place and use on the public page** (IR-8d2; staging after a night's `build_stats` with both switches on): in the report builder, run *Active users by country and province* and *Devices that opened a lesson or tool* by province, publish one to the impact page and look at `/impact/` on the drafts preview. Are the provinces right, small provinces hidden, and do the words say the places are approximate and devices are not people? |
@@ -763,6 +764,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.32 | 2026-12-22 | B542: the partners and funders register (FR-a) |
 | 5.33 | 2026-12-22 | B543: enquiries emailed (FP-2) |
 | 5.34 | 2026-12-22 | B544: follow an event from home (EV-FO-a) |
+| 5.35 | 2026-12-22 | B545: Register free to keep going (AP-a1) |
 | 5.30 | 2026-12-21 | B540: countries on the public page (IR-7b2b3) |
 | 5.19 | 2026-12-20 | B529: Junior picture guide (GD-c5) |
 | 5.18 | 2026-12-20 | B528: Meet your board for the Pico and ESP32 (MB-b3b2) |

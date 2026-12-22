@@ -18,6 +18,9 @@ import { isOff } from '../withdrawn';
 import { getRecipes, recipeName } from '../recipes/load';
 import { recipesUsing } from '../recipes/schema';
 import HistoryFact from './HistoryFact.astro';
+import TryGate from './TryGate.astro';
+import { pastTries } from '../access/tiers';
+import { CARE_TOPIC } from '../topics/care-poster';
 
 interface Props {
   kind: TopicKind;
@@ -35,6 +38,16 @@ const boxFirst = electronics !== null && safetyFirst(electronics);
 const textLang = local.lang === pageLang() ? undefined : local.lang;
 const { Content } = await render(local.entry);
 const withdrawnHere = isOff(KINDS[kind].withdrawn, topic.id);
+// Access tiers (AP-1, AP-4): Machines and Electronics topics past the first 5 their library lists
+// (by family, as on the library page) ask signed-out visitors to register. Look after your board
+// stays open (board care: safety before any board), and so do Cyber topics (Stay safe, AP-2).
+const tryPast =
+  (kind === 'machines' || kind === 'electronics') &&
+  topic.id !== CARE_TOPIC &&
+  pastTries(
+    topic.id,
+    KINDS[kind].families.flatMap((f) => topics.filter((t) => t.data.family === f).map((t) => t.id))
+  );
 
 const lessons = await getLessons();
 const titles = await localTitles(lessons, pageLang());
@@ -112,6 +125,8 @@ const robots =
       </ul>
     </section>
   )}
+
+  <TryGate past={tryPast} />
 
   <figure class="picture" lang={textLang}>
     <div role="img" aria-label={data.picture_alt}>

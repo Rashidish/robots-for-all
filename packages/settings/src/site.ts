@@ -118,7 +118,11 @@ export const FEATURES = [
   // Impact reporting IR-8a (migration 0345): devices, lesson and tool use and learning actions,
   // counted anonymously from the phone (a sub-switch of the lessons module; off until the lawyer
   // signs off §3.12, like the use_counts legal switch the server checks).
-  'use_counts'
+  'use_counts',
+  // Access tiers AP-a1 (docs/specs/access-and-profile.md AP-1 to AP-5): signed out, the first 5 of
+  // each library, then Register free to keep going; a sub-switch of the accounts module, off until
+  // the owner opens accounts (the drafts site previews it with the owner's flag).
+  'access_tiers'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

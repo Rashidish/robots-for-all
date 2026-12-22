@@ -81,6 +81,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   caps_page:
     'The CAPS reference page /caps/ and its links (owner, 2026-12-17: off until further notice; off hides it on the drafts preview too)',
   answer_sheets: 'Answer sheets: the printable sheet link on each lesson page (MOD-g4d)',
+  access_tiers:
+    'Access tiers: signed out, the first 5 lessons, Machines and Electronics topics, then Register free to keep going (AP-a1; turn on with accounts; the server part comes with AP-a3)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

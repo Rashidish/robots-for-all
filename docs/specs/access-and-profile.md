@@ -71,7 +71,7 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 
 ## 6. Work plan (queued in `docs/next.md`)
 
-- AP-a: the access tiers on the server and the pages (AP-1 to AP-5).
+- AP-a: the access tiers on the server and the pages (AP-1 to AP-5). AP-a1 *(built)*: the gate on lessons, Machines and Electronics topics behind the `access_tiers` switch; AP-a2: the other libraries, Junior's picture gate and nothing saved signed out; AP-a3: the server's part and the limit as a setting.
 - AP-b: the adult tier and evaluation passes (AP-6, AP-10).
 - AP-c: robot names and Junior picture names, guessing protection, new-device notices, forgotten sign-in (AP-12, AP-13, AP-16).
 - AP-d: moving school and lost-device sign-out (AP-14, AP-15).
