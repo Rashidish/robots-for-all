@@ -5,6 +5,7 @@
   import { safeHref, sponsorLast } from '../news/news';
   import SponsorBlock from './SponsorBlock.svelte';
   import { type Archive, archiveHref, loadArchive, monthFrom } from '../newsletter/archive';
+  import { flipbookHref } from '../newsletter/flipbook';
 
   interface Props {
     labels: Record<string, string>;
@@ -89,6 +90,8 @@
         {/if}
       {/each}
       <p class="booklet">
+        <a href={flipbookHref(month, issue.special, lang)}>{t('newsletter_archive_flipbook')}</a>
+        ·
         <a href={`${archiveHref(month, lang)}?view=booklet&issue=${String(issue.special)}`}>
           {t('newsletter_archive_booklet')}
         </a>

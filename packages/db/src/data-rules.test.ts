@@ -113,6 +113,8 @@ const ANON_FUNCTIONS = [
   'module_stopped_by',
   'newsletter_archive',
   'newsletter_confirm',
+  // NL-f: STEM Brief flipbook opens and PDF downloads, anonymous counters (migration 0380).
+  'newsletter_flipbook_count',
   'newsletter_resend',
   'newsletter_stop_alerts',
   'newsletter_subscribe',

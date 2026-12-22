@@ -217,6 +217,8 @@ export const RPC = new Set([
   'newsletter_stop_alerts',
   // NL-d1: the public archive (migration 0140), anyone signed in or not.
   'newsletter_archive',
+  // NL-f: STEM Brief flipbook opens and PDF downloads, anonymous counts (migration 0380).
+  'newsletter_flipbook_count',
   'count_school_prints',
   // Paper use PU-3: the SMT's paper and online view, and the estimate factors (0100).
   'school_paper',
