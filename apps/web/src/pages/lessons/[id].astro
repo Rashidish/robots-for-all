@@ -9,7 +9,8 @@ import HelperPanel from '../../components/HelperPanel.astro';
 import BasicsNote from '../../components/BasicsNote.astro';
 import BoardCareGate from '../../components/BoardCareGate.astro';
 import TryGate from '../../components/TryGate.astro';
-import { lessonTryOrder, pastTries } from '../../access/tiers';
+import JuniorTryGate from '../../components/JuniorTryGate.astro';
+import { lessonPastTries } from '../../access/tiers';
 import PartsStrip from '../../components/PartsStrip.astro';
 import HistoryFact from '../../components/HistoryFact.astro';
 import FamilyRoles from '../../components/FamilyRoles.astro';
@@ -177,9 +178,9 @@ const careLocal = careEntry ? await localLesson(careEntry, pageLang(), lessons) 
 const careChecks = careLocal?.data.checks.slice(0, CARE_TEST_SIZE) ?? [];
 const careLang = careLocal && careLocal.lang !== pageLang() ? careLocal.lang : undefined;
 const careLocked = careGate ? '' : undefined;
-// Access tiers (AP-1, AP-4): past the first 5 lessons of the Lessons list (Junior lessons, in the
-// Junior tab, follow in AP-a2), signed out sees Register free to keep going.
-const tryPast = !junior && pastTries(lesson.id, lessonTryOrder(lessons));
+// Access tiers (AP-1, AP-4): past the first 5 lessons of the Lessons list, signed out sees Register
+// free to keep going; past the first 5 of the Junior Build list, the Junior picture gate (AP-a2b1).
+const tryPast = lessonPastTries(lesson, lessons);
 // Kit store KS-a2: the kit link, while the store is on (or on the drafts preview).
 const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
 // Lesson readiness (inventory IN-9): from the inventory kept on the phone, for signed-in adults.
@@ -280,7 +281,8 @@ import VideoGuide from '../../components/VideoGuide.astro';
     <li>{m.lesson_mechanism({ mechanism: data.mechanism })}</li>
   </ul>
 
-  {tryPast && <TryGate past />}
+  {tryPast && !junior && <TryGate past />}
+  {tryPast && junior && <JuniorTryGate />}
 
   {careGate && careTitle && (
     <BoardCareGate mode="gate" title={careTitle} checks={careChecks} lang={careLang} />
