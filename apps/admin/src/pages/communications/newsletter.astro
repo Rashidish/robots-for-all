@@ -15,7 +15,17 @@
 import Admin from '../../layouts/Admin.astro';
 import languageList from '../../../../../content/i18n/languages.json';
 import { canCommunicate, hasRole } from '../../lib/roles';
-import { type Edition, formatEdition, monthOk, parseEdition, withPdf } from '../../lib/newsletter';
+import {
+  appendLines,
+  briefDraft,
+  type Edition,
+  formatEdition,
+  monthOk,
+  parseEdition,
+  type WiderItem,
+  widerLines,
+  withPdf
+} from '../../lib/newsletter';
 import en from '../../../../../content/i18n/en.json';
 import impactFile from '../../../../../content/site/impact.json';
 import { SITE_URL } from 'astro:env/server';
@@ -76,6 +86,8 @@ let typed: {
   adultPdf: string;
   childTitle: string;
   childBody: string;
+  partnersTitle: string;
+  partnersBody: string;
 } | null = null;
 let preview: { adult: Edition; child: Edition } | null = null;
 /** The fingerprint of AI wording in the form, carried to the save (NL-c2). */
@@ -115,13 +127,41 @@ if (Astro.request.method === 'POST') {
       adultBody: appendLines(String(form.get('adult_body') ?? ''), widerLines(items, false)),
       adultPdf: String(form.get('adult_pdf') ?? ''),
       childTitle: String(form.get('child_title') ?? ''),
-      childBody: appendLines(String(form.get('child_body') ?? ''), widerLines(items, true))
+      childBody: appendLines(String(form.get('child_body') ?? ''), widerLines(items, true)),
+      partnersTitle: String(form.get('partners_title') ?? ''),
+      partnersBody: String(form.get('partners_title') ?? '').trim()
+        ? appendLines(String(form.get('partners_body') ?? ''), widerLines(items, false))
+        : String(form.get('partners_body') ?? '')
     };
     if (e) error = e.message;
     else
       notice = items.length
         ? `Added ${items.length} Wider world ${items.length === 1 ? 'item' : 'items'} at the end. Change the words, preview, then save; mark them used on the Wider world page.`
         : 'Nothing is queued on the Wider world page.';
+  }
+  if (action === 'brief') {
+    // NL-16: start the STEM Brief from the queued Wider world and the public impact page.
+    lang = languages.includes(String(form.get('lang'))) ? String(form.get('lang')) : 'en';
+    editId = id;
+    aiHash = String(form.get('ai_hash') ?? '');
+    const { data: w } = await supabase.rpc('newsletter_wider_list');
+    const items = ((w as { items: WiderItem[] } | null)?.items ?? []).filter(
+      (i) => i.status === 'queued'
+    );
+    const month = String(form.get('month') ?? '').trim();
+    typed = {
+      month,
+      special: String(form.get('special') ?? '0'),
+      adultTitle: String(form.get('adult_title') ?? ''),
+      adultBody: String(form.get('adult_body') ?? ''),
+      adultPdf: String(form.get('adult_pdf') ?? ''),
+      childTitle: String(form.get('child_title') ?? ''),
+      childBody: String(form.get('child_body') ?? ''),
+      partnersTitle: `STEM Brief by Robots For All: ${monthOk(month) ? month : 'this month'}`,
+      partnersBody: briefDraft(items, impactFile.snapshot !== null)
+    };
+    notice =
+      'Started the STEM Brief from the Wider world queue. Write From Robots For All, check every line, then save.';
   }
   if (action === 'save' || action === 'preview') {
     lang = languages.includes(String(form.get('lang'))) ? String(form.get('lang')) : 'en';
@@ -132,11 +172,20 @@ if (Astro.request.method === 'POST') {
       adultBody: String(form.get('adult_body') ?? ''),
       adultPdf: String(form.get('adult_pdf') ?? ''),
       childTitle: String(form.get('child_title') ?? ''),
-      childBody: String(form.get('child_body') ?? '')
+      childBody: String(form.get('child_body') ?? ''),
+      partnersTitle: String(form.get('partners_title') ?? ''),
+      partnersBody: String(form.get('partners_body') ?? '')
     };
     const adult = parseEdition(typed.adultTitle, typed.adultBody, false);
     const child = parseEdition(typed.childTitle, typed.childBody, true);
     problems = [...adult.problems, ...withPdf(adult.edition, typed.adultPdf), ...child.problems];
+    // NL-16: the STEM Brief (partners and funders edition), optional; the same PDF goes with it.
+    const hasBrief = Boolean(typed.partnersTitle.trim() || typed.partnersBody.trim());
+    const brief = hasBrief ? parseEdition(typed.partnersTitle, typed.partnersBody, false) : null;
+    if (brief) {
+      problems.push(...brief.problems.map((p) => p.replace(/^Adult edition/, 'STEM Brief')));
+      withPdf(brief.edition, typed.adultPdf);
+    }
     if (!monthOk(typed.month)) problems.unshift('Give the month as yyyy-mm, such as 2027-01.');
     const special = Number(typed.special);
     if (!Number.isInteger(special) || special < 0 || special > 6)
@@ -157,6 +206,12 @@ if (Astro.request.method === 'POST') {
       if (e) error = e.message;
       else {
         editId = String(data);
+        const { error: b } = await supabase.rpc('newsletter_partners_save', {
+          p_id: editId,
+          p_lang: lang,
+          p_partners: brief?.edition ?? null
+        });
+        if (b) error = `The STEM Brief was not saved: ${b.message}`;
         typed = null;
         notice = 'Saved as a draft. Someone else approves it before it shows on News.';
         // AI wording saved as the AI wrote it stays "AI drafted" until a person changes it.
@@ -231,7 +286,9 @@ if (Astro.request.method === 'POST') {
           adultBody: d.adultBody,
           adultPdf: '',
           childTitle: d.childTitle,
-          childBody: d.childBody
+          childBody: d.childBody,
+          partnersTitle: String(form.get('partners_title') ?? ''),
+          partnersBody: String(form.get('partners_body') ?? '')
         };
         notice = `Drafted from this month’s facts. Change the words, preview, then save. Nothing is saved yet.${aiNote}`;
       }
@@ -401,6 +458,14 @@ const emailWords = {
   online: en.newsletter_email_online
 };
 const editing = rows.find((r) => r.id === editId);
+// NL-16: the STEM Brief (partners edition) of each issue.
+const { data: briefData } = await supabase.rpc('newsletter_partners_read');
+const briefs = new Map(
+  ((briefData ?? []) as { id: string; partners: Record<string, Edition> }[]).map((b) => [
+    b.id,
+    b.partners
+  ])
+);
 interface AlertRow {
   id: string;
   title: string;
@@ -445,7 +510,9 @@ const fields = typed ?? {
   adultBody: formatEdition(editing?.adult[lang]),
   adultPdf: editing?.adult[lang]?.pdf ?? '',
   childTitle: editing?.child[lang]?.title ?? '',
-  childBody: formatEdition(editing?.child[lang])
+  childBody: formatEdition(editing?.child[lang]),
+  partnersTitle: (editing && briefs.get(editing.id)?.[lang]?.title) ?? '',
+  partnersBody: formatEdition(editing ? briefs.get(editing.id)?.[lang] : undefined)
 };
 // An issue still marked AI drafted keeps its mark if saved again unchanged.
 if (!aiHash && typed === null && editing?.ai_drafted)
@@ -601,11 +668,29 @@ const state = (r: IssueRow) =>
         Child edition
         <textarea name="child_body" rows="8">{fields.childBody}</textarea>
       </label>
+      <h3>STEM Brief (partners and funders edition)</h3>
+      <p>
+        Optional. Emailed instead of the adult edition to subscribers who chose partners, never on
+        WhatsApp, and shown in the flipbook. Counts only in the impact snapshot (groups under 10
+        hidden), milestones, events coming up, Wider world and Thank you; it asks nothing of
+        readers. Leave the title empty for no STEM Brief.
+      </p>
+      <label>
+        STEM Brief: title
+        <input name="partners_title" value={fields.partnersTitle} maxlength="120" />
+      </label>
+      <label>
+        STEM Brief
+        <textarea name="partners_body" rows="10">{fields.partnersBody}</textarea>
+      </label>
       <button type="submit" name="action" value="draft" formnovalidate>
         Draft from this month
       </button>
       <button type="submit" name="action" value="draft_ai" formnovalidate>
         Draft from this month, with AI wording
+      </button>
+      <button type="submit" name="action" value="brief" formnovalidate>
+        Start the STEM Brief
       </button>
       <button type="submit" name="action" value="wider" formnovalidate>
         Add Wider world

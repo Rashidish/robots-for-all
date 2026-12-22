@@ -220,3 +220,29 @@ export function widerLines(items: readonly WiderItem[], child: boolean): string 
 /** Adds lines to the end of an edition's text, with a blank line between. */
 export const appendLines = (body: string, lines: string) =>
   lines ? (body.trim() ? `${body.trimEnd()}\n\n${lines}` : lines) : body;
+
+/**
+ * A first STEM Brief (NL-16): From Robots For All for the writer to fill, the impact page link
+ * (counts only, published there with groups under 10 hidden), the queued Wider world and a Thank
+ * you heading for the sponsor line. Nothing in it is AI wording.
+ */
+export function briefDraft(items: readonly WiderItem[], impact: boolean): string {
+  const out = [
+    '# From Robots For All',
+    'Write two or three lines about this month: milestones and what is coming up.',
+    ''
+  ];
+  if (impact)
+    out.push(
+      '# Impact',
+      '- Our impact in numbers | Counts only, from the reviewed public snapshot. | /impact/',
+      ''
+    );
+  out.push('# Events coming up', '[See the events](/competitions/)', '');
+  const wider = widerLines(
+    items.filter((i) => i.section !== 'thanks'),
+    false
+  );
+  if (wider) out.push(wider);
+  return out.join('\n').trim();
+}

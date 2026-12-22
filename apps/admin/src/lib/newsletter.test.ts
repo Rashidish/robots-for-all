@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   appendLines,
+  briefDraft,
   formatEdition,
   linkOk,
   monthOk,
@@ -168,5 +169,41 @@ describe('Wider world lines (NL-e1)', () => {
     expect(parseEdition('News', lines, true).problems).toEqual([]);
     expect(appendLines('Hello.', lines).startsWith('Hello.\n\n# In the news')).toBe(true);
     expect(appendLines('', '')).toBe('');
+  });
+});
+
+describe('the STEM Brief draft (NL-16)', () => {
+  it('starts with From Robots For All and parses as an edition', () => {
+    const draft = briefDraft(
+      [
+        {
+          id: '1',
+          section: 'news',
+          headline: 'A centre',
+          lines: 'Opens.',
+          link: null,
+          child_safe: false,
+          status: 'queued',
+          organisation: null
+        },
+        {
+          id: '2',
+          section: 'thanks',
+          headline: 'Thanks',
+          lines: 'To a funder.',
+          link: null,
+          child_safe: false,
+          status: 'queued',
+          organisation: null
+        }
+      ],
+      true
+    );
+    expect(draft.startsWith('# From Robots For All')).toBe(true);
+    expect(draft).toContain('/impact/');
+    expect(draft).toContain('- A centre | Opens.');
+    expect(draft).not.toContain('Thanks');
+    expect(parseEdition('STEM Brief', draft, false).problems).toEqual([]);
+    expect(briefDraft([], false)).not.toContain('/impact/');
   });
 });
