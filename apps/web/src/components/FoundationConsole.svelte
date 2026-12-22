@@ -19,6 +19,8 @@
   import FoundationProgrammes from './FoundationProgrammes.svelte';
   import OrgLimits from './OrgLimits.svelte';
   import OrgModules from './OrgModules.svelte';
+  import PartnerRegister from './PartnerRegister.svelte';
+  import { registerOpen, setRegister, tickText } from '../partners/register';
   import {
     auditKey,
     colourProblems,
@@ -74,6 +76,9 @@
   let regName = $state('');
   let regProvince = $state('');
   let regNumber = $state('');
+  // FR-b3a: the optional partners register tick (FR-16a).
+  let partnerOpen = $state(false);
+  let partnerTick = $state(false);
 
   // Authenticator app (FO-3: admins, editors and checkers)
   let factorId = $state('');
@@ -159,13 +164,14 @@
   onMount(() => {
     void (async () => {
       signedIn = (await client.session().catch(() => null)) !== null;
+      if (signedIn) partnerOpen = await registerOpen(client);
       if (signedIn) await run(loadList);
     })();
   });
 
   const register = () =>
     run(async () => {
-      await client.rpc('register_organisation', {
+      const id = await client.rpc<string>('register_organisation', {
         p_kind: 'foundation',
         p_name: regName.trim(),
         p_province: regProvince || null,
@@ -173,8 +179,11 @@
         p_register_no: regNumber.trim() || null,
         p_registered: true
       });
+      // Signed up already: a refused tick can be ticked again later in the settings.
+      if (id && partnerOpen && partnerTick) await setRegister(client, id, true).catch(() => {});
       regName = '';
       regNumber = '';
+      partnerTick = false;
       await loadList();
     }, t('foundation_registered'));
 
@@ -460,6 +469,7 @@
           <FoundationLeavers {client} {labels} org={chosen} />
           <OrgModules {client} {labels} orgId={chosen} />
           <OrgLimits {client} {labels} orgId={chosen} />
+          <PartnerRegister {client} {labels} orgId={chosen} name={current.name} />
         {/if}
       {/key}
 
@@ -574,6 +584,13 @@
         </select>
         <label for="fo-reg-number">{t('foundation_register_number')}</label>
         <input id="fo-reg-number" maxlength="40" bind:value={regNumber} />
+        {#if partnerOpen}
+          <label class="check">
+            <input type="checkbox" bind:checked={partnerTick} />
+            {tickText(labels, regName)}
+          </label>
+          <p class="muted">{t('account_partner_register_optional')}</p>
+        {/if}
         <button type="submit" class="button" disabled={busy}>
           {t('foundation_register_send')}
         </button>
@@ -585,6 +602,11 @@
 </div>
 
 <style>
+  .check {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+  }
   .console form,
   .console section {
     display: grid;
