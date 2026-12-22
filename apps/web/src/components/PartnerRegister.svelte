@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Partners and funders register FR-b3a (funders register FR-16a, migration 0384): in a
+  // Partners and funders register FR-b3a (funders register FR-16a, migration 0381): in a
   // foundation's or outside organiser's settings, its admin ticks or unticks being in Robots For
   // All's partners register. Hidden while the register isn't open, unless the organisation is in
   // it (unticking always works and deletes the entry).

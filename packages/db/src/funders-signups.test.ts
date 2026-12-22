@@ -1,4 +1,4 @@
-// Partners and funders register FR-b3a (migrations 0384 and 0385): a foundation or outside
+// Partners and funders register FR-b3a (migrations 0381 and 0382): a foundation or outside
 // organiser's admin ticks to join the partners register, only while the partner_register_signups
 // legal switch is on; the register gets organisation details only, as a card to check; unticking
 // deletes the entry.
