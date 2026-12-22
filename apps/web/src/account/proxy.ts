@@ -818,6 +818,9 @@ export const RPC = new Set([
   'inventory_sign_out',
   'inventory_sign_in',
   'inventory_reorder_on',
+  // The staff inbox: running-low alerts for the organisation's admins (IN-a3a; migration 0388).
+  'my_staff_messages',
+  'staff_messages_read',
   // My inventory stored by Robots For All, for adults who choose it (IN-c2; migration 0245).
   'my_inventory_get',
   'my_inventory_store',

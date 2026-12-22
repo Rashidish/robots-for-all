@@ -11,6 +11,7 @@
   import type { ToolHelp } from '../guides/page';
   import Organisations from './Organisations.svelte';
   import MyBoardReports from './MyBoardReports.svelte';
+  import StaffInbox from './StaffInbox.svelte';
   import WhoPrompt from './WhoPrompt.svelte';
   import ConfidencePrompt from './ConfidencePrompt.svelte';
   import { inviteFromHash } from '../account/classes';
@@ -258,6 +259,7 @@
       <WhoPrompt {client} {labels} />
       <ConfidencePrompt {client} {labels} />
       <Children {client} {labels} {helper} />
+      <StaffInbox {client} {labels} />
       <ParentPanel {client} {labels} {channels} {live} {weeklyVoice} />
       <Family {client} {labels} {languages} />
       <Personal {client} {labels} {languages} />
