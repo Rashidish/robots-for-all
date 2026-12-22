@@ -32,7 +32,7 @@ beforeEach(async () => {
 });
 
 describe('the sample event (drafts preview only)', () => {
-  it('is made and removed by a super admin only, with teams and free tickets', async () => {
+  it('is made and removed by a super admin only, with teams and no spectator ticket (EV-70)', async () => {
     await expect(t.as(OTHER, `select public.make_sample_event()`)).rejects.toThrow(/super admin/);
     const { id } = await one(t.as<{ id: string }>(ROOT, `select public.make_sample_event() as id`));
     await expect(t.as(ROOT, `select public.make_sample_event()`)).rejects.toThrow(/already/);
@@ -46,7 +46,7 @@ describe('the sample event (drafts preview only)', () => {
       `select kind from public.ticket_types where competition_id = $1`,
       [id]
     );
-    expect(types.map((x) => x.kind).sort()).toEqual(['free', 'paid']);
+    expect(types.map((x) => x.kind).sort()).toEqual(['paid']);
     await expect(t.as(OTHER, `select public.remove_sample_event()`)).rejects.toThrow(/super admin/);
     await t.as(ROOT, `select public.remove_sample_event()`);
     expect(await t.owner(`select 1 from public.competitions where sample`)).toEqual([]);
@@ -77,7 +77,7 @@ describe('the sample event (drafts preview only)', () => {
         )
       ).v;
     expect(await tickets({})).toEqual([]);
-    expect(await tickets({ 'x-rfa-drafts': KEY })).toHaveLength(2);
+    expect(await tickets({ 'x-rfa-drafts': KEY })).toHaveLength(1);
     // Even the super admin who organises it doesn't see it on the live site.
     const mine = await t.as<{ name: string }>(ROOT, `select name from public.competitions_list()`);
     expect(mine.map((r) => r.name)).not.toContain('Rhino Patrol Challenge');

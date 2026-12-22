@@ -69,6 +69,7 @@ export const MODULE_LABELS: Record<string, string> = {
   event_services_pricing: 'Events: priced event services',
   event_programme: 'Events: programme',
   event_stream: 'Events: stream link',
+  event_follow: 'Events: follow remotely',
   event_exhibition: 'Events: exhibition',
   event_shifts: 'Events: volunteer shifts',
   event_feedback: 'Events: feedback survey',
