@@ -248,9 +248,15 @@ describe('Build together voice (BT-B2)', () => {
   it('Report logs who, ends voice for the rest of the room and never asks again', async () => {
     const s = setUp([{ allowed: true, why: null, max_minutes: 30, used_minutes: 0 }]);
     await s.voice.ask('ann', adults);
-    await s.voice.report('ben', 'adult');
+    await s.voice.report('ben', 'adult', { learners: ['kid'], adults: ['ann', 'ben'] });
     const report = s.calls.find((c) => c.url.endsWith('/room_voice_report'));
-    expect(report?.body).toEqual({ p_room: ROOM, p_learner: null, p_user: 'ben' });
+    // The children present go with it, so their parents are told (BT-27).
+    expect(report?.body).toEqual({
+      p_room: ROOM,
+      p_learner: null,
+      p_user: 'ben',
+      p_present: ['kid']
+    });
     expect(s.out.at(-1)).toEqual({ to: '*', m: { t: 'voice_off', why: 'reported' } });
     const before = s.calls.length;
     await s.voice.ask('ann', adults);

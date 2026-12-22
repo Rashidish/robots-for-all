@@ -378,4 +378,74 @@ describe('Build together voice (migration 0258)', () => {
       )
     ).toEqual([]);
   });
+
+  it('a report goes to the parents of the children in the room and to the safeguarding address (BT-27, 0377)', async () => {
+    const r = await room(TEACHER, 'class', cls);
+    // Thandi reports; the rooms service says Lulu and Zola are present too, but they aren't in
+    // the class, so their parents aren't messaged.
+    await t.service(`select public.room_voice_report($1, $2, null, $3)`, [
+      r,
+      thandi,
+      [thandi, lulu, zola]
+    ]);
+    expect(await check(r, [], [TEACHER])).toMatchObject({ allowed: false, why: 'reported' });
+    const messages = async (who: string) =>
+      t.owner<{ kind: string; learner_id: string; body: string }>(
+        `select kind::text, learner_id, body from public.parent_messages
+          where user_id = $1 and kind::text = 'room_report'`,
+        [who]
+      );
+    expect(await messages(PARENT)).toEqual([
+      { kind: 'room_report', learner_id: thandi, body: 'Build together' }
+    ]);
+    expect(await messages(OTHER_PARENT)).toEqual([]);
+    expect(await t.owner(`select parents_told from public.room_voice_reports`)).toEqual([
+      { parents_told: 1 }
+    ]);
+
+    // Nothing is emailed until an owner sets where reports go; the back office says how many wait.
+    expect(await t.service(`select * from public.room_report_mail_due()`)).toEqual([]);
+    expect(await t.as(OWNER, `select public.room_safeguarding_settings() as s`)).toEqual([
+      { s: { email: null, waiting: 1 } }
+    ]);
+    await expect(
+      t.as(TEACHER, `select public.set_room_safeguarding_email('me@example.org')`)
+    ).rejects.toThrow(/only an owner/);
+    await expect(
+      t.as(OWNER, `select public.set_room_safeguarding_email('not an address')`)
+    ).rejects.toThrow(/check/);
+    await t.as(OWNER, `select public.set_room_safeguarding_email(' Safeguarding@Example.org ')`);
+    const due = await t.service<{
+      id: string;
+      email: string;
+      circle_kind: string;
+      organisation: string;
+      reported_by: string;
+      parents_told: number;
+    }>(
+      `select id, email, circle_kind, organisation, reported_by, parents_told
+         from public.room_report_mail_due()`
+    );
+    expect(due).toEqual([
+      {
+        id: expect.any(String),
+        email: 'safeguarding@example.org',
+        circle_kind: 'class',
+        organisation: 'Sizwe Primary',
+        reported_by: 'learner',
+        parents_told: 1
+      }
+    ]);
+    await t.service(`select public.room_report_mailed($1)`, [due[0]?.id]);
+    expect(await t.service(`select * from public.room_report_mail_due()`)).toEqual([]);
+    expect(
+      await t.owner(
+        `select before, after from public.audit_log
+          where action = 'rooms.safeguarding_email'`
+      )
+    ).toEqual([{ before: { set: false }, after: { set: true } }]);
+    await expect(t.as(TEACHER, `select public.room_safeguarding_settings()`)).rejects.toThrow(
+      /only owners/
+    );
+  });
 });

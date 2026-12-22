@@ -97,7 +97,7 @@
   let voiceOn = $state(false);
   let voiceState = $state<'off' | 'asking' | 'connecting' | 'in'>('off');
   let voiceNote = $state('');
-  // Children are talking (BT-C): everyone sees the 🔴 sign, because the teacher can listen in.
+  // Children are talking (BT-C, BT-D): everyone sees the 🔴 sign; a listening parent shows too.
   let voiceChildren = $state(false);
   let minutesLeft = $state<number | null>(null);
   let identities = $state<Record<string, string>>({});

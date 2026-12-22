@@ -41,7 +41,9 @@ if (Astro.request.method === 'POST' && owner) {
               })
             : action === 'child_notice'
               ? supabase.rpc('set_children_voice_notice', { p_version: text('version') })
-              : null;
+              : action === 'safeguarding'
+                ? supabase.rpc('set_room_safeguarding_email', { p_email: text('email') })
+                : null;
   const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
   if (e) {
     error = e.message;
@@ -60,7 +62,9 @@ if (Astro.request.method === 'POST' && owner) {
                 ? "The lawyer's confirmation is recorded. Switch children's voice on under Legal switches."
                 : action === 'child_notice'
                   ? "The consent wording's version is saved. If it changed, children's voice is off until a lawyer confirms the new wording."
-                  : 'Switched back on for this organisation.';
+                  : action === 'safeguarding'
+                    ? 'Saved. Voice reports are emailed there within a few minutes.'
+                    : 'Switched back on for this organisation.';
 }
 
 interface Totals {
@@ -100,6 +104,11 @@ const childSwitch =
 const childOn = ((await supabase.rpc('children_voice_on')).data as boolean | null) === true;
 const childNotice = ((await supabase.rpc('children_voice_notice')).data as string | null) ?? '1.0';
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
+// BT-27 (migration 0377): where voice reports are emailed, and how many wait for an address.
+const safeguarding = ((await supabase.rpc('room_safeguarding_settings')).data as {
+  email: string | null;
+  waiting: number;
+} | null) ?? { email: null, waiting: 0 };
 const voiceReports =
   ((await supabase.rpc('room_voice_reports_list', { p_days: 30 })).data as VoiceReport[] | null) ??
   [];
@@ -306,6 +315,35 @@ const CIRCLES = [
             <button type="submit">Save the version</button>
           </form>
         </>
+      )}
+      <h3>Safeguarding</h3>
+      <p>
+        Every voice report goes to the parents of the children in the room (in their inbox) and, by
+        email, to this address (BT-27).
+      </p>
+      {safeguarding.email === null && (
+        <p class="error" role="status">
+          No address set yet: {safeguarding.waiting} report(s) are waiting. Reports older than a
+          week are not emailed but stay in the list below.
+        </p>
+      )}
+      {owner ? (
+        <form method="post">
+          <input type="hidden" name="action" value="safeguarding" />
+          <label>
+            Safeguarding email
+            <input
+              type="email"
+              name="email"
+              value={safeguarding.email ?? ''}
+              maxlength="254"
+              autocomplete="off"
+            />
+          </label>
+          <button type="submit">Save the address</button>
+        </form>
+      ) : (
+        safeguarding.email && <p>Reports are emailed to {safeguarding.email}.</p>
       )}
       <h3>Voice reports, last 30 days</h3>
       {voiceReports.length === 0 ? (

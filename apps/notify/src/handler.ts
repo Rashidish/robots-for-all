@@ -31,6 +31,7 @@ import { type CloudflareEnv, cloudflareConfigured, fetchCloudflare } from './clo
 import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
+import { type RoomReportDue, roomReportEmail } from './room-report';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import {
   type AlertDue as NewsletterAlertDue,
@@ -392,6 +393,21 @@ export async function sendEnquiryMail(env: Env, deps: Deps): Promise<number> {
     due,
     (d) => send({ to: d.email, ...enquiryEmail(d, admin) }),
     (d) => rpc(env, deps, 'partner_enquiry_mailed', { p_id: d.id })
+  );
+}
+
+/**
+ * Build together voice reports (BT-27), to the safeguarding address an owner set. One not sent
+ * stays queued for the next run (for a week). Returns how many were sent.
+ */
+export async function sendRoomReportMail(env: Env, deps: Deps): Promise<number> {
+  const admin = env.ADMIN_URL ?? 'https://admin.robotsforall.org.za';
+  const due = await rpc<RoomReportDue[]>(env, deps, 'room_report_mail_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  return drainMail(
+    due,
+    (d) => send({ to: d.email, ...roomReportEmail(d, admin) }),
+    (d) => rpc(env, deps, 'room_report_mailed', { p_id: d.id })
   );
 }
 

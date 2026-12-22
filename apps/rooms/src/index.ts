@@ -71,7 +71,7 @@ export class RoomObject {
             this.state.waitUntil?.(
               (event === 'ask'
                 ? voice.ask(from.id, present)
-                : voice.report(from.id, from.kind)
+                : voice.report(from.id, from.kind, present)
               ).catch(() => undefined)
             );
           }

@@ -161,7 +161,7 @@ export type VoiceOut =
       t: 'voice_on';
       minutesLeft: number;
       identities: Record<string, string>;
-      /** Children are talking: the teacher can listen in, and every phone shows the 🔴 sign. */
+      /** Children are talking: every phone shows the 🔴 sign; their parents may listen (BT-25). */
       children: boolean;
     }
   | { t: 'voice_off'; why: VoiceWhy }
@@ -344,14 +344,23 @@ export class Voice {
     });
   }
 
-  /** Report (BT-16): voice ends for the rest of the room's life, and who reported is logged. */
-  report(member: string, kind: 'learner' | 'adult'): Promise<void> {
+  /**
+   * Report (BT-16, BT-27): voice ends for the rest of the room's life, and who reported is logged.
+   * The children present are sent so the database tells their parents (it keeps only the room's
+   * own learners); the safeguarding team is emailed from the database by the notify service.
+   */
+  report(
+    member: string,
+    kind: 'learner' | 'adult',
+    present: Present = { learners: [], adults: [] }
+  ): Promise<void> {
     return this.serial(async () => {
       try {
         await serviceRpc(this.env, this.deps, 'room_voice_report', {
           p_room: this.room,
           p_learner: kind === 'learner' ? member : null,
-          p_user: kind === 'adult' ? member : null
+          p_user: kind === 'adult' ? member : null,
+          p_present: present.learners
         });
       } finally {
         // Voice ends whether or not the log could be written.
