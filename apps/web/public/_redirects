@@ -3,6 +3,9 @@
 # Newsletter NL-d1: each month of the public archive is one page that reads the month itself.
 /newsletter/:month/ /newsletter-issue/ 200
 /:lang/newsletter/:month/ /:lang/newsletter-issue/ 200
+# NL-f: each issue's STEM Brief flipbook is the same page, which reads /flipbook/ itself.
+/newsletter/:month/flipbook/ /newsletter-issue/ 200
+/:lang/newsletter/:month/flipbook/ /:lang/newsletter-issue/ 200
 # The Build TB-10: each issue's flipbook is one page that reads the month itself.
 /build/:month/learners/ /build-issue/ 200
 /:lang/build/:month/learners/ /:lang/build-issue/ 200

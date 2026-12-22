@@ -27,6 +27,8 @@ export interface Block {
 export interface Edition {
   title: string;
   blocks: Block[];
+  /** NL-24: the adult edition's designed PDF, a file on our own site under /newsletter/pdf/. */
+  pdf?: string;
 }
 
 export const LIMITS = { title: 120, line: 600, blocks: 30, sponsor: 120 };
@@ -34,6 +36,21 @@ export const LIMITS = { title: 120, line: 600, blocks: 30, sponsor: 120 };
 /** A sponsor's logo, as the database checks it (migration 0332). */
 export const sponsorLogoOk = (logo: string) =>
   /^\/sponsors\/[a-z0-9]+(-[a-z0-9]+)*\.(png|webp|svg)$/.test(logo);
+
+/** The issue's PDF, as the database checks it (migration 0379). */
+export const pdfOk = (pdf: string) => /^\/newsletter\/pdf\/[a-z0-9]+(-[a-z0-9]+)*\.pdf$/.test(pdf);
+
+/** Adds the adult edition's PDF (NL-24), or says what is wrong with it. Empty means none. */
+export function withPdf(edition: Edition, pdf: string): string[] {
+  const file = pdf.trim();
+  if (!file) return [];
+  if (!pdfOk(file))
+    return [
+      'The PDF must be a file on our site under /newsletter/pdf/ (such as /newsletter/pdf/stem-brief-2027-01.pdf), added by a pull request.'
+    ];
+  edition.pdf = file;
+  return [];
+}
 
 /** As the database checks it: inside the site, or https elsewhere for adults only. */
 export function linkOk(href: string, child: boolean): boolean {
