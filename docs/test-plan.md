@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.48 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail
+> **Version:** 5.49 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -794,7 +794,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
 | 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |
 | 5.44 | 2026-12-22 | B561: the Junior picture gate in missions and stories (AP-a2b2) |
-| 5.48 | 2026-12-22 | B567: Follow priced per organiser, follower counts in reports (EV-FO-b3a, b3b) |
+| 5.49 | 2026-12-22 | B567: Follow priced per organiser, follower counts in reports (EV-FO-b3a, b3b) |
 | 5.30 | 2026-12-21 | B540: countries on the public page (IR-7b2b3) |
 | 5.19 | 2026-12-20 | B529: Junior picture guide (GD-c5) |
 | 5.18 | 2026-12-20 | B528: Meet your board for the Pico and ESP32 (MB-b3b2) |
