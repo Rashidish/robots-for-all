@@ -4,6 +4,7 @@
   // adult's home page, the question box only. Nothing typed is kept: the question and answer live
   // in this panel and are gone when the page closes. Every answer carries the AI disclaimer.
   import { onMount } from 'svelte';
+  import RegisterAsk from './RegisterAsk.svelte';
   import { askGuide } from '../../../../packages/ui/src/guide';
   import {
     type Asker,
@@ -138,11 +139,9 @@
   {#if asker === undefined}
     <p class="muted">{t('helper_loading')}</p>
   {:else if asker === null}
-    <p>
-      {t('helper_sign_in')}
-      <a href="/account/">{t('helper_sign_in_adult')}</a> ·
-      <a href="/class/">{t('helper_sign_in_learner')}</a>
-    </p>
+    <!-- The helper is for registered people (AP-3), asked in the same words (AP-a2c1). -->
+    <p>{t('helper_sign_in')}</p>
+    <RegisterAsk {labels} signInHref="/class/" registerHref="/account/" />
   {:else if canAsk}
     {#if answer}
       <div class="answer" aria-live="polite">

@@ -197,6 +197,17 @@ test.describe('the AI helper (M6)', () => {
     await page.getByRole('button', { name: 'Ask the helper about this lesson' }).click();
     await expect(page.getByText('Why does the jaw not close?')).toBeVisible();
     await expect(page.getByText('Sign in to ask your own question:')).toBeVisible();
+    // Asked in the same words as Register free to keep going (AP-a2c1).
+    const ask = page.getByTestId('register-ask');
+    await expect(ask.getByRole('heading', { name: 'Register free to keep going' })).toBeVisible();
+    await expect(ask.getByRole('link', { name: 'Register free' })).toHaveAttribute(
+      'href',
+      '/account/'
+    );
+    await expect(ask.getByRole('link', { name: "I'm registered: sign in" })).toHaveAttribute(
+      'href',
+      '/class/'
+    );
     await expect(page.getByLabel('Your question')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /This is wrong/ })).toHaveCount(0);
     // The open panel passes the accessibility checks, in light and dark.

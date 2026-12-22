@@ -10,6 +10,7 @@
   import { onMount } from 'svelte';
   import { browserStore, currentLearner } from '../learner/sessions';
   import ModuleNotice from './ModuleNotice.svelte';
+  import RegisterAsk from './RegisterAsk.svelte';
   import { codeFile, type Draft, readDraft } from '../submit/program';
   import {
     browserHandIns,
@@ -50,6 +51,8 @@
     evidence: Asked;
     editorHref: string;
     signInHref: string;
+    /** Where an adult registers free (AP-a2c1). */
+    registerHref?: string;
     /** A school task's hand-in screen (SUB-3b2). */
     task?: boolean;
     /** The editor link per lesson with a starter program, for a school task's program. */
@@ -69,6 +72,7 @@
     evidence: lessonEvidence,
     editorHref: lessonEditor,
     signInHref,
+    registerHref = '/account/',
     task = false,
     editorLinks = {},
     labKey,
@@ -644,8 +648,9 @@
   {#if !ready}
     <p>{t('submit_loading')}</p>
   {:else if !learner}
+    <!-- Hand-ins are for registered learners (AP-3): nothing is kept signed out (AP-1). -->
     <p>{t('submit_sign_in')}</p>
-    <p><a href={signInHref}>{t('submit_sign_in_link')}</a></p>
+    <RegisterAsk {labels} {signInHref} {registerHref} />
   {:else if task && !current}
     <p>{allocation ? t('submit_task_not_here') : t('submit_task_none')}</p>
     <p><a href="/me/">{t('submit_task_back')}</a></p>

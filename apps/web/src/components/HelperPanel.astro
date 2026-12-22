@@ -12,7 +12,11 @@ const { lesson } = Astro.props;
 const open = featureOn('ai_helper') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('helper_'))
+    // The Register free words (AP-a2c1) for a visitor nobody signed in for.
+    .filter(
+      ([key]) =>
+        key.startsWith('helper_') || /^try_gate_(title|learner|adult|signin|register)/.test(key)
+    )
     .map(([key, message]) => [key, (message as () => string)()])
 );
 ---

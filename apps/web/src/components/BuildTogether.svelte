@@ -7,6 +7,7 @@
   import { onDestroy, onMount } from 'svelte';
   import type * as Blockly from 'blockly/core';
   import { moduleNotice, myModules } from '../account/modules';
+  import RegisterAsk from './RegisterAsk.svelte';
   import { iconSvg } from '../brand-icons';
   import { whoEnters } from '../competitions/entrant';
   import {
@@ -68,6 +69,12 @@
 
   let token = $state<string | null>(null);
   let message = $state('');
+  /** Nobody signed in for Build together on this phone: ask to register (AP-3, AP-a2c1). */
+  let signedOut = $state(false);
+  const langPrefix =
+    typeof location === 'undefined'
+      ? ''
+      : (/^\/[a-z]{2,3}(?=\/code\/)/.exec(location.pathname)?.[0] ?? '');
   let busy = $state(false);
   let circles = $state<Circle[]>([]);
   let rooms = $state<OpenRoom[]>([]);
@@ -126,6 +133,7 @@
     token = who?.token ?? null;
     if (!token) {
       message = t('rooms_sign_in');
+      signedOut = true;
       loaded = true;
       return;
     }
@@ -511,6 +519,8 @@
           {/each}
         </ul>
       {/if}
+    {:else if signedOut}
+      <RegisterAsk {labels} signInHref="{langPrefix}/class/" registerHref="{langPrefix}/account/" />
     {/if}
   {:else}
     <p class="status" role="status">

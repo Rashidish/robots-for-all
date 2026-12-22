@@ -30,7 +30,7 @@ for (const lesson of lessons) {
 }
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^submit_/.test(key))
+    .filter(([key]) => /^(submit|try_gate)_/.test(key))
     .map(([key, message]) => [
       key,
       (message as (i: Record<string, string>) => string)({
@@ -54,6 +54,7 @@ const props = {
   evidence: { code: 'off', notes: 'off', answer_sheet: 'off', photos: null },
   editorHref: localHref('/code/'),
   signInHref: localHref('/class/'),
+  registerHref: localHref('/account/'),
   task: true,
   editorLinks
 };

@@ -41,7 +41,7 @@ const editor =
   '/code/';
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^(submit|module)_/.test(key))
+    .filter(([key]) => /^(submit|module|try_gate)_/.test(key))
     .map(([key, message]) => [
       key,
       (message as (i: Record<string, string>) => string)({
@@ -91,6 +91,7 @@ const props = {
       }
     : {}),
   signInHref: localHref('/class/'),
+  registerHref: localHref('/account/'),
   // Share to the project library (PL-a3), once the share screens are switched on.
   ...(featureOn('projects') || __RFA_SHOW_DRAFTS__
     ? { shareHref: localHref('/projects/mine/') }

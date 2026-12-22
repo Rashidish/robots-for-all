@@ -12,7 +12,7 @@ import '../styles/components.css';
 const open = (featureOn('accounts') && competitionsShown()) || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^submit_/.test(key))
+    .filter(([key]) => /^(submit|try_gate)_/.test(key))
     .map(([key, message]) => [
       key,
       (message as (i: Record<string, string>) => string)({
@@ -41,6 +41,7 @@ const props = {
   },
   editorHref: localHref('/code/'),
   signInHref: localHref('/class/'),
+  registerHref: localHref('/account/'),
   team: true
 };
 ---
