@@ -1,6 +1,6 @@
 # Spec: Partners and funders register (automation first)
 
-> **Version:** 0.2 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-20, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-20, planning chat)
 > **Class:** private (back office only; never in the public half, CLAUDE.md §9.12).
 > Builds on: back office (`docs/specs/back-office.md`), modules (`docs/specs/modules.md`), notify Worker's email intake (RS-g4a, Email Routing), newsletter and News intake ideas (`docs/specs/newsletter.md`), impact reporting (`docs/specs/impact-reporting.md`), foundations (`docs/specs/foundations.md`), event builder sponsors (EV-58, CPT-7).
 
@@ -44,6 +44,7 @@ Keep an up-to-date list of the foundations, companies, government bodies and int
 | FR-14 | **Keyword rules:** each item is matched against the fit-tag keywords and the kind keywords (edited in the back office); items with no match are dropped into a weekly *low match* list rather than the queue. Dates and rand amounts are picked out by patterns (for example *closing date*, *deadline*, *R 500 000*). |
 | FR-15 | **Uploads and links:** staff upload a PDF or paste a link (an annual report, a magazine like Hello World); organisation names are found by matching against the register and a list of known funder names, and new names are offered as *to check* cards with the page they came from. |
 | FR-16 | **Platform signals:** foundations, kit and ticket sponsors, event sponsors and outside organisers who sign up with us are added as organisations automatically (with their consent at sign-up), linked to their workspace. |
+| FR-16a | **Sign-up wording (planning chat, 2026-12-22; lawyer to check, §3.11):** on the sign-up form for a foundation, sponsor or outside organiser, an **optional** tick, unticked by default; signing up works without it: *"Add [organisation] to Robots For All's partners register: its name, kind, sector, province and what it does with us on the platform. We use it to manage our work together and to tell you about partnerships and funding calls that fit. We never sell it. You can ask us to remove it at any time at privacy@robotsforall.org.za."* A second optional tick, shown only while the partners mailing list switch is on (FR-d): *"Also send [organisation] the STEM Brief and partnership news by email. Unsubscribe any time."* Only organisation details are copied into the register; the person who signed up is **not** copied as a named contact until the lawyer clears named contacts. Untick or remove later from the organisation's settings; the entry is then deleted from the register. Behind a new `partner_register_signups` legal switch (off). |
 | FR-17 | **Duplicates** are merged by website domain and normalised name; the merge keeps every source. |
 
 ## 6. The human step
@@ -114,3 +115,4 @@ Keep an up-to-date list of the foundations, companies, government bodies and int
 |---|---|---|
 | 0.2 | 2026-12-20 | Owner: §8a mailing list drawn from the register (FR-28, legal switch off), invite built and off (FR-29), status and sync, intake into the newsletter |
 | 0.1 | 2026-12-20 | First draft from the planning chat (owner, 2026-12-20: free sources, automation first, no AI calls for now) |
+| 0.3 | 2026-12-22 | FR-16a: the sign-up wording for platform sign-ups (optional ticks, organisation details only, no named contact) behind `partner_register_signups` |
