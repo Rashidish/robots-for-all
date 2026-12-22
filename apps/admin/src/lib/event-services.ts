@@ -59,7 +59,7 @@ export function packageId(name: string): string | null {
 }
 
 /**
- * Who an item's own price is for (EV-FO-b3b, migration 0380), from the form's choice:
+ * Who an item's own price is for (EV-FO-b3b, migration 0387), from the form's choice:
  * "kind:<kind of organiser>" or "org:<organisation id>".
  */
 export function parsePriceFor(

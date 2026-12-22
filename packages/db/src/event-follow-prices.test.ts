@@ -1,4 +1,4 @@
-// Event builder EV-FO-b3a and b3b (migration 0380; EV-71, EV-47): an event service priced per
+// Event builder EV-FO-b3a and b3b (migration 0387; EV-71, EV-47): an event service priced per
 // kind of organiser and per organisation (the organisation's price first, then its kind's, then
 // the list), and follower counts in impact reporting.
 import { beforeEach, describe, expect, it } from 'vitest';

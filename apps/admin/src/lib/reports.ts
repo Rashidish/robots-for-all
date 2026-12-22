@@ -502,7 +502,7 @@ export const MEASURES: readonly Measure[] = [
     splits: ['item', 'kind'],
     counting: 'sum'
   },
-  // Event builder EV-FO-b3a (EV-71; migration 0380). Kind is the event format.
+  // Event builder EV-FO-b3a (EV-71; migration 0387). Kind is the event format.
   {
     id: 'event_follow_views',
     label: 'Follow page openings',
