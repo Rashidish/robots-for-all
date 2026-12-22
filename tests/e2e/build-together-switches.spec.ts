@@ -74,6 +74,8 @@ test('a teacher sees the class’s open rooms and switches Build together off', 
         ]);
       case '/db/rest/v1/rpc/build_together_on':
         return reply(true);
+      case '/db/rest/v1/rpc/class_build_together':
+        return reply({ on: true, family: false });
       default:
         return reply(rpc ? null : []);
     }
@@ -94,6 +96,8 @@ test('a teacher sees the class’s open rooms and switches Build together off', 
 
   const classOn = panel.getByLabel('Build together is on for this class');
   await expect(classOn).toBeChecked();
+  // Permission first (BT-D1): the teacher is told every class starts off.
+  await expect(panel.getByText(/Build together starts off for every class/)).toBeVisible();
   await classOn.uncheck();
   await expect(panel.getByText(/Open rooms close within a minute/)).toBeVisible();
   await expect(panel.getByText('Thandi')).toHaveCount(0);
@@ -179,6 +183,8 @@ test('a teacher turns voice for children on and off per room, only while the swi
         ]);
       case '/db/rest/v1/rpc/build_together_on':
         return reply(true);
+      case '/db/rest/v1/rpc/class_build_together':
+        return reply({ on: true, family: false });
       case '/db/rest/v1/rpc/legal_switch_on':
         return reply(
           (route.request().postDataJSON() as { p_key: string }).p_key === 'children_voice' &&

@@ -263,6 +263,8 @@ export const RPC = new Set([
   'my_rooms',
   'class_rooms',
   'set_build_together_off',
+  // Permission first (BT-D1, migration 0375): whether the class's teacher switched it on.
+  'class_build_together',
   'build_together_on',
   // The in-app newsletter (newsletter NL-0, migration 0124).
   'news_issues',

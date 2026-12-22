@@ -94,6 +94,8 @@ beforeEach(async () => {
     [cls, thandi]
   );
   await t.as(OWNER, `select public.set_build_together(true)`);
+  // BT-23 (0375): the class's teacher switches Build together on for it.
+  await t.as(TEACHER, `select public.set_build_together_off('class', $1, false)`, [cls]);
 });
 
 describe('Build together voice (migration 0258)', () => {
