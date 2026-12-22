@@ -13,11 +13,8 @@ import {
   sendEnquiryMail,
   sendRoomReportMail,
   sendFoundationReportMail,
-<<<<<<< HEAD
-  sendNewsletterAlertsWhatsApp,
-=======
   sendFundersDigest,
->>>>>>> origin/claude/nl-f
+  sendNewsletterAlertsWhatsApp,
   sendNewsletterConfirmations,
   sendNewsletterInvites,
   sendNewsletterRegister,
