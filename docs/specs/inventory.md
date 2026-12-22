@@ -1,6 +1,6 @@
 # Spec: Inventory (boards, kits, parts, consumables and tools)
 
-> **Version:** 0.13 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-15, planning chat)
+> **Version:** 0.14 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-15, planning chat)
 > Depends on: the electronics lab board IDs and lost boards (`docs/specs/electronics-lab.md` EL-37 to EL-47), the parts catalogue (`docs/specs/robot-parts-next.md`), the kit store (`docs/specs/kit-store.md`), modules (`docs/specs/modules.md`), impact reporting.
 
 ## 1. Purpose
@@ -21,7 +21,8 @@ Everyone except children gets an inventory page, so schools, clubs, foundations,
 | IN-1 | **Who sees what:** an organisation's inventory belongs to the organisation. Its admin manages it; teachers and coaches see and update the items for their own classes or groups; a foundation's admins see each centre's inventory and totals; a family group's parents manage the family's. No learner or child account can open an inventory page, and the server checks it, not only the page. |
 | IN-2 | **Boards:** each board by its code (EL-41), model, first and last seen, class or group last used in (never a learner), and status (in use, spare, broken, lost or stolen). Boards appear when they first connect inside the organisation; *Mark lost or stolen* follows EL-43 to EL-47. |
 | IN-3 | **Kits and parts:** Sakha kits, class kits and loose parts named by parts catalogue id (so prices and pictures come from the catalogue), with quantity, where kept (a short label such as *Lab cupboard*), condition, and source (bought, sponsored, donated, made). A kit is a list of parts: marking a kit incomplete shows which parts are missing. |
-| IN-4 | **Consumables:** batteries, cardboard, straws, skewers, glue sticks and similar, with quantity and a **reorder level**; a running-low alert goes to the admin's inbox (and their chosen channel, capped like other messages). A lesson can *use up* what its parts list says when a teacher marks it taught (optional, off by default). |
+| IN-4 | **Consumables:** batteries, cardboard, straws, skewers, glue sticks and similar, with quantity and a **reorder level**; a running-low alert goes to the admin's **staff inbox** (IN-4a) and, if they opt in, by email. A lesson can *use up* what its parts list says when a teacher marks it taught (optional, off by default). |
+| IN-4a | **Staff inbox (planning chat, 2026-12-22):** one in-app inbox for adults who aren't acting as parents (teachers, coaches, organisation and centre admins, foundation staff, event organisers), separate from the parents' inbox and its consents. It carries running-low alerts first, then event notices to coaches and teachers (event builder EV-82) and back-office alerts (RS-g3). Email through `apps/notify` only for adults who opt in per kind of notice; capped like other messages; no WhatsApp or SMS until the priced channels exist. Inventory items get an optional **centre** so a foundation sees each centre's stock and totals, and alerts go to that centre's admin. |
 | IN-5 | **Tools:** craft knives, glue guns, screwdrivers, cutting mats and similar, each flagged **adult-only** where the lesson safety notes say so. *Sign out* and *sign back in* record the **adult** who took it (staff name or "class Grade 5B"), never a learner; overdue tools appear on the page. |
 | IN-6 | **Reorder:** a *Reorder* button builds a kit store basket from low items (behind the kit store switch); a *Shopping list* prints or shares the same list with catalogue rand ranges when the store is off. |
 | IN-7 | **Sponsored kits arrive loaded:** a kit store order or sponsor-a-kit delivery adds its kits and board codes to the receiving organisation's inventory when the delivery is confirmed. |
@@ -70,3 +71,4 @@ A lost report used to find a person (EL-43 misuse check); a learner's name in a 
 | 0.3 | 2026-12-16 | IN-a split into IN-a1 (database), IN-a2 (page) and IN-a3 (alerts to the admin's inbox, foundation view); IN-a1 built (migration 0243). Lesson use-up (IN-4) gets its sub-switch when it is built |
 | 0.2 | 2026-12-15 | Owner: individual adults choose phone only or stored by us (IN-8); platform and per-part on/off switches in the back office (IN-13) |
 | 0.1 | 2026-12-15 | First draft from the planning chat (owner, 2026-12-15) |
+| 0.14 | 2026-12-22 | IN-4a: the staff inbox (answers IN-a3), email by opt-in, items tagged by centre |
