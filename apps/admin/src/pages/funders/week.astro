@@ -1,0 +1,255 @@
+---
+// Partners and funders → This week (funders register FR-c: FR-20, FR-21, FR-25; migration 0378):
+// deadline reminders (made at 30, 14 and 3 days by the notify run), deadlines this month,
+// follow-ups due, reports owed, sources flagged by a re-check, and the Re-check now button (the
+// sources last checked 90 or more days ago, ten at a time, read politely like the collectors).
+// The weekly digest holds the same lists; owners choose whether it is also emailed to them.
+// Nothing is sent to a funder from here (FR-19).
+import Admin from '../../layouts/Admin.astro';
+import { type Recheck, runRechecks } from '../../lib/funder-collect';
+import { canManagePeople, canSeeFunders } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeFunders(roles)) return Astro.redirect('/', 303);
+
+interface Item {
+  organisation_id: string;
+  name: string;
+}
+interface Week {
+  today: string;
+  new_cards: { id: string; name: string; score: number }[];
+  deadlines: (Item & { title: string; deadline: string; link: string | null })[];
+  reminders: (Item & { id: string; title: string; deadline: string; days: number })[];
+  follow_ups: (Item & { why: 'snoozed' | 'try_again'; on: string })[];
+  reports: (Item & { due: string })[];
+  flags: (Item & {
+    id: string;
+    fact: string;
+    url: string;
+    flag: 'dead' | 'changed';
+    note: string | null;
+  })[];
+  rechecks_due: number;
+  digest: 'page' | 'email' | 'off';
+  last_digest: string | null;
+}
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const id = String(form.get('id') ?? '');
+  const fail = (m: string) => {
+    error = m;
+    Astro.response.status = 400;
+  };
+  if (action === 'seen') {
+    const { error: e } = await supabase.rpc('fr_reminder_seen', { p_id: id });
+    if (e) fail(e.message);
+    else notice = 'Reminder done.';
+  } else if (action === 'clear') {
+    const { error: e } = await supabase.rpc('fr_clear_flag', { p_id: id });
+    if (e) fail(e.message);
+    else notice = 'Flag cleared.';
+  } else if (action === 'digest') {
+    const { error: e } = await supabase.rpc('fr_set_digest', {
+      p_digest: String(form.get('digest') ?? '')
+    });
+    if (e) fail(e.message);
+    else notice = 'Saved.';
+  } else if (action === 'recheck') {
+    const { data, error: e } = await supabase.rpc('fr_recheck_plan', { p_limit: 10 });
+    if (e) fail(e.message);
+    else {
+      try {
+        const r = await runRechecks(
+          (data as Recheck[] | null) ?? [],
+          async (fn, args) => {
+            const x = await supabase.rpc(fn, args);
+            if (x.error) throw new Error(x.error.message);
+            return x.data;
+          },
+          fetch
+        );
+        notice = `Re-checked ${r.checked}; ${r.flagged} flagged for a look.`;
+      } catch (x) {
+        fail(x instanceof Error ? x.message : 'The re-check stopped.');
+      }
+    }
+  }
+}
+
+const { data, error: readError } = await supabase.rpc('fr_week');
+const week = data as Week | null;
+const org = (i: Item) => `/funders/${i.organisation_id}/`;
+---
+
+<Admin title="This week">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/funders/">Partners and funders</a> · <a href="/funders/queue/">Funders to check</a> ·
+    <a href="/funders/library/">Facts and templates</a>
+  </p>
+  {week && (
+    <>
+      <h2>Reminders</h2>
+      {week.reminders.length === 0 ? (
+        <p>No deadline reminders waiting.</p>
+      ) : (
+        <ul>
+          {week.reminders.map((r) => (
+            <li>
+              <a href={org(r)}>{r.name}</a>: {r.title}, closes {r.deadline} ({r.days}-day reminder)
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="seen" />
+                <input type="hidden" name="id" value={r.id} />
+                <button type="submit">Done</button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Deadlines in the next 30 days</h2>
+      {week.deadlines.length === 0 ? (
+        <p>None.</p>
+      ) : (
+        <ul>
+          {week.deadlines.map((d) => (
+            <li>
+              {d.deadline}: <a href={org(d)}>{d.name}</a>, {d.title}
+              {d.link && (
+                <>
+                  {' '}
+                  (
+                  <a href={d.link} rel="noopener noreferrer nofollow">
+                    source
+                  </a>
+                  )
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Follow-ups due</h2>
+      {week.follow_ups.length === 0 ? (
+        <p>None.</p>
+      ) : (
+        <ul>
+          {week.follow_ups.map((f) => (
+            <li>
+              <a href={org(f)}>{f.name}</a>:{' '}
+              {f.why === 'snoozed' ? `snoozed until ${f.on}` : `declined; try again from ${f.on}`}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Reports owed</h2>
+      {week.reports.length === 0 ? (
+        <p>None.</p>
+      ) : (
+        <ul>
+          {week.reports.map((r) => (
+            <li>
+              {r.due}: <a href={org(r)}>{r.name}</a> ·{' '}
+              <a href={`/funders/write/?org=${r.organisation_id}&kind=report`}>Draft the report</a>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Sources to look at</h2>
+      <p>
+        Every kept organisation's sources are re-checked every 90 days: a page that can't be read or
+        whose text changed is flagged here. {week.rechecks_due} due now.
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="recheck" />
+        <button type="submit" disabled={week.rechecks_due === 0}>
+          Re-check now (ten at a time)
+        </button>
+      </form>
+      {week.flags.length > 0 && (
+        <ul>
+          {week.flags.map((f) => (
+            <li>
+              <a href={org(f)}>{f.name}</a>: {f.fact} (
+              <a href={f.url} rel="noopener noreferrer nofollow">
+                {f.flag === 'dead' ? 'not reachable' : 'changed'}
+              </a>
+              ){f.note && <span class="muted"> {f.note}</span>}
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="clear" />
+                <input type="hidden" name="id" value={f.id} />
+                <button type="submit">I've looked</button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>New cards this week</h2>
+      {week.new_cards.length === 0 ? (
+        <p>None.</p>
+      ) : (
+        <ol>
+          {week.new_cards.map((c) => (
+            <li>
+              <a href={`/funders/${c.id}/`}>{c.name}</a> (score {c.score})
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <h2>Weekly digest</h2>
+      <p>
+        Every Monday these lists are kept as the week's digest
+        {week.last_digest ? ` (last: the week of ${week.last_digest})` : ''}. WhatsApp comes once a
+        WhatsApp provider is set up.
+      </p>
+      {canManagePeople(roles) ? (
+        <form method="post">
+          <input type="hidden" name="action" value="digest" />
+          <fieldset>
+            <legend>Where the digest goes</legend>
+            <label>
+              <input type="radio" name="digest" value="page" checked={week.digest === 'page'} />
+              This page only
+            </label>
+            <label>
+              <input type="radio" name="digest" value="email" checked={week.digest === 'email'} />
+              This page, and an email to each owner
+            </label>
+            <label>
+              <input type="radio" name="digest" value="off" checked={week.digest === 'off'} />
+              Off
+            </label>
+          </fieldset>
+          <button type="submit">Save</button>
+        </form>
+      ) : (
+        <p>
+          {week.digest === 'email'
+            ? 'It is also emailed to the owners.'
+            : week.digest === 'off'
+              ? 'The digest is off.'
+              : 'It is kept on this page.'}
+        </p>
+      )}
+    </>
+  )}
+</Admin>
