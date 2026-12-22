@@ -11,6 +11,7 @@ import {
   sendDue,
   sendEnquiryMail,
   sendFoundationReportMail,
+  sendFundersDigest,
   sendNewsletterConfirmations,
   sendNewsletterAlerts,
   sendNewsletterIssues,
@@ -45,6 +46,7 @@ export default {
           recordCloudflareFigures(env, deps)
         ]).then(() => sendTelemetryAlerts(env, deps)),
         sendFoundationReportMail(env, deps),
+        sendFundersDigest(env, deps),
         sendNewsletterConfirmations(env, deps),
         sendNewsletterWhatsApp(env, deps),
         sendNewsletterIssues(env, deps),

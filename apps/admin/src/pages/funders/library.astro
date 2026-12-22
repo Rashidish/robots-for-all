@@ -1,0 +1,201 @@
+---
+// Partners and funders → Facts and templates (funders register FR-23, FR-24; migration 0378):
+// facts typed by a person (our mission, kit costs, budgets, each programme in a few lines), the
+// live counts from impact reporting (platform totals for the last 12 months, hidden under the
+// minimum group size), and letter, proposal and report templates that use them as {{fields}}.
+// Simple fields only, no AI (FR-27); a person copies the text and sends it (FR-19).
+import Admin from '../../layouts/Admin.astro';
+import { LIVE_FIELDS, RECORD_FIELDS, TEMPLATE_KINDS } from '../../lib/funders';
+import { canSeeFunders } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeFunders(roles)) return Astro.redirect('/', 303);
+
+interface Library {
+  facts: { key: string; label: string; value: string }[];
+  live: Record<string, number | string | null>;
+  templates: { id: string; kind: keyof typeof TEMPLATE_KINDS; name: string; body: string }[];
+}
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const get = (k: string) => String(form.get(k) ?? '');
+  let result: { error: { message: string } | null } = { error: null };
+  if (action === 'fact') {
+    const key = get('key').trim().toLowerCase();
+    if (!/^[a-z]+(_[a-z]+)*$/.test(key))
+      result = { error: { message: 'A field name is small letters joined by _ (kit_cost).' } };
+    else
+      result = await supabase.rpc('fr_save_fact', {
+        p_key: key,
+        p_label: get('label'),
+        p_value: get('value')
+      });
+  } else if (action === 'remove_fact')
+    result = await supabase.rpc('fr_remove_fact', { p_key: get('key') });
+  else if (action === 'template')
+    result = await supabase.rpc('fr_save_template', {
+      p_id: get('id') || null,
+      p_kind: get('kind'),
+      p_name: get('name'),
+      p_body: get('body')
+    });
+  else if (action === 'remove_template')
+    result = await supabase.rpc('fr_remove_template', { p_id: get('id') });
+  if (result.error) {
+    error = result.error.message;
+    Astro.response.status = 400;
+  } else if (action) notice = 'Saved.';
+}
+
+const { data, error: readError } = await supabase.rpc('fr_library');
+const lib = data as Library | null;
+const show = (v: number | string | null | undefined) =>
+  v === null || v === undefined
+    ? 'too few to show'
+    : typeof v === 'number'
+      ? v.toLocaleString('en-ZA')
+      : v;
+---
+
+<Admin title="Facts and templates">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/funders/">Partners and funders</a> · <a href="/funders/week/">This week</a>
+  </p>
+  <p>
+    Templates use fields in double braces, for example <code>{'{{mission}}'}</code>. Filled in from
+    this page, the live counts and the organisation you write to. Nothing is sent from here: copy
+    the text, check it and send it yourself.
+  </p>
+  {lib && (
+    <>
+      <h2>Live counts</h2>
+      <p>
+        Platform totals from impact reporting ({lib.live.period}); a count under{' '}
+        {lib.live.min_group} is not shown.
+      </p>
+      <dl>
+        {Object.entries(LIVE_FIELDS).map(([k, label]) => (
+          <>
+            <dt>
+              {label} <code>{`{{${k}}}`}</code>
+            </dt>
+            <dd>{show(lib.live[k])}</dd>
+          </>
+        ))}
+      </dl>
+
+      <h2>Facts</h2>
+      <dl>
+        {lib.facts.map((f) => (
+          <>
+            <dt>
+              {f.label} <code>{`{{${f.key}}}`}</code>
+            </dt>
+            <dd>
+              {f.value}
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="remove_fact" />
+                <input type="hidden" name="key" value={f.key} />
+                <button type="submit">Remove</button>
+              </form>
+            </dd>
+          </>
+        ))}
+      </dl>
+      <form method="post">
+        <input type="hidden" name="action" value="fact" />
+        <label>
+          Field name (a new one, or one above to change it)
+          <input name="key" required maxlength="40" pattern="[a-z]+(_[a-z]+)*" />
+        </label>
+        <label>
+          Label
+          <input name="label" required minlength="2" maxlength="80" />
+        </label>
+        <label>
+          Text
+          <textarea name="value" required maxlength="4000" rows="3"></textarea>
+        </label>
+        <button type="submit">Save fact</button>
+      </form>
+
+      <h2>Fields from the record</h2>
+      <dl>
+        {Object.entries(RECORD_FIELDS).map(([k, label]) => (
+          <>
+            <dt>
+              <code>{`{{${k}}}`}</code>
+            </dt>
+            <dd>{label}</dd>
+          </>
+        ))}
+      </dl>
+
+      <h2>Templates</h2>
+      {lib.templates.map((tpl) => (
+        <form method="post">
+          <input type="hidden" name="id" value={tpl.id} />
+          <label>
+            Kind
+            <select name="kind">
+              {Object.entries(TEMPLATE_KINDS).map(([k, l]) => (
+                <option value={k} selected={tpl.kind === k}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Name
+            <input name="name" value={tpl.name} required minlength="2" maxlength="80" />
+          </label>
+          <label>
+            Text
+            <textarea name="body" required maxlength="20000" rows="10">{tpl.body}</textarea>
+          </label>
+          <button type="submit" name="action" value="template">
+            Save template
+          </button>
+          <button type="submit" name="action" value="remove_template">
+            Remove
+          </button>
+        </form>
+      ))}
+      <h3>A new template</h3>
+      <form method="post">
+        <input type="hidden" name="action" value="template" />
+        <label>
+          Kind
+          <select name="kind">
+            {Object.entries(TEMPLATE_KINDS).map(([k, l]) => (
+              <option value={k}>{l}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Name
+          <input name="name" required minlength="2" maxlength="80" />
+        </label>
+        <label>
+          Text
+          <textarea name="body" required maxlength="20000" rows="8"></textarea>
+        </label>
+        <button type="submit">Add template</button>
+      </form>
+    </>
+  )}
+</Admin>
