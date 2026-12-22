@@ -284,7 +284,8 @@
       "0353": "public",
       "0355": "private",
       "0356": "public",
-      "0360": "public"
+      "0360": "public",
+      "0370": "private"
     }
   }
 }

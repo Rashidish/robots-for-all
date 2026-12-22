@@ -2,7 +2,8 @@
 // Partners and funders → Funders to check (funders register FR-18; migration 0355): the weekly
 // approval queue. Cards to check (and snoozed ones that are due), highest score first, each with
 // where it was found. Keep (once its kind is chosen), reject with a reason so the rules can be
-// tuned, or snooze. Nothing enters the register's lists until kept.
+// tuned, or snooze. Nothing enters the register's lists until kept. Funding calls the collectors
+// find for an organisation already kept wait here too (migration 0370): keep or reject them.
 import Admin from '../../layouts/Admin.astro';
 import { type FunderRow, KINDS } from '../../lib/funders';
 import { canSeeFunders } from '../../lib/roles';
@@ -29,7 +30,8 @@ if (Astro.request.method === 'POST') {
 }
 
 const { data, error: readError } = await supabase.rpc('fr_queue');
-const cards = (data as FunderRow[] | null) ?? [];
+const cards =
+  (data as (FunderRow & { pending_calls: number; found_excerpt: string | null })[] | null) ?? [];
 ---
 
 <Admin title="Funders to check">
@@ -46,7 +48,10 @@ const cards = (data as FunderRow[] | null) ?? [];
   <p>
     New organisations wait here until someone keeps them. Open one to choose its kind and labels
     before keeping it. A reason for rejecting helps tune the rules. Snoozed cards come back on the
-    date chosen (a week if none). Back to <a href="/funders/">Partners and funders</a>.
+    date chosen (a week if none). A kept organisation shows here when a collector found a new
+    funding call for it: keep or reject the call. Back to{' '}
+    <a href="/funders/">Partners and funders</a>, or see{' '}
+    <a href="/funders/sources/">Feeds and watched pages</a>.
   </p>
   {cards.length === 0 ? (
     <p>Nothing to check.</p>
@@ -74,7 +79,17 @@ const cards = (data as FunderRow[] | null) ?? [];
                   </>
                 )}
               </td>
-              <td>{c.kind ? KINDS[c.kind] : 'Not chosen'}</td>
+              <td>
+                {c.kind ? KINDS[c.kind] : 'Not chosen'}
+                {c.card === 'kept' && (
+                  <>
+                    <br />
+                    <span class="muted">
+                      Kept; {c.pending_calls} new {c.pending_calls === 1 ? 'call' : 'calls'} found
+                    </span>
+                  </>
+                )}
+              </td>
               <td>{c.score}</td>
               <td>
                 {c.found && (
@@ -82,7 +97,7 @@ const cards = (data as FunderRow[] | null) ?? [];
                     Source
                   </a>
                 )}{' '}
-                ({c.sources})
+                ({c.sources}){c.found_excerpt && <blockquote>{c.found_excerpt}</blockquote>}
               </td>
               <td>
                 <form method="post">
@@ -91,19 +106,23 @@ const cards = (data as FunderRow[] | null) ?? [];
                     Reason (to reject)
                     <input name="reason" maxlength="300" />
                   </label>
-                  <label>
-                    Snooze until
-                    <input type="date" name="until" />
-                  </label>
+                  {c.card !== 'kept' && (
+                    <label>
+                      Snooze until
+                      <input type="date" name="until" />
+                    </label>
+                  )}
                   <button type="submit" name="decision" value="keep">
                     Keep
                   </button>
                   <button type="submit" name="decision" value="reject">
                     Reject
                   </button>
-                  <button type="submit" name="decision" value="snooze">
-                    Snooze
-                  </button>
+                  {c.card !== 'kept' && (
+                    <button type="submit" name="decision" value="snooze">
+                      Snooze
+                    </button>
+                  )}
                 </form>
               </td>
             </tr>
