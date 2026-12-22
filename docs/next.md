@@ -37,11 +37,12 @@ EV-FO (follow this event remotely), EV-PAY (hosts' own accounts, invoices and PC
 FR-a, FR-b, FR-d and NL-e, NL-f, FR-c (partners and funders register, STEM Brief, Wider world), TB-g (after NL-e), then the resilience items in order: RS-b2b, RS-c, RS-d2b, RS-g3b, RS-g4b, RS-f, RS-h, RS-a; then IN-a3 once the planning chat answers.
 
 **Lane D, learning and the site**
-The rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cyber parents, adults and helper), GD-b3b, AI-e2b, PL-a5b, OV-a, VO-d2, EL-j2b, IR-8c2; then EL-i3b and AI-b2b once the planning chat answers.
+BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cyber parents, adults and helper), GD-b3b, AI-e2b, PL-a5b, OV-a, VO-d2, EL-j2b, IR-8c2; then EL-i3b and AI-b2b once the planning chat answers.
 
 ## Tell marketing
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
+- 2026-12-22: **Build together (owner):** off until a teacher, coach or parent switches it on. Children's voice is the parents' call: each child's parent says yes for each session and may listen; the teacher has no voice role. Update the mock-up video: replace "Your teacher can listen" with "A parent is listening" and show the parent's Yes; keep "Mock-up · voice not yet available" on every frame (build together §2a, §6a).
 
 ## CLAUDE.md changes to log
 
@@ -51,6 +52,7 @@ The rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cybe
 
 
 
+- 2026-12-22 (build together §2a): §3 "Build together" line now reads "…voice for adults and families, and for children only with their own parent's yes for each session (parents accountable, listening muted)"; §7 "Build together voice" line now reads "never recorded; children only with their own parent's consent and a parent's yes for each session; no teacher role". Edited below in this PR.
 
 ## Legal questions for the planning chat
 
@@ -576,6 +578,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **BT-C3a: the parent's consent and the 🔴 sign** (2026-12-16, #627): *Voice in Build together* in the parent's Children page, only while the `children_voice` switch is on, agreeing to the wording version the database names; in the editor the 🔴 *Your teacher can listen in* sign while children talk, and the children's reasons in plain words.
   - [x] **BT-C3b: the teacher's room voice switch** (2026-12-16, #627): in the class's Build together rooms, *Voice for children in this room* on or off per open class or team room, only while the `children_voice` switch is on.
   - [x] **BT-C3c: the back office** (2026-12-16, #627): *Children's voice* on Build together: its state, the lawyer's confirmation (BT-18: the tick, name, firm, date, optional reference; for the consent wording in use) and the wording's version (a new one turns children's voice off); Legal switches sends the owner there for `children_voice`; the lawyer review is an owner action in `docs/test-plan.md` (B396).
+- [ ] **BT-D: permission first, parents accountable for voice** (build together §2a, BT-23 to BT-28; owner 2026-12-22): Build together off by default for every class, team and club group until the teacher or coach switches it on (existing groups too); in family groups only a parent opens a room or lets the child start one; remove the teacher's per-room voice switch and listen-in for children; *Ask to talk* sends a Yes/No request to the child's own parent (inbox now, WhatsApp later), for this session only, expiring after 30 minutes or when the room closes; only approved children talk, others keep picture messages; parents of children in the room listen muted, "A parent is listening" shown to all; reports to the room's parents and the safeguarding team; the organisation's voice off switch kept; new consent wording (turns `children_voice` off until the lawyer re-signs, as BT-C1); update the mock-up video wording; tests for each. Behind `children_voice`.
 
 ### Newsletter (spec `docs/specs/newsletter.md` v0.2, approved 2026-12-02)
 
