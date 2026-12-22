@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.46 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail
+> **Version:** 5.47 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -280,6 +280,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B560 | **The STEM Brief flipbook** (NL-f; drafts site or staging with the `newsletter` feature on, an approved issue with a PDF): signed out on a cheap Android phone, open the issue from the archive with *Read as a flipbook*: do pages turn cleanly by swipe and by the arrows, is every page readable at 360 px without sideways scrolling, and does the reading bar hide and come back with one tap? Do the item links and the three doors land where a reader can act? Download the PDF: does it open, and do its links point to robotsforall.org.za? Turn on airplane mode and reopen the flipbook: does it still read? With TalkBack, turn a page: is *Page 2 of …* read and the new heading next? On a laptop, use only the keyboard. The next day, check Communications → Newsletter shows the opens and the download, and nothing about who read it. | | |
 | B545 | **Register free to keep going** (AP-a1; drafts site, signed out, with `localStorage.setItem('rfa-try-preview', '1')` set in the browser, or staging with `accounts` and `access_tiers` on): on a cheap phone, open the first five lessons in the Lessons list, then the sixth: does the panel read kindly to a Grade 4 learner and to a parent, and is it clear what each button does? Do the same for the sixth Machines and Electronics topic (*Look after your board* and Cyber stay open). Sign in as a parent, then as a learner on the same phone: the sixth lesson opens whole. TalkBack reads the panel's heading and both buttons. | AP-1, AP-4 | |
 | B552 | **Register free on a lesson's other pages, recipes and course modules** (AP-a2a; same set-up as B545): signed out, open the sixth lesson's slides, answer sheet and Try at home page: is the panel there and the rest hidden, and does printing the answer sheet print nothing past the panel? Open a course's sixth module as a teacher who hasn't registered: is the panel's wording right for a teacher (the adult button)? Sign in: each page opens whole. | AP-1, AP-4 | |
+| B564 | **The Junior picture gate** (AP-a2b1; same set-up as B545): signed out, on a phone with sound, open the sixth Junior lesson from the Junior tab's Build list (Grade R–2): does the big picture with *Ask a grown-up* show, is it said aloud (or after the first tap, or with *Say it again*), and is the rest of the lesson hidden? Would a Grade R child understand they must fetch a grown-up? Does a quick tap on *For grown-ups* only say *Ask a grown-up*, and does holding it show *I'm registered: sign in* and *Register free* first? With TalkBack, is the order sensible? Open the sixth Junior lesson's slides and Try at home page: the grown-ups' panel. Sign in: each page opens whole. | AP-1, AP-4 | |
 | B540 | **Countries on the public page** (IR-7b2b3; drafts preview after publishing *Active users by where they connect from* split by kind): are the countries named in words, in English and isiZulu, and does a country under 10 say *fewer than 10*? |
 | B539 | **The province map** (IR-7b2b1; staging with `place_counts` on and a month of counts): open Reports → *Where active users are*. Is each province where you expect it, is a darker province really the larger one, do provinces under 10 show grey with no number, and can a screen reader read every province and its figure from the list? |
 | B538 | **Place and use on the public page** (IR-8d2; staging after a night's `build_stats` with both switches on): in the report builder, run *Active users by country and province* and *Devices that opened a lesson or tool* by province, publish one to the impact page and look at `/impact/` on the drafts preview. Are the provinces right, small provinces hidden, and do the words say the places are approximate and devices are not people? |
@@ -785,9 +786,11 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.43 | 2026-12-22 | B560: the STEM Brief flipbook (NL-f) |
 | 5.44 | 2026-12-22 | B561: Wider world, the STEM Brief and the register list (FR-d and NL-e) |
 | 5.45 | 2026-12-22 | FR-c's B559 renumbered B562 (EV-FO-b2 also used B559) |
-| 5.46 | 2026-12-22 | B563: partners register from sign-ups (FR-b3) |
+| 5.46 | 2026-12-22 | AP-a2b1's B560 renumbered B564 (NL-f also used B560) |
+| 5.47 | 2026-12-22 | B563: partners register from sign-ups (FR-b3) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
+| 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |
 | 5.30 | 2026-12-21 | B540: countries on the public page (IR-7b2b3) |
 | 5.19 | 2026-12-20 | B529: Junior picture guide (GD-c5) |
 | 5.18 | 2026-12-20 | B528: Meet your board for the Pico and ESP32 (MB-b3b2) |

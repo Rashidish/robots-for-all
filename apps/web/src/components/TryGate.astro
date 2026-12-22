@@ -51,34 +51,10 @@ const shown = past && (switchOn || __RFA_SHOW_DRAFTS__);
 )}
 
 <script>
-  import { adultKept, gateRuns, registeredHere } from '../access/tiers';
+  import { runGate } from '../access/gate-start';
 
   const gate = document.querySelector<HTMLElement>('[data-try-gate]');
-  let local: Storage | null = null;
-  try {
-    local = localStorage;
-  } catch {
-    // Storage blocked: no adult session can be read; learners' sessions are asked below.
-  }
-  if (gate && gateRuns(gate.dataset.switch === 'on', gate.dataset.drafts === 'yes', local)) {
-    void (async () => {
-      const { browserStore, liveSessions } = await import('../learner/sessions');
-      const registered = await registeredHere({
-        adult: () => adultKept(local),
-        learners: async () => (await liveSessions(browserStore(), Date.now() / 1000)).length
-      });
-      if (registered) return;
-      gate.hidden = false;
-      let next = gate.nextElementSibling;
-      while (next) {
-        if (next instanceof HTMLElement && next.tagName !== 'SCRIPT' && next.tagName !== 'STYLE') {
-          next.hidden = true;
-          next.dataset.tryLocked = '';
-        }
-        next = next.nextElementSibling;
-      }
-    })();
-  }
+  if (gate) void runGate(gate);
 </script>
 
 <style>

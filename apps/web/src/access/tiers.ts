@@ -12,10 +12,18 @@ export const TRY_LIMIT = 5;
 
 /**
  * The libraries counted for tries so far (AP-1), each in the order its own list shows. A lesson's
- * slides, answer sheet and Try at home pages follow the lesson (AP-a2a). Junior (with its
- * picture-first, spoken gate), simulator worlds, lab circuits and stories follow in AP-a2b.
+ * slides, answer sheet and Try at home pages follow the lesson (AP-a2a). Junior lessons have their
+ * own list and a picture-first, spoken gate (AP-a2b1); Junior missions and stories, simulator
+ * worlds and lab circuits follow in AP-a2b2 and AP-a2b3.
  */
-export const TRY_LIBRARIES = ['lessons', 'machines', 'electronics', 'recipes', 'courses'] as const;
+export const TRY_LIBRARIES = [
+  'lessons',
+  'junior-lessons',
+  'machines',
+  'electronics',
+  'recipes',
+  'courses'
+] as const;
 export type TryLibrary = (typeof TRY_LIBRARIES)[number];
 
 /**
@@ -57,6 +65,30 @@ export function tryIds(listed: readonly string[], limit: number = TRY_LIMIT): Re
 export const lessonTryOrder = (
   lessons: readonly { id: string; data: { phase: number } }[]
 ): string[] => lessons.filter((l) => l.data.phase !== 0).map((l) => l.id);
+
+/**
+ * The Junior lessons' order for tries (AP-a2b1): the Junior tab's Build list for school (Grade
+ * R–2), by each lesson's first grade, then in the order the lessons load. A Junior lesson's page,
+ * slides and Try at home page use it.
+ */
+export const juniorLessonTryOrder = (
+  lessons: readonly { id: string; data: { phase: number; grades: readonly number[] } }[]
+): string[] =>
+  lessons
+    .filter((l) => l.data.phase === 0)
+    .map((l, i) => ({ id: l.id, grade: Math.min(...l.data.grades), i }))
+    .sort((a, b) => a.grade - b.grade || a.i - b.i)
+    .map((l) => l.id);
+
+/** A lesson's place for tries: Junior lessons in the Junior list, the rest in the Lessons list. */
+export const lessonPastTries = (
+  lesson: { id: string; data: { phase: number } },
+  lessons: readonly { id: string; data: { phase: number; grades: readonly number[] } }[]
+): boolean =>
+  pastTries(
+    lesson.id,
+    lesson.data.phase === 0 ? juniorLessonTryOrder(lessons) : lessonTryOrder(lessons)
+  );
 
 /** Is this item past the tries, so its page carries the gate (AP-4)? */
 export const pastTries = (
