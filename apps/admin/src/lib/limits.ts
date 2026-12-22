@@ -78,6 +78,8 @@ export const SUB_HELP: Record<string, string> = {
   'lessons.use_counts':
     'Devices, lesson and tool use and learning actions counted anonymously (IR-8a; also needs the use_counts legal switch).',
   'lessons.answer_sheets': 'Answer sheets: the one-page printable sheet on each lesson (MOD-g4d).',
+  'accounts.access_tiers':
+    'Access tiers: signed out, the first 5 of each library, then Register free to keep going (AP-a1).',
   'inventory.consumable_alerts':
     'Running-low alerts when a consumable falls to its reorder level (IN-4).',
   'inventory.tools':

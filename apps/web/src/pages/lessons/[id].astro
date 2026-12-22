@@ -8,6 +8,8 @@ import JuniorParts from '../../components/JuniorParts.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
 import BasicsNote from '../../components/BasicsNote.astro';
 import BoardCareGate from '../../components/BoardCareGate.astro';
+import TryGate from '../../components/TryGate.astro';
+import { pastTries } from '../../access/tiers';
 import PartsStrip from '../../components/PartsStrip.astro';
 import HistoryFact from '../../components/HistoryFact.astro';
 import FamilyRoles from '../../components/FamilyRoles.astro';
@@ -175,6 +177,14 @@ const careLocal = careEntry ? await localLesson(careEntry, pageLang(), lessons) 
 const careChecks = careLocal?.data.checks.slice(0, CARE_TEST_SIZE) ?? [];
 const careLang = careLocal && careLocal.lang !== pageLang() ? careLocal.lang : undefined;
 const careLocked = careGate ? '' : undefined;
+// Access tiers (AP-1, AP-4): past the first 5 lessons of the Lessons list (Junior lessons, in the
+// Junior tab, follow in AP-a2), signed out sees Register free to keep going.
+const tryPast =
+  !junior &&
+  pastTries(
+    lesson.id,
+    lessons.filter((l) => l.data.phase !== 0).map((l) => l.id)
+  );
 // Kit store KS-a2: the kit link, while the store is on (or on the drafts preview).
 const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
 // Lesson readiness (inventory IN-9): from the inventory kept on the phone, for signed-in adults.
@@ -274,6 +284,8 @@ import VideoGuide from '../../components/VideoGuide.astro';
     <li>{m.lesson_cost({ amount: data.cost_estimate_zar })}</li>
     <li>{m.lesson_mechanism({ mechanism: data.mechanism })}</li>
   </ul>
+
+  {tryPast && <TryGate past />}
 
   {careGate && careTitle && (
     <BoardCareGate mode="gate" title={careTitle} checks={careChecks} lang={careLang} />

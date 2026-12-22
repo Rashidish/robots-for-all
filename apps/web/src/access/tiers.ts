@@ -1,0 +1,116 @@
+// Access tiers (docs/specs/access-and-profile.md §3.1, AP-1 to AP-5; AP-a1 builds the pages' part).
+// Signed out, anyone may try the first few items of each library, by the order the library lists
+// them; registering (free) opens everything. Which items are tries is worked out at build time, so
+// the phone needs no list and no request: each page past the tries carries the gate, and the gate
+// opens when someone is registered on this phone. Nothing about the visitor is kept or sent.
+//
+// The server's part (AP-5: the server refuses what is past the tries too) and the limit as a
+// back-office setting come with AP-a3 (docs/next.md).
+
+/** How many items of each library a signed-out visitor may try (AP-1). */
+export const TRY_LIMIT = 5;
+
+/**
+ * The libraries counted for tries so far (AP-1), each in the order its own list shows. Junior (with
+ * its picture-first, spoken gate), recipes, worlds, circuits, stories and course modules follow in
+ * AP-a2.
+ */
+export const TRY_LIBRARIES = ['lessons', 'machines', 'electronics'] as const;
+export type TryLibrary = (typeof TRY_LIBRARIES)[number];
+
+/**
+ * Pages that are always open signed out (AP-2): Cyber's Stay safe in full (child protection), the
+ * privacy and terms pages, the impact and security pages, help pages and the enrolment pages.
+ * Path prefixes without the language prefix.
+ */
+export const ALWAYS_OPEN = [
+  '/cyber/',
+  '/privacy/',
+  '/school-statement/',
+  '/impact/',
+  '/security/',
+  '/help-at-home/',
+  '/guides/',
+  '/enrol/',
+  '/account/',
+  '/me/',
+  '/status/',
+  '/offline/'
+] as const;
+
+/** Is this path always open, signed out (AP-2)? A `/<lang>/` prefix is ignored. */
+export function alwaysOpen(path: string): boolean {
+  const bare = path.replace(/^\/[a-z]{2,3}(?=\/.)/, '');
+  return ALWAYS_OPEN.some((p) => bare === p || bare.startsWith(p));
+}
+
+/** The ids a signed-out visitor may try: the first `limit` in the library's listed order. */
+export function tryIds(listed: readonly string[], limit: number = TRY_LIMIT): ReadonlySet<string> {
+  const n = Number.isInteger(limit) && limit > 0 ? limit : 0;
+  return new Set(listed.slice(0, n));
+}
+
+/** Is this item past the tries, so its page carries the gate (AP-4)? */
+export const pastTries = (
+  id: string,
+  listed: readonly string[],
+  limit: number = TRY_LIMIT
+): boolean => listed.includes(id) && !tryIds(listed, limit).has(id);
+
+export interface RegisteredDeps {
+  /** The adult's kept session (account client): their user id, or null. */
+  adult: () => string | null;
+  /** Learners' kept sessions on this phone (ADR-0013) that have not run out. */
+  learners: () => Promise<number>;
+}
+
+/**
+ * Is someone registered on this phone? An adult's kept session, or any learner who signed in here
+ * and whose session has not run out. Read from the phone only, so it works offline; a failure
+ * counts as not registered (the gate stays, nothing breaks).
+ */
+export async function registeredHere(deps: RegisteredDeps): Promise<boolean> {
+  try {
+    if (deps.adult()) return true;
+  } catch {
+    // Storage blocked: ask the learners' store.
+  }
+  try {
+    return (await deps.learners()) > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The adult's kept session (account/client.ts keeps it under this key): its user id, or null. Read
+ * here without the account client, so pages with the gate stay inside their size budget.
+ */
+export const ADULT_SESSION_KEY = 'rfa-session';
+export function adultKept(storage: Pick<Storage, 'getItem'> | null): string | null {
+  try {
+    const raw = storage?.getItem(ADULT_SESSION_KEY);
+    const s = raw ? (JSON.parse(raw) as { userId?: unknown }) : null;
+    return typeof s?.userId === 'string' && s.userId ? s.userId : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The owner's preview of the gate on the drafts site (try it before the switch is on). */
+export const PREVIEW_FLAG = 'rfa-try-preview';
+
+/** Does the gate run on this page? The switch, or the drafts site with the preview flag set. */
+export function gateRuns(
+  switchOn: boolean,
+  drafts: boolean,
+  storage: Pick<Storage, 'getItem'> | null
+): boolean {
+  if (switchOn) return true;
+  if (!drafts) return false;
+  try {
+    return storage?.getItem(PREVIEW_FLAG) === '1';
+  } catch {
+    return false;
+  }
+}
