@@ -72,7 +72,7 @@ test("a parent turns their child's voice on and off, only while the switch is on
   );
   const turnOn = page.getByRole('button', { name: 'Turn voice on' });
   await expect(turnOn).toBeDisabled();
-  await page.getByLabel(/I allow my child to talk by voice in Build together rooms/).check();
+  await page.getByLabel(/Let my child talk by voice in Build together with classmates/).check();
   await turnOn.click();
   await expect(page.getByText('Voice in Build together: on')).toBeVisible();
   await page.getByRole('button', { name: 'Turn voice off' }).click();

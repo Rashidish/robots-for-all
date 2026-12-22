@@ -75,6 +75,8 @@ test.describe('family group (M5)', () => {
         case 'confirm_guardian':
           waiting = [];
           return route.fulfill(json(null));
+        case 'class_build_together':
+          return route.fulfill(json({ on: false, family: true }));
         case '/db/rest/v1/learners':
           return route.fulfill(json(learners));
         case '/db/rest/v1/classes':
@@ -107,6 +109,13 @@ test.describe('family group (M5)', () => {
       p_age_band: '10-12',
       p_notice: '1.1'
     });
+
+    // Permission first (BT-D1): the parent lets the children start Build together rooms.
+    await family.locator('details.class-rooms summary').click();
+    await family.getByLabel('Let my children start Build together rooms').check();
+    await expect
+      .poll(() => calls.find((c) => c.fn === 'set_build_together_off')?.body)
+      .toEqual({ p_kind: 'class', p_id: 'f1', p_off: false });
 
     // The second parent: a one-time link, then confirm the person who opened it.
     await family.getByRole('button', { name: 'Make a link' }).click();

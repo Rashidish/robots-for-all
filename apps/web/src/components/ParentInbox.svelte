@@ -8,6 +8,7 @@
   import type { AccountClient } from '../account/client';
   import { moduleNotice, myModules } from '../account/modules';
   import type { ParentMessage, Reply } from '../account/parent';
+  import RoomVoiceAsks from './RoomVoiceAsks.svelte';
   import type { Speaker } from '../junior/one-voice';
   import { voiceOffForMe } from '../voice/module';
   import { hasClip, weeklySpeaker, type WeeklyVoice } from '../voice/weekly-voice';
@@ -124,6 +125,8 @@
   <h2 id="inbox-title">{t('parent_inbox_title')}</h2>
   {#if offline}<p class="muted">{t('parent_inbox_offline')}</p>{/if}
   {#if moduleOff}<p class="muted">{moduleOff}</p>{/if}
+  <!-- BT-D3: a child's Ask to talk in Build together, answered here (Yes or No, this room only). -->
+  <RoomVoiceAsks {client} {labels} />
   {#if messages === null}
     <p>{t('account_loading')}</p>
   {:else if messages.length === 0}
@@ -158,6 +161,12 @@
           <!-- EN-b: an event was approved to show children's names; the parent answers on the Children page. -->
           <p class="body">{t('parent_event_names_message')} {msg.body}</p>
           <p><a href={`${prefix}/account/`}>{t('parent_event_names_link')}</a></p>
+        {:else if msg.kind === 'room_voice'}
+          <!-- BT-D3: the request itself is answered above while the room is open. -->
+          <p class="body">{t('parent_room_voice_message')}</p>
+        {:else if msg.kind === 'room_report'}
+          <!-- BT-27: a voice report in a room the child was in; our safeguarding team is told too. -->
+          <p class="body">{t('parent_room_report_message')}</p>
         {:else if msg.kind === 'library_share'}
           <!-- PL-a3b: the body is the project's title; the parent says yes or not yet on the account page. -->
           <p class="body">{t('parent_library_share_message')} {msg.body}</p>

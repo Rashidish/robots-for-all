@@ -32,10 +32,14 @@ export type FromRoom =
       t: 'voice_on';
       minutesLeft: number;
       identities: Record<string, string>;
-      /** Children are talking (BT-C): the 🔴 sign, as the teacher can listen in. */
+      /** Children are talking (BT-C): the 🔴 sign; parents may listen muted (BT-25). */
       children?: boolean;
     }
-  | { t: 'voice_off'; why: string };
+  | { t: 'voice_off'; why: string }
+  /** BT-D3: where a child's Ask to talk stands (their own parent answers). */
+  | { t: 'voice_wait'; state: string }
+  /** BT-25: a parent is listening, muted; every phone shows it. */
+  | { t: 'listening'; on: boolean };
 
 /** Messages to the room. */
 export type ToRoom =

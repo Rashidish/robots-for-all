@@ -74,6 +74,8 @@ test('a teacher sees the class’s open rooms and switches Build together off', 
         ]);
       case '/db/rest/v1/rpc/build_together_on':
         return reply(true);
+      case '/db/rest/v1/rpc/class_build_together':
+        return reply({ on: true, family: false });
       default:
         return reply(rpc ? null : []);
     }
@@ -94,6 +96,8 @@ test('a teacher sees the class’s open rooms and switches Build together off', 
 
   const classOn = panel.getByLabel('Build together is on for this class');
   await expect(classOn).toBeChecked();
+  // Permission first (BT-D1): the teacher is told every class starts off.
+  await expect(panel.getByText(/Build together starts off for every class/)).toBeVisible();
   await classOn.uncheck();
   await expect(panel.getByText(/Open rooms close within a minute/)).toBeVisible();
   await expect(panel.getByText('Thandi')).toHaveCount(0);
@@ -116,7 +120,7 @@ test('a teacher sees the class’s open rooms and switches Build together off', 
   expect(overflow).toBe(false);
 });
 
-test('a teacher turns voice for children on and off per room, only while the switch is on (BT-C3b)', async ({
+test('the teacher has no voice switch; the school’s admin switches children’s voice off (BT-D2)', async ({
   page
 }) => {
   await signedIn(page);
@@ -134,7 +138,7 @@ test('a teacher turns voice for children on and off per room, only while the swi
       case '/db/rest/v1/organisation_staff':
         return reply([
           {
-            role: 'teacher',
+            role: 'admin',
             organisations: {
               id: 'o1',
               name: 'Sizwe Primary',
@@ -179,16 +183,13 @@ test('a teacher turns voice for children on and off per room, only while the swi
         ]);
       case '/db/rest/v1/rpc/build_together_on':
         return reply(true);
+      case '/db/rest/v1/rpc/class_build_together':
+        return reply({ on: true, family: false });
       case '/db/rest/v1/rpc/legal_switch_on':
         return reply(
           (route.request().postDataJSON() as { p_key: string }).p_key === 'children_voice' &&
             switchOn
         );
-      case '/db/rest/v1/rpc/class_room_voice':
-        return reply([
-          { room: 'r1', voice_children_on: false, voice_minutes: 0 },
-          { room: 'r2', voice_children_on: true, voice_minutes: 4 }
-        ]);
       default:
         return reply(rpc ? null : []);
     }
@@ -201,20 +202,23 @@ test('a teacher turns voice for children on and off per room, only while the swi
   await expect(panel.getByText('Thandi')).toBeVisible();
   await expect(panel.getByTestId('room-voice')).toHaveCount(0);
 
+  await expect(page.getByLabel(/Children's voice in Build together/)).toHaveCount(0);
+
+  // With the legal switch on, still no voice switch for the teacher (BT-24); the admin has the
+  // school's off switch (BT-28).
   switchOn = true;
   await page.reload();
   await page.locator('summary', { hasText: 'Grade 4B' }).click();
   await page.locator('details.class-rooms summary').click();
-  const voices = panel.getByTestId('room-voice');
-  await expect(voices).toHaveCount(2);
-  await expect(voices.nth(0).getByRole('checkbox')).not.toBeChecked();
-  await expect(voices.nth(1).getByRole('checkbox')).toBeChecked();
-  await voices.nth(0).getByRole('checkbox').check();
-  await expect(panel.getByText('Voice is on for children in this room.')).toBeVisible();
-  expect(calls).toContainEqual({ fn: 'set_room_voice', body: { p_room: 'r1', p_on: true } });
-  await voices.nth(1).getByRole('checkbox').uncheck();
-  await expect(panel.getByText('Voice is off for children in this room.')).toBeVisible();
-  expect(calls).toContainEqual({ fn: 'set_room_voice', body: { p_room: 'r2', p_on: false } });
+  await expect(panel.getByText('Thandi')).toBeVisible();
+  await expect(panel.getByTestId('room-voice')).toHaveCount(0);
+  expect(calls.some((c) => c.fn === 'class_room_voice' || c.fn === 'set_room_voice')).toBe(false);
+  const schoolVoice = page.getByLabel(/Children's voice in Build together/);
+  await expect(schoolVoice).toBeChecked();
+  await schoolVoice.uncheck();
+  await expect
+    .poll(() => calls.find((c) => c.fn === 'set_children_voice_off')?.body)
+    .toEqual({ p_org: 'o1', p_off: true });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
   expect(overflow).toBe(false);
 });
