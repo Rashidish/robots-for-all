@@ -4,7 +4,8 @@
 // hides everything after it on the page; the title and facts above stay, so the visitor sees what
 // they would open. It runs only while the site switch access_tiers is on (or on the drafts site
 // with the owner's preview flag), and only in the browser: without JavaScript the page stays
-// whole. The server's part comes with AP-a3.
+// whole. The server's part comes with AP-a3. Pages render it only past the tries, so its script
+// is on no other page (size budgets).
 import { localHref, m } from '../i18n';
 import { featureOn } from '../site';
 import { TRY_LIMIT } from '../access/tiers';
@@ -50,7 +51,7 @@ const shown = past && (switchOn || __RFA_SHOW_DRAFTS__);
 )}
 
 <script>
-  import { gateRuns, registeredHere } from '../access/tiers';
+  import { adultKept, gateRuns, registeredHere } from '../access/tiers';
 
   const gate = document.querySelector<HTMLElement>('[data-try-gate]');
   let local: Storage | null = null;
@@ -61,12 +62,9 @@ const shown = past && (switchOn || __RFA_SHOW_DRAFTS__);
   }
   if (gate && gateRuns(gate.dataset.switch === 'on', gate.dataset.drafts === 'yes', local)) {
     void (async () => {
-      const [{ storedUserId }, { browserStore, liveSessions }] = await Promise.all([
-        import('../account/client'),
-        import('../learner/sessions')
-      ]);
+      const { browserStore, liveSessions } = await import('../learner/sessions');
       const registered = await registeredHere({
-        adult: () => storedUserId(local),
+        adult: () => adultKept(local),
         learners: async () => (await liveSessions(browserStore(), Date.now() / 1000)).length
       });
       if (registered) return;

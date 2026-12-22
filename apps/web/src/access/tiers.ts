@@ -82,6 +82,21 @@ export async function registeredHere(deps: RegisteredDeps): Promise<boolean> {
   }
 }
 
+/**
+ * The adult's kept session (account/client.ts keeps it under this key): its user id, or null. Read
+ * here without the account client, so pages with the gate stay inside their size budget.
+ */
+export const ADULT_SESSION_KEY = 'rfa-session';
+export function adultKept(storage: Pick<Storage, 'getItem'> | null): string | null {
+  try {
+    const raw = storage?.getItem(ADULT_SESSION_KEY);
+    const s = raw ? (JSON.parse(raw) as { userId?: unknown }) : null;
+    return typeof s?.userId === 'string' && s.userId ? s.userId : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The owner's preview of the gate on the drafts site (try it before the switch is on). */
 export const PREVIEW_FLAG = 'rfa-try-preview';
 

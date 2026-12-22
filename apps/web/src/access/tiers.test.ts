@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { storedUserId } from '../account/client';
 import {
+  ADULT_SESSION_KEY,
   PREVIEW_FLAG,
+  adultKept,
   TRY_LIMIT,
   alwaysOpen,
   gateRuns,
@@ -82,5 +85,15 @@ describe('the gate runs', () => {
       })
     ).toBe(false);
     expect(PREVIEW_FLAG).toBe('rfa-try-preview');
+  });
+});
+
+describe('the adult’s kept session', () => {
+  it('reads the same as the account client', () => {
+    for (const raw of [JSON.stringify({ userId: 'u1' }), JSON.stringify({}), 'not json', null]) {
+      const storage = { getItem: (k: string) => (k === ADULT_SESSION_KEY ? raw : null) };
+      expect(adultKept(storage)).toBe(storedUserId(storage));
+    }
+    expect(adultKept({ getItem: () => JSON.stringify({ userId: 'u1' }) })).toBe('u1');
   });
 });

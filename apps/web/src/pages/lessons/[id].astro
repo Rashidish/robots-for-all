@@ -285,7 +285,7 @@ import VideoGuide from '../../components/VideoGuide.astro';
     <li>{m.lesson_mechanism({ mechanism: data.mechanism })}</li>
   </ul>
 
-  <TryGate past={tryPast} />
+  {tryPast && <TryGate past />}
 
   {careGate && careTitle && (
     <BoardCareGate mode="gate" title={careTitle} checks={careChecks} lang={careLang} />

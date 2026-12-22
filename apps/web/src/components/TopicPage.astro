@@ -126,7 +126,7 @@ const robots =
     </section>
   )}
 
-  <TryGate past={tryPast} />
+  {tryPast && <TryGate past />}
 
   <figure class="picture" lang={textLang}>
     <div role="img" aria-label={data.picture_alt}>
