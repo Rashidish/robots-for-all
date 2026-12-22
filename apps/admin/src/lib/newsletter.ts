@@ -173,3 +173,76 @@ export function formatEdition(edition: Edition | undefined): string {
 export function monthOk(month: string): boolean {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(month);
 }
+
+// --- Wider world (NL-e1; newsletter NL-12 to NL-14, migration 0381) ---------------------------
+
+export type WiderSection = 'opportunities' | 'news' | 'community' | 'thanks';
+export const WIDER_SECTIONS: Record<WiderSection, string> = {
+  opportunities: 'Opportunities',
+  news: 'In the news',
+  community: 'From our community',
+  thanks: 'Thank you'
+};
+export interface WiderItem {
+  id: string;
+  section: WiderSection;
+  headline: string;
+  lines: string;
+  link: string | null;
+  child_safe: boolean;
+  status: 'queued' | 'used' | 'dropped';
+  organisation: string | null;
+}
+
+/**
+ * Queued items as plain editor lines, a "# Section" headline then "- headline | lines | link"
+ * per item, in the sections' order. The child edition gets only items marked child-safe, and
+ * keeps a link only when it stays inside our site (NL-14).
+ */
+export function widerLines(items: readonly WiderItem[], child: boolean): string {
+  const out: string[] = [];
+  for (const section of Object.keys(WIDER_SECTIONS) as WiderSection[]) {
+    const mine = items.filter(
+      (i) => i.status === 'queued' && i.section === section && (!child || i.child_safe)
+    );
+    if (mine.length === 0) continue;
+    out.push(`# ${WIDER_SECTIONS[section]}`);
+    for (const i of mine) {
+      const one = (s: string) => s.replace(/[|\s]+/g, ' ').trim();
+      const link = i.link && linkOk(i.link, child) ? i.link : '';
+      out.push(`- ${[one(i.headline), one(i.lines), link].filter(Boolean).join(' | ')}`);
+    }
+    out.push('');
+  }
+  return out.join('\n').trim();
+}
+
+/** Adds lines to the end of an edition's text, with a blank line between. */
+export const appendLines = (body: string, lines: string) =>
+  lines ? (body.trim() ? `${body.trimEnd()}\n\n${lines}` : lines) : body;
+
+/**
+ * A first STEM Brief (NL-16): From Robots For All for the writer to fill, the impact page link
+ * (counts only, published there with groups under 10 hidden), the queued Wider world and a Thank
+ * you heading for the sponsor line. Nothing in it is AI wording.
+ */
+export function briefDraft(items: readonly WiderItem[], impact: boolean): string {
+  const out = [
+    '# From Robots For All',
+    'Write two or three lines about this month: milestones and what is coming up.',
+    ''
+  ];
+  if (impact)
+    out.push(
+      '# Impact',
+      '- Our impact in numbers | Counts only, from the reviewed public snapshot. | /impact/',
+      ''
+    );
+  out.push('# Events coming up', '[See the events](/competitions/)', '');
+  const wider = widerLines(
+    items.filter((i) => i.section !== 'thanks'),
+    false
+  );
+  if (wider) out.push(wider);
+  return out.join('\n').trim();
+}

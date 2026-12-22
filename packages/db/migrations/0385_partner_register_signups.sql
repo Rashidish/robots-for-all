@@ -3,7 +3,7 @@
 -- All's partners register. Signing up works without it. Only the organisation's admin ticks or
 -- unticks it, at sign-up or later in the organisation's settings. What is kept here is the choice
 -- (when, by whom, which wording); the register copies organisation details only, never the person
--- who signed up (migration 0382, private). Unticking deletes the register entry.
+-- who signed up (migration 0386, private). Unticking deletes the register entry.
 -- Behind a new partner_register_signups legal switch, off: while it is off nothing can be ticked,
 -- and unticking always works. Public class (the sign-up form is the site's).
 

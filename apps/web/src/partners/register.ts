@@ -1,4 +1,4 @@
-// Partners and funders register FR-b3a (funders register FR-16a, migration 0381): a foundation or
+// Partners and funders register FR-b3a (funders register FR-16a, migration 0385): a foundation or
 // outside organiser's admin may tick, unticked by default, to be added to the partners register.
 // Signing up works without it. The database refuses a tick while the partner_register_signups
 // legal switch is off, and copies organisation details only, never the person.

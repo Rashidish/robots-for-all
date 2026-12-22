@@ -1,6 +1,6 @@
 -- Partners and funders register FR-b3a (docs/specs/funders-register.md FR-16): a foundation or
 -- outside organiser that ticked to join the partners register (the public half, migration
--- 0381) becomes an organisation in the register, linked to its workspace, as a card to check. Only
+-- 0385) becomes an organisation in the register, linked to its workspace, as a card to check. Only
 -- organisation details are copied (name, kind, province, what it does with us); the person who
 -- signed up is never added as a contact (FR-16a, until the lawyer clears named contacts).
 -- Unticking, or the workspace being deleted, deletes the register entry with its notes.

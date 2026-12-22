@@ -90,7 +90,7 @@ export const RPC = new Set([
   'class_modules',
   'set_class_module',
   'register_organisation',
-  // FR-b3a: a foundation or outside organiser joins or leaves the partners register (0381).
+  // FR-b3a: a foundation or outside organiser joins or leaves the partners register (0385).
   'set_partner_register',
   'partner_register_state',
   'add_staff',

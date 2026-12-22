@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 // Partners and funders register FR-b3a (funders register FR-16a): a foundation that signs up may
 // tick, unticked by default, to be in Robots For All's partners register, and untick it later in
-// its settings. The database is faked; migration 0381's tests cover its rules.
+// its settings. The database is faked; migration 0385's tests cover its rules.
 const token = `h.${Buffer.from(JSON.stringify({ aal: 'aal2' })).toString('base64url')}.s`;
 
 test('a foundation ticks to join the partners register at sign-up and unticks it later', async ({

@@ -14,6 +14,14 @@ export type FlipPage =
 /** Blocks on one page at most, so a page fits a 360 px phone without much scrolling. */
 export const PER_PAGE = 4;
 
+/** What the flipbook shows: the STEM Brief when the issue has one (NL-16), else the adult edition. */
+export function flipEdition(issue: ArchiveIssue): ArchiveIssue {
+  const b = issue.brief;
+  return b?.title
+    ? { ...issue, title: b.title, blocks: b.blocks, pdf: b.pdf ?? issue.pdf ?? null }
+    : issue;
+}
+
 /** The issue as pages: cover, sections, doors. */
 export function flipPages(issue: ArchiveIssue): FlipPage[] {
   const sections: { heading: string | null; blocks: NewsBlock[] }[] = [];

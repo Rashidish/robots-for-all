@@ -10,7 +10,14 @@
   import { safeHref } from '../news/news';
   import SponsorBlock from './SponsorBlock.svelte';
   import { type ArchiveIssue, archiveHref, loadArchive, monthFrom } from '../newsletter/archive';
-  import { type FlipPage, countFlip, flipPages, issueFrom, pdfHref } from '../newsletter/flipbook';
+  import {
+    type FlipPage,
+    countFlip,
+    flipEdition,
+    flipPages,
+    issueFrom,
+    pdfHref
+  } from '../newsletter/flipbook';
 
   interface Props {
     labels: Record<string, string>;
@@ -55,7 +62,7 @@
       status = 'missing';
       return;
     }
-    issue = found;
+    issue = flipEdition(found);
     offline = got.offline;
     status = 'ready';
     if (!offline) void countFlip(fetch, month, special, 'open');
