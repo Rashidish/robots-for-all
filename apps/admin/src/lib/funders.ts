@@ -263,3 +263,54 @@ export function fundersCsv(rows: readonly FunderRow[], tags: Record<string, stri
 /** Today in South Africa, as YYYY-MM-DD. */
 export const todaySA = (now = new Date()): string =>
   new Date(now.getTime() + 2 * 3600_000).toISOString().slice(0, 10);
+
+// --- Templates and the facts library (FR-23, FR-24; migration 0378) -------------------------
+
+export const TEMPLATE_KINDS = {
+  letter: 'Letter',
+  proposal: 'Proposal',
+  report: 'Report'
+} as const;
+export type TemplateKind = keyof typeof TEMPLATE_KINDS;
+
+/** The live counts' fields, filled in from impact reporting (hidden under the minimum group). */
+export const LIVE_FIELDS = {
+  learners_enrolled: 'Learners enrolled',
+  schools_and_clubs: 'Schools and clubs',
+  lessons_taught: 'Lessons taught',
+  answer_sheets: 'Answer sheets returned',
+  badges_awarded: 'Badges earned',
+  period: 'The period the counts cover'
+} as const;
+
+/** The fields filled in from the organisation and the call the letter is about. */
+export const RECORD_FIELDS = {
+  organisation: "The organisation's name",
+  opportunity: "The funding call's title",
+  deadline: "The call's deadline",
+  amount: "The call's amount",
+  contact_role: 'The first contact role (for example CSI manager)',
+  today: "Today's date"
+} as const;
+
+/**
+ * Fills {{field}} in a template (simple fields only, no AI). A live count hidden because the group
+ * is too small reads "(too few to show)"; an unknown or empty field stays marked so a person
+ * notices it before sending.
+ */
+export function mergeTemplate(
+  body: string,
+  fields: Readonly<Record<string, string | number | null | undefined>>
+): { text: string; missing: string[] } {
+  const missing = new Set<string>();
+  const text = body.replace(/\{\{\s*([a-z]+(?:_[a-z]+)*)\s*\}\}/g, (_m, key: string) => {
+    const v = fields[key];
+    if (v === null && key in LIVE_FIELDS) return '(too few to show)';
+    if (v === undefined || v === null || v === '') {
+      missing.add(key);
+      return `[${key}]`;
+    }
+    return typeof v === 'number' ? v.toLocaleString('en-ZA') : v;
+  });
+  return { text, missing: [...missing] };
+}

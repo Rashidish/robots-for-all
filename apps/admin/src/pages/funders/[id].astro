@@ -64,9 +64,16 @@ if (Astro.request.method === 'POST') {
         pays_for: get('pays_for'),
         eligibility: get('eligibility'),
         link: website(get('link')),
-        status: get('status')
+        status: get('status'),
+        // FR-22: money received moves it to Funded, a report date to Reporting, and the run
+        // moves it to Renewal 60 days before the grant ends.
+        received_on: date('received_on') ?? '',
+        ends_on: date('ends_on') ?? '',
+        report_on: date('report_on') ?? ''
       }
     });
+  else if (action === 'clear_flag')
+    result = await supabase.rpc('fr_clear_flag', { p_id: get('source') });
   else if (action === 'contact')
     result = await supabase.rpc('fr_add_contact', {
       p_org: id,
@@ -99,6 +106,8 @@ interface Source {
   found_on: string;
   checked_on: string;
   excerpt: string;
+  flag: 'dead' | 'changed' | null;
+  flag_note: string | null;
 }
 interface Opportunity {
   id: string;
@@ -111,6 +120,9 @@ interface Opportunity {
   link: string | null;
   status: keyof typeof OPPORTUNITY_STATUS;
   pending: boolean;
+  received_on: string | null;
+  ends_on: string | null;
+  report_on: string | null;
 }
 interface Contact {
   id: string;
@@ -165,6 +177,12 @@ const link = (u: string | null) => u ?? '';
   )}
   <p>
     <a href="/funders/">Partners and funders</a> · <a href="/funders/queue/">Funders to check</a>
+    {org?.card === 'kept' && (
+      <>
+        {' '}
+        · <a href={`/funders/write/?org=${id}`}>Write from a template</a>
+      </>
+    )}
   </p>
   {org && (
     <>
@@ -315,6 +333,15 @@ const link = (u: string | null) => u ?? '';
             <span class="muted">
               (found {s.found_on}, checked {s.checked_on})
             </span>
+            {s.flag && (
+              <form method="post" class="inline">
+                <strong>{s.flag === 'dead' ? 'Not reachable' : 'Changed'}:</strong>{' '}
+                {s.flag_note ?? ''}
+                <input type="hidden" name="action" value="clear_flag" />
+                <input type="hidden" name="source" value={s.id} />
+                <button type="submit">I've looked</button>
+              </form>
+            )}
             {s.excerpt && <blockquote>{s.excerpt}</blockquote>}
           </li>
         ))}
@@ -347,7 +374,7 @@ const link = (u: string | null) => u ?? '';
                 <th scope="col">Call</th>
                 <th scope="col">Amount</th>
                 <th scope="col">Deadline</th>
-                <th scope="col">Status</th>
+                <th scope="col">Status and dates</th>
               </tr>
             </thead>
             <tbody>
@@ -404,6 +431,18 @@ const link = (u: string | null) => u ?? '';
                             </option>
                           ))}
                         </select>
+                      </label>
+                      <label>
+                        Money received
+                        <input type="date" name="received_on" value={p.received_on ?? ''} />
+                      </label>
+                      <label>
+                        Report due
+                        <input type="date" name="report_on" value={p.report_on ?? ''} />
+                      </label>
+                      <label>
+                        Grant ends
+                        <input type="date" name="ends_on" value={p.ends_on ?? ''} />
                       </label>
                       <button type="submit">Set</button>
                     </form>
