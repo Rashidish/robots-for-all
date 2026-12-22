@@ -3,6 +3,7 @@ import { mount } from 'svelte';
 import Stories from '../components/Stories.svelte';
 import type { Character, Prop, Scene } from './story-looks';
 import type { PageVoice } from '../voice/clip-speaker';
+import type { JuniorGateSetup } from '../access/junior-gate';
 import type { RetellStory } from '../../../../packages/sim/src/stories';
 
 export function start(
@@ -13,11 +14,21 @@ export function start(
   stories: RetellStory[],
   props: Prop[],
   language: string,
-  voice?: PageVoice
+  voice?: PageVoice,
+  tryGate: JuniorGateSetup | null = null
 ): void {
   target.replaceChildren();
   mount(Stories, {
     target,
-    props: { labels, scenes, characters, stories, props, language, ...(voice ? { voice } : {}) }
+    props: {
+      labels,
+      scenes,
+      characters,
+      stories,
+      props,
+      language,
+      tryGate,
+      ...(voice ? { voice } : {})
+    }
   });
 }

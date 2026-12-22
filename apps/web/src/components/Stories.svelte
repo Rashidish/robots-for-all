@@ -4,6 +4,10 @@
   // story with a picture strip, checked in order, with stars. Make your own: free play. No words
   // for the child: every picture has a spoken name. Saving (step 3) and voices (step 4) come later;
   // until then "speak" plays the character's ready-made sound with a speech bubble.
+  import JuniorTryPanel from './JuniorTryPanel.svelte';
+  import { addGrownWays, gateLocks } from '../access/gate-start';
+  import { storyPastTries } from '../access/tiers';
+  import type { JuniorGateSetup } from '../access/junior-gate';
   import {
     type Actor,
     type Card,
@@ -70,6 +74,8 @@
     language: string;
     /** Voice VO-c2: the voice switch and the reviewed phrases for the helper's messages. */
     voice?: PageVoice;
+    /** Access tiers (AP-a2b2): the Junior picture gate's set-up, or null when it can't run. */
+    tryGate?: JuniorGateSetup | null;
   }
   let {
     labels,
@@ -78,6 +84,7 @@
     stories,
     props,
     language,
+    tryGate = null,
     voice: voiceSetup = { on: true, phrases: null }
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
@@ -406,6 +413,23 @@
     say(t('stories_removed_saved').replace('{n}', String(n)));
   }
   const story = $derived(mode === 'retell' ? stories[storyIndex] : undefined);
+  // Access tiers (AP-1, AP-4, AP-a2b2): signed out, the first stories of the list are tries (and
+  // Say no, tell a grown-up is always open); past them, the picture gate takes the story's place
+  // until someone is registered on this phone. Make your own stays open (a tool, in try mode).
+  let gated = $state(false);
+  const storyIds = $derived(stories.map((x) => x.id));
+  const storyLocked = $derived(
+    gated && tryGate !== null && !!story && storyPastTries(story.id, storyIds, tryGate.limit)
+  );
+  $effect(() => {
+    if (!tryGate) return;
+    const setup = tryGate;
+    void gateLocks(setup.switchOn, setup.drafts).then((locks) => {
+      if (!locks) return;
+      gated = true;
+      addGrownWays(setup.ways);
+    });
+  });
   const propById = $derived(new Map(props.map((p) => [p.id, p])));
   const storyName = (s: RetellStory) => t(`stories_story_${s.id.replace(/-/g, '_')}`);
 
@@ -738,7 +762,7 @@
           disabled={running}
           onclick={() => {
             chooseStory(i);
-            say(storyName(s));
+            say(storyLocked && tryGate ? tryGate.words.say : storyName(s));
           }}
         >
           <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -760,409 +784,423 @@
       {/each}
     </div>
 
-    <p class="label">{t('stories_strip')}</p>
-    <ol class="strip" aria-label={t('stories_strip')}>
-      {#each story.strip as step, i (i)}
-        {@const who = story.cast[step.who]}
-        {@const c = who ? byId.get(who.character) : undefined}
-        {@const prop = story.props.find(
-          (p) => step.reach && p.at[0] === step.reach[0] && p.at[1] === step.reach[1]
-        )}
-        {@const pic = prop ? propById.get(prop.prop) : undefined}
-        <li
-          class:done={met !== null && i < met}
-          class:next={met !== null && i === met}
-          aria-label={`${i + 1}. ${stepText(step, story)}`}
-        >
-          <span class="num" aria-hidden="true">{i + 1}</span>
-          <svg viewBox="0 0 80 40" aria-hidden="true">
-            {#each c?.shapes ?? [] as p, k (k)}<path
-                d={p.d}
-                fill={who ? fill(p.fill, { ...who, row: [] }) : p.fill}
-              />{/each}
-            {#if c?.looks && who}<path d={HAIR[who.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
-            <g transform="translate(40 0)">
-              {#if step.card}
-                <rect x="6" y="6" width="28" height="28" rx="6" class={`strip-card ${step.card}`} />
-                <path
-                  d={STORY_CARD_ICON[step.card] ?? BLOCK_ICON[step.card as keyof typeof BLOCK_ICON]}
-                  transform="translate(8 8) scale(1)"
-                  class="strip-icon"
-                />
-              {:else if pic}
-                {#each pic.shapes as p, k (k)}<path d={p.d} fill={p.fill} />{/each}
-              {:else if step.place && sceneOf}
-                <svg x="0" y="0" width="40" height="40" viewBox={placeView(step.place)}>
-                  {#each sceneOf.shapes as p, k (k)}<path d={p.d} fill={p.fill} />{/each}
-                </svg>
-              {:else}
-                <path
-                  d={START_ICON}
-                  transform="translate(8 8)"
-                  class="strip-flag"
-                  class:reached={reached(i + 1)}
-                />
-              {/if}
-            </g>
-          </svg>
-        </li>
-      {/each}
-    </ol>
-  {/if}
-
-  {#if !story || story.scenes.length > 1}
-    <div class="scenes" role="group" aria-label={t('stories_scene')}>
-      {#each scenes.filter((x) => !story || story.scenes.includes(x.id)) as s (s.id)}
-        <button
-          type="button"
-          class="scene"
-          aria-pressed={scene === s.id}
-          aria-label={t(`stories_scene_${s.id}`)}
-          disabled={running}
-          onclick={() => chooseScene(s.id)}
-        >
-          <svg viewBox="0 0 320 200" aria-hidden="true">
-            {#each s.shapes as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
-          </svg>
-        </button>
-      {/each}
-    </div>
-  {/if}
-
-  <svg class="stage" viewBox="0 0 320 200" role="img" aria-label={stageText}>
-    {#if sceneOf}
-      {#each sceneOf.shapes as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
+    {#if storyLocked && tryGate}
+      <JuniorTryPanel setup={tryGate} onsay={(words) => say(words)} />
+    {:else}
+      <p class="label">{t('stories_strip')}</p>
+      <ol class="strip" aria-label={t('stories_strip')}>
+        {#each story.strip as step, i (i)}
+          {@const who = story.cast[step.who]}
+          {@const c = who ? byId.get(who.character) : undefined}
+          {@const prop = story.props.find(
+            (p) => step.reach && p.at[0] === step.reach[0] && p.at[1] === step.reach[1]
+          )}
+          {@const pic = prop ? propById.get(prop.prop) : undefined}
+          <li
+            class:done={met !== null && i < met}
+            class:next={met !== null && i === met}
+            aria-label={`${i + 1}. ${stepText(step, story)}`}
+          >
+            <span class="num" aria-hidden="true">{i + 1}</span>
+            <svg viewBox="0 0 80 40" aria-hidden="true">
+              {#each c?.shapes ?? [] as p, k (k)}<path
+                  d={p.d}
+                  fill={who ? fill(p.fill, { ...who, row: [] }) : p.fill}
+                />{/each}
+              {#if c?.looks && who}<path d={HAIR[who.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
+              <g transform="translate(40 0)">
+                {#if step.card}
+                  <rect
+                    x="6"
+                    y="6"
+                    width="28"
+                    height="28"
+                    rx="6"
+                    class={`strip-card ${step.card}`}
+                  />
+                  <path
+                    d={STORY_CARD_ICON[step.card] ??
+                      BLOCK_ICON[step.card as keyof typeof BLOCK_ICON]}
+                    transform="translate(8 8) scale(1)"
+                    class="strip-icon"
+                  />
+                {:else if pic}
+                  {#each pic.shapes as p, k (k)}<path d={p.d} fill={p.fill} />{/each}
+                {:else if step.place && sceneOf}
+                  <svg x="0" y="0" width="40" height="40" viewBox={placeView(step.place)}>
+                    {#each sceneOf.shapes as p, k (k)}<path d={p.d} fill={p.fill} />{/each}
+                  </svg>
+                {:else}
+                  <path
+                    d={START_ICON}
+                    transform="translate(8 8)"
+                    class="strip-flag"
+                    class:reached={reached(i + 1)}
+                  />
+                {/if}
+              </g>
+            </svg>
+          </li>
+        {/each}
+      </ol>
     {/if}
-    {#each flags as f, i (f.n)}
-      {@const twin = flags.slice(0, i).filter((g) => g.at[0] === f.at[0] && g.at[1] === f.at[1])}
-      <g
-        class="flag"
-        class:reached={reached(f.n)}
-        data-flag={f.n}
-        transform={`translate(${f.at[0] * STAGE.cell + twin.length * 18} ${f.at[1] * STAGE.cell})`}
-      >
-        <path class="pole" d="M4 2h3v36H4z" />
-        <path class="cloth" d="M7 2h28l-6 8 6 8H7z" />
-        <circle cx="17" cy="10" r="7" class="badge" />
-        <text x="17" y="14" text-anchor="middle" class="flag-num">{f.n}</text>
-      </g>
-    {/each}
-    {#if story}
-      {#each story.props as q, i (i)}
-        {@const pic = propById.get(q.prop)}
-        {#if pic && !gone.has(i)}
-          <g transform={`translate(${q.at[0] * STAGE.cell} ${q.at[1] * STAGE.cell})`}>
-            {#each pic.shapes as p, k (k)}<path d={p.d} fill={p.fill} />{/each}
+  {/if}
+
+  {#if !storyLocked}
+    {#if !story || story.scenes.length > 1}
+      <div class="scenes" role="group" aria-label={t('stories_scene')}>
+        {#each scenes.filter((x) => !story || story.scenes.includes(x.id)) as s (s.id)}
+          <button
+            type="button"
+            class="scene"
+            aria-pressed={scene === s.id}
+            aria-label={t(`stories_scene_${s.id}`)}
+            disabled={running}
+            onclick={() => chooseScene(s.id)}
+          >
+            <svg viewBox="0 0 320 200" aria-hidden="true">
+              {#each s.shapes as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
+            </svg>
+          </button>
+        {/each}
+      </div>
+    {/if}
+
+    <svg class="stage" viewBox="0 0 320 200" role="img" aria-label={stageText}>
+      {#if sceneOf}
+        {#each sceneOf.shapes as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
+      {/if}
+      {#each flags as f, i (f.n)}
+        {@const twin = flags.slice(0, i).filter((g) => g.at[0] === f.at[0] && g.at[1] === f.at[1])}
+        <g
+          class="flag"
+          class:reached={reached(f.n)}
+          data-flag={f.n}
+          transform={`translate(${f.at[0] * STAGE.cell + twin.length * 18} ${f.at[1] * STAGE.cell})`}
+        >
+          <path class="pole" d="M4 2h3v36H4z" />
+          <path class="cloth" d="M7 2h28l-6 8 6 8H7z" />
+          <circle cx="17" cy="10" r="7" class="badge" />
+          <text x="17" y="14" text-anchor="middle" class="flag-num">{f.n}</text>
+        </g>
+      {/each}
+      {#if story}
+        {#each story.props as q, i (i)}
+          {@const pic = propById.get(q.prop)}
+          {#if pic && !gone.has(i)}
+            <g transform={`translate(${q.at[0] * STAGE.cell} ${q.at[1] * STAGE.cell})`}>
+              {#each pic.shapes as p, k (k)}<path d={p.d} fill={p.fill} />{/each}
+            </g>
+          {/if}
+        {/each}
+      {/if}
+      {#each cast as a, k (k)}
+        {@const s = shown[k]}
+        {@const c = byId.get(a.character)}
+        {#if s && c}
+          <g
+            class="actor"
+            class:gone={!s.visible}
+            class:chosen={!running && k === selected}
+            style={place(s.at, s.size, s.acting === 'jump')}
+          >
+            {#each c.shapes as p, i (i)}<path d={p.d} fill={fill(p.fill, a)} />{/each}
+            {#if c.looks}<path d={HAIR[a.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
+            {#if s.acting === 'speak' || s.acting === 'sound'}
+              <path
+                class="bubble"
+                d={STORY_CARD_ICON[s.acting]}
+                transform="translate(26 -14) scale(0.75)"
+              />
+            {/if}
           </g>
         {/if}
       {/each}
-    {/if}
-    {#each cast as a, k (k)}
-      {@const s = shown[k]}
-      {@const c = byId.get(a.character)}
-      {#if s && c}
-        <g
-          class="actor"
-          class:gone={!s.visible}
-          class:chosen={!running && k === selected}
-          style={place(s.at, s.size, s.acting === 'jump')}
-        >
-          {#each c.shapes as p, i (i)}<path d={p.d} fill={fill(p.fill, a)} />{/each}
-          {#if c.looks}<path d={HAIR[a.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
-          {#if s.acting === 'speak' || s.acting === 'sound'}
-            <path
-              class="bubble"
-              d={STORY_CARD_ICON[s.acting]}
-              transform="translate(26 -14) scale(0.75)"
-            />
-          {/if}
-        </g>
-      {/if}
-    {/each}
-  </svg>
+    </svg>
 
-  <!-- The control bar sits right under the stage, so ▶ and the story are on screen together (step 6e). -->
-  <div class="controls">
-    {#if !story}
-      <button
-        type="button"
-        class="tool"
-        aria-label={t('stories_new')}
-        disabled={running}
-        onclick={newStory}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={NEW_ICON} /></svg>
-      </button>
-      <button
-        type="button"
-        class="tool save"
-        aria-label={t('stories_save')}
-        disabled={running}
-        onclick={save}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SAVE_ICON} /></svg>
-      </button>
-    {/if}
-    {#if actor}
-      <button
-        type="button"
-        class="tool"
-        aria-label={t('stories_undo')}
-        disabled={running || !actor.row.length}
-        onclick={() => removeCard(actor.row.length - 1)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={UNDO_ICON} /></svg>
-      </button>
+    <!-- The control bar sits right under the stage, so ▶ and the story are on screen together (step 6e). -->
+    <div class="controls">
       {#if !story}
         <button
           type="button"
           class="tool"
-          aria-label={t('stories_remove')}
+          aria-label={t('stories_new')}
           disabled={running}
-          onclick={() => removeCharacter(selected)}
+          onclick={newStory}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={NEW_ICON} /></svg>
+        </button>
+        <button
+          type="button"
+          class="tool save"
+          aria-label={t('stories_save')}
+          disabled={running}
+          onclick={save}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SAVE_ICON} /></svg>
         </button>
       {/if}
-    {/if}
-    <button
-      type="button"
-      class="tool"
-      aria-label={t('junior_big')}
-      aria-pressed={big}
-      onclick={toggleBig}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={BIG_ICON} /></svg>
-    </button>
-    <button
-      type="button"
-      class="tool go"
-      data-real-colour
-      aria-label={t('stories_play')}
-      disabled={running}
-      onclick={play}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY_ICON} /></svg>
-    </button>
-  </div>
-
-  <p class="label">{t('stories_cast')}</p>
-  <div class="cast" role="group" aria-label={t('stories_cast')}>
-    {#each cast as a, k (k)}
-      {@const c = byId.get(a.character)}
+      {#if actor}
+        <button
+          type="button"
+          class="tool"
+          aria-label={t('stories_undo')}
+          disabled={running || !actor.row.length}
+          onclick={() => removeCard(actor.row.length - 1)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={UNDO_ICON} /></svg>
+        </button>
+        {#if !story}
+          <button
+            type="button"
+            class="tool"
+            aria-label={t('stories_remove')}
+            disabled={running}
+            onclick={() => removeCharacter(selected)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
+          </button>
+        {/if}
+      {/if}
       <button
         type="button"
-        class="who"
-        aria-pressed={k === selected}
-        aria-label={name(a.character)}
-        disabled={running}
-        onclick={() => {
-          selected = k;
-          say(name(a.character));
-        }}
+        class="tool"
+        aria-label={t('junior_big')}
+        aria-pressed={big}
+        onclick={toggleBig}
       >
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          {#each c?.shapes ?? [] as p, i (i)}<path d={p.d} fill={fill(p.fill, a)} />{/each}
-          {#if c?.looks}<path d={HAIR[a.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
-        </svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={BIG_ICON} /></svg>
       </button>
-    {/each}
-    {#if !story && cast.length < MAX_CAST}
       <button
         type="button"
-        class="who add"
-        aria-expanded={picking}
-        aria-label={t('stories_add')}
+        class="tool go"
+        data-real-colour
+        aria-label={t('stories_play')}
         disabled={running}
-        onclick={() => (picking = !picking)}
+        onclick={play}
       >
-        +
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY_ICON} /></svg>
       </button>
-    {/if}
-  </div>
+    </div>
 
-  {#if picking}
-    <div class="pick" role="group" aria-label={t('stories_add')}>
-      {#each characters as c (c.id)}
+    <p class="label">{t('stories_cast')}</p>
+    <div class="cast" role="group" aria-label={t('stories_cast')}>
+      {#each cast as a, k (k)}
+        {@const c = byId.get(a.character)}
         <button
           type="button"
           class="who"
-          aria-label={name(c.id)}
-          onclick={() => addCharacter(c.id)}
+          aria-pressed={k === selected}
+          aria-label={name(a.character)}
+          disabled={running}
+          onclick={() => {
+            selected = k;
+            say(name(a.character));
+          }}
         >
           <svg viewBox="0 0 40 40" aria-hidden="true">
-            {#each c.shapes as p, i (i)}<path
-                d={p.d}
-                fill={p.fill === 'skin' ? SKIN[0] : p.fill === 'hair' ? HAIR_COLOUR : p.fill}
-              />{/each}
-            {#if c.looks}<path d={HAIR[0]} fill={HAIR_COLOUR} />{/if}
+            {#each c?.shapes ?? [] as p, i (i)}<path d={p.d} fill={fill(p.fill, a)} />{/each}
+            {#if c?.looks}<path d={HAIR[a.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
           </svg>
         </button>
       {/each}
+      {#if !story && cast.length < MAX_CAST}
+        <button
+          type="button"
+          class="who add"
+          aria-expanded={picking}
+          aria-label={t('stories_add')}
+          disabled={running}
+          onclick={() => (picking = !picking)}
+        >
+          +
+        </button>
+      {/if}
     </div>
-  {/if}
 
-  {#if actor}
-    {@const c = byId.get(actor.character)}
-    {#if c?.looks}
-      <div class="looks">
-        <div role="group" aria-label={t('stories_skin')}>
-          {#each SKIN as colour, i (colour)}
-            <button
-              type="button"
-              class="swatch"
-              style={`--c:${colour}`}
-              aria-pressed={(actor.skin ?? 0) === i}
-              aria-label={`${t('stories_skin')} ${i + 1}`}
-              disabled={running}
-              onclick={() => edit((a) => ({ ...a, skin: i }))}
-            ></button>
-          {/each}
-        </div>
-        <div role="group" aria-label={t('stories_hair')}>
-          {#each HAIR as d, i (d)}
-            <button
-              type="button"
-              class="swatch hair"
-              aria-pressed={(actor.hair ?? 0) === i}
-              aria-label={`${t('stories_hair')} ${i + 1}`}
-              disabled={running}
-              onclick={() => edit((a) => ({ ...a, hair: i }))}
-            >
-              <svg viewBox="10 0 20 20" aria-hidden="true"><path {d} fill={HAIR_COLOUR} /></svg>
-            </button>
-          {/each}
-        </div>
+    {#if picking}
+      <div class="pick" role="group" aria-label={t('stories_add')}>
+        {#each characters as c (c.id)}
+          <button
+            type="button"
+            class="who"
+            aria-label={name(c.id)}
+            onclick={() => addCharacter(c.id)}
+          >
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              {#each c.shapes as p, i (i)}<path
+                  d={p.d}
+                  fill={p.fill === 'skin' ? SKIN[0] : p.fill === 'hair' ? HAIR_COLOUR : p.fill}
+                />{/each}
+              {#if c.looks}<path d={HAIR[0]} fill={HAIR_COLOUR} />{/if}
+            </svg>
+          </button>
+        {/each}
       </div>
     {/if}
 
-    <p class="label">{t('stories_row').replace('{name}', name(actor.character))}</p>
-    <!-- The cards keep their own colours (brand §2.6, Junior cards v1.7). -->
-    <ol
-      class="row"
-      aria-label={t('stories_row').replace('{name}', name(actor.character))}
-      data-real-colour
-    >
-      <li>
-        <span class="card start" role="img" aria-label={t('junior_start')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={START_ICON} /></svg>
-        </span>
-      </li>
-      {#each actor.row as rc, j (j)}
-        <li>
-          <button
-            type="button"
-            class={`card ${rc.card}`}
-            class:lit={running && tick?.[selected]?.card === j}
-            aria-label={`${cardName(rc.card)}${rc.times ? `, ${t(`junior_block_${REPEAT_WORD[rc.times]}`)}` : ''}. ${t('junior_take_out')}`}
-            disabled={running}
-            onclick={() => removeCard(j)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d={STORY_CARD_ICON[rc.card] ?? BLOCK_ICON[rc.card as keyof typeof BLOCK_ICON]}
-              />
-            </svg>
-            {#if rc.times}<span class="under" aria-hidden="true">{rc.times}</span>{/if}
-          </button>
-        </li>
-      {/each}
-    </ol>
-
-    <div class="palette" role="group" aria-label={t('junior_blocks')} data-real-colour>
-      {#each CARDS as card (card)}
-        <button
-          type="button"
-          class={`card big ${card}`}
-          aria-label={cardName(card)}
-          disabled={running}
-          onclick={() => addCard(card)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={STORY_CARD_ICON[card] ?? BLOCK_ICON[card as keyof typeof BLOCK_ICON]} />
-          </svg>
-        </button>
-      {/each}
-      {#each [2, 3, 4, 5] as n (n)}
-        <button
-          type="button"
-          class="card big repeat"
-          aria-label={`×${n} ${t(`junior_block_${REPEAT_WORD[n]}`)}`}
-          disabled={running || !actor.row.length}
-          onclick={() => repeat(n)}
-        >
-          <span aria-hidden="true">×{n}</span>
-        </button>
-      {/each}
-    </div>
-    <!-- The microphone sits below the cards, under ×5 (owner, 2026-12-03). -->
-    <div class="voice">
-      {#if rec === 'idle'}
-        <button
-          type="button"
-          class="tool mic"
-          data-real-colour
-          class:has={!!actor.line}
-          aria-label={actor.line
-            ? `${t('stories_record')}: ${t(`stories_voice_${actor.line.voice}`)}`
-            : t('stories_record')}
-          disabled={running}
-          onclick={startRecording}
-        >
-          <span aria-hidden="true">🎤</span>
-        </button>
-        {#if previewVoices}
-          <p class="muted">{t('stories_preview_voices')}</p>
-        {/if}
-        {#if !voicesOk}
-          <p class="muted"><span aria-hidden="true">🎤🔒</span> {t('stories_voices_off')}</p>
-        {/if}
-      {:else if rec === 'recording'}
-        <button
-          type="button"
-          class="tool stop"
-          aria-label={t('stories_recording')}
-          onclick={() => recording?.stop()}
-        >
-          <span aria-hidden="true">⏹</span>
-        </button>
-        <span class="bar" aria-hidden="true">
-          <span style={`animation-duration:${MAX_MS}ms`}></span>
-        </span>
-      {:else}
-        <div class="voices" role="group" aria-label={t('stories_voice_choose')}>
-          {#each VOICES as v (v)}
-            <button
-              type="button"
-              class="who"
-              aria-pressed={chosenVoice === v}
-              aria-label={t(`stories_voice_${v}`)}
-              disabled={takenVoices.has(v)}
-              onclick={() => tryVoice(v)}
-            >
-              <span aria-hidden="true">{VOICE_PICTURE[v]}</span>
-            </button>
-          {/each}
-        </div>
-        <div class="controls">
-          <button type="button" class="tool" aria-label={t('stories_discard')} onclick={dropRaw}>
-            <span aria-hidden="true">✗</span>
-          </button>
-          <button
-            type="button"
-            class="tool go"
-            data-real-colour
-            aria-label={t('stories_keep')}
-            disabled={!chosenVoice}
-            onclick={keepVoice}
-          >
-            <span aria-hidden="true">✓</span>
-          </button>
+    {#if actor}
+      {@const c = byId.get(actor.character)}
+      {#if c?.looks}
+        <div class="looks">
+          <div role="group" aria-label={t('stories_skin')}>
+            {#each SKIN as colour, i (colour)}
+              <button
+                type="button"
+                class="swatch"
+                style={`--c:${colour}`}
+                aria-pressed={(actor.skin ?? 0) === i}
+                aria-label={`${t('stories_skin')} ${i + 1}`}
+                disabled={running}
+                onclick={() => edit((a) => ({ ...a, skin: i }))}
+              ></button>
+            {/each}
+          </div>
+          <div role="group" aria-label={t('stories_hair')}>
+            {#each HAIR as d, i (d)}
+              <button
+                type="button"
+                class="swatch hair"
+                aria-pressed={(actor.hair ?? 0) === i}
+                aria-label={`${t('stories_hair')} ${i + 1}`}
+                disabled={running}
+                onclick={() => edit((a) => ({ ...a, hair: i }))}
+              >
+                <svg viewBox="10 0 20 20" aria-hidden="true"><path {d} fill={HAIR_COLOUR} /></svg>
+              </button>
+            {/each}
+          </div>
         </div>
       {/if}
-    </div>
-  {:else}
-    <p class="muted">{t('stories_empty')}</p>
+
+      <p class="label">{t('stories_row').replace('{name}', name(actor.character))}</p>
+      <!-- The cards keep their own colours (brand §2.6, Junior cards v1.7). -->
+      <ol
+        class="row"
+        aria-label={t('stories_row').replace('{name}', name(actor.character))}
+        data-real-colour
+      >
+        <li>
+          <span class="card start" role="img" aria-label={t('junior_start')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={START_ICON} /></svg>
+          </span>
+        </li>
+        {#each actor.row as rc, j (j)}
+          <li>
+            <button
+              type="button"
+              class={`card ${rc.card}`}
+              class:lit={running && tick?.[selected]?.card === j}
+              aria-label={`${cardName(rc.card)}${rc.times ? `, ${t(`junior_block_${REPEAT_WORD[rc.times]}`)}` : ''}. ${t('junior_take_out')}`}
+              disabled={running}
+              onclick={() => removeCard(j)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d={STORY_CARD_ICON[rc.card] ?? BLOCK_ICON[rc.card as keyof typeof BLOCK_ICON]}
+                />
+              </svg>
+              {#if rc.times}<span class="under" aria-hidden="true">{rc.times}</span>{/if}
+            </button>
+          </li>
+        {/each}
+      </ol>
+
+      <div class="palette" role="group" aria-label={t('junior_blocks')} data-real-colour>
+        {#each CARDS as card (card)}
+          <button
+            type="button"
+            class={`card big ${card}`}
+            aria-label={cardName(card)}
+            disabled={running}
+            onclick={() => addCard(card)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={STORY_CARD_ICON[card] ?? BLOCK_ICON[card as keyof typeof BLOCK_ICON]} />
+            </svg>
+          </button>
+        {/each}
+        {#each [2, 3, 4, 5] as n (n)}
+          <button
+            type="button"
+            class="card big repeat"
+            aria-label={`×${n} ${t(`junior_block_${REPEAT_WORD[n]}`)}`}
+            disabled={running || !actor.row.length}
+            onclick={() => repeat(n)}
+          >
+            <span aria-hidden="true">×{n}</span>
+          </button>
+        {/each}
+      </div>
+      <!-- The microphone sits below the cards, under ×5 (owner, 2026-12-03). -->
+      <div class="voice">
+        {#if rec === 'idle'}
+          <button
+            type="button"
+            class="tool mic"
+            data-real-colour
+            class:has={!!actor.line}
+            aria-label={actor.line
+              ? `${t('stories_record')}: ${t(`stories_voice_${actor.line.voice}`)}`
+              : t('stories_record')}
+            disabled={running}
+            onclick={startRecording}
+          >
+            <span aria-hidden="true">🎤</span>
+          </button>
+          {#if previewVoices}
+            <p class="muted">{t('stories_preview_voices')}</p>
+          {/if}
+          {#if !voicesOk}
+            <p class="muted"><span aria-hidden="true">🎤🔒</span> {t('stories_voices_off')}</p>
+          {/if}
+        {:else if rec === 'recording'}
+          <button
+            type="button"
+            class="tool stop"
+            aria-label={t('stories_recording')}
+            onclick={() => recording?.stop()}
+          >
+            <span aria-hidden="true">⏹</span>
+          </button>
+          <span class="bar" aria-hidden="true">
+            <span style={`animation-duration:${MAX_MS}ms`}></span>
+          </span>
+        {:else}
+          <div class="voices" role="group" aria-label={t('stories_voice_choose')}>
+            {#each VOICES as v (v)}
+              <button
+                type="button"
+                class="who"
+                aria-pressed={chosenVoice === v}
+                aria-label={t(`stories_voice_${v}`)}
+                disabled={takenVoices.has(v)}
+                onclick={() => tryVoice(v)}
+              >
+                <span aria-hidden="true">{VOICE_PICTURE[v]}</span>
+              </button>
+            {/each}
+          </div>
+          <div class="controls">
+            <button type="button" class="tool" aria-label={t('stories_discard')} onclick={dropRaw}>
+              <span aria-hidden="true">✗</span>
+            </button>
+            <button
+              type="button"
+              class="tool go"
+              data-real-colour
+              aria-label={t('stories_keep')}
+              disabled={!chosenVoice}
+              onclick={keepVoice}
+            >
+              <span aria-hidden="true">✓</span>
+            </button>
+          </div>
+        {/if}
+      </div>
+    {:else}
+      <p class="muted">{t('stories_empty')}</p>
+    {/if}
   {/if}
 
   {#snippet thumb(st: { scene: SceneId; cast: Actor[] })}

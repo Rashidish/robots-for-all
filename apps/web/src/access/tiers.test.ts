@@ -12,6 +12,7 @@ import {
   lessonTryOrder,
   pastTries,
   registeredHere,
+  storyPastTries,
   tryIds
 } from './tiers';
 
@@ -62,6 +63,14 @@ describe('the Junior lessons order for tries (AP-a2b1)', () => {
     expect(pastAt1('p1-b')).toBe(true);
     // With the usual five, none of four Junior lessons or two others is past.
     for (const l of lessons) expect(lessonPastTries(l, lessons)).toBe(false);
+  });
+});
+
+describe('Junior stories (AP-a2b2)', () => {
+  const order = ['a', 'b', 'c', 'd', 'e', 'say-no', 'f', 'g'];
+  it('tries the first five, leaves Say no open and counts it in none', () => {
+    expect(order.filter((id) => storyPastTries(id, order))).toEqual(['f', 'g']);
+    expect(storyPastTries('say-no', order, 0)).toBe(false);
   });
 });
 

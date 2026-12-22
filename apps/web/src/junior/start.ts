@@ -4,6 +4,7 @@ import Junior from '../components/Junior.svelte';
 import type { PageVoice } from '../voice/clip-speaker';
 import type { Mission } from '../../../../packages/sim/src/junior';
 import type { JuniorPageGuide } from './guide';
+import type { JuniorGateSetup } from '../access/junior-gate';
 
 export function start(
   target: HTMLElement,
@@ -11,11 +12,12 @@ export function start(
   missions: Mission[],
   language: string,
   voice?: PageVoice,
-  guide: JuniorPageGuide | null = null
+  guide: JuniorPageGuide | null = null,
+  tryGate: JuniorGateSetup | null = null
 ): void {
   target.replaceChildren();
   mount(Junior, {
     target,
-    props: { labels, missions, language, guide, ...(voice ? { voice } : {}) }
+    props: { labels, missions, language, guide, tryGate, ...(voice ? { voice } : {}) }
   });
 }
