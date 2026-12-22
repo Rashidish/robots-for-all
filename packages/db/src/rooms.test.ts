@@ -129,6 +129,9 @@ beforeEach(async () => {
     );
   }
   await t.as(OWNER, `select public.set_build_together(true)`);
+  // BT-23 (0375): each class's teacher switches Build together on for it.
+  await t.as(TEACHER, `select public.set_build_together_off('class', $1, false)`, [cls]);
+  await t.as(OTHER_TEACHER, `select public.set_build_together_off('class', $1, false)`, [otherCls]);
 });
 
 describe('Build together rooms (migration 0120)', () => {

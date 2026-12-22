@@ -9,6 +9,7 @@
   import StorySets from './StorySets.svelte';
   import ClassPath from './ClassPath.svelte';
   import ClassChallenges from './ClassChallenges.svelte';
+  import ClassRooms from './ClassRooms.svelte';
   import GenderField from './GenderField.svelte';
   import AgeBandField from './AgeBandField.svelte';
   import type { Gender } from '../account/who';
@@ -192,6 +193,7 @@
     {#if classId}<ClassPath {client} {labels} {classId} />{/if}
     {#if classId}<StorySets {client} {labels} {classId} />{/if}
     {#if classId}<ClassChallenges {client} {labels} {classId} />{/if}
+    {#if classId}<ClassRooms {client} {labels} {classId} />{/if}
 
     {#if members.length < 8}
       <details>

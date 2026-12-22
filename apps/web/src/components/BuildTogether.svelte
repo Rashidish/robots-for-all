@@ -31,7 +31,14 @@
     wsUrl
   } from '../rooms/connection';
   import { attachSync, type Sync } from '../rooms/sync';
-  import { onMobileData, voiceMbPerMinute, voiceWhy, type VoiceLine } from '../rooms/voice';
+  import {
+    ASK_AGAIN_MS,
+    askState,
+    onMobileData,
+    voiceMbPerMinute,
+    voiceWhy,
+    type VoiceLine
+  } from '../rooms/voice';
 
   interface Props {
     labels: Record<string, string>;
@@ -72,6 +79,11 @@
   let me = $state('');
   let driver = $state<string | null>(null);
   let members = $state<RoomMember[]>([]);
+  /** BT-25: a parent is listening, muted (every phone in the room shows it). */
+  let parentListening = $state(false);
+  /** BT-D3: a child's Ask to talk is waiting for their parent; the phone asks again. */
+  let askAgain: ReturnType<typeof setTimeout> | null = null;
+  const iAmLearner = $derived(members.find((x) => x.id === me)?.kind === 'learner');
   let asking = $state<string | null>(null);
   let asked = $state(false);
   let news = $state('');
@@ -85,7 +97,7 @@
   let voiceOn = $state(false);
   let voiceState = $state<'off' | 'asking' | 'connecting' | 'in'>('off');
   let voiceNote = $state('');
-  // Children are talking (BT-C): everyone sees the 🔴 sign, because the teacher can listen in.
+  // Children are talking (BT-C, BT-D): everyone sees the 🔴 sign; a listening parent shows too.
   let voiceChildren = $state(false);
   let minutesLeft = $state<number | null>(null);
   let identities = $state<Record<string, string>>({});
@@ -265,6 +277,24 @@
         minutesLeft = m.minutesLeft;
         void joinVoice(m.url, m.token);
         return;
+      case 'voice_wait': {
+        voiceState = 'off';
+        const state = askState(m.state);
+        voiceNote = t(`rooms_voice_wait_${state}`);
+        if (askAgain) clearTimeout(askAgain);
+        askAgain =
+          state === 'waiting'
+            ? setTimeout(() => {
+                askAgain = null;
+                if (status === 'open' && voiceState === 'off' && send({ t: 'voice' }))
+                  voiceState = 'asking';
+              }, ASK_AGAIN_MS)
+            : null;
+        return;
+      }
+      case 'listening':
+        parentListening = m.on === true;
+        return;
       case 'voice_off': {
         voiceOn = false;
         voiceChildren = false;
@@ -435,6 +465,7 @@
   }
 
   onDestroy(() => {
+    if (askAgain) clearTimeout(askAgain);
     void leaveVoice();
     connection?.leave();
   });
@@ -532,7 +563,13 @@
       {#if voiceOn && voiceChildren}
         <p class="listen" role="status" data-testid="voice-listen">
           <span aria-hidden="true">🔴</span>
-          {t('rooms_voice_listen')}
+          {t('rooms_voice_children_on')}
+        </p>
+      {/if}
+      {#if parentListening}
+        <p class="listen" role="status" data-testid="parent-listening">
+          <span aria-hidden="true">👂</span>
+          {t('rooms_voice_parent_listening')}
         </p>
       {/if}
       {#if voiceState === 'in'}
@@ -580,7 +617,11 @@
           disabled={status !== 'open' || voiceState !== 'off'}
           onclick={askVoice}
         >
-          {voiceState === 'off' ? t('rooms_voice_join') : t('rooms_voice_connecting')}
+          {voiceState !== 'off'
+            ? t('rooms_voice_connecting')
+            : iAmLearner
+              ? t('rooms_voice_ask')
+              : t('rooms_voice_join')}
         </button>
       {/if}
       {#if minutesLeft !== null && (voiceOn || voiceState === 'in')}

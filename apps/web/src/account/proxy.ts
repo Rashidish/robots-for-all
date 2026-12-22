@@ -263,6 +263,8 @@ export const RPC = new Set([
   'my_rooms',
   'class_rooms',
   'set_build_together_off',
+  // Permission first (BT-D1, migration 0375): whether the class's teacher switched it on.
+  'class_build_together',
   'build_together_on',
   // The in-app newsletter (newsletter NL-0, migration 0124).
   'news_issues',
@@ -350,6 +352,10 @@ export const RPC = new Set([
   'children_voice_notice',
   'my_children_build_voice',
   'set_build_voice_consent',
+  // Ask to talk, the parent's Yes or No and the school's off switch (BT-D2, migration 0376).
+  'my_room_voice_asks',
+  'answer_room_voice_ask',
+  'set_children_voice_off',
   // AI-h1: the camera trainer's gate, the parent's consent and the class switch (migration 0321).
   'ai_camera_check',
   'ai_camera_notice',
@@ -362,8 +368,6 @@ export const RPC = new Set([
   'my_children_ai_sound',
   'set_ai_sound_consent',
   'set_class_ai_sound',
-  'class_room_voice',
-  'set_room_voice',
   'set_video_consent',
   // AI checks of hand-ins (submissions SUB-4a, migrations 0223, 0224).
   'set_ai_checks_consent',

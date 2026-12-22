@@ -10,6 +10,7 @@ import {
   queueLiveReminders,
   sendDue,
   sendEnquiryMail,
+  sendRoomReportMail,
   sendFoundationReportMail,
   sendFundersDigest,
   sendNewsletterConfirmations,
@@ -41,6 +42,7 @@ export default {
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
         sendEnquiryMail(env, deps),
+        sendRoomReportMail(env, deps),
         Promise.allSettled([
           recordDatabaseFigures(env, deps),
           recordCloudflareFigures(env, deps)

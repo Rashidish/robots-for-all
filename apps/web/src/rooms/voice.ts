@@ -37,11 +37,29 @@ export const VOICE_WHYS = [
   'unavailable',
   'teacher',
   'consent',
-  'child_time'
+  'child_time',
+  'school',
+  'adult'
 ] as const;
 export type VoiceWhy = (typeof VOICE_WHYS)[number];
 export const voiceWhy = (why: unknown): VoiceWhy =>
   (VOICE_WHYS as readonly unknown[]).includes(why) ? (why as VoiceWhy) : 'closed';
+
+/** Where a child's Ask to talk stands (BT-D3); the phone asks again while it's waiting. */
+export const ASK_STATES = [
+  'waiting',
+  'no',
+  'consent',
+  'school',
+  'children',
+  'closed',
+  'child_time'
+] as const;
+export type AskState = (typeof ASK_STATES)[number];
+export const askState = (state: unknown): AskState =>
+  (ASK_STATES as readonly unknown[]).includes(state) ? (state as AskState) : 'closed';
+/** How often a waiting phone asks again: the parent may have said yes since. */
+export const ASK_AGAIN_MS = 15_000;
 
 export interface VoiceEvents {
   /** The identities speaking now (the phone maps them to members with the room's identities). */
