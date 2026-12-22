@@ -98,6 +98,7 @@ interface Source {
   url: string;
   found_on: string;
   checked_on: string;
+  excerpt: string;
 }
 interface Opportunity {
   id: string;
@@ -109,6 +110,7 @@ interface Opportunity {
   eligibility: string;
   link: string | null;
   status: keyof typeof OPPORTUNITY_STATUS;
+  pending: boolean;
 }
 interface Contact {
   id: string;
@@ -308,6 +310,7 @@ const link = (u: string | null) => u ?? '';
             <span class="muted">
               (found {s.found_on}, checked {s.checked_on})
             </span>
+            {s.excerpt && <blockquote>{s.excerpt}</blockquote>}
           </li>
         ))}
       </ul>
@@ -352,6 +355,15 @@ const link = (u: string | null) => u ?? '';
                       </a>
                     ) : (
                       p.title
+                    )}
+                    {p.pending && (
+                      <>
+                        <br />
+                        <span class="muted">
+                          Found by a collector: waits in{' '}
+                          <a href="/funders/queue/">Funders to check</a>
+                        </span>
+                      </>
                     )}
                     {p.pays_for && (
                       <>

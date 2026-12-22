@@ -1,9 +1,9 @@
 ---
 // Partners and funders → Fit tags and what we have (funders register FR-7, FR-8, FR-14; migration
-// 0355): the fit tags with the keywords the collectors will match (FR-b), and which papers we
+// 0355, 0370): the fit tags and kind keywords the collectors match (FR-14), and which papers we
 // already have, so the register shows "ready now" or "after registration".
 import Admin from '../../layouts/Admin.astro';
-import { NEEDS } from '../../lib/funders';
+import { KINDS, NEEDS } from '../../lib/funders';
 import { canSeeFunders } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -15,22 +15,27 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const action = String(form.get('action') ?? '');
   const { error: e } =
-    action === 'have'
-      ? await supabase.rpc('fr_set_have', {
-          p_have: form
-            .getAll('have')
-            .map(String)
-            .filter((h) => h in NEEDS)
-        })
-      : await supabase.rpc('fr_save_fit_tag', {
-          p_id: String(form.get('id') ?? '')
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z]+/g, '_')
-            .replace(/^_|_$/g, ''),
-          p_label: String(form.get('label') ?? ''),
+    action === 'kind'
+      ? await supabase.rpc('fr_save_kind_keywords', {
+          p_kind: String(form.get('kind') ?? ''),
           p_keywords: String(form.get('keywords') ?? '').split(',')
-        });
+        })
+      : action === 'have'
+        ? await supabase.rpc('fr_set_have', {
+            p_have: form
+              .getAll('have')
+              .map(String)
+              .filter((h) => h in NEEDS)
+          })
+        : await supabase.rpc('fr_save_fit_tag', {
+            p_id: String(form.get('id') ?? '')
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z]+/g, '_')
+              .replace(/^_|_$/g, ''),
+            p_label: String(form.get('label') ?? ''),
+            p_keywords: String(form.get('keywords') ?? '').split(',')
+          });
   if (e) {
     error = e.message;
     Astro.response.status = 400;
@@ -43,6 +48,8 @@ interface Labels {
 }
 const { data, error: readError } = await supabase.rpc('fr_labels');
 const labels = (data as Labels | null) ?? { fit_tags: [], have: [] };
+const { data: kindData } = await supabase.rpc('fr_kind_keyword_list');
+const kindWords = (kindData as Record<string, string[]> | null) ?? {};
 ---
 
 <Admin title="Fit tags and what we have">
@@ -76,7 +83,11 @@ const labels = (data as Labels | null) ?? { fit_tags: [], have: [] };
   </form>
 
   <h2>Fit tags</h2>
-  <p class="muted">Keywords, separated by commas, are what the collectors will match (later).</p>
+  <p class="muted">
+    Keywords, separated by commas, are what the collectors match in feed items and changed pages
+    (whole words, any case). An item matching no fit tag goes on the low match list on
+    <a href="/funders/sources/">Feeds and watched pages</a> instead of the queue.
+  </p>
   {labels.fit_tags.map((t) => (
     <form method="post">
       <input type="hidden" name="action" value="tag" />
@@ -109,4 +120,21 @@ const labels = (data as Labels | null) ?? { fit_tags: [], have: [] };
     </label>
     <button type="submit">Add</button>
   </form>
+
+  <h2>Kind keywords</h2>
+  <p class="muted">
+    A new card takes the kind whose keywords appear most often in what was found; a person still
+    checks it before keeping the card.
+  </p>
+  {Object.entries(KINDS).map(([k, l]) => (
+    <form method="post">
+      <input type="hidden" name="action" value="kind" />
+      <input type="hidden" name="kind" value={k} />
+      <label>
+        {l}
+        <input name="keywords" maxlength="1000" value={(kindWords[k] ?? []).join(', ')} />
+      </label>
+      <button type="submit">Save</button>
+    </form>
+  ))}
 </Admin>

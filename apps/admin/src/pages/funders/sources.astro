@@ -1,0 +1,295 @@
+---
+// Partners and funders → Feeds and watched pages (funders register FR-11, FR-12, FR-14; FR-b1,
+// migration 0370). The feeds and pages the collectors read, a button that reads the ones due (not
+// read in the last six days; at most ten at a time, oldest first), and the low match list: items
+// no keyword matched, kept 14 days for a look. Public pages only, read under our own name,
+// following robots rules, never with a login. No AI calls; nothing is sent.
+import Admin from '../../layouts/Admin.astro';
+import { type Plan, type RunResult, runCollectors, safeUrl } from '../../lib/funder-collect';
+import { todaySA } from '../../lib/funders';
+import { canSeeFunders } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeFunders(roles)) return Astro.redirect('/', 303);
+
+interface Collector {
+  id: string;
+  kind: 'feed' | 'page';
+  url: string;
+  label: string;
+  funder_name: string | null;
+  active: boolean;
+  last_checked_at: string | null;
+  last_status: string | null;
+}
+interface Low {
+  id: string;
+  title: string;
+  url: string;
+  excerpt: string;
+  found_on: string;
+  source: string | null;
+}
+
+let notice = '';
+let error = '';
+let run: RunResult | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  const fail = (m: string) => {
+    error = m;
+    Astro.response.status = 400;
+  };
+  if (action === 'add' || action === 'save') {
+    const url = safeUrl(field('url'));
+    if (!url) fail('Use a public https address (no login, no IP address).');
+    else {
+      const { error: e } = await supabase.rpc('fr_save_collector', {
+        p_id: action === 'save' ? field('id') : null,
+        p: {
+          kind: field('kind') === 'page' ? 'page' : 'feed',
+          url: url.href,
+          label: field('label'),
+          funder_name: field('funder_name'),
+          active: action === 'save' ? form.get('active') === 'on' : true
+        }
+      });
+      if (e) fail(e.message);
+      else notice = 'Saved.';
+    }
+  } else if (action === 'remove') {
+    const { error: e } = await supabase.rpc('fr_remove_collector', { p_id: field('id') });
+    if (e) fail(e.message);
+    else notice = 'Removed.';
+  } else if (action === 'low' && form.get('decision') === 'card' && field('name').length < 2) {
+    fail("Give the organisation's name to add it.");
+  } else if (action === 'low') {
+    const { error: e } = await supabase.rpc('fr_low_decide', {
+      p_id: field('id'),
+      p_name: form.get('decision') === 'card' ? field('name') : null
+    });
+    if (e) fail(e.message);
+    else notice = form.get('decision') === 'card' ? 'Added to Funders to check.' : 'Dismissed.';
+  } else if (action === 'run') {
+    const { data, error: e } = await supabase.rpc('fr_collect_plan', {
+      p_force: form.get('force') === 'on',
+      p_limit: 10
+    });
+    if (e) fail(e.message);
+    else {
+      const rpc = async (fn: string, args: Record<string, unknown>) => {
+        const r = await supabase.rpc(fn, args);
+        if (r.error) throw new Error(r.error.message);
+        return r.data;
+      };
+      try {
+        run = await runCollectors(data as Plan, rpc, fetch, todaySA());
+        notice =
+          run.checked === 0
+            ? 'Nothing is due: every feed and page was read in the last six days.'
+            : `Read ${run.checked}: ${run.cards} for Funders to check, ${run.low} on the low match list.`;
+      } catch (x) {
+        fail(x instanceof Error ? x.message : 'The run stopped.');
+      }
+    }
+  }
+}
+
+const [{ data: cData, error: readError }, { data: lData }] = await Promise.all([
+  supabase.rpc('fr_collectors'),
+  supabase.rpc('fr_low_matches')
+]);
+const collectors = (cData as Collector[] | null) ?? [];
+const low = (lData as Low[] | null) ?? [];
+const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') : 'Not yet');
+---
+
+<Admin title="Feeds and watched pages">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  {run && run.problems.length > 0 && (
+    <ul>
+      {run.problems.map((p) => (
+        <li>
+          {p.label}: {p.status}
+        </li>
+      ))}
+    </ul>
+  )}
+  <p>
+    Feeds and pages read once a week for new funding calls. A new item or a change that matches a
+    fit tag becomes a card in <a href="/funders/queue/">Funders to check</a>, with any deadline and
+    rand amount found; the rest go on the low match list below. Only public pages, read under the
+    name RobotsForAllBot and following each site's robots rules: no logins, no paid or members-only
+    directories. Keywords are on
+    <a href="/funders/labels/">Fit tags and what we have</a>. Back to
+    <a href="/funders/">Partners and funders</a>.
+  </p>
+
+  <h2>Read the ones due</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="run" />
+    <label>
+      <input type="checkbox" name="force" />
+      Read even if read in the last six days
+    </label>
+    <button type="submit">Read now</button>
+  </form>
+  <p class="muted">At most ten at a time, the longest unread first.</p>
+
+  <h2>Feeds and pages</h2>
+  {collectors.length === 0 ? (
+    <p>None yet.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name and address</th>
+            <th scope="col">Last read</th>
+            <th scope="col">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {collectors.map((c) => (
+            <tr>
+              <td>
+                {c.kind === 'page' ? 'Page' : 'Feed'}: {c.label}
+                <br />
+                <a href={c.url} rel="noopener noreferrer nofollow">
+                  {c.url}
+                </a>
+                {c.funder_name && (
+                  <>
+                    <br />
+                    <span class="muted">For {c.funder_name}</span>
+                  </>
+                )}
+              </td>
+              <td>
+                {when(c.last_checked_at)}
+                {c.last_status && (
+                  <>
+                    <br />
+                    <span class="muted">{c.last_status}</span>
+                  </>
+                )}
+              </td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="action" value="save" />
+                  <input type="hidden" name="id" value={c.id} />
+                  <input type="hidden" name="kind" value={c.kind} />
+                  <label>
+                    Name
+                    <input name="label" required minlength="2" maxlength="120" value={c.label} />
+                  </label>
+                  <label>
+                    Address
+                    <input name="url" type="url" required maxlength="500" value={c.url} />
+                  </label>
+                  <label>
+                    Organisation
+                    <input
+                      name="funder_name"
+                      maxlength="160"
+                      value={c.funder_name ?? ''}
+                      required={c.kind === 'page'}
+                    />
+                  </label>
+                  <label>
+                    <input type="checkbox" name="active" checked={c.active} />
+                    Read it
+                  </label>
+                  <button type="submit">Save</button>
+                </form>
+                <form method="post">
+                  <input type="hidden" name="action" value="remove" />
+                  <input type="hidden" name="id" value={c.id} />
+                  <button type="submit">Remove</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  <h3>Add a feed or page</h3>
+  <form method="post">
+    <input type="hidden" name="action" value="add" />
+    <fieldset>
+      <legend>What it is</legend>
+      <label>
+        <input type="radio" name="kind" value="feed" checked />A feed (RSS or Atom): each new item
+        is checked
+      </label>
+      <label>
+        <input type="radio" name="kind" value="page" />A page to watch: a change in its text is
+        checked
+      </label>
+    </fieldset>
+    <label>
+      Name
+      <input name="label" required minlength="2" maxlength="120" />
+    </label>
+    <label>
+      Address (https)
+      <input name="url" type="url" required maxlength="500" />
+    </label>
+    <label>
+      Organisation (needed for a page; for a feed, only if it is one funder's own)
+      <input name="funder_name" maxlength="160" />
+    </label>
+    <button type="submit">Add</button>
+  </form>
+
+  <h2>Low match</h2>
+  <p class="muted">
+    Items from the last 14 days that matched no fit tag. If one is worth a look, give the
+    organisation's name to add it to Funders to check; a word worth matching next time belongs in a
+    fit tag's keywords.
+  </p>
+  {low.length === 0 ? (
+    <p>Nothing here.</p>
+  ) : (
+    <ul>
+      {low.map((l) => (
+        <li>
+          <a href={l.url} rel="noopener noreferrer nofollow">
+            {l.title}
+          </a>{' '}
+          <span class="muted">
+            ({l.source ?? 'removed feed'}, {l.found_on})
+          </span>
+          {l.excerpt && <blockquote>{l.excerpt}</blockquote>}
+          <form method="post">
+            <input type="hidden" name="action" value="low" />
+            <input type="hidden" name="id" value={l.id} />
+            <label>
+              Organisation
+              <input name="name" minlength="2" maxlength="160" />
+            </label>
+            <button type="submit" name="decision" value="card">
+              Add to Funders to check
+            </button>
+            <button type="submit" name="decision" value="dismiss">
+              Dismiss
+            </button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  )}
+</Admin>

@@ -311,3 +311,11 @@ section {
 .za-map .shade-4 {
   fill: var(--brand);
 }
+
+/* What a collector found (funders register FR-b1): lines kept as they were found. */
+blockquote {
+  margin: 0.4rem 0;
+  padding: 0.3rem 0.7rem;
+  border-left: 3px solid var(--rule);
+  white-space: pre-line;
+}
