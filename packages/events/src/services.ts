@@ -19,7 +19,9 @@ export const SERVICES: readonly {
   { id: 'qr_check_in', module: 'event_checkin_qr', uses: ['desk'], before: false },
   { id: 'tickets', module: 'event_tickets', uses: ['organiser'], before: true },
   { id: 'door_sales', module: 'event_door_sales', uses: ['desk'], before: false },
-  { id: 'big_screen', module: null, uses: ['big_screen'], before: false }
+  { id: 'big_screen', module: null, uses: ['big_screen'], before: false },
+  // EV-71: the Follow page for families and fans away from the venue (EV-FO, migration 0356).
+  { id: 'follow', module: 'event_follow', uses: ['organiser'], before: false }
 ];
 
 /** Every priced item: the services, then each block in the library once. */

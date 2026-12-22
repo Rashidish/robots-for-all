@@ -1,0 +1,346 @@
+<script lang="ts">
+  // Event builder EV-71 (EV-FO): follow this event remotely, /competitions/follow/?c=<id>. A
+  // phone-first page in the CI (light and dark, from the site's tokens) for families and fans who
+  // are not at the venue: what runs now and next with the timers, the programme, the leaderboard,
+  // the knockout and, once confirmed, the results; the organiser's stream link, marked as leaving
+  // our site. The news is the big screen's own (screen-data.ts), so visibility and the
+  // leaderboard setting are kept. Text only: asked for every 30 seconds while the page is shown,
+  // and the last news is kept on this device with "as at <time>" when the connection drops.
+  // No chat, comments or video from us; nicknames only.
+  import { onDestroy, onMount } from 'svelte';
+  import Bracket from './Bracket.svelte';
+  import type { Bracket as BracketData } from '../competitions/bracket';
+  import { type BoardRow, bracketKey, byBracket, shownName } from '../competitions/board';
+  import { type Display, mmss, type Slot, venueTime } from '../competitions/eventday';
+  import { whoEnters } from '../competitions/entrant';
+  import { clock, type NowNextSession } from '../competitions/programme';
+  import { asker, boardValue, loadScreen, podium } from '../competitions/screen-data';
+  import {
+    FOLLOW_POLL_SECONDS,
+    type FollowInfo,
+    followId,
+    followParts,
+    streamShown
+  } from '../competitions/follow';
+
+  interface Props {
+    labels: Record<string, string>;
+  }
+  let { labels }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const fill = (key: string, vars: Record<string, string | number>) =>
+    Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
+  const store = () => {
+    try {
+      return window.localStorage;
+    } catch {
+      return undefined;
+    }
+  };
+
+  let id = $state<string | null>(null);
+  let info = $state<FollowInfo | null>(null);
+  let display = $state<Display | null>(null);
+  let rows = $state<BoardRow[]>([]);
+  let bracket = $state<BracketData | null>(null);
+  let programme = $state<NowNextSession[] | null>(null);
+  let now = $state(Date.now());
+  let newsAt = $state(0);
+  let stale = $state(false);
+  let problem = $state('');
+  let loaded = $state(false);
+
+  const parts = $derived(followParts({ display, rows, bracket, programme }, now));
+  const groups = $derived(byBracket(rows));
+
+  const slotText = (s: Slot | null) =>
+    !s
+      ? '–'
+      : s.kind === 'break'
+        ? t('comp_event_break')
+        : `${s.team ?? t('comp_board_team')} (${t('comp_judge_run')} ${s.run})`;
+
+  async function loadInfo(token: string | undefined) {
+    const res = await fetch('/db/rest/v1/rpc/event_follow', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        ...(token ? { authorization: `Bearer ${token}` } : {})
+      },
+      body: JSON.stringify({ p_comp: id })
+    });
+    if (!res.ok) throw new Error(res.statusText);
+    return (await res.json()) as FollowInfo | null;
+  }
+
+  async function refresh() {
+    if (!id) return;
+    const who = await whoEnters().catch(() => null);
+    if (info === null) {
+      try {
+        info = await loadInfo(who?.token);
+      } catch {
+        // Offline on the first visit: the kept news below still shows.
+      }
+      if (info === null && navigator.onLine) {
+        problem = t('comp_board_refused');
+        loaded = true;
+        return;
+      }
+      if (info && !info.on) {
+        loaded = true;
+        return;
+      }
+    }
+    const s = await loadScreen(id, asker(id, who?.token), store());
+    loaded = true;
+    if (s.kind === 'refused') {
+      problem = t('comp_board_refused');
+      return;
+    }
+    if (s.kind === 'offline') {
+      problem = t('comp_event_offline');
+      stale = true;
+      return;
+    }
+    problem = '';
+    ({ display, rows, bracket, programme } = s.news);
+    newsAt = s.at;
+    stale = s.kind === 'stale';
+  }
+
+  let ticker: ReturnType<typeof setInterval> | undefined;
+  let poller: ReturnType<typeof setInterval> | undefined;
+  const onShow = () => {
+    if (document.visibilityState === 'visible') void refresh();
+  };
+  onMount(() => {
+    id = followId(location.search);
+    if (!id) {
+      problem = t('comp_follow_no_event');
+      loaded = true;
+      return;
+    }
+    void refresh();
+    ticker = setInterval(() => (now = Date.now()), 1000);
+    // Only while the page is shown, to keep the data low.
+    poller = setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh();
+    }, FOLLOW_POLL_SECONDS * 1000);
+    document.addEventListener('visibilitychange', onShow);
+  });
+  onDestroy(() => {
+    clearInterval(ticker);
+    clearInterval(poller);
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onShow);
+  });
+</script>
+
+<div class="follow" data-testid="follow">
+  {#if !loaded}<p>{t('comp_loading')}</p>{/if}
+  {#if problem}<p role="alert" class="problem">{problem}</p>{/if}
+  {#if info && !info.on}
+    <p class="card" data-testid="follow-off">{t('comp_follow_off')}</p>
+  {:else if info || display}
+    <h2>{info?.name ?? display?.name}</h2>
+    {#if display?.venue}<p class="muted">{display.venue}</p>{/if}
+    <p class="status" role="status" data-testid="follow-status">
+      {#if stale}
+        <span class="chip gold">
+          {fill('comp_follow_as_at', { time: venueTime(new Date(newsAt).toISOString()) })}
+        </span>
+      {:else if newsAt}
+        <span class="dot" aria-hidden="true"></span>
+        {fill('comp_follow_updated', { time: venueTime(new Date(newsAt).toISOString()) })}
+      {/if}
+    </p>
+
+    {#if streamShown(info?.stream_url)}
+      <p class="card" data-testid="follow-stream">
+        <a href={info?.stream_url} rel="noopener noreferrer external">{t('comp_prog_watch')}</a>
+        <span class="muted">{t('comp_follow_stream_note')}</span>
+      </p>
+    {/if}
+
+    {#if parts.empty && newsAt}
+      <p class="muted" data-testid="follow-empty">{t('comp_follow_nothing_yet')}</p>
+    {/if}
+
+    {#if parts.tables.length}
+      <section aria-labelledby="follow-now">
+        <h3 id="follow-now">{t('comp_follow_now_next')}</h3>
+        <ul class="list" data-testid="follow-tables">
+          {#each parts.tables as x (x.arena)}
+            <li class="card">
+              <p class="head">
+                <strong>{t('comp_event_table')} {x.arena}</strong>
+                <span class="timer" aria-label={t('comp_follow_time_left')}>
+                  {mmss(x.secondsLeft)}
+                </span>
+              </p>
+              <p><span class="tag">{t('comp_screen_now')}</span> {slotText(x.now)}</p>
+              <p><span class="tag next">{t('comp_screen_next')}</span> {slotText(x.next)}</p>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    {#if parts.sessions.now.length + parts.sessions.next.length}
+      <section aria-labelledby="follow-prog">
+        <h3 id="follow-prog">{t('comp_screen_programme')}</h3>
+        {#each [{ key: 'comp_screen_prog_now', list: parts.sessions.now }, { key: 'comp_screen_prog_next', list: parts.sessions.next }] as part (part.key)}
+          {#if part.list.length}
+            <h4>{t(part.key)}</h4>
+            <ul class="list">
+              {#each part.list as s (s.id)}
+                <li>
+                  {clock(s.starts_at)}–{clock(s.ends_at)} · {s.title}{s.room ? ` · ${s.room}` : ''}
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        {/each}
+      </section>
+    {/if}
+
+    {#if parts.results}
+      <section aria-labelledby="follow-results" data-testid="follow-results">
+        <h3 id="follow-results">{t('comp_screen_final_results')}</h3>
+        {#each groups as g (g.bracket)}
+          {#if groups.length > 1}<h4>{t(bracketKey(g.bracket))}</h4>{/if}
+          <ol class="list">
+            {#each [...podium(g.rows)].sort((a, b) => a.place - b.place) as r (r.place)}
+              <li>
+                <strong>{t(`comp_cert_${['', 'first', 'second', 'third'][r.place]}`)}</strong>:
+                {shownName(r, t)} · {boardValue(r, t)}
+              </li>
+            {/each}
+          </ol>
+        {/each}
+        {#if display?.special_awards?.length}
+          <h4>{t('comp_screen_special_awards')}</h4>
+          <ul class="list">
+            {#each display.special_awards as a (`${a.kind}-${a.name ?? ''}`)}
+              <li>{a.name ?? t(`comp_award_${a.kind}`)}: <strong>{a.team}</strong></li>
+            {/each}
+          </ul>
+        {/if}
+      </section>
+    {/if}
+
+    {#if parts.board}
+      <section aria-labelledby="follow-board" data-testid="follow-board">
+        <h3 id="follow-board">{t('comp_board_title')}</h3>
+        {#each groups as g (g.bracket)}
+          {#if groups.length > 1}<h4>{t(bracketKey(g.bracket))}</h4>{/if}
+          <ol class="board">
+            {#each g.rows.slice(0, 20) as r (`${r.place}-${shownName(r, t)}`)}
+              <li>
+                <span class="rank">{r.place}</span>
+                <span class="name">{shownName(r, t)}</span>
+                <span class="value">{boardValue(r, t)}</span>
+              </li>
+            {/each}
+          </ol>
+        {/each}
+      </section>
+    {/if}
+
+    {#if parts.bracket && bracket}
+      <section aria-labelledby="follow-bracket">
+        <h3 id="follow-bracket">{t('comp_match_knockout')}</h3>
+        <Bracket {bracket} {labels} />
+      </section>
+    {/if}
+  {/if}
+</div>
+
+<style>
+  .follow {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 40rem;
+  }
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+  }
+  .muted {
+    color: var(--color-muted);
+  }
+  .problem {
+    color: var(--color-error);
+  }
+  .status {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .dot {
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  .chip {
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
+  }
+  .gold {
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+  }
+  .card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: var(--space-2) var(--space-3);
+    margin: 0;
+  }
+  .list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-2) 0 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .list p {
+    margin: 0;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .timer {
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .tag {
+    display: inline-block;
+    min-inline-size: 3rem;
+    font-weight: 700;
+    color: var(--color-brand);
+  }
+  .board {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-2) 0 0;
+  }
+  .board li {
+    display: grid;
+    grid-template-columns: 2rem 1fr auto;
+    gap: var(--space-2);
+    padding: var(--space-1) 0;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .rank {
+    font-weight: 700;
+  }
+  .value {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

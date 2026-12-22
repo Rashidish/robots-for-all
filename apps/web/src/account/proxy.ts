@@ -609,6 +609,9 @@ export const RPC = new Set([
   'cancel_session_booking',
   'my_session_bookings',
   'event_now_next',
+  // EV-FO: follow this event remotely (migration 0356).
+  'event_follow',
+  'events_with_follow',
   // EV-k3e: the hackathon block (migration 0300).
   'event_hackathon',
   'events_with_hackathon',

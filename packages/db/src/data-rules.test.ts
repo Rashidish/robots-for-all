@@ -49,6 +49,10 @@ const ANON_FUNCTIONS = [
   'count_competition_view',
   'cancel_ticket_order',
   'event_impact_public',
+  // EV-FO-a: whether an event can be followed, and its stream link, for anyone who can see it
+  // (the Follow page and the event cards; migration 0356).
+  'event_follow',
+  'events_with_follow',
   'event_now_next',
   'event_programme',
   'event_sponsor_packages',

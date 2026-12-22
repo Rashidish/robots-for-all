@@ -131,6 +131,8 @@
   let ticketsOpen = $state<Record<string, boolean>>({});
   // EV-k2a: the events with a programme get a Programme link on their cards.
   let withProgramme = $state<readonly string[]>([]);
+  // EV-FO: the events that can be followed remotely get a Follow link on their cards (EV-71).
+  let withFollow = $state<readonly string[]>([]);
   // EV-k3a: and the events with stands an Exhibition link.
   let withExhibition = $state<readonly string[]>([]);
   // EV-k3b: and the events whose shifts this adult runs or works a Shifts link.
@@ -217,6 +219,10 @@
         .then((ids) => (withProgramme = ids ?? []))
         .catch(() => undefined);
       void client
+        .rpc<string[]>('events_with_follow')
+        .then((ids) => (withFollow = ids ?? []))
+        .catch(() => undefined);
+      void client
         .rpc<string[]>('events_with_exhibition')
         .then((ids) => (withExhibition = ids ?? []))
         .catch(() => undefined);
@@ -266,6 +272,13 @@
       .then(
         async (r) => (withProgramme = r.ok ? (((await r.json()) as string[] | null) ?? []) : [])
       )
+      .catch(() => undefined);
+    void fetch('/db/rest/v1/rpc/events_with_follow', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}'
+    })
+      .then(async (r) => (withFollow = r.ok ? (((await r.json()) as string[] | null) ?? []) : []))
       .catch(() => undefined);
     void fetch('/db/rest/v1/rpc/events_with_exhibition', {
       method: 'POST',
@@ -525,6 +538,9 @@
               {t('comp_tkt_buy_title')}
             </button>
             {#if ticketsOpen[c.id]}<BuyTickets id={c.id} {labels} />{/if}
+          {/if}
+          {#if withFollow.includes(c.id)}
+            <p><a href={`follow/?c=${c.id}`}>{t('comp_follow_link')}</a></p>
           {/if}
           {#if withProgramme.includes(c.id)}
             <p><a href={`programme/?c=${c.id}`}>{t('comp_prog_link')}</a></p>

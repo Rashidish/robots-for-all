@@ -1,0 +1,121 @@
+// Event builder EV-71 (EV-FO; migration 0356): follow this event remotely on a phone. Signed out,
+// anyone who can see the event follows now and next, the leaderboard and the stream link (marked
+// as leaving our site); the results once confirmed; the last news kept with "as at" when the
+// connection drops; and a plain message when following is switched off for the event.
+import AxeBuilder from '@axe-core/playwright';
+import type { Page, Route } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+const ID = '44444444-4444-4444-8444-444444444444';
+const start = Date.parse('2027-03-06T08:00:00Z');
+const at = (min: number) => new Date(start + min * 60_000).toISOString();
+const row = (place: number, name: string) => ({
+  bracket: '4-6',
+  place,
+  kind: 'team',
+  name,
+  organisation: null,
+  status: 'done',
+  score: null,
+  time_ms: 12470 + place * 1000
+});
+
+function serve(page: Page, opts: { on?: boolean; confirmed?: boolean; down?: { now: boolean } }) {
+  const calls: string[] = [];
+  void page.route('**/db/**', async (route: Route) => {
+    const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+    calls.push(fn);
+    if (opts.down?.now) return route.abort('internetdisconnected');
+    const reply = (body: unknown) => route.fulfill({ json: body });
+    if (fn === 'event_follow')
+      return reply({
+        id: ID,
+        name: 'Robot Day',
+        on: opts.on ?? true,
+        stream_url: 'https://stream.example.org/live'
+      });
+    if (fn === 'competition_display')
+      return reply({
+        name: 'Robot Day',
+        venue: 'Hall B',
+        format: 'robot_timed',
+        tables: 1,
+        cycle_seconds: 120,
+        confirmed: opts.confirmed ?? false,
+        slots: [
+          { arena: 1, slot: 1, starts_at: at(-1), kind: 'run', run: 1, team: 'Rhino Rangers' },
+          { arena: 1, slot: 2, starts_at: at(1), kind: 'run', run: 1, team: 'Thunder Hooves' }
+        ]
+      });
+    if (fn === 'competition_leaderboard')
+      return reply([row(1, 'Bush Patrol'), row(2, 'Dust Devils'), row(3, 'Horn Heroes')]);
+    return reply(null);
+  });
+  return calls;
+}
+
+const check = async (page: Page) => {
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+};
+
+test('anyone follows now and next, the leaderboard and the stream link, signed out', async ({
+  page
+}) => {
+  await page.clock.install({ time: start });
+  const calls = serve(page, {});
+  await page.goto(`/competitions/follow/?c=${ID}`);
+  const tables = page.getByTestId('follow-tables');
+  await expect(tables).toContainText('Rhino Rangers');
+  await expect(tables).toContainText('Thunder Hooves');
+  await expect(page.getByTestId('follow-board')).toContainText('Bush Patrol');
+  await expect(page.getByTestId('follow-results')).toHaveCount(0);
+  const stream = page.getByTestId('follow-stream');
+  await expect(stream.getByRole('link', { name: 'Watch the live stream' })).toHaveAttribute(
+    'href',
+    'https://stream.example.org/live'
+  );
+  await expect(stream).toContainText('another site');
+  await check(page);
+  // No chat, comments or video: only the big screen's own calls and the follow check.
+  expect(new Set(calls)).toEqual(
+    new Set([
+      'event_follow',
+      'competition_display',
+      'competition_leaderboard',
+      'competition_bracket',
+      'event_now_next'
+    ])
+  );
+});
+
+test('the results show once confirmed', async ({ page }) => {
+  await page.clock.install({ time: start });
+  serve(page, { confirmed: true });
+  await page.goto(`/competitions/follow/?c=${ID}`);
+  const results = page.getByTestId('follow-results');
+  await expect(results).toContainText('First place');
+  await expect(results).toContainText('Bush Patrol');
+  await check(page);
+});
+
+test('keeps the last news with "as at" when the connection drops', async ({ page }) => {
+  await page.clock.install({ time: start });
+  const down = { now: false };
+  serve(page, { down });
+  await page.goto(`/competitions/follow/?c=${ID}`);
+  await expect(page.getByTestId('follow-tables')).toContainText('Rhino Rangers');
+  down.now = true;
+  await page.clock.fastForward(31_000);
+  await expect(page.getByTestId('follow-status')).toContainText('Not live: results as at');
+  await expect(page.getByTestId('follow-board')).toContainText('Bush Patrol');
+});
+
+test('says so when following is switched off for the event', async ({ page }) => {
+  const calls = serve(page, { on: false });
+  await page.goto(`/competitions/follow/?c=${ID}`);
+  await expect(page.getByTestId('follow-off')).toContainText("Following isn't switched on");
+  expect(calls).not.toContain('competition_display');
+  await check(page);
+});
