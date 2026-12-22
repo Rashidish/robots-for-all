@@ -36,15 +36,21 @@ import { type RoomReportDue, roomReportEmail } from './room-report';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import {
   type AlertDue as NewsletterAlertDue,
+  type InviteDue,
   type IssueDue,
   type NewsletterConfirmDue,
   type NewsletterWhatsAppDue,
+  type RegisterDue,
   type TestDue,
+  type WhatsAppAlertDue,
   type WhatsAppIssueDue,
   confirmEmail,
+  inviteEmail,
+  registerEmail,
   subscriberAlertEmail,
   subscriberEmail,
   testEmail,
+  whatsappAlertBody,
   whatsappConfirmBody,
   whatsappIssueBody
 } from './newsletter';
@@ -70,6 +76,10 @@ export interface Env extends WhatsAppEnv, CloudflareEnv {
   WHATSAPP_NEWSLETTER_LANGUAGES?: string;
   /** The newsletter's issue template on WhatsApp (NL-d3); empty until Meta approves it. */
   WHATSAPP_NEWSLETTER_ISSUE_TEMPLATE?: string;
+  /** "true" once the issue template has three parameters: title, headlines, link (NL-15). */
+  WHATSAPP_NEWSLETTER_ISSUE_HEADLINES?: string;
+  /** The single-alert template on WhatsApp (NL-15, NL-41); empty until Meta approves it. */
+  WHATSAPP_NEWSLETTER_ALERT_TEMPLATE?: string;
 }
 
 export interface Deps {
@@ -462,6 +472,45 @@ export async function sendNewsletterConfirmations(env: Env, deps: Deps): Promise
   );
 }
 
+/**
+ * STEM Brief invitations (FR-29, NL-18): one email per invited register contact, only while the
+ * newsletter_invite switch is on (the database gives no rows otherwise). Returns how many went.
+ */
+export async function sendNewsletterInvites(env: Env, deps: Deps): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const due = await rpc<InviteDue[]>(env, deps, 'newsletter_invite_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  return drainMail(
+    due,
+    (d) => send(inviteEmail(d, site, { en, zu })),
+    (d) => rpc(env, deps, 'newsletter_invite_mailed', { p_id: d.id })
+  );
+}
+
+/**
+ * The STEM Brief to register addresses (FR-28, NL-17), only while partners_mailing_register is on,
+ * within the email cap. A refusal for good is recorded; anything else ends the run.
+ */
+export async function sendNewsletterRegister(env: Env, deps: Deps): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const send = deps.email ?? (() => sendEmail(env));
+  let sent = 0;
+  const due = await rpc<RegisterDue[]>(env, deps, 'newsletter_register_due', {
+    p_limit: NEWSLETTER_BATCH
+  });
+  for (const d of due ?? []) {
+    const r = await send(registerEmail(d, site, { en, zu }));
+    if (!r.ok && !r.final) break;
+    await rpc(env, deps, 'newsletter_outside_sent', {
+      p_issue: d.issue,
+      p_outside: d.outside,
+      p_ok: r.ok
+    });
+    if (r.ok) sent++;
+  }
+  return sent;
+}
+
 /** How many newsletter emails one run sends at most (the monthly cap is the database's). */
 export const NEWSLETTER_BATCH = 50;
 
@@ -548,6 +597,38 @@ export async function sendNewsletterWhatsApp(env: Env, deps: Deps): Promise<numb
 }
 
 /**
+ * Single alerts on WhatsApp (NL-15, NL-41): one approved template per alert to WhatsApp subscribers
+ * who ticked Alerts, only once the alert template is set up; STOP as built ends it at once.
+ */
+export async function sendNewsletterAlertsWhatsApp(env: Env, deps: Deps): Promise<number> {
+  const template = env.WHATSAPP_NEWSLETTER_ALERT_TEMPLATE;
+  if (!template || !env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const languages = (env.WHATSAPP_NEWSLETTER_LANGUAGES ?? 'en').split(',').map((l) => l.trim());
+  const due = await rpc<WhatsAppAlertDue[]>(env, deps, 'newsletter_alert_whatsapp_due', {
+    p_limit: NEWSLETTER_BATCH
+  });
+  let sent = 0;
+  for (const d of due ?? []) {
+    const r = await postTemplate(
+      env,
+      deps.fetch,
+      d.phone,
+      whatsappAlertBody(d, template, languages, site)
+    );
+    if (!r.ok && (r.error === 'not set up' || r.error === 'not a test recipient')) continue;
+    if (!r.ok && !r.final) break;
+    await rpc(env, deps, 'newsletter_alert_sent', {
+      p_alert: d.alert,
+      p_subscriber: d.subscriber,
+      p_ok: r.ok
+    });
+    if (r.ok) sent++;
+  }
+  return sent;
+}
+
+/**
  * Issues on WhatsApp (NL-d3): one template message per active WhatsApp subscriber for each issue,
  * within the WhatsApp channel's cap, only once the issue template is set up. A number refused for
  * good is recorded (the third time removes it); a failure worth another try stops the batch, and
@@ -567,7 +648,13 @@ export async function sendNewsletterIssuesWhatsApp(env: Env, deps: Deps): Promis
       env,
       deps.fetch,
       d.phone,
-      whatsappIssueBody(d, template, languages, site)
+      whatsappIssueBody(
+        d,
+        template,
+        languages,
+        site,
+        env.WHATSAPP_NEWSLETTER_ISSUE_HEADLINES === 'true'
+      )
     );
     if (!r.ok && (r.error === 'not set up' || r.error === 'not a test recipient')) continue;
     if (!r.ok && !r.final) break;

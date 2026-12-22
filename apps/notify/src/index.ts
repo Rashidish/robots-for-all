@@ -12,7 +12,10 @@ import {
   sendEnquiryMail,
   sendRoomReportMail,
   sendFoundationReportMail,
+  sendNewsletterAlertsWhatsApp,
   sendNewsletterConfirmations,
+  sendNewsletterInvites,
+  sendNewsletterRegister,
   sendNewsletterAlerts,
   sendNewsletterIssues,
   sendNewsletterIssuesWhatsApp,
@@ -49,9 +52,10 @@ export default {
         sendFoundationReportMail(env, deps),
         sendNewsletterConfirmations(env, deps),
         sendNewsletterWhatsApp(env, deps),
-        sendNewsletterIssues(env, deps),
+        sendNewsletterIssues(env, deps).then(() => sendNewsletterRegister(env, deps)),
+        sendNewsletterInvites(env, deps),
         sendNewsletterAlerts(env, deps),
-        sendNewsletterIssuesWhatsApp(env, deps)
+        sendNewsletterIssuesWhatsApp(env, deps).then(() => sendNewsletterAlertsWhatsApp(env, deps))
       ])
     );
   }
