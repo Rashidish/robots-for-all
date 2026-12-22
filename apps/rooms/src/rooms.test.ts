@@ -404,3 +404,57 @@ describe('room length (modules MOD-g4a)', () => {
     expect(short.closed).toEqual(['thandi']);
   });
 });
+
+describe('a parent listening (BT-25, BT-D3)', () => {
+  const KID = '33333333-3333-4333-8333-333333333333';
+
+  it('asks the database as the parent, then the room, which alone lets them listen', async () => {
+    const seen: Request[] = [];
+    const { e, fetcher, forwarded } = env(
+      { status: 200, body: { user: 'parent-1', children: [KID] } },
+      seen
+    );
+    const res = await handle(post('/rooms/listen', { room: ROOM }), e, { fetch: fetcher });
+    expect(res.status).toBe(200);
+    expect(seen[0]?.url).toBe('https://db.example/rest/v1/rpc/room_voice_listen');
+    expect(seen[0]?.headers.get('authorization')).toBe(`Bearer ${SESSION}`);
+    expect(await seen[0]?.json()).toEqual({ p_room: ROOM });
+    expect(forwarded[0]?.method).toBe('POST');
+    expect(JSON.parse(forwarded[0]?.headers.get('x-rooms-listen') ?? '')).toEqual({
+      user: 'parent-1',
+      children: [KID]
+    });
+  });
+
+  it('refused by the database, or with no child of theirs: the room is never asked', async () => {
+    const no = env({
+      status: 403,
+      body: { message: 'you can listen only where your own child is' }
+    });
+    const res = await handle(post('/rooms/listen', { room: ROOM }), no.e, { fetch: no.fetcher });
+    expect(res.status).toBe(403);
+    expect(no.forwarded).toHaveLength(0);
+    const none = env({ status: 200, body: { user: 'parent-1', children: [] } });
+    expect(
+      (await handle(post('/rooms/listen', { room: ROOM }), none.e, { fetch: none.fetcher })).status
+    ).toBe(403);
+    expect(
+      (await handle(post('/rooms/listen', { room: 'nope' }), none.e, { fetch: none.fetcher }))
+        .status
+    ).toBe(400);
+    expect(none.forwarded).toHaveLength(0);
+  });
+
+  it('a WebSocket can’t carry the listen header into the room', async () => {
+    const { e, fetcher, forwarded } = env({ status: 200, body: {} });
+    const ticket = await sign(e.ROOM_KEY, 'ticket', { room: ROOM, exp: 9_999_999_999 });
+    await handle(
+      new Request(`https://robotsforall.org.za/rooms/ws/${ROOM}?ticket=${ticket}`, {
+        headers: { upgrade: 'websocket', 'x-rooms-listen': '{"user":"x","children":["y"]}' }
+      }),
+      e,
+      { fetch: fetcher }
+    );
+    expect(forwarded[0]?.headers.get('x-rooms-listen')).toBeNull();
+  });
+});

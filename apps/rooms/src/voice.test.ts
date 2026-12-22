@@ -14,13 +14,20 @@ const env: VoiceEnv = {
   LIVEKIT_API_SECRET: 'secret-secret-secret-secret-secret'
 };
 
-function setUp(answers: Record<string, unknown>[], over: Partial<VoiceEnv> = {}) {
+function setUp(
+  answers: Record<string, unknown>[],
+  over: Partial<VoiceEnv> = {},
+  asks: string[] = []
+) {
   let clock = 1_000_000;
   const calls: { url: string; body: Record<string, unknown> }[] = [];
   const out: { to: string; m: VoiceOut }[] = [];
   const fetchFake = (async (url: string, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
     calls.push({ url, body });
+    if (url.endsWith('/room_voice_ask')) {
+      return new Response(JSON.stringify({ state: asks.shift() ?? 'waiting' }), { status: 200 });
+    }
     if (url.endsWith('/room_voice_check')) {
       const a = answers.shift() ?? { allowed: true, why: null, max_minutes: 30, used_minutes: 0 };
       return new Response(JSON.stringify(a), { status: 200 });
@@ -139,6 +146,87 @@ describe('Build together voice (BT-B2)', () => {
       await t.voice.ask('kim', kids);
       expect(t.out).toEqual([{ to: 'kim', m: { t: 'voice_off', why } }]);
     }
+  });
+
+  it('children’s rooms: only approved children talk; others ask their own parent (BT-D3)', async () => {
+    const kids = { learners: ['kim', 'lee'], adults: ['tess'] };
+    const ok = (approved: string[]) => ({
+      allowed: true,
+      why: null,
+      max_minutes: 30,
+      used_minutes: 0,
+      children: true,
+      approved
+    });
+    const s = setUp([ok([]), ok([]), ok([]), ok(['kim']), ok(['kim'])], {}, ['waiting', 'no']);
+    // Lee isn't approved: the ask goes to her parent, and she hears where it stands.
+    await s.voice.ask('lee', kids);
+    expect(s.calls.find((c) => c.url.endsWith('/room_voice_ask'))?.body).toEqual({
+      p_room: ROOM,
+      p_learner: 'lee'
+    });
+    expect(s.out).toEqual([{ to: 'lee', m: { t: 'voice_wait', state: 'waiting' } }]);
+    await s.voice.ask('lee', kids);
+    expect(s.out.at(-1)).toEqual({ to: 'lee', m: { t: 'voice_wait', state: 'no' } });
+    // The teacher never talks in a children's room.
+    await s.voice.ask('tess', kids);
+    expect(s.out.at(-1)).toEqual({ to: 'tess', m: { t: 'voice_off', why: 'adult' } });
+    expect(s.voice.on).toBe(false);
+    // Kim's parent said yes: she gets a token; Lee still builds with picture messages.
+    await s.voice.ask('kim', kids);
+    expect(s.out.find((o) => o.m.t === 'voice_token')?.to).toBe('kim');
+    expect(s.voice.on).toBe(true);
+    // Kim's minutes for today run out: she stops, the media server drops her, voice ends.
+    const t = setUp([ok(['kim']), ok([])]);
+    await t.voice.ask('kim', kids);
+    t.tick(60_000);
+    await t.voice.tick(kids);
+    expect(t.out).toContainEqual({ to: 'kim', m: { t: 'voice_off', why: 'child_time' } });
+    expect(t.calls.some((c) => c.url.endsWith('/RemoveParticipant'))).toBe(true);
+    expect(t.voice.on).toBe(false);
+  });
+
+  it('a parent listens, muted, only while their child is in the room (BT-25)', async () => {
+    const ok = {
+      allowed: true,
+      why: null,
+      max_minutes: 30,
+      used_minutes: 0,
+      children: true,
+      approved: ['kim']
+    };
+    const s = setUp([ok, ok, ok]);
+    const here = { learners: ['kim', 'lee'], adults: [] };
+    expect(await s.voice.listen({ user: 'pat', children: ['zed'] }, here)).toEqual({
+      ok: false,
+      why: 'not_here'
+    });
+    const r = await s.voice.listen({ user: 'pat', children: ['kim'] }, here);
+    if (!r.ok) throw new Error('no token');
+    const [, payload] = r.token.split('.');
+    const claims = JSON.parse(atob((payload ?? '').replace(/-/g, '+').replace(/_/g, '/'))) as {
+      video: { canPublish: boolean; hidden?: boolean; canSubscribe: boolean };
+    };
+    expect(claims.video.canPublish).toBe(false);
+    expect(claims.video.canSubscribe).toBe(true);
+    expect(r.identity).not.toContain('pat');
+    expect(s.out).toEqual([{ to: '*', m: { t: 'listening', on: true } }]);
+    expect(s.voice.listening).toBe(true);
+    // Kim leaves: her parent stops listening, and every phone hears so.
+    await s.voice.changed({ learners: ['lee'], adults: [] }, 'kim');
+    expect(s.out.at(-1)).toEqual({ to: '*', m: { t: 'listening', on: false } });
+    expect(s.calls.some((c) => c.url.endsWith('/RemoveParticipant'))).toBe(true);
+    // Not in an adults' or family room (no approved list), and not without a media server.
+    const f = setUp([{ allowed: true, why: null, max_minutes: 30, used_minutes: 0 }]);
+    expect(await f.voice.listen({ user: 'pat', children: ['kim'] }, here)).toEqual({
+      ok: false,
+      why: 'off'
+    });
+    const n = setUp([], { LIVEKIT_URL: '' });
+    expect(await n.voice.listen({ user: 'pat', children: ['kim'] }, here)).toEqual({
+      ok: false,
+      why: 'unavailable'
+    });
   });
 
   it('someone joining who changes the answer ends voice for everyone', async () => {

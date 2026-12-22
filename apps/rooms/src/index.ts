@@ -5,7 +5,7 @@
 // memory while people are in it and is gone when they leave. Voice (BT-B) is in voice.ts.
 import { type Env, handle, roomCheck, roomClosed, type Ticket } from './handler';
 import { Room } from './room';
-import { Voice } from './voice';
+import { type Listen, Voice } from './voice';
 
 interface Socket {
   accept(): void;
@@ -37,7 +37,10 @@ export class RoomObject {
     this.env = env;
   }
 
-  fetch(request: Request): Response {
+  fetch(request: Request): Response | Promise<Response> {
+    // A parent asking to listen (BT-25): only ever a POST from this service's own handler.
+    const listen = request.method === 'POST' ? request.headers.get('x-rooms-listen') : null;
+    if (listen !== null) return this.listen(listen);
     let ticket: Ticket;
     try {
       ticket = JSON.parse(request.headers.get('x-rooms-member') ?? '') as Ticket;
@@ -107,6 +110,7 @@ export class RoomObject {
       // A rejoin replaces the old connection (BT-12).
       this.sockets.get(ticket.id)?.close(4000, 'replaced');
       this.sockets.set(ticket.id, server);
+      if (this.voice?.listening) server.send(JSON.stringify({ t: 'listening', on: true }));
       this.voiceChanged();
       server.addEventListener('message', (event) => {
         if (typeof event.data === 'string') this.room?.message(ticket.id, event.data);
@@ -122,6 +126,26 @@ export class RoomObject {
       server.addEventListener('error', gone);
     }
     return new Response(null, { status: 101, webSocket: client } as ResponseInit);
+  }
+
+  /** A parent listens, muted, while one of their children is in the room (BT-25). */
+  private async listen(raw: string): Promise<Response> {
+    const json = (status: number, body: object) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
+      });
+    let who: Listen;
+    try {
+      who = JSON.parse(raw) as Listen;
+    } catch {
+      return json(400, { error: 'listen' });
+    }
+    if (!this.room || !this.voice) return json(404, { error: 'not_here' });
+    const result = await this.voice.listen(who, this.room.present());
+    return result.ok
+      ? json(200, { url: result.url, token: result.token, identity: result.identity })
+      : json(result.why === 'unavailable' ? 503 : 403, { error: result.why });
   }
 
   /** Ends the room, or takes a child out, when a switch has been turned off since they joined. */

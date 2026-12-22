@@ -6,6 +6,10 @@
 //   POST /rooms/qr      {kind, circle, room}, same session: a room QR code that lasts 10 minutes
 //        (BT-2). Scanning it still goes through /rooms/ticket, so only the circle can join.
 //   GET  /rooms/ws/<room>?ticket=…  the WebSocket into the room's Durable Object.
+//   POST /rooms/listen  {room}, with a parent's own session (BT-25, BT-D3): the database
+//        (room_voice_listen) says which of their children belong to the room's group; the room
+//        lets them listen, muted, while one of those children is in it. The reply is a
+//        subscribe-only media server token, or why not.
 // Browsers can't send headers with a WebSocket, so the session is checked when the ticket is made
 // and the ticket (signed with ROOM_KEY) carries who it is for.
 
@@ -251,6 +255,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     const stub = env.ROOMS.get(env.ROOMS.idFromName(ticket.room));
     const headers = new Headers(request.headers);
     headers.set('x-rooms-member', JSON.stringify(ticket));
+    // Only this service asks a room to let a parent listen (POST, below).
+    headers.delete('x-rooms-listen');
     return stub.fetch(new Request(request.url, { method: 'GET', headers }));
   }
 
@@ -302,6 +308,39 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       circle,
       ticket: await sign(env.ROOM_KEY, 'ticket', ticket)
     });
+  }
+
+  if (url.pathname === '/rooms/listen') {
+    const room = body['room'];
+    if (typeof room !== 'string' || !UUID.test(room)) return reply(400);
+    const res = await deps.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/room_voice_listen`, {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        authorization: `Bearer ${session}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({ p_room: room })
+    });
+    const text = await res.text();
+    const who: unknown = text ? JSON.parse(text) : null;
+    if (!res.ok) {
+      const message = String((who as { message?: unknown } | null)?.message ?? 'database error');
+      return reply(res.status === 401 ? 401 : 403, { error: message });
+    }
+    const w = who as { user?: unknown; children?: unknown } | null;
+    const children = Array.isArray(w?.children)
+      ? w.children.filter((c): c is string => typeof c === 'string' && UUID.test(c))
+      : [];
+    if (typeof w?.user !== 'string' || children.length === 0)
+      return reply(403, { error: 'listen' });
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(room));
+    return stub.fetch(
+      new Request('https://rooms.internal/listen', {
+        method: 'POST',
+        headers: { 'x-rooms-listen': JSON.stringify({ user: w.user, children }) }
+      })
+    );
   }
 
   if (url.pathname === '/rooms/qr') {

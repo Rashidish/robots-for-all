@@ -4,6 +4,11 @@
 // minutes as they pass, and ends voice for everyone (the media server room is deleted) on Report,
 // a switch turned off, someone joining who changes the answer, or the time cap.
 //
+// Children in a class or team room (BT-D3, build together §2a): each child talks only once their
+// own parent said yes for this room (Ask to talk, room_voice_ask); the others keep picture
+// messages. Adults never talk there. A parent of a child in the room may listen, muted, and
+// everyone sees "A parent is listening".
+//
 // Nothing is recorded, stored or transcribed (BT-15): audio goes phone to media server to phone.
 // The media server never sees a learner id or a name: each person's identity there is a keyed
 // hash of the room and their id, and the phones learn whose it is from the room's own state.
@@ -38,7 +43,16 @@ export type VoiceWhy =
   // a child present has no parent consent on file, or a child present has used today's minutes.
   | 'teacher'
   | 'consent'
-  | 'child_time';
+  | 'child_time'
+  // Children's rooms (BT-D3): the school switched children's voice off, or an adult asked to talk
+  // (adults listen only, and only a child's own parent).
+  | 'school'
+  | 'adult';
+
+/** Where a child's Ask to talk stands (room_voice_ask, migration 0376). */
+export type AskState =
+  'waiting' | 'no' | 'consent' | 'school' | 'children' | 'closed' | 'child_time';
+const ASK_STATES = new Set<string>(['waiting', 'no', 'consent', 'school', 'children', 'closed']);
 
 export interface VoiceCheck {
   allowed: boolean;
@@ -47,6 +61,8 @@ export interface VoiceCheck {
   usedMinutes: number;
   /** Children are talking (BT-C): every phone shows the 🔴 sign, and their minutes are counted. */
   children: boolean;
+  /** A children's room (BT-D3): the children present who may talk. Null: everyone present may. */
+  approved: string[] | null;
 }
 
 export interface Present {
@@ -72,7 +88,9 @@ const WHYS = new Set<string>([
   'unavailable',
   'teacher',
   'consent',
-  'child_time'
+  'child_time',
+  'school',
+  'adult'
 ]);
 
 async function serviceRpc(
@@ -114,7 +132,11 @@ export async function voiceCheck(
     why: allowed ? null : ((why as VoiceWhy | null) ?? 'closed'),
     maxMinutes: Number(body?.['max_minutes'] ?? 0) || 0,
     usedMinutes: Number(body?.['used_minutes'] ?? 0) || 0,
-    children: allowed && body?.['children'] === true
+    children: allowed && body?.['children'] === true,
+    approved:
+      allowed && Array.isArray(body?.['approved'])
+        ? (body['approved'] as unknown[]).filter((x): x is string => typeof x === 'string')
+        : null
   };
 }
 
@@ -142,7 +164,21 @@ export type VoiceOut =
       /** Children are talking: the teacher can listen in, and every phone shows the 🔴 sign. */
       children: boolean;
     }
-  | { t: 'voice_off'; why: VoiceWhy };
+  | { t: 'voice_off'; why: VoiceWhy }
+  /** BT-D3: the child's Ask to talk went to their parent, or the parent said no, and so on. */
+  | { t: 'voice_wait'; state: AskState }
+  /** BT-25: whether a parent is listening now; every phone in the room shows it. */
+  | { t: 'listening'; on: boolean };
+
+/** A parent's request to listen (BT-25), from room_voice_listen: who, and their children. */
+export interface Listen {
+  user: string;
+  children: string[];
+}
+
+export type ListenResult =
+  | { ok: true; url: string; token: string; identity: string }
+  | { ok: false; why: 'unavailable' | 'off' | 'not_here' };
 
 /** How the controller talks to the room's phones (the Durable Object's sockets). */
 export interface VoiceWire {
@@ -162,6 +198,8 @@ export class Voice {
   private children = false;
   /** The people holding a token, by member id, with their media server identity. */
   private readonly talkers = new Map<string, string>();
+  /** Parents listening (BT-25), by user id: their media server identity and their children. */
+  private readonly listeners = new Map<string, { identity: string; children: string[] }>();
   private queue: Promise<unknown> = Promise.resolve();
   private readonly env: VoiceEnv;
   private readonly deps: VoiceDeps;
@@ -206,6 +244,30 @@ export class Voice {
         if (check.why === 'reported' || check.why === 'time') this.ended = check.why;
         return;
       }
+      if (check.approved !== null && !check.approved.includes(member)) {
+        // A children's room (BT-D3): an adult never talks; a child asks their own parent.
+        if (!present.learners.includes(member)) {
+          return this.wire.send(member, { t: 'voice_off', why: 'adult' });
+        }
+        let state: AskState;
+        try {
+          const a = (await serviceRpc(this.env, this.deps, 'room_voice_ask', {
+            p_room: this.room,
+            p_learner: member
+          })) as Record<string, unknown> | null;
+          const s = a?.['state'];
+          // Yes, but not approved now: today's minutes are used up.
+          state =
+            s === 'yes'
+              ? 'child_time'
+              : typeof s === 'string' && ASK_STATES.has(s)
+                ? (s as AskState)
+                : 'closed';
+        } catch {
+          return this.wire.send(member, { t: 'voice_off', why: 'unavailable' });
+        }
+        return this.wire.send(member, { t: 'voice_wait', state });
+      }
       const identity = await voiceIdentity(this.env.ROOM_KEY, this.room, member);
       const token = await joinToken({
         apiKey: this.env.LIVEKIT_API_KEY ?? '',
@@ -244,6 +306,7 @@ export class Voice {
   changed(present: Present, gone?: string): Promise<void> {
     return this.serial(async () => {
       if (gone) this.talkers.delete(gone);
+      await this.dropListeners(present);
       if (!this.on) return;
       const check = await this.recheck(present);
       // Still on: everyone (a newcomer too) hears who holds a token and the time left.
@@ -324,7 +387,95 @@ export class Voice {
       return null;
     }
     this.children = check.children;
+    if (check.approved !== null) {
+      // BT-D3: a child no longer approved (today's minutes used up) stops talking; the rest go on.
+      const approved = check.approved;
+      for (const [member, identity] of [...this.talkers]) {
+        if (approved.includes(member)) continue;
+        this.talkers.delete(member);
+        await this.removeFromMedia(identity);
+        this.wire.send(member, { t: 'voice_off', why: 'child_time' });
+      }
+      if (this.talkers.size === 0) {
+        await this.stop('closed');
+        return null;
+      }
+    }
     return check;
+  }
+
+  /**
+   * A parent asks to listen (BT-25). Only in a children's room where voice may be on, only while
+   * one of their own children is in it; muted (subscribe only) and hidden on the media server,
+   * while every phone in the room shows "A parent is listening".
+   */
+  listen(who: Listen, present: Present): Promise<ListenResult> {
+    return this.serial(async (): Promise<ListenResult> => {
+      if (!this.configured) return { ok: false, why: 'unavailable' };
+      if (this.ended || !who.children.some((c) => present.learners.includes(c))) {
+        return { ok: false, why: this.ended ? 'off' : 'not_here' };
+      }
+      let check: VoiceCheck;
+      try {
+        check = await voiceCheck(this.env, this.deps, this.room, present);
+      } catch {
+        return { ok: false, why: 'unavailable' };
+      }
+      if (!check.allowed || check.approved === null) return { ok: false, why: 'off' };
+      const identity = await voiceIdentity(this.env.ROOM_KEY, this.room, `listen.${who.user}`);
+      const token = await joinToken({
+        apiKey: this.env.LIVEKIT_API_KEY ?? '',
+        apiSecret: this.env.LIVEKIT_API_SECRET ?? '',
+        identity,
+        name: '',
+        role: 'observer',
+        room: voiceRoomName(this.room),
+        now: this.now(),
+        ttlSeconds: VOICE_TOKEN_SECONDS
+      });
+      const was = this.listeners.size > 0;
+      this.listeners.set(who.user, { identity, children: who.children });
+      if (!was) this.wire.broadcast({ t: 'listening', on: true });
+      return { ok: true, url: this.env.LIVEKIT_URL ?? '', token, identity };
+    });
+  }
+
+  /** Whether a parent is listening now, for a phone that has just joined. */
+  get listening(): boolean {
+    return this.listeners.size > 0;
+  }
+
+  /** A parent whose children have all left stops listening (BT-25). */
+  private async dropListeners(present: Present): Promise<void> {
+    if (this.listeners.size === 0) return;
+    for (const [user, l] of [...this.listeners]) {
+      if (l.children.some((c) => present.learners.includes(c))) continue;
+      this.listeners.delete(user);
+      await this.removeFromMedia(l.identity);
+    }
+    if (this.listeners.size === 0) this.wire.broadcast({ t: 'listening', on: false });
+  }
+
+  /** Ends one person's media server connection (their token alone would last 10 minutes). */
+  private async removeFromMedia(identity: string): Promise<void> {
+    if (!this.configured) return;
+    try {
+      const name = voiceRoomName(this.room);
+      const token = await adminToken({
+        apiKey: this.env.LIVEKIT_API_KEY ?? '',
+        apiSecret: this.env.LIVEKIT_API_SECRET ?? '',
+        room: name,
+        now: this.now()
+      });
+      const base = (this.env.LIVEKIT_URL ?? '').replace(/^ws/, 'http').replace(/\/+$/, '');
+      await this.deps.fetch(`${base}/twirp/livekit.RoomService/RemoveParticipant`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ room: name, identity })
+      });
+    } catch {
+      // Their token runs out within 10 minutes; voice for them is already off here.
+    }
   }
 
   private async stop(why: VoiceWhy): Promise<void> {
@@ -333,7 +484,11 @@ export class Voice {
     this.children = false;
     this.talkers.clear();
     this.wire.broadcast({ t: 'voice_off', why });
-    if (wasOn && this.configured) await this.deleteMediaRoom();
+    // Listening goes with voice (BT-25): the media room is deleted for everyone.
+    const listened = this.listeners.size > 0;
+    this.listeners.clear();
+    if (listened) this.wire.broadcast({ t: 'listening', on: false });
+    if ((wasOn || listened) && this.configured) await this.deleteMediaRoom();
   }
 
   /** Ends every connection on the media server at once (tokens alone would last 10 minutes). */
