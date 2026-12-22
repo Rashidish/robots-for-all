@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.53 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.54 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -239,6 +239,15 @@ To report active users by place, our sign-in service reads the area Cloudflare d
 
 **Added (owner, 2026-12-20; IR-36 to IR-41):** devices that aren't signed in are counted once a month (visited, active, registered) using a note kept only in the browser's own storage, and lesson and tool use and learning actions are sent as one daily batch of counts with no ID. Physical boards are counted by reading a board's ID, scrambling it with a code that changes monthly, counting distinct values on the server and then deleting the values and the code; expansion boards are counted by the driver flashed with them. **For the lawyer:** whether the browser note needs consent or a cookie-style notice under POPIA or ECTA (it is never sent); whether a monthly scrambled board ID, deleted after counting, is personal information; the privacy notice wording for all of these counts.
 
+### 3.15 Children's voice: parents as the one accountable adult (build together §2a, owner 2026-12-22)
+
+Changes the design the `children_voice` switch was built for: the teacher no longer switches voice on or listens in. Each session's voice is approved by the child's own parent; parents of children in the room may listen, muted, with "A parent is listening" shown; reports go to the parents and our safeguarding team; the school can only switch voice off. Questions for the lawyer:
+
+1. Is parent approval per session (with standing consent) enough for children to talk to classmates with no teacher present, including in a school's class circle?
+2. May a parent listen to other people's children in the room, given each parent consented to that in the same wording? Draft wording: *"Let my child talk by voice in Build together with classmates whose parents also agreed. I'll be asked each time. Parents of children in the room may listen; nobody can record."*
+3. What duty stays with the school when voice happens in its class circle outside school hours, and should its off switch default to off during school hours?
+4. Does our safeguarding team need a written process and timeline for reports (POPIA and child protection)?
+
 ### 3.14 Build together mock-up video (owner exception, 2026-12-21; build together §6a)
 
 The mock-up video shows children's voice in Build together (teacher-enabled, *Your teacher can listen*, push to talk, *Report*) while `children_voice` is off. Every frame is labelled "Mock-up · voice not yet available", captions only, no children's voices in the audio, and it stays internal until the lawyer's sign-off on `children_voice` is recorded. Question for the lawyer: once signed off, may it be shown publicly with the label, and is any further wording needed (for example on consent and that sessions are never recorded)?
@@ -334,3 +343,4 @@ Questions for the lawyer:
 
 | 0.52 | 2026-12-21 | §3.13: hosts' own money, co-hosts, invoices (no splits) and card payments (EV-72 to EV-79) |
 | 0.53 | 2026-12-21 | §3.14: Build together mock-up video (owner exception) |
+| 0.54 | 2026-12-22 | §3.15: children's voice with parents as the one accountable adult (build together §2a) |
