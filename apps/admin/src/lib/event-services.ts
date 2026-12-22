@@ -57,3 +57,18 @@ export function packageId(name: string): string | null {
     .slice(0, 40);
   return /^[a-z][a-z0-9_]{1,39}$/.test(id) ? id : null;
 }
+
+/**
+ * Who an item's own price is for (EV-FO-b3b, migration 0380), from the form's choice:
+ * "kind:<kind of organiser>" or "org:<organisation id>".
+ */
+export function parsePriceFor(
+  value: string
+): { ok: true; organiser: string | null; org: string | null } | { ok: false } {
+  const [what, id = ''] = value.split(':', 2);
+  if (what === 'kind' && DISCOUNT_KINDS.some(([k]) => k === id))
+    return { ok: true, organiser: id, org: null };
+  if (what === 'org' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id))
+    return { ok: true, organiser: null, org: id };
+  return { ok: false };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { itemName, packageId, parseDiscount, parsePrice } from './event-services';
+import { itemName, packageId, parseDiscount, parsePrice, parsePriceFor } from './event-services';
 
 describe('event services forms', () => {
   it('reads a price: free needs no amount, the others need rand', () => {
@@ -26,5 +26,16 @@ describe('event services forms', () => {
     expect(packageId('Starter pack!')).toBe('starter_pack');
     expect(packageId('9')).toBeNull();
     expect(itemName('qr_check_in')).toBe('Qr check in');
+  });
+});
+
+describe('prices for a kind of organiser or an organisation (EV-FO-b3b)', () => {
+  it('reads who the price is for', () => {
+    expect(parsePriceFor('kind:school')).toEqual({ ok: true, organiser: 'school', org: null });
+    const id = '00000000-0000-4000-8000-000000000011';
+    expect(parsePriceFor(`org:${id}`)).toEqual({ ok: true, organiser: null, org: id });
+    expect(parsePriceFor('kind:official')).toEqual({ ok: false });
+    expect(parsePriceFor('org:nope')).toEqual({ ok: false });
+    expect(parsePriceFor('')).toEqual({ ok: false });
   });
 });
