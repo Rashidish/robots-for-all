@@ -142,3 +142,72 @@ test('someone registered on the phone sees the 6th Junior lesson whole (AP-a2b1)
   await expect(page.locator('.lesson-body')).toBeVisible();
   await expect(page.getByTestId('junior-try-gate')).toBeHidden();
 });
+
+test('the 6th Junior mission shows the picture gate; the first five open (AP-a2b2)', async ({
+  page
+}) => {
+  await page.goto('/junior/code/');
+  const missions = page.locator('nav.missions button');
+  await expect(missions.nth(5)).toBeVisible();
+  await missions.nth(4).click();
+  await expect(page.getByTestId('junior-try-panel')).toHaveCount(0);
+  await missions.nth(5).click();
+  const panel = page.getByTestId('junior-try-panel');
+  await expect(panel.getByRole('heading', { name: 'Ask a grown-up' })).toBeVisible();
+  await expect(page.locator('p.task')).toHaveCount(0);
+  await expect(page.getByTestId('junior-try-register')).toHaveAttribute('href', '/account/');
+  await missions.nth(0).click();
+  await expect(page.getByTestId('junior-try-panel')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});
+
+test('Junior stories: Say no stays open, the 7th asks for a grown-up (AP-a2b2)', async ({
+  page
+}) => {
+  await page.goto('/junior/stories/');
+  const picker = page.locator('.picker button');
+  await expect(picker.nth(6)).toBeVisible();
+  await picker.nth(5).click();
+  await expect(page.getByTestId('junior-try-panel')).toHaveCount(0);
+  await picker.nth(6).click();
+  await expect(page.getByTestId('junior-try-panel')).toBeVisible();
+  await expect(page.locator('svg.stage')).toHaveCount(0);
+});
+
+test('someone registered on the phone has every mission (AP-a2b2)', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('rfa-session', JSON.stringify({ userId: 'u-test' }))
+  );
+  await page.goto('/junior/code/');
+  await page.locator('nav.missions button').nth(5).click();
+  await expect(page.locator('p.task')).toBeVisible();
+  await expect(page.getByTestId('junior-try-panel')).toHaveCount(0);
+});
+
+test('a learner signed in on the phone has every mission (AP-a2b2)', async ({ page }) => {
+  await page.goto('/junior/code/');
+  // A learner's session as sign-in keeps it (ADR-0013: IndexedDB rfa-learners).
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('rfa-learners', 1);
+        req.onupgradeneeded = () =>
+          req.result.createObjectStore('sessions', { keyPath: 'learnerId' });
+        req.onsuccess = () => {
+          const tx = req.result.transaction('sessions', 'readwrite');
+          tx.objectStore('sessions').put({
+            learnerId: 'l-test',
+            nickname: 'Test',
+            avatar: 'sun',
+            token: 't',
+            expiresAt: Date.now() / 1000 + 86400
+          });
+          tx.oncomplete = () => resolve();
+        };
+      })
+  );
+  await page.reload();
+  await page.locator('nav.missions button').nth(5).click();
+  await expect(page.locator('p.task')).toBeVisible();
+  await expect(page.getByTestId('junior-try-panel')).toHaveCount(0);
+});
