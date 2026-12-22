@@ -1,5 +1,5 @@
 // Event builder EV-71 (EV-FO-b2): follow a team. On the Follow page a signed-in adult picks a team
-// by its nickname; the database writes its news to their in-app inbox (migration 0378): its next
+// by its nickname; the database writes its news to their in-app inbox (migration 0379): its next
 // run on a table, a scored run, its next match, how a match went, and the confirmed results. The
 // note's body is a small JSON object; this reads it and puts it into words. Nicknames only: a name
 // waiting for a moderator is null and shows as "Team from <school>", as on the leaderboard.

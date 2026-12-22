@@ -3,7 +3,7 @@
 // as leaving our site); the results once confirmed; the last news kept with "as at" when the
 // connection drops; and a plain message when following is switched off for the event. EV-FO-b1
 // (migration 0357): the organiser's announcements for everyone, the organiser's form checked
-// on the page, and one anonymous count of the opening. EV-FO-b2 (migration 0378): a signed-in
+// on the page, and one anonymous count of the opening. EV-FO-b2 (migration 0379): a signed-in
 // adult follows a team by its nickname; signed out, the page says to sign in.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';

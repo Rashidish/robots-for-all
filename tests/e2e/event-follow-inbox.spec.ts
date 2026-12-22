@@ -1,4 +1,4 @@
-// Follow a team (EV-FO-b2; migration 0378) on a 360 px phone: an adult who isn't a parent but
+// Follow a team (EV-FO-b2; migration 0379) on a 360 px phone: an adult who isn't a parent but
 // follows a team sees its notes in the inbox on Your account, in words, nicknames only (a name
 // waiting for a moderator as "Team from <school>"), each linking back to the event's Follow page.
 // /db/ is faked; the database writes the notes (packages/db event-follow-teams tests).

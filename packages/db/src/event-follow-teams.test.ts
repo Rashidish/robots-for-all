@@ -1,4 +1,4 @@
-// Follow a team (migration 0378; event builder EV-71, EV-FO-b2): a signed-in adult who may see an
+// Follow a team (migration 0379; event builder EV-71, EV-FO-b2): a signed-in adult who may see an
 // event's leaderboard follows a team and gets its next run or match and its results in the in-app
 // inbox, once each, nicknames only, never by WhatsApp, SMS or email.
 import { beforeEach, describe, expect, it } from 'vitest';
