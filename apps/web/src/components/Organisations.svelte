@@ -26,6 +26,8 @@
   import OrgBoards from './OrgBoards.svelte';
   import OrgModules from './OrgModules.svelte';
   import ClassModules from './ClassModules.svelte';
+  import PartnerRegister from './PartnerRegister.svelte';
+  import { registerOpen, setRegister, tickText } from '../partners/register';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -123,6 +125,9 @@
   let qr = $state<Record<string, string>>({});
   let loading = $state(true);
   let busy = $state(false);
+  // FR-b3a: the optional partners register tick for an outside organiser (FR-16a).
+  let partnerOpen = $state(false);
+  let partnerTick = $state(false);
   let message = $state('');
   let error = $state('');
   let copied = $state('');
@@ -355,6 +360,7 @@
   }
 
   onMount(async () => {
+    void registerOpen(client).then((open) => (partnerOpen = open));
     try {
       await load();
     } catch {
@@ -403,6 +409,13 @@
         await client.rpc('set_organisation_place', placeArgs(id, form));
       }
       message = t('account_org_registered_ok');
+      if (id && form.kind === 'organiser' && partnerOpen && partnerTick) {
+        // Signed up already: a refused tick only says so (it can be ticked later in settings).
+        await setRegister(client, id, true).catch(() => {
+          message = `${message} ${t('account_partner_register_error')}`;
+        });
+      }
+      partnerTick = false;
       form = { ...form, name: '', emis: '', registerNo: '', quintile: '', area: '' };
       await load();
     });
@@ -852,6 +865,9 @@
           <OrgModules {client} {labels} orgId={org.id} />
           <OrgLimits {client} {labels} orgId={org.id} />
           <OrgBoards {client} {labels} orgId={org.id} />
+          {#if org.kind === 'organiser'}
+            <PartnerRegister {client} {labels} orgId={org.id} name={org.name} />
+          {/if}
         {/if}
         {#if formal && org.kind === 'school'}
           <FormalEnrolment {client} {labels} orgId={org.id} verified={org.verified} />
@@ -980,6 +996,13 @@
         {:else if form.kind === 'organiser'}
           <label for="org-reg">{t('account_org_register_no')}</label>
           <input id="org-reg" required maxlength="40" bind:value={form.registerNo} />
+          {#if partnerOpen}
+            <label class="check">
+              <input type="checkbox" bind:checked={partnerTick} />
+              {tickText(labels, form.name)}
+            </label>
+            <p class="muted">{t('account_partner_register_optional')}</p>
+          {/if}
         {:else}
           <label class="check">
             <input type="checkbox" bind:checked={form.registered} />
