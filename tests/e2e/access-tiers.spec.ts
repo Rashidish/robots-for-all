@@ -101,3 +101,44 @@ test('without the preview flag the switch keeps the gate off', async ({ browser 
   await expect(page.locator('.lesson-body')).toBeVisible();
   await context.close();
 });
+
+test('the 6th Junior lesson shows the Junior picture gate (AP-a2b1)', async ({ page }) => {
+  await page.goto('/junior/build/');
+  const hrefs = await page
+    .locator('#junior-grades a[href^="/lessons/"]')
+    .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+  const junior = [...new Set(hrefs)];
+  expect(junior.length).toBeGreaterThan(5);
+
+  await page.goto(junior[0] ?? '/');
+  await expect(page.getByTestId('junior-try-gate')).toHaveCount(0);
+
+  await page.goto(junior[5] ?? '/');
+  const gate = page.getByTestId('junior-try-gate');
+  await expect(gate.getByRole('heading', { name: 'Ask a grown-up' })).toBeVisible();
+  await expect(gate.getByTestId('junior-try-say')).toBeVisible();
+  // No grown-ups' gate here, and the lesson's steps are hidden; the title stays.
+  await expect(page.getByTestId('try-gate')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('.lesson-body')).toBeHidden();
+  // The grown-up's ways in sit in the held corner, not on the screen.
+  await expect(page.getByTestId('junior-try-register')).toHaveAttribute('href', '/account/');
+  await expect(page.getByTestId('junior-try-register')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});
+
+test('someone registered on the phone sees the 6th Junior lesson whole (AP-a2b1)', async ({
+  page
+}) => {
+  await page.goto('/junior/build/');
+  const hrefs = await page
+    .locator('#junior-grades a[href^="/lessons/"]')
+    .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+  const junior = [...new Set(hrefs)];
+  await page.addInitScript(() =>
+    localStorage.setItem('rfa-session', JSON.stringify({ userId: 'u-test' }))
+  );
+  await page.goto(junior[5] ?? '/');
+  await expect(page.locator('.lesson-body')).toBeVisible();
+  await expect(page.getByTestId('junior-try-gate')).toBeHidden();
+});
