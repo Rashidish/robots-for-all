@@ -8,11 +8,16 @@ import {
   recordDatabaseFigures,
   sendDistrictMail,
   queueLiveReminders,
+  queueTeamNotes,
   sendDue,
   sendEnquiryMail,
   sendRoomReportMail,
   sendFoundationReportMail,
+<<<<<<< HEAD
   sendNewsletterAlertsWhatsApp,
+=======
+  sendFundersDigest,
+>>>>>>> origin/claude/nl-f
   sendNewsletterConfirmations,
   sendNewsletterInvites,
   sendNewsletterRegister,
@@ -41,6 +46,7 @@ export default {
           : queueLiveReminders(env, deps)
               .catch(() => 0)
               .then(() => sendDue(env, deps)),
+        queueTeamNotes(env, deps).catch(() => 0),
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
         sendEnquiryMail(env, deps),
@@ -50,6 +56,7 @@ export default {
           recordCloudflareFigures(env, deps)
         ]).then(() => sendTelemetryAlerts(env, deps)),
         sendFoundationReportMail(env, deps),
+        sendFundersDigest(env, deps),
         sendNewsletterConfirmations(env, deps),
         sendNewsletterWhatsApp(env, deps),
         sendNewsletterIssues(env, deps).then(() => sendNewsletterRegister(env, deps)),

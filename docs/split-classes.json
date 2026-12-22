@@ -293,11 +293,13 @@
       "0375": "public",
       "0376": "public",
       "0377": "public",
+      "0378": "private",
       "0379": "public",
-      "0380": "private",
-      "0381": "public",
+      "0380": "public",
+      "0381": "private",
       "0382": "public",
-      "0383": "private"
+      "0383": "public",
+      "0384": "private"
     }
   }
 }

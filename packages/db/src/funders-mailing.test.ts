@@ -1,4 +1,4 @@
-// Funders register FR-d and newsletter NL-17 to NL-19 (migrations 0382 and 0383): Send newsletter on kept
+// Funders register FR-d and newsletter NL-17 to NL-19 (migrations 0383 and 0384): Send newsletter on kept
 // organisations behind `partners_mailing_register`, the one-time invite behind `newsletter_invite`,
 // do not contact, and unsubscribes synced both ways.
 import { beforeEach, describe, expect, it } from 'vitest';

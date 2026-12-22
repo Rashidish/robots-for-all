@@ -151,7 +151,7 @@ export interface WhatsAppIssueDue {
   language: string;
   month: string;
   title: string;
-  /** NL-15: up to three headlines, " · " between them (migration 0382). */
+  /** NL-15: up to three headlines, " · " between them (migration 0383). */
   headlines?: string;
 }
 
@@ -306,7 +306,7 @@ export function registerEmail(
   };
 }
 
-/** One alert for one WhatsApp subscriber (newsletter_alert_whatsapp_due, migration 0382). */
+/** One alert for one WhatsApp subscriber (newsletter_alert_whatsapp_due, migration 0383). */
 export interface WhatsAppAlertDue {
   alert: string;
   subscriber: string;

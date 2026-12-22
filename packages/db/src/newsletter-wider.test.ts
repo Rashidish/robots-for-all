@@ -1,4 +1,4 @@
-// Newsletter NL-e1 (migration 0380): Wider world. Intake cards and the newsletter's writers queue
+// Newsletter NL-e1 (migration 0381): Wider world. Intake cards and the newsletter's writers queue
 // items in our own words; only the newsletter's writers mark one child-safe, and never a funding
 // call or a thanks; the queue offers open funding calls from kept organisations.
 import { beforeEach, describe, expect, it } from 'vitest';

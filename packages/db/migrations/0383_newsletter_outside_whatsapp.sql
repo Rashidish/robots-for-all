@@ -116,7 +116,7 @@ $$;
 revoke all on function public.newsletter_month_sent() from public, anon, authenticated;
 
 drop function public.newsletter_whatsapp_send_due(int);
-/** As in 0381, with the headlines (NL-15). */
+/** As in 0382, with the headlines (NL-15). */
 create function public.newsletter_whatsapp_send_due(p_limit int default 50)
 returns table (issue uuid, subscriber uuid, phone text, language text, month text, title text,
                headlines text)

@@ -638,3 +638,57 @@ export async function runInbox(
   }
   return result;
 }
+
+// --- Re-checks (FR-20; migration 0378) --------------------------------------------------------
+
+export interface Recheck {
+  id: string;
+  url: string;
+  name: string;
+}
+
+/**
+ * Re-reads kept organisations' sources due a check (90 days), politely as the collectors do: a
+ * page that can't be read is flagged dead (a robots refusal too, as we may no longer read it), and
+ * the database flags one whose text changed since the last check. Returns how many were flagged.
+ */
+export async function runRechecks(
+  due: readonly Recheck[],
+  rpc: Rpc,
+  fetcher: Fetch
+): Promise<{ checked: number; flagged: number }> {
+  const out = { checked: 0, flagged: 0 };
+  const robots = new Map<string, string>();
+  for (const s of due) {
+    const u = safeUrl(s.url);
+    let status = 'ok';
+    let hash: string | null = null;
+    try {
+      if (!u) status = 'not a public https address';
+      else {
+        if (!robots.has(u.origin)) {
+          const r = await politeGet(fetcher, `${u.origin}/robots.txt`).catch(() => null);
+          robots.set(
+            u.origin,
+            !r || r.status >= 500 || r.status === 401 || r.status === 403
+              ? 'User-agent: *\nDisallow: /'
+              : r.body
+          );
+        }
+        if (!robotsAllows(robots.get(u.origin) ?? '', `${u.pathname}${u.search}`))
+          status = 'robots rules ask us not to read it';
+        else {
+          const page = await politeGet(fetcher, u.href);
+          if (page.status >= 400 || !page.body) status = `could not read it (${page.status})`;
+          else hash = await sha256(pageText(page.body));
+        }
+      }
+    } catch {
+      status = 'could not reach it';
+    }
+    const flag = await rpc('fr_source_checked', { p_id: s.id, p_status: status, p_hash: hash });
+    out.checked++;
+    if (flag) out.flagged++;
+  }
+  return out;
+}

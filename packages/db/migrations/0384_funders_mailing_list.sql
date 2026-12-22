@@ -344,7 +344,7 @@ as $$
       + (case when exists (select 1 from public.fr_activities a where a.organisation_id = p.id)
           then 1 else 0 end)
       + (case when p.gives_to_similar then 1 else 0 end)
-      -- NL-19 (migration 0383): subscribed to the newsletter counts as engagement.
+      -- NL-19 (migration 0384): subscribed to the newsletter counts as engagement.
       + (case when exists (select 1 from public.newsletter_subscribers n
           where n.organisation_id = p.id and n.status = 'active') then 1 else 0 end)))::smallint,
     p.ready

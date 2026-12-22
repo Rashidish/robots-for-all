@@ -101,7 +101,8 @@ test('the STEM Brief opens as a flipbook without sign-in', async ({ page }) => {
   // The bar hides while reading and a tap on the page brings it back.
   await bar.getByRole('button', { name: 'Hide this bar' }).click();
   await expect(bar).toBeHidden();
-  await page.locator('.flipbook .page').click({ position: { x: 20, y: 200 } });
+  // Tap the page's heading: the doors on this page are links, which keep the bar hidden.
+  await page.getByRole('heading', { name: 'Where next?' }).click();
   await expect(bar).toBeVisible();
 
   // The PDF comes from our own site and its download is counted.

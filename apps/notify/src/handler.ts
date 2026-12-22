@@ -34,6 +34,7 @@ import { type Email, sendEmail } from './email';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
 import { type RoomReportDue, roomReportEmail } from './room-report';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
+import { type DigestDue, digestEmail } from './funders-digest';
 import {
   type AlertDue as NewsletterAlertDue,
   type InviteDue,
@@ -239,6 +240,16 @@ async function sendOne(
  */
 export async function queueLiveReminders(env: Env, deps: Deps): Promise<number> {
   return (await rpc<number>(env, deps, 'live_queue_reminders', {})) ?? 0;
+}
+
+/**
+ * Followed teams (event builder EV-71, EV-FO-b2): the database writes each follower's due notes
+ * (a run about to start, a scored run, the next match, a played match, confirmed results) to
+ * their in-app inbox, once each. Inbox only: never sent on by WhatsApp, SMS or email. Returns how
+ * many were written.
+ */
+export async function queueTeamNotes(env: Env, deps: Deps): Promise<number> {
+  return (await rpc<number>(env, deps, 'event_team_queue_notes', {})) ?? 0;
 }
 
 /** The cron job: send what is due and report each result. Returns how many were sent. Nothing
@@ -454,6 +465,22 @@ export async function sendFoundationReportMail(
     due,
     (d) => send({ to: d.email, ...foundationReportEmail(d, site, en) }),
     (d) => rpc(env, deps, 'foundation_report_mail_sent', { p_id: d.id })
+  );
+}
+
+/**
+ * The funders register's upkeep (FR-c, migration 0378): reminders, the renewal move and, on
+ * Mondays, the week's digest; then the digest emails the owners chose. Returns how many were sent.
+ */
+export async function sendFundersDigest(env: Env, deps: Deps, now = new Date()): Promise<number> {
+  const admin = env.ADMIN_URL ?? 'https://admin.robotsforall.org.za';
+  await rpc(env, deps, 'fr_upkeep', { p_now: now.toISOString() });
+  const due = await rpc<DigestDue[]>(env, deps, 'fr_digest_mail_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  return drainMail(
+    due,
+    (d) => send({ to: d.email, ...digestEmail(d, admin) }),
+    (d) => rpc(env, deps, 'fr_digest_mailed', { p_id: d.id })
   );
 }
 

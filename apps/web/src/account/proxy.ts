@@ -217,7 +217,7 @@ export const RPC = new Set([
   'newsletter_stop_alerts',
   // NL-d1: the public archive (migration 0140), anyone signed in or not.
   'newsletter_archive',
-  // NL-f: STEM Brief flipbook opens and PDF downloads, anonymous counts (migration 0379).
+  // NL-f: STEM Brief flipbook opens and PDF downloads, anonymous counts (migration 0380).
   'newsletter_flipbook_count',
   'count_school_prints',
   // Paper use PU-3: the SMT's paper and online view, and the estimate factors (0100).
@@ -622,6 +622,10 @@ export const RPC = new Set([
   'post_event_announcement',
   'delete_event_announcement',
   'count_event_follow',
+  // EV-FO-b2: follow a team, its notes in the inbox (migration 0379).
+  'event_follow_teams',
+  'follow_event_team',
+  'my_event_team_follows',
   // EV-k3e: the hackathon block (migration 0300).
   'event_hackathon',
   'events_with_hackathon',

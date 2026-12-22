@@ -1,4 +1,4 @@
-// Newsletter NL-e4 (migration 0382): the short WhatsApp version (three headlines with the issue)
+// Newsletter NL-e4 (migration 0383): the short WhatsApp version (three headlines with the issue)
 // and single alerts on WhatsApp, never to partners and funders only, counted in the WhatsApp cap.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';

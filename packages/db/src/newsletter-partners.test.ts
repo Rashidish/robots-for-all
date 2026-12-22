@@ -1,4 +1,4 @@
-// Newsletter NL-e2 (migration 0381): the partners and funders edition, the STEM Brief. Saved in
+// Newsletter NL-e2 (migration 0382): the partners and funders edition, the STEM Brief. Saved in
 // the same editor (saving puts the issue back to draft for the two-person approval), emailed to
 // partners subscribers instead of the adult edition, never on WhatsApp to partners only, and given
 // to the archive as "brief" for the flipbook.

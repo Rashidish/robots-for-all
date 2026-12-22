@@ -1,0 +1,171 @@
+---
+// Partners and funders → Write from a template (funders register FR-19, FR-22 to FR-24;
+// migration 0378): a letter, proposal or report for one kept organisation, its fields filled in
+// from the facts library, the live counts (a report is pre-filled from impact reporting: counts
+// only, small groups hidden) and the organisation and call. A person copies the text, finishes it
+// and sends it themselves; "I sent it" records the touch, and a proposal sent moves the pipeline
+// to Proposal sent. Nothing is sent from here; no AI calls.
+import Admin from '../../layouts/Admin.astro';
+import { formatRand, mergeTemplate, TEMPLATE_KINDS, todaySA } from '../../lib/funders';
+import { canSeeFunders } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeFunders(roles)) return Astro.redirect('/', 303);
+
+const uuid = /^[0-9a-f-]{36}$/;
+const params = Astro.url.searchParams;
+const orgId = params.get('org') ?? '';
+if (!uuid.test(orgId)) return Astro.redirect('/funders/', 303);
+
+interface Template {
+  id: string;
+  kind: keyof typeof TEMPLATE_KINDS;
+  name: string;
+  body: string;
+}
+interface Library {
+  facts: { key: string; value: string }[];
+  live: Record<string, number | string | null>;
+  templates: Template[];
+}
+interface Org {
+  name: string;
+  card: string;
+  opportunities: {
+    id: string;
+    title: string;
+    deadline: string | null;
+    amount_min: number | null;
+    amount_max: number | null;
+  }[];
+  contacts: { role: string }[];
+}
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const kind = String(form.get('kind') ?? '');
+  const name = String(form.get('name') ?? '').slice(0, 80);
+  const { error: e } = await supabase.rpc('fr_add_activity', {
+    p_org: orgId,
+    p_kind: kind === 'proposal' ? 'proposal_sent' : kind === 'letter' ? 'email_sent' : 'note',
+    p_on: todaySA(),
+    p_note: `${kind === 'report' ? 'Report sent' : 'Sent'} from the template "${name}".`
+  });
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else notice = 'Recorded in the activity.';
+}
+
+const [{ data: o, error: orgError }, { data: l, error: libError }] = await Promise.all([
+  supabase.rpc('fr_organisation', { p_id: orgId }),
+  supabase.rpc('fr_library')
+]);
+const org = o as Org | null;
+const lib = l as Library | null;
+const templates = lib?.templates ?? [];
+const wantKind = params.get('kind');
+const chosen =
+  templates.find((x) => x.id === params.get('template')) ??
+  templates.find((x) => x.kind === wantKind) ??
+  templates[0];
+const call =
+  org?.opportunities.find((p) => p.id === params.get('call')) ?? org?.opportunities[0] ?? null;
+const amount = (p: NonNullable<typeof call>) =>
+  p.amount_max !== null && p.amount_max !== p.amount_min
+    ? `${formatRand(p.amount_min ?? 0)} to ${formatRand(p.amount_max)}`
+    : p.amount_min !== null
+      ? formatRand(p.amount_min)
+      : '';
+const merged =
+  chosen && org && lib
+    ? mergeTemplate(chosen.body, {
+        ...Object.fromEntries(lib.facts.map((f) => [f.key, f.value])),
+        ...lib.live,
+        organisation: org.name,
+        opportunity: call?.title,
+        deadline: call?.deadline,
+        amount: call ? amount(call) : '',
+        contact_role: org.contacts[0]?.role,
+        today: todaySA()
+      })
+    : null;
+const link = (p: Record<string, string>) =>
+  `?${new URLSearchParams({ org: orgId, ...(chosen ? { template: chosen.id } : {}), ...(call ? { call: call.id } : {}), ...p })}`;
+---
+
+<Admin title="Write from a template">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || orgError || libError) && (
+    <p class="error" role="alert">
+      {error || orgError?.message || libError?.message}
+    </p>
+  )}
+  <p>
+    <a href={`/funders/${orgId}/`}>{org?.name ?? 'The organisation'}</a> ·
+    <a href="/funders/library/">Facts and templates</a>
+  </p>
+  {templates.length === 0 ? (
+    <p>
+      No templates yet: add one in <a href="/funders/library/">Facts and templates</a>.
+    </p>
+  ) : (
+    merged &&
+    chosen && (
+      <>
+        <nav aria-label="Templates">
+          <ul class="inline">
+            {templates.map((x) => (
+              <li>
+                <a
+                  href={link({ template: x.id })}
+                  aria-current={x.id === chosen.id ? 'page' : undefined}
+                >
+                  {TEMPLATE_KINDS[x.kind]}: {x.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {(org?.opportunities.length ?? 0) > 1 && (
+          <nav aria-label="Funding calls">
+            <ul class="inline">
+              {org?.opportunities.map((p) => (
+                <li>
+                  <a
+                    href={link({ call: p.id })}
+                    aria-current={p.id === call?.id ? 'page' : undefined}
+                  >
+                    {p.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        {merged.missing.length > 0 && (
+          <p class="error" role="status">
+            Still to fill in: {merged.missing.join(', ')} (marked in square brackets).
+          </p>
+        )}
+        <label>
+          The text to copy, finish and send yourself
+          <textarea rows="18" readonly>{merged.text}</textarea>
+        </label>
+        <form method="post">
+          <input type="hidden" name="kind" value={chosen.kind} />
+          <input type="hidden" name="name" value={chosen.name} />
+          <button type="submit">
+            I sent it{chosen.kind === 'proposal' ? ' (moves to Proposal sent)' : ''}
+          </button>
+        </form>
+      </>
+    )
+  )}
+</Admin>
