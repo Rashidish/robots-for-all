@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.16 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.17 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -16,9 +16,21 @@ Educational value: collaboration and communication are part of CAPS Coding and R
 *(4, later the same day: children's voice is built now, behind an on/off switch that needs a recorded lawyer confirmation to turn on; BT-18.)*
 
 1. **Existing circles only.** A room can only be opened inside a circle that already exists: the same class, team (class or competition team), club group or family group. No public rooms, no searching for people, no strangers.
-2. **Children's voice: the teacher switches it on.** Children talk only in class or team rooms where a teacher has turned voice on, with a parent's consent on file; the teacher (or the parent, in a family room) can listen in; one-tap report; nothing recorded.
+2. *(Superseded 2026-12-22, see §2a.)* **Children's voice: the teacher switches it on.** Children talk only in class or team rooms where a teacher has turned voice on, with a parent's consent on file; the teacher (or the parent, in a family room) can listen in; one-tap report; nothing recorded.
 4. **Children's voice is built now, behind a platform switch** that starts off and can only be turned on after confirming that a lawyer has approved it (BT-18).
 3. **Driver and navigator for everyone.** One member edits (the driver) and everyone else watches every change live. **Any member can request control**; the driver passes it with one tap. There is no everyone-edits mode, at any age.
+
+## 2a. Owner decisions (2026-12-22): permission first, parents accountable for voice
+
+These replace decision 2 and every rule below that gives the teacher a part in children's voice.
+
+1. **Build together is off until an adult switches it on** (BT-23). In a class, team or club group it stays off until the teacher or coach switches it on for that group. In a family group, only a parent can open a room or let the child start one. A parent can always switch it off for their own child (BT-5).
+2. **Parents are the one accountable adult for children's voice** (BT-24). The teacher has no voice role: no voice switch, no listening in, no reports. A child taps *Ask to talk*; the request goes to **that child's own parent** (in-app inbox, or WhatsApp once a provider exists) with **Yes** and **No** buttons, for **this session only**; it expires after 30 minutes unanswered or when the room closes. Only children whose parent said yes can talk; the others carry on with picture messages in the same room.
+3. **Parents listen muted** (BT-25). A parent whose child is in the room may listen but can't speak (an adult talking to other people's children is the contact §6 bans). Everyone in the room sees **"A parent is listening"** while one is. A parent listens only in rooms their own child is in.
+4. **One consent covers it** (BT-26). The parent's *Voice in Build together* consent says that their child may talk with classmates whose parents also agreed, and that those parents may listen. A new wording turns the `children_voice` switch off until the lawyer signs it off again (as BT-C1).
+5. **Reports go to the parents and to us** (BT-27). *Report* ends voice for the room and goes to the parents of the children in it and to Robots For All's safeguarding team (safeguarding@), never only to parents.
+6. **The school keeps an off switch only** (BT-28). A school, club or foundation can switch children's voice off for its classes (for example during school hours on its premises); it has no approval or listening role.
+7. Unchanged: circles only, the daily cap per child, the room time limit (now set in the back office), nothing recorded, and everything behind the `children_voice` legal switch.
 
 ## 3. User journeys
 
@@ -65,7 +77,7 @@ The teacher turns **voice** on for a team room. The children see a 🎙 button (
 |---|---|---|
 | Adults with adults (teachers, coaches, staff in one organisation) | ✅ from step BT-B | — |
 | Parent with their own child (family group) | ✅ from step BT-B | Parent starts or joins the room |
-| Children in a class or team room | ✅ from step BT-C | Teacher switched voice on for the room; parent consent on file; the teacher can listen in; 🔴 sign shown |
+| Children in a class or team room | ✅ from step BT-C | Each talking child's parent said yes for this session (BT-24) with consent on file; parents may listen muted, "A parent is listening" shown (BT-25); no teacher role (§2a) |
 | Children with children from another class, school or club | ❌ never | — |
 | An adult alone with a child who isn't their own | ❌ never | Same rule as live sessions: no private one-to-one between adults and learners |
 
@@ -106,12 +118,12 @@ The teacher turns **voice** on for a team room. The children see a 🎙 button (
 
 ### 6a. Owner exception: the mock-up video (2026-12-21)
 
-The Build together mock-up video may **show** children's voice as it will work once switched on (teacher-enabled, *Your teacher can listen*, push to talk, *Report*), although `children_voice` stays off until the lawyer signs off. Conditions:
+The Build together mock-up video may **show** children's voice as it will work once switched on (the parent's *Yes* for the session, *A parent is listening*, push to talk, *Report*; owner 2026-12-22, §2a), although `children_voice` stays off until the lawyer signs off. Conditions:
 - every frame carries the label **"Mock-up · voice not yet available"**;
 - **captions only**: no child's voice, real or synthetic, in the audio;
 - **internal only** until the owner records the lawyer's sign-off on `children_voice`; then it may be shown outside with the label kept until voice is live.
 
-This changes nothing in the product: the switch, consent and teacher rules in §4 and §6 stand.
+This changes nothing in the product: the switch, consent and parent rules in §2a, §4 and §6 stand.
 
 ## 7. Cost, accessibility and scale
 
@@ -176,3 +188,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | 0.14 | 2026-12-16 | BT-C3b built: the teacher's *Voice for children in this room* switch per open class or team room, in the class's Build together rooms, only while the switch is on |
 | 0.15 | 2026-12-16 | BT-C3c built: the back office's *Children's voice* section (state, the lawyer's confirmation with the BT-18 fields, the consent wording version). BT-C done; people checks in `docs/test-plan.md` B396 |
 | 0.16 | 2026-12-21 | Planning: §6a owner exception for the mock-up video (voice shown with a "Mock-up · voice not yet available" label on every frame, captions only, internal only until the lawyer signs off) |
+| 0.17 | 2026-12-22 | Planning, owner 2026-12-22: §2a permission first and parents accountable for children's voice (BT-23 to BT-28): Build together off until the teacher, coach or parent switches it on; each session's voice approved by the child's own parent; parents listen muted with "A parent is listening"; one consent; reports to parents and our safeguarding team; the school keeps an off switch only; the teacher's voice role removed (replaces decision 2); §6a video wording updated |
