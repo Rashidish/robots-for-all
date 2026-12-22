@@ -8,7 +8,8 @@
   // and the last news is kept on this device with "as at <time>" when the connection drops.
   // No chat, comments or video from us; nicknames only. The organiser's short text announcements
   // show at the top (EV-FO-b1), and the organiser posts and removes them here; each opening of the
-  // page is counted once per tab, signed out (anonymous follower counts).
+  // page is counted once per tab, signed out (anonymous follower counts). *Follow a team*
+  // (EV-FO-b2): a signed-in adult picks teams by nickname, and their news goes to the inbox.
   import { onDestroy, onMount } from 'svelte';
   import Bracket from './Bracket.svelte';
   import type { Bracket as BracketData } from '../competitions/bracket';
@@ -28,6 +29,7 @@
     followParts,
     streamShown
   } from '../competitions/follow';
+  import { type FollowTeam, TEAM_FOLLOWS_MAX, teamLabel } from '../competitions/follow-team';
 
   interface Props {
     labels: Record<string, string>;
@@ -58,6 +60,41 @@
   let draft = $state('');
   let posting = $state(false);
   let postMessage = $state('');
+
+  // Follow a team: asked once when the page opens and after each change, not with every refresh.
+  let teams = $state<FollowTeam[] | null>(null);
+  let adult = $state(false);
+  let teamBusy = $state(false);
+  let teamMessage = $state('');
+  const followed = $derived((teams ?? []).filter((x) => x.following).length);
+
+  async function loadTeams() {
+    const who = await whoEnters().catch(() => null);
+    adult = who?.owner === 'adult';
+    if (!adult || !id) return;
+    try {
+      teams = await browserClient().rpc<FollowTeam[] | null>('event_follow_teams', { p_comp: id });
+    } catch {
+      // Offline: the last list stays.
+    }
+  }
+
+  async function toggleTeam(x: FollowTeam) {
+    teamBusy = true;
+    teamMessage = '';
+    try {
+      await browserClient().rpc('follow_event_team', {
+        p_comp: id,
+        p_team: x.id,
+        p_follow: !x.following
+      });
+      await loadTeams();
+    } catch (err) {
+      teamMessage = err instanceof AccountError && err.message ? err.message : t('comp_error');
+    } finally {
+      teamBusy = false;
+    }
+  }
 
   const parts = $derived(followParts({ display, rows, bracket, programme }, now));
   const groups = $derived(byBracket(rows));
@@ -167,6 +204,7 @@
       return;
     }
     void refresh();
+    void loadTeams();
     void countFollow(id);
     ticker = setInterval(() => (now = Date.now()), 1000);
     // Only while the page is shown, to keep the data low.
@@ -241,6 +279,45 @@
         <button type="submit" disabled={posting}>{t('comp_follow_news_post')}</button>
         {#if postMessage}<p role="status">{postMessage}</p>{/if}
       </form>
+    {/if}
+
+    {#if info?.on}
+      <section aria-labelledby="follow-team" class="card teams" data-testid="follow-team">
+        <h3 id="follow-team">{t('comp_follow_team_title')}</h3>
+        <p class="muted">{t('comp_follow_team_about')}</p>
+        {#if !adult}
+          <p>
+            {t('comp_follow_team_sign_in')}
+            <a href="/account/">{t('comp_follow_team_sign_in_link')}</a>
+          </p>
+        {:else if teams && teams.length === 0}
+          <p class="muted">{t('comp_follow_team_none')}</p>
+        {:else if teams}
+          <p class="muted">
+            {fill('comp_follow_team_count', { n: followed, max: TEAM_FOLLOWS_MAX })}
+          </p>
+          <ul class="list">
+            {#each teams as x (x.id)}
+              <li class="team">
+                <span>
+                  {teamLabel(x, t)}
+                  {#if x.name && x.school}<span class="muted"> · {x.school}</span>{/if}
+                </span>
+                <button
+                  type="button"
+                  class={x.following ? 'secondary' : ''}
+                  aria-pressed={x.following}
+                  disabled={teamBusy}
+                  onclick={() => void toggleTeam(x)}
+                >
+                  {x.following ? t('comp_follow_team_unfollow') : t('comp_follow_team_follow')}
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        {#if teamMessage}<p role="status">{teamMessage}</p>{/if}
+      </section>
     {/if}
 
     {#if parts.empty && newsAt}
@@ -419,6 +496,19 @@
     border-block-end: 1px solid var(--color-border);
   }
   .news {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .teams {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .teams p {
+    margin: 0;
+  }
+  .team {
     display: flex;
     justify-content: space-between;
     align-items: center;

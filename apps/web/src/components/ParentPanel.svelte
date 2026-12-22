@@ -2,7 +2,8 @@
   // The parent's part of their account (parent engagement PE-b): project shares waiting for their
   // yes (project library PL-2), whether their child shows on the top makers boards (PL-16), the
   // in-app inbox, badges (PE-f) and how to get the weekly question.
-  // Shown only to parents and guardians; at enrolment, only the choices.
+  // Shown only to parents and guardians; at enrolment, only the choices. An adult who follows a
+  // team at an event (EV-FO-b2) and isn't a parent sees the inbox alone.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import type { ParentSettings } from '../account/parent';
@@ -35,6 +36,8 @@
     weeklyVoice = null
   }: Props = $props();
   let settings = $state<ParentSettings | null>(null);
+  // EV-FO-b2: an adult who follows a team at an event gets its notes in the inbox, parent or not.
+  let follows = $state(0);
   const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en';
 
   onMount(async () => {
@@ -43,6 +46,11 @@
     } catch {
       // Older database or offline: the inbox still shows what this phone kept.
       settings = null;
+    }
+    try {
+      follows = (await client.rpc<number>('my_event_team_follows')) ?? 0;
+    } catch {
+      follows = 0;
     }
   });
 </script>
@@ -58,4 +66,6 @@
   {#if channels && live && inbox}
     <ParentLiveReminders {client} {labels} whatsapp={settings.channels.includes('whatsapp')} />
   {/if}
+{:else if inbox && follows > 0}
+  <ParentInbox {client} {labels} {lang} />
 {/if}
