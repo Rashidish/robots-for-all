@@ -77,6 +77,7 @@
       home_questions_off?: boolean;
       parent_notices_ok?: boolean;
       build_together_off?: boolean;
+      children_voice_off?: boolean;
     } | null;
   }
   interface ClassRow {
@@ -108,8 +109,12 @@
     noticesOk: boolean;
     /** Build together for the organisation's classes and staff (build together BT-5, BT-22). */
     togetherOn: boolean;
+    /** BT-28: children's voice in Build together for the organisation's classes. */
+    childVoiceOn: boolean;
   }
   let orgs = $state<OrgView[]>([]);
+  /** The `children_voice` legal switch: the school's voice off switch shows only while it's on. */
+  let childVoice = $state(false);
   /** This adult's Staff ID (assessment §4.6), shown once they belong to a school or club. */
   let staffCode = $state('');
   let classes = $state<ClassRow[]>([]);
@@ -280,11 +285,21 @@
     }
   }
 
+  /** BT-28: the admin switches children's voice off (or back on) for the organisation's classes. */
+  async function setChildVoice(org: OrgView, on: boolean) {
+    try {
+      await client.rpc('set_children_voice_off', { p_org: org.id, p_off: !on });
+      org.childVoiceOn = on;
+    } catch {
+      error = t('account_error');
+    }
+  }
+
   async function load() {
     const [o, c, l, w] = await Promise.all([
       client.select<Org>(
         'organisation_staff',
-        'role,organisations(id,name,kind,verified_at,province,quintile,area,home_questions_off,parent_notices_ok,build_together_off)'
+        'role,organisations(id,name,kind,verified_at,province,quintile,area,home_questions_off,parent_notices_ok,build_together_off,children_voice_off)'
       ),
       client.select<ClassRow>(
         'classes',
@@ -294,6 +309,10 @@
       client.select<{ class_id: string }>('class_learners', 'class_id'),
       client.select<PendingRow>('pending_enrolments', 'id,class_id,grade,requested_at,expires_at')
     ]);
+    childVoice =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'children_voice' })
+        .catch(() => null)) === true;
     if (o.some((x) => x.organisations && x.organisations.kind !== 'family') && !staffCode)
       staffCode = (await client.rpc<string | null>('my_staff_code', {}).catch(() => null)) ?? '';
     const before = new Map(orgs.map((x) => [x.id, x.form]));
@@ -310,6 +329,7 @@
               homeOn: !x.organisations.home_questions_off,
               noticesOk: Boolean(x.organisations.parent_notices_ok),
               togetherOn: !x.organisations.build_together_off,
+              childVoiceOn: !x.organisations.children_voice_off,
               place: {
                 province: x.organisations.province ?? '',
                 quintile: x.organisations.quintile ? String(x.organisations.quintile) : '',
@@ -533,6 +553,17 @@
             />
             {t('account_rooms_org_on')}
           </label>
+          {#if childVoice}
+            <label class="check">
+              <input
+                type="checkbox"
+                checked={org.childVoiceOn}
+                onchange={(e) => setChildVoice(org, (e.currentTarget as HTMLInputElement).checked)}
+              />
+              {t('account_rooms_org_child_voice')}
+            </label>
+            <p class="muted">{t('account_rooms_org_child_voice_about')}</p>
+          {/if}
           <details class="place">
             <summary>{t('who_place_title')}</summary>
             <p class="muted">{t('who_place_why')}</p>

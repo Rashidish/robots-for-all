@@ -4,8 +4,8 @@
   // works at once: nobody can join, and the rooms service ends open rooms within 20 seconds.
   // Permission first (BT-D1, BT-23): every class starts off until its teacher or coach switches it
   // on. In a family group the same switch lets the children start rooms; a parent always can.
-  // Voice for children (BT-C3b): while the `children_voice` legal switch is on, the teacher turns
-  // voice on or off for each open class or team room; the database checks it's their class.
+  // Voice for children is between each child and their own parent (BT-D2, BT-24): the teacher has
+  // no voice switch here and doesn't listen in.
   import type { AccountClient } from '../account/client';
 
   interface Props {
@@ -29,8 +29,6 @@
   let busy = $state(false);
   let message = $state('');
   let loaded = false;
-  let voiceSwitch = $state(false);
-  let roomVoice = $state<Record<string, boolean>>({});
 
   async function load() {
     try {
@@ -45,18 +43,6 @@
       classOn = cls?.on === true;
       family = cls?.family === true;
       platformOn = on !== false;
-      voiceSwitch =
-        (await client
-          .rpc<boolean | null>('legal_switch_on', { p_key: 'children_voice' })
-          .catch(() => null)) === true;
-      if (voiceSwitch) {
-        const rows =
-          (await client.rpc<{ room: string; voice_children_on: boolean }[] | null>(
-            'class_room_voice',
-            { p_class: classId }
-          )) ?? [];
-        roomVoice = Object.fromEntries(rows.map((v) => [v.room, v.voice_children_on]));
-      }
     } catch {
       message = t('account_error');
     }
@@ -77,20 +63,6 @@
       classOn = on;
       message = on ? t('account_rooms_turned_on') : t('account_rooms_turned_off');
       if (!on && !family) rooms = [];
-    } catch {
-      message = t('account_error');
-    } finally {
-      busy = false;
-    }
-  }
-
-  async function setVoice(room: string, on: boolean) {
-    busy = true;
-    message = '';
-    try {
-      await client.rpc('set_room_voice', { p_room: room, p_on: on });
-      roomVoice[room] = on;
-      message = on ? t('account_rooms_voice_turned_on') : t('account_rooms_voice_turned_off');
     } catch {
       message = t('account_error');
     } finally {
@@ -131,23 +103,9 @@
           <li>
             {r.circle_kind === 'team' ? t('account_rooms_team') : t('account_rooms_class')}:
             <strong>{r.opened_by}</strong> · {minutes(r.opened_at)}
-            {#if voiceSwitch && r.circle_kind !== 'staff'}
-              <label class="check" data-testid="room-voice">
-                <input
-                  type="checkbox"
-                  checked={roomVoice[r.room] === true}
-                  disabled={busy}
-                  onchange={(e) => setVoice(r.room, (e.currentTarget as HTMLInputElement).checked)}
-                />
-                {t('account_rooms_voice')}
-              </label>
-            {/if}
           </li>
         {/each}
       </ul>
-      {#if voiceSwitch}
-        <p class="muted">{t('account_rooms_voice_about')}</p>
-      {/if}
       <p><a href="/code/?together">{t('account_rooms_join')}</a></p>
     {/if}
   {/if}
