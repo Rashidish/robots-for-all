@@ -5,7 +5,14 @@
 // no keyword matched, kept 14 days for a look. Public pages only, read under our own name,
 // following robots rules, never with a login. No AI calls; nothing is sent.
 import Admin from '../../layouts/Admin.astro';
-import { type Plan, type RunResult, runCollectors, safeUrl } from '../../lib/funder-collect';
+import {
+  type InboxMail,
+  type Plan,
+  type RunResult,
+  runCollectors,
+  runInbox,
+  safeUrl
+} from '../../lib/funder-collect';
 import { todaySA } from '../../lib/funders';
 import { canSeeFunders } from '../../lib/roles';
 
@@ -14,7 +21,7 @@ if (!canSeeFunders(roles)) return Astro.redirect('/', 303);
 
 interface Collector {
   id: string;
-  kind: 'feed' | 'page';
+  kind: 'feed' | 'page' | 'inbox';
   url: string;
   label: string;
   funder_name: string | null;
@@ -42,15 +49,32 @@ if (Astro.request.method === 'POST') {
     error = m;
     Astro.response.status = 400;
   };
-  if (action === 'add' || action === 'save') {
-    const url = safeUrl(field('url'));
-    if (!url) fail('Use a public https address (no login, no IP address).');
+  if (action === 'add' || action === 'save' || action === 'sender') {
+    // A funding inbox sender (FR-13) is a domain: stored as https:// and the domain alone.
+    const kind = action === 'sender' ? 'inbox' : field('kind');
+    const domain = field('domain')
+      .toLowerCase()
+      .replace(/^.*@/, '')
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '');
+    const url =
+      action === 'sender'
+        ? /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain)
+          ? new URL(`https://${domain}`)
+          : null
+        : safeUrl(field('url'));
+    if (!url)
+      fail(
+        action === 'sender'
+          ? 'Give the domain the newsletter comes from, for example news.example.org.'
+          : 'Use a public https address (no login, no IP address).'
+      );
     else {
       const { error: e } = await supabase.rpc('fr_save_collector', {
         p_id: action === 'save' ? field('id') : null,
         p: {
-          kind: field('kind') === 'page' ? 'page' : 'feed',
-          url: url.href,
+          kind: kind === 'page' || kind === 'inbox' ? kind : 'feed',
+          url: kind === 'inbox' ? `https://${url.hostname}` : url.href,
           label: field('label'),
           funder_name: field('funder_name'),
           active: action === 'save' ? form.get('active') === 'on' : true
@@ -85,11 +109,21 @@ if (Astro.request.method === 'POST') {
         return r.data;
       };
       try {
-        run = await runCollectors(data as Plan, rpc, fetch, todaySA());
+        const web = await runCollectors(data as Plan, rpc, fetch, todaySA());
+        // The funding inbox's waiting mail (FR-13), twenty at a time.
+        const mails =
+          ((await rpc('fr_inbox_waiting', { p_limit: 20 })) as InboxMail[] | null) ?? [];
+        const mail = await runInbox(mails, data as Plan, rpc, todaySA());
+        run = {
+          checked: web.checked + mail.checked,
+          cards: web.cards + mail.cards,
+          low: web.low + mail.low,
+          problems: [...web.problems, ...mail.problems]
+        };
         notice =
           run.checked === 0
-            ? 'Nothing is due: every feed and page was read in the last six days.'
-            : `Read ${run.checked}: ${run.cards} for Funders to check, ${run.low} on the low match list.`;
+            ? 'Nothing is due: every feed and page was read in the last six days, and no mail is waiting.'
+            : `Read ${web.checked} feeds and pages and ${mail.checked} mails: ${run.cards} for Funders to check, ${run.low} on the low match list.`;
       } catch (x) {
         fail(x instanceof Error ? x.message : 'The run stopped.');
       }
@@ -97,10 +131,15 @@ if (Astro.request.method === 'POST') {
   }
 }
 
-const [{ data: cData, error: readError }, { data: lData }] = await Promise.all([
+const [{ data: cData, error: readError }, { data: lData }, { data: iData }] = await Promise.all([
   supabase.rpc('fr_collectors'),
-  supabase.rpc('fr_low_matches')
+  supabase.rpc('fr_low_matches'),
+  supabase.rpc('fr_inbox_count')
 ]);
+const inbox = (iData as { waiting: number; last: string | null } | null) ?? {
+  waiting: 0,
+  last: null
+};
 const collectors = (cData as Collector[] | null) ?? [];
 const low = (lData as Low[] | null) ?? [];
 const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') : 'Not yet');
@@ -146,7 +185,10 @@ const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') :
     </label>
     <button type="submit">Read now</button>
   </form>
-  <p class="muted">At most ten at a time, the longest unread first.</p>
+  <p class="muted">
+    At most ten feeds and pages at a time, the longest unread first, and twenty newsletters from the
+    funding inbox.
+  </p>
 
   <h2>Feeds and pages</h2>
   {collectors.length === 0 ? (
@@ -165,7 +207,8 @@ const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') :
           {collectors.map((c) => (
             <tr>
               <td>
-                {c.kind === 'page' ? 'Page' : 'Feed'}: {c.label}
+                {c.kind === 'page' ? 'Page' : c.kind === 'inbox' ? 'Newsletter sender' : 'Feed'}:{' '}
+                {c.label}
                 <br />
                 <a href={c.url} rel="noopener noreferrer nofollow">
                   {c.url}
@@ -195,10 +238,14 @@ const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') :
                     Name
                     <input name="label" required minlength="2" maxlength="120" value={c.label} />
                   </label>
-                  <label>
-                    Address
-                    <input name="url" type="url" required maxlength="500" value={c.url} />
-                  </label>
+                  {c.kind === 'inbox' ? (
+                    <input type="hidden" name="url" value={c.url} />
+                  ) : (
+                    <label>
+                      Address
+                      <input name="url" type="url" required maxlength="500" value={c.url} />
+                    </label>
+                  )}
                   <label>
                     Organisation
                     <input
@@ -251,6 +298,35 @@ const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') :
     </label>
     <label>
       Organisation (needed for a page; for a feed, only if it is one funder's own)
+      <input name="funder_name" maxlength="160" />
+    </label>
+    <button type="submit">Add</button>
+  </form>
+
+  <h2>The funding inbox</h2>
+  <p>
+    Funder newsletters subscribed with <strong>funding@alerts.robotsforall.org.za</strong> arrive
+    here: each is split into items at its headings and checked like a feed's items when the
+    collectors are read. Only mail from a listed sender is kept, and only when the sender's mail
+    passes DKIM and SPF; the rest is refused unread. A mail's words are cleared once it is read, and
+    anything not read in 30 days is deleted.
+  </p>
+  <p class="muted">
+    {inbox.waiting} waiting{inbox.last && <>; the last arrived {when(inbox.last)}</>}.
+  </p>
+  <h3>Add a newsletter sender</h3>
+  <form method="post">
+    <input type="hidden" name="action" value="sender" />
+    <label>
+      Name
+      <input name="label" required minlength="2" maxlength="120" />
+    </label>
+    <label>
+      The domain it comes from (its own or a subdomain counts, for example news.example.org)
+      <input name="domain" required maxlength="100" />
+    </label>
+    <label>
+      Organisation (only if it is one funder's own newsletter)
       <input name="funder_name" maxlength="160" />
     </label>
     <button type="submit">Add</button>
