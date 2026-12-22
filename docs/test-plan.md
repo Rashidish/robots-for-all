@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.50 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail
+> **Version:** 5.51 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -284,6 +284,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B552 | **Register free on a lesson's other pages, recipes and course modules** (AP-a2a; same set-up as B545): signed out, open the sixth lesson's slides, answer sheet and Try at home page: is the panel there and the rest hidden, and does printing the answer sheet print nothing past the panel? Open a course's sixth module as a teacher who hasn't registered: is the panel's wording right for a teacher (the adult button)? Sign in: each page opens whole. | AP-1, AP-4 | |
 | B564 | **The Junior picture gate** (AP-a2b1; same set-up as B545): signed out, on a phone with sound, open the sixth Junior lesson from the Junior tab's Build list (Grade R–2): does the big picture with *Ask a grown-up* show, is it said aloud (or after the first tap, or with *Say it again*), and is the rest of the lesson hidden? Would a Grade R child understand they must fetch a grown-up? Does a quick tap on *For grown-ups* only say *Ask a grown-up*, and does holding it show *I'm registered: sign in* and *Register free* first? With TalkBack, is the order sensible? Open the sixth Junior lesson's slides and Try at home page: the grown-ups' panel. Sign in: each page opens whole. | AP-1, AP-4 | |
 | B566 | **The Junior picture gate in missions and stories** (AP-a2b2; same set-up as B545): signed out, in Junior's code page tap missions 1 to 5 (they play), then 6: does *Ask a grown-up* take the mission's place and is it said aloud? Tap 1 again: does the mission come back? In Stories, retell stories 1 to 5 and *Say no, tell a grown-up* (all open), then the next: the picture gate. Is *Make your own* still free? Hold *For grown-ups*: are *I'm registered: sign in* and *Register free* first? Sign a learner in on the phone: every mission and story opens, offline too. | AP-1, AP-2, AP-4 | |
+| B569 | **Worlds past the tries** (AP-a2b3; same set-up as B545): signed out, on a cheap phone open the code editor's Robot view and pick worlds 1 to 5 in the World list (they draw and run), then the 6th: does *Register free to keep going* take the world's place, with both ways in, and does Run leave the robot still? Pick world 1 again: is it back? Open a Phase 2 lesson's program whose world is past the tries: does the same panel show? Sign in on the phone: every world opens, offline too. | AP-1, AP-4 | |
 | B540 | **Countries on the public page** (IR-7b2b3; drafts preview after publishing *Active users by where they connect from* split by kind): are the countries named in words, in English and isiZulu, and does a country under 10 say *fewer than 10*? |
 | B539 | **The province map** (IR-7b2b1; staging with `place_counts` on and a month of counts): open Reports → *Where active users are*. Is each province where you expect it, is a darker province really the larger one, do provinces under 10 show grey with no number, and can a screen reader read every province and its figure from the list? |
 | B538 | **Place and use on the public page** (IR-8d2; staging after a night's `build_stats` with both switches on): in the report builder, run *Active users by country and province* and *Devices that opened a lesson or tool* by province, publish one to the impact page and look at `/impact/` on the drafts preview. Are the provinces right, small provinces hidden, and do the words say the places are approximate and devices are not people? |
@@ -797,6 +798,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.44 | 2026-12-22 | B561: the Junior picture gate in missions and stories (AP-a2b2) |
 | 5.49 | 2026-12-22 | B567: Follow priced per organiser, follower counts in reports (EV-FO-b3a, b3b) |
 | 5.50 | 2026-12-22 | B568: the Follow ticket (EV-FO-b3c) |
+| 5.51 | 2026-12-23 | B569: worlds past the tries (AP-a2b3) |
 | 5.30 | 2026-12-21 | B540: countries on the public page (IR-7b2b3) |
 | 5.19 | 2026-12-20 | B529: Junior picture guide (GD-c5) |
 | 5.18 | 2026-12-20 | B528: Meet your board for the Pico and ESP32 (MB-b3b2) |

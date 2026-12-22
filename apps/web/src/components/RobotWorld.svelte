@@ -77,6 +77,33 @@
   const season = $derived(seasons.find((e) => Object.values(e.season.courses).includes(worldId)));
   const seasonNow = $derived(season ? seasonState(season.season, saDate(new Date())) : null);
 
+  // Access tiers (AP-a2b3): signed out, the first 5 worlds of the World list are tries; the rest
+  // show Register free to keep going in place of the world until someone is registered on this
+  // phone (read from the phone only, so it works offline). Nothing is kept or sent. The gate's
+  // code is loaded apart, so it stays out of the editor's shared chunk (the Junior page's budget).
+  let pastWorlds = $state<ReadonlySet<string>>(new Set());
+  let tryLimit = $state(0);
+  const worldLocked = $derived(pastWorlds.has(worldId));
+  if (typeof window !== 'undefined' && (featureOn('access_tiers') || __RFA_SHOW_DRAFTS__)) {
+    void import('../access/world-gate')
+      .then(({ lockedWorlds }) =>
+        lockedWorlds(featureOn('access_tiers'), __RFA_SHOW_DRAFTS__, groups)
+      )
+      .then((locked) => {
+        if (!locked) return;
+        tryLimit = locked.limit;
+        pastWorlds = locked.past;
+        if (pastWorlds.has(worldId)) stop();
+      })
+      .catch(() => {
+        // Not loaded (offline before it was kept): the worlds stay open, nothing breaks.
+      });
+  }
+  const langPrefix =
+    typeof location === 'undefined'
+      ? ''
+      : (/^\/[a-z]{2,3}(?=\/code\/)/.exec(location.pathname)?.[0] ?? '');
+
   // Maze courses (FR-18): a maze number and size give one exact maze, the same on every device.
   let mazeNumber = $state(1);
   let mazeSize = $state(4);
@@ -164,7 +191,7 @@
 
   /** Starts the world with the program that is starting on the micro:bit. */
   export function start(mainPy: string): void {
-    if (!world) return;
+    if (!world || worldLocked) return;
     stopLoop();
     link = new WorldLink(world, mainPy);
     program = mainPy;
@@ -460,157 +487,171 @@
       {/each}
     </select>
   </div>
-  {#if season && seasonNow}
-    <div class="season">
-      <img src={season.badge} alt="" width="48" height="48" />
-      <p>
-        <strong>{t(season.season.name)}</strong>
-        <span class="season-state">{t(`sim_season_${seasonNow}`)}</span>
-        <span>{t(season.season.about)}</span>
+  {#if worldLocked}
+    <section class="try-gate" aria-labelledby="world-try-title" data-testid="world-try-gate">
+      <h2 id="world-try-title">{t('try_gate_title')}</h2>
+      <p>{t('try_gate_text').replace('{count}', String(tryLimit))}</p>
+      <h3>{t('try_gate_learner_title')}</h3>
+      <p>{t('try_gate_learner_text')}</p>
+      <a class="button secondary" href="{langPrefix}/me/">{t('try_gate_signin')}</a>
+      <h3>{t('try_gate_adult_title')}</h3>
+      <p>{t('try_gate_adult_text')}</p>
+      <a class="button" href="{langPrefix}/account/">{t('try_gate_register')}</a>
+    </section>
+  {/if}
+  <div class="world-body" hidden={worldLocked}>
+    {#if season && seasonNow}
+      <div class="season">
+        <img src={season.badge} alt="" width="48" height="48" />
+        <p>
+          <strong>{t(season.season.name)}</strong>
+          <span class="season-state">{t(`sim_season_${seasonNow}`)}</span>
+          <span>{t(season.season.about)}</span>
+        </p>
+      </div>
+    {/if}
+    {#if world?.challenge}
+      <p class="challenge">{t(world.challenge)}</p>
+    {/if}
+
+    {#if baseWorld?.maze}
+      <div class="maze">
+        <label for="robot-maze-number">{t('sim_maze_number')}</label>
+        <input
+          id="robot-maze-number"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max={MAZE_NUMBER_MAX}
+          value={mazeNumber}
+          onchange={(e) => setMaze(Number(e.currentTarget.value), mazeSize)}
+        />
+        <label for="robot-maze-size">{t('sim_maze_size')}</label>
+        <select
+          id="robot-maze-size"
+          value={mazeSize}
+          onchange={(e) => setMaze(mazeNumber, Number(e.currentTarget.value))}
+        >
+          {#each [3, 4, 5, 6] as n (n)}
+            <option value={n}>{n} × {n}</option>
+          {/each}
+        </select>
+        <button
+          type="button"
+          class="plain"
+          onclick={() => setMaze(Math.floor(Math.random() * (MAZE_NUMBER_MAX + 1)), mazeSize)}
+        >
+          {t('sim_maze_new')}
+        </button>
+      </div>
+    {/if}
+
+    <div class="stage" use:measure>
+      <canvas
+        bind:this={canvas}
+        style:width="{width}px"
+        style:height="{height}px"
+        role="img"
+        aria-label={t('sim_robot_canvas')}
+      ></canvas>
+    </div>
+
+    {#if readout}
+      <p class="readout">
+        x {readout.x} mm · y {readout.y} mm · {readout.heading}° ·
+        {t('sim_square')} <strong>{readout.square}</strong>
       </p>
-    </div>
-  {/if}
-  {#if world?.challenge}
-    <p class="challenge">{t(world.challenge)}</p>
-  {/if}
+    {/if}
 
-  {#if baseWorld?.maze}
-    <div class="maze">
-      <label for="robot-maze-number">{t('sim_maze_number')}</label>
-      <input
-        id="robot-maze-number"
-        type="number"
-        inputmode="numeric"
-        min="0"
-        max={MAZE_NUMBER_MAX}
-        value={mazeNumber}
-        onchange={(e) => setMaze(Number(e.currentTarget.value), mazeSize)}
-      />
-      <label for="robot-maze-size">{t('sim_maze_size')}</label>
-      <select
-        id="robot-maze-size"
-        value={mazeSize}
-        onchange={(e) => setMaze(mazeNumber, Number(e.currentTarget.value))}
-      >
-        {#each [3, 4, 5, 6] as n (n)}
-          <option value={n}>{n} × {n}</option>
-        {/each}
-      </select>
-      <button
-        type="button"
-        class="plain"
-        onclick={() => setMaze(Math.floor(Math.random() * (MAZE_NUMBER_MAX + 1)), mazeSize)}
-      >
-        {t('sim_maze_new')}
-      </button>
-    </div>
-  {/if}
+    {#if world && world.missions.length > 0}
+      <div class="missions">
+        <p class="missions-title">{t('sim_missions')}</p>
+        <ul>
+          {#each world.missions as m (m.id)}
+            {@const done = missions.find((x) => x.id === m.id)?.done ?? false}
+            <li data-mission={m.id} data-done={done}>
+              <span aria-hidden="true">{done ? '✓' : '○'}</span>
+              <span>{t(`mission_${key(world.id)}_${key(m.id)}`)}</span>
+              <span class="points">{m.points}</span>
+              <span class="visually-hidden">{t(done ? 'sim_done' : 'sim_not_yet')}</span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
 
-  <div class="stage" use:measure>
-    <canvas
-      bind:this={canvas}
-      style:width="{width}px"
-      style:height="{height}px"
-      role="img"
-      aria-label={t('sim_robot_canvas')}
-    ></canvas>
-  </div>
-
-  {#if readout}
-    <p class="readout">
-      x {readout.x} mm · y {readout.y} mm · {readout.heading}° ·
-      {t('sim_square')} <strong>{readout.square}</strong>
+    <p class="run-status" data-status={status}>
+      {#if status === 'idle'}
+        {t('sim_run_first')}
+      {:else}
+        <span class="time">{seconds(timeMs)}</span>
+        {#if status !== 'running'}<strong class="result">{message()}</strong>{/if}
+        {#if score !== null}<span class="score">{t('sim_score')}: {score}</span>{/if}
+      {/if}
     </p>
-  {/if}
 
-  {#if world && world.missions.length > 0}
-    <div class="missions">
-      <p class="missions-title">{t('sim_missions')}</p>
-      <ul>
-        {#each world.missions as m (m.id)}
-          {@const done = missions.find((x) => x.id === m.id)?.done ?? false}
-          <li data-mission={m.id} data-done={done}>
-            <span aria-hidden="true">{done ? '✓' : '○'}</span>
-            <span>{t(`mission_${key(world.id)}_${key(m.id)}`)}</span>
-            <span class="points">{m.points}</span>
-            <span class="visually-hidden">{t(done ? 'sim_done' : 'sim_not_yet')}</span>
-          </li>
-        {/each}
-      </ul>
+    {#if EnterRun}
+      <EnterRun {labels} run={lastRun} {seasonCourses} />
+    {/if}
+
+    <div class="world-controls">
+      <label class="check">
+        <input type="checkbox" bind:checked={showTrail} />
+        <span>{t('sim_trail')}</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" bind:checked={showGrid} />
+        <span>{t('sim_grid')}</span>
+      </label>
+      <button type="button" class="plain" onclick={where}>{t('sim_where')}</button>
+      {#if featureOn('print_course')}
+        <button type="button" class="plain print-course" onclick={printCourse} disabled={printing}>
+          {t('sim_print_course')}
+        </button>
+      {/if}
     </div>
-  {/if}
 
-  <p class="run-status" data-status={status}>
-    {#if status === 'idle'}
-      {t('sim_run_first')}
-    {:else}
-      <span class="time">{seconds(timeMs)}</span>
-      {#if status !== 'running'}<strong class="result">{message()}</strong>{/if}
-      {#if score !== null}<span class="score">{t('sim_score')}: {score}</span>{/if}
-    {/if}
-  </p>
+    <!-- Course pages for the printer only: true A4 size, 1 unit = 1 mm. -->
+    <div class="print-pages" aria-hidden="true">
+      {#each printPages as svg, i (i)}
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own SVG; all text is escaped -->
+        {@html svg}
+      {/each}
+    </div>
 
-  {#if EnterRun}
-    <EnterRun {labels} run={lastRun} {seasonCourses} />
-  {/if}
-
-  <div class="world-controls">
-    <label class="check">
-      <input type="checkbox" bind:checked={showTrail} />
-      <span>{t('sim_trail')}</span>
-    </label>
-    <label class="check">
-      <input type="checkbox" bind:checked={showGrid} />
-      <span>{t('sim_grid')}</span>
-    </label>
-    <button type="button" class="plain" onclick={where}>{t('sim_where')}</button>
-    {#if featureOn('print_course')}
-      <button type="button" class="plain print-course" onclick={printCourse} disabled={printing}>
-        {t('sim_print_course')}
-      </button>
-    {/if}
-  </div>
-
-  <!-- Course pages for the printer only: true A4 size, 1 unit = 1 mm. -->
-  <div class="print-pages" aria-hidden="true">
-    {#each printPages as svg, i (i)}
-      <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own SVG; all text is escaped -->
-      {@html svg}
-    {/each}
-  </div>
-
-  <details class="monitor">
-    <summary>{t('sim_monitor')}</summary>
-    <table>
-      <caption class="visually-hidden">{t('sim_monitor')}</caption>
-      <tbody>
-        {#each MONITOR_VALUES as v (v)}
-          <tr data-value={v}>
-            <th scope="row">{t(`sim_value_${v}`)}</th>
-            <td>{sample ? shown(v, sample[v]) : '–'}</td>
+    <details class="monitor">
+      <summary>{t('sim_monitor')}</summary>
+      <table>
+        <caption class="visually-hidden">{t('sim_monitor')}</caption>
+        <tbody>
+          {#each MONITOR_VALUES as v (v)}
+            <tr data-value={v}>
+              <th scope="row">{t(`sim_value_${v}`)}</th>
+              <td>{sample ? shown(v, sample[v]) : '–'}</td>
+            </tr>
+          {/each}
+          <tr>
+            <th scope="row">{t('sim_value_gesture')}</th>
+            <td>{lastGesture ?? '–'}</td>
           </tr>
-        {/each}
-        <tr>
-          <th scope="row">{t('sim_value_gesture')}</th>
-          <td>{lastGesture ?? '–'}</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="graph">
-      <label for="robot-graph-pick">{t('sim_graph')}</label>
-      <select id="robot-graph-pick" bind:value={graphValue}>
-        {#each MONITOR_VALUES as v (v)}
-          <option value={v}>{t(`sim_value_${v}`)}</option>
-        {/each}
-      </select>
-      <!-- The table above says the same for screen readers. -->
-      <svg viewBox="0 0 300 80" aria-hidden="true" preserveAspectRatio="none">
-        <rect x="0" y="0" width="300" height="80" class="graph-frame" />
-        <polyline points={graphPoints} fill="none" class="graph-line" stroke-width="2" />
-      </svg>
-      <p class="graph-note">{t('sim_graph_last')}</p>
-    </div>
-  </details>
+        </tbody>
+      </table>
+      <div class="graph">
+        <label for="robot-graph-pick">{t('sim_graph')}</label>
+        <select id="robot-graph-pick" bind:value={graphValue}>
+          {#each MONITOR_VALUES as v (v)}
+            <option value={v}>{t(`sim_value_${v}`)}</option>
+          {/each}
+        </select>
+        <!-- The table above says the same for screen readers. -->
+        <svg viewBox="0 0 300 80" aria-hidden="true" preserveAspectRatio="none">
+          <rect x="0" y="0" width="300" height="80" class="graph-frame" />
+          <polyline points={graphPoints} fill="none" class="graph-line" stroke-width="2" />
+        </svg>
+        <p class="graph-note">{t('sim_graph_last')}</p>
+      </div>
+    </details>
+  </div>
   <p class="visually-hidden" aria-live="polite">{announce}</p>
 </div>
 
@@ -625,6 +666,25 @@
   .robot-world {
     display: grid;
     gap: 0.5rem;
+  }
+  /* The world and its controls, hidden while a world past the tries asks to register (AP-a2b3). */
+  .world-body {
+    display: contents;
+  }
+  .world-body[hidden] {
+    display: none;
+  }
+  .try-gate {
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 4px solid var(--color-accent);
+    background: var(--color-surface);
+  }
+  .try-gate h2,
+  .try-gate h3 {
+    margin-block: var(--space-2) var(--space-1);
+  }
+  .try-gate p {
+    margin-block: 0 var(--space-2);
   }
   .pick {
     display: grid;

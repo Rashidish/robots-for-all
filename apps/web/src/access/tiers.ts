@@ -13,8 +13,10 @@ export const TRY_LIMIT = 5;
 /**
  * The libraries counted for tries so far (AP-1), each in the order its own list shows. A lesson's
  * slides, answer sheet and Try at home pages follow the lesson (AP-a2a). Junior lessons have their
- * own list and a picture-first, spoken gate (AP-a2b1); Junior missions and stories, simulator
- * worlds and lab circuits follow in AP-a2b2 and AP-a2b3.
+ * own list and a picture-first, spoken gate (AP-a2b1); Junior missions and stories have theirs in
+ * the Junior tools (AP-a2b2). Simulator worlds are counted in the editor's World list (AP-a2b3).
+ * Lab circuits have no list of their own: a starting circuit opens only on its lesson's or
+ * Electronics topic's page, so it follows that page's tries.
  */
 export const TRY_LIBRARIES = [
   'lessons',
@@ -22,7 +24,8 @@ export const TRY_LIBRARIES = [
   'machines',
   'electronics',
   'recipes',
-  'courses'
+  'courses',
+  'worlds'
 ] as const;
 export type TryLibrary = (typeof TRY_LIBRARIES)[number];
 
@@ -111,6 +114,23 @@ export const storyPastTries = (
     listed.filter((s) => !STORIES_ALWAYS_OPEN.includes(s)),
     limit
   );
+
+/**
+ * The simulator's worlds in the order the editor's World list shows them (AP-a2b3): each season's
+ * courses first, then the other worlds (code/world-link.ts pickerGroups). A world is a try when it
+ * is among the first `limit` of that list, however it is opened (picked, or by a lesson).
+ */
+export const worldTryOrder = (groups: readonly { worlds: readonly { id: string }[] }[]): string[] =>
+  groups.flatMap((g) => g.worlds.map((w) => w.id));
+
+/** The worlds past the tries (AP-a2b3), which show Register free to keep going signed out. */
+export const worldsPastTries = (
+  groups: readonly { worlds: readonly { id: string }[] }[],
+  limit: number = TRY_LIMIT
+): ReadonlySet<string> => {
+  const listed = worldTryOrder(groups);
+  return new Set(listed.filter((id) => pastTries(id, listed, limit)));
+};
 
 /** Is this item past the tries, so its page carries the gate (AP-4)? */
 export const pastTries = (

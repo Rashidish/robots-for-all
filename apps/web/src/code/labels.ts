@@ -4,11 +4,14 @@ export function editorLabels(messages: Record<string, unknown>): Record<string, 
   return Object.fromEntries(
     Object.entries(messages)
       .filter(([key]) =>
-        /^(code|block|category|sim|gesture|colour|math|game|world|mission|season|comp_enter|rooms|tryit_machine|controller|board_use)_|^needs_/.test(
+        /^(code|block|category|sim|gesture|colour|math|game|world|mission|season|comp_enter|rooms|tryit_machine|controller|board_use|try_gate)_|^needs_/.test(
           key
         )
       )
-      // Words with a number in them keep "{n}", filled in by the editor.
-      .map(([key, message]) => [key, (message as (i: { n: string }) => string)({ n: '{n}' })])
+      // Words with a number in them keep "{n}" (or "{count}"), filled in by the editor.
+      .map(([key, message]) => [
+        key,
+        (message as (i: { n: string; count: string }) => string)({ n: '{n}', count: '{count}' })
+      ])
   );
 }
