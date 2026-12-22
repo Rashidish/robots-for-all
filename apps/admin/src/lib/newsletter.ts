@@ -37,7 +37,7 @@ export const LIMITS = { title: 120, line: 600, blocks: 30, sponsor: 120 };
 export const sponsorLogoOk = (logo: string) =>
   /^\/sponsors\/[a-z0-9]+(-[a-z0-9]+)*\.(png|webp|svg)$/.test(logo);
 
-/** The issue's PDF, as the database checks it (migration 0379). */
+/** The issue's PDF, as the database checks it (migration 0380). */
 export const pdfOk = (pdf: string) => /^\/newsletter\/pdf\/[a-z0-9]+(-[a-z0-9]+)*\.pdf$/.test(pdf);
 
 /** Adds the adult edition's PDF (NL-24), or says what is wrong with it. Empty means none. */

@@ -358,7 +358,7 @@ const sends = new Map(
 );
 // NL-d2: views of each month in the public archive (anonymous counts, migration 0140).
 const { data: viewData } = await supabase.rpc('newsletter_archive_views');
-// NL-f: STEM Brief flipbook opens and PDF downloads per issue (anonymous counts, migration 0379).
+// NL-f: STEM Brief flipbook opens and PDF downloads per issue (anonymous counts, migration 0380).
 const { data: flipData } = await supabase.rpc('newsletter_flipbook_views');
 const flips = new Map(
   ((flipData ?? []) as { month: string; special: number; opens: number; downloads: number }[]).map(

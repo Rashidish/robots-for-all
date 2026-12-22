@@ -1,4 +1,4 @@
-// Newsletter NL-f (migration 0379): the STEM Brief flipbook. The issue's PDF is part of the adult
+// Newsletter NL-f (migration 0380): the STEM Brief flipbook. The issue's PDF is part of the adult
 // edition (our own /newsletter/pdf/ files only, never the child edition) and comes back from the
 // archive; opens and downloads are anonymous counters per issue and day, into stats_daily.
 import { beforeEach, describe, expect, it } from 'vitest';

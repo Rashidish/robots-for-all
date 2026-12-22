@@ -622,7 +622,7 @@ export const MEASURES: readonly Measure[] = [
     splits: ['item'],
     counting: 'sum'
   },
-  // Newsletter NL-f (migration 0379): STEM Brief flipbook opens and PDF downloads, anonymous.
+  // Newsletter NL-f (migration 0380): STEM Brief flipbook opens and PDF downloads, anonymous.
   {
     id: 'newsletter_flipbook',
     label: 'STEM Brief flipbook opens and PDF downloads',
