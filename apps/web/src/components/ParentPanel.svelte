@@ -3,10 +3,12 @@
   // yes (project library PL-2), whether their child shows on the top makers boards (PL-16), the
   // in-app inbox, badges (PE-f) and how to get the weekly question.
   // Shown only to parents and guardians; at enrolment, only the choices. An adult who follows a
-  // team at an event (EV-FO-b2) and isn't a parent sees the inbox alone.
+  // team at an event (EV-FO-b2) and isn't a parent sees the inbox alone; so does a teacher or
+  // coach who has had an event notice for a team (EV-82), with the switch to turn those off.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import type { ParentSettings } from '../account/parent';
+  import EventSlotNotices from './EventSlotNotices.svelte';
   import ParentBadges from './ParentBadges.svelte';
   import ParentBoards from './ParentBoards.svelte';
   import ParentChannels from './ParentChannels.svelte';
@@ -38,6 +40,8 @@
   let settings = $state<ParentSettings | null>(null);
   // EV-FO-b2: an adult who follows a team at an event gets its notes in the inbox, parent or not.
   let follows = $state(0);
+  // EV-82: whether event notices are on for this adult, and whether any came.
+  let slots = $state<{ on: boolean; notes: number } | null>(null);
   const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en';
 
   onMount(async () => {
@@ -52,6 +56,11 @@
     } catch {
       follows = 0;
     }
+    try {
+      slots = await client.rpc<{ on: boolean; notes: number } | null>('my_event_slot_notices');
+    } catch {
+      slots = null;
+    }
   });
 </script>
 
@@ -61,11 +70,13 @@
     <ParentBoards {client} {labels} />
     <ParentInbox {client} {labels} {lang} voice={weeklyVoice} />
     <ParentBadges {client} {labels} {lang} />
+    {#if slots}<EventSlotNotices {client} {labels} initial={slots.on} />{/if}
   {/if}
   {#if channels}<ParentChannels {client} {labels} initial={settings} />{/if}
   {#if channels && live && inbox}
     <ParentLiveReminders {client} {labels} whatsapp={settings.channels.includes('whatsapp')} />
   {/if}
-{:else if inbox && follows > 0}
+{:else if inbox && (follows > 0 || (slots?.notes ?? 0) > 0)}
   <ParentInbox {client} {labels} {lang} />
+  {#if slots && slots.notes > 0}<EventSlotNotices {client} {labels} initial={slots.on} />{/if}
 {/if}

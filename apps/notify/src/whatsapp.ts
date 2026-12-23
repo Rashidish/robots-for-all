@@ -17,7 +17,15 @@ export interface Outgoing {
   id: string;
   message_id: string;
   kind:
-    'question' | 'badge' | 'notice' | 'plan' | 'report' | 'live' | 'event_names' | 'library_share';
+    | 'question'
+    | 'badge'
+    | 'notice'
+    | 'plan'
+    | 'report'
+    | 'live'
+    | 'event_names'
+    | 'library_share'
+    | 'event_slot';
   phone: string | null;
   body: string;
   language: string;

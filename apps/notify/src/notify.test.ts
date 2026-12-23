@@ -418,6 +418,48 @@ describe('the WhatsApp webhook', () => {
   });
 });
 
+describe("event notices to the team's adults (EV-82)", () => {
+  it('puts the note into words for the email, nicknames only', () => {
+    const c = '0f7a1c3e-1111-4222-8333-444455556666';
+    const body = (x: object) => JSON.stringify({ c, name: 'Ants', school: 'Sunrise', ...x });
+    expect(
+      messageBody({
+        kind: 'event_slot',
+        body: body({ n: 'on_deck', table: 2, run: 1, before: 3 }),
+        language: 'en'
+      })
+    ).toBe('Ants is on deck at table 2: 3 teams before it.');
+    expect(
+      messageBody({
+        kind: 'event_slot',
+        body: body({ n: 'next', name: null, table: 1, run: 1, before: 1 }),
+        language: 'en'
+      })
+    ).toBe('Team from Sunrise is next at table 1.');
+    const day = messageBody({
+      kind: 'event_slot',
+      body: body({
+        n: 'day_before',
+        table: 1,
+        at: '2026-12-24T08:40:00Z',
+        arrive: '2026-12-24T07:30:00Z',
+        inspection: null,
+        venue: 'Hall A',
+        pass: false
+      }),
+      language: 'en'
+    });
+    expect(day).toContain('First run for Ants: table 1');
+    expect(day).toContain('10:40');
+    expect(day).toContain('Please arrive by');
+    expect(day).not.toContain('inspection');
+    expect(day).toContain("The team's teacher or coach brings the event pass.");
+    expect(messageBody({ kind: 'event_slot', body: 'nonsense', language: 'en' })).toBe(
+      'News about a team at an event.'
+    );
+  });
+});
+
 describe('badge notes (PE-18)', () => {
   it('turns the badge id into words in the parent’s language', () => {
     expect(messageBody({ kind: 'badge', body: 'home-builder', language: 'en' })).toBe(

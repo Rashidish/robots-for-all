@@ -10,6 +10,7 @@
   import type { ParentMessage, Reply } from '../account/parent';
   import { venueTime } from '../competitions/eventday';
   import { followHref, parseTeamNote, teamNoteText } from '../competitions/follow-team';
+  import { parseSlotNote, slotHref, slotNoteText } from '../competitions/slot-notes';
   import RoomVoiceAsks from './RoomVoiceAsks.svelte';
   import type { Speaker } from '../junior/one-voice';
   import { voiceOffForMe } from '../voice/module';
@@ -29,6 +30,16 @@
   const KEY = 'rfa-parent-inbox';
   const REPLIES: Reply[] = ['did_it', 'not_yet', 'help'];
   const prefix = lang === 'en' ? '' : `/${lang}`;
+  // EV-82: the day-before notice names the day as well as the time, at the venue (South Africa).
+  const dayTime = (iso: string) =>
+    new Date(iso).toLocaleString('en-ZA', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Africa/Johannesburg'
+    });
 
   let messages = $state<ParentMessage[] | null>(null);
   let offline = $state(false);
@@ -183,6 +194,25 @@
             <p><a href={followHref(note, prefix)}>{t('parent_team_link')}</a></p>
           {:else}
             <p class="body">{t('parent_team_unknown')}</p>
+          {/if}
+        {:else if msg.kind === 'event_slot'}
+          <!-- EV-82: On deck, You're next or the day before, for a team of this adult's; nicknames only. -->
+          {@const note = parseSlotNote(msg.body)}
+          {#if note}
+            {#each slotNoteText(note, t, fill, note.n === 'day_before' ? dayTime : venueTime) as line, i (i)}
+              <p class="body">{line}</p>
+            {/each}
+            <p>
+              <a href={slotHref(note, prefix)}>
+                {t(
+                  note.n === 'day_before' && note.pass
+                    ? 'parent_slot_link_pass'
+                    : 'parent_slot_link_follow'
+                )}
+              </a>
+            </p>
+          {:else}
+            <p class="body">{t('parent_slot_unknown')}</p>
           {/if}
         {:else if msg.kind === 'live'}
           <!-- LS-7c2: the body is only the start time (South African time); nothing else. -->

@@ -1,6 +1,13 @@
 // The weekly question chooser and the daily job (parent engagement PE-2, PE-5, PE-6).
 import { describe, expect, it } from 'vitest';
-import { type Env, queueLiveReminders, queueTeamNotes, sendDue, writeWeek } from './handler';
+import {
+  type Env,
+  queueLiveReminders,
+  queueSlotNotes,
+  queueTeamNotes,
+  sendDue,
+  writeWeek
+} from './handler';
 import { bandOf, type DueChild, type HomeWords, questionFor, questionsFor, quiet } from './weekly';
 
 const words: HomeWords = {
@@ -173,5 +180,18 @@ describe('followed teams (EV-FO-b2)', () => {
     }) as typeof fetch;
     expect(await queueTeamNotes(env, { fetch: fetcher })).toBe(2);
     expect(urls).toEqual(['https://db.test/rest/v1/rpc/event_team_queue_notes']);
+  });
+});
+
+describe("notices to the team's adults (EV-ME-c)", () => {
+  it('asks the database to write the notes that are due', async () => {
+    const env: Env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_KEY: 'service' };
+    const urls: string[] = [];
+    const fetcher = (async (input: RequestInfo | URL) => {
+      urls.push(String(input));
+      return new Response('3', { status: 200 });
+    }) as typeof fetch;
+    expect(await queueSlotNotes(env, { fetch: fetcher })).toBe(3);
+    expect(urls).toEqual(['https://db.test/rest/v1/rpc/event_slot_queue_notes']);
   });
 });

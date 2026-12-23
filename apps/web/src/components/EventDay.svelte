@@ -73,6 +73,15 @@
   let dayName = $state('');
   // EV-ME-a: how many teams before theirs count as on deck in learners' My event (EV-83).
   let onDeck = $state(3);
+  // EV-82: the arrival and inspection times in the day-before notice (local time, optional).
+  let arrive = $state('');
+  let inspection = $state('');
+  const toLocal = (iso: string | null) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+  };
+  const toIso = (local: string) => (local ? new Date(local).toISOString() : null);
 
   const n = $derived(counts(day?.teams ?? []));
   // Results (qualifying and knockout, EV-21, EV-22) for templates that rank teams.
@@ -109,6 +118,16 @@
         void client
           .rpc<number | null>('event_on_deck_teams', { p_comp: id })
           .then((n) => (onDeck = n ?? 3))
+          .catch(() => undefined);
+      if (fresh.organiser)
+        void client
+          .rpc<{ arrive: string | null; inspection: string | null } | null>('event_arrival', {
+            p_comp: id
+          })
+          .then((a) => {
+            arrive = toLocal(a?.arrive ?? null);
+            inspection = toLocal(a?.inspection ?? null);
+          })
           .catch(() => undefined);
     } catch (err) {
       const old = kept<EventDay>(store(), EVENT_STORE, id);
@@ -483,6 +502,33 @@
             <input type="number" min="1" max="10" step="1" bind:value={onDeck} />
           </label>
           <button type="submit" disabled={busy}>{t('comp_on_deck_save')}</button>
+        </form>
+        <form
+          data-testid="arrival"
+          onsubmit={(e) => {
+            e.preventDefault();
+            void run(
+              () =>
+                client.rpc('set_event_arrival', {
+                  p_comp: id,
+                  p_arrive: toIso(arrive),
+                  p_inspection: toIso(inspection)
+                }),
+              t('comp_arrival_saved')
+            );
+          }}
+        >
+          <h3>{t('comp_arrival_title')}</h3>
+          <p>{t('comp_arrival_about')}</p>
+          <label>
+            {t('comp_arrival_arrive')}
+            <input type="datetime-local" bind:value={arrive} />
+          </label>
+          <label>
+            {t('comp_arrival_inspection')}
+            <input type="datetime-local" bind:value={inspection} />
+          </label>
+          <button type="submit" disabled={busy}>{t('comp_arrival_save')}</button>
         </form>
         <form
           onsubmit={(e) => {

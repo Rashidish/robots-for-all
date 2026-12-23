@@ -32,6 +32,7 @@ import { type CloudflareEnv, cloudflareConfigured, fetchCloudflare } from './clo
 import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
+import { slotNoteEmail } from './event-slot';
 import { type RoomReportDue, roomReportEmail } from './room-report';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import { type DigestDue, digestEmail } from './funders-digest';
@@ -149,6 +150,7 @@ export function messageBody(d: Pick<Due, 'kind' | 'body' | 'language'>): string 
     return `${words(d.language, 'parent_event_names_channel')} ${d.body}`;
   if (d.kind === 'library_share')
     return `${words(d.language, 'parent_library_share_channel')} ${d.body}`;
+  if (d.kind === 'event_slot') return slotNoteEmail(d.body, (k) => words(d.language, k));
   if (d.kind !== 'badge') return d.body;
   const name = words(d.language, `badge_${d.body.replace(/-/g, '_')}_name`);
   const lead = isMakerBadge(d.body) ? 'parent_child_badge_message' : 'parent_badge_message';
@@ -251,6 +253,16 @@ export async function queueLiveReminders(env: Env, deps: Deps): Promise<number> 
  */
 export async function queueTeamNotes(env: Env, deps: Deps): Promise<number> {
   return (await rpc<number>(env, deps, 'event_team_queue_notes', {})) ?? 0;
+}
+
+/**
+ * Notices to the team's adults (event builder EV-82, EV-ME-c): the database writes the day-before
+ * notes for teams whose first run is within 24 hours, and the On deck and You're next notes of
+ * events under way, to each adult's inbox, queued by email only (never WhatsApp or SMS). Returns
+ * how many were written.
+ */
+export async function queueSlotNotes(env: Env, deps: Deps): Promise<number> {
+  return (await rpc<number>(env, deps, 'event_slot_queue_notes', {})) ?? 0;
 }
 
 /** The cron job: send what is due and report each result. Returns how many were sent. Nothing

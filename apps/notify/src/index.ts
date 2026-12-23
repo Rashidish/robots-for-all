@@ -8,6 +8,7 @@ import {
   recordDatabaseFigures,
   sendDistrictMail,
   queueLiveReminders,
+  queueSlotNotes,
   queueTeamNotes,
   sendDue,
   sendEnquiryMail,
@@ -43,6 +44,7 @@ export default {
           ? writeWeek(env, deps).then(() => sendDue(env, deps))
           : queueLiveReminders(env, deps)
               .catch(() => 0)
+              .then(() => queueSlotNotes(env, deps).catch(() => 0))
               .then(() => sendDue(env, deps)),
         queueTeamNotes(env, deps).catch(() => 0),
         sendDistrictMail(env, deps),

@@ -642,6 +642,11 @@ export const RPC = new Set([
   'my_event_reminders',
   'my_event_notices',
   'read_my_event_notices',
+  // EV-ME-c: notices to the team's adults, the arrival and inspection times (migration 0395).
+  'event_arrival',
+  'set_event_arrival',
+  'my_event_slot_notices',
+  'set_event_slot_notices',
   // EV-k3e: the hackathon block (migration 0300).
   'event_hackathon',
   'events_with_hackathon',
