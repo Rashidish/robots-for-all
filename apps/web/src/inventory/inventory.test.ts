@@ -256,3 +256,49 @@ describe('the care check (board care BC-7)', () => {
     });
   });
 });
+
+describe('centres (IN-4a)', () => {
+  it('filters by centre, by none, or not at all', async () => {
+    const { atCentre, ALL_CENTRES, NO_CENTRE } = await import('./inventory');
+    const items = [
+      item({ id: 'a', centre_id: 's' }),
+      item({ id: 'b', centre_id: null }),
+      item({ id: 'c' })
+    ];
+    expect(atCentre(items, ALL_CENTRES).map((i) => i.id)).toEqual(['a', 'b', 'c']);
+    expect(atCentre(items, 's').map((i) => i.id)).toEqual(['a']);
+    expect(atCentre(items, NO_CENTRE).map((i) => i.id)).toEqual(['b', 'c']);
+  });
+
+  it('adds up each centre, shows empty centres, and items at none only when there are some', async () => {
+    const { centreTotals, NO_CENTRE } = await import('./inventory');
+    const centres = [
+      { id: 's', name: 'Soweto' },
+      { id: 't', name: 'Tembisa' }
+    ];
+    const items = [
+      item({ centre_id: 's', kind: 'part', quantity: 4 }),
+      item({ centre_id: 's', kind: 'consumable', quantity: 2, reorder_level: 5 }),
+      item({ centre_id: 'gone', kind: 'kit', quantity: 1 })
+    ];
+    const rows = centreTotals(items, centres, 'No centre');
+    expect(rows.map((r) => [r.centre, r.items, r.low])).toEqual([
+      ['s', 2, 1],
+      ['t', 0, 0],
+      [NO_CENTRE, 1, 0]
+    ]);
+    expect(rows[0]?.quantity).toMatchObject({ part: 4, consumable: 2, kit: 0 });
+    expect(centreTotals(items.slice(0, 2), centres, 'No centre')).toHaveLength(2);
+  });
+
+  it('sends the centre only for organisations with centres, and none for a class item', () => {
+    const f = { ...emptyForm('', 's'), name: 'Glue' };
+    expect(f.centre_id).toBe('s');
+    expect(emptyForm('c1', 's').centre_id).toBe('');
+    expect(toPayload(f)).not.toHaveProperty('centre_id');
+    expect(toPayload(f, true)).toMatchObject({ centre_id: 's' });
+    expect(toPayload({ ...f, class_id: 'c1' }, true)).toMatchObject({ centre_id: null });
+    expect(formFrom(item({ class_id: 'c1', centre_id: 's' })).centre_id).toBe('');
+    expect(formFrom(item({ centre_id: 's' })).centre_id).toBe('s');
+  });
+});

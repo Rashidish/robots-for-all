@@ -36,6 +36,10 @@
     sendCounts,
     toPayload,
     withPending,
+    atCentre,
+    centreTotals,
+    ALL_CENTRES,
+    NO_CENTRE,
     type Item,
     type ItemForm,
     type Listing
@@ -98,7 +102,18 @@
   const orgClasses = $derived(classes.filter((c) => c.organisation_id === org));
   const className = (id: string | null) =>
     id ? (classes.find((c) => c.id === id)?.name ?? '') : t('inventory_shared');
-  const lowItems = $derived((shown?.items ?? []).filter(isLow));
+  // Centres (IN-4a): a foundation's admins see each centre's inventory and totals.
+  const centres = $derived(shown?.centres ?? []);
+  let centreFilter = $state(ALL_CENTRES);
+  const visible = $derived(atCentre(shown?.items ?? [], centreFilter));
+  const totals = $derived(
+    admin && centres.length > 0
+      ? centreTotals(shown?.items ?? [], centres, t('inventory_centre_none'))
+      : []
+  );
+  const centreName = (id: string | null | undefined) =>
+    centres.find((c) => c.id === id)?.name ?? t('inventory_centre_none');
+  const lowItems = $derived(visible.filter(isLow));
   const alertFor = (itemId: string) => shown?.alerts.find((a) => a.item_id === itemId);
   // Tools (IN-5): offered only while the tools sub-switch is on (lists from before say nothing).
   const kinds = $derived(KINDS.filter((k) => k !== 'tool' || shown?.tools === true));
@@ -237,7 +252,8 @@
   let removing = $state<string | null>(null);
 
   function startAdd() {
-    form = emptyForm(admin ? '' : (orgClasses[0]?.id ?? ''));
+    const centre = centreFilter !== ALL_CENTRES && centreFilter !== NO_CENTRE ? centreFilter : '';
+    form = emptyForm(admin ? '' : (orgClasses[0]?.id ?? ''), centre);
     problems = [];
     editing = 'new';
   }
@@ -262,7 +278,7 @@
       await client.rpc('inventory_save', {
         p_org: org,
         p_id: editing === 'new' ? null : editing,
-        p_item: toPayload(form)
+        p_item: toPayload(form, centres.length > 0)
       });
       editing = null;
       note = t('inventory_saved');
@@ -368,7 +384,7 @@
       }
       // Offline: the counts still wait and are sent later, without a dated stock take.
     }
-    const items = shown.items.filter((i) => admin || i.class_id === cls);
+    const items = visible.filter((i) => admin || i.class_id === cls);
     stock = { id, items, at: 0 };
     countValue = String(items[0]?.quantity ?? 0);
     stepCare(items[0]);
@@ -463,7 +479,13 @@
     {#if orgs.length > 1}
       <label class="field">
         {t('inventory_organisation')}
-        <select bind:value={org} onchange={() => void load()}>
+        <select
+          bind:value={org}
+          onchange={() => {
+            centreFilter = ALL_CENTRES;
+            void load();
+          }}
+        >
           {#each orgs as o (o.id)}
             <option value={o.id}>{o.name}</option>
           {/each}
@@ -620,6 +642,21 @@
             {/each}
           </select>
         </label>
+        {#if centres.length > 0}
+          {#if form.class_id}
+            <p class="muted">{t('inventory_centre_from_class')}</p>
+          {:else}
+            <label class="field">
+              {t('inventory_centre')}
+              <select bind:value={form.centre_id} data-testid="inventory-centre">
+                <option value="">{t('inventory_centre_none')}</option>
+                {#each centres as c (c.id)}
+                  <option value={c.id}>{c.name}</option>
+                {/each}
+              </select>
+            </label>
+          {/if}
+        {/if}
         {#if form.kind === 'kit'}
           <fieldset>
             <legend>{t('inventory_kit_parts')}</legend>
@@ -660,6 +697,52 @@
         </div>
       </form>
     {:else}
+      {#if centres.length > 0}
+        <label class="field">
+          {t('inventory_centre')}
+          <select bind:value={centreFilter} data-testid="inventory-centre-filter">
+            <option value={ALL_CENTRES}>{t('inventory_centre_all')}</option>
+            {#each centres as c (c.id)}
+              <option value={c.id}>{c.name}</option>
+            {/each}
+            <option value={NO_CENTRE}>{t('inventory_centre_none')}</option>
+          </select>
+        </label>
+      {/if}
+      {#if totals.length > 0 && centreFilter === ALL_CENTRES}
+        <section class="group" data-testid="inventory-centre-totals">
+          <h2>{t('inventory_centres_title')}</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{t('inventory_centre')}</th>
+                <th scope="col">{t('inventory_centres_items')}</th>
+                <th scope="col">{t('inventory_centres_low')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each totals as row (row.centre)}
+                <tr>
+                  <th scope="row">
+                    <button type="button" class="link" onclick={() => (centreFilter = row.centre)}>
+                      {row.name}
+                    </button>
+                  </th>
+                  <td>{row.items}</td>
+                  <td>{row.low}</td>
+                </tr>
+              {/each}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">{t('inventory_centres_total')}</th>
+                <td>{totals.reduce((n, r) => n + r.items, 0)}</td>
+                <td>{totals.reduce((n, r) => n + r.low, 0)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+      {/if}
       <div class="row">
         <button
           type="button"
@@ -693,7 +776,7 @@
         </p>
       {/if}
 
-      {#if shown.items.length === 0}
+      {#if visible.length === 0}
         <p>{t('inventory_empty')}</p>
       {/if}
       {#if overdue.length > 0}
@@ -711,7 +794,7 @@
         </section>
       {/if}
       <InventoryBoards {client} {labels} {org} {offline} />
-      {#each grouped(shown.items, partName) as g (g.kind)}
+      {#each grouped(visible, partName) as g (g.kind)}
         <section class="group">
           <h2>{t(`inventory_group_${g.kind}`)}</h2>
           <ul class="items">
@@ -722,7 +805,8 @@
                   <span class="qty">{i.quantity}</span>
                 </div>
                 <p class="muted">
-                  {className(i.class_id)}{#if i.place}
+                  {className(i.class_id)}{#if centres.length > 0}
+                    · {centreName(i.centre_id)}{/if}{#if i.place}
                     · {i.place}{/if} · {t(`inventory_condition_${i.condition}`)}{#if i.source}
                     · {t(`inventory_source_${i.source}`)}{/if}
                 </p>
@@ -901,5 +985,25 @@
   select,
   input {
     max-width: 100%;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.25rem 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--color-link);
+    text-decoration: underline;
+    font: inherit;
+    cursor: pointer;
+    min-height: 2.75rem;
   }
 </style>
