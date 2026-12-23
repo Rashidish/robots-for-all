@@ -71,6 +71,8 @@
   let cycleMinutes = $state(5);
   let venue = $state('');
   let dayName = $state('');
+  // EV-ME-a: how many teams before theirs count as on deck in learners' My event (EV-83).
+  let onDeck = $state(3);
 
   const n = $derived(counts(day?.teams ?? []));
   // Results (qualifying and knockout, EV-21, EV-22) for templates that rank teams.
@@ -103,6 +105,11 @@
           .catch(() => {
             // Not shown yet (event day off): the fields stay as typed.
           });
+      if (fresh.organiser)
+        void client
+          .rpc<number | null>('event_on_deck_teams', { p_comp: id })
+          .then((n) => (onDeck = n ?? 3))
+          .catch(() => undefined);
     } catch (err) {
       const old = kept<EventDay>(store(), EVENT_STORE, id);
       if (err instanceof AccountError && err.status !== 0 && !old) {
@@ -458,6 +465,24 @@
             <input type="text" maxlength="60" bind:value={dayName} />
           </label>
           <button type="submit" disabled={busy}>{t('comp_screen_details_save')}</button>
+        </form>
+        <form
+          data-testid="on-deck"
+          onsubmit={(e) => {
+            e.preventDefault();
+            void run(
+              () => client.rpc('set_on_deck_teams', { p_comp: id, p_teams: onDeck }),
+              t('comp_on_deck_saved')
+            );
+          }}
+        >
+          <h3>{t('comp_on_deck_title')}</h3>
+          <p>{t('comp_on_deck_about')}</p>
+          <label>
+            {t('comp_on_deck_label')}
+            <input type="number" min="1" max="10" step="1" bind:value={onDeck} />
+          </label>
+          <button type="submit" disabled={busy}>{t('comp_on_deck_save')}</button>
         </form>
         <form
           onsubmit={(e) => {

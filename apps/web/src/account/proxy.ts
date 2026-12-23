@@ -633,6 +633,11 @@ export const RPC = new Set([
   'event_follow_teams',
   'follow_event_team',
   'my_event_team_follows',
+  // EV-ME-a: My event for learners, the organiser's on deck count (migration 0392).
+  'my_events',
+  'my_event',
+  'event_on_deck_teams',
+  'set_on_deck_teams',
   // EV-k3e: the hackathon block (migration 0300).
   'event_hackathon',
   'events_with_hackathon',

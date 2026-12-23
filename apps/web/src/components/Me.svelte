@@ -15,6 +15,8 @@
   // phone forgets who is using it.
   import { onMount } from 'svelte';
   import BadgeWall from './BadgeWall.svelte';
+  import NextSlotCard from './NextSlotCard.svelte';
+  import type { MyEventSummary } from '../competitions/my-event';
   import { saveTasks } from '../submit/tasks';
   import { AVATARS } from '../account/enrol';
   import type { SheetSummary } from '../lessons/answers';
@@ -56,6 +58,8 @@
   let remoteBuilds = $state(0);
   // EV-k3e: hackathons the learner can take part in (pick a strength, see their team).
   let hackathons = $state<readonly string[]>([]);
+  // EV-ME-a: the learner's events on now, each with the team's next slot (My event, EV-80).
+  let myEvents = $state<readonly MyEventSummary[]>([]);
   // The Continue card: the lesson last opened on this phone, if any.
   const last = readLastLesson(browserStorage());
   const today = new Date();
@@ -315,6 +319,17 @@
       hackathons = Array.isArray(list) ? (list as string[]) : [];
     } catch {
       // Offline: the link shows next time.
+    }
+    try {
+      const res = await fetch('/db/rest/v1/rpc/my_events', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${me.token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      const list: unknown = res.ok ? await res.json() : [];
+      myEvents = Array.isArray(list) ? (list as MyEventSummary[]) : [];
+    } catch {
+      // Offline: My event itself keeps the last copy; the card shows next time.
     }
     if (formal) {
       try {
@@ -732,6 +747,18 @@
       {#if remoteBuilds > 0}
         <p><a class="button" href="/remote-build/">{t('learner_remote_build')}</a></p>
       {/if}
+      {#each myEvents as e (e.id)}
+        <NextSlotCard
+          {labels}
+          name={e.name}
+          venue={e.venue}
+          team={e.team}
+          next={e.next}
+          onDeck={e.on_deck}
+          href={`/competitions/my-event/?c=${e.id}`}
+          linkLabel={t('learner_my_event_open')}
+        />
+      {/each}
       {#each hackathons as h (h)}
         <p><a href={`/competitions/hackathon/?c=${h}`}>{t('learner_hackathon')}</a></p>
       {/each}
