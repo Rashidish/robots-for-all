@@ -4,13 +4,15 @@
   // their four secret pictures. The first time (or after a reset) they choose the pictures and
   // repeat them. Nothing to type but the class code; no names, only nicknames. From Grade 3 a
   // learner may type their robot name instead (access AP-12), then the same pictures; a Junior
-  // learner taps their picture name (two pictures and four number tiles, AP-c2) instead.
+  // learner taps their picture name (two pictures and four number tiles, AP-c2) instead. Each call
+  // carries the phone's random device id (AP-c3a).
   import { onMount } from 'svelte';
   import { landingPath } from '../account/landing';
   import { AVATARS } from '../account/enrol';
   import {
     browserStore,
     cleanCode,
+    deviceId,
     type LearnerSession,
     liveSessions,
     NAME_PICTURES,
@@ -94,11 +96,21 @@
     location.href = await landingPath({ token, fetch });
   };
 
+  // Reading localStorage itself can throw where storage is blocked.
+  const thisDevice = () => {
+    try {
+      return deviceId(localStorage);
+    } catch {
+      return null;
+    }
+  };
+
   async function call<T>(path: string, body: Record<string, unknown>) {
     const res = await fetch(`/signin/${path}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body)
+      // The phone's random id (AP-c3a): tries per phone, and a notice to parents on a new one.
+      body: JSON.stringify({ ...body, device: thisDevice() ?? undefined })
     });
     const text = await res.text();
     return { status: res.status, body: (text ? JSON.parse(text) : null) as T };

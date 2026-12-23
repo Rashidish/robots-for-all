@@ -18,6 +18,7 @@ const env: Env = {
 let row: Record<string, unknown>;
 let calls: { fn: string; body: Record<string, unknown> }[];
 let failures: number;
+let deviceFails = false;
 
 const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const fn = /\/rpc\/(\w+)$/.exec(String(input))?.[1] ?? '';
@@ -48,6 +49,9 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
         return new Response('{"message":"only the parent"}', { status: 400 });
       return Response.json([{ ...row, learner_id: LEARNER }]);
     }
+    case 'learner_device_seen':
+      if (deviceFails) return new Response('{}', { status: 500 });
+      return Response.json(true);
     case 'record_pin_attempt':
       if (body['p_ok']) failures = 0;
       else failures += 1;
@@ -77,6 +81,7 @@ const claims = (token: string) =>
 beforeEach(() => {
   calls = [];
   failures = 0;
+  deviceFails = false;
   row = {
     learner_id: LEARNER,
     nickname: 'Thandi R',
@@ -369,5 +374,62 @@ describe('the sign-in service', () => {
     );
     expect(limited.status).toBe(429);
     expect(keys).toContain('p:owl-frog-0042');
+  });
+
+  it("records the phone's device by hash only, and tells nobody when it sent none (AP-c3a)", async () => {
+    const DEVICE = '0123456789abcdef0123456789abcdef';
+    row['pin_hash'] = await hashPin([1, 2, 3, 4], LEARNER);
+    const ok = await post('/signin/robot', {
+      robot_name: 'Rhino-4721',
+      pin: [1, 2, 3, 4],
+      device: DEVICE
+    });
+    expect(ok.status).toBe(200);
+    const seen = calls.find((c) => c.fn === 'learner_device_seen');
+    expect(seen?.body).toEqual({
+      p_learner: LEARNER,
+      p_device_hash: createHash('sha256').update(`device:${DEVICE}`).digest('hex')
+    });
+    expect(JSON.stringify(calls)).not.toContain(DEVICE);
+    calls = [];
+    await post('/signin/robot', {
+      robot_name: 'Rhino-4721',
+      pin: [1, 2, 3, 4],
+      device: 'not-an-id'
+    });
+    await post('/signin/card', { secret: CARD });
+    expect(calls.map((c) => c.fn)).not.toContain('learner_device_seen');
+  });
+
+  it('signs in even when the device notice fails (AP-c3a)', async () => {
+    deviceFails = true;
+    const res = await post('/signin/card', { secret: CARD, device: 'ab'.repeat(16) });
+    expect(res.status).toBe(200);
+    expect(calls.map((c) => c.fn)).toContain('learner_device_seen');
+  });
+
+  it('rate-limits by device, before asking the database (AP-c3a)', async () => {
+    const keys: string[] = [];
+    const byDevice: RateLimiter = {
+      limit: async ({ key }) => {
+        keys.push(key);
+        return { success: false };
+      }
+    };
+    const device = 'cd'.repeat(16);
+    for (const [path, body] of [
+      ['/signin/roster', { class_code: 'bcdfgh', device }],
+      ['/signin/robot', { robot_name: 'Rhino-4721', pin: [1, 2, 3, 4], device }],
+      ['/signin/card', { secret: CARD, device }]
+    ] as const) {
+      expect((await post(path, body, { ...env, BY_DEVICE: byDevice })).status).toBe(429);
+    }
+    expect(keys).toEqual([`d:${device}`, `d:${device}`, `d:${device}`]);
+    expect(calls).toEqual([]);
+    // A phone that sends no id is limited by address and name only.
+    expect(
+      (await post('/signin/roster', { class_code: 'bcdfgh' }, { ...env, BY_DEVICE: byDevice }))
+        .status
+    ).toBe(200);
   });
 });

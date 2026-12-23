@@ -87,8 +87,11 @@ test.describe('learner sign-in (M5)', () => {
       class_code: 'BCDFGH',
       learner: LEARNER,
       pin: [5, 4, 5, 8],
-      choose: true
+      choose: true,
+      // The phone's random device id (AP-c3a), the same on every call.
+      device: expect.stringMatching(/^[0-9a-f]{32}$/)
     });
+    expect(new Set(sent.map((b) => b['device'])).size).toBe(1);
     // The session is in IndexedDB, never in localStorage or cookies.
     expect(await page.evaluate(() => JSON.stringify(localStorage) + document.cookie)).not.toContain(
       'header.payload.sig'
@@ -178,7 +181,11 @@ test.describe('learner sign-in (M5)', () => {
     await expect(page.getByRole('status')).toContainText('pictures don');
     await tapAll(['Sun', 'Moon', 'Star', 'Tree']);
     await expect(page).toHaveURL(/\/me\/$/);
-    expect(sent.at(-1)).toEqual({ robot_name: 'Rhino-4721', pin: [0, 1, 2, 3] });
+    expect(sent.at(-1)).toEqual({
+      robot_name: 'Rhino-4721',
+      pin: [0, 1, 2, 3],
+      device: expect.stringMatching(/^[0-9a-f]{32}$/)
+    });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
   });

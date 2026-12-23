@@ -152,3 +152,28 @@ export function clearCurrentLearner(storage: Pick<Storage, 'removeItem'>) {
     // Nothing to clear.
   }
 }
+
+const DEVICE = 'rfa-device';
+
+/**
+ * This phone's random device id (access AP-c3a), sent with each learner sign-in so the sign-in
+ * service can limit tries per phone and tell parents about a new device. Made once and kept in the
+ * phone's own storage; it names no one and only its hash is kept. Null when storage is blocked
+ * (the sign-in still works, without the per-device limit or the notice).
+ */
+export function deviceId(
+  storage: Pick<Storage, 'getItem' | 'setItem'>,
+  random: (bytes: Uint8Array<ArrayBuffer>) => Uint8Array = (b) => crypto.getRandomValues(b)
+): string | null {
+  try {
+    const kept = storage.getItem(DEVICE);
+    if (kept && /^[0-9a-f]{32}$/.test(kept)) return kept;
+    const made = Array.from(random(new Uint8Array(16)), (b) =>
+      b.toString(16).padStart(2, '0')
+    ).join('');
+    storage.setItem(DEVICE, made);
+    return made;
+  } catch {
+    return null;
+  }
+}

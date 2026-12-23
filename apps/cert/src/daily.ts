@@ -15,6 +15,7 @@
 //      no answer in 60 days put on the data protection officer's list (migration 0194);
 //  10. live sessions' logs deleted 12 months after the session, unless a report is still open
 //      (migrations 0236, 0241).
+//  11. learners' sign-in devices not seen for 12 months are forgotten (migration 0407).
 // Steps 1, 3 never need email; 2 and 4 run once a provider is set up. Nothing personal is
 // returned or logged: only counts.
 import { checkLearner } from './badges';
@@ -246,6 +247,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
   report.eventNamesExpired = await count(env, deps, 'expire_event_names');
   // Build together rooms a stopped service left open past their 2 hours (migration 0120).
   report.staleRooms = await count(env, deps, 'close_stale_rooms');
+  // Learners' sign-in devices not seen for 12 months (AP-c3a, migration 0407).
+  await count(env, deps, 'forget_old_learner_devices');
   // Build together voice reports past a year (migration 0258).
   await count(env, deps, 'forget_old_voice_reports');
   // Live sessions' logs past 12 months, kept while a report is open (migration 0241).
