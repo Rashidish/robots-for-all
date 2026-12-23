@@ -4,17 +4,22 @@
 // lesson; the adult's home page passes none.
 import { m, pageLang } from '../i18n';
 import { featureOn } from '../site';
+import { registerLabels } from '../access/register-ways';
 
 interface Props {
   lesson?: string;
 }
 const { lesson } = Astro.props;
 const open = featureOn('ai_helper') || __RFA_SHOW_DRAFTS__;
-const labels = Object.fromEntries(
-  Object.entries(m)
-    .filter(([key]) => key.startsWith('helper_'))
-    .map(([key, message]) => [key, (message as () => string)()])
-);
+const labels = {
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => key.startsWith('helper_'))
+      .map(([key, message]) => [key, (message as () => string)()])
+  ),
+  // Signed out, the same words as Register free to keep going (AP-a2c1).
+  ...registerLabels(m)
+};
 ---
 
 {open && (

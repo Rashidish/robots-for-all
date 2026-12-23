@@ -330,4 +330,18 @@ test('a learner hands in a lab snapshot: the circuit and its three pictures (ele
 test('signed out, the hand-in screen asks the learner to sign in', async ({ page }) => {
   await page.goto('/lessons/p2-display-01/hand-in/');
   await expect(page.getByText('Sign in with your class code to hand in your work.')).toBeVisible();
+  // The same words as Register free to keep going (AP-a2c1), with both ways in.
+  const ways = page.getByTestId('register-ways');
+  await expect(ways.getByText('Register free to use this')).toBeVisible();
+  await expect(ways.getByRole('link', { name: "I'm registered: sign in" })).toHaveAttribute(
+    'href',
+    '/class/'
+  );
+  await expect(ways.getByRole('link', { name: 'Register free' })).toHaveAttribute(
+    'href',
+    '/account/'
+  );
+  // Nothing wider than a 360 px phone.
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  expect(overflow).toBe(false);
 });

@@ -196,7 +196,20 @@ test.describe('the AI helper (M6)', () => {
     await page.goto('/lessons/p1-crank-01/');
     await page.getByRole('button', { name: 'Ask the helper about this lesson' }).click();
     await expect(page.getByText('Why does the jaw not close?')).toBeVisible();
-    await expect(page.getByText('Sign in to ask your own question:')).toBeVisible();
+    // Signed out, the same words as Register free to keep going (AP-a2c1).
+    const ways = page.getByTestId('register-ways');
+    await expect(ways.getByText('Register free to use this')).toBeVisible();
+    await expect(
+      ways.getByText('Registered learners and adults can ask the helper their own question.')
+    ).toBeVisible();
+    await expect(ways.getByRole('link', { name: "I'm registered: sign in" })).toHaveAttribute(
+      'href',
+      '/class/'
+    );
+    await expect(ways.getByRole('link', { name: 'Register free' })).toHaveAttribute(
+      'href',
+      '/account/'
+    );
     await expect(page.getByLabel('Your question')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /This is wrong/ })).toHaveCount(0);
     // The open panel passes the accessibility checks, in light and dark.
