@@ -90,7 +90,7 @@ test('an adult who answered the age screen sees the age group worked out from it
   await expect(ask).toBeVisible();
   await expect(ask.getByText('Your age group: 25 to 34.')).toBeVisible();
   await expect(ask.getByLabel('Your age (optional)')).toHaveCount(0);
-  await ask.getByRole('group', { name: 'About you' }).getByLabel('Male').check();
+  await ask.getByRole('group', { name: 'About you' }).getByLabel('Male', { exact: true }).check();
   await ask.getByRole('button', { name: 'Save answers' }).click();
   await expect(page.getByRole('status')).toHaveText('Saved. Thank you.');
   expect(saved).toEqual([{ p_gender: 'male', p_age_band: '25-34', p_province: null }]);
