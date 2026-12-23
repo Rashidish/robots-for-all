@@ -1,4 +1,4 @@
-// Medal bands (migration 0406; event builder EV-87, EV-SF-a): the organiser sets bands on the
+// Medal bands (migration 0410; event builder EV-87, EV-SF-a): the organiser sets bands on the
 // final mark (the exhibition's mark as a percentage of the most it can get); each stand gets the
 // highest band it reaches once results show; with bands only, the marks go to the organiser alone.
 import { beforeEach, describe, expect, it } from 'vitest';

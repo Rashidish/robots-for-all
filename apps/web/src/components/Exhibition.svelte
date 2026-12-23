@@ -4,7 +4,7 @@
   // once the organiser publishes them. Adults vote for the people's choice with a pass checked in
   // at the event (one vote per pass, never for their own team's stand); judges score each stand
   // with the organiser's rubric; the organiser adds stands and criteria, opens the vote and
-  // publishes. The database checks every change. Medal bands (EV-87, EV-SF-a; migration 0406):
+  // publishes. The database checks every change. Medal bands (EV-87, EV-SF-a; migration 0410):
   // the organiser sets the bands on the final mark and whether results show bands only.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
