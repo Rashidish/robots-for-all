@@ -447,6 +447,16 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
       Until phone sign-in, the hook and the template are all set nothing can be sent; the Worker also
       asks the database before every code (off with the accounts module or its `accounts.whatsapp_code`
       sub-switch), and at most 5 codes an hour and 10 a day go to one number.
+11. **Dormancy warnings for adults with only a phone number (access and profile AP-b4b1):** an adult who
+    registered with a WhatsApp code and no email gets the 10- and 11-month warnings on WhatsApp (others
+    get them by email from the certificate service). Without this step their accounts are deleted at
+    12 months with no warning, so do it before switching *whatsapp_code* on.
+    - In the Meta app, submit a **Utility** template in English with two parameters and wait for
+      approval. Suggested wording: "Nobody has signed in to your Robots For All account for {{1}}
+      months. The account will be deleted after 12 months without a sign-in, with any child's profile
+      that is not in a class. To keep it, just sign in: {{2}}"
+    - Set its name in `WHATSAPP_ACCOUNT_DORMANT_TEMPLATE` in `apps/notify/wrangler.jsonc` and deploy.
+      The service checks once a day; each warning is counted only once Meta accepted it.
 
 Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between

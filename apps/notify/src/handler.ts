@@ -33,6 +33,7 @@ import {
 import { type AlertDue, alertEmail } from './alerts';
 import { type CloudflareEnv, cloudflareConfigured, fetchCloudflare } from './cloudflare';
 import { type DistrictDue, districtEmail } from './district';
+import { type DormantDue, dormantBody } from './dormancy';
 import { type Email, sendEmail } from './email';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
 import { type RoomReportDue, roomReportEmail } from './room-report';
@@ -87,6 +88,8 @@ export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv {
   WHATSAPP_NEWSLETTER_ISSUE_HEADLINES?: string;
   /** The single-alert template on WhatsApp (NL-15, NL-41); empty until Meta approves it. */
   WHATSAPP_NEWSLETTER_ALERT_TEMPLATE?: string;
+  /** The dormancy warning's utility template for phone-only adults (AP-b4b1); empty sends nothing. */
+  WHATSAPP_ACCOUNT_DORMANT_TEMPLATE?: string;
 }
 
 export interface Deps {
@@ -844,4 +847,33 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       })
     );
   return reply(404);
+}
+
+/**
+ * Dormancy warnings on WhatsApp (AP-b4b1, migration 0400): once a day, adults with no email but a
+ * phone number who are due their 10- or 11-month warning get the approved utility template, and
+ * each sent one is counted (dormancy_notice_sent), as the email ones are. Nothing happens until the
+ * template is set. A number outside a test list is left alone; a failure worth another try stops
+ * the batch until tomorrow; a number refused for good is tried again tomorrow (two warnings at
+ * most, 30 days apart, so this stays small).
+ */
+export async function sendDormancyWhatsApp(env: Env, deps: Deps): Promise<number> {
+  const template = env.WHATSAPP_ACCOUNT_DORMANT_TEMPLATE;
+  if (!template || !env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
+  const today = await rpc<boolean>(env, deps, 'job_due', {
+    p_name: 'dormancy_whatsapp',
+    p_every: '23 hours'
+  });
+  if (!today) return 0;
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const due = await rpc<DormantDue[]>(env, deps, 'dormancy_whatsapp_due', { p_limit: 200 });
+  let sent = 0;
+  for (const d of due ?? []) {
+    const r = await postTemplate(env, deps.fetch, d.phone, dormantBody(d, template, site));
+    if (!r.ok && !r.final) break;
+    if (!r.ok) continue;
+    await rpc(env, deps, 'dormancy_notice_sent', { p_user: d.user_id });
+    sent++;
+  }
+  return sent;
 }

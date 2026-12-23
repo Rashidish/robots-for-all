@@ -10,7 +10,10 @@ grant usage on schema auth to anon, authenticated, service_role;
 
 create table auth.users (
   id uuid primary key,
-  email text not null unique
+  -- Null (or empty) for an adult who registered with only a phone number (AP-b4a).
+  email text unique,
+  -- Supabase keeps the number without "+".
+  phone text unique
 );
 
 create function auth.jwt() returns jsonb
