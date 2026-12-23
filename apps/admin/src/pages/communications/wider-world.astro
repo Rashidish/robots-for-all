@@ -4,8 +4,15 @@
 // items here (Use in the newsletter); writers add or change them, mark the ones fit for learners
 // child-safe, and the newsletter editor's "Add Wider world" puts the queued ones into an issue.
 // Each item is a headline, one or two lines in our own words and the source link. No AI calls.
+// A child-safe item may also name a slot of The Build's learners' edition (TB-g, migration 0410):
+// News in brief or Learners who did it with a place, or Coming up with the event's date.
 import Admin from '../../layouts/Admin.astro';
-import { WIDER_SECTIONS, type WiderItem, type WiderSection } from '../../lib/newsletter';
+import {
+  LEARNERS_SLOTS,
+  WIDER_SECTIONS,
+  type WiderItem,
+  type WiderSection
+} from '../../lib/newsletter';
 import { canCommunicate, canSeeFunders } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -18,7 +25,7 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const action = String(form.get('action') ?? '');
   const get = (k: string) => String(form.get(k) ?? '');
-  let result: { error: { message: string } | null };
+  let result: { data?: unknown; error: { message: string } | null };
   if (action === 'save') {
     result = await supabase.rpc('newsletter_wider_save', {
       p_id: get('id') || null,
@@ -29,6 +36,17 @@ if (Astro.request.method === 'POST') {
       p_link: get('link'),
       p_child_safe: writer && form.get('child_safe') === 'on'
     });
+    // The learners' slot (TB-g): only a writer, only on a child-safe item.
+    const slot = get('learners_slot');
+    if (!result.error && writer && form.get('child_safe') === 'on' && (slot || get('id'))) {
+      const id = get('id') || String(result.data ?? '');
+      result = await supabase.rpc('newsletter_wider_slot', {
+        p_id: id,
+        p_slot: slot || null,
+        p_place: get('learners_place'),
+        p_date: get('learners_date') || null
+      });
+    }
     notice = get('id') ? 'Changed.' : 'Queued.';
   } else {
     result = await supabase.rpc('newsletter_wider_mark', {
@@ -69,7 +87,10 @@ const fields = editing ?? {
   lines: '',
   link: call?.link?.startsWith('https://') ? call.link : '',
   child_safe: false,
-  organisation_id: null
+  organisation_id: null,
+  learners_slot: null,
+  learners_place: null,
+  learners_date: null
 };
 ---
 
@@ -104,6 +125,7 @@ const fields = editing ?? {
         <li>
           <strong>{i.headline}</strong> · {WIDER_SECTIONS[i.section]}
           {i.child_safe && ' · child-safe'}
+          {i.learners_slot && ` · The Build: ${LEARNERS_SLOTS[i.learners_slot]}`}
           {i.organisation && <span class="muted"> · from {i.organisation}</span>}
           <br />
           {i.lines}
@@ -168,6 +190,37 @@ const fields = editing ?? {
         <input type="checkbox" name="child_safe" checked={fields.child_safe} />
         Child-safe: fine for learners (In the news and From our community only)
       </label>
+    )}
+    {writer && (
+      <fieldset>
+        <legend>The Build · for learners (child-safe items only)</legend>
+        <label>
+          Slot
+          <select name="learners_slot">
+            <option value="" selected={!fields.learners_slot}>
+              None
+            </option>
+            {Object.entries(LEARNERS_SLOTS).map(([k, v]) => (
+              <option value={k} selected={k === fields.learners_slot}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Place, for News in brief and Learners who did it (such as Gqeberha)
+          <input name="learners_place" maxlength="32" value={fields.learners_place ?? ''} />
+        </label>
+        <label>
+          Date, for Coming up
+          <input type="date" name="learners_date" value={fields.learners_date ?? ''} />
+        </label>
+        <p class="muted">
+          The Build’s editor fills empty slots from these with <em>Add child-safe cards</em>. Keep
+          the headline short: News in brief takes 45 characters, Learners who did it 40, Coming up
+          40.
+        </p>
+      </fieldset>
     )}
     <button type="submit">{editing ? 'Save changes' : 'Queue it'}</button>
   </form>

@@ -424,3 +424,50 @@ export function draftMonth(
     .slice(0, COUNTS.coming);
   return { ...l, missions, winners, coming };
 }
+
+/** A queued Wider world item a newsletter writer marked child-safe for a learners' slot (TB-g). */
+export interface LearnersCard {
+  id: string;
+  slot: 'news' | 'did' | 'coming';
+  headline: string;
+  lines: string;
+  place: string | null;
+  date: string | null;
+  /** Where it came from, as words (never a link: the learners' edition has no outside links). */
+  source: string | null;
+}
+
+/**
+ * Add child-safe cards (TB-6, TB-g): queued child-safe intake cards fill the empty rows of News in
+ * brief, Learners who did it and Coming up, oldest first, as written. Nothing is clipped, so a card
+ * longer than its slot shows the slot's warning for a person to shorten; a card already in the
+ * issue (same headline) isn't added twice; Coming up stays in date order. Returns the ids used.
+ */
+export function fillFromCards(
+  l: Learners,
+  cards: readonly LearnersCard[]
+): { learners: Learners; used: string[] } {
+  const used: string[] = [];
+  const news = [...l.news];
+  const items = [...l.did.items];
+  const coming = [...l.coming];
+  const has = (headline: string) =>
+    news.some((n) => n.headline === headline) ||
+    items.some((d) => d.headline === headline) ||
+    coming.some((c) => c.what === headline);
+  for (const c of cards) {
+    const headline = c.headline.trim();
+    if (!headline || has(headline)) continue;
+    const source = c.source ?? '';
+    if (c.slot === 'news' && news.length < COUNTS.news) {
+      news.push({ place: c.place ?? '', headline, body: c.lines.trim(), source });
+    } else if (c.slot === 'did' && items.length < COUNTS.did) {
+      items.push({ kicker: c.place ?? '', headline, body: c.lines.trim(), source, learners: [] });
+    } else if (c.slot === 'coming' && c.date && coming.length < COUNTS.coming) {
+      coming.push({ date: c.date, what: headline, ours: false });
+    } else continue;
+    used.push(c.id);
+  }
+  coming.sort((a, b) => a.date.localeCompare(b.date));
+  return { learners: { ...l, news, did: { ...l.did, items }, coming }, used };
+}

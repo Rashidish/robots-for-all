@@ -7,6 +7,8 @@
 // Learners are never named here: names come only with each parent's opt-in (TB-f, later).
 // A special edition (special > 0, TB-21) has its own four pages: "Draft from the competition"
 // fills the results, every team and the record from a public leaderboard, read-only here.
+// "Add child-safe cards" (TB-6, TB-g; migration 0410) fills empty rows of News in brief, Learners
+// who did it and Coming up from queued Wider world items marked child-safe with a learners' slot.
 import Admin from '../../layouts/Admin.astro';
 import languageList from '../../../../../content/i18n/languages.json';
 import { canCommunicate } from '../../lib/roles';
@@ -24,6 +26,8 @@ import {
 import {
   draftMonth,
   editorPages,
+  fillFromCards,
+  type LearnersCard,
   type MonthFacts,
   readForm,
   type WorldRecord
@@ -184,6 +188,20 @@ if (Astro.request.method === 'POST') {
       typed = draftMonth(l, facts as MonthFacts, (records ?? []) as WorldRecord[]);
       notice =
         'Filled the records to beat, the winners and our competitions from this month. Nothing is saved yet: read it, then Save.';
+    }
+  } else if (action === 'cards') {
+    const l = readForm(get);
+    const { data: cards, error: e } = await supabase.rpc('newsletter_wider_learners');
+    if (e) {
+      error = e.message;
+      typed = l;
+    } else {
+      const filled = fillFromCards(l, (cards ?? []) as LearnersCard[]);
+      typed = filled.learners;
+      notice =
+        filled.used.length === 0
+          ? 'No child-safe cards to add: on Wider world, mark an item child-safe and choose its slot for The Build, or the rows are full.'
+          : `Added ${filled.used.length} child-safe card${filled.used.length === 1 ? '' : 's'} as written. Nothing is saved yet: shorten anything over its limit, then Save, and mark the cards Used in an issue on Wider world.`;
     }
   } else if (action === 'picture') {
     const slot = String(form.get('slot') ?? '');
@@ -567,6 +585,11 @@ const worldOptions = (current: string) =>
     {!special && (
       <button type="submit" name="action" value="draft">
         Draft from this month
+      </button>
+    )}
+    {!special && (
+      <button type="submit" name="action" value="cards">
+        Add child-safe cards
       </button>
     )}
     <button type="submit" name="action" value="save">
