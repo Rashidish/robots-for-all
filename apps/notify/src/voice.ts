@@ -1,6 +1,6 @@
 // Voice VO-d2c (docs/specs/voice.md §4.4): the weekly question as a voice note on WhatsApp. A
 // template can't carry audio, so the note goes only when the parent taps *Listen*: the database
-// says what the message said (`notify_voice_note`, migration 0400), and the site's own list of
+// says what the message said (`notify_voice_note`, migration 0401), and the site's own list of
 // reviewed recordings (`/home-voice.json`, built with the site) gives the recording of exactly
 // those words. An edited question has no recording until a new one is reviewed (VO-5), and the
 // parent is told there is none yet; the phone's own voice isn't available on WhatsApp.
