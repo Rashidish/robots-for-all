@@ -5,7 +5,9 @@
   // at the event (one vote per pass, never for their own team's stand); judges score each stand
   // with the organiser's rubric; the organiser adds stands and criteria, opens the vote and
   // publishes. The database checks every change. Medal bands (EV-87, EV-SF-a; migration 0410):
-  // the organiser sets the bands on the final mark and whether results show bands only.
+  // the organiser sets the bands on the final mark and whether results show bands only. The
+  // project judging rubric (EV-88, EV-SF-b1; migration 0411): the organiser puts the reviewed
+  // rubric in place and weighs each criterion; the chief judge moderates marks and locks results.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
@@ -15,12 +17,15 @@
     type Exhibition,
     maxMark,
     mayVoteFor,
+    moderationPayload,
     peoplesChoice,
+    projectRubric,
     ranked,
     scoreForm,
     scorePayload,
     type Stand,
-    type VotingPass
+    type VotingPass,
+    weightPayload
   } from '../competitions/exhibition';
   import { dbCall } from '../competitions/tickets';
 
@@ -42,12 +47,19 @@
   let crit = $state({ name: '', max: '5' });
   let bands = $state(bandForm([]));
   let bandsOnly = $state(false);
+  let weights = $state<Record<string, string>>({});
+  let moderated = $state<Record<string, string>>({});
 
   const top = $derived(ranked(ex?.stands ?? []));
   const choice = $derived(peoplesChoice(ex?.stands ?? []));
   const showResults = $derived(!!ex && (ex.published || ex.can_edit));
   const banded = $derived(byBand(ex?.stands ?? [], ex?.bands ?? []));
   const bandName = (kind: string | null) => (kind ? t(`comp_exh_band_${kind}`) : '');
+  /** A stand's mark as shown: its final percentage with the rubric on, else its points. */
+  const markText = (s: Stand) =>
+    ex?.rubric_on && s.percent != null
+      ? `${s.percent}%`
+      : `${s.mark} / ${maxMark(ex?.criteria ?? [])}`;
 
   async function load() {
     try {
@@ -63,6 +75,10 @@
       scores = Object.fromEntries(e.stands.map((s) => [s.id, scoreForm(s, e.criteria)]));
       bands = bandForm(e.bands ?? []);
       bandsOnly = e.bands_only ?? false;
+      weights = Object.fromEntries(e.criteria.map((c) => [c.id, String(c.weight ?? '')]));
+      moderated = Object.fromEntries(
+        e.stands.map((s) => [s.id, s.moderated == null ? '' : String(s.moderated)])
+      );
       passes =
         signedIn && e.voting_open
           ? ((await client.rpc<VotingPass[] | null>('my_stand_votes', { p_comp: id })) ?? [])
@@ -149,6 +165,31 @@
     );
   }
 
+  async function saveWeight(criterion: string) {
+    const w = weightPayload(weights[criterion] ?? '');
+    if (w === undefined) {
+      error = t('comp_exh_weight_bad');
+      return;
+    }
+    await run(
+      () => client.rpc('set_criterion_weight', { p_comp: id, p_id: criterion, p_weight: w }),
+      t('comp_exh_weight_saved')
+    );
+  }
+
+  async function saveModerated(e: SubmitEvent, s: Stand) {
+    e.preventDefault();
+    const m = moderationPayload(moderated[s.id] ?? '');
+    if (m === undefined) {
+      error = t('comp_exh_moderate_bad');
+      return;
+    }
+    await run(
+      () => client.rpc('moderate_stand', { p_stand: s.id, p_percent: m }),
+      t('comp_exh_moderated_saved')
+    );
+  }
+
   onMount(() => {
     const asked = new URLSearchParams(window.location.search).get('c') ?? '';
     if (!/^[0-9a-f-]{36}$/.test(asked)) {
@@ -169,6 +210,7 @@
       <p class="muted">{t('comp_exh_off')}</p>
     {:else}
       {#if ex.voting_open}<p class="card">{t('comp_exh_voting_open')}</p>{/if}
+      {#if ex.locked}<p class="card" data-testid="exh-locked">{t('comp_exh_locked_note')}</p>{/if}
 
       {#if showResults && (top.length || choice.length || banded.length)}
         <section class="card" aria-labelledby="exh-results-title" data-testid="exh-results">
@@ -178,7 +220,7 @@
             <ol class="plain">
               {#each top as r (r.stand.id)}
                 <li>
-                  {r.place}. {r.stand.name} · {r.stand.mark} / {maxMark(ex.criteria)}
+                  {r.place}. {r.stand.name} · {markText(r.stand)}
                   {#if r.stand.band}<span>· <strong>{bandName(r.stand.band)}</strong></span>{/if}
                 </li>
               {/each}
@@ -231,7 +273,27 @@
                 </div>
               {/if}
 
-              {#if ex.can_judge && ex.criteria.length && !ex.published && scores[s.id]}
+              {#if ex.can_moderate && !ex.published}
+                <form
+                  class="scores"
+                  onsubmit={(e) => saveModerated(e, s)}
+                  data-testid="exh-moderate"
+                >
+                  <p>
+                    {t('comp_exh_average')}: {s.average == null ? '–' : `${s.average}%`} ·
+                    {t('comp_exh_final')}: {s.percent == null ? '–' : `${s.percent}%`}
+                  </p>
+                  {#if !ex.locked}
+                    <label class="field">
+                      {t('comp_exh_moderated')}
+                      <input inputmode="decimal" bind:value={moderated[s.id]} />
+                    </label>
+                    <button type="submit" disabled={busy}>{t('comp_exh_moderate_save')}</button>
+                  {/if}
+                </form>
+              {/if}
+
+              {#if ex.can_judge && ex.criteria.length && !ex.published && !ex.locked && scores[s.id]}
                 <form class="scores" onsubmit={(e) => saveScores(e, s)}>
                   <fieldset>
                     <legend>{t('comp_exh_your_scores')}</legend>
@@ -271,6 +333,24 @@
       {/if}
       {#if ex.voting_open && !passes.length}
         <p class="muted">{t('comp_exh_vote_how')}</p>
+      {/if}
+
+      {#if ex.can_moderate}
+        <section class="card" aria-labelledby="exh-chief-title" data-testid="exh-chief">
+          <h3 id="exh-chief-title">{t('comp_exh_chief')}</h3>
+          <p class="muted">{t('comp_exh_chief_about')}</p>
+          <button
+            type="button"
+            disabled={busy}
+            onclick={() =>
+              run(
+                () => client.rpc('lock_rubric_results', { p_comp: id, p_lock: !ex?.locked }),
+                ex?.locked ? t('comp_exh_unlocked') : t('comp_exh_locked')
+              )}
+          >
+            {ex.locked ? t('comp_exh_unlock') : t('comp_exh_lock')}
+          </button>
+        </section>
       {/if}
 
       {#if ex.can_edit}
@@ -337,7 +417,24 @@
             <ul class="plain">
               {#each ex.criteria as c (c.id)}
                 <li class="row-item">
-                  {c.name} (0–{c.max_points})
+                  {c.name} (0–{c.max_points}{ex.rubric_on
+                    ? `, ${t('comp_exh_weight_short')} ${c.weight ?? c.max_points}`
+                    : ''})
+                  {#if ex.rubric_on && !ex.locked}
+                    <label class="field">
+                      {t('comp_exh_weight')}
+                      <input
+                        type="number"
+                        min="1"
+                        max="100"
+                        inputmode="numeric"
+                        bind:value={weights[c.id]}
+                      />
+                    </label>
+                    <button type="button" disabled={busy} onclick={() => saveWeight(c.id)}>
+                      {t('comp_exh_weight_save')}
+                    </button>
+                  {/if}
                   <button
                     type="button"
                     disabled={busy}
@@ -364,6 +461,25 @@
             </label>
             <button type="submit" disabled={busy}>{t('comp_exh_criterion_add')}</button>
           </form>
+          {#if ex.rubric_on && !ex.locked}
+            <p class="muted">{t('comp_exh_rubric_use_about')}</p>
+            <button
+              type="button"
+              disabled={busy}
+              data-testid="exh-use-rubric"
+              onclick={() =>
+                run(
+                  () =>
+                    client.rpc('apply_project_rubric', {
+                      p_comp: id,
+                      p_criteria: projectRubric(t)
+                    }),
+                  t('comp_exh_rubric_used')
+                )}
+            >
+              {t('comp_exh_rubric_use')}
+            </button>
+          {/if}
         </section>
 
         {#if ex.bands_on}

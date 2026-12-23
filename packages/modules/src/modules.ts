@@ -286,6 +286,13 @@ export const MODULES: readonly ModuleDef[] = [
   m({ id: 'event_exhibition', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-SF-a: medal bands on the final mark (EV-87, migration 0410).
   m({ id: 'event_medal_bands', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
+  // EV-SF-b1: the project judging rubric (EV-88, migration 0411).
+  m({
+    id: 'event_project_rubric',
+    group: 'competitions',
+    kind: 'addon',
+    dependsOn: ['competitions']
+  }),
   // EV-k3b: the volunteer shifts block (migration 0297).
   m({ id: 'event_shifts', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-k3c: the feedback survey block (migration 0298).

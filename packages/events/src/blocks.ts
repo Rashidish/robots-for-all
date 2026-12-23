@@ -1363,3 +1363,76 @@ export const medalBands = block({
 });
 
 LIBRARY.push(medalBands);
+
+// --- Science fair blocks (EV-86), second the project judging rubric (EV-SF-b1)
+
+/** The criteria a project rubric can start from (EV-88; each name a translation key's ending). */
+export const PROJECT_CRITERIA = [
+  'introduction',
+  'method',
+  'results',
+  'conclusion',
+  'originality',
+  'communication'
+] as const;
+export type ProjectCriterion = (typeof PROJECT_CRITERIA)[number];
+/**
+ * The reviewed project rubric (EV-88): each criterion out of 10 points, weighted to 100. The page
+ * puts it in place with each name in its own language (`comp_exh_rubric_c_<key>`); the organiser
+ * can change every name, points and weight afterwards.
+ */
+export const PROJECT_RUBRIC: { key: ProjectCriterion; max_points: number; weight: number }[] = [
+  { key: 'introduction', max_points: 10, weight: 10 },
+  { key: 'method', max_points: 10, weight: 20 },
+  { key: 'results', max_points: 10, weight: 20 },
+  { key: 'conclusion', max_points: 10, weight: 15 },
+  { key: 'originality', max_points: 10, weight: 15 },
+  { key: 'communication', max_points: 10, weight: 20 }
+];
+
+export const projectRubricSettings = z
+  .object({
+    criteria: z
+      .array(
+        z
+          .object({
+            name: z.string().trim().min(2).max(60),
+            max_points: z.number().int().min(1).max(20),
+            weight: z.number().int().min(1).max(100)
+          })
+          .strict()
+      )
+      .min(1)
+      .max(8)
+  })
+  .strict();
+
+export const projectRubric = block({
+  id: 'project_rubric',
+  version: 1,
+  role: 'scoring',
+  about:
+    "A project judging rubric for the exhibition: weighted criteria (a reviewed template to start from: introduction, method, results and discussion, limitations and conclusion, originality and creativity, communication with the interview), several judges per project, and a final mark: the judges' weighted average, or the chief judge's moderated mark. The chief judge locks the results. Medal bands read the final mark.",
+  screens: ['rubric and weights (organiser)', 'moderate and lock (chief judge)'],
+  uses: ['organiser', 'judge'],
+  children: false,
+  feeds: [],
+  records: [
+    "each criterion's weight",
+    "the chief judge's moderated marks",
+    'when results were locked'
+  ],
+  module: 'event_project_rubric',
+  requires: ['exhibition'],
+  excludes: [],
+  settings: projectRubricSettings,
+  examples: {
+    criteria: PROJECT_RUBRIC.map((c) => ({
+      name: c.key,
+      max_points: c.max_points,
+      weight: c.weight
+    }))
+  }
+});
+
+LIBRARY.push(projectRubric);

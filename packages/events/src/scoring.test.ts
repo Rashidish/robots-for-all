@@ -4,6 +4,8 @@ import {
   fieldDraw,
   fieldDrawV2,
   medalBandsSettings,
+  PROJECT_RUBRIC,
+  projectRubricSettings,
   missionSheet,
   roundTimer,
   type Sheet
@@ -13,12 +15,14 @@ import {
   clock,
   drawFor,
   drawField,
+  finalPercent,
   medalBandFor,
   scoreSheet,
   sheetFor,
   sheetMaximum,
   sheetProblems,
-  timerShows
+  timerShows,
+  weightedPercent
 } from './scoring';
 
 const sheet: Sheet = {
@@ -250,5 +254,41 @@ describe('medal bands (EV-87)', () => {
         { kind: 'gold', min: 70 }
       ])
     ).toBe(false);
+  });
+});
+
+describe('project judging rubric (EV-88)', () => {
+  it('weighs to 100 in the reviewed template, each criterion out of 10', () => {
+    expect(PROJECT_RUBRIC.reduce((s, c) => s + c.weight, 0)).toBe(100);
+    expect(PROJECT_RUBRIC.every((c) => c.max_points === 10)).toBe(true);
+    const ok = (criteria: unknown) => projectRubricSettings.safeParse({ criteria }).success;
+    expect(ok(PROJECT_RUBRIC.map((c) => ({ name: c.key, max_points: 10, weight: c.weight })))).toBe(
+      true
+    );
+    expect(ok([])).toBe(false);
+    expect(ok([{ name: 'Method', max_points: 10, weight: 0 }])).toBe(false);
+  });
+
+  it('works out the weighted average and the final mark as the database does', () => {
+    const criteria = [
+      { id: 'a', max_points: 10, weight: 3 },
+      { id: 'b', max_points: 20, weight: 1 }
+    ];
+    expect(weightedPercent(criteria, { a: 8, b: 6 })).toBe(67.5);
+    // Without weights, each criterion counts its points: (8 + 6) / 30.
+    expect(
+      weightedPercent(
+        [
+          { id: 'a', max_points: 10 },
+          { id: 'b', max_points: 20 }
+        ],
+        { a: 8, b: 6 }
+      )
+    ).toBe(46.7);
+    expect(weightedPercent(criteria, { a: 10 })).toBe(75);
+    expect(weightedPercent(criteria, {})).toBeNull();
+    expect(finalPercent(67.5, null)).toBe(67.5);
+    expect(finalPercent(67.5, 85)).toBe(85);
+    expect(finalPercent(null, null)).toBeNull();
   });
 });

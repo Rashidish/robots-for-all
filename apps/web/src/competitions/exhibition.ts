@@ -5,13 +5,16 @@ import {
   DEFAULT_MEDAL_BANDS,
   EXHIBITION_LIMITS,
   MEDAL_BANDS,
-  type MedalBand
+  type MedalBand,
+  PROJECT_RUBRIC
 } from '../../../../packages/events/src/blocks';
 
 export interface Criterion {
   id: string;
   name: string;
   max_points: number;
+  /** Its weight with the project rubric on (EV-88; its points when unset), else null. */
+  weight?: number | null;
 }
 export interface Stand {
   id: string;
@@ -22,6 +25,11 @@ export interface Stand {
   team: string | null;
   /** Shown once published (to the organiser always). */
   mark: number | null;
+  /** The final mark as a percentage (EV-88): the moderated mark, else the (weighted) average. */
+  percent?: number | null;
+  /** For the organiser and chief judge: the judges' average and the moderated mark (EV-88). */
+  average?: number | null;
+  moderated?: number | null;
   judges: number | null;
   votes: number | null;
   /** The stand's medal band once results show (EV-87), or null. */
@@ -43,6 +51,12 @@ export interface Exhibition {
   bands: Band[];
   /** Results show bands only: the marks go to the organiser alone. */
   bands_only: boolean;
+  /** The project judging rubric is on (EV-88): weights, the chief judge, the final mark. */
+  rubric_on?: boolean;
+  /** The chief judge has locked the results: no scores or marks change. */
+  locked?: boolean;
+  /** The caller is the chief judge (a head judge or the organiser) with the rubric on. */
+  can_moderate?: boolean;
   criteria: Criterion[];
   stands: Stand[];
   teams: { id: string; name: string }[];
@@ -87,15 +101,50 @@ export function scorePayload(
   return out;
 }
 
-/** Stands by mark, highest first, each with its place (stands with equal marks share one). */
+/** What a stand is ranked by: its final mark as a percentage, else its points (before EV-88). */
+const rankMark = (s: Stand): number | null => s.percent ?? (s.judges ? s.mark : null);
+
+/**
+ * Stands by final mark, highest first, each with its place (stands with equal marks share one).
+ * A stand with a moderated mark is ranked even when no judge scored it.
+ */
 export function ranked(stands: readonly Stand[]): { stand: Stand; place: number }[] {
   const sorted = [...stands]
-    .filter((s) => s.mark !== null && (s.judges ?? 0) > 0)
-    .sort((a, b) => (b.mark ?? 0) - (a.mark ?? 0) || a.name.localeCompare(b.name));
+    .filter((s) => s.mark !== null && rankMark(s) !== null)
+    .sort((a, b) => (rankMark(b) ?? 0) - (rankMark(a) ?? 0) || a.name.localeCompare(b.name));
   return sorted.map((stand) => ({
     stand,
-    place: sorted.findIndex((x) => x.mark === stand.mark) + 1
+    place: sorted.findIndex((x) => rankMark(x) === rankMark(stand)) + 1
   }));
+}
+
+/** The reviewed project rubric (EV-88) with each criterion's name in the page's language. */
+export const projectRubric = (t: (key: string) => string) =>
+  PROJECT_RUBRIC.map((c) => ({
+    name: t(`comp_exh_rubric_c_${c.key}`),
+    max_points: c.max_points,
+    weight: c.weight
+  }));
+
+/** A typed weight: 1 to 100, null when blank (its points), or undefined when out of range. */
+export function weightPayload(typed: string | number | null): number | null | undefined {
+  const s = String(typed ?? '').trim();
+  if (s === '') return null;
+  const n = Number(s);
+  return Number.isInteger(n) && n >= 1 && n <= 100 ? n : undefined;
+}
+
+/**
+ * A typed moderated mark: 0 to 100 with at most one decimal, null when blank (back to the
+ * average), or undefined when out of range (the database checks the same).
+ */
+export function moderationPayload(typed: string | number | null): number | null | undefined {
+  const s = String(typed ?? '')
+    .trim()
+    .replace(',', '.');
+  if (s === '') return null;
+  const n = Number(s);
+  return Number.isFinite(n) && n >= 0 && n <= 100 && Math.round(n * 10) === n * 10 ? n : undefined;
 }
 
 /** The people's choice: the stands with the most votes (more than one on a tie), or none yet. */

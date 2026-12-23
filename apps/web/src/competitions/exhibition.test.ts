@@ -5,11 +5,14 @@ import {
   byBand,
   maxMark,
   mayVoteFor,
+  moderationPayload,
   peoplesChoice,
+  projectRubric,
   ranked,
   scoreForm,
   scorePayload,
-  type Stand
+  type Stand,
+  weightPayload
 } from './exhibition';
 
 const criteria = [
@@ -116,5 +119,46 @@ describe('medal bands on the exhibition (EV-87)', () => {
       ['gold', ['Solar']],
       ['silver', ['Arm', 'Wind']]
     ]);
+  });
+});
+
+describe('the project judging rubric (EV-88)', () => {
+  it('ranks by the final mark once there is one', () => {
+    const r = ranked([
+      stand({ id: 'a', name: 'Kite', mark: 9, judges: 1, percent: 60 }),
+      stand({ id: 'b', name: 'Filter', mark: 7, judges: 1, percent: 85 }),
+      stand({ id: 'c', name: 'Moderated only', mark: 0, judges: 0, percent: 60 }),
+      stand({ id: 'd', name: 'Not judged', mark: 0, judges: 0, percent: null })
+    ]);
+    expect(r.map((x) => [x.stand.name, x.place])).toEqual([
+      ['Filter', 1],
+      ['Kite', 2],
+      ['Moderated only', 2]
+    ]);
+  });
+
+  it('puts the reviewed rubric in the page’s language', () => {
+    const rubric = projectRubric((k) => `[${k}]`);
+    expect(rubric).toHaveLength(6);
+    expect(rubric[0]).toEqual({
+      name: '[comp_exh_rubric_c_introduction]',
+      max_points: 10,
+      weight: 10
+    });
+    expect(rubric.reduce((s, c) => s + c.weight, 0)).toBe(100);
+  });
+
+  it('checks weights and moderated marks as the database does', () => {
+    expect(weightPayload('')).toBeNull();
+    expect(weightPayload('20')).toBe(20);
+    expect(weightPayload(0)).toBeUndefined();
+    expect(weightPayload('101')).toBeUndefined();
+    expect(weightPayload('2.5')).toBeUndefined();
+    expect(moderationPayload('')).toBeNull();
+    expect(moderationPayload('85')).toBe(85);
+    expect(moderationPayload('72,5')).toBe(72.5);
+    expect(moderationPayload('72.25')).toBeUndefined();
+    expect(moderationPayload('101')).toBeUndefined();
+    expect(moderationPayload('-1')).toBeUndefined();
   });
 });

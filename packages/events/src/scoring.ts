@@ -181,3 +181,27 @@ export function medalBandFor(
   const reached = bands.filter((b) => percent >= b.min).sort((a, b) => b.min - a.min);
   return reached[0]?.kind ?? null;
 }
+
+/**
+ * A project's weighted average as a percentage, one decimal (EV-88): over the criteria, the
+ * judges' average as a share of the criterion's points, times its weight, over all the weights.
+ * A criterion nobody scored counts as 0; a weight left out is the criterion's points. Null when
+ * no judge has scored. The database works out the same.
+ */
+export function weightedPercent(
+  criteria: readonly { id: string; max_points: number; weight?: number | null }[],
+  averages: Readonly<Record<string, number>>
+): number | null {
+  if (Object.keys(averages).length === 0) return null;
+  const total = criteria.reduce((sum, c) => sum + (c.weight ?? c.max_points), 0);
+  if (!(total > 0)) return null;
+  const got = criteria.reduce(
+    (sum, c) => sum + ((averages[c.id] ?? 0) / c.max_points) * (c.weight ?? c.max_points),
+    0
+  );
+  return Math.round((1000 * got) / total) / 10;
+}
+
+/** The final mark (EV-88): the chief judge's moderated mark where there is one, else the average. */
+export const finalPercent = (average: number | null, moderated: number | null): number | null =>
+  moderated ?? average;
