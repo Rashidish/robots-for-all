@@ -4,10 +4,14 @@
   // once the organiser publishes them. Adults vote for the people's choice with a pass checked in
   // at the event (one vote per pass, never for their own team's stand); judges score each stand
   // with the organiser's rubric; the organiser adds stands and criteria, opens the vote and
-  // publishes. The database checks every change.
+  // publishes. The database checks every change. Medal bands (EV-87, EV-SF-a; migration 0405):
+  // the organiser sets the bands on the final mark and whether results show bands only.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
+    bandForm,
+    bandsPayload,
+    byBand,
     type Exhibition,
     maxMark,
     mayVoteFor,
@@ -36,10 +40,14 @@
   let scores = $state<Record<string, Record<string, string>>>({});
   let standForm = $state({ name: '', place: '', about: '', team: '' });
   let crit = $state({ name: '', max: '5' });
+  let bands = $state(bandForm([]));
+  let bandsOnly = $state(false);
 
   const top = $derived(ranked(ex?.stands ?? []));
   const choice = $derived(peoplesChoice(ex?.stands ?? []));
   const showResults = $derived(!!ex && (ex.published || ex.can_edit));
+  const banded = $derived(byBand(ex?.stands ?? [], ex?.bands ?? []));
+  const bandName = (kind: string | null) => (kind ? t(`comp_exh_band_${kind}`) : '');
 
   async function load() {
     try {
@@ -53,6 +61,8 @@
       }
       const e = ex;
       scores = Object.fromEntries(e.stands.map((s) => [s.id, scoreForm(s, e.criteria)]));
+      bands = bandForm(e.bands ?? []);
+      bandsOnly = e.bands_only ?? false;
       passes =
         signedIn && e.voting_open
           ? ((await client.rpc<VotingPass[] | null>('my_stand_votes', { p_comp: id })) ?? [])
@@ -122,6 +132,23 @@
     if (ok) crit = { name: '', max: '5' };
   }
 
+  async function saveBands(none: boolean) {
+    const p = none ? [] : bandsPayload(bands);
+    if (!p) {
+      error = t('comp_exh_bands_bad');
+      return;
+    }
+    await run(
+      () =>
+        client.rpc('save_medal_bands', {
+          p_comp: id,
+          p_bands: p,
+          p_bands_only: bandsOnly && p.length > 0
+        }),
+      t('comp_exh_bands_saved')
+    );
+  }
+
   onMount(() => {
     const asked = new URLSearchParams(window.location.search).get('c') ?? '';
     if (!/^[0-9a-f-]{36}$/.test(asked)) {
@@ -143,7 +170,7 @@
     {:else}
       {#if ex.voting_open}<p class="card">{t('comp_exh_voting_open')}</p>{/if}
 
-      {#if showResults && (top.length || choice.length)}
+      {#if showResults && (top.length || choice.length || banded.length)}
         <section class="card" aria-labelledby="exh-results-title" data-testid="exh-results">
           <h3 id="exh-results-title">{t('comp_exh_results')}</h3>
           {#if !ex.published}<p class="muted">{t('comp_exh_not_published')}</p>{/if}
@@ -152,9 +179,17 @@
               {#each top as r (r.stand.id)}
                 <li>
                   {r.place}. {r.stand.name} · {r.stand.mark} / {maxMark(ex.criteria)}
+                  {#if r.stand.band}<span>· <strong>{bandName(r.stand.band)}</strong></span>{/if}
                 </li>
               {/each}
             </ol>
+          {:else if banded.length}
+            <dl class="bands" data-testid="exh-bands">
+              {#each banded as g (g.kind)}
+                <dt>{bandName(g.kind)}</dt>
+                <dd>{g.stands.map((s) => s.name).join(', ')}</dd>
+              {/each}
+            </dl>
           {/if}
           {#if choice.length}
             <p>
@@ -330,6 +365,53 @@
             <button type="submit" disabled={busy}>{t('comp_exh_criterion_add')}</button>
           </form>
         </section>
+
+        {#if ex.bands_on}
+          <form
+            class="card"
+            onsubmit={(e) => {
+              e.preventDefault();
+              void saveBands(false);
+            }}
+            aria-labelledby="exh-bands-title"
+            data-testid="exh-bands-form"
+          >
+            <h3 id="exh-bands-title">{t('comp_exh_bands')}</h3>
+            <p class="muted">{t('comp_exh_bands_about')}</p>
+            {#each bands as b (b.kind)}
+              <div class="row-item">
+                <label>
+                  <input type="checkbox" bind:checked={b.on} />
+                  {bandName(b.kind)}
+                </label>
+                <label class="field">
+                  {bandName(b.kind)}
+                  {t('comp_exh_band_from')}
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    inputmode="numeric"
+                    disabled={!b.on}
+                    bind:value={b.min}
+                  />
+                </label>
+              </div>
+            {/each}
+            <label>
+              <input type="checkbox" bind:checked={bandsOnly} />
+              {t('comp_exh_bands_only')}
+            </label>
+            <div class="actions">
+              <button type="submit" disabled={busy}>{t('comp_exh_bands_save')}</button>
+              {#if ex.bands.length}
+                <button type="button" disabled={busy} onclick={() => saveBands(true)}>
+                  {t('comp_exh_bands_none')}
+                </button>
+              {/if}
+            </div>
+          </form>
+        {/if}
       {/if}
     {/if}
   {/if}
@@ -375,6 +457,12 @@
   select,
   textarea {
     width: 100%;
+  }
+  .bands dt {
+    font-weight: 700;
+  }
+  .bands dd {
+    margin: 0 0 var(--space-2);
   }
   .row-item {
     display: flex;

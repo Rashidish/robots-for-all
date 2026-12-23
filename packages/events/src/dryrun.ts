@@ -747,7 +747,9 @@ const KNOWN = new Set([
   'merchandise',
   'donations',
   // Sponsor packages show sponsors and change nothing in the event (EV-k3h).
-  'sponsor_packages'
+  'sponsor_packages',
+  // Medal bands read the final marks after judging and change nothing in the day (EV-SF-a).
+  'medal_bands'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

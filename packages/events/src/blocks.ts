@@ -1315,3 +1315,51 @@ export const sponsorPackages = block({
 });
 
 LIBRARY.push(sponsorPackages);
+
+// --- New blocks (EV-58), ninth set: science fair blocks (EV-86), first medal bands (EV-SF-a)
+
+/** The medal bands an event can use, highest first (EV-87; the database checks the same). */
+export const MEDAL_BANDS = ['gold', 'silver', 'bronze', 'commended'] as const;
+export type MedalBand = (typeof MEDAL_BANDS)[number];
+/** The bands an organiser starts with: each from its lowest percentage of the most a mark can be. */
+export const DEFAULT_MEDAL_BANDS: { kind: MedalBand; min: number }[] = [
+  { kind: 'gold', min: 80 },
+  { kind: 'silver', min: 70 },
+  { kind: 'bronze', min: 60 },
+  { kind: 'commended', min: 50 }
+];
+
+export const medalBandsSettings = z
+  .object({
+    bands: z
+      .array(z.object({ kind: z.enum(MEDAL_BANDS), min: z.number().int().min(1).max(100) }))
+      .min(1)
+      .max(4)
+      .refine((b) => unique(b.map((x) => x.kind)), 'each band once')
+      .refine(
+        (b) => b.every((x, i) => i === 0 || x.min < (b[i - 1]?.min ?? 101)),
+        'each band starts lower than the one before'
+      ),
+    bands_only: z.boolean()
+  })
+  .strict();
+
+export const medalBands = block({
+  id: 'medal_bands',
+  version: 1,
+  role: 'results',
+  about:
+    'Medal bands on the final mark: gold, silver, bronze and highly commended, each from a percentage the organiser sets (80, 70, 60 and 50 to start). Each project gets its band on the results, shown with the mark and place or as bands only.',
+  screens: ['medal bands (organiser)', 'results with bands (everyone)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ["the event's bands", 'whether results show bands only'],
+  module: 'event_medal_bands',
+  requires: ['registration'],
+  excludes: [],
+  settings: medalBandsSettings,
+  examples: { bands: DEFAULT_MEDAL_BANDS }
+});
+
+LIBRARY.push(medalBands);

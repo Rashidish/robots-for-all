@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { fieldDraw, fieldDrawV2, missionSheet, roundTimer, type Sheet } from './blocks';
+import {
+  DEFAULT_MEDAL_BANDS,
+  fieldDraw,
+  fieldDrawV2,
+  medalBandsSettings,
+  missionSheet,
+  roundTimer,
+  type Sheet
+} from './blocks';
 import { fieldsOf, parseSettings, readFields } from './forms';
 import {
   clock,
   drawFor,
   drawField,
+  medalBandFor,
   scoreSheet,
   sheetFor,
   sheetMaximum,
@@ -207,5 +216,39 @@ describe('field draw per category (EV-23, version 2)', () => {
       false
     );
     expect(fieldDrawV2.settings.safeParse(s).success).toBe(false);
+  });
+});
+
+describe('medal bands (EV-87)', () => {
+  it('gives the highest band a mark reaches, or none', () => {
+    expect(medalBandFor(DEFAULT_MEDAL_BANDS, 16, 20)).toBe('gold');
+    expect(medalBandFor(DEFAULT_MEDAL_BANDS, 15.9, 20)).toBe('silver');
+    expect(medalBandFor(DEFAULT_MEDAL_BANDS, 12, 20)).toBe('bronze');
+    expect(medalBandFor(DEFAULT_MEDAL_BANDS, 10, 20)).toBe('commended');
+    expect(medalBandFor(DEFAULT_MEDAL_BANDS, 9.9, 20)).toBeNull();
+    expect(medalBandFor(DEFAULT_MEDAL_BANDS, 5, 0)).toBeNull();
+    expect(medalBandFor([{ kind: 'gold', min: 90 }], 17, 20)).toBeNull();
+  });
+
+  it('checks the bands: known kinds, once each, each lower than the one before', () => {
+    const ok = (bands: unknown) =>
+      medalBandsSettings.safeParse({ bands, bands_only: false }).success;
+    expect(ok(DEFAULT_MEDAL_BANDS)).toBe(true);
+    expect(ok([{ kind: 'gold', min: 75 }])).toBe(true);
+    expect(ok([])).toBe(false);
+    expect(ok([{ kind: 'platinum', min: 95 }])).toBe(false);
+    expect(ok([{ kind: 'gold', min: 0 }])).toBe(false);
+    expect(
+      ok([
+        { kind: 'gold', min: 70 },
+        { kind: 'silver', min: 80 }
+      ])
+    ).toBe(false);
+    expect(
+      ok([
+        { kind: 'gold', min: 80 },
+        { kind: 'gold', min: 70 }
+      ])
+    ).toBe(false);
   });
 });

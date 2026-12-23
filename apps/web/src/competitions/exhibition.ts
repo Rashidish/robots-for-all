@@ -1,7 +1,12 @@
 // The exhibition block (event builder EV-58, EV-k3a; migration 0296): stands judged with the
 // organiser's rubric and a people's choice vote. The judge's score form is checked on the phone
 // before the database checks it again; the results are ranked here for showing.
-import { EXHIBITION_LIMITS } from '../../../../packages/events/src/blocks';
+import {
+  DEFAULT_MEDAL_BANDS,
+  EXHIBITION_LIMITS,
+  MEDAL_BANDS,
+  type MedalBand
+} from '../../../../packages/events/src/blocks';
 
 export interface Criterion {
   id: string;
@@ -19,6 +24,8 @@ export interface Stand {
   mark: number | null;
   judges: number | null;
   votes: number | null;
+  /** The stand's medal band once results show (EV-87), or null. */
+  band: MedalBand | null;
   /** The signed-in judge's own scores, criterion id to points. */
   my_scores: Record<string, number> | null;
 }
@@ -30,9 +37,19 @@ export interface Exhibition {
   can_judge: boolean;
   voting_open: boolean;
   published: boolean;
+  /** Whether medal bands are switched on for this event (EV-87). */
+  bands_on: boolean;
+  /** The event's bands, highest first (none when it has no bands). */
+  bands: Band[];
+  /** Results show bands only: the marks go to the organiser alone. */
+  bands_only: boolean;
   criteria: Criterion[];
   stands: Stand[];
   teams: { id: string; name: string }[];
+}
+export interface Band {
+  kind: MedalBand;
+  min: number;
 }
 export interface VotingPass {
   pass: string;
@@ -92,3 +109,44 @@ export const mayVoteFor = (p: VotingPass, s: Stand): boolean =>
   p.team_id === null || p.team_id !== s.team_id;
 
 export const STAND_LIMITS = EXHIBITION_LIMITS;
+
+/** The band form: each band on or off with its lowest percentage, the event's or the defaults. */
+export function bandForm(bands: readonly Band[]): { kind: MedalBand; on: boolean; min: string }[] {
+  return MEDAL_BANDS.map((kind) => {
+    const mine = bands.find((b) => b.kind === kind);
+    const start = DEFAULT_MEDAL_BANDS.find((b) => b.kind === kind)?.min ?? 50;
+    return { kind, on: bands.length === 0 || !!mine, min: String(mine?.min ?? start) };
+  });
+}
+
+/**
+ * The bands to save from the form, highest first, or null when one is out of range or not lower
+ * than the band before (the database checks the same).
+ */
+export function bandsPayload(
+  form: readonly { kind: MedalBand; on: boolean; min: string | number }[]
+): Band[] | null {
+  const out: Band[] = [];
+  for (const row of form) {
+    if (!row.on) continue;
+    const n = Number(String(row.min).trim());
+    if (!Number.isInteger(n) || n < 1 || n > 100) return null;
+    const before = out[out.length - 1];
+    if (before && n >= before.min) return null;
+    out.push({ kind: row.kind, min: n });
+  }
+  return out;
+}
+
+/** Stands with a band, grouped by band, highest first (for results shown as bands only). */
+export function byBand(
+  stands: readonly Stand[],
+  bands: readonly Band[]
+): { kind: MedalBand; stands: Stand[] }[] {
+  return bands
+    .map((b) => ({
+      kind: b.kind,
+      stands: stands.filter((s) => s.band === b.kind).sort((a, c) => a.name.localeCompare(c.name))
+    }))
+    .filter((g) => g.stands.length > 0);
+}
