@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveChannel, needsPhone, normalisePhone, withInbox } from './parent';
+import { channelChoices, moveChannel, needsPhone, normalisePhone, withInbox } from './parent';
 
 describe('parent channels (PE-11)', () => {
   it('reads South African and international numbers', () => {
@@ -25,5 +25,21 @@ describe('parent channels (PE-11)', () => {
     expect(moveChannel(['whatsapp', 'email'], 'sms', 1)).toEqual(['whatsapp', 'email']);
     expect(needsPhone(['email', 'inbox'])).toBe(false);
     expect(needsPhone(['sms'])).toBe(true);
+  });
+});
+
+describe('channels for a phone-only parent (AP-b4b2b)', () => {
+  it('drops email without an email address and offers the account number', () => {
+    expect(
+      channelChoices({ has_email: false, phone: null, account_phone: '+27821234567' })
+    ).toEqual({ optional: ['whatsapp', 'sms'], phone: '+27821234567' });
+    expect(channelChoices({ has_email: true, phone: '+27831234567', account_phone: null })).toEqual(
+      {
+        optional: ['whatsapp', 'sms', 'email'],
+        phone: '+27831234567'
+      }
+    );
+    // An older answer without the fields keeps every channel.
+    expect(channelChoices({ phone: null }).optional).toEqual(['whatsapp', 'sms', 'email']);
   });
 });
