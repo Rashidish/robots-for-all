@@ -72,6 +72,10 @@ labels['learner_my_event_later'] = m.learner_my_event_later({ n: '{n}' });
 labels['learner_my_event_slot'] = m.learner_my_event_slot({ table: '{table}', run: '{run}' });
 labels['learner_my_event_planned'] = m.learner_my_event_planned({ time: '{time}' });
 labels['learner_my_event_as_at'] = m.learner_my_event_as_at({ time: '{time}' });
+// Event reminders in the learner's inbox (EV-ME-b): the event, table and run.
+for (const key of ['learner_reminder_on_deck', 'learner_reminder_next'] as const)
+  labels[key] = m[key]({ event: '{event}', table: '{table}', run: '{run}' });
+labels['learner_reminders_new'] = m.learner_reminders_new({ n: '{n}' });
 // The badge wall's "still to do" lines (badge wall BW-2), filled in on the phone.
 labels['badge_wall_todo_lessons_done'] = m.badge_wall_todo_lessons_done({ left: '{left}' });
 labels['badge_wall_todo_all_ican'] = m.badge_wall_todo_all_ican({ left: '{left}' });
