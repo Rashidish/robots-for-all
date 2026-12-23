@@ -80,7 +80,8 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     <a class="skip-link" href="#main">
       {m.skip_link()}
     </a>
-    {!bare && <EvaluationMarker />}
+    {/* Not on Junior screens: they have their own frame and a tight size budget (AP-b6a). */}
+    {!bare && !junior && <EvaluationMarker />}
     {!bare && junior && <JuniorFrame say={junior.say} grown={junior.grown ?? []} />}
     {!bare && !junior && <SiteHeader signIn={signIn} />}
     {!bare && !junior && <Banner />}
