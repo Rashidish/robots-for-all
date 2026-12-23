@@ -84,4 +84,47 @@ describe('Wider world (NL-12 to NL-14, FR-31)', () => {
       'newsletter.wider_used'
     ]);
   });
+
+  it('a child-safe item names a learners’ slot for The Build (TB-g, migration 0410)', async () => {
+    const [plain] = await save(COMMS, 'news');
+    const [safe] = await save(COMMS, 'news', true);
+    const [event] = await save(COMMS, 'community', true);
+    const slot = (who: string, id: string | undefined, s: string | null, place = '', date = '') =>
+      t.as(who, `select public.newsletter_wider_slot($1, $2, $3, nullif($4, '')::date)`, [
+        id,
+        s,
+        place,
+        date
+      ]);
+    await expect(slot(FUND, safe?.id, 'news')).rejects.toThrow(/owner or communications/);
+    await expect(slot(COMMS, plain?.id, 'news')).rejects.toThrow(/only a child-safe item/);
+    await expect(slot(COMMS, safe?.id, 'cover')).rejects.toThrow(/Coming up/);
+    await expect(slot(COMMS, event?.id, 'coming')).rejects.toThrow(/event's date/);
+    await slot(COMMS, safe?.id, 'news', ' Gqeberha ');
+    await slot(COMMS, event?.id, 'coming', 'ignored', '2027-03-14');
+    await expect(t.as(FUND, `select public.newsletter_wider_learners()`)).rejects.toThrow();
+    const read = async () =>
+      (
+        await t.as<{
+          l: { slot: string; place: string | null; date: string | null; source: string }[];
+        }>(COMMS, `select public.newsletter_wider_learners() as l`)
+      )[0]?.l ?? [];
+    expect(await read()).toEqual([
+      expect.objectContaining({
+        slot: 'news',
+        place: 'Gqeberha',
+        date: null,
+        source: 'example.org'
+      }),
+      expect.objectContaining({ slot: 'coming', place: null, date: '2027-03-14' })
+    ]);
+    // No longer child-safe: the slot goes too.
+    await t.as(
+      COMMS,
+      `select public.newsletter_wider_save($1, null, 'news', 'A new science centre', 'Two lines.', null, false)`,
+      [safe?.id]
+    );
+    await t.as(COMMS, `select public.newsletter_wider_mark($1, 'used')`, [event?.id]);
+    expect(await read()).toEqual([]);
+  });
 });

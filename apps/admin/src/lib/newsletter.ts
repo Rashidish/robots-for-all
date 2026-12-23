@@ -192,7 +192,18 @@ export interface WiderItem {
   child_safe: boolean;
   status: 'queued' | 'used' | 'dropped';
   organisation: string | null;
+  /** The Build's learners' slot for a child-safe item (TB-g, migration 0410). */
+  learners_slot?: LearnersSlot | null;
+  learners_place?: string | null;
+  learners_date?: string | null;
 }
+
+export type LearnersSlot = 'news' | 'did' | 'coming';
+export const LEARNERS_SLOTS: Record<LearnersSlot, string> = {
+  news: 'News in brief',
+  did: 'Learners who did it',
+  coming: 'Coming up'
+};
 
 /**
  * Queued items as plain editor lines, a "# Section" headline then "- headline | lines | link"

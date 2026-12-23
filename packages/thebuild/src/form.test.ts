@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, draftMonth, editorPages, readForm } from './form';
+import { clock, draftMonth, editorPages, fillFromCards, type LearnersCard, readForm } from './form';
 import { blank, problems } from './issue';
 import { SAMPLE } from './sample';
 
@@ -125,5 +125,58 @@ describe('Draft from this month (TB-10)', () => {
   it('writes times as minutes, seconds and tenths', () => {
     expect(clock(6240)).toBe('0:06.2');
     expect(clock(83450)).toBe('1:23.5');
+  });
+});
+
+describe('Add child-safe cards (TB-6, TB-g)', () => {
+  const card = (id: string, slot: LearnersCard['slot'], extra: Partial<LearnersCard> = {}) => ({
+    id,
+    slot,
+    headline: `Headline ${id}`,
+    lines: ` Lines for ${id}. `,
+    place: 'Gqeberha',
+    date: null,
+    source: 'Science Trust',
+    ...extra
+  });
+
+  it('fills empty rows in their slots, oldest first, as written', () => {
+    const { learners, used } = fillFromCards(blank(), [
+      card('a', 'news'),
+      card('b', 'did', { place: null, source: null }),
+      card('c', 'coming', { date: '2027-03-14' }),
+      card('d', 'coming', { date: '2027-02-02' }),
+      card('e', 'coming')
+    ]);
+    expect(used).toEqual(['a', 'b', 'c', 'd']);
+    expect(learners.news).toEqual([
+      { place: 'Gqeberha', headline: 'Headline a', body: 'Lines for a.', source: 'Science Trust' }
+    ]);
+    expect(learners.did.items).toEqual([
+      { kicker: '', headline: 'Headline b', body: 'Lines for b.', source: '', learners: [] }
+    ]);
+    expect(learners.coming.map((c) => [c.date, c.ours])).toEqual([
+      ['2027-02-02', false],
+      ['2027-03-14', false]
+    ]);
+  });
+
+  it('keeps what is typed, stops when the page is full and never adds a card twice', () => {
+    const l = { ...SAMPLE, news: SAMPLE.news.slice(0, 3) };
+    const { learners, used } = fillFromCards(l, [
+      card('a', 'news', { headline: SAMPLE.news[0]?.headline ?? '' }),
+      card('b', 'news'),
+      card('c', 'news')
+    ]);
+    expect(used).toEqual(['b']);
+    expect(learners.news.slice(0, 3)).toEqual(l.news);
+    expect(learners.news).toHaveLength(4);
+  });
+
+  it('leaves a long card for a person to shorten, with the slot’s warning', () => {
+    const long = 'A very long headline that runs well past the slot limit';
+    const { learners } = fillFromCards(blank(), [card('a', 'news', { headline: long })]);
+    expect(learners.news[0]?.headline).toBe(long);
+    expect(problems(learners).join(' ')).toMatch(/News 1 headline/);
   });
 });
