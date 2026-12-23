@@ -26,6 +26,8 @@ interface Props {
   lockView?: 'breakout' | 'board' | 'diagram' | null;
   /** The lesson's `lab_stage` (guides GD-7); null on topic pages (the device's own stage). */
   stage?: number | null;
+  /** The lesson it's on: a school task for it may hide the guide (EL-h4). */
+  lesson?: string | null;
 }
 const {
   id,
@@ -35,7 +37,8 @@ const {
   guide = null,
   kitTopics = [],
   lockView = null,
-  stage = null
+  stage = null,
+  lesson = null
 } = Astro.props;
 const topics = (await getTopics('electronics')).map((topic) => topic.id);
 const labels = Object.fromEntries(
@@ -71,15 +74,36 @@ const help = toolHelp('lab');
     data-lock={lockView ?? ''}
     data-stage={stage ?? ''}
     data-help={JSON.stringify(help)}
+    data-lesson={lesson ?? ''}
   >
     <button type="button" class="button lab-embed-open">
       {m.lab_embed_open()}
     </button>
   </div>
+  {guide && lesson && (
+    <p class="lab-embed-guide-off muted" hidden>
+      {m.lab_guide_off_task()}
+    </p>
+  )}
 </section>
 
 <script>
   import { askGuide, GUIDE_ASK_EVENT } from '../../../../packages/ui/src/guide';
+  import { currentLearner } from '../learner/sessions';
+  import { labGuideHidden, readTasks } from '../submit/tasks';
+
+  /** A school task for this lesson whose teacher hid *Build it step by step* (EL-h4). */
+  function guideOff(lesson: string | undefined): boolean {
+    if (!lesson) return false;
+    try {
+      const learner = currentLearner(window.sessionStorage, Date.now());
+      return learner !== null
+        ? labGuideHidden(readTasks(window.localStorage, learner), lesson, Date.now())
+        : false;
+    } catch {
+      return false;
+    }
+  }
 
   for (const target of document.querySelectorAll<HTMLElement>('.lab-embed-target')) {
     // Show me from the helper before the lab is open (guides GD-c3): open it, then pass the ask
@@ -97,7 +121,10 @@ const help = toolHelp('lab');
       const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
       const start = JSON.parse(target.dataset['circuit'] ?? 'null') as unknown;
       const goal = JSON.parse(target.dataset['goal'] ?? 'null') as unknown;
-      const guide = JSON.parse(target.dataset['guide'] ?? 'null') as unknown;
+      const off = guideOff(target.dataset['lesson']);
+      const guide = off ? null : (JSON.parse(target.dataset['guide'] ?? 'null') as unknown);
+      const note = target.parentElement?.querySelector<HTMLElement>('.lab-embed-guide-off');
+      if (note) note.hidden = !off;
       const storeKey = target.dataset['store'];
       const topics = JSON.parse(target.dataset['topics'] ?? '[]') as string[];
       const kitTopics = JSON.parse(target.dataset['kit'] ?? '[]') as string[];

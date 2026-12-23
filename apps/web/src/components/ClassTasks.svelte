@@ -3,7 +3,8 @@
   // allocates the school's approved tasks: to every learner or some, in pairs or in groups, with
   // the day it opens and the day it is due. Learners see a task only once its brief is published
   // and the opening day has come. Per learner, the kind of attainment assessed (the type only)
-  // and other evidence, such as photos instead of written notes.
+  // and other evidence, such as photos instead of written notes; and whether the lab on the task's
+  // lesson shows Build it step by step (EL-h4).
   import type { AccountClient } from '../account/client';
   import ClassMarks from './ClassMarks.svelte';
   import TeacherFile from './TeacherFile.svelte';
@@ -278,6 +279,27 @@
       {#if x.allocation_id && x.is_open}
         <TaskHandIns {client} {labels} allocationId={x.allocation_id} />
         <Markbook {client} {labels} allocationId={x.allocation_id} />
+      {/if}
+      {#if x.allocation_id && x.lesson_id && editing !== x.task_id}
+        <!-- The lab on the task's lesson leaves out Build it step by step (EL-h4). -->
+        <p class="field">
+          <input
+            type="checkbox"
+            id={`alloc-guide-${x.allocation_id}`}
+            checked={x.lab_guide === false}
+            disabled={busy}
+            onchange={(e) =>
+              act(
+                'set_allocation_lab_guide',
+                {
+                  p_allocation: x.allocation_id,
+                  p_on: !(e.currentTarget as HTMLInputElement).checked
+                },
+                'task_alloc_saved'
+              )}
+          />
+          <label for={`alloc-guide-${x.allocation_id}`}>{t('task_alloc_lab_guide_off')}</label>
+        </p>
       {/if}
       {#if x.allocation_id && editing !== x.task_id}
         <details class="options">

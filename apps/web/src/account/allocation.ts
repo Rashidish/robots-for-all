@@ -36,6 +36,8 @@ export interface ClassTask {
   options: { learner_id: string; attainment: Attainment; evidence: Evidence | null }[];
   /** The task's lesson (0086), for the program on the teacher's phone in Collect. */
   lesson_id?: string | null;
+  /** False when the teacher hid *Build it step by step* in the lab for this task (0390). */
+  lab_guide?: boolean;
 }
 
 /** Group numbers per learner (0: not in the task) from a saved allocation. */

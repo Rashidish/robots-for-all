@@ -14,6 +14,8 @@ export interface TaskCopy {
   late: boolean | null;
   locked: boolean | null;
   reopened: boolean | null;
+  /** False when the teacher hid the lab's *Build it step by step* for this task (EL-h4, 0390). */
+  lab_guide?: boolean;
 }
 
 const KEY = (learner: string) => `rfa-school-tasks:${learner}`;
@@ -34,7 +36,8 @@ export function saveTasks(
     handed_in_version: t.handed_in_version,
     late: t.late,
     locked: t.locked,
-    reopened: t.reopened
+    reopened: t.reopened,
+    lab_guide: t.lab_guide !== false
   }));
   try {
     storage?.setItem(KEY(learner), JSON.stringify(copy));
@@ -73,4 +76,18 @@ export function taskState(t: TaskCopy, now: number): TaskState {
   const past = now > Date.parse(t.due_at);
   if (!past) return 'open';
   return t.handed_in_version === null ? 'late' : 'closed';
+}
+
+/**
+ * Whether the lab on a lesson page leaves out *Build it step by step* (EL-h4): the learner on
+ * this phone has a task for that lesson, still to hand in or open to hand in again, whose teacher
+ * hid the guide. Once the task is checked or closed, the guide comes back.
+ */
+export function labGuideHidden(tasks: readonly TaskCopy[], lesson: string, now: number): boolean {
+  return tasks.some(
+    (t) =>
+      t.lesson_id === lesson &&
+      t.lab_guide === false &&
+      (taskState(t, now) === 'open' || taskState(t, now) === 'late')
+  );
 }

@@ -266,4 +266,39 @@ describe('allocating formal tasks (§5.3, ASM-4b2)', () => {
       /permission denied/
     );
   });
+
+  it('the class teacher hides the lab guide for an allocation (EL-h4, migration 0390)', async () => {
+    await approveTask();
+    const { id } = await allocate('individual', null, null);
+    await t.as(TEACHER, `select public.publish_task_brief($1)`, [task]);
+    const guideOf = async () =>
+      (
+        await asLearner<{ lab_guide: boolean }>(
+          k0,
+          `select lab_guide from public.my_formal_tasks()`
+        )
+      ).map((r) => r.lab_guide);
+    expect(await guideOf()).toEqual([true]);
+    await expect(
+      t.as(DH, `select public.set_allocation_lab_guide($1, false)`, [id])
+    ).rejects.toThrow(/class's teacher/);
+    await t.as(TEACHER, `select public.set_allocation_lab_guide($1, false)`, [id]);
+    expect(await guideOf()).toEqual([false]);
+    const [row] = await t.as<{ lab_guide: boolean }>(
+      TEACHER,
+      `select lab_guide from public.class_formal_tasks($1)`,
+      [cls]
+    );
+    expect(row?.lab_guide).toBe(false);
+    const audit = await t.service<{ action: string; after: unknown }>(
+      `select action, after from public.audit_log where target = $1 and action like '%lab_guide'`,
+      [id]
+    );
+    expect(audit).toEqual([
+      { action: 'assessment.allocation_lab_guide', after: { lab_guide: false } }
+    ]);
+    // Changing it is not a new task version: the learner's task stays the same.
+    await t.as(TEACHER, `select public.set_allocation_lab_guide($1, true)`, [id]);
+    expect(await guideOf()).toEqual([true]);
+  });
 });
