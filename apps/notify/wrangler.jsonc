@@ -48,6 +48,9 @@
     // authentication (code) template once Meta approves them; empty sends nothing.
     "WHATSAPP_ADMIN_ALERT_TEMPLATE": "",
     "WHATSAPP_ADMIN_CODE_TEMPLATE": "",
+    // Keep-or-delete after a foundation's agreement ends, for parents with only a phone number
+    // (AP-b4b2a): Meta's utility template once approved (empty sends nothing).
+    "WHATSAPP_FOUNDATION_EXIT_TEMPLATE": "",
     "SITE_URL": "https://robotsforall.org.za"
   }
 }
