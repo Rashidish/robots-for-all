@@ -39,6 +39,8 @@ FR-a, FR-b, FR-d and NL-e, NL-f, FR-c (partners and funders register, STEM Brief
 **Lane D, learning and the site**
 BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cyber parents, adults and helper), GD-b3b, AI-e2b, PL-a5b, OV-a, VO-d2, EL-j2b, IR-8c2; then EL-i3b and AI-b2b once the planning chat answers. Then LW-RP (below).
 - [ ] **LW-RP: research project path (Grades 6–12)** (owner, 2026-12-23; learn your way paths): a learning path that takes learners through a science-fair research project in four types (scientific investigation, engineering or computer science, social sciences, mathematics): choosing an idea, the research plan, the journal, the report and abstract, the poster and the interview, with fill-in templates handed in through the submission kit and checks for the project rubric (EV-88); AI-drafted, reviewed before publishing; CAPS codes where they fit; a badge.
+  - [x] **LW-RP0: the spec** (2026-12-23, #PR): the queue line had no spec (CLAUDE.md §9.3), so `docs/specs/learn-your-way.md` §7a (v0.18) drafts it: four project types, six lessons (idea, research plan, journal, report and abstract, poster, interview) with a printable template each, handed in as notes or photos through the submission kit, `assessment` items after the EV-88 rubric, safety and survey rules, and the *Expo ready* badge (LW-21 to LW-27).
+  - [ ] ⏸ **LW-RP1: the six lessons, templates and the path** (planning chat): answer the six questions in learn your way §7a (lesson shape, phase and level, Grades 10–12 without CAPS, where the project type is kept, social sciences surveys, one template set or four), then build in review.
 
 ## Tell marketing
 
@@ -1154,6 +1156,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 - **2026-12-23, EV-ME-a (#759): the learner's way in is Me.** EV-80 puts *My event* on "the event page and the Junior/learner home". The competitions page works with adults' sessions only (learners have none there), so the learner's way in is *Me*, which shows each event on now with the team's standing and *Open My event*. The Junior home has no event card yet; it can join with EV-ME-b's banner.
 - **2026-12-20, EN-a2 (event names), owner decision: a link to the body's published rules, not a file (built, #716).** The question was: the files service takes only photos, scans, videos and JSON today, and the back office has no way to open files. An attached document (EN-2) means PDFs: a new kind of upload with its own risks (scripts and hidden content in a PDF, a child's details in a body's entry form), stored and shown only to the data protection officer. Should EN-a2 (a) take PDFs into the files service with a back-office link for the data protection officer, deleted with the request, or (b) take a link to the body's published rules instead of a file? EN-c (the transfer check and the names file) is built without it.
+
+- **2026-12-23, Lane D: LW-RP needs the planning chat.** LW-RP had no spec, so this run drafted learn your way §7a (LW-21 to LW-27) and stopped (CLAUDE.md §9.3). Six questions are listed there; the one that may need the lawyer is (5): social sciences projects collect other people's answers, even on paper. The rest of Lane D waits on the owner or the planning chat (CI-1 gallery review, CY-d, GD-b3b2, AI-e2b2, PL-a5b, EL-i3b, AI-b2b) or a WhatsApp provider (VO-d2c).
 
 *(Claude Code adds dated notes here when a build changes the plan.)*
 
