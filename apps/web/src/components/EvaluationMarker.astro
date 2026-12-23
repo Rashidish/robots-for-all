@@ -1,0 +1,55 @@
+---
+// Evaluation passes (access and profile AP-10, AP-b6a): while this phone keeps a good pass, every
+// page says so at the top: who it is for, until when, read-only, with End evaluation. Hidden
+// otherwise; the pass is asked about again once a day when online (access/evaluation.ts).
+import { m } from '../i18n';
+---
+
+<div
+  class="evaluation"
+  role="note"
+  data-evaluation-marker
+  data-testid="evaluation-marker"
+  data-text={m.evaluation_marker({
+    holder: '{holder}',
+    organisation: '{organisation}',
+    date: '{date}'
+  })}
+  hidden
+>
+  <p data-evaluation-text></p>
+  <button type="button" data-evaluation-end>
+    {m.evaluation_marker_end()}
+  </button>
+</div>
+
+<script>
+  // Not on Junior screens (BaseLayout leaves the strip out there), so they load none of this.
+  import { showMarker } from '../access/evaluation-marker';
+
+  const evaluation = () =>
+    showMarker(document.querySelector<HTMLElement>('[data-evaluation-marker]'));
+  evaluation();
+  document.addEventListener('rfa-evaluation', evaluation);
+</script>
+
+<style>
+  .evaluation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 2px solid var(--color-accent);
+    background: var(--color-surface-2);
+  }
+
+  .evaluation[hidden] {
+    display: none;
+  }
+
+  .evaluation p {
+    margin: 0;
+  }
+</style>

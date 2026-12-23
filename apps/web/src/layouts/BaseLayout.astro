@@ -7,6 +7,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import UpdateNotice from '../components/UpdateNotice.astro';
 import EventReminders from '../components/EventReminders.astro';
+import EvaluationMarker from '../components/EvaluationMarker.astro';
 import UseCounts from '../components/UseCounts.astro';
 import { localHref, m, pageLang } from '../i18n';
 import { basePath, siteLanguages } from '../site-languages';
@@ -79,6 +80,8 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     <a class="skip-link" href="#main">
       {m.skip_link()}
     </a>
+    {/* Not on Junior screens: they have their own frame and a tight size budget (AP-b6a). */}
+    {!bare && !junior && <EvaluationMarker />}
     {!bare && junior && <JuniorFrame say={junior.say} grown={junior.grown ?? []} />}
     {!bare && !junior && <SiteHeader signIn={signIn} />}
     {!bare && !junior && <Banner />}

@@ -1,0 +1,162 @@
+---
+// Evaluation passes (access and profile AP-10, AP-b6a; migrations 0408 and 0409): owners issue a
+// private link for a named funder or evaluator, 30 days by default and at most 90, and revoke it.
+// The link is shown once: only its secret's SHA-256 is kept. Each opening is logged by day. The
+// pass opens the site read-only with an Evaluation marker; it gives no account and no children's
+// data. Passes that ended over a year ago are deleted.
+import { SITE_URL } from 'astro:env/server';
+import Admin from '../layouts/Admin.astro';
+import { passDays, passLink, passState } from '../lib/evaluation';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+let link = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'issue') {
+    const days = passDays(form.get('days'));
+    if (days === null) {
+      error = 'A pass lasts 1 to 90 days.';
+    } else {
+      const { data, error: e } = await supabase.rpc('issue_evaluation_pass', {
+        p_holder: String(form.get('holder') ?? ''),
+        p_organisation: String(form.get('organisation') ?? ''),
+        p_days: days
+      });
+      if (e) error = e.message;
+      else {
+        link = passLink(SITE_URL, String(data));
+        notice = 'Pass issued. Copy the link now: it is not shown again.';
+      }
+    }
+  } else if (action === 'revoke') {
+    const { error: e } = await supabase.rpc('revoke_evaluation_pass', {
+      p_id: String(form.get('id') ?? ''),
+      p_reason: String(form.get('reason') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Pass revoked. The link opens nothing now.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+interface Pass {
+  id: string;
+  holder: string;
+  organisation: string;
+  issued_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  revoke_reason: string | null;
+  days_opened: number;
+  opens: number;
+  last_opened: string | null;
+}
+const { data, error: readError } = await supabase.rpc('evaluation_passes_view');
+const passes = (data as Pass[] | null) ?? [];
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+const STATE = { active: 'Active', ended: 'Ended', revoked: 'Revoked' } as const;
+---
+
+<Admin title="Evaluation passes">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  {link && (
+    <p data-testid="evaluation-link">
+      <label>
+        Private link for the pass holder
+        <input type="text" readonly value={link} />
+      </label>
+    </p>
+  )}
+  <p>
+    A pass lets a funder or evaluator look round the site without registering: every page opens
+    read-only with an <q>Evaluation</q> marker, and the <q>Register free</q> gate stays open. It
+    gives no account and never shows children's data. Send the link only to the person named.
+  </p>
+
+  <h2>Issue a pass</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="issue" />
+    <label>
+      Name of the person
+      <input type="text" name="holder" required minlength="2" maxlength="80" />
+    </label>
+    <label>
+      Their organisation
+      <input type="text" name="organisation" required minlength="2" maxlength="120" />
+    </label>
+    <label>
+      Days it lasts (1 to 90)
+      <input type="number" name="days" min="1" max="90" value="30" />
+    </label>
+    <button type="submit">Issue pass</button>
+  </form>
+
+  <h2>Passes</h2>
+  {passes.length === 0 ? (
+    <p>No passes.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Person</th>
+            <th scope="col">Organisation</th>
+            <th scope="col">Issued</th>
+            <th scope="col">Ends</th>
+            <th scope="col">Opened</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {passes.map((p) => (
+            <tr>
+              <td>{p.holder}</td>
+              <td>{p.organisation}</td>
+              <td>{day(p.issued_at)}</td>
+              <td>{day(p.expires_at)}</td>
+              <td>
+                {p.opens === 0
+                  ? 'Not yet'
+                  : `${p.opens} times on ${p.days_opened} days, last ${p.last_opened ?? ''}`}
+              </td>
+              <td>
+                {passState(p) === 'active' ? (
+                  <form method="post">
+                    <input type="hidden" name="action" value="revoke" />
+                    <input type="hidden" name="id" value={p.id} />
+                    <label>
+                      Reason (optional)
+                      <input type="text" name="reason" maxlength="300" />
+                    </label>
+                    <button type="submit">Revoke</button>
+                  </form>
+                ) : (
+                  <span>
+                    {STATE[passState(p)]}
+                    {p.revoke_reason && `: ${p.revoke_reason}`}
+                  </span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>

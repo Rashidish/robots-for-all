@@ -31,7 +31,8 @@ export type TryLibrary = (typeof TRY_LIBRARIES)[number];
 
 /**
  * Pages that are always open signed out (AP-2): Cyber's Stay safe in full (child protection), the
- * privacy and terms pages, the impact and security pages, help pages and the enrolment pages.
+ * privacy and terms pages, the impact and security pages, help pages, the enrolment pages and the
+ * evaluation pass page (AP-10).
  * Path prefixes without the language prefix.
  */
 export const ALWAYS_OPEN = [
@@ -43,6 +44,7 @@ export const ALWAYS_OPEN = [
   '/help-at-home/',
   '/guides/',
   '/enrol/',
+  '/evaluate/',
   '/account/',
   '/me/',
   '/status/',

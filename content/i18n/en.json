@@ -9310,5 +9310,16 @@
   "account_partner_register_remove": "Untick and save to take it out: the entry is then deleted from the register.",
   "account_partner_register_save": "Save",
   "account_partner_register_saved": "Saved.",
-  "account_partner_register_error": "That didn't work. Please try again."
+  "account_partner_register_error": "That didn't work. Please try again.",
+  "evaluation_marker": "Evaluation: {holder}, {organisation}. Open until {date}, read-only.",
+  "evaluation_marker_end": "End evaluation",
+  "evaluate_title": "Evaluation pass",
+  "evaluate_checking": "Checking your pass…",
+  "evaluate_welcome": "Welcome, {holder}. Your evaluation pass for {organisation} is open until {date}.",
+  "evaluate_about": "Look round as much as you like: every page is open, read-only, and marked Evaluation. You don't need to register, nothing you do here goes to an account, and you won't see any child's data.",
+  "evaluate_start": "Start with the lessons",
+  "evaluate_refused": "This pass has ended or was revoked. Ask the person who sent it to you for a new one.",
+  "evaluate_failed": "We couldn't check the pass. Check your connection, then open the link again.",
+  "evaluate_none": "Open the private link you were sent. It ends with a long code after #.",
+  "evaluate_ended": "Evaluation ended on this phone. Open your link again to carry on."
 }
