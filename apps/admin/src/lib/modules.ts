@@ -72,6 +72,7 @@ export const MODULE_LABELS: Record<string, string> = {
   event_follow: 'Events: follow remotely',
   event_my_event: 'Events: My event for learners',
   event_exhibition: 'Events: exhibition',
+  event_medal_bands: 'Events: medal bands',
   event_shifts: 'Events: volunteer shifts',
   event_feedback: 'Events: feedback survey',
   event_impact: 'Events: post-event impact report',
