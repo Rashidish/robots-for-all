@@ -11,8 +11,10 @@
 //   POST /signin/as      {learner}  "Learn as <child>" on a parent's own phone, or a personal
 //                                   learner's own session (family spec FF-4, FP-4): with the
 //                                   adult's own session; the database checks they're the guardian
-// Limits: 5 wrong PINs lock the learner for 5 minutes (database); per address and per class
-// rate limits here. Answers are no-store and carry no more than the sign-in screen shows.
+// Limits: 5 wrong PINs lock the learner for 5 minutes (database); per address, per class or name
+// and per device rate limits here (access AP-13). Each sign-in body may carry `device`, the phone's
+// random id; a learner signing in on a new one sends their parents a notice (AP-c3a, migration
+// 0407). Only its hash leaves this service. Answers are no-store and carry no more than the sign-in screen shows.
 import { learnerToken } from './jwt';
 import { checkPin, hashPin, validPin } from './pin';
 
@@ -30,6 +32,8 @@ export interface Env {
   /** Workers rate limiting bindings (wrangler.jsonc); absent in tests and local runs. */
   BY_ADDRESS?: RateLimiter;
   BY_CLASS?: RateLimiter;
+  /** Per device (AP-c3a): the phone's random id, so one phone can't try many names. */
+  BY_DEVICE?: RateLimiter;
 }
 
 export interface Deps {
@@ -93,6 +97,33 @@ async function countPlace(request: Request, env: Env, deps: Deps, learner: strin
   }
 }
 
+/** The phone's random device id (AP-c3a), or null when it sent none (an older page). */
+const deviceId = (body: Record<string, unknown>): string | null => {
+  const d = body['device'];
+  return typeof d === 'string' && /^[0-9a-f]{32}$/.test(d) ? d : null;
+};
+
+/** Tries per device, when the phone sends its id. */
+async function deviceAllowed(env: Env, body: Record<string, unknown>): Promise<boolean> {
+  const id = deviceId(body);
+  if (!id || !env.BY_DEVICE) return true;
+  return (await env.BY_DEVICE.limit({ key: `d:${id}` })).success;
+}
+
+/** A learner signed in on this device: the database tells the parents if it is new (AP-c3a). */
+async function seeDevice(env: Env, deps: Deps, body: Record<string, unknown>, learner: string) {
+  const id = deviceId(body);
+  if (!id) return;
+  try {
+    await rpc(env, deps, 'learner_device_seen', {
+      p_learner: learner,
+      p_device_hash: await sha256(`device:${id}`)
+    });
+  } catch {
+    // A notice is best effort: never stop the child signing in.
+  }
+}
+
 interface SignInRow {
   learner_id: string;
   nickname: string;
@@ -138,6 +169,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       return reply(429, { message: 'too many tries' });
     }
   }
+  if (!(await deviceAllowed(env, body))) return reply(429, { message: 'too many tries' });
 
   if (pathname === '/signin/roster') {
     const rows = await rpc<{ learner_id: string; nickname: string; avatar: string }[]>(
@@ -183,6 +215,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     if (!ok) return reply(401, { message: 'wrong pin' });
   }
   await countPlace(request, env, deps, row.learner_id);
+  await seeDevice(env, deps, body, row.learner_id);
   const session = await learnerToken(
     env.SUPABASE_JWT_SECRET,
     learner,
@@ -217,12 +250,14 @@ async function card(
   if (env.BY_ADDRESS && !(await env.BY_ADDRESS.limit({ key: `a:${address}` })).success) {
     return reply(429, { message: 'too many tries' });
   }
+  if (!(await deviceAllowed(env, body))) return reply(429, { message: 'too many tries' });
   const rows = await rpc<
     { learner_id: string; nickname: string; avatar: string; session_version: number }[]
   >(env, deps, 'card_for_sign_in', { p_hash: await sha256(secret) });
   const row = rows?.[0];
   if (!row) return reply(404, { message: 'card not valid' });
   await countPlace(request, env, deps, row.learner_id);
+  await seeDevice(env, deps, body, row.learner_id);
   const session = await learnerToken(
     env.SUPABASE_JWT_SECRET,
     row.learner_id,
@@ -328,6 +363,7 @@ async function byName(
       return reply(429, { message: 'too many tries' });
     }
   }
+  if (!(await deviceAllowed(env, body))) return reply(429, { message: 'too many tries' });
   const rows = await rpc<SignInRow[]>(env, deps, kind.lookup, { [kind.param]: name });
   if (rows === null) return reply(502, { message: 'try again' });
   const row = rows[0];
@@ -345,6 +381,7 @@ async function byName(
   if (allowed === false) return reply(423, { message: 'locked' });
   if (!ok) return reply(401, { message: 'wrong name or pin' });
   await countPlace(request, env, deps, row.learner_id);
+  await seeDevice(env, deps, body, row.learner_id);
   const session = await learnerToken(
     env.SUPABASE_JWT_SECRET,
     row.learner_id,

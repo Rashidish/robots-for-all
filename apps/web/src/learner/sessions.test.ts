@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  deviceId,
   cleanCode,
   clearCurrentLearner,
   currentLearner,
@@ -65,5 +66,38 @@ describe('learner sessions on a shared phone', () => {
     expect(cleanCode(' bcd fgh ')).toBe('BCDFGH');
     expect(validCode(cleanCode('bcd-fgh'))).toBe(true);
     expect(validCode('ABCDEF')).toBe(false);
+  });
+});
+
+describe('deviceId (AP-c3a)', () => {
+  const memory = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v)
+    };
+  };
+
+  it('makes a random id once and keeps it', () => {
+    const s = memory();
+    const first = deviceId(s, (b) => b.fill(171));
+    expect(first).toBe('ab'.repeat(16));
+    expect(deviceId(s, (b) => b.fill(1))).toBe(first);
+  });
+
+  it('replaces a kept value that is not an id', () => {
+    const s = memory();
+    s.setItem('rfa-device', 'nope');
+    expect(deviceId(s, (b) => b.fill(0))).toBe('00'.repeat(16));
+  });
+
+  it('gives null when storage is blocked', () => {
+    const blocked = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => undefined
+    };
+    expect(deviceId(blocked)).toBeNull();
   });
 });
