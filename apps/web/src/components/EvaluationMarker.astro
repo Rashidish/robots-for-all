@@ -1,0 +1,83 @@
+---
+// Evaluation passes (access and profile AP-10, AP-b6a): while this phone keeps a good pass, every
+// page says so at the top: who it is for, until when, read-only, with End evaluation. Hidden
+// otherwise; the pass is asked about again once a day when online (access/evaluation.ts).
+import { m } from '../i18n';
+---
+
+<div
+  class="evaluation"
+  role="note"
+  data-evaluation-marker
+  data-testid="evaluation-marker"
+  data-text={m.evaluation_marker({
+    holder: '{holder}',
+    organisation: '{organisation}',
+    date: '{date}'
+  })}
+  hidden
+>
+  <p data-evaluation-text></p>
+  <button type="button" data-evaluation-end>
+    {m.evaluation_marker_end()}
+  </button>
+</div>
+
+<script>
+  import { endPass, keptPass, recheckPass, type KeptPass } from '../access/evaluation';
+
+  const box = document.querySelector<HTMLElement>('[data-evaluation-marker]');
+  const show = (pass: KeptPass | null) => {
+    if (!box) return;
+    if (!pass) {
+      box.hidden = true;
+      return;
+    }
+    const date = new Date(pass.expiresAt).toLocaleDateString(document.documentElement.lang, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'Africa/Johannesburg'
+    });
+    const text = box.querySelector<HTMLElement>('[data-evaluation-text]');
+    if (text)
+      text.textContent = (box.dataset['text'] ?? '')
+        .replace('{holder}', pass.holder)
+        .replace('{organisation}', pass.organisation)
+        .replace('{date}', date);
+    box.hidden = false;
+  };
+  try {
+    const pass = keptPass(localStorage);
+    show(pass);
+    if (pass && navigator.onLine) void recheckPass(localStorage).then(show);
+    document.addEventListener('rfa-evaluation', () => show(keptPass(localStorage)));
+    box?.querySelector('[data-evaluation-end]')?.addEventListener('click', () => {
+      endPass(localStorage);
+      location.reload();
+    });
+  } catch {
+    // Storage blocked: no pass can be kept on this phone.
+  }
+</script>
+
+<style>
+  .evaluation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 2px solid var(--color-accent);
+    background: var(--color-surface-2);
+  }
+
+  .evaluation[hidden] {
+    display: none;
+  }
+
+  .evaluation p {
+    margin: 0;
+  }
+</style>

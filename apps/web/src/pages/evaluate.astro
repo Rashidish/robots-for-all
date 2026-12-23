@@ -1,0 +1,100 @@
+---
+// Evaluation passes (access and profile AP-10, AP-b6a): the page a pass's private link opens,
+// /evaluate/#<secret>. The secret stays after #, so it reaches no server log; the page asks the
+// database once (which counts the opening), keeps the pass on this phone while it is good and
+// takes the secret out of the address bar. Always open (AP-2), with no account and no cookie.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localHref, m } from '../i18n';
+---
+
+<BaseLayout title={m.evaluate_title()}>
+  <h1>{m.evaluate_title()}</h1>
+  <div
+    data-evaluate
+    data-welcome={m.evaluate_welcome({
+      holder: '{holder}',
+      organisation: '{organisation}',
+      date: '{date}'
+    })}
+  >
+    <p data-evaluate-state="checking" data-testid="evaluate-checking">
+      {m.evaluate_checking()}
+    </p>
+    <div data-evaluate-state="open" hidden>
+      <p data-evaluate-welcome data-testid="evaluate-welcome"></p>
+      <p>{m.evaluate_about()}</p>
+      <p>
+        <a class="button" href={localHref('/lessons/')}>
+          {m.evaluate_start()}
+        </a>
+      </p>
+    </div>
+    <p data-evaluate-state="refused" data-testid="evaluate-refused" hidden>
+      {m.evaluate_refused()}
+    </p>
+    <p data-evaluate-state="failed" data-testid="evaluate-failed" hidden>
+      {m.evaluate_failed()}
+    </p>
+    <p data-evaluate-state="none" data-testid="evaluate-none" hidden>
+      {m.evaluate_none()}
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  import {
+    endPass,
+    keepPass,
+    keptPass,
+    openPass,
+    tokenFromHash,
+    type KeptPass
+  } from '../access/evaluation';
+
+  const root = document.querySelector<HTMLElement>('[data-evaluate]');
+  const state = (name: string) => {
+    root?.querySelectorAll<HTMLElement>('[data-evaluate-state]').forEach((el) => {
+      el.hidden = el.dataset['evaluateState'] !== name;
+    });
+  };
+  const welcome = (pass: KeptPass) => {
+    const date = new Date(pass.expiresAt).toLocaleDateString(document.documentElement.lang, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'Africa/Johannesburg'
+    });
+    const el = root?.querySelector<HTMLElement>('[data-evaluate-welcome]');
+    if (el)
+      el.textContent = (root?.dataset['welcome'] ?? '')
+        .replace('{holder}', pass.holder)
+        .replace('{organisation}', pass.organisation)
+        .replace('{date}', date);
+    state('open');
+  };
+
+  const token = tokenFromHash(location.hash);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  let store: Storage | null = null;
+  try {
+    store = localStorage;
+  } catch {
+    // Storage blocked: the pass can be checked but not kept.
+  }
+  const kept = keptPass(store);
+  if (!token) {
+    if (kept) welcome(kept);
+    else state('none');
+  } else {
+    void openPass(token).then((out) => {
+      if (out.kind === 'open') {
+        if (store) keepPass(store, out.pass);
+        welcome(out.pass);
+        document.dispatchEvent(new Event('rfa-evaluation'));
+      } else if (out.kind === 'refused') {
+        if (store) endPass(store);
+        state('refused');
+      } else state('failed');
+    });
+  }
+</script>

@@ -319,7 +319,9 @@
       "0401": "public",
       "0402": "public",
       "0403": "public",
-      "0404": "public"
+      "0404": "public",
+      "0408": "public",
+      "0409": "private"
     }
   }
 }

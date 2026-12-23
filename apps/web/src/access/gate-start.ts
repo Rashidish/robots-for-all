@@ -4,6 +4,7 @@
 // phone, the gate shows. Read from the phone only, so it works offline; nothing is kept or sent.
 import { adultKept, gateRuns, registeredHere } from './tiers';
 import { liveSessionCount } from '../learner/session-count';
+import { keptPass } from './evaluation';
 
 /**
  * Does the gate lock this phone: the switch is on (or the drafts site's preview flag is set) and
@@ -17,6 +18,8 @@ export async function gateLocks(switchOn: boolean, drafts: boolean): Promise<boo
     // Storage blocked: no adult session can be read; learners' sessions are asked below.
   }
   if (!gateRuns(switchOn, drafts, local)) return false;
+  // An evaluation pass (AP-10) opens everything, read-only.
+  if (keptPass(local)) return false;
   const registered = await registeredHere({
     adult: () => adultKept(local),
     learners: () => liveSessionCount(Date.now() / 1000)
