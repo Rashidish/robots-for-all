@@ -1,0 +1,99 @@
+{
+  "snapshot": {
+    "taken": "2026-12-01",
+    "from": "2026-01-01",
+    "to": "2026-11-30",
+    "min_group": 10,
+    "tables": [
+      {
+        "measure": "learners_enrolled",
+        "split": null,
+        "from": "2026-01-01",
+        "to": "2026-11-30",
+        "rows": [{ "key": null, "value": 4820 }]
+      },
+      {
+        "measure": "lessons_taught",
+        "split": null,
+        "from": "2026-01-01",
+        "to": "2026-11-30",
+        "rows": [{ "key": null, "value": 1310 }]
+      },
+      {
+        "measure": "organisations",
+        "split": "kind",
+        "from": "2026-01-01",
+        "to": "2026-11-30",
+        "rows": [
+          { "key": "school", "value": 64 },
+          { "key": "club", "value": 21 },
+          { "key": "family", "value": 140 }
+        ]
+      },
+      {
+        "measure": "learners_enrolled",
+        "split": "province",
+        "from": "2026-01-01",
+        "to": "2026-11-30",
+        "rows": [
+          { "key": "Eastern Cape", "value": 610 },
+          { "key": "Free State", "value": 220 },
+          { "key": "Gauteng", "value": 1490 },
+          { "key": "KwaZulu-Natal", "value": 980 },
+          { "key": "Limpopo", "value": 430 },
+          { "key": "Mpumalanga", "value": 310 },
+          { "key": "North West", "value": 260 },
+          { "key": "Northern Cape", "value": null },
+          { "key": "Western Cape", "value": 470 }
+        ]
+      },
+      {
+        "measure": "learners_enrolled",
+        "split": "gender",
+        "from": "2026-01-01",
+        "to": "2026-11-30",
+        "rows": [
+          { "key": "female", "value": 2470 },
+          { "key": "male", "value": 2350 }
+        ]
+      },
+      {
+        "measure": "learners_enrolled",
+        "split": "quintile",
+        "from": "2026-01-01",
+        "to": "2026-11-30",
+        "rows": [
+          { "key": "1", "value": 1290 },
+          { "key": "2", "value": 1150 },
+          { "key": "3", "value": 1020 },
+          { "key": "4", "value": 760 },
+          { "key": "5", "value": 600 }
+        ]
+      },
+      {
+        "measure": "learning_gain",
+        "split": "kind",
+        "from": "2026-01-01",
+        "to": "2026-11-30",
+        "rows": [
+          { "key": "better", "value": 690 },
+          { "key": "same", "value": 240 },
+          { "key": "worse", "value": 40 }
+        ]
+      },
+      {
+        "measure": "prints",
+        "split": "kind",
+        "from": "2026-01-01",
+        "to": "2026-11-30",
+        "rows": [
+          { "key": "handbook", "value": 920 },
+          { "key": "answer_sheet", "value": 2810 },
+          { "key": "template", "value": 1340 },
+          { "key": "slides", "value": 150 },
+          { "key": "mission_sheet", "value": 410 }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+---
+// The evaluation pass's guided tour (access and profile AP-10, AP-b6b): the places a funder or
+// evaluator should see, in order, each with what to look for. Only for a pass kept on this phone;
+// without one the page sends the visitor to their private link. Static and offline.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localHref, m } from '../../i18n';
+import { aiLabShown, competitionsShown, moduleShown } from '../../site';
+
+const stops = [
+  { href: '/lessons/', title: m.nav_lessons(), look: m.evaluate_tour_lessons() },
+  { href: '/code/', title: m.evaluate_tour_code_title(), look: m.evaluate_tour_code() },
+  ...(moduleShown('junior') || __RFA_SHOW_DRAFTS__
+    ? [{ href: '/junior/', title: m.evaluate_tour_junior_title(), look: m.evaluate_tour_junior() }]
+    : []),
+  { href: '/machines/', title: m.nav_machines(), look: m.evaluate_tour_machines() },
+  { href: '/electronics/', title: m.nav_electronics(), look: m.evaluate_tour_electronics() },
+  ...(aiLabShown() ? [{ href: '/ai/', title: m.nav_ai_lab(), look: m.evaluate_tour_ai() }] : []),
+  { href: '/courses/', title: m.nav_courses(), look: m.evaluate_tour_courses() },
+  ...(competitionsShown()
+    ? [
+        {
+          href: '/competitions/',
+          title: m.nav_competitions(),
+          look: m.evaluate_tour_competitions()
+        }
+      ]
+    : []),
+  {
+    href: '/evaluate/sample-report/',
+    title: m.evaluate_sample_title(),
+    look: m.evaluate_tour_sample()
+  }
+];
+---
+
+<BaseLayout title={m.evaluate_tour_title()}>
+  <h1>{m.evaluate_tour_title()}</h1>
+  <div data-evaluation-only hidden data-testid="evaluate-tour-stops">
+    <p>{m.evaluate_tour_intro()}</p>
+    <ol class="stops">
+      {stops.map((s) => (
+        <li>
+          <a href={localHref(s.href)}>{s.title}</a>
+          <span>{s.look}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="muted">{m.evaluate_tour_read_only()}</p>
+  </div>
+  <p data-evaluation-none data-testid="evaluate-tour-none">
+    {m.evaluate_none()}
+  </p>
+</BaseLayout>
+
+<script>
+  import { revealForPass } from '../../access/evaluation-pages';
+  revealForPass();
+</script>
+
+<style>
+  .stops {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-4);
+  }
+
+  .stops li {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .stops a {
+    display: block;
+    font-weight: 700;
+  }
+</style>

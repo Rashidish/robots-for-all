@@ -36,6 +36,14 @@ describe('the impact page snapshot (IR-6)', () => {
     expect(() => buildImpact(raw)).not.toThrow();
   });
 
+  it('the sample report for evaluation passes (AP-b6b) is valid and has a figure', () => {
+    const raw: unknown = JSON.parse(readFileSync('content/site/impact-sample.json', 'utf8'));
+    const file = buildImpact(raw);
+    expect(file.snapshot?.tables.length).toBeGreaterThan(0);
+    // A hidden group, so the sample shows the small-group rule too.
+    expect(file.snapshot?.tables.some((t) => t.rows.some((r) => r.value === null))).toBe(true);
+  });
+
   it('accepts a good snapshot and writes it back the same', () => {
     const file = buildImpact({ snapshot: snap() });
     expect(buildImpact(JSON.parse(impactText(file)))).toEqual(file);

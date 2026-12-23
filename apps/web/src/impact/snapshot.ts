@@ -2,6 +2,7 @@
 // checked when the site is built, turned into words and bar lengths. Counts only; a hidden group
 // (null) says "fewer than N", never a number.
 import raw from '../../../../content/site/impact.json';
+import sample from '../../../../content/site/impact-sample.json';
 import languages from '../../../../content/i18n/languages.json';
 import {
   buildImpact,
@@ -12,6 +13,12 @@ import {
 } from '../../../../packages/settings/src/impact';
 
 export const loadImpact = (): ImpactSnapshot | null => buildImpact(raw).snapshot;
+
+/**
+ * The sample report for evaluation pass holders (access and profile AP-10, AP-b6b): the same
+ * format and checks, with made-up figures that describe no real child, school or place.
+ */
+export const loadSampleImpact = (): ImpactSnapshot | null => buildImpact(sample).snapshot;
 
 /** The words the page needs, passed in so this file stays free of the message bundle. */
 export interface Words {

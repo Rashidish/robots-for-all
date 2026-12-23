@@ -23,6 +23,6 @@
     "apps/web/src/pages/junior/code/sheet/[mission].astro": 3,
     "apps/web/src/pages/competitions/pack.astro": 5,
     "apps/web/src/pages/guides/[tool]/print.astro": 1,
-    "apps/web/src/pages/impact.astro": 1
+    "apps/web/src/components/ImpactReport.astro": 1
   }
 }

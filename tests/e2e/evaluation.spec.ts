@@ -60,3 +60,29 @@ test('a revoked or ended pass opens nothing', async ({ page }) => {
   await page.goto('/evaluate/');
   await expect(page.getByTestId('evaluate-none')).toBeVisible();
 });
+
+// AP-b6b: the guided tour and the sample report, made-up figures marked Sample, only with a pass.
+test('the pass holder takes the guided tour to the sample report', async ({ page }) => {
+  await page.goto('/evaluate/tour/');
+  await expect(page.getByTestId('evaluate-tour-none')).toBeVisible();
+  await expect(page.getByTestId('evaluate-tour-stops')).toBeHidden();
+  await page.goto('/evaluate/sample-report/');
+  await expect(page.getByTestId('evaluate-sample')).toBeHidden();
+
+  await fakeDb(page, true, []);
+  await page.goto(`/evaluate/#${TOKEN}`);
+  await page.getByTestId('evaluate-tour').click();
+  await expect(page).toHaveURL(/\/evaluate\/tour\/$/);
+  const stops = page.getByTestId('evaluate-tour-stops');
+  await expect(stops).toBeVisible();
+  await expect(stops.getByRole('link', { name: 'Lessons' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  await stops.getByRole('link', { name: 'Sample impact report' }).click();
+  await expect(page.getByTestId('evaluate-sample-note')).toContainText(
+    'Every figure on this page is made up.'
+  );
+  await expect(page.getByTestId('evaluate-sample')).toContainText(/4\s820/);
+  await expect(page.getByTestId('evaluation-marker')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
