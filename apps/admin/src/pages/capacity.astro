@@ -48,6 +48,24 @@ if (Astro.request.method === 'POST') {
       if (e) error = e.message;
       else notice = 'Alert contacts saved.';
     }
+  } else if (action === 'phone') {
+    // RS-g3b1: the owner's own phone for critical alerts on WhatsApp, checked with a code.
+    const { error: e } = await supabase.rpc('set_telemetry_alert_phone', {
+      p_phone: String(form.get('phone') ?? '').slice(0, 40)
+    });
+    if (e) error = e.message;
+    else notice = 'A code is on its way to that number on WhatsApp. Enter it below.';
+  } else if (action === 'phone_code') {
+    const { data: ok, error: e } = await supabase.rpc('verify_telemetry_alert_phone', {
+      p_code: String(form.get('code') ?? '').slice(0, 12)
+    });
+    if (e) error = e.message;
+    else if (ok) notice = 'Your phone is verified: critical alerts come to it on WhatsApp too.';
+    else error = 'That code is not right. Try again, or ask for a new one.';
+  } else if (action === 'phone_remove') {
+    const { error: e } = await supabase.rpc('clear_telemetry_alert_phone');
+    if (e) error = e.message;
+    else notice = 'Your phone is removed. Alerts still come by email.';
   } else if (action === 'watermark') {
     const metric = String(form.get('metric') ?? '');
     const f = known.get(metric);
@@ -112,6 +130,9 @@ interface Heartbeat {
   job: string;
   at: string;
 }
+type MyPhone = { phone: string; verified: boolean; code_pending: boolean; code_sent: boolean };
+const { data: phoneData } = await supabase.rpc('telemetry_alert_phone_mine');
+const myPhone = ((phoneData as MyPhone[] | null) ?? [])[0] ?? null;
 const { data: beatData } = await supabase.rpc('telemetry_heartbeats_list');
 const beats = (beatData as Heartbeat[] | null) ?? [];
 const JOB_LABELS: Record<string, string> = {
@@ -297,6 +318,60 @@ const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
         </li>
       ))}
     </ul>
+  </section>
+
+  <section aria-labelledby="phone">
+    <h2 id="phone">Your phone for critical alerts</h2>
+    <p>
+      Critical alerts can come to your own phone on WhatsApp as well as by email: once when they
+      open, and to the second contacts if nobody acknowledges them in 30 minutes. Warnings stay
+      email only. The number is used for nothing else and is removed when you remove it or stop
+      being an owner. Nothing is sent until Meta approves the alert templates (deploy notes, notify
+      step 4b).
+    </p>
+    {myPhone && (
+      <p>
+        {myPhone.phone}:{' '}
+        {myPhone.verified
+          ? 'verified.'
+          : myPhone.code_pending
+            ? myPhone.code_sent
+              ? 'a code was sent on WhatsApp; enter it below.'
+              : 'a code is waiting to be sent on WhatsApp.'
+            : 'not verified: ask for a new code.'}
+      </p>
+    )}
+    <form method="post">
+      <input type="hidden" name="action" value="phone" />
+      <label>
+        Your phone number
+        <input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="40" />
+      </label>
+      <button type="submit">{myPhone ? 'Send a new code' : 'Send me a code'}</button>
+    </form>
+    {myPhone && !myPhone.verified && (
+      <form method="post">
+        <input type="hidden" name="action" value="phone_code" />
+        <label>
+          The six-digit code
+          <input
+            name="code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]{6}"
+            required
+            maxlength="6"
+          />
+        </label>
+        <button type="submit">Check the code</button>
+      </form>
+    )}
+    {myPhone && (
+      <form method="post">
+        <input type="hidden" name="action" value="phone_remove" />
+        <button type="submit">Remove my phone</button>
+      </form>
+    )}
   </section>
 
   <section aria-labelledby="intake">

@@ -78,3 +78,66 @@ export function alertEmail(d: AlertDue, adminUrl: string): { subject: string; te
     ].join('\n\n')
   };
 }
+
+/** A critical alert to text to owners' verified phones (RS-g3b1, migration 0401). */
+export interface TextDue {
+  alert_id: number;
+  kind: 'opened' | 'escalated';
+  about: string;
+  unit: AlertDue['unit'];
+  quota: number | string | null;
+  value: number | string;
+  phones: string[];
+}
+
+/** A phone's code to send (RS-g3b1). */
+export interface CodeDue {
+  user_id: string;
+  phone: string;
+  code: string;
+}
+
+/** The one line a critical alert's WhatsApp carries: the figure and how much, nothing else. */
+export function alertLine(d: Pick<TextDue, 'kind' | 'about' | 'unit' | 'quota' | 'value'>) {
+  const quota = d.quota === null ? null : Number(d.quota);
+  const pct = quota && quota > 0 ? Math.round((Number(d.value) / quota) * 100) : null;
+  const now =
+    amount(d.unit, d.value) +
+    (quota ? ` of ${amount(d.unit, quota)}${pct === null ? '' : ` (${pct}%)`}` : '');
+  const line = `${d.kind === 'escalated' ? 'Not yet acknowledged: ' : ''}${d.about}: ${now}`;
+  return line.replace(/\s+/g, ' ').trim().slice(0, 120);
+}
+
+/**
+ * The approved alert template (English, back-office words): one parameter, the line. The
+ * template's own fixed words say it is critical and to acknowledge it in the back office; no link.
+ */
+export function adminAlertBody(phone: string, line: string, template: string) {
+  return {
+    messaging_product: 'whatsapp',
+    to: phone.replace(/^\+/, ''),
+    type: 'template',
+    template: {
+      name: template,
+      language: { code: 'en' },
+      components: [{ type: 'body', parameters: [{ type: 'text', text: line }] }]
+    }
+  };
+}
+
+/** Meta's authentication template: the code in the body and in its copy-code button. */
+export function adminCodeBody(phone: string, code: string, template: string) {
+  return {
+    messaging_product: 'whatsapp',
+    to: phone.replace(/^\+/, ''),
+    type: 'template',
+    template: {
+      name: template,
+      language: { code: 'en' },
+      components: [
+        { type: 'body', parameters: [{ type: 'text', text: code }] },
+        { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: code }] }
+      ]
+    }
+  };
+}

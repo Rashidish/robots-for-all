@@ -42,6 +42,10 @@
     // Dormancy warnings for adults with only a phone number (AP-b4b1): Meta's utility template once
     // approved (empty sends nothing).
     "WHATSAPP_ACCOUNT_DORMANT_TEMPLATE": "",
+    // Critical alerts to owners' verified phones (RS-g3b1): the alert template and the
+    // authentication (code) template once Meta approves them; empty sends nothing.
+    "WHATSAPP_ADMIN_ALERT_TEMPLATE": "",
+    "WHATSAPP_ADMIN_CODE_TEMPLATE": "",
     "SITE_URL": "https://robotsforall.org.za"
   }
 }

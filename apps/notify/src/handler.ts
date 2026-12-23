@@ -30,7 +30,15 @@ import {
   signatureOk,
   type WhatsAppEnv
 } from './whatsapp';
-import { type AlertDue, alertEmail } from './alerts';
+import {
+  type AlertDue,
+  adminAlertBody,
+  adminCodeBody,
+  alertEmail,
+  alertLine,
+  type CodeDue,
+  type TextDue
+} from './alerts';
 import { type CloudflareEnv, cloudflareConfigured, fetchCloudflare } from './cloudflare';
 import { type DistrictDue, districtEmail } from './district';
 import { type DormantDue, dormantBody } from './dormancy';
@@ -90,6 +98,10 @@ export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv {
   WHATSAPP_NEWSLETTER_ALERT_TEMPLATE?: string;
   /** The dormancy warning's utility template for phone-only adults (AP-b4b1); empty sends nothing. */
   WHATSAPP_ACCOUNT_DORMANT_TEMPLATE?: string;
+  /** Critical alerts to owners' verified phones (RS-g3b1); empty until Meta approves it. */
+  WHATSAPP_ADMIN_ALERT_TEMPLATE?: string;
+  /** The authentication template that sends an owner's phone code (RS-g3b1). */
+  WHATSAPP_ADMIN_CODE_TEMPLATE?: string;
 }
 
 export interface Deps {
@@ -406,6 +418,48 @@ export async function sendTelemetryAlerts(env: Env, deps: Deps): Promise<number>
     }
     if (!all) continue;
     await rpc(env, deps, 'telemetry_alert_sent', { p_alert: d.alert_id, p_kind: d.kind });
+    sent++;
+  }
+  return sent;
+}
+
+/**
+ * Owners' phones for critical alerts (RS-g3b1): first the codes that verify a number, then one
+ * WhatsApp per critical alert and verified phone (opened, and escalated to the second contacts
+ * after 30 minutes). Nothing goes until the templates and keys are set. A text is marked sent once
+ * every phone got it or can never get it; a busy provider leaves it for the next run. Emails stay
+ * the record (RS-g3a). Returns how many alerts were texted.
+ */
+export async function sendAlertTexts(env: Env, deps: Deps): Promise<number> {
+  if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
+  const codeTemplate = env.WHATSAPP_ADMIN_CODE_TEMPLATE;
+  if (codeTemplate) {
+    const codes = await rpc<CodeDue[]>(env, deps, 'telemetry_alert_phone_codes_due', {});
+    for (const c of codes ?? []) {
+      const r = await postTemplate(
+        env,
+        deps.fetch,
+        c.phone,
+        adminCodeBody(c.phone, c.code, codeTemplate)
+      );
+      if (!r.ok && !r.final) break;
+      if (!r.ok && r.error === 'not a test recipient') continue;
+      await rpc(env, deps, 'telemetry_alert_phone_code_sent', { p_user: c.user_id });
+    }
+  }
+  const template = env.WHATSAPP_ADMIN_ALERT_TEMPLATE;
+  if (!template) return 0;
+  const due = await rpc<TextDue[]>(env, deps, 'telemetry_alert_texts_due', {});
+  let sent = 0;
+  for (const d of due ?? []) {
+    const line = alertLine(d);
+    let retry = false;
+    for (const phone of d.phones) {
+      const r = await postTemplate(env, deps.fetch, phone, adminAlertBody(phone, line, template));
+      if (!r.ok && !r.final) retry = true;
+    }
+    if (retry) continue;
+    await rpc(env, deps, 'telemetry_alert_texted', { p_alert: d.alert_id, p_kind: d.kind });
     sent++;
   }
   return sent;
