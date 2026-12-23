@@ -2,6 +2,7 @@
 // Learners (M5 step 5a, ADR-0013): the learner's own page on this phone.
 // Off on the live site until "accounts" is switched on.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { registerAskLabels } from '../access/register-labels';
 import LearningStyle from '../components/LearningStyle.astro';
 import BottomNav from '../components/BottomNav.astro';
 import '../styles/components.css';
@@ -61,6 +62,8 @@ const labels = Object.fromEntries(
     .filter(([key]) => /^learner_|^record_|^badge_|^enrol_avatar_/.test(key))
     .map(([key, message]) => [key, (message as () => string)()])
 );
+// The register ask's words for signed-out visitors (access and profile AP-a2c).
+Object.assign(labels, registerAskLabels());
 // Words with values: kept as patterns, filled in on the phone.
 labels['learner_continue_step'] = m.learner_continue_step({ step: '{step}', steps: '{steps}' });
 labels['learner_season_starts'] = m.learner_season_starts({ date: '{date}' });

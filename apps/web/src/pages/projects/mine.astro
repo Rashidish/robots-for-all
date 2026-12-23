@@ -5,6 +5,7 @@
 // share directly. Off on the live site until "projects" is switched on; learners also need the
 // community_projects_children legal switch, which the database checks.
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { registerAskLabels } from '../../access/register-labels';
 import '../../styles/components.css';
 import { iconSvg } from '../../brand-icons';
 import { m, pageLang } from '../../i18n';
@@ -24,6 +25,8 @@ const labels = Object.fromEntries(
     .filter(([key]) => /^(project|module)_/.test(key))
     .map(([key, message]) => [key, (message as (i: unknown) => string)(keep)])
 );
+// The register ask's words for signed-out visitors (access and profile AP-a2c).
+Object.assign(labels, registerAskLabels());
 const lessons = (await getLessons()).filter((l) => !hidden('lesson', l.id));
 const titles = await localTitles(lessons, pageLang());
 // What a hand-in's lesson fills in for the learner: its title, phase, grades and topics.

@@ -762,6 +762,8 @@
   "try_gate_junior_title": "Ask a grown-up",
   "try_gate_junior_say": "Ask a grown-up to help you keep going.",
   "try_gate_junior_grownups": "Grown-ups: children can try the first {count} in each Junior list without registering. Registering is free. Hold For grown-ups to sign in or register.",
+  "register_ask_title": "Registering is free",
+  "register_ask_text": "This part is for registered learners and adults, so your work, badges and progress are kept for you.",
   "lesson_care_test_summary": "Adults: I've done this before",
   "lesson_care_test_about": "Answer these three questions from Board care to open coding, lab and hardware lessons on this device.",
   "lesson_care_test_check": "Check my answers",

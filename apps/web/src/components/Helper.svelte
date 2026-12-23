@@ -4,6 +4,8 @@
   // adult's home page, the question box only. Nothing typed is kept: the question and answer live
   // in this panel and are gone when the page closes. Every answer carries the AI disclaimer.
   import { onMount } from 'svelte';
+  import RegisterAsk from './RegisterAsk.svelte';
+  import { registerAsks } from '../access/register-ask';
   import { askGuide } from '../../../../packages/ui/src/guide';
   import {
     type Asker,
@@ -20,6 +22,8 @@
   }
   let { labels, lesson, language }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  /** Registration-only area: ask to register in the try gate's words (AP-a2c). */
+  const asks = registerAsks(t);
   const client = helperClient();
 
   let asker = $state<Asker | undefined>(undefined);
@@ -138,11 +142,15 @@
   {#if asker === undefined}
     <p class="muted">{t('helper_loading')}</p>
   {:else if asker === null}
-    <p>
-      {t('helper_sign_in')}
-      <a href="/account/">{t('helper_sign_in_adult')}</a> ·
-      <a href="/class/">{t('helper_sign_in_learner')}</a>
-    </p>
+    {#if asks}
+      <RegisterAsk {t} learnerHref="/class/" />
+    {:else}
+      <p>
+        {t('helper_sign_in')}
+        <a href="/account/">{t('helper_sign_in_adult')}</a> ·
+        <a href="/class/">{t('helper_sign_in_learner')}</a>
+      </p>
+    {/if}
   {:else if canAsk}
     {#if answer}
       <div class="answer" aria-live="polite">

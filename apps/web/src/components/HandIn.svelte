@@ -10,6 +10,8 @@
   import { onMount } from 'svelte';
   import { browserStore, currentLearner } from '../learner/sessions';
   import ModuleNotice from './ModuleNotice.svelte';
+  import RegisterAsk from './RegisterAsk.svelte';
+  import { registerAsks } from '../access/register-ask';
   import { codeFile, type Draft, readDraft } from '../submit/program';
   import {
     browserHandIns,
@@ -77,6 +79,8 @@
     team = false
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  /** Registration-only area: ask to register in the try gate's words (AP-a2c). */
+  const asks = registerAsks(t);
 
   /** The school task, from the copy the learner's page keeps, then from the database. */
   let current = $state<TaskCopy | null>(null);
@@ -644,8 +648,12 @@
   {#if !ready}
     <p>{t('submit_loading')}</p>
   {:else if !learner}
-    <p>{t('submit_sign_in')}</p>
-    <p><a href={signInHref}>{t('submit_sign_in_link')}</a></p>
+    {#if asks}
+      <RegisterAsk {t} lead={t('submit_sign_in')} ways="learner" learnerHref={signInHref} />
+    {:else}
+      <p>{t('submit_sign_in')}</p>
+      <p><a href={signInHref}>{t('submit_sign_in_link')}</a></p>
+    {/if}
   {:else if task && !current}
     <p>{allocation ? t('submit_task_not_here') : t('submit_task_none')}</p>
     <p><a href="/me/">{t('submit_task_back')}</a></p>

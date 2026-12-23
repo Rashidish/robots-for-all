@@ -7,6 +7,8 @@
   // service, which locks it; this page never shows it again.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import RegisterAsk from './RegisterAsk.svelte';
+  import { registerAsks } from '../access/register-ask';
   import { saveFile } from '../account/download';
   import { sendObservations } from '../junior/observations';
   import {
@@ -38,6 +40,8 @@
       (text, [k, v]) => text.replaceAll(`{${k}}`, String(v)),
       labels[key] ?? key
     );
+  /** Registration-only area: ask to register in the try gate's words (AP-a2c). */
+  const asks = registerAsks(t);
 
   const storage = (() => {
     try {
@@ -228,7 +232,9 @@
       {/each}
     </ul>
   {/if}
-  {#if !signedIn}
+  {#if !signedIn && asks}
+    <RegisterAsk {t} lead={t('course_cert_sign_in')} ways="adult" />
+  {:else if !signedIn}
     <p>{t('course_cert_sign_in')}</p>
   {:else if needs.length === 0}
     <form onsubmit={(e) => (e.preventDefault(), void getCertificate())}>

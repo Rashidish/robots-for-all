@@ -4,6 +4,8 @@
   // for each reader, so it opens with no signal. The dot in the bottom menu can be switched off.
   import { onMount } from 'svelte';
   import { whoEnters } from '../competitions/entrant';
+  import RegisterAsk from './RegisterAsk.svelte';
+  import { registerAsks } from '../access/register-ask';
   import SponsorBlock from './SponsorBlock.svelte';
   import {
     fetchIssues,
@@ -21,6 +23,8 @@
   }
   let { labels, lang }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  /** Registration-only area: ask to register in the try gate's words (AP-a2c). */
+  const asks = registerAsks(t);
   const prefix = lang === 'en' ? '' : `/${lang}`;
 
   let reader = $state<Reader | null>(null);
@@ -108,11 +112,20 @@
 {/snippet}
 
 {#if signedOut}
-  <p>{t('news_signed_out')}</p>
-  <p>
-    <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
-    <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
-  </p>
+  {#if asks}
+    <RegisterAsk
+      {t}
+      lead={t('news_signed_out')}
+      learnerHref={`${prefix}/class/`}
+      adultHref={`${prefix}/account/`}
+    />
+  {:else}
+    <p>{t('news_signed_out')}</p>
+    <p>
+      <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
+      <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
+    </p>
+  {/if}
 {:else if issues === null}
   <p>{t('news_loading')}</p>
 {:else}

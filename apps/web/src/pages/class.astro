@@ -2,6 +2,7 @@
 // Learners (M5 step 5a, ADR-0013): sign in on a shared phone with the class code, nickname and picture PIN.
 // Off on the live site until "accounts" is switched on.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { registerAskLabels } from '../access/register-labels';
 import { m } from '../i18n';
 import { featureOn } from '../site';
 
@@ -11,6 +12,8 @@ const labels = Object.fromEntries(
     .filter(([key]) => /^learner_|^enrol_avatar_/.test(key))
     .map(([key, message]) => [key, (message as () => string)()])
 );
+// The register ask's words for signed-out visitors (access and profile AP-a2c).
+Object.assign(labels, registerAskLabels());
 ---
 
 <BaseLayout title={m.learner_class_title()}>

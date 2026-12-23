@@ -15,6 +15,8 @@
   // phone forgets who is using it.
   import { onMount } from 'svelte';
   import BadgeWall from './BadgeWall.svelte';
+  import RegisterAsk from './RegisterAsk.svelte';
+  import { registerAsks } from '../access/register-ask';
   import { saveTasks } from '../submit/tasks';
   import { AVATARS } from '../account/enrol';
   import type { SheetSummary } from '../lessons/answers';
@@ -61,6 +63,8 @@
   const today = new Date();
   const season = $derived(home ? pickSeason(home.seasons, today) : null);
   const t = (key: string) => labels[key] ?? key;
+  /** Registration-only area: ask to register in the try gate's words (AP-a2c). */
+  const asks = registerAsks(t);
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
   const store = browserStore();
   const outbox = browserOutbox();
@@ -460,8 +464,12 @@
   {#if !ready}
     <p>{t('learner_loading')}</p>
   {:else if !me}
-    <p>{t('learner_who_first')}</p>
-    <p><a class="button" href="/class/">{t('learner_sign_in')}</a></p>
+    {#if asks}
+      <RegisterAsk {t} learnerHref="/class/" />
+    {:else}
+      <p>{t('learner_who_first')}</p>
+      <p><a class="button" href="/class/">{t('learner_sign_in')}</a></p>
+    {/if}
   {:else}
     <section class="banner hello">
       <h2><span aria-hidden="true">{emoji(me.avatar)}</span> {t('learner_hello')} {me.nickname}</h2>

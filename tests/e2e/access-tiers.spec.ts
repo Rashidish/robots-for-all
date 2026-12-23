@@ -211,3 +211,30 @@ test('a learner signed in on the phone has every mission (AP-a2b2)', async ({ pa
   await expect(page.locator('p.task')).toBeVisible();
   await expect(page.getByTestId('junior-try-panel')).toHaveCount(0);
 });
+
+test('registration-only areas ask to register in the same words (AP-a2c)', async ({ page }) => {
+  await page.goto('/me/');
+  const ask = page.getByTestId('register-ask');
+  await expect(ask.getByRole('heading', { name: 'Registering is free' })).toBeVisible();
+  await expect(ask.getByRole('link', { name: 'Register free' })).toHaveAttribute(
+    'href',
+    '/account/'
+  );
+  await expect(ask.getByRole('link', { name: "I'm registered: sign in" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+
+  await page.goto('/news/');
+  await expect(page.getByTestId('register-ask')).toBeVisible();
+  await expect(page.getByText('Sign in to read the news.')).toBeVisible();
+});
+
+test('without the preview flag the areas keep their own sign-in line (AP-a2c)', async ({
+  browser
+}) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('/me/');
+  await expect(page.getByText('Tell us who you are first.')).toBeVisible();
+  await expect(page.getByTestId('register-ask')).toHaveCount(0);
+  await context.close();
+});

@@ -5,6 +5,7 @@
 // database checks the team, the dates and the remote_builds switch, so the page can't get round
 // them. No video: judges don't see videos.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { registerAskLabels } from '../access/register-labels';
 import { localHref, m } from '../i18n';
 import { competitionsShown, featureOn } from '../site';
 import '../styles/components.css';
@@ -30,6 +31,8 @@ const labels = Object.fromEntries(
       })
     ])
 );
+// The register ask's words for signed-out visitors (access and profile AP-a2c).
+Object.assign(labels, registerAskLabels());
 const props = {
   labels,
   lesson: '',

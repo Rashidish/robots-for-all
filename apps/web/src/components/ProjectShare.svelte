@@ -6,6 +6,8 @@
   // and the AI judge check everything again; nothing here is published without the judge.
   import { onMount } from 'svelte';
   import ModuleNotice from './ModuleNotice.svelte';
+  import RegisterAsk from './RegisterAsk.svelte';
+  import { registerAsks } from '../access/register-ask';
   import { whoEnters, type Entrant } from '../competitions/entrant';
   import {
     actions,
@@ -43,6 +45,8 @@
   }
   let { labels, lang, lessons, parts, hints }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  /** Registration-only area: ask to register in the try gate's words (AP-a2c). */
+  const asks = registerAsks(t);
   const fill = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
   const prefix = lang === 'en' ? '' : `/${lang}`;
@@ -315,11 +319,20 @@
   <ModuleNotice module="community_projects" token={async () => who?.token ?? null} {labels} />
 {/if}
 {#if signedOut}
-  <p>{t('project_signed_out')}</p>
-  <p>
-    <a href={`${prefix}/class/`}>{t('project_signin_learner')}</a> ·
-    <a href={`${prefix}/account/`}>{t('project_signin_adult')}</a>
-  </p>
+  {#if asks}
+    <RegisterAsk
+      {t}
+      lead={t('project_signed_out')}
+      learnerHref={`${prefix}/class/`}
+      adultHref={`${prefix}/account/`}
+    />
+  {:else}
+    <p>{t('project_signed_out')}</p>
+    <p>
+      <a href={`${prefix}/class/`}>{t('project_signin_learner')}</a> ·
+      <a href={`${prefix}/account/`}>{t('project_signin_adult')}</a>
+    </p>
+  {/if}
 {:else if mine === null}
   <p>{t('project_loading')}</p>
 {:else if editing}

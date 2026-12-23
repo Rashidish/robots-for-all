@@ -3,6 +3,7 @@
 // owner has switched the helper on (Site settings) or in the drafts preview. Lesson pages pass the
 // lesson; the adult's home page passes none.
 import { m, pageLang } from '../i18n';
+import { registerAskLabels } from '../access/register-labels';
 import { featureOn } from '../site';
 
 interface Props {
@@ -15,6 +16,8 @@ const labels = Object.fromEntries(
     .filter(([key]) => key.startsWith('helper_'))
     .map(([key, message]) => [key, (message as () => string)()])
 );
+// The register ask's words for signed-out visitors (access and profile AP-a2c).
+Object.assign(labels, registerAskLabels());
 ---
 
 {open && (

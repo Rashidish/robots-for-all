@@ -2,6 +2,7 @@
 // My magazines (docs/specs/the-build.md TB-11): the shelf of The Build issues for learners from
 // Grade 3 and signed-in adults. Off on the live site until "accounts" is switched on.
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { registerAskLabels } from '../../access/register-labels';
 import '../../styles/components.css';
 import { m, pageLang } from '../../i18n';
 import { featureOn } from '../../site';
@@ -13,6 +14,8 @@ const labels = {
   news_signin_learner: m.news_signin_learner(),
   news_signin_adult: m.news_signin_adult()
 };
+// The register ask's words for signed-out visitors (access and profile AP-a2c).
+Object.assign(labels, registerAskLabels());
 ---
 
 <BaseLayout title={m.build_shelf_title()} description={m.build_shelf_intro()}>

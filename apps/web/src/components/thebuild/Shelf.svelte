@@ -5,6 +5,8 @@
   // the shelf shows the issues kept on this device.
   import { onMount } from 'svelte';
   import { whoEnters } from '../../competitions/entrant';
+  import RegisterAsk from '../RegisterAsk.svelte';
+  import { registerAsks } from '../../access/register-ask';
   import {
     type ShelfIssue,
     collected,
@@ -19,6 +21,8 @@
   }
   let { labels, lang }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  /** Registration-only area: ask to register in the try gate's words (AP-a2c). */
+  const asks = registerAsks(t);
   const fill = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
   const prefix = lang === 'en' ? '' : `/${lang}`;
@@ -75,11 +79,20 @@
 {#if status === 'loading'}
   <p>{t('build_flip_loading')}</p>
 {:else if status === 'signed-out'}
-  <p>{t('build_flip_signed_out')}</p>
-  <p>
-    <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
-    <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
-  </p>
+  {#if asks}
+    <RegisterAsk
+      {t}
+      lead={t('build_flip_signed_out')}
+      learnerHref={`${prefix}/class/`}
+      adultHref={`${prefix}/account/`}
+    />
+  {:else}
+    <p>{t('build_flip_signed_out')}</p>
+    <p>
+      <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
+      <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
+    </p>
+  {/if}
 {:else if status === 'forbidden'}
   <p>{t('build_flip_forbidden')}</p>
 {:else}

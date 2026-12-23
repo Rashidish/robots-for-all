@@ -9,6 +9,8 @@
   import type { Room, RemoteTrack, RemoteTrackPublication } from 'livekit-client';
   import { moduleNotice, myModules } from '../account/modules';
   import { whoEnters } from '../competitions/entrant';
+  import RegisterAsk from './RegisterAsk.svelte';
+  import { registerAsks } from '../access/register-ask';
   import {
     ask,
     coachMain,
@@ -53,6 +55,8 @@
   }
   let { labels, sessionId }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  /** Registration-only area: ask to register in the try gate's words (AP-a2c). */
+  const asks = registerAsks(t);
 
   type Phase = 'loading' | 'signin' | 'list' | 'join' | 'waiting' | 'live' | 'ended';
   let phase = $state<Phase>('loading');
@@ -526,8 +530,12 @@
   {#if phase === 'loading'}
     <p>{t('live_loading')}</p>
   {:else if phase === 'signin'}
-    <p>{t('live_sign_in')}</p>
-    <p><a href="/me/">{t('live_sign_in_link')}</a></p>
+    {#if asks}
+      <RegisterAsk {t} lead={t('live_sign_in')} />
+    {:else}
+      <p>{t('live_sign_in')}</p>
+      <p><a href="/me/">{t('live_sign_in_link')}</a></p>
+    {/if}
   {:else if phase === 'list'}
     {#if message}<p class="note">{message}</p>{/if}
     {#if sessions.length > 0}

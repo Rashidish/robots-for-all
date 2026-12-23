@@ -7,6 +7,8 @@
   import { onDestroy, onMount } from 'svelte';
   import type * as Blockly from 'blockly/core';
   import { moduleNotice, myModules } from '../account/modules';
+  import RegisterAsk from './RegisterAsk.svelte';
+  import { registerAsks } from '../access/register-ask';
   import { iconSvg } from '../brand-icons';
   import { whoEnters } from '../competitions/entrant';
   import {
@@ -55,6 +57,9 @@
   }
   let { labels, workspace, newCopy, run, changed, qr, onclose }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  /** Registration-only area: ask to register in the try gate's words (AP-a2c). */
+  const asks = registerAsks(t);
+  let askRegister = $state(false);
 
   // Picture messages (BT-9) with their brand icons (Lucide, brand/icons/icons.json).
   const PICTURES = [
@@ -125,7 +130,8 @@
     const who = await whoEnters();
     token = who?.token ?? null;
     if (!token) {
-      message = t('rooms_sign_in');
+      if (asks) askRegister = true;
+      else message = t('rooms_sign_in');
       loaded = true;
       return;
     }
@@ -482,6 +488,7 @@
   {#if !room}
     <p>{t('rooms_intro')}</p>
     {#if message}<p class="note" role="status">{message}</p>{/if}
+    {#if askRegister}<RegisterAsk {t} lead={t('rooms_sign_in')} />{/if}
     {#if !loaded}
       <p role="status">{t('rooms_connecting')}</p>
     {:else if token}

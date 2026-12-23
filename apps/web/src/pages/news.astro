@@ -3,6 +3,7 @@
 // for learners. Off on the live site until "accounts" is switched on. Cached for offline once
 // opened; the issues themselves are kept on the phone by the island.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { registerAskLabels } from '../access/register-labels';
 import '../styles/components.css';
 import { m, pageLang } from '../i18n';
 import { featureOn } from '../site';
@@ -13,6 +14,8 @@ const labels = Object.fromEntries(
     .filter(([key]) => /^news_/.test(key))
     .map(([key, message]) => [key, (message as () => string)()])
 );
+// The register ask's words for signed-out visitors (access and profile AP-a2c).
+Object.assign(labels, registerAskLabels());
 ---
 
 <BaseLayout title={m.news_title()} description={m.news_intro()}>

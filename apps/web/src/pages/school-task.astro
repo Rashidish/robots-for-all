@@ -4,6 +4,7 @@
 // page keeps on the phone, then from the database; the hand-in waits in the outbox when offline.
 // Off on the live site until formal assessment is switched on (after the lawyer, §7).
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { registerAskLabels } from '../access/register-labels';
 import { localHref, m, pageLang } from '../i18n';
 import { localLesson } from '../lessons/translations';
 import { getLessons } from '../lessons/load';
@@ -48,6 +49,8 @@ const labels = Object.fromEntries(
       })
     ])
 );
+// The register ask's words for signed-out visitors (access and profile AP-a2c).
+Object.assign(labels, registerAskLabels());
 const props = {
   labels,
   lesson: '',

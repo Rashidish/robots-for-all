@@ -5,6 +5,7 @@
 // also checks the live_sessions legal switch); the drafts preview shows it for trying. The media
 // library loads only on this page, and only after the learner taps Join (ADR-0022).
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { registerAskLabels } from '../../access/register-labels';
 import { m } from '../../i18n';
 import { moduleShown } from '../../site';
 import { messageKeys } from '../../../../../packages/blocks/src/index';
@@ -27,6 +28,8 @@ const labels = Object.fromEntries(
       })
     ])
 );
+// The register ask's words for signed-out visitors (access and profile AP-a2c).
+Object.assign(labels, registerAskLabels());
 ---
 
 <BaseLayout title={m.live_title()}>
