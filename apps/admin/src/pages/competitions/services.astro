@@ -5,7 +5,8 @@
 // discount per kind of organiser. Competition managers mark an event as paid for by a sponsor and
 // mark invoices paid when the money is in. Nothing is charged while the event_services_pricing
 // module is off (Modules page); our own events and class events are never priced. Every change is
-// in the audit log.
+// in the audit log. EV-FO-b3b (migration 0387): an item's own price for one kind of organiser or one
+// organisation (the organisation's first, then its kind's, then the price list).
 import Admin from '../../layouts/Admin.astro';
 import {
   BASIS_LABELS,
@@ -13,7 +14,8 @@ import {
   itemName,
   packageId,
   parseDiscount,
-  parsePrice
+  parsePrice,
+  parsePriceFor
 } from '../../lib/event-services';
 import { centsToRand } from '../../lib/kits';
 import { canSeeEventTickets, hasRole } from '../../lib/roles';
@@ -84,6 +86,20 @@ if (Astro.request.method === 'POST') {
         p_basis: p.basis,
         p_cents: p.cents
       });
+  } else if (action === 'price_for') {
+    const who = parsePriceFor(field('for'));
+    const remove = form.get('remove') !== null;
+    const p = remove ? null : parsePrice(field('basis'), field('price'));
+    if (!who.ok) error = 'Choose a kind of organiser or an organisation.';
+    else if (p && !p.ok) error = p.error;
+    else
+      r = await supabase.rpc('set_event_service_price', {
+        p_service: field('id'),
+        p_organiser: who.organiser,
+        p_org: who.org,
+        p_basis: p ? p.basis : null,
+        p_cents: p ? p.cents : null
+      });
   } else if (action === 'package') {
     const id = field('id') || packageId(field('name'));
     const price = parsePrice(field('price') === '' ? 'free' : 'per_event', field('price'));
@@ -134,6 +150,23 @@ interface Statement {
   total_cents: number;
   waiting_cents: number | null;
 }
+interface OwnPrice {
+  service: string;
+  organiser: string | null;
+  organisation: string | null;
+  organisation_name: string | null;
+  basis: string;
+  price_cents: number | null;
+}
+interface OwnPrices {
+  prices: OwnPrice[];
+  organisations: { id: string; name: string; kind: string }[];
+}
+const own = ((await supabase.rpc('event_service_prices_back_office')).data as OwnPrices | null) ?? {
+  prices: [],
+  organisations: []
+};
+const kindName = (k: string) => DISCOUNT_KINDS.find(([id]) => id === k)?.[1] ?? k;
 const statements =
   ((await supabase.rpc('foundation_services_statements')).data as Statement[] | null) ?? [];
 const price = (i: { basis: string; price_cents: number | null }) =>
@@ -230,6 +263,89 @@ const groups = [
           </ul>
         </>
       ))}
+
+      <h2>Prices for a kind of organiser or an organisation</h2>
+      <p>
+        An item can cost something else for one kind of organiser or one organisation, for example{' '}
+        <em>Follow</em> free for schools. The organisation's own price comes first, then its kind's,
+        then the price list. Our own events and class events are still never priced.
+      </p>
+      {own.prices.length === 0 ? (
+        <p>None yet: every organiser pays the price list.</p>
+      ) : (
+        <ul>
+          {own.prices.map((p) => (
+            <li>
+              <strong>{itemName(p.service)}</strong> for{' '}
+              {p.organiser ? kindName(p.organiser) : p.organisation_name}: {price(p)}
+              {owner && (
+                <form method="post" class="inline">
+                  <input type="hidden" name="action" value="price_for" />
+                  <input type="hidden" name="id" value={p.service} />
+                  <input
+                    type="hidden"
+                    name="for"
+                    value={p.organiser ? `kind:${p.organiser}` : `org:${p.organisation}`}
+                  />
+                  <button type="submit" name="remove" value="1">
+                    Back to the next price
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {owner && (
+        <form method="post" class="settings">
+          <fieldset>
+            <legend>Set a price for a kind of organiser or an organisation</legend>
+            <input type="hidden" name="action" value="price_for" />
+            <label>
+              Item
+              <select name="id">
+                {b.items.map((i) => (
+                  <option value={i.id} selected={i.id === 'follow'}>
+                    {itemName(i.id)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              For
+              <select name="for">
+                <optgroup label="Kinds of organiser">
+                  {DISCOUNT_KINDS.map(([kind, name]) => (
+                    <option value={`kind:${kind}`}>{name}</option>
+                  ))}
+                </optgroup>
+                {own.organisations.length > 0 && (
+                  <optgroup label="Organisations that have made an event">
+                    {own.organisations.map((o) => (
+                      <option value={`org:${o.id}`}>
+                        {o.name} ({kindName(o.kind)})
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+            </label>
+            <label>
+              Priced
+              <select name="basis">
+                {PRICE_BASES.map((p) => (
+                  <option value={p}>{BASIS_LABELS[p]}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Price (R)
+              <input name="price" inputmode="decimal" />
+            </label>
+            <button type="submit">Save</button>
+          </fieldset>
+        </form>
+      )}
 
       <h2>Packages</h2>
       <p>
