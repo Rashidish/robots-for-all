@@ -805,7 +805,7 @@ export async function writeWeek(env: Env, deps: Deps, now = new Date()): Promise
 /**
  * *Listen* on the weekly question (VO-d2c): the reviewed recording of exactly its words, sent in
  * the service window the tap opened; else a line saying there is none yet. Nothing for another
- * number or message, or while voice for parents is off for the parent (migration 0401).
+ * number or message, or while voice for parents is off for the parent (migration 0402).
  */
 export async function sendVoiceNote(env: Env, deps: Deps, phone: string, messageId: string) {
   const note = await rpc<{ voice: boolean; body?: string; language?: string } | null>(
@@ -936,7 +936,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
 }
 
 /**
- * Dormancy warnings on WhatsApp (AP-b4b1, migration 0401): once a day, adults with no email but a
+ * Dormancy warnings on WhatsApp (AP-b4b1, migration 0402): once a day, adults with no email but a
  * phone number who are due their 10- or 11-month warning get the approved utility template, and
  * each sent one is counted (dormancy_notice_sent), as the email ones are. Nothing happens until the
  * template is set. A number outside a test list is left alone; a failure worth another try stops
