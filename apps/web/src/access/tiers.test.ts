@@ -13,8 +13,11 @@ import {
   pastTries,
   registeredHere,
   storyPastTries,
-  tryIds
+  tryIds,
+  worldTryOrder,
+  worldsPastTries
 } from './tiers';
+import { pickerGroups } from '../code/world-link';
 
 const listed = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 const store = (v: string | null) => ({ getItem: () => v });
@@ -71,6 +74,24 @@ describe('Junior stories (AP-a2b2)', () => {
   it('tries the first five, leaves Say no open and counts it in none', () => {
     expect(order.filter((id) => storyPastTries(id, order))).toEqual(['f', 'g']);
     expect(storyPastTries('say-no', order, 0)).toBe(false);
+  });
+});
+
+describe('simulator worlds (AP-a2b3)', () => {
+  const groups = [
+    { worlds: [{ id: 's1' }, { id: 's2' }, { id: 's3' }] },
+    { worlds: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }] }
+  ];
+  it("counts in the World list's order: season courses first, then the rest", () => {
+    expect(worldTryOrder(groups)).toEqual(['s1', 's2', 's3', 'a', 'b', 'c', 'd']);
+    expect([...worldsPastTries(groups)]).toEqual(['c', 'd']);
+    expect(worldsPastTries(groups, 7).size).toBe(0);
+  });
+  it("follows the editor's own grouping", () => {
+    const w = (id: string) => ({ id }) as never;
+    const season = { season: { id: 'x', courses: { a: 's1', b: 's2' } } } as never;
+    const order = worldTryOrder(pickerGroups([w('a'), w('s1'), w('s2'), w('b')], [season]));
+    expect(order).toEqual(['s1', 's2', 'a', 'b']);
   });
 });
 

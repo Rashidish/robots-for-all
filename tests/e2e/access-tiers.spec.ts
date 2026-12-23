@@ -1,4 +1,4 @@
-// Access tiers AP-a1 and AP-a2a (docs/specs/access-and-profile.md AP-1, AP-2, AP-4): signed out, the first 5
+// Access tiers AP-a1 to AP-a2b3 (docs/specs/access-and-profile.md AP-1, AP-2, AP-4): signed out, the first 5
 // lessons of the Lessons list open; the 6th shows Register free to keep going and hides the lesson;
 // someone registered on the phone sees it whole. The switch is off on this build, so the test sets
 // the owner's preview flag of the drafts site.
@@ -210,4 +210,43 @@ test('a learner signed in on the phone has every mission (AP-a2b2)', async ({ pa
   await page.locator('nav.missions button').nth(5).click();
   await expect(page.locator('p.task')).toBeVisible();
   await expect(page.getByTestId('junior-try-panel')).toHaveCount(0);
+});
+
+test('the World list: the first five worlds open, the 6th asks to register (AP-a2b3)', async ({
+  page
+}) => {
+  await page.goto('/code/');
+  await expect(page.locator('.blocklySvg').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Robot', exact: true }).click();
+  const pick = page.getByLabel('World', { exact: true });
+  const worlds = await pick
+    .locator('option')
+    .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  expect(worlds.length).toBeGreaterThan(5);
+  await pick.selectOption(worlds[4] ?? '');
+  await expect(page.getByTestId('world-try-gate')).toHaveCount(0);
+  await expect(page.locator('.robot-world canvas')).toBeVisible();
+  await pick.selectOption(worlds[5] ?? '');
+  const gate = page.getByTestId('world-try-gate');
+  await expect(gate.getByRole('heading', { name: 'Register free to keep going' })).toBeVisible();
+  await expect(gate.getByRole('link', { name: 'Register free' })).toHaveAttribute(
+    'href',
+    '/account/'
+  );
+  await expect(page.locator('.robot-world canvas')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});
+
+test('someone registered on the phone has every world (AP-a2b3)', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('rfa-session', JSON.stringify({ userId: 'u-test' }))
+  );
+  await page.goto('/code/');
+  await expect(page.locator('.blocklySvg').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Robot', exact: true }).click();
+  const pick = page.getByLabel('World', { exact: true });
+  const last = await pick.locator('option').last().getAttribute('value');
+  await pick.selectOption(last ?? '');
+  await expect(page.locator('.robot-world canvas')).toBeVisible();
+  await expect(page.getByTestId('world-try-gate')).toHaveCount(0);
 });
