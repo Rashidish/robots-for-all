@@ -63,3 +63,37 @@ test('a parent answers the one question for themselves and their child', async (
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
   expect(overflow).toBe(false);
 });
+
+test('an adult who answered the age screen sees the age group worked out from it', async ({
+  page
+}) => {
+  // AP-b3: the band comes from the kept year and month, so there is nothing to choose.
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  const saved: unknown[] = [];
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    const fn = /\/rpc\/(\w+)$/.exec(url.pathname)?.[1];
+    if (fn === 'my_who') return reply([{ gender: null, age_band: '25-34', province: null }]);
+    if (fn === 'adult_age_state') return reply({ open: true, answered: true, paused: false });
+    if (fn === 'learners_to_answer') return reply([]);
+    if (fn === 'set_my_who') {
+      saved.push(route.request().postDataJSON());
+      return reply(null);
+    }
+    return reply(fn ? null : []);
+  });
+
+  await page.goto('/account/');
+  const ask = page.getByRole('region', { name: 'One question before you carry on' });
+  await expect(ask).toBeVisible();
+  await expect(ask.getByText('Your age group: 25 to 34.')).toBeVisible();
+  await expect(ask.getByLabel('Your age (optional)')).toHaveCount(0);
+  await ask.getByRole('group', { name: 'About you' }).getByLabel('Male').check();
+  await ask.getByRole('button', { name: 'Save answers' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved. Thank you.');
+  expect(saved).toEqual([{ p_gender: 'male', p_age_band: '25-34', p_province: null }]);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+  expect(overflow).toBe(false);
+});
