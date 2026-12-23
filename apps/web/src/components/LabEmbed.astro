@@ -8,7 +8,8 @@ import { labShop } from '../parts/lab-shop';
 import type { GoalCheck } from '../lab/goal';
 import type { Guide } from '../lab/guide';
 import { getTopics } from '../topics/load';
-import { toolHelp } from '../guides/page';
+import { pictureHelp, toolHelp } from '../guides/page';
+import { iconSvg } from '../brand-icons';
 
 interface Props {
   /** The circuit's id (content/circuits/<id>.json), for keeping each page's circuit apart. */
@@ -28,6 +29,8 @@ interface Props {
   stage?: number | null;
   /** The lesson it's on: a school task for it may hide the guide (EL-h4). */
   lesson?: string | null;
+  /** A Junior lesson (phase 0): the lab's picture guide instead of the worded Help (GD-b3b). */
+  junior?: boolean;
 }
 const {
   id,
@@ -38,7 +41,8 @@ const {
   kitTopics = [],
   lockView = null,
   stage = null,
-  lesson = null
+  lesson = null,
+  junior = false
 } = Astro.props;
 const topics = (await getTopics('electronics')).map((topic) => topic.id);
 const labels = Object.fromEntries(
@@ -55,7 +59,9 @@ const labels = Object.fromEntries(
     ])
 );
 const shop = await labShop();
-const help = toolHelp('lab');
+// A Junior lesson gets the picture guide (no words on screen) and no worded Help (GD-b3b).
+const picture = junior ? pictureHelp({ point: iconSvg('point'), next: iconSvg('next') }) : null;
+const help = junior ? {} : toolHelp('lab');
 ---
 
 <section class="lab-embed" aria-labelledby="lab-embed-title">
@@ -75,6 +81,7 @@ const help = toolHelp('lab');
     data-stage={stage ?? ''}
     data-help={JSON.stringify(help)}
     data-lesson={lesson ?? ''}
+    data-picture={JSON.stringify(picture)}
   >
     <button type="button" class="button lab-embed-open">
       {m.lab_embed_open()}
@@ -132,6 +139,7 @@ const help = toolHelp('lab');
       const stageText = target.dataset['stage'];
       const stage = stageText ? Number(stageText) : null;
       const help = JSON.parse(target.dataset['help'] ?? '{}') as Record<string, unknown>;
+      const picture = JSON.parse(target.dataset['picture'] ?? 'null') as unknown;
       const lockView = lock === 'breakout' || lock === 'board' || lock === 'diagram' ? lock : null;
       const shop = JSON.parse(target.dataset['shop'] ?? '{}') as Record<
         string,
@@ -154,6 +162,7 @@ const help = toolHelp('lab');
               lockView,
               stage,
               ...help,
+              picture: picture as never,
               ...(storeKey ? { storeKey } : {})
             }
           });
