@@ -389,6 +389,12 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    - The Worker accepts only mail whose DKIM and SPF passed for a listed sender domain (from the
      `Authentication-Results` header Cloudflare's mail servers add). If the test is refused, check that
      header in the forwarded copy's source and tell the builder: the check is in `apps/notify/src/intake.ts`.
+   - **Webhooks (RS-g4b1), where a notification offers them:** make a long random secret and set it with
+     `npx wrangler secret put ALERT_WEBHOOK_SECRET` (from `apps/notify`). In **Notifications →
+     Destinations → Webhooks**, add `https://robotsforall.org.za/notify/alerts/webhook` with that secret,
+     then add the webhook to the notifications that offer it, keeping the email too (it is the backup).
+     Cloudflare's test message shows on **Capacity** as an alert we could not read: that is expected.
+     Until the secret is set the address answers *not found*.
 7. **Telemetry from Cloudflare (resilience and security RS-g2b, RS-5):** every five minutes the
    Worker reads the site's and Workers' figures (requests, bandwidth, firewall events, Worker errors and
    CPU time) for the back office's **Capacity**. Until these are set the job is skipped and Capacity

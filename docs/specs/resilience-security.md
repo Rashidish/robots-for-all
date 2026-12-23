@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.19 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.20 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -100,6 +100,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20 | 2026-12-23 | RS-g4b split; RS-g4b1 built: Cloudflare's alert webhooks posted to `/notify/alerts/webhook` with the shared secret in `cf-webhook-auth` (compared whole), off (not found) until the owner sets `ALERT_WEBHOOK_SECRET`; at most 64 KB, only the alert type and name kept as a cleaned subject, recorded with `intake_alert` like the emails (sender `cloudflare-webhook`, unrecognised kept), a failed record answered 503 so Cloudflare tries again; email stays the backup (`docs/deploy.md` §11 step 6). The outside watcher is RS-g4b2 |
 | 0.19 | 2026-12-18 | RS-h1 built: `.github/workflows/zap.yml`, the ZAP baseline scan (passive only, image pinned to its digest) of the drafts site after each deploy of `main` and weekly; `scripts/zap-check.mjs` fails on a high-risk finding not accepted in `.zap/rules.tsv` (each with a reason and a date); report kept 90 days; an Access service token lets it in once Access protects the drafts site (`docs/deploy.md` §5 step 8b) |
 | 0.18 | 2026-12-18 | RS-h2 built: `/.well-known/security.txt` with an expiry test (fails with fewer than 30 days left or more than 366 ahead), the `/security/` page (no safe-harbour clause until the lawyer approves), a footer link; mail forwarded to `security@` on the alerts subdomain becomes a critical alert with nothing of the report kept (`docs/deploy.md` §11 step 8) |
 | 0.17 | 2026-12-16 | RS-g2b built: the notify run reads Cloudflare's figures (requests, bandwidth, firewall events, Worker errors and CPU time) with a read-only token every five minutes and records the `telemetry` heartbeat; skipped until the owner sets the token (`docs/deploy.md` §11 step 7) |

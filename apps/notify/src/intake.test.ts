@@ -7,9 +7,14 @@ import {
   cleanSubject,
   domainOf,
   MAX_EMAIL_BYTES,
+  MAX_WEBHOOK_BYTES,
   receiveAlertEmail,
+  receiveAlertWebhook,
+  sameSecret,
   SECURITY_SENDER,
-  SECURITY_SUBJECT
+  SECURITY_SUBJECT,
+  WEBHOOK_SENDER,
+  webhookSubject
 } from './intake';
 
 const PASS =
@@ -159,5 +164,71 @@ describe('security reports (RS-31)', () => {
       to: 'alerts@alerts.robotsforall.org.za'
     });
     expect(await receiveAlertEmail(message, {}, () => Promise.resolve())).toBe('refused');
+  });
+});
+
+describe('alert webhooks (RS-g4b1)', () => {
+  const post = (body: string, headers: Record<string, string> = {}, method = 'POST') =>
+    new Request('https://robotsforall.org.za/notify/alerts/webhook', {
+      method,
+      headers: { 'cf-webhook-auth': 's3cret', 'content-type': 'application/json', ...headers },
+      ...(method === 'POST' ? { body } : {})
+    });
+  const run = async (req: Request, secret: string | null = 's3cret', fail = false) => {
+    const kept: [string, string, string][] = [];
+    const res = await receiveAlertWebhook(
+      req,
+      secret === null ? {} : { ALERT_WEBHOOK_SECRET: secret },
+      (kind, sender, subject) => {
+        if (fail) return Promise.reject(new Error('down'));
+        kept.push([kind, sender, subject]);
+        return Promise.resolve();
+      }
+    );
+    return { status: res.status, kept };
+  };
+  const alert = JSON.stringify({
+    alert_type: 'dos_attack_l7',
+    name: 'HTTP DDoS Attack Alert',
+    text: 'See https://dash.cloudflare.com/abc for the attacker 203.0.113.9',
+    data: { zone: 'robotsforall.org.za' },
+    ts: 1766480000
+  });
+
+  it('is off (not found) until the secret is set', async () => {
+    expect((await run(post(alert), null)).status).toBe(404);
+    expect((await run(post(alert), '')).status).toBe(404);
+  });
+
+  it('refuses a wrong or missing secret, other methods, big and broken bodies', async () => {
+    expect((await run(post(alert, { 'cf-webhook-auth': 'nope' }))).status).toBe(401);
+    const none = post(alert);
+    none.headers.delete('cf-webhook-auth');
+    expect((await run(none)).status).toBe(401);
+    expect((await run(post('', {}, 'GET'))).status).toBe(405);
+    expect((await run(post('x'.repeat(MAX_WEBHOOK_BYTES + 1)))).status).toBe(413);
+    expect((await run(post('{not json'))).status).toBe(400);
+  });
+
+  it('keeps only the alert type and name, cleaned and classified', async () => {
+    const { status, kept } = await run(post(alert));
+    expect(status).toBe(204);
+    expect(kept).toEqual([['critical', WEBHOOK_SENDER, 'dos attack l7: HTTP DDoS Attack Alert']]);
+    expect(kept[0]?.[2]).not.toMatch(/203\.0\.113|dash\.cloudflare/);
+  });
+
+  it('records what it can’t read as unrecognised, and asks again when recording fails', async () => {
+    const test = JSON.stringify({ text: 'Hello World! This is a test message.' });
+    expect((await run(post(test))).kept).toEqual([
+      ['unrecognised', WEBHOOK_SENDER, '(no subject)']
+    ]);
+    expect((await run(post(alert), 's3cret', true)).status).toBe(503);
+  });
+
+  it('compares secrets whole', () => {
+    expect(sameSecret('abc', 'abc')).toBe(true);
+    expect(sameSecret('abc', 'abd')).toBe(false);
+    expect(sameSecret('abc', 'abcd')).toBe(false);
+    expect(webhookSubject([1])).toBe('(no subject)');
   });
 });
