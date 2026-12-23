@@ -3,8 +3,8 @@
 // /evaluate/#<secret>. The secret stays after #, so it reaches no server log; the page asks the
 // database once (which counts the opening), keeps the pass on this phone while it is good and
 // takes the secret out of the address bar. Always open (AP-2), with no account and no cookie.
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { localHref, m } from '../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localHref, m } from '../../i18n';
 ---
 
 <BaseLayout title={m.evaluate_title()}>
@@ -23,10 +23,11 @@ import { localHref, m } from '../i18n';
     <div data-evaluate-state="open" hidden>
       <p data-evaluate-welcome data-testid="evaluate-welcome"></p>
       <p>{m.evaluate_about()}</p>
-      <p>
-        <a class="button" href={localHref('/lessons/')}>
-          {m.evaluate_start()}
+      <p class="evaluate-next">
+        <a class="button" href={localHref('/evaluate/tour/')} data-testid="evaluate-tour">
+          {m.evaluate_tour()}
         </a>
+        <a href={localHref('/lessons/')}>{m.evaluate_start()}</a>
       </p>
     </div>
     <p data-evaluate-state="refused" data-testid="evaluate-refused" hidden>
@@ -49,7 +50,7 @@ import { localHref, m } from '../i18n';
     openPass,
     tokenFromHash,
     type KeptPass
-  } from '../access/evaluation';
+  } from '../../access/evaluation';
 
   const root = document.querySelector<HTMLElement>('[data-evaluate]');
   const state = (name: string) => {
@@ -98,3 +99,12 @@ import { localHref, m } from '../i18n';
     });
   }
 </script>
+
+<style>
+  .evaluate-next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+</style>

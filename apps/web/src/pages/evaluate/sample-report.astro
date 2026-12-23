@@ -1,0 +1,40 @@
+---
+// The evaluation pass's sample impact report (access and profile AP-10, AP-b6b): the public impact
+// page's layout over content/site/impact-sample.json, made-up figures that describe no real child,
+// school or place, marked Sample on the page. Only for a pass kept on this phone.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ImpactReport from '../../components/ImpactReport.astro';
+import { localHref, m } from '../../i18n';
+import { loadSampleImpact } from '../../impact/snapshot';
+---
+
+<BaseLayout title={m.evaluate_sample_title()}>
+  <h1>{m.evaluate_sample_title()}</h1>
+  <div data-evaluation-only hidden data-testid="evaluate-sample">
+    <p class="sample" role="note" data-testid="evaluate-sample-note">
+      <strong>{m.evaluate_sample_badge()}</strong>
+      {m.evaluate_sample_note()}
+    </p>
+    <p>{m.evaluate_sample_about()}</p>
+    <ImpactReport snapshot={loadSampleImpact()} />
+    <p>
+      <a href={localHref('/evaluate/tour/')}>{m.evaluate_tour_back()}</a>
+    </p>
+  </div>
+  <p data-evaluation-none data-testid="evaluate-sample-none">
+    {m.evaluate_none()}
+  </p>
+</BaseLayout>
+
+<script>
+  import { revealForPass } from '../../access/evaluation-pages';
+  revealForPass();
+</script>
+
+<style>
+  .sample {
+    padding: var(--space-2) var(--space-3);
+    border: 2px dashed var(--color-accent);
+    border-radius: var(--radius);
+  }
+</style>
