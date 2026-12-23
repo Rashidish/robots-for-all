@@ -1,11 +1,11 @@
 // Junior picture names (access AP-12, AP-c2): the site draws the same pictures, in the same order,
-// as the database makes picture names from (migration 0398).
+// as the database makes picture names from (migration 0399).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NAME_PICTURES, PIN_PICTURES, pictureNameParts } from './sessions';
 
 const migration = readFileSync(
-  new URL('../../../../packages/db/migrations/0398_picture_names.sql', import.meta.url),
+  new URL('../../../../packages/db/migrations/0399_picture_names.sql', import.meta.url),
   'utf8'
 );
 

@@ -95,6 +95,27 @@ describe('account client', () => {
     expect(await accountClient(f.deps).session()).toMatchObject({ userId: 'user-1' });
   });
 
+  it('signs in with a WhatsApp code (AP-b4a)', async () => {
+    const f = fakeDeps({
+      '/db/auth/v1/otp': { body: {} },
+      '/db/auth/v1/verify': { body: tokens('a1') }
+    });
+    const c = accountClient(f.deps);
+    await c.requestPhoneCode('+27821234567');
+    expect(JSON.parse(String(f.calls[0]?.init.body))).toEqual({
+      phone: '+27821234567',
+      create_user: true
+    });
+    const s = await c.verifyPhoneCode('+27821234567', '123 456');
+    expect(s.userId).toBe('user-1');
+    expect(JSON.parse(String(f.calls[1]?.init.body))).toEqual({
+      type: 'sms',
+      phone: '+27821234567',
+      token: '123456'
+    });
+    expect(f.calls.every((x) => x.url.startsWith('/db/'))).toBe(true);
+  });
+
   it('refreshes an expiring session, and signs out on a refused refresh', async () => {
     const f = fakeDeps({
       '/db/auth/v1/verify': { body: tokens('a1') },

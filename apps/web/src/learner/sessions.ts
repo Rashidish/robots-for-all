@@ -32,7 +32,7 @@ export const PIN_PICTURES = [
 
 /**
  * The pictures a Junior picture name is made from (access AP-12, AP-c2): the same ids, in the same
- * order, as `picture_name_pictures()` in migration 0398. Not the PIN pictures, so the two steps
+ * order, as `picture_name_pictures()` in migration 0399. Not the PIN pictures, so the two steps
  * don't look alike.
  */
 export const NAME_PICTURES = [

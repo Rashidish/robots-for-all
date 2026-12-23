@@ -1,4 +1,4 @@
-// Sign-in without a card, part 2 (access and profile AP-12, AP-c2; migration 0398): picture names
+// Sign-in without a card, part 2 (access and profile AP-12, AP-c2; migration 0399): picture names
 // for Grades R to 2, who may read and choose them, and the sign-in service's lookup.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';
@@ -64,7 +64,7 @@ const pictureOf = async (id: string) =>
     )
   ).picture_name;
 
-describe('picture names (AP-c2, migration 0398)', () => {
+describe('picture names (AP-c2, migration 0399)', () => {
   it('gives Grades R to 2 a picture name that stays when they move up; Grade 3 and up get none', async () => {
     const name = await pictureOf(learner);
     expect(name).toMatch(NAME);

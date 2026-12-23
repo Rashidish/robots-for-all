@@ -1,7 +1,7 @@
 <script lang="ts">
   // A Junior learner's picture name (access AP-12, AP-c2): two pictures and four number tiles,
   // shown to their parent or teacher, who can choose the two pictures with the child. The numbers
-  // stay unless that name is taken (set_picture_name, migration 0398).
+  // stay unless that name is taken (set_picture_name, migration 0399).
   import type { AccountClient } from '../account/client';
   import { NAME_PICTURES, pictureNameParts } from '../learner/sessions';
 

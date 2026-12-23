@@ -96,7 +96,8 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'guides.tour', module: 'guides', feature: 'guides_tour' },
   { id: 'guides.hints', module: 'guides', feature: 'guides_hints' },
   { id: 'guides.counts', module: 'guides', feature: 'guides_counts' },
-  { id: 'accounts.access_tiers', module: 'accounts', feature: 'access_tiers' }
+  { id: 'accounts.access_tiers', module: 'accounts', feature: 'access_tiers' },
+  { id: 'accounts.whatsapp_code', module: 'accounts', feature: 'whatsapp_code' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

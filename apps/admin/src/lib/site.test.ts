@@ -40,6 +40,7 @@ describe('Configuration → Site', () => {
             'feature_caps_page',
             'feature_use_counts',
             'feature_access_tiers',
+            'feature_whatsapp_code',
             'feature_ai_lab'
           ].includes(k)
       )

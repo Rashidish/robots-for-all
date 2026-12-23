@@ -19,6 +19,8 @@ const channels = featureOn('parent_channels') || __RFA_SHOW_DRAFTS__;
 // Formal assessment enrolment for schools (ASM-3a), after the lawyer signs off.
 const formal = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
 const guests = featureOn('guest_teams') || __RFA_SHOW_DRAFTS__;
+// Adults' one-time code by WhatsApp as well as email (AP-b4a; the messaging service checks too).
+const whatsapp = featureOn('whatsapp_code') || __RFA_SHOW_DRAFTS__;
 // Live help session reminders by WhatsApp (LS-7c2), with the live pages.
 const live = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
 // Inventory (IN-a2): kits, parts and consumables for adults.
@@ -125,6 +127,7 @@ const labels = Object.fromEntries(
         data-formal={formal ? 'on' : 'off'}
         data-guests={guests ? 'on' : 'off'}
         data-live={live ? 'on' : 'off'}
+        data-whatsapp={whatsapp ? 'on' : 'off'}
         data-weekly-voice={weeklyVoice ? JSON.stringify(weeklyVoice) : undefined}
         data-class-help={classHelp.howTo.length ? JSON.stringify(classHelp) : undefined}
         data-counting={featureOn('counting') ? 'on' : 'off'}
@@ -167,6 +170,7 @@ const labels = Object.fromEntries(
     const formal = target.dataset['formal'] === 'on';
     const guests = target.dataset['guests'] === 'on';
     const live = target.dataset['live'] === 'on';
+    const whatsapp = target.dataset['whatsapp'] === 'on';
     const weeklyVoice = target.dataset['weeklyVoice']
       ? (JSON.parse(target.dataset['weeklyVoice']) as WeeklyVoice)
       : null;
@@ -184,7 +188,8 @@ const labels = Object.fromEntries(
         guests,
         live,
         weeklyVoice,
-        classHelp
+        classHelp,
+        whatsapp
       )
     );
   }

@@ -433,6 +433,20 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    - If a listed newsletter is refused, check its `Authentication-Results` header (DKIM must pass for the
      sender's domain or a parent of it, and SPF must pass) and tell the builder: the check is in
      `apps/notify/src/inbox.ts`.
+10. **Adults' sign-in codes on WhatsApp (access and profile AP-b4a):** Supabase makes and checks the
+    code; this Worker only delivers it.
+    - In the Meta app, submit an **Authentication** template (category *Authentication*, with the
+      *Copy code* button and Meta's own wording) and wait for approval. Set its name in
+      `WHATSAPP_AUTH_TEMPLATE` (and `WHATSAPP_AUTH_LANGUAGES`) in `apps/notify/wrangler.jsonc`.
+    - In Supabase, **Authentication → Providers → Phone**: switch phone sign-in on, any SMS provider
+      left unset, the code's length 6 and expiry 10 minutes.
+    - In Supabase, **Authentication → Hooks → Send SMS hook**: type HTTPS, URL
+      `https://robotsforall.org.za/notify/auth/code`, then *Generate secret* and set it with
+      `npx wrangler secret put AUTH_HOOK_SECRET` (from `apps/notify`), the whole `v1,whsec_…` value.
+    - Last, in the back office: **Site settings** → *whatsapp_code* on, so the account page offers it.
+      Until phone sign-in, the hook and the template are all set nothing can be sent; the Worker also
+      asks the database before every code (off with the accounts module or its `accounts.whatsapp_code`
+      sub-switch), and at most 5 codes an hour and 10 a day go to one number.
 
 Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between
