@@ -1,4 +1,4 @@
-// Inventory IN-a3a (migration 0388; spec docs/specs/inventory.md IN-4, IN-4a): running-low alerts
+// Inventory IN-a3a (migration 0389; spec docs/specs/inventory.md IN-4, IN-4a): running-low alerts
 // in the admins' staff inbox, done when filled, read marks, the daily cap and the module switch.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';

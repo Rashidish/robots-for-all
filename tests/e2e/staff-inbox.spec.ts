@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 // Inventory IN-a3a (IN-4a): an organisation's admin sees running-low alerts in the staff inbox on
 // Your account, separate from the parents' inbox, marks one read, and still sees the inbox with no
-// signal. The database is faked; migration 0388's tests cover its rules.
+// signal. The database is faked; migration 0389's tests cover its rules.
 const token = `h.${Buffer.from(JSON.stringify({ aal: 'aal2' })).toString('base64url')}.s`;
 
 test('an admin sees what is running low, marks it read and keeps the inbox offline', async ({

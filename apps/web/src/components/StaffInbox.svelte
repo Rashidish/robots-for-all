@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The staff inbox (inventory IN-4a; IN-a3a, migration 0388): for adults acting as staff of an
+  // The staff inbox (inventory IN-4a; IN-a3a, migration 0389): for adults acting as staff of an
   // organisation, separate from the parents' inbox. Running-low alerts first: each says what is
   // low and links to the inventory. One-way; no typing. The last inbox is kept on the phone, so
   // it still shows with no signal. Hidden for adults who are staff of no organisation.

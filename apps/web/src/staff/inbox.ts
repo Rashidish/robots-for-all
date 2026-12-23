@@ -1,4 +1,4 @@
-// The staff inbox (inventory IN-4a; IN-a3a, migration 0388): one in-app inbox for adults acting as
+// The staff inbox (inventory IN-4a; IN-a3a, migration 0389): one in-app inbox for adults acting as
 // staff, separate from the parents' inbox. Running-low alerts come first; the words are built here
 // from the item as it is now, so nothing is kept on the server but which alert it was.
 
