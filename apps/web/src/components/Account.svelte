@@ -13,6 +13,8 @@
   import MyBoardReports from './MyBoardReports.svelte';
   import StaffInbox from './StaffInbox.svelte';
   import WhoPrompt from './WhoPrompt.svelte';
+  import AgeScreen from './AgeScreen.svelte';
+  import { type AgeState, type AgeStep, ageStep } from '../account/age-screen';
   import ConfidencePrompt from './ConfidencePrompt.svelte';
   import { inviteFromHash } from '../account/classes';
 
@@ -32,6 +34,8 @@
     weeklyVoice?: WeeklyVoice | null;
     /** How do I…? for the class tools (guides GD-d4a). */
     classHelp?: ToolHelp | null;
+    /** Where a learner signs in (the age screen's under-18 note, AP-6a). */
+    learnerHref?: string;
   }
   let {
     labels,
@@ -42,7 +46,8 @@
     guests = false,
     live = false,
     weeklyVoice = null,
-    classHelp = null
+    classHelp = null,
+    learnerHref = '/class/'
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
@@ -54,12 +59,23 @@
   let busy = $state(false);
   let message = $state('');
   let error = $state('');
+  // The neutral age screen (AP-6a): 'ask' until answered while its legal switch is on.
+  let age = $state<AgeStep>('ok');
+
+  async function loadAge() {
+    try {
+      age = ageStep(await client?.rpc<AgeState>('adult_age_state'));
+    } catch {
+      // An older database without the age screen: the account works as before.
+      age = 'ok';
+    }
+  }
 
   onMount(async () => {
     client = browserClient();
     // An invitation link opened while this page is already open changes only the # part.
     window.addEventListener('hashchange', () => {
-      if (step === 'signed-in') {
+      if (step === 'signed-in' && age === 'ok') {
         void acceptInvite();
         void acceptGuardian();
       }
@@ -69,8 +85,12 @@
       step = s ? 'signed-in' : 'email';
       if (s) {
         void import('../news/dot').then(({ checkNews }) => checkNews());
-        await acceptInvite();
-        await acceptGuardian();
+        await loadAge();
+        // Invitations wait until the age question is answered (the database refuses them before).
+        if (age === 'ok') {
+          await acceptInvite();
+          await acceptGuardian();
+        }
         await loadName();
       }
     } catch {
@@ -190,8 +210,12 @@
           error = stepFailed('touch_adult', err);
           return;
         }
-        await acceptInvite();
-        await acceptGuardian();
+        await loadAge();
+        // Invitations wait until the age question is answered (the database refuses them before).
+        if (age === 'ok') {
+          await acceptInvite();
+          await acceptGuardian();
+        }
         try {
           await loadName();
         } catch (err) {
@@ -247,6 +271,26 @@
         {t('account_other_email')}
       </button>
     </form>
+  {:else if age === 'paused'}
+    <div class="paused" data-testid="age-paused">
+      <p><strong>{t('account_age_under')}</strong></p>
+      <p>{t('account_age_under_text')}</p>
+      <p><a class="button secondary" href={learnerHref}>{t('account_age_learner')}</a></p>
+      <p><button type="button" class="plain" onclick={signOut}>{t('account_sign_out')}</button></p>
+    </div>
+  {:else if age === 'ask' && client}
+    <p><strong>{t('account_signed_in')}</strong></p>
+    <AgeScreen
+      {client}
+      {labels}
+      onadult={() => {
+        age = 'ok';
+        void acceptInvite();
+        void acceptGuardian();
+      }}
+      onunder={() => (age = 'paused')}
+    />
+    <p><button type="button" class="plain" onclick={signOut}>{t('account_sign_out')}</button></p>
   {:else}
     <p><strong>{t('account_signed_in')}</strong></p>
     <form onsubmit={saveName}>
@@ -313,5 +357,11 @@
   }
   .error {
     color: var(--color-error);
+  }
+  .paused {
+    margin-block: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 4px solid var(--color-accent);
+    background: var(--color-surface);
   }
 </style>
