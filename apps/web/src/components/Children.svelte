@@ -3,6 +3,7 @@
   // classes the child is in, takes the child out of a class (withdraws that class's consent),
   // saves a copy of everything kept, or deletes the child's profile and records for good.
   // Shown only to adults who have children; the database checks every action.
+  import PictureName from './PictureName.svelte';
   import { onMount } from 'svelte';
   import ParentBadgeWall from './ParentBadgeWall.svelte';
   import { certTitle } from '../competitions/awards';
@@ -150,6 +151,8 @@
   let cameraOn = $state<Record<string, boolean>>({});
   // Each child's robot name, for signing in on any phone (access AP-12, AP-c1).
   let robotNames = $state<Record<string, string>>({});
+  // Junior children's picture names (AP-c2).
+  let pictureNames = $state<Record<string, string>>({});
   let cameraConsent = $state<Record<string, boolean>>({});
   // EN-b: events approved to show children's names, per child; the parent says Yes or No.
   interface NameOffer {
@@ -296,6 +299,13 @@
           .rpc<{ learner_id: string; robot_name: string }[] | null>('my_children_robot_names')
           .catch(() => null)) ?? []
       ).map((r) => [r.learner_id, r.robot_name])
+    );
+    pictureNames = Object.fromEntries(
+      (
+        (await client
+          .rpc<{ learner_id: string; picture_name: string }[] | null>('my_children_picture_names')
+          .catch(() => null)) ?? []
+      ).map((r) => [r.learner_id, r.picture_name])
     );
     nameOffers =
       (await client.rpc<NameOffer[] | null>('my_children_event_names').catch(() => null)) ?? [];
@@ -604,6 +614,9 @@
           {child.nickname}
           <small>· {t('enrol_grade')} {child.grade === 0 ? 'R' : child.grade}</small>
         </h3>
+        {#if pictureNames[child.id] && !robotNames[child.id]}
+          <PictureName {client} {labels} learner={child.id} name={pictureNames[child.id] ?? ''} />
+        {/if}
         {#if robotNames[child.id]}
           <p class="muted">
             {t('children_robot_name').replace('{name}', robotNames[child.id] ?? '')}

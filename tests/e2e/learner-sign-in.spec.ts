@@ -182,4 +182,40 @@ test.describe('learner sign-in (M5)', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
   });
+
+  test('a Junior learner signs in by tapping their picture name, then their pictures (AP-c2)', async ({
+    page
+  }) => {
+    const sent: { picture_name: string; pin: number[] }[] = [];
+    await page.route('**/signin/pictures', (route) => {
+      const body = route.request().postDataJSON() as { picture_name: string; pin: number[] };
+      sent.push(body);
+      if (body.picture_name !== 'owl-frog-0042' || body.pin.join() !== '0,1,2,3')
+        return route.fulfill(json({ message: 'wrong name or pin' }, 401));
+      return route.fulfill(
+        json({
+          token: 'header.payload.sig',
+          expires_at: Math.floor(Date.now() / 1000) + 86400 * 30,
+          learner: { id: LEARNER, nickname: 'Sipho', avatar: 'rocket' }
+        })
+      );
+    });
+    await page.route('**/db/rest/v1/rpc/my_landing', (route) => route.fulfill(json('junior')));
+    await page.goto('/class/');
+    await page.getByRole('button', { name: 'Sign in with my pictures' }).click();
+    const tap = async (names: string[]) => {
+      for (const n of names) await page.getByRole('button', { name: n, exact: true }).click();
+    };
+    // A wrong number first: the same answer as a wrong PIN, then back to the picture name.
+    await tap(['Owl', 'Frog', '0', '0', '4', '1']);
+    await expect(page.getByRole('heading', { name: /0041/ })).toBeVisible();
+    await tap(['Sun', 'Moon', 'Star', 'Tree']);
+    await expect(page.getByRole('status')).toContainText('pictures and numbers don');
+    await page.getByRole('button', { name: 'Not me' }).click();
+    await tap(['Owl', 'Frog', '0', '0', '4', '2', 'Sun', 'Moon', 'Star', 'Tree']);
+    await expect(page).toHaveURL(/\/junior\/$/);
+    expect(sent.map((b) => b.picture_name)).toEqual(['owl-frog-0041', 'owl-frog-0042']);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
 });

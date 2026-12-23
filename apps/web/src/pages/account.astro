@@ -49,6 +49,8 @@ const labels = Object.fromEntries(
         key === 'stories_scene' ||
         // IN-a3a: the staff inbox names a running-low part by its catalogue name.
         /^part_[a-z0-9_]+_name$/.test(key) ||
+        // AP-c2: a Junior learner's picture name, for parents and teachers.
+        /^learner_name_pic_[a-z]+$/.test(key) ||
         /^tryit_ch_[a-z_]+_name$/.test(key) ||
         // EV-FO-b2: a followed team's notes in the inbox name it as the leaderboard does.
         /^comp_board_(team|team_from|points|not_finished)$/.test(key) ||

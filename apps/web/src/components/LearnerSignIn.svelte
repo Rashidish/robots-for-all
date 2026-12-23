@@ -3,7 +3,8 @@
   // learners already signed in here; anyone else types the class code, taps their nickname and
   // their four secret pictures. The first time (or after a reset) they choose the pictures and
   // repeat them. Nothing to type but the class code; no names, only nicknames. From Grade 3 a
-  // learner may type their robot name instead (access AP-12), then the same pictures.
+  // learner may type their robot name instead (access AP-12), then the same pictures; a Junior
+  // learner taps their picture name (two pictures and four number tiles, AP-c2) instead.
   import { onMount } from 'svelte';
   import { landingPath } from '../account/landing';
   import { AVATARS } from '../account/enrol';
@@ -12,6 +13,7 @@
     cleanCode,
     type LearnerSession,
     liveSessions,
+    NAME_PICTURES,
     PIN_PICTURES,
     setCurrentLearner,
     validCode
@@ -25,13 +27,26 @@
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
 
   type Step =
-    'loading' | 'who' | 'code' | 'robot' | 'pick' | 'pin' | 'choose' | 'confirm' | 'locked';
+    | 'loading'
+    | 'who'
+    | 'code'
+    | 'robot'
+    | 'pictures'
+    | 'pick'
+    | 'pin'
+    | 'choose'
+    | 'confirm'
+    | 'locked';
   let step = $state<Step>('loading');
   let saved = $state<LearnerSession[]>([]);
   let code = $state('');
   let robotName = $state('');
-  /** Signing in with a robot name (AP-c1) rather than the class code. */
-  let byRobot = $state(false);
+  /** Signing in with a robot name (AP-c1) or a picture name (AP-c2) rather than the class code. */
+  let byName = $state<'' | 'robot' | 'pictures'>('');
+  /** The picture name being tapped: two pictures, then four number tiles. */
+  let namePics = $state<(typeof NAME_PICTURES)[number][]>([]);
+  let nameDigits = $state<number[]>([]);
+  const pictureName = () => `${namePics.map((p) => p.id).join('-')}-${nameDigits.join('')}`;
   const ROBOT = /^[A-Za-z]{3,12}-[0-9]{4}$/;
   let roster = $state<{ learner_id: string; nickname: string; avatar: string }[]>([]);
   let chosen = $state<{ learner_id: string; nickname: string; avatar: string } | null>(null);
@@ -130,34 +145,59 @@
       return;
     }
     message = '';
-    byRobot = true;
+    byName = 'robot';
     chosen = null;
     pin = [];
     step = 'pin';
   };
 
-  async function sendRobot() {
-    const r = await call<SignedIn>('robot', { robot_name: robotName.trim(), pin });
+  const startPictures = () => {
+    message = '';
+    namePics = [];
+    nameDigits = [];
+    step = 'pictures';
+  };
+
+  /** A picture or a number tile of the picture name; the PIN comes once all six are in. */
+  const tapName = (kind: 'pic' | 'digit', i: number) => {
+    if (kind === 'pic' && namePics.length < 2)
+      namePics = [...namePics, NAME_PICTURES[i] ?? NAME_PICTURES[0]];
+    else if (kind === 'digit' && namePics.length === 2 && nameDigits.length < 4)
+      nameDigits = [...nameDigits, i];
+    if (nameDigits.length < 4) return;
+    byName = 'pictures';
+    chosen = null;
+    pin = [];
+    step = 'pin';
+  };
+
+  async function sendName() {
+    const r =
+      byName === 'robot'
+        ? await call<SignedIn>('robot', { robot_name: robotName.trim(), pin })
+        : await call<SignedIn>('pictures', { picture_name: pictureName(), pin });
     pin = [];
     if (r.status === 200) await signedIn(r.body);
     else if (r.status === 409) {
-      byRobot = false;
+      byName = '';
       step = 'code';
       message = t('learner_robot_first');
     } else if (r.status === 423) step = 'locked';
-    else if (r.status === 401) message = t('learner_robot_wrong');
+    else if (r.status === 401)
+      message = t(byName === 'robot' ? 'learner_robot_wrong' : 'learner_pictures_wrong');
     else if (r.status === 429) message = t('learner_slow_down');
     else message = t('learner_error');
   }
 
-  /** Back to choosing who: the nickname list, or the robot name box. */
+  /** Back to choosing who: the nickname list, the robot name box or the picture name. */
   const back = () => {
     pin = [];
-    step = byRobot ? 'robot' : 'pick';
+    if (byName === 'pictures') startPictures();
+    else step = byName === 'robot' ? 'robot' : 'pick';
   };
 
   const pick = (l: (typeof roster)[number]) => {
-    byRobot = false;
+    byName = '';
     chosen = l;
     pin = [];
     step = 'pin';
@@ -186,7 +226,7 @@
     if (busy || pin.length >= 4) return;
     pin = [...pin, n];
     if (pin.length < 4) return;
-    if (step === 'pin') return run(() => (byRobot ? sendRobot() : send(false)));
+    if (step === 'pin') return run(() => (byName ? sendName() : send(false)));
     if (step === 'choose') {
       firstChoice = pin;
       pin = [];
@@ -202,6 +242,11 @@
   };
 
   const onKey = (e: KeyboardEvent) => {
+    if (step === 'pictures') {
+      const d = Number(e.key);
+      if (e.key.length === 1 && Number.isInteger(d)) tapName('digit', d);
+      return;
+    }
     if (!['pin', 'choose', 'confirm'].includes(step)) return;
     const n = Number(e.key);
     if (Number.isInteger(n) && n >= 1 && n <= 9) tap(n - 1);
@@ -253,6 +298,10 @@
     >
       {t('learner_robot_instead')}
     </button>
+    <button type="button" class="plain pictures-instead" onclick={startPictures}>
+      <span aria-hidden="true">{NAME_PICTURES[0].emoji}{NAME_PICTURES[5].emoji}</span>
+      {t('learner_pictures_instead')}
+    </button>
   {:else if step === 'robot'}
     <form onsubmit={findRobot}>
       <label for="robot-name">{t('learner_robot_name')}</label>
@@ -273,12 +322,57 @@
       class="plain"
       onclick={() => {
         message = '';
-        byRobot = false;
+        byName = '';
         step = 'code';
       }}
     >
       {t('learner_code_instead')}
     </button>
+  {:else if step === 'pictures'}
+    <h2>{t('learner_pictures_title')}</h2>
+    <p class="slots" aria-label={t('learner_pictures_so_far')}>
+      {#each [0, 1] as i (i)}<span class="slot">
+          {#if namePics[i]}<span role="img" aria-label={t(`learner_name_pic_${namePics[i]?.id}`)}>
+              {namePics[i]?.emoji}
+            </span>{/if}
+        </span>{/each}
+      {#each [0, 1, 2, 3] as i (i)}<span class="slot digit">{nameDigits[i] ?? ''}</span>{/each}
+    </p>
+    {#if namePics.length < 2}
+      <div class="pad four" role="group" aria-label={t('learner_pictures_pick')}>
+        {#each NAME_PICTURES as p, i (p.id)}
+          <button
+            type="button"
+            class="pic"
+            onclick={() => tapName('pic', i)}
+            aria-label={t(`learner_name_pic_${p.id}`)}
+          >
+            <span aria-hidden="true">{p.emoji}</span>
+          </button>
+        {/each}
+      </div>
+    {:else}
+      <div class="pad" role="group" aria-label={t('learner_pictures_numbers')}>
+        {#each [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as d (d)}
+          <button type="button" class="pic number" onclick={() => tapName('digit', d)}>{d}</button>
+        {/each}
+      </div>
+    {/if}
+    <p class="actions">
+      <button type="button" class="plain" onclick={startPictures}>
+        {t('learner_start_again')}
+      </button>
+      <button
+        type="button"
+        class="plain"
+        onclick={() => {
+          message = '';
+          step = 'code';
+        }}
+      >
+        {t('learner_code_instead')}
+      </button>
+    </p>
   {:else if step === 'pick'}
     <h2>{t('learner_pick')}</h2>
     <ul class="people">
@@ -299,7 +393,13 @@
   {:else}
     <h2>
       {#if chosen}<span aria-hidden="true">{emoji(chosen.avatar)}</span>
-        {chosen.nickname}:{:else if byRobot}{robotName.trim()}:{/if}
+        {chosen.nickname}:{:else if byName === 'robot'}{robotName.trim()}:{:else if byName === 'pictures'}<span
+          role="img"
+          aria-label={namePics.map((p) => t(`learner_name_pic_${p.id}`)).join(' ')}
+        >
+          {namePics.map((p) => p.emoji).join('')}
+        </span>
+        {nameDigits.join('')}:{/if}
       {step === 'pin'
         ? t('learner_pin')
         : step === 'choose'
@@ -401,6 +501,34 @@
     border-radius: var(--radius);
     background: var(--color-surface);
     cursor: pointer;
+  }
+  .pad.four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .number {
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .slot {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .slot.digit {
+    inline-size: 2rem;
+  }
+  .pictures-instead span {
+    font-size: 1.4rem;
   }
   .dots {
     display: flex;

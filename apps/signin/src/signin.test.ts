@@ -36,6 +36,10 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       return Response.json(
         String(body['p_robot_name']).toLowerCase() === 'rhino-4721' ? [row] : []
       );
+    case 'learner_for_picture_sign_in':
+      return Response.json(
+        String(body['p_picture_name']).toLowerCase() === 'owl-frog-0042' ? [row] : []
+      );
     case 'card_for_sign_in':
       return Response.json(body['p_hash'] === CARD_HASH ? [{ ...row, learner_id: LEARNER }] : []);
     case 'guardian_learner_session': {
@@ -326,5 +330,44 @@ describe('the sign-in service', () => {
     );
     expect(limited.status).toBe(429);
     expect(keys).toContain('r:rhino-4721');
+  });
+
+  it('signs a Junior learner in with a picture name and the picture PIN (AP-c2)', async () => {
+    const pin = [1, 2, 3, 4];
+    expect((await post('/signin/pictures', { picture_name: 'owl-frog-0042', pin })).status).toBe(
+      409
+    );
+    row['pin_hash'] = await hashPin(pin, LEARNER);
+    const res = await post('/signin/pictures', { picture_name: 'owl-frog-0042', pin });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { token: string };
+    expect(claims(body.token)['learner_id']).toBe(LEARNER);
+    const wrong = await post('/signin/pictures', {
+      picture_name: 'owl-frog-0042',
+      pin: [0, 0, 0, 0]
+    });
+    const unknown = await post('/signin/pictures', { picture_name: 'owl-dog-0042', pin });
+    expect([wrong.status, unknown.status]).toEqual([401, 401]);
+    expect(await wrong.json()).toEqual(await unknown.json());
+    for (const bad of [
+      { picture_name: 'owl-0042', pin },
+      { picture_name: 'Rhino-4721', pin },
+      { robot_name: 'owl-frog-0042', pin }
+    ])
+      expect((await post('/signin/pictures', bad)).status).toBe(400);
+    const keys: string[] = [];
+    const limiter: RateLimiter = {
+      limit: ({ key }) => {
+        keys.push(key);
+        return Promise.resolve({ success: !key.startsWith('p:') });
+      }
+    };
+    const limited = await post(
+      '/signin/pictures',
+      { picture_name: 'owl-frog-0042', pin },
+      { ...env, BY_ADDRESS: limiter, BY_CLASS: limiter }
+    );
+    expect(limited.status).toBe(429);
+    expect(keys).toContain('p:owl-frog-0042');
   });
 });

@@ -5,6 +5,7 @@
 //        checks the picture PIN (or sets a first one) and returns a 30-day learner session
 //   POST /signin/card    {secret}   a printed QR sign-in card (events): the same session
 //   POST /signin/robot   {robot_name, pin}   a robot name and the picture PIN, on any phone
+//   POST /signin/pictures {picture_name, pin} a Junior picture name and the picture PIN (AP-c2)
 //                                   (access AP-12): the same session; a first PIN is still
 //                                   chosen with the class code, never by robot name alone
 //   POST /signin/as      {learner}  "Learn as <child>" on a parent's own phone, or a personal
@@ -105,9 +106,14 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   const { pathname } = new URL(request.url);
   if (request.method !== 'POST') return reply(405, { message: 'POST only' });
   if (
-    !['/signin/roster', '/signin/pin', '/signin/card', '/signin/as', '/signin/robot'].includes(
-      pathname
-    )
+    ![
+      '/signin/roster',
+      '/signin/pin',
+      '/signin/card',
+      '/signin/as',
+      '/signin/robot',
+      '/signin/pictures'
+    ].includes(pathname)
   ) {
     return reply(404, { message: 'not found' });
   }
@@ -119,7 +125,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   }
   if (pathname === '/signin/card') return card(request, body, env, deps);
   if (pathname === '/signin/as') return learnAs(request, body, env, deps);
-  if (pathname === '/signin/robot') return robot(request, body, env, deps);
+  if (pathname === '/signin/robot') return byName(request, body, env, deps, BY_ROBOT);
+  if (pathname === '/signin/pictures') return byName(request, body, env, deps, BY_PICTURES);
   const code = typeof body['class_code'] === 'string' ? body['class_code'].replace(/\s/g, '') : '';
   if (!CODE.test(code)) return reply(400, { message: 'class code' });
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
@@ -273,37 +280,58 @@ async function learnAs(
   });
 }
 
-const ROBOT = /^[A-Za-z]{3,12}-[0-9]{4}$/;
+/** The two kinds of sign-in name (access AP-12): what the body carries and how it is looked up. */
+interface NameKind {
+  field: 'robot_name' | 'picture_name';
+  shape: RegExp;
+  prefix: string;
+  lookup: string;
+  param: string;
+}
+const BY_ROBOT: NameKind = {
+  field: 'robot_name',
+  shape: /^[A-Za-z]{3,12}-[0-9]{4}$/,
+  prefix: 'r',
+  lookup: 'learner_for_robot_sign_in',
+  param: 'p_robot_name'
+};
+const BY_PICTURES: NameKind = {
+  field: 'picture_name',
+  shape: /^[a-z]{2,10}-[a-z]{2,10}-[0-9]{4}$/,
+  prefix: 'p',
+  lookup: 'learner_for_picture_sign_in',
+  param: 'p_picture_name'
+};
 
 /**
- * A robot name and the picture PIN (access AP-12, AP-c1): rate-limited by address and by name;
- * the same 5-try lockout as the class sign-in. A learner with no PIN yet chooses one with the
- * class code first, so a robot name alone never sets a PIN.
+ * A robot name (AP-c1) or a Junior picture name (AP-c2) and the picture PIN: rate-limited by
+ * address and by name; the same 5-try lockout as the class sign-in. A learner with no PIN yet
+ * chooses one with the class code first, so a name alone never sets a PIN.
  */
-async function robot(
+async function byName(
   request: Request,
   body: Record<string, unknown>,
   env: Env,
-  deps: Deps
+  deps: Deps,
+  kind: NameKind
 ): Promise<Response> {
-  const name = typeof body['robot_name'] === 'string' ? body['robot_name'].trim() : '';
+  const raw = body[kind.field];
+  const name = typeof raw === 'string' ? raw.trim() : '';
   const pin = body['pin'];
-  if (!ROBOT.test(name) || !validPin(pin)) return reply(400, { message: 'robot name and pin' });
+  if (!kind.shape.test(name) || !validPin(pin)) return reply(400, { message: 'name and pin' });
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
   for (const [limiter, key] of [
     [env.BY_ADDRESS, `a:${address}`],
-    [env.BY_CLASS, `r:${name.toLowerCase()}`]
+    [env.BY_CLASS, `${kind.prefix}:${name.toLowerCase()}`]
   ] as const) {
     if (limiter && !(await limiter.limit({ key })).success) {
       return reply(429, { message: 'too many tries' });
     }
   }
-  const rows = await rpc<SignInRow[]>(env, deps, 'learner_for_robot_sign_in', {
-    p_robot_name: name
-  });
+  const rows = await rpc<SignInRow[]>(env, deps, kind.lookup, { [kind.param]: name });
   if (rows === null) return reply(502, { message: 'try again' });
   const row = rows[0];
-  // The same answer as a wrong PIN, so a robot name can't be tested on its own.
+  // The same answer as a wrong PIN, so a name can't be tested on its own.
   if (!row) return reply(401, { message: 'wrong name or pin' });
   if (row.locked_until && Date.parse(row.locked_until) > deps.now()) {
     return reply(423, { message: 'locked', until: row.locked_until });
