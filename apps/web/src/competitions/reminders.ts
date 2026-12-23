@@ -3,7 +3,7 @@
 // a page is shown) for reminders not yet shown: *On deck* and *You're next*. The newest shows as a
 // banner on any page, with a short sound and vibration where the phone allows; every reminder
 // stays in the learner's inbox on Me. Never SMS, WhatsApp, email or web push to a child: nothing
-// is sent from outside the open app (my_event_reminders, migration 0393).
+// is sent from outside the open app (my_event_reminders, migration 0394).
 
 export type ReminderKind = 'on_deck' | 'next';
 export interface Reminder {

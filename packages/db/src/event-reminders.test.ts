@@ -1,4 +1,4 @@
-// Reminders to the learner in the app (migration 0393; event builder EV-81, EV-ME-b): when the
+// Reminders to the learner in the app (migration 0394; event builder EV-81, EV-ME-b): when the
 // team comes on deck and when it is next, each member gets one notice in their in-app inbox and
 // one banner. Made when a run is scored and when the learner's app asks; never twice; nothing for
 // adults; off with My event.

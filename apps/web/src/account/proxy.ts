@@ -638,7 +638,7 @@ export const RPC = new Set([
   'my_event',
   'event_on_deck_teams',
   'set_on_deck_teams',
-  // EV-ME-b: reminders to the learner in the app and their inbox (migration 0393).
+  // EV-ME-b: reminders to the learner in the app and their inbox (migration 0394).
   'my_event_reminders',
   'my_event_notices',
   'read_my_event_notices',

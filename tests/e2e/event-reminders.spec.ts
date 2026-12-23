@@ -1,4 +1,4 @@
-// Event builder EV-81 (EV-ME-b; migration 0393): reminders to the learner in the app only, on a
+// Event builder EV-81 (EV-ME-b; migration 0394): reminders to the learner in the app only, on a
 // 360 px phone. Once Me notes that the learner has an event on, any page asks for reminders and
 // shows the newest as a banner (On deck, You're next) that opens My event; Me lists them in the
 // learner's inbox. Signed out or with no event on, other pages ask nothing. /db/ is faked.
