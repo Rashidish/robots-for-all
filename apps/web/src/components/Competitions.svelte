@@ -5,6 +5,8 @@
   // (for a school's lead teacher) choose who may organise. The database checks every rule.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import { whoEnters } from '../competitions/entrant';
+  import RegisterWays from './RegisterWays.svelte';
   import ClassCompetitions from './ClassCompetitions.svelte';
   import CompetitionJudges from './CompetitionJudges.svelte';
   import CompetitionResults from './CompetitionResults.svelte';
@@ -96,6 +98,8 @@
   }
 
   let signedIn = $state(false);
+  // Nobody registered on this phone: neither an adult nor a learner (AP-3, AP-a2c2b).
+  let nobody = $state(false);
   let listed = $state<ListedCompetition[]>([]);
   /** Each Try it round's challenge and target (TI-c2d2), for the list and the form. */
   let rounds = $state<Record<string, { challenge_id: string; target: number | string }>>({});
@@ -462,6 +466,7 @@
     } catch {
       error = t('comp_error');
     }
+    if (!signedIn) nobody = (await whoEnters()) === null;
     loaded = true;
   });
 </script>
@@ -571,7 +576,15 @@
     </ul>
   {/if}
 
-  {#if loaded && !signedIn}
+  {#if loaded && !signedIn && nobody}
+    <!-- Taking part needs registering (access and profile AP-3, AP-a2c2b). -->
+    <RegisterWays
+      reason={t('comp_register_why')}
+      {labels}
+      learnerHref="../me/"
+      adultHref="../account/"
+    />
+  {:else if loaded && !signedIn}
     <p class="muted">{t('comp_sign_in')} <a href="../account/">{t('comp_sign_in_link')}</a></p>
   {/if}
 

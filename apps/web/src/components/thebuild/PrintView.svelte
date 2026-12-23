@@ -6,6 +6,7 @@
   // always paper colours, in colour or black and white. The imposed sheets are inert: they read in
   // printing order, so screen readers are sent to the magazine or the text-only view instead.
   // Printing is counted anonymously (paper use, print kind newsletter) when "counting" is on.
+  import RegisterWays from '../RegisterWays.svelte';
   import { onMount, tick } from 'svelte';
   import Magazine from './Magazine.svelte';
   import { type BuildIssue, edition } from '../../thebuild/reader';
@@ -51,11 +52,13 @@
 {#if status === 'loading'}
   <p>{t('build_flip_loading')}</p>
 {:else if status === 'signed-out'}
-  <p>{t('build_flip_signed_out')}</p>
-  <p>
-    <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
-    <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
-  </p>
+  <!-- The Build needs registering (access and profile AP-3, AP-a2c2). -->
+  <RegisterWays
+    reason={t('build_flip_signed_out')}
+    {labels}
+    learnerHref={`${prefix}/class/`}
+    adultHref={`${prefix}/account/`}
+  />
 {:else if status === 'forbidden'}
   <p>{t('build_flip_forbidden')}</p>
 {:else if status === 'missing' || !issue}

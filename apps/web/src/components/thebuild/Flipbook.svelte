@@ -6,6 +6,7 @@
   // and Enter (or a tap on a story) reads it big in the reading view. No page-turn animation at
   // all, so reduced motion is always respected. The bars are the magazine's night stand in both
   // modes; in dark mode the paper pages are only dimmed, never inverted.
+  import RegisterWays from '../RegisterWays.svelte';
   import { onMount, tick } from 'svelte';
   import Magazine from './Magazine.svelte';
   import ReadingView from './ReadingView.svelte';
@@ -194,11 +195,13 @@
 {#if status === 'loading'}
   <p>{t('build_flip_loading')}</p>
 {:else if status === 'signed-out'}
-  <p>{t('build_flip_signed_out')}</p>
-  <p>
-    <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
-    <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
-  </p>
+  <!-- The Build needs registering (access and profile AP-3, AP-a2c2). -->
+  <RegisterWays
+    reason={t('build_flip_signed_out')}
+    {labels}
+    learnerHref={`${prefix}/class/`}
+    adultHref={`${prefix}/account/`}
+  />
 {:else if status === 'forbidden'}
   <p>{t('build_flip_forbidden')}</p>
   <p><a href={`${prefix}/junior/`}>{t('lesson_phase_junior')}</a></p>

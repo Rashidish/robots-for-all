@@ -4,6 +4,7 @@
   // and the share form. A learner shares from one of their hand-ins, with its checked photos and
   // the program that ran; an adult shares directly, credited by the name they give. The database
   // and the AI judge check everything again; nothing here is published without the judge.
+  import RegisterWays from './RegisterWays.svelte';
   import { onMount } from 'svelte';
   import ModuleNotice from './ModuleNotice.svelte';
   import { whoEnters, type Entrant } from '../competitions/entrant';
@@ -315,11 +316,13 @@
   <ModuleNotice module="community_projects" token={async () => who?.token ?? null} {labels} />
 {/if}
 {#if signedOut}
-  <p>{t('project_signed_out')}</p>
-  <p>
-    <a href={`${prefix}/class/`}>{t('project_signin_learner')}</a> ·
-    <a href={`${prefix}/account/`}>{t('project_signin_adult')}</a>
-  </p>
+  <!-- The community project library needs registering (access and profile AP-3, AP-a2c2b). -->
+  <RegisterWays
+    reason={t('project_signed_out')}
+    {labels}
+    learnerHref={`${prefix}/class/`}
+    adultHref={`${prefix}/account/`}
+  />
 {:else if mine === null}
   <p>{t('project_loading')}</p>
 {:else if editing}

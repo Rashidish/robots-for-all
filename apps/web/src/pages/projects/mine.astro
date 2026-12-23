@@ -4,6 +4,7 @@
 // again, ask for another look, or withdraw it. Learners share from one of their hand-ins; adults
 // share directly. Off on the live site until "projects" is switched on; learners also need the
 // community_projects_children legal switch, which the database checks.
+import { registerLabels } from '../../access/register-ways';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/components.css';
 import { iconSvg } from '../../brand-icons';
@@ -19,11 +20,15 @@ const open = (featureOn('projects') && featureOn('accounts')) || __RFA_SHOW_DRAF
 const words = m as unknown as Record<string, () => string>;
 // Messages with {placeholders} keep them, filled in on the phone (the remix note).
 const keep = new Proxy({}, { get: (_, key) => `{${String(key)}}` });
-const labels = Object.fromEntries(
-  Object.entries(m)
-    .filter(([key]) => /^(project|module)_/.test(key))
-    .map(([key, message]) => [key, (message as (i: unknown) => string)(keep)])
-);
+const labels = {
+  // Signed out, the same words as Register free to keep going (AP-a2c2b).
+  ...registerLabels(m),
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => /^(project|module)_/.test(key))
+      .map(([key, message]) => [key, (message as (i: unknown) => string)(keep)])
+  )
+};
 const lessons = (await getLessons()).filter((l) => !hidden('lesson', l.id));
 const titles = await localTitles(lessons, pageLang());
 // What a hand-in's lesson fills in for the learner: its title, phase, grades and topics.

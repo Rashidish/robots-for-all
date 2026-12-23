@@ -3,6 +3,7 @@
   // shelf (night in both modes, hand-off §3d), the issues opened on this device marked as kept,
   // "n issues collected", and empty slots for the months still to come this year. With no signal
   // the shelf shows the issues kept on this device.
+  import RegisterWays from '../RegisterWays.svelte';
   import { onMount } from 'svelte';
   import { whoEnters } from '../../competitions/entrant';
   import {
@@ -75,11 +76,13 @@
 {#if status === 'loading'}
   <p>{t('build_flip_loading')}</p>
 {:else if status === 'signed-out'}
-  <p>{t('build_flip_signed_out')}</p>
-  <p>
-    <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
-    <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
-  </p>
+  <!-- The Build needs registering (access and profile AP-3, AP-a2c2). -->
+  <RegisterWays
+    reason={t('build_flip_signed_out')}
+    {labels}
+    learnerHref={`${prefix}/class/`}
+    adultHref={`${prefix}/account/`}
+  />
 {:else if status === 'forbidden'}
   <p>{t('build_flip_forbidden')}</p>
 {:else}

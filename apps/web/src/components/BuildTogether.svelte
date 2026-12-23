@@ -30,6 +30,7 @@
     type Status,
     wsUrl
   } from '../rooms/connection';
+  import RegisterWays from './RegisterWays.svelte';
   import { attachSync, type Sync } from '../rooms/sync';
   import {
     ASK_AGAIN_MS,
@@ -68,6 +69,8 @@
 
   let token = $state<string | null>(null);
   let message = $state('');
+  // Signed out: Build together needs registering (access and profile AP-3, AP-a2c2).
+  let signedOut = $state(false);
   let busy = $state(false);
   let circles = $state<Circle[]>([]);
   let rooms = $state<OpenRoom[]>([]);
@@ -125,7 +128,7 @@
     const who = await whoEnters();
     token = who?.token ?? null;
     if (!token) {
-      message = t('rooms_sign_in');
+      signedOut = true;
       loaded = true;
       return;
     }
@@ -482,6 +485,14 @@
   {#if !room}
     <p>{t('rooms_intro')}</p>
     {#if message}<p class="note" role="status">{message}</p>{/if}
+    {#if signedOut}
+      <RegisterWays
+        reason={t('rooms_sign_in')}
+        {labels}
+        learnerHref="/class/"
+        adultHref="/account/"
+      />
+    {/if}
     {#if !loaded}
       <p role="status">{t('rooms_connecting')}</p>
     {:else if token}
