@@ -173,6 +173,9 @@ export const RPC = new Set([
   'learners_to_answer',
   'learner_who',
   'set_learner_who',
+  // Access and profile AP-b1 (migration 0394): the neutral age screen.
+  'adult_age_state',
+  'answer_adult_age',
   'set_organisation_place',
   // Impact reporting IR-2: the anonymous print counter and "I taught this" (migration 0038).
   'count_prints',
