@@ -3295,6 +3295,7 @@
   "notify_library_not_yet": "Thank you. Your child's project stays private. They can change it and share again.",
   "notify_library_stale": "Thank you. This project isn't waiting for you any more; see your account page.",
   "notify_use_buttons": "Thank you. Please answer with the buttons under the question; we can't read other messages.",
+  "notify_voice_none": "There's no voice note for this question yet. You can read it above, or open it in your Robots For All account and tap Listen.",
   "parent_week_title": "Weekly question for parents",
   "parent_week_about": "Each week, parents get one short question about what the class did, with a Try at home activity. You can see it before it goes, choose another lesson or switch the week off.",
   "parent_week_from": "This week's question comes from",
