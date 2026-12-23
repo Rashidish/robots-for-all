@@ -1,6 +1,6 @@
 # Spec: Learn your way (For School and For You)
 
-> **Version:** 0.17 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
+> **Version:** 0.18 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
 > Builds on: lesson format (CLAUDE.md §6), access and profile (`docs/specs/access-and-profile.md`), Junior tab (`docs/specs/junior-tab.md`), robot parts next (kit lists, `content/parts`), badges (`content/badges`), foundations programmes (`docs/specs/foundations.md`), modules (`docs/specs/modules.md`), impact reporting (`docs/specs/impact-reporting.md`).
 
 ## 1. Purpose
@@ -52,6 +52,36 @@ The site is organised around school: lessons are found by grade, with CAPS on ev
 | LW-14 | **Paths** are short ordered lists of lesson ids leading to something to show (for example *Build a robot pet in 6 sessions*, *From cardboard to coding*, *My first AI robot*), stored in `content/paths/<id>/path.json` (level, interests, kit, lesson list, badge) with words in `content/i18n`; checked at build (every lesson exists and is published), reviewed and withdrawn in the back office like other content. |
 | LW-15 | **Each path has its own badge** and a progress bar; finishing a path counts towards its level badge. |
 | LW-16 | **Club leaders, parents and community centres pick a path** for their group instead of a grade (as foundations build programmes); the group sees the path's next lesson first. |
+
+## 7a. The research project path (LW-RP, draft for review)
+
+*Owner, 2026-12-23 (queue item LW-RP). Drafted by Claude Code from the queue line; §7a is a draft until the planning chat answers the questions below. Nothing here is built.*
+
+A learning path for **Grades 6–12** that takes learners through a science-fair research project, so they arrive at a school science fair (event builder EV-86 to EV-93) expo-ready. It uses the path format of LW-14 (`content/paths/research-project/path.json`) over new lessons in the normal lesson format, so it shows in *For School* and *For You* alike.
+
+| ID | Requirement |
+|---|---|
+| LW-21 | **Four project types**, chosen at the first lesson and kept on the learner's device only: *scientific investigation*, *engineering or computer science*, *social sciences*, *mathematics*. Each lesson's steps have a short part per type where the work differs (for example a hypothesis and variables for an investigation, a design brief and test plan for engineering, a question and survey plan for social sciences, a conjecture and proof attempt for mathematics). |
+| LW-22 | **Six lessons, in order:** (1) *Choosing an idea* (a question you can test, safe and cheap, with the display safety checklist of EV-93 read early), (2) *The research plan*, (3) *The project journal* (dated entries, kept as you go), (4) *The report and abstract* (abstract at most 250 words, as EV-89), (5) *The poster* (what goes on a display board, no brand names, EV-93), (6) *The interview* (explaining your project to a judge in 10 minutes, EV-93). Each lesson keeps the PRIMM headings: *Predict* (what makes a good one?), *Run* (read a worked example project, made up), *Investigate* (what the example did well against the rubric), *Modify* (improve a weak example), *Make* (your own). |
+| LW-23 | **Fill-in templates:** each lesson has a one-page printable template (research plan, journal page, abstract, poster layout, interview card), as lesson `templates`, translated like other sheets. Learners hand in their filled template through the submission kit as **notes** (typed) or **photos** of the paper (face check and blur as for every photo); no new evidence kind. |
+| LW-24 | **Rubric checks:** each lesson's `assessment` items ("I can …") follow the default project rubric's criteria (EV-88: introduction, method, results and discussion, limitations and conclusion, originality and creativity, communication including the interview), so the path prepares for what judges score; lessons 2, 4 and 6 have before-and-after `checks`. |
+| LW-25 | **Content rules as for every lesson:** AI-drafted, `status: in_review`, published only after review (CLAUDE.md §8); `build_tested_by` here means a teacher or learner worked through the lesson from the print. CAPS codes only where they fit (`content/caps` covers Grades R–9; Grades 10–12 have none); every lesson has `history` (one fact about a famous investigation). |
+| LW-26 | **Safety and ethics in the lessons themselves:** no living animals, chemicals beyond kitchen ones with an adult, mains, fire or sharp tools without an adult (lesson `safety`); social sciences projects ask only adults or classmates with the teacher's permission, never collect names, ages or contact details, and keep answers on paper or the learner's device; the *Choosing an idea* lesson says when a permission letter or ethics clearance is needed (EV-89) and that the teacher decides. |
+| LW-27 | **Path and badge:** `research-project` (level worked out by LW-8, interests from the checked list, kit `cardboard`), a `lessons_all` badge *Expo ready* drafted for review, and the path at the top of its level in *For You* (LW-14, LW-15). |
+
+**Questions for the planning chat (before LW-RP1 is built)**
+1. *Lesson shape:* is PRIMM as in LW-22 right for research skills, or should research lessons have their own steps (as Junior has Predict, Run, Try, Make)?
+2. *Phase and level:* the lessons have no mechanism or board. Proposed: phase 3 (Integrate), `mechanism: research`, `level: innovator` set by hand (the rule would make them Builder). Or Entrepreneur?
+3. *Grades 10–12:* lessons may name grades up to 12 but CAPS Coding and Robotics stops at Grade 9. Show them in *For School* under Grades 10–12 with no CAPS badge, or in *For You* only for those grades?
+4. *Project type on the device only (LW-21):* enough, or should a teacher see each learner's type (a profile fact, so a privacy note)?
+5. *Social sciences surveys (LW-26):* learners collecting other people's answers is new personal data handling, even on paper. Is LW-26's rule enough, or does it need the lawyer (a line under *Legal questions*)?
+6. *Templates:* one shared set for all four types with a short part each, or a set per type (four times the sheets to translate)?
+
+**Threat and privacy notes:** no new data on the server; the project type stays on the device; handed-in templates follow the submission kit's rules (name checks on notes, face check on photos); survey answers never enter the platform.
+
+**Acceptance (when built):** the path page lists six lessons with the *Expo ready* badge; each lesson passes the lesson checks (PRIMM headings, `assessment` 3–5 "I can" items, at least one safety note); the six templates print on A4; a learner hands in a photo of the filled research plan from lesson 2; a path naming a missing lesson fails the build (LW-14).
+
+**Work plan:** LW-RP1 the six lessons, templates and the path (draft, in review); LW-RP2 the badge and translations of the template words.
 
 ## 8. Learning style, families and clubs
 
@@ -110,3 +140,4 @@ The site is organised around school: lessons are found by grade, with CAPS on ev
 | 0.15 | 2026-12-19 | LW-c4a built: `family` in lesson front matter (a younger and an older role, one to four jobs each; translations job for job, English shown until translated), the *Build it as a family* box on the lesson page, a *Family project* tag in For You and on family paths (`family: true` in path.json: every lesson needs roles). Roles drafted for the six *robot pet* lessons, which makes that path a family path (Claude Code) |
 | 0.17 | 2026-12-20 | LW-c5 built: four monthly measures in the back office's report builder (migration 0316): people by way into lessons, starting level, learners on group paths by kind of organisation, and lessons recorded by way and kind of organisation; groups under the minimum size hidden. Lessons by level are read per lesson, as a lesson's level is worked out at build (Claude Code) |
 | 0.16 | 2026-12-19 | LW-c4b built: clubs and family groups set an age range (5 to 99) instead of a grade band (`classes.age_from`/`age_to`, `set_class_ages`, migration 0314; refused for school classes), shown as *Ages 9 to 12*; their progress grid filters by level as well as phase. Badges and certificates already show levels and paths (Claude Code) |
+| 0.18 | 2026-12-23 | §7a drafted: the research project path (LW-RP, LW-21 to LW-27) with six questions for the planning chat; nothing built (Claude Code) |
