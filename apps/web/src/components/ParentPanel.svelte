@@ -3,13 +3,15 @@
   // yes (project library PL-2), whether their child shows on the top makers boards (PL-16), the
   // in-app inbox, badges (PE-f) and how to get the weekly question.
   // Shown only to parents and guardians; at enrolment, only the choices. An adult who follows a
-  // team at an event (EV-FO-b2) and isn't a parent sees the inbox alone.
+  // team at an event (EV-FO-b2) and isn't a parent sees the inbox alone, as does a teacher or
+  // coach who gets a team's slot notices (EV-ME-c1), with the switch to turn those off.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import type { ParentSettings } from '../account/parent';
   import ParentBadges from './ParentBadges.svelte';
   import ParentBoards from './ParentBoards.svelte';
   import ParentChannels from './ParentChannels.svelte';
+  import EventSlotNotices from './EventSlotNotices.svelte';
   import ParentInbox from './ParentInbox.svelte';
   import ParentLiveReminders from './ParentLiveReminders.svelte';
   import ParentProjects from './ParentProjects.svelte';
@@ -38,6 +40,8 @@
   let settings = $state<ParentSettings | null>(null);
   // EV-FO-b2: an adult who follows a team at an event gets its notes in the inbox, parent or not.
   let follows = $state(0);
+  // EV-ME-c1: a team's slot notices to its teachers, coaches and parents.
+  let slot = $state<{ off: boolean; email: boolean; count: number; teams: boolean } | null>(null);
   const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en';
 
   onMount(async () => {
@@ -52,6 +56,16 @@
     } catch {
       follows = 0;
     }
+    try {
+      slot = await client.rpc<{
+        off: boolean;
+        email: boolean;
+        count: number;
+        teams: boolean;
+      } | null>('my_event_slot_notices');
+    } catch {
+      slot = null;
+    }
   });
 </script>
 
@@ -60,12 +74,18 @@
     <ParentProjects {client} {labels} />
     <ParentBoards {client} {labels} />
     <ParentInbox {client} {labels} {lang} voice={weeklyVoice} />
+    {#if slot && (slot.teams || slot.count > 0)}
+      <EventSlotNotices {client} {labels} off={slot.off} email={slot.email} />
+    {/if}
     <ParentBadges {client} {labels} {lang} />
   {/if}
   {#if channels}<ParentChannels {client} {labels} initial={settings} />{/if}
   {#if channels && live && inbox}
     <ParentLiveReminders {client} {labels} whatsapp={settings.channels.includes('whatsapp')} />
   {/if}
-{:else if inbox && follows > 0}
+{:else if inbox && (follows > 0 || (slot && (slot.teams || slot.count > 0)))}
   <ParentInbox {client} {labels} {lang} />
+  {#if slot && (slot.teams || slot.count > 0)}
+    <EventSlotNotices {client} {labels} off={slot.off} email={slot.email} />
+  {/if}
 {/if}

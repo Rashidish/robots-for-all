@@ -8,8 +8,9 @@
   import type { AccountClient } from '../account/client';
   import { moduleNotice, myModules } from '../account/modules';
   import type { ParentMessage, Reply } from '../account/parent';
-  import { venueTime } from '../competitions/eventday';
+  import { venueDay, venueTime } from '../competitions/eventday';
   import { followHref, parseTeamNote, teamNoteText } from '../competitions/follow-team';
+  import { parseSlotNote, slotHref, slotNoteText } from '../competitions/slot-notice';
   import RoomVoiceAsks from './RoomVoiceAsks.svelte';
   import type { Speaker } from '../junior/one-voice';
   import { voiceOffForMe } from '../voice/module';
@@ -183,6 +184,26 @@
             <p><a href={followHref(note, prefix)}>{t('parent_team_link')}</a></p>
           {:else}
             <p class="body">{t('parent_team_unknown')}</p>
+          {/if}
+        {:else if msg.kind === 'event_slot'}
+          <!-- EV-ME-c1: a team's slot, for its teachers, coaches and parents; nicknames only. -->
+          {@const note = parseSlotNote(msg.body)}
+          {#if note}
+            {#if msg.nickname && !note.staff}<p class="muted">{msg.nickname}</p>{/if}
+            {#each slotNoteText(note, t, fill, venueTime, venueDay) as line, i (i)}
+              <p class="body">{line}</p>
+            {/each}
+            <p>
+              <a href={slotHref(note, prefix)}>
+                {t(
+                  note.staff && note.n === 'day_before'
+                    ? 'parent_slot_pass_link'
+                    : 'parent_team_link'
+                )}
+              </a>
+            </p>
+          {:else}
+            <p class="body">{t('parent_slot_unknown')}</p>
           {/if}
         {:else if msg.kind === 'live'}
           <!-- LS-7c2: the body is only the start time (South African time); nothing else. -->

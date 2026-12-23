@@ -73,6 +73,9 @@
   let dayName = $state('');
   // EV-ME-a: how many teams before theirs count as on deck in learners' My event (EV-83).
   let onDeck = $state(3);
+  // EV-ME-c1: the day-before notice to the team's adults (minutes before the team's first run).
+  let arriveMins = $state(30);
+  let inspectMins = $state<number | null>(null);
 
   const n = $derived(counts(day?.teams ?? []));
   // Results (qualifying and knockout, EV-21, EV-22) for templates that rank teams.
@@ -109,6 +112,16 @@
         void client
           .rpc<number | null>('event_on_deck_teams', { p_comp: id })
           .then((n) => (onDeck = n ?? 3))
+          .catch(() => undefined);
+      if (fresh.organiser)
+        void client
+          .rpc<{ arrive: number; inspect: number | null } | null>('event_day_before_times', {
+            p_comp: id
+          })
+          .then((x) => {
+            arriveMins = x?.arrive ?? 30;
+            inspectMins = x?.inspect ?? null;
+          })
           .catch(() => undefined);
     } catch (err) {
       const old = kept<EventDay>(store(), EVENT_STORE, id);
@@ -483,6 +496,35 @@
             <input type="number" min="1" max="10" step="1" bind:value={onDeck} />
           </label>
           <button type="submit" disabled={busy}>{t('comp_on_deck_save')}</button>
+        </form>
+        <form
+          data-testid="day-before"
+          onsubmit={(e) => {
+            e.preventDefault();
+            const inspect =
+              inspectMins === null || String(inspectMins) === '' ? null : Number(inspectMins);
+            void run(
+              () =>
+                client.rpc('set_event_day_before_times', {
+                  p_comp: id,
+                  p_arrive: Number(arriveMins),
+                  p_inspect: inspect
+                }),
+              t('comp_day_before_saved')
+            );
+          }}
+        >
+          <h3>{t('comp_day_before_title')}</h3>
+          <p>{t('comp_day_before_about')}</p>
+          <label>
+            {t('comp_day_before_arrive')}
+            <input type="number" min="0" max="240" step="5" required bind:value={arriveMins} />
+          </label>
+          <label>
+            {t('comp_day_before_inspect')}
+            <input type="number" min="0" max="240" step="5" bind:value={inspectMins} />
+          </label>
+          <button type="submit" disabled={busy}>{t('comp_day_before_save')}</button>
         </form>
         <form
           onsubmit={(e) => {

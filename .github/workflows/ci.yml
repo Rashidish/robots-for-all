@@ -123,16 +123,21 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist junior/stories junior-stories 60
           node scripts/measure-build.mjs apps/web/dist junior/parts junior-parts 15
           node scripts/measure-build.mjs apps/web/dist machines machine-library 60
-          node scripts/measure-build.mjs apps/web/dist machines/gear-train machine-topic 80
-          node scripts/measure-build.mjs apps/web/dist machines/print machine-print 60
+          # 82 KB (was 80) since EV-ME-b: the learner's event reminder banner on every page (1.6 KB).
+          node scripts/measure-build.mjs apps/web/dist machines/gear-train machine-topic 82
+          # 62 KB (was 60) since EV-ME-b: the learner's event reminder banner on every page (1.6 KB).
+          node scripts/measure-build.mjs apps/web/dist machines/print machine-print 62
           node scripts/measure-build.mjs apps/web/dist machines/round machine-round 60
           node scripts/measure-build.mjs apps/web/dist electronics electronics-library 60
           # 145 KB (was 140) since 2026-12-21: electronics lab spec 0.51.
           # 147 KB since the Junior lessons' picture guide (GD-b3b1): 146.4 KB with it (143.8 before).
-          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 147
+          # 149 KB (was 147) since EV-ME-b: the event reminder banner on every page (1.6 KB).
+          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 149
           node scripts/measure-build.mjs apps/web/dist home/p1-crank-01 try-at-home 60
-          node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 60
-          node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 60
+          # 62 KB (was 60) since EV-ME-b: the event reminder banner on every page (1.6 KB).
+          node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 62
+          # 62 KB (was 60) since EV-ME-b: the event reminder banner on every page (1.6 KB).
+          node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 62
           node scripts/measure-facecheck.mjs apps/web/dist 1024
           node scripts/measure-ontap.mjs apps/web/dist livekit-client 170
           node scripts/measure-ontap.mjs apps/web/dist esptool 120
