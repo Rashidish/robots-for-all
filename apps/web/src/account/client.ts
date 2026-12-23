@@ -160,6 +160,24 @@ export function accountClient(deps: Deps) {
       return s;
     },
     /**
+     * Access and profile AP-b4a: a one-time code by WhatsApp to this number (+27…, as
+     * normalisePhone gives it). Supabase sends it through its Send SMS hook, which the parent
+     * messaging service answers with WhatsApp; a new account is made the first time.
+     */
+    requestPhoneCode: (phone: string) =>
+      call<unknown>(deps, 'auth/v1/otp', json({ phone, create_user: true })),
+    /** Checks the WhatsApp code; signs in. */
+    async verifyPhoneCode(phone: string, code: string): Promise<Session> {
+      const r = await call<TokenReply>(
+        deps,
+        'auth/v1/verify',
+        json({ type: 'sms', phone, token: code.replace(/\s/g, '') })
+      );
+      const s = fromReply(r);
+      current = save(s);
+      return s;
+    },
+    /**
      * Authenticator app (foundations FO-a2): admins, content editors and checkers sign in with a
      * code from an app as well as their email code. All through /db/ (proxy allow-list).
      */

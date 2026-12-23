@@ -14,11 +14,23 @@ export function start(
   guests = false,
   live = false,
   weeklyVoice: WeeklyVoice | null = null,
-  classHelp: ToolHelp | null = null
+  classHelp: ToolHelp | null = null,
+  whatsapp = false
 ): void {
   target.replaceChildren();
   mount(Account, {
     target,
-    props: { labels, languages, helper, channels, formal, guests, live, weeklyVoice, classHelp }
+    props: {
+      labels,
+      languages,
+      helper,
+      channels,
+      formal,
+      guests,
+      live,
+      weeklyVoice,
+      classHelp,
+      whatsapp
+    }
   });
 }

@@ -8,6 +8,8 @@
 // Alert intake (RS-g4a): Email Routing on alerts.robotsforall.org.za sends alerts@ to this Worker
 // (set in the dashboard, docs/deploy.md §11 step 6); ALERTS_FORWARD_TO, a verified destination, gets a
 // copy of each email.
+// Adults' WhatsApp codes (AP-b4a): AUTH_HOOK_SECRET, the secret Supabase shows for its Send SMS hook
+// (v1,whsec_…), is a secret too; the hook points at https://robotsforall.org.za/notify/auth/code.
 // Telemetry (RS-g2b): CLOUDFLARE_API_TOKEN (read-only analytics), CLOUDFLARE_ACCOUNT_ID and
 // CLOUDFLARE_ZONE_ID are secrets too (docs/deploy.md §11 step 7); unset, the Cloudflare figures are skipped.
 {
@@ -33,6 +35,10 @@
     "WHATSAPP_NEWSLETTER_ISSUE_TEMPLATE": "",
     "WHATSAPP_NEWSLETTER_ISSUE_HEADLINES": "",
     "WHATSAPP_NEWSLETTER_ALERT_TEMPLATE": "",
+    // Adults' one-time codes (AP-b4a): Meta's authentication template once approved (empty sends
+    // nothing), and the languages it was approved in.
+    "WHATSAPP_AUTH_TEMPLATE": "",
+    "WHATSAPP_AUTH_LANGUAGES": "en",
     "SITE_URL": "https://robotsforall.org.za"
   }
 }

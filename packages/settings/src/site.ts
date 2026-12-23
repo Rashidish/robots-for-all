@@ -122,7 +122,11 @@ export const FEATURES = [
   // Access tiers AP-a1 (docs/specs/access-and-profile.md AP-1 to AP-5): signed out, the first 5 of
   // each library, then Register free to keep going; a sub-switch of the accounts module, off until
   // the owner opens accounts (the drafts site previews it with the owner's flag).
-  'access_tiers'
+  'access_tiers',
+  // Access and profile AP-b4a (migration 0398): adults may get their one-time code by WhatsApp;
+  // a sub-switch of the accounts module, off until Meta approves the authentication template and
+  // phone sign-in is set up in Supabase (docs/deploy.md §11 step 10).
+  'whatsapp_code'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
