@@ -2,6 +2,7 @@
 // Second step: an authenticator-app code (TOTP). MFA is required for every back-office account
 // (ADR-0010); the first time, the person sets up their authenticator app here.
 import Admin from '../layouts/Admin.astro';
+import { signInCountry } from '../lib/sign-in-country';
 
 const { supabase } = Astro.locals;
 let error = '';
@@ -21,6 +22,9 @@ if (Astro.request.method === 'POST') {
       p_before: null,
       p_after: null
     });
+    // A sign-in from a country this person hasn't used before raises an alert (RS-b2b).
+    const country = signInCountry(Astro.request);
+    if (country) await supabase.rpc('admin_sign_in_country', { p_country: country });
     return Astro.redirect('/', 303);
   }
   error = 'That code did not work. Check the time on your phone and try the newest code.';

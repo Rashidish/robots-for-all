@@ -1,6 +1,6 @@
 # Incident runbook
 
-> **Version:** 0.4 (draft) · **Date:** 2026-12-14 · Spec: `docs/specs/resilience-security.md` RS-12, RS-19
+> **Version:** 0.5 (draft) · **Date:** 2026-12-23 · Spec: `docs/specs/resilience-security.md` RS-12, RS-19
 > A tabletop exercise runs through this before go-live (owner, ⏸ in `docs/next.md`). Change it after every incident and every exercise.
 
 What to do when something goes wrong: a service is down, data may have leaked, a key is out, or unsafe content is live. It names the switches and steps that exist in the code today. It does **not** hold legal wording: what the law asks and the words of any notice live in `docs/legal/lawyer-review.md`, written with the lawyer.
@@ -111,12 +111,14 @@ Keep one file per incident in the owner's private records (not in this repositor
 - The lawyer review rows for the s22 notice and the foundation notice are written and signed (§5).
 - Every Worker's keys are recorded with their provider and owner (§6.1).
 - Cloudflare's and Supabase's logs are kept 90 days (each plan's log retention setting; RS-18).
+- On **Capacity**, set a watermark on *Firewall and bot events in the last hour* (`cloudflare.firewall_events`) from a normal week's figures, so a spike in refused calls alerts (RS-18, RS-b2b). Back-office sign-ins from a new country already alert (critical) with no setting.
 - Capacity alerts reach the owners: the email provider is set up in notify, each owner is a first or second contact on **Capacity**, and both scheduled jobs show a recent run there (RS-g3a). As a backup to our own heartbeat, switch on Cloudflare's notifications for Worker errors and failed scheduled runs (Cloudflare → Notifications), sent to `alerts@alerts.robotsforall.org.za` (the alert intake, which copies each to the owners' mailbox; `docs/deploy.md` §11 step 6).
 
 ## History
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-23 | Before go-live: a watermark on firewall events for spikes in refused calls; new-country sign-ins alert (RS-b2b) |
 | 0.4 | 2026-12-14 | Cloudflare notifications go to the alert intake (RS-g4a) |
 | 0.3 | 2026-12-14 | Before go-live: logs kept 90 days (RS-b2a) |
 | 0.2 | 2026-12-14 | Before go-live: capacity alerts reach the owners, Cloudflare notifications as a backup (RS-g3a) |
