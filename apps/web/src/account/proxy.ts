@@ -580,6 +580,9 @@ export const RPC = new Set([
   'my_ticket_orders',
   'event_ticket_setup',
   'save_ticket_type',
+  // The Follow ticket (event builder EV-FO-b3c; migration 0388).
+  'set_follow_ticket',
+  'set_event_follow_access',
   'set_ticket_fee_payer',
   'event_ticket_orders',
   // Door sales and cash-up (event builder EV-43, EV-44; migration 0286).

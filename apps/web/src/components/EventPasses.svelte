@@ -4,6 +4,7 @@
   // without signal once the passes are kept on the phone. A team pass (held by the team's teachers
   // or a guest team's coach) checks the whole team in, so learners never need their own phone.
   // Self check-in: scan the desk screen's code with this phone. The printed pass is the backup.
+  // A Follow ticket's pass (EV-FO-b3c) has no code: it links to the event's Follow page instead.
   import { onDestroy, onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { keep, kept } from '../competitions/eventday';
@@ -136,17 +137,24 @@
         <li>
           <strong>{p.title}</strong>
           <span>{label(p)}</span>
-          <span class="actions">
-            <button type="button" aria-pressed={shown === p.pass} onclick={() => show(p)}>
-              {t('comp_pass_show')}
-            </button>
-            {#if canScan()}
-              <button type="button" disabled={!!scanning} onclick={() => selfCheckIn(p)}>
-                {t('comp_pass_self_scan')}
+          {#if p.follow}
+            <p class="links" data-testid="pass-follow">
+              {t('comp_pass_follow_note')}
+              <a href={`../follow/?c=${p.competition}`}>{t('comp_follow_link')}</a>
+            </p>
+          {:else}
+            <span class="actions">
+              <button type="button" aria-pressed={shown === p.pass} onclick={() => show(p)}>
+                {t('comp_pass_show')}
               </button>
-            {/if}
-            <button type="button" onclick={() => print(p)}>{t('comp_pass_print')}</button>
-          </span>
+              {#if canScan()}
+                <button type="button" disabled={!!scanning} onclick={() => selfCheckIn(p)}>
+                  {t('comp_pass_self_scan')}
+                </button>
+              {/if}
+              <button type="button" onclick={() => print(p)}>{t('comp_pass_print')}</button>
+            </span>
+          {/if}
           {#if p.kind === 'staff'}
             <p class="links">
               {t('comp_pass_screens')}
