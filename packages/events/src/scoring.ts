@@ -166,3 +166,18 @@ export function timerShows(
 /** "m:ss" for a timer. */
 export const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+/**
+ * The medal band a final mark reaches (EV-87): the highest band whose lowest percentage the mark
+ * reaches, or null. `max` is the most the mark can be; the database works out the same.
+ */
+export function medalBandFor(
+  bands: readonly { kind: string; min: number }[],
+  mark: number,
+  max: number
+): string | null {
+  if (!(max > 0) || !Number.isFinite(mark)) return null;
+  const percent = (mark * 100) / max;
+  const reached = bands.filter((b) => percent >= b.min).sort((a, b) => b.min - a.min);
+  return reached[0]?.kind ?? null;
+}
