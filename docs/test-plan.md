@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.62 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail
+> **Version:** 5.63 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -326,6 +326,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B582 | **Competitions and the project library ask to register** (AP-a2c2b): signed out on a cheap phone, open Competitions: the public list still shows, and below it *Register free to use this* with the two ways in; sign a learner in on the phone: the panel goes. Open *My projects*: the same panel in place of sharing. Is the reason clear to a Grade 4 learner and to a parent? | AP-3, AP-4 | |
 | B583 | **The neutral age screen** (AP-b1; staging with the `adult_age_screen` legal switch on): register a new adult on a cheap phone. After the code, is the date of birth asked with nothing filled in and no hint about 18? Does the screen reader read Day, Month and Year in order? Give an adult date: is the account there at once? With a second new email, give a date under 18: is the account paused with *Ask a parent or your school to register you* and the way to the learner route, and is the question not asked again on that phone until the next day? Do the words feel neutral and kind to a 15-year-old? |
 | B597 | **Sign-in codes on WhatsApp** (AP-b4a; staging with phone sign-in, the Send SMS hook, the approved authentication template and the `whatsapp_code` switch on): on a cheap Android phone at 360 px, open *Your account*, tap *Get the code on WhatsApp instead* and give your number as 082…. Does one WhatsApp message arrive within a minute, with the code and a *Copy code* button? Does pasting it sign you in, and does the age screen follow? Ask for codes six times in an hour: is the sixth refused with *too many codes*, and is nothing sent? Does a screen reader read the number's label and its hint? |
+| B598 | **Dormancy warnings on WhatsApp** (AP-b4b1; staging with the approved utility template set in `WHATSAPP_ACCOUNT_DORMANT_TEMPLATE` and a test account registered with only a phone number): set the account's last sign-in to 10 months ago in the database. Does one WhatsApp message arrive the next day, saying how many months and with a link that opens *Your account*? Does signing in stop the 11-month one? Is the wording plain enough for a parent who reads little English? |
 | B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
@@ -813,6 +814,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.60 | 2026-12-23 | B595: robot names (AP-c1) |
 | 5.61 | 2026-12-23 | B597: sign-in codes on WhatsApp (AP-b4a) |
 | 5.62 | 2026-12-23 | B596: Junior picture names (AP-c2) |
+| 5.63 | 2026-12-23 | B598: dormancy warnings on WhatsApp (AP-b4b1) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
 | 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |

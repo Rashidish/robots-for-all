@@ -39,6 +39,9 @@
     // nothing), and the languages it was approved in.
     "WHATSAPP_AUTH_TEMPLATE": "",
     "WHATSAPP_AUTH_LANGUAGES": "en",
+    // Dormancy warnings for adults with only a phone number (AP-b4b1): Meta's utility template once
+    // approved (empty sends nothing).
+    "WHATSAPP_ACCOUNT_DORMANT_TEMPLATE": "",
     "SITE_URL": "https://robotsforall.org.za"
   }
 }
