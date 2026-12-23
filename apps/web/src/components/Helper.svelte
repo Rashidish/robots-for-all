@@ -5,6 +5,7 @@
   // in this panel and are gone when the page closes. Every answer carries the AI disclaimer.
   import { onMount } from 'svelte';
   import { askGuide } from '../../../../packages/ui/src/guide';
+  import RegisterWays from './RegisterWays.svelte';
   import {
     type Asker,
     browserAsker,
@@ -20,6 +21,8 @@
   }
   let { labels, lesson, language }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  // Signed out, the ways in (AP-a2c1), before the page's language like the site's other links.
+  const local = (path: string) => (language === 'en' ? path : `/${language}${path}`);
   const client = helperClient();
 
   let asker = $state<Asker | undefined>(undefined);
@@ -138,11 +141,12 @@
   {#if asker === undefined}
     <p class="muted">{t('helper_loading')}</p>
   {:else if asker === null}
-    <p>
-      {t('helper_sign_in')}
-      <a href="/account/">{t('helper_sign_in_adult')}</a> ·
-      <a href="/class/">{t('helper_sign_in_learner')}</a>
-    </p>
+    <RegisterWays
+      reason={t('helper_register_why')}
+      {labels}
+      learnerHref={local('/class/')}
+      adultHref={local('/account/')}
+    />
   {:else if canAsk}
     {#if answer}
       <div class="answer" aria-live="polite">

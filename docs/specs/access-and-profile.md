@@ -81,6 +81,7 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-23 | AP-a2c split: AP-a2c1 *(built)*: signed out, the AI helper and the hand-in screens (lesson, school task, remote build) ask to register in the same words as *Register free to keep going* (the area's own reason, then *I'm a learner* with sign in and *I'm an adult* with register free; `RegisterWays`); AP-a2c2: the other registration-only areas (AP-3); AP-a2c3: nothing saved signed out in the editor, simulator and lab |
 | 0.3 | 2026-12-16 | AP-17a (owner): learners' birth year and month, entered by the parent, for impact age groups and age categories in competitions and events; organisers see only the category |
 | 0.2 | 2026-12-16 | AP-6a (owner): the neutral age screen; full birth date asked, only year and month kept for impact age groups; no quick retry; underage adult accounts paused and moved; higher-risk roles never rely on it |
 | 0.1 | 2026-12-16 | First draft from the planning chat (owner, 2026-12-16) |

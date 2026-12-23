@@ -4,32 +4,37 @@
 // hand-in screen for one. Photos and notes, sent through the outbox like any hand-in; the
 // database checks the team, the dates and the remote_builds switch, so the page can't get round
 // them. No video: judges don't see videos.
+import { registerLabels } from '../access/register-ways';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { localHref, m } from '../i18n';
 import { competitionsShown, featureOn } from '../site';
 import '../styles/components.css';
 
 const open = (featureOn('accounts') && competitionsShown()) || __RFA_SHOW_DRAFTS__;
-const labels = Object.fromEntries(
-  Object.entries(m)
-    .filter(([key]) => /^submit_/.test(key))
-    .map(([key, message]) => [
-      key,
-      (message as (i: Record<string, string>) => string)({
-        n: '{n}',
-        s: '{s}',
-        mb: '{mb}',
-        name: '{name}',
-        used: '{used}',
-        limit: '{limit}',
-        fb: '{fb}',
-        shot: '{shot}',
-        date: '{date}',
-        why: '{why}',
-        title: '{title}'
-      })
-    ])
-);
+const labels = {
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => /^submit_/.test(key))
+      .map(([key, message]) => [
+        key,
+        (message as (i: Record<string, string>) => string)({
+          n: '{n}',
+          s: '{s}',
+          mb: '{mb}',
+          name: '{name}',
+          used: '{used}',
+          limit: '{limit}',
+          fb: '{fb}',
+          shot: '{shot}',
+          date: '{date}',
+          why: '{why}',
+          title: '{title}'
+        })
+      ])
+  ),
+  // Signed out, the same words as Register free to keep going (AP-a2c1).
+  ...registerLabels(m)
+};
 const props = {
   labels,
   lesson: '',
@@ -41,6 +46,7 @@ const props = {
   },
   editorHref: localHref('/code/'),
   signInHref: localHref('/class/'),
+  accountHref: localHref('/account/'),
   team: true
 };
 ---

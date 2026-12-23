@@ -3,6 +3,7 @@
 // opened from the learner's page. The task and what it asks for come from the copy the learner's
 // page keeps on the phone, then from the database; the hand-in waits in the outbox when offline.
 // Off on the live site until formal assessment is switched on (after the lawyer, §7).
+import { registerLabels } from '../access/register-ways';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { localHref, m, pageLang } from '../i18n';
 import { localLesson } from '../lessons/translations';
@@ -28,32 +29,37 @@ for (const lesson of lessons) {
   );
   if (link) editorLinks[lesson.id] = localHref(link);
 }
-const labels = Object.fromEntries(
-  Object.entries(m)
-    .filter(([key]) => /^submit_/.test(key))
-    .map(([key, message]) => [
-      key,
-      (message as (i: Record<string, string>) => string)({
-        n: '{n}',
-        s: '{s}',
-        mb: '{mb}',
-        name: '{name}',
-        used: '{used}',
-        limit: '{limit}',
-        fb: '{fb}',
-        shot: '{shot}',
-        date: '{date}',
-        why: '{why}',
-        title: '{title}'
-      })
-    ])
-);
+const labels = {
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => /^submit_/.test(key))
+      .map(([key, message]) => [
+        key,
+        (message as (i: Record<string, string>) => string)({
+          n: '{n}',
+          s: '{s}',
+          mb: '{mb}',
+          name: '{name}',
+          used: '{used}',
+          limit: '{limit}',
+          fb: '{fb}',
+          shot: '{shot}',
+          date: '{date}',
+          why: '{why}',
+          title: '{title}'
+        })
+      ])
+  ),
+  // Signed out, the same words as Register free to keep going (AP-a2c1).
+  ...registerLabels(m)
+};
 const props = {
   labels,
   lesson: '',
   evidence: { code: 'off', notes: 'off', answer_sheet: 'off', photos: null },
   editorHref: localHref('/code/'),
   signInHref: localHref('/class/'),
+  accountHref: localHref('/account/'),
   task: true,
   editorLinks
 };

@@ -1,6 +1,7 @@
 ---
 // Hand in a lesson's work (submissions spec §4.1, SUB-1b), for lessons whose front matter asks
 // for evidence. The screen itself is small and loads after the page (§9: under 60 KB).
+import { registerLabels } from '../../../access/register-ways';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { localHref, m, pageLang } from '../../../i18n';
 import { localLesson } from '../../../lessons/translations';
@@ -39,24 +40,28 @@ const editor =
       data.machine_drive
     )) ||
   '/code/';
-const labels = Object.fromEntries(
-  Object.entries(m)
-    .filter(([key]) => /^(submit|module)_/.test(key))
-    .map(([key, message]) => [
-      key,
-      (message as (i: Record<string, string>) => string)({
-        n: '{n}',
-        s: '{s}',
-        mb: '{mb}',
-        name: '{name}',
-        used: '{used}',
-        limit: '{limit}',
-        fb: '{fb}',
-        shot: '{shot}',
-        verdict: '{verdict}'
-      })
-    ])
-);
+const labels = {
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => /^(submit|module)_/.test(key))
+      .map(([key, message]) => [
+        key,
+        (message as (i: Record<string, string>) => string)({
+          n: '{n}',
+          s: '{s}',
+          mb: '{mb}',
+          name: '{name}',
+          used: '{used}',
+          limit: '{limit}',
+          fb: '{fb}',
+          shot: '{shot}',
+          verdict: '{verdict}'
+        })
+      ])
+  ),
+  // Signed out, the same words as Register free to keep going (AP-a2c1).
+  ...registerLabels(m)
+};
 const props = {
   labels,
   lesson: lesson.id,
@@ -91,6 +96,7 @@ const props = {
       }
     : {}),
   signInHref: localHref('/class/'),
+  accountHref: localHref('/account/'),
   // Share to the project library (PL-a3), once the share screens are switched on.
   ...(featureOn('projects') || __RFA_SHOW_DRAFTS__
     ? { shareHref: localHref('/projects/mine/') }
