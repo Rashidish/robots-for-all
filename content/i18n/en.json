@@ -9131,5 +9131,13 @@
   "guide_junior_tour_palette": "Tap a block to add it to your row.",
   "guide_junior_tour_row": "Your blocks go here, in order. Tap a block to take it out.",
   "guide_junior_tour_play": "Tap play to make the robot go.",
-  "junior_guide_next": "Next"
+  "junior_guide_next": "Next",
+  "account_partner_register_tick": "Add {name} to Robots For All's partners register: its name, kind, sector, province and what it does with us on the platform. We use it to manage our work together and to tell you about partnerships and funding calls that fit. We never sell it. You can ask us to remove it at any time at privacy@robotsforall.org.za.",
+  "account_partner_register_yours": "your organisation",
+  "account_partner_register_title": "Partners register",
+  "account_partner_register_optional": "Optional: signing up works without it.",
+  "account_partner_register_remove": "Untick and save to take it out: the entry is then deleted from the register.",
+  "account_partner_register_save": "Save",
+  "account_partner_register_saved": "Saved.",
+  "account_partner_register_error": "That didn't work. Please try again."
 }

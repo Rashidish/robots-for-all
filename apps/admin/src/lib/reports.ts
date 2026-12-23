@@ -502,6 +502,23 @@ export const MEASURES: readonly Measure[] = [
     splits: ['item', 'kind'],
     counting: 'sum'
   },
+  // Event builder EV-FO-b3a (EV-71; migration 0387). Kind is the event format.
+  {
+    id: 'event_follow_views',
+    label: 'Follow page openings',
+    definition:
+      'Openings of an event’s Follow page, once per tab, by format (Kind). Anonymous: the day and a number only.',
+    splits: ['kind'],
+    counting: 'sum'
+  },
+  {
+    id: 'event_team_follows',
+    label: 'Teams followed',
+    definition:
+      'Teams followed on an event’s Follow page, counted on the day the follow began, by format (Kind). The follows themselves are deleted 30 days after the event.',
+    splits: ['kind'],
+    counting: 'sum'
+  },
   {
     id: 'competition_learning_after',
     label: 'New lessons after a competition',
