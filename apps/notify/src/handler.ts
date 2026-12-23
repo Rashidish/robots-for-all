@@ -26,6 +26,7 @@ import {
   readWebhook,
   type SendResult,
   sendWhatsApp,
+  sendWhatsAppAudio,
   sendWhatsAppText,
   signatureOk,
   type WhatsAppEnv
@@ -69,6 +70,7 @@ import {
 } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type StaffMailDue, staffLowEmail } from './staff';
+import { type VoiceManifest, voiceNoteLink } from './voice';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
 export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv {
@@ -800,6 +802,34 @@ export async function writeWeek(env: Env, deps: Deps, now = new Date()): Promise
   return written;
 }
 
+/**
+ * *Listen* on the weekly question (VO-d2c): the reviewed recording of exactly its words, sent in
+ * the service window the tap opened; else a line saying there is none yet. Nothing for another
+ * number or message, or while voice for parents is off for the parent (migration 0399).
+ */
+export async function sendVoiceNote(env: Env, deps: Deps, phone: string, messageId: string) {
+  const note = await rpc<{ voice: boolean; body?: string; language?: string } | null>(
+    env,
+    deps,
+    'notify_voice_note',
+    { p_message: messageId, p_phone: phone }
+  );
+  if (!note) return false;
+  const language = note.language ?? 'en';
+  let link: string | null = null;
+  if (note.voice && note.body) {
+    const site = (env.SITE_URL ?? 'https://robotsforall.org.za').replace(/\/$/, '');
+    const res = await deps.fetch(`${site}/home-voice.json`).catch(() => null);
+    const manifest = res?.ok
+      ? ((await res.json().catch(() => null)) as VoiceManifest | null)
+      : null;
+    if (manifest?.languages) link = voiceNoteLink(manifest, note.body, language, site);
+  }
+  if (link && (await sendWhatsAppAudio(env, deps.fetch, phone, link))) return true;
+  await sendWhatsAppText(env, deps.fetch, phone, words(language, 'notify_voice_none'));
+  return false;
+}
+
 async function whatsappWebhook(request: Request, env: Env, deps: Deps) {
   const raw = await request.text();
   if (
@@ -849,6 +879,8 @@ async function whatsappWebhook(request: Request, env: Env, deps: Deps) {
               : 'notify_library_stale'
         )
       );
+    } else if (e.kind === 'listen') {
+      await sendVoiceNote(env, deps, e.phone, e.messageId);
     } else if (e.kind === 'newsletter') {
       const language = await rpc<string | null>(env, deps, 'newsletter_confirm_whatsapp', {
         p_token: e.token,

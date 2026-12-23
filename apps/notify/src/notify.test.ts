@@ -34,6 +34,7 @@ import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import {
   libraryPayload,
+  listenPayload,
   newsletterYes,
   readLibraryPayload,
   readPayload,
@@ -994,5 +995,89 @@ describe('the short WhatsApp version and WhatsApp alerts (NL-15)', () => {
       'https://robotsforall.org.za/competitions/'
     );
     expect(calls.at(-1)?.body).toEqual({ p_alert: 'a1', p_subscriber: 's1', p_ok: true });
+  });
+});
+
+describe('the weekly question as a voice note (VO-d2c)', () => {
+  const listenEnv: Env = { ...env, WHATSAPP_QUESTION_LISTEN: 'true' };
+  const voiceWorld = (note: unknown, manifest: unknown = null) => {
+    const calls: { url: string; body: unknown }[] = [];
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
+      if (url.endsWith('/rpc/notify_voice_note')) return Response.json(note);
+      if (url === 'https://robotsforall.org.za/home-voice.json')
+        return manifest ? Response.json(manifest) : new Response('', { status: 404 });
+      if (url.startsWith('https://graph.facebook.com/')) return okMeta();
+      return new Response('null', { status: 200 });
+    }) as typeof fetch;
+    return { calls, deps: { fetch: fetcher } };
+  };
+  const meta = (calls: { url: string; body: unknown }[]) =>
+    calls.filter((c) => c.url.startsWith('https://graph.facebook.com/')).map((c) => c.body);
+  const tap = () =>
+    webhook(incoming({ type: 'button', button: { payload: listenPayload(MSG), text: 'Listen' } }));
+
+  it('adds a fourth button, Listen, only once the template has it', async () => {
+    const m = { ...due('whatsapp'), link: 'x', template: { name: 'q', language: 'en' } };
+    const buttons = (body: unknown) =>
+      (
+        body as { template: { components: { type: string; parameters: { payload: string }[] }[] } }
+      ).template.components
+        .filter((c) => c.type === 'button')
+        .map((b) => b.parameters[0]?.payload);
+    expect(buttons(whatsappBody(m as never))).toHaveLength(3);
+    expect(buttons(whatsappBody(m as never, true))).toEqual([
+      `r:did_it:${MSG}`,
+      `r:not_yet:${MSG}`,
+      `r:help:${MSG}`,
+      `v:${MSG}`
+    ]);
+    const { calls, deps } = fake([[due('whatsapp')]]);
+    await sendDue(listenEnv, deps, 50, NOON);
+    expect(buttons(meta(calls)[0])).toHaveLength(4);
+  });
+
+  it('reads a Listen tap', () => {
+    expect(
+      readWebhook(incoming({ type: 'button', button: { payload: listenPayload(MSG) } }))
+    ).toEqual([{ kind: 'listen', phone: '+27821234567', messageId: MSG }]);
+  });
+
+  it('sends the reviewed recording of exactly the question’s words', async () => {
+    const { calls, deps } = voiceWorld(
+      { voice: true, body: 'What did the crank do?', language: 'en' },
+      { languages: { en: { clips: { 'What did the crank do?': { audio: '/_astro/q1.ogg' } } } } }
+    );
+    expect((await handle(await tap(), listenEnv, deps)).status).toBe(200);
+    expect(calls.find((c) => c.url.endsWith('/rpc/notify_voice_note'))?.body).toEqual({
+      p_message: MSG,
+      p_phone: '+27821234567'
+    });
+    expect(meta(calls)).toEqual([
+      {
+        messaging_product: 'whatsapp',
+        to: '27821234567',
+        type: 'audio',
+        audio: { link: 'https://robotsforall.org.za/_astro/q1.ogg' }
+      }
+    ]);
+  });
+
+  it('says there is none yet for edited words or with voice off; nothing for a stranger', async () => {
+    const none = { type: 'text', text: { body: en.notify_voice_none } };
+    const edited = voiceWorld(
+      { voice: true, body: 'What did the crank do now?', language: 'en' },
+      { languages: { en: { clips: { 'What did the crank do?': { audio: '/_astro/q1.ogg' } } } } }
+    );
+    await handle(await tap(), listenEnv, edited.deps);
+    expect(meta(edited.calls)).toEqual([expect.objectContaining(none)]);
+    const off = voiceWorld({ voice: false });
+    await handle(await tap(), listenEnv, off.deps);
+    expect(meta(off.calls)).toEqual([expect.objectContaining(none)]);
+    expect(off.calls.some((c) => c.url.endsWith('/home-voice.json'))).toBe(false);
+    const stranger = voiceWorld(null);
+    await handle(await tap(), listenEnv, stranger.deps);
+    expect(meta(stranger.calls)).toEqual([]);
   });
 });

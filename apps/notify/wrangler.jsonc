@@ -34,6 +34,8 @@
     "WHATSAPP_NEWSLETTER_LANGUAGES": "en",
     "WHATSAPP_NEWSLETTER_ISSUE_TEMPLATE": "",
     "WHATSAPP_NEWSLETTER_ISSUE_HEADLINES": "",
+    // "true" once every approved weekly question template has a fourth button, Listen (VO-d2c).
+    "WHATSAPP_QUESTION_LISTEN": "",
     "WHATSAPP_NEWSLETTER_ALERT_TEMPLATE": "",
     // Adults' one-time codes (AP-b4a): Meta's authentication template once approved (empty sends
     // nothing), and the languages it was approved in.

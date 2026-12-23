@@ -11,6 +11,11 @@ export interface WhatsAppEnv {
   WHATSAPP_TOKEN?: string;
   WHATSAPP_PHONE_ID?: string;
   WHATSAPP_TEST_RECIPIENTS?: string;
+  /**
+   * "true" once every approved weekly question template has a fourth quick-reply button, *Listen*
+   * (voice VO-d2c): the button's payload is then sent with the question. Unset, three buttons.
+   */
+  WHATSAPP_QUESTION_LISTEN?: string;
 }
 
 export interface Outgoing {
@@ -50,6 +55,12 @@ export function readLibraryPayload(payload: string): { yes: boolean; messageId: 
   return answer && messageId ? { yes: answer === 'yes', messageId } : null;
 }
 
+/** *Listen* on the weekly question (VO-d2c): `v:<message id>` asks for its voice note. */
+export const listenPayload = (messageId: string) => `v:${messageId}`;
+const LISTEN = /^v:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+export const readListenPayload = (payload: string): string | null =>
+  LISTEN.exec(payload)?.[1] ?? null;
+
 const list = (s: string | undefined) =>
   (s ?? '')
     .split(',')
@@ -57,7 +68,7 @@ const list = (s: string | undefined) =>
     .filter(Boolean);
 
 /** The Cloud API request body for one message (exported for tests). */
-export function whatsappBody(m: Outgoing) {
+export function whatsappBody(m: Outgoing, listen = false) {
   const components: unknown[] = [
     {
       type: 'body',
@@ -76,6 +87,13 @@ export function whatsappBody(m: Outgoing) {
         parameters: [{ type: 'payload', payload: replyPayload(reply, m.message_id) }]
       })
     );
+    if (listen)
+      components.push({
+        type: 'button',
+        sub_type: 'quick_reply',
+        index: String(REPLIES.length),
+        parameters: [{ type: 'payload', payload: listenPayload(m.message_id) }]
+      });
   }
   if (m.kind === 'library_share') {
     LIBRARY_REPLIES.forEach((answer, index) =>
@@ -108,7 +126,12 @@ export async function sendWhatsApp(
     return { ok: false, final: true, error: 'not set up' };
   if (!m.template) return { ok: false, final: true, error: 'no template' };
   if (!m.phone) return { ok: false, final: true, error: 'no number' };
-  return postTemplate(env, fetcher, m.phone, whatsappBody(m));
+  return postTemplate(
+    env,
+    fetcher,
+    m.phone,
+    whatsappBody(m, env.WHATSAPP_QUESTION_LISTEN === 'true')
+  );
 }
 
 /** Sends one template message body to a number (only to test recipients while on the test number). */
@@ -173,6 +196,7 @@ export type Incoming =
   | { kind: 'status'; providerId: string; status: string; error: string | null }
   | { kind: 'reply'; phone: string; reply: Reply; messageId: string }
   | { kind: 'library'; phone: string; yes: boolean; messageId: string }
+  | { kind: 'listen'; phone: string; messageId: string }
   | { kind: 'newsletter'; phone: string; token: string }
   | { kind: 'stop'; phone: string }
   | { kind: 'other'; phone: string };
@@ -210,10 +234,12 @@ export function readWebhook(body: unknown): Incoming[] {
         const read = typeof payload === 'string' ? readPayload(payload) : null;
         const library = typeof payload === 'string' ? readLibraryPayload(payload) : null;
         const yes = typeof payload === 'string' ? NEWSLETTER_YES.exec(payload)?.[1] : undefined;
+        const listen = typeof payload === 'string' ? readListenPayload(payload) : null;
         const text = (m['text'] as { body?: string } | undefined)?.body;
         if (read) out.push({ kind: 'reply', phone, ...read });
         else if (library) out.push({ kind: 'library', phone, ...library });
         else if (yes) out.push({ kind: 'newsletter', phone, token: yes });
+        else if (listen) out.push({ kind: 'listen', phone, messageId: listen });
         else if (typeof text === 'string' && STOP_WORDS.has(text.trim().toLowerCase()))
           out.push({ kind: 'stop', phone });
         else out.push({ kind: 'other', phone });
@@ -239,6 +265,30 @@ export async function sendWhatsAppText(
       to: phone.replace(/^\+/, ''),
       type: 'text',
       text: { body: text }
+    })
+  }).catch(() => null);
+  return res?.ok ?? false;
+}
+
+/**
+ * A voice note (VO-d2c), allowed because the parent has just tapped *Listen*: the audio file on
+ * our own domain, which Meta fetches (Ogg Opus, MP3 or M4A).
+ */
+export async function sendWhatsAppAudio(
+  env: WhatsAppEnv,
+  fetcher: typeof fetch,
+  phone: string,
+  link: string
+): Promise<boolean> {
+  if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return false;
+  const res = await fetcher(`${GRAPH}/${env.WHATSAPP_PHONE_ID}/messages`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.WHATSAPP_TOKEN}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to: phone.replace(/^\+/, ''),
+      type: 'audio',
+      audio: { link }
     })
   }).catch(() => null);
   return res?.ok ?? false;
