@@ -56,6 +56,7 @@ import {
   whatsappIssueBody
 } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
+import { type StaffMailDue, staffLowEmail } from './staff';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
 export interface Env extends WhatsAppEnv, CloudflareEnv {
@@ -429,6 +430,22 @@ export async function sendEnquiryMail(env: Env, deps: Deps): Promise<number> {
     due,
     (d) => send({ to: d.email, ...enquiryEmail(d, admin) }),
     (d) => rpc(env, deps, 'partner_enquiry_mailed', { p_id: d.id })
+  );
+}
+
+/**
+ * Staff notices by email (IN-a3b): running-low messages to the admins who ticked email, at most 5
+ * an adult a day (the database decides). One not sent stays queued for the next run, for two
+ * days. Returns how many were sent.
+ */
+export async function sendStaffMail(env: Env, deps: Deps): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const due = await rpc<StaffMailDue[]>(env, deps, 'staff_mail_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  return drainMail(
+    due,
+    (d) => send({ to: d.email, ...staffLowEmail(d, site, en) }),
+    (d) => rpc(env, deps, 'staff_mail_sent', { p_id: d.id })
   );
 }
 

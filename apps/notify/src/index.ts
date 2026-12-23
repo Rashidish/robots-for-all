@@ -23,6 +23,7 @@ import {
   sendNewsletterIssuesWhatsApp,
   sendNewsletterWhatsApp,
   sendSponsorMail,
+  sendStaffMail,
   sendTelemetryAlerts,
   writeWeek
 } from './handler';
@@ -47,6 +48,7 @@ export default {
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
         sendEnquiryMail(env, deps),
+        sendStaffMail(env, deps),
         sendRoomReportMail(env, deps),
         Promise.allSettled([
           recordDatabaseFigures(env, deps),

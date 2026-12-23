@@ -1,6 +1,6 @@
 # Batch work and fallbacks
 
-> **Version:** 0.1 (draft) · **Date:** 2026-12-14 · Spec: `docs/specs/resilience-security.md` RS-3, RS-10
+> **Version:** 0.2 (draft) · **Date:** 2026-12-23 · Spec: `docs/specs/resilience-security.md` RS-3, RS-10
 > Keep this list current when a scheduled job or a fallback is added or changed.
 
 Every job that works through a queue, with how much it takes in one run, how it is retried and what happens when its provider is down. RS-3 asks for batch work that is **spread over time, retried, never all at once**; RS-10 asks for a **fallback** for each outside service. Each line names the code, so a reviewer can check it.
@@ -13,6 +13,7 @@ Every job that works through a queue, with how much it takes in one run, how it 
 | Weekly parent questions | `apps/notify` `writeWeek` | daily 17:00 SAST | the day's parents (one question each) | next day | written to the inbox; sending follows the line above |
 | District emails | `apps/notify` `sendDistrictMail` | every 5 min | 25 (`MAIL_PER_RUN`) | stays queued | the run stops at the first failure; tried again in 5 min |
 | Sponsors' thank-you emails | `apps/notify` `sendSponsorMail` | every 5 min | 25 | stays queued | as above |
+| Staff running-low emails (IN-a3b) | `apps/notify` `sendStaffMail` (`staff_mail_due`) | every 5 min | 25 emails; at most 5 an adult a day | stays queued for two days; the message still shows in the staff inbox | as above |
 | Foundation monthly reports | `apps/notify` `sendFoundationReportMail` | made once from the 1st; emails every 5 min | 25 emails | stays queued | as above; the report is in the console anyway |
 | Newsletter confirmations (email, WhatsApp) | `apps/notify` `sendNewsletterConfirmations`, `sendNewsletterWhatsApp` | every 5 min | 25 each | stays queued (WhatsApp requests expire after 7 days) | as above |
 | Newsletter issues (email, WhatsApp) | `apps/notify` `sendNewsletterIssues`, `sendNewsletterIssuesWhatsApp` | every 5 min | 50 (`NEWSLETTER_BATCH`), within the monthly cap | refused for good is recorded; anything else ends the run | the run stops; what is left goes next run |
@@ -43,3 +44,4 @@ Every job that works through a queue, with how much it takes in one run, how it 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-14 | First version (RS-d2a): every scheduled job's cap, retry and outage handling; fallbacks per service |
+| 0.2 | 2026-12-23 | Staff running-low emails (IN-a3b) |
