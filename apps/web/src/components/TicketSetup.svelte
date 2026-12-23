@@ -4,7 +4,9 @@
   // capacity, booking by invoice and Sponsor a ticket; who pays the booking fee; the orders, with
   // invoice bookings marked paid and orders waiting cancelled; complimentary and sponsored tickets
   // given to someone. Paid tickets wait for the legal switches and, for an outside organiser, their
-  // own linked payment account: the database says why when they can't be sold yet.
+  // own linked payment account: the database says why when they can't be sold yet. EV-FO-b3c
+  // (migration 0388): a ticket type can be a Follow ticket (following from home, never entry), and
+  // the organiser chooses whether following the event is free or needs one.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
@@ -82,10 +84,16 @@
     e.preventDefault();
     problems = typeProblems(form);
     if (problems.length) return;
-    const ok = await run(
-      () => client.rpc('save_ticket_type', { p_comp: id, p_id: form.id, p: typePayload(form) }),
-      t('comp_tkt_saved')
-    );
+    const was = setup?.types.find((x) => x.id === form.id)?.follow ?? false;
+    const ok = await run(async () => {
+      const saved = await client.rpc<string>('save_ticket_type', {
+        p_comp: id,
+        p_id: form.id,
+        p: typePayload(form)
+      });
+      if (form.follow !== was)
+        await client.rpc('set_follow_ticket', { p_type: saved ?? form.id, p_follow: form.follow });
+    }, t('comp_tkt_saved'));
     if (ok) {
       form = emptyTypeForm();
       editing = false;
@@ -172,6 +180,7 @@
         {#each setup.types as x (x.id)}
           <li class="card">
             <strong>{x.name}</strong> · {priceText(x)}
+            {#if x.follow}· <em>{t('comp_tkt_follow_type')}</em>{/if}
             <br />
             {t('comp_tkt_left')}: {x.left} / {x.capacity}
             {#if x.sponsorable}· {t('comp_tkt_sponsored_left')}: {x.sponsored_left}{/if}
@@ -188,6 +197,32 @@
     {/if}
     {#if setup.waiting}
       <p>{t('comp_tkt_waiting')}: {setup.waiting}</p>
+    {/if}
+
+    {#if setup.follow_on}
+      <fieldset class="card" data-testid="follow-access">
+        <legend>{t('comp_tkt_follow_access')}</legend>
+        <p class="muted">{t('comp_tkt_follow_access_about')}</p>
+        {#each [false, true] as needs (needs)}
+          <label class="check">
+            <input
+              type="radio"
+              name="follow-access"
+              checked={!!setup.follow_ticket === needs}
+              disabled={busy}
+              onchange={async () => {
+                const ok = await run(
+                  () => client.rpc('set_event_follow_access', { p_comp: id, p_ticket: needs }),
+                  t('comp_tkt_saved')
+                );
+                // Refused (no Follow ticket on sale yet): show the choice as it is.
+                if (!ok) await load();
+              }}
+            />
+            {needs ? t('comp_tkt_follow_access_ticket') : t('comp_tkt_follow_access_free')}
+          </label>
+        {/each}
+      </fieldset>
     {/if}
 
     <form class="card" onsubmit={save} aria-labelledby="tkt-form-title">
@@ -253,6 +288,12 @@
         <input type="checkbox" bind:checked={form.open} />
         {t('comp_tkt_on_sale')}
       </label>
+      {#if setup.follow_on}
+        <label class="check">
+          <input type="checkbox" bind:checked={form.follow} data-testid="tkt-follow" />
+          {t('comp_tkt_follow_type_label')}
+        </label>
+      {/if}
       <div class="actions">
         <button type="submit" disabled={busy}>{t('comp_tkt_save')}</button>
         {#if editing}

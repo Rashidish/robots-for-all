@@ -10,8 +10,11 @@
   // show at the top (EV-FO-b1), and the organiser posts and removes them here; each opening of the
   // page is counted once per tab, signed out (anonymous follower counts). *Follow a team*
   // (EV-FO-b2): a signed-in adult picks teams by nickname, and their news goes to the inbox.
+  // When the organiser asks for a Follow ticket (EV-FO-b3c), the page offers the event's Follow
+  // tickets instead until the signed-in adult holds one.
   import { onDestroy, onMount } from 'svelte';
   import Bracket from './Bracket.svelte';
+  import BuyTickets from './BuyTickets.svelte';
   import type { Bracket as BracketData } from '../competitions/bracket';
   import { type BoardRow, bracketKey, byBracket, shownName } from '../competitions/board';
   import { type Display, mmss, type Slot, venueTime } from '../competitions/eventday';
@@ -27,6 +30,7 @@
     type FollowInfo,
     followId,
     followParts,
+    needsFollowTicket,
     streamShown
   } from '../competitions/follow';
   import { type FollowTeam, TEAM_FOLLOWS_MAX, teamLabel } from '../competitions/follow-team';
@@ -71,7 +75,7 @@
   async function loadTeams() {
     const who = await whoEnters().catch(() => null);
     adult = who?.owner === 'adult';
-    if (!adult || !id) return;
+    if (!adult || !id || needsFollowTicket(info)) return;
     try {
       teams = await browserClient().rpc<FollowTeam[] | null>('event_follow_teams', { p_comp: id });
     } catch {
@@ -135,7 +139,7 @@
       loaded = true;
       return;
     }
-    if (info && !info.on) {
+    if ((info && !info.on) || needsFollowTicket(info)) {
       loaded = true;
       return;
     }
@@ -225,6 +229,19 @@
   {#if problem}<p role="alert" class="problem">{problem}</p>{/if}
   {#if info && !info.on}
     <p class="card" data-testid="follow-off">{t('comp_follow_off')}</p>
+  {:else if info && id && needsFollowTicket(info)}
+    <h2>{info.name}</h2>
+    <section class="card" aria-labelledby="follow-ticket" data-testid="follow-ticket">
+      <h3 id="follow-ticket">{t('comp_follow_ticket_title')}</h3>
+      <p>{t('comp_follow_ticket_about')}</p>
+      {#if !adult}
+        <p>
+          {t('comp_follow_ticket_sign_in')}
+          <a href="/account/">{t('comp_follow_team_sign_in_link')}</a>
+        </p>
+      {/if}
+      <BuyTickets {id} {labels} followOnly />
+    </section>
   {:else if info || display}
     <h2>{info?.name ?? display?.name}</h2>
     {#if display?.venue}<p class="muted">{display.venue}</p>{/if}

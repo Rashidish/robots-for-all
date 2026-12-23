@@ -6,6 +6,7 @@ import {
   followId,
   followParts,
   followTables,
+  needsFollowTicket,
   streamShown
 } from './follow';
 
@@ -105,5 +106,17 @@ describe('announcements and the count (EV-FO-b1)', () => {
       throw new Error('offline');
     }) as typeof fetch;
     expect(await countFollow(A, offline, null)).toBe(false);
+  });
+});
+
+describe('the Follow ticket (EV-FO-b3c)', () => {
+  const base = { id: A, name: 'League Day', on: true, stream_url: null };
+  it('asks for a ticket only when following needs one and the caller has none', () => {
+    expect(needsFollowTicket(null)).toBe(false);
+    expect(needsFollowTicket(base)).toBe(false);
+    expect(needsFollowTicket({ ...base, ticket: false, may_follow: true })).toBe(false);
+    expect(needsFollowTicket({ ...base, ticket: true, may_follow: true })).toBe(false);
+    expect(needsFollowTicket({ ...base, ticket: true, may_follow: false })).toBe(true);
+    expect(needsFollowTicket({ ...base, on: false, ticket: true, may_follow: false })).toBe(false);
   });
 });

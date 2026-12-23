@@ -4,7 +4,9 @@
 // connection drops; and a plain message when following is switched off for the event. EV-FO-b1
 // (migration 0357): the organiser's announcements for everyone, the organiser's form checked
 // on the page, and one anonymous count of the opening. EV-FO-b2 (migration 0379): a signed-in
-// adult follows a team by its nickname; signed out, the page says to sign in.
+// adult follows a team by its nickname; signed out, the page says to sign in. EV-FO-b3c
+// (migration 0388): when following needs a Follow ticket, the page offers only the event's Follow
+// tickets until the visitor holds one.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -25,7 +27,13 @@ const row = (place: number, name: string) => ({
 
 function serve(
   page: Page,
-  opts: { on?: boolean; confirmed?: boolean; down?: { now: boolean }; organiser?: boolean }
+  opts: {
+    on?: boolean;
+    confirmed?: boolean;
+    down?: { now: boolean };
+    organiser?: boolean;
+    ticket?: boolean;
+  }
 ) {
   const calls: string[] = [];
   const followed = new Set<string>();
@@ -44,8 +52,32 @@ function serve(
           { id: 'a2', body: 'Table 1 starts 10 minutes late', at: at(-2) },
           { id: 'a1', body: 'Lunch until 13:00', at: at(-30) }
         ],
-        can_post: opts.organiser ?? false
+        can_post: opts.organiser ?? false,
+        ticket: opts.ticket ?? false,
+        may_follow: !opts.ticket
       });
+    if (fn === 'event_tickets') {
+      const type = (id: string, name: string, follow: boolean) => ({
+        id,
+        name,
+        kind: 'free',
+        price_cents: 0,
+        early_price_cents: null,
+        early_until: null,
+        sales_end: null,
+        capacity: 500,
+        max_per_order: 10,
+        allow_invoice: false,
+        sponsorable: false,
+        price_now: 0,
+        fee_now: 0,
+        left: 500,
+        sponsored_left: 0,
+        on_sale: true,
+        follow
+      });
+      return reply([type('k1', 'Follow from home', true), type('k2', 'Spectator', false)]);
+    }
     if (fn === 'count_event_follow') {
       expect(route.request().headers()['authorization']).toBeUndefined();
       return reply(true);
@@ -204,5 +236,21 @@ test('a signed-in adult follows a team by its nickname', async ({ page }) => {
   );
   await expect(box).toContainText('You follow 1 of at most 10 teams.');
   expect(calls).toContain('follow_event_team');
+  await check(page);
+});
+
+test('when following needs a Follow ticket, only the Follow tickets are offered', async ({
+  page
+}) => {
+  const calls = serve(page, { ticket: true });
+  await page.goto(`/competitions/follow/?c=${ID}`);
+  const card = page.getByTestId('follow-ticket');
+  await expect(card).toContainText('needs a Follow ticket');
+  await expect(card.getByTestId('buy-tickets')).toContainText('Follow from home');
+  await expect(card.getByTestId('follow-ticket-note')).toContainText('not entry');
+  await expect(card).not.toContainText('Spectator');
+  await expect(page.getByTestId('follow-news')).toHaveCount(0);
+  await expect(page.getByTestId('follow-team')).toHaveCount(0);
+  expect(calls).not.toContain('competition_display');
   await check(page);
 });

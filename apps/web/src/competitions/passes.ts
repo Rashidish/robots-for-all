@@ -20,6 +20,8 @@ export interface EventPass {
   roles: string[] | null;
   /** A ticket pass's ticket type (event builder EV-39). */
   ticket?: string | null;
+  /** A Follow ticket's pass: for following from home, never entry (EV-FO-b3c). */
+  follow?: boolean;
   secret: string;
   title?: string;
   arrived?: boolean;
