@@ -1,6 +1,6 @@
 // The neutral age screen (access and profile AP-6a, AP-b1): an adult gives their full birth date
 // once after the one-time code. The page sends the date to the database, which checks 18 or older
-// and keeps only the year and month (migration 0393). Nothing here hints that 18 is the answer:
+// and keeps only the year and month (migration 0394). Nothing here hints that 18 is the answer:
 // no default, no pre-filled year. A date under 18 makes this phone wait 24 hours before the
 // question can be answered again here (a note in the phone's own storage, holding only the time).
 

@@ -1,4 +1,4 @@
-// Access and profile AP-b1 (migration 0393): the neutral age screen. Only the year and month are
+// Access and profile AP-b1 (migration 0394): the neutral age screen. Only the year and month are
 // kept, an under-18 date pauses the account, the answer is given once, and nothing changes while
 // the adult_age_screen legal switch is off.
 import { beforeEach, describe, expect, it } from 'vitest';
