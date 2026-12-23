@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 // Inventory IN-a3a (IN-4a): an organisation's admin sees running-low alerts in the staff inbox on
 // Your account, separate from the parents' inbox, marks one read, and still sees the inbox with no
-// signal. The database is faked; migration 0389's tests cover its rules.
+// signal; it ticks *Running low: also email me* (IN-a3b). The database is faked; migrations 0389
+// and 0391's tests cover their rules.
 const token = `h.${Buffer.from(JSON.stringify({ aal: 'aal2' })).toString('base64url')}.s`;
 
 test('an admin sees what is running low, marks it read and keeps the inbox offline', async ({
@@ -11,6 +12,8 @@ test('an admin sees what is running low, marks it read and keeps the inbox offli
   let read = false;
   let down = false;
   const reads: unknown[] = [];
+  const emails: unknown[] = [];
+  let emailOn = false;
   await page.addInitScript((access) => {
     localStorage.setItem(
       'rfa-session',
@@ -54,6 +57,12 @@ test('an admin sees what is running low, marks it read and keeps the inbox offli
             }
           ]
         });
+      case '/db/rest/v1/rpc/my_staff_notice_email':
+        return reply({ running_low: emailOn });
+      case '/db/rest/v1/rpc/set_staff_notice_email':
+        emails.push(body);
+        emailOn = (body as { p_on: boolean }).p_on;
+        return reply(emailOn);
       case '/db/rest/v1/rpc/staff_messages_read':
         reads.push(body);
         read = true;
@@ -75,6 +84,13 @@ test('an admin sees what is running low, marks it read and keeps the inbox offli
   await inbox.getByRole('button', { name: 'Mark as read' }).click();
   await expect.poll(() => reads).toEqual([{ p_id: 7 }]);
   await expect(inbox.getByRole('heading', { name: /Staff inbox/ })).not.toContainText('new');
+
+  // IN-a3b: email by opt-in, off until ticked.
+  const tick = inbox.getByRole('checkbox', { name: 'Running low: also email me' });
+  await expect(tick).not.toBeChecked();
+  await tick.check();
+  await expect.poll(() => emails).toEqual([{ p_kind: 'running_low', p_on: true }]);
+  await expect(inbox.getByRole('status')).toContainText('Saved.');
 
   // No signal for the inbox: the inbox as it was last seen still shows.
   down = true;
