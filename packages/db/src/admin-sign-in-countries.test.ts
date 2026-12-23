@@ -1,4 +1,4 @@
-// Resilience and security RS-b2b (migration 0395): a back-office sign-in from a country the
+// Resilience and security RS-b2b (migration 0396): a back-office sign-in from a country the
 // person hasn't signed in from before is written to the audit log and counted, without who, as
 // security.admin_new_country, which opens a critical alert. The first country sets the baseline.
 import { beforeEach, describe, expect, it } from 'vitest';

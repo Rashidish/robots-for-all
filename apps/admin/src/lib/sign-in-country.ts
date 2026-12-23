@@ -1,6 +1,6 @@
 // RS-b2b (resilience and security RS-18, acceptance 5): the country Cloudflare gives a back-office
 // request, read after the second step (MFA) so a sign-in from a new country raises an alert
-// (migration 0395). Only the two-letter code, never the address. Cloudflare sets it on the
+// (migration 0396). Only the two-letter code, never the address. Cloudflare sets it on the
 // Worker's request (`request.cf.country`) and as the `cf-ipcountry` header; local development
 // has neither, so nothing is recorded there.
 
