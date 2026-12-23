@@ -80,6 +80,8 @@ export const SUB_HELP: Record<string, string> = {
   'lessons.answer_sheets': 'Answer sheets: the one-page printable sheet on each lesson (MOD-g4d).',
   'accounts.access_tiers':
     'Access tiers: signed out, the first 5 of each library, then Register free to keep going (AP-a1).',
+  'accounts.whatsapp_code':
+    'Adults may register and sign in with a one-time code by WhatsApp as well as email (AP-b4a). The parent messaging service checks it before every code (on unless switched off; the page follows the site switch).',
   'inventory.consumable_alerts':
     'Running-low alerts when a consumable falls to its reorder level (IN-4).',
   'inventory.tools':

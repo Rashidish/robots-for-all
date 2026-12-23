@@ -163,7 +163,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'teaching',
     kind: 'core',
     feature: 'accounts',
-    subFeatures: ['access_tiers']
+    subFeatures: ['access_tiers', 'whatsapp_code']
   }),
   m({
     id: 'certificates',

@@ -251,4 +251,44 @@ test.describe('your account (M5)', () => {
     expect(accepted).toEqual([token]);
     expect(new URL(page.url()).hash).toBe('');
   });
+
+  test('an adult signs in with a code on WhatsApp (AP-b4a)', async ({ page }) => {
+    const bodies: Record<string, unknown>[] = [];
+    await page.route('**/db/**', async (route) => {
+      const url = new URL(route.request().url());
+      const reply = (body: unknown) =>
+        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+      if (url.pathname === '/db/auth/v1/otp' || url.pathname === '/db/auth/v1/verify')
+        bodies.push(route.request().postDataJSON() as Record<string, unknown>);
+      if (url.pathname === '/db/auth/v1/otp') return reply({});
+      if (url.pathname === '/db/auth/v1/verify')
+        return reply({
+          access_token: 'a1',
+          refresh_token: 'r1',
+          expires_in: 3600,
+          user: { id: 'u1' }
+        });
+      if (url.pathname === '/db/rest/v1/rpc/touch_adult') return reply(null);
+      if (url.pathname.startsWith('/db/rest/v1/')) return reply([]);
+      return route.fulfill({ status: 404, body: '{}' });
+    });
+
+    await page.goto('/account/');
+    await page.getByRole('button', { name: 'Get the code on WhatsApp instead' }).click();
+    await page.getByLabel('WhatsApp number').fill('12');
+    await page.getByRole('button', { name: 'Send me a code' }).click();
+    await expect(page.getByText('That number doesn’t look right.')).toBeVisible();
+    await page.getByLabel('WhatsApp number').fill('082 123 4567');
+    await page.getByRole('button', { name: 'Send me a code' }).click();
+    await expect(page.getByRole('status')).toContainText('WhatsApp');
+    await page.getByLabel('Code from WhatsApp').fill('123456');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText('You’re signed in.')).toBeVisible();
+    expect(bodies).toEqual([
+      { phone: '+27821234567', create_user: true },
+      { type: 'sms', phone: '+27821234567', token: '123456' }
+    ]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
 });

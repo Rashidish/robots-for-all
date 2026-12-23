@@ -5,6 +5,8 @@
 //   (PE-12): one more try, then the parent's next channel, then only the in-app inbox.
 //   Email (alerts@alerts.robotsforall.org.za, RS-g4a): Cloudflare's alert emails, checked in
 //        intake.ts and recorded as telemetry alerts for the owners (intake_alert).
+//   POST /notify/auth/code  Supabase Auth's Send SMS hook (AP-b4a): an adult's one-time code by
+//        WhatsApp, only while the accounts.whatsapp_code switch is on (auth-code.ts).
 //   GET  /notify/whatsapp  Meta's webhook check (hub.verify_token).
 //   POST /notify/whatsapp  Meta's webhook, signed with the app secret: delivery statuses, the
 //        three reply buttons, the newsletter's "Yes, subscribe" button (NL-a2b), and STOP (that
@@ -13,6 +15,7 @@
 // SMS and email providers are not chosen yet (ADR-0021): those channels report "not set up",
 // which falls back at once, so nothing waits on them.
 import { type AlertEmail, receiveAlertEmail, receiveAlertWebhook } from './intake';
+import { type AuthCodeEnv, receiveAuthCode } from './auth-code';
 import { mailboxOf, receiveInboxEmail } from './inbox';
 import en from '../../../content/i18n/en.json';
 import zu from '../../../content/i18n/zu.json';
@@ -59,7 +62,7 @@ import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type StaffMailDue, staffLowEmail } from './staff';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
-export interface Env extends WhatsAppEnv, CloudflareEnv {
+export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_KEY: string;
   WHATSAPP_APP_SECRET?: string;
@@ -827,6 +830,10 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     if (request.method === 'POST') return whatsappWebhook(request, env, deps);
     return reply(405);
   }
+  if (url.pathname === '/notify/auth/code')
+    return receiveAuthCode(request, env, deps.fetch, (phone) =>
+      rpc<boolean>(env, deps, 'whatsapp_code_may_send', { p_phone: phone })
+    );
   // Cloudflare's alert webhooks (RS-g4b1), recorded like the alert emails.
   if (url.pathname === '/notify/alerts/webhook')
     return receiveAlertWebhook(request, env, (kind, sender, subject) =>

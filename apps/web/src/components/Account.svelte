@@ -17,6 +17,7 @@
   import { type AgeState, type AgeStep, ageStep } from '../account/age-screen';
   import ConfidencePrompt from './ConfidencePrompt.svelte';
   import { inviteFromHash } from '../account/classes';
+  import { normalisePhone } from '../account/parent';
 
   interface Props {
     labels: Record<string, string>;
@@ -36,6 +37,8 @@
     classHelp?: ToolHelp | null;
     /** Where a learner signs in (the age screen's under-18 note, AP-6a). */
     learnerHref?: string;
+    /** Adults may get their code by WhatsApp too (site switch whatsapp_code, AP-b4a). */
+    whatsapp?: boolean;
   }
   let {
     labels,
@@ -47,13 +50,18 @@
     live = false,
     weeklyVoice = null,
     classHelp = null,
-    learnerHref = '/class/'
+    learnerHref = '/class/',
+    whatsapp = false
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   let client: AccountClient | undefined;
   let step = $state<'loading' | 'email' | 'code' | 'signed-in'>('loading');
   let email = $state('');
+  // How the code comes (AP-b4a): by email, or by WhatsApp to `phone` (+27…, once checked).
+  let via = $state<'email' | 'phone'>('email');
+  let phone = $state('');
+  let sentTo = '';
   let code = $state('');
   let displayName = $state('');
   let busy = $state(false);
@@ -154,14 +162,22 @@
       error = t('account_offline');
       return;
     }
+    const number = via === 'phone' ? normalisePhone(phone) : null;
+    if (via === 'phone' && !number) {
+      error = t('account_phone_wrong');
+      return;
+    }
     busy = true;
     error = '';
     message = '';
     void (async () => {
       try {
-        await client?.requestCode(email);
+        if (number) {
+          await client?.requestPhoneCode(number);
+          sentTo = number;
+        } else await client?.requestCode(email);
         step = 'code';
-        message = t('account_code_sent');
+        message = t(number ? 'account_code_sent_whatsapp' : 'account_code_sent');
       } catch (err) {
         // 429: too many codes asked for (the email service's hourly limit). Otherwise the step and
         // status code, so the problem can be found; nothing personal is shown.
@@ -170,7 +186,7 @@
           status === 429
             ? t('account_too_many')
             : status === 400 || status === 422
-              ? t('account_email_wrong')
+              ? t(number ? 'account_phone_wrong' : 'account_email_wrong')
               : `${t('account_code_not_sent')} (code ${status})`;
       } finally {
         busy = false;
@@ -195,7 +211,8 @@
     void (async () => {
       try {
         try {
-          await client?.verifyCode(email, code);
+          if (via === 'phone') await client?.verifyPhoneCode(sentTo, code);
+          else await client?.verifyCode(email, code);
         } catch (err) {
           error =
             err instanceof AccountError && err.status < 500
@@ -251,13 +268,42 @@
     <p>{t('account_loading')}</p>
   {:else if step === 'email'}
     <form onsubmit={sendCode}>
-      <label for="account-email">{t('account_email')}</label>
-      <input id="account-email" type="email" autocomplete="email" required bind:value={email} />
+      {#if via === 'phone'}
+        <label for="account-phone">{t('account_phone')}</label>
+        <input
+          id="account-phone"
+          type="tel"
+          autocomplete="tel"
+          inputmode="tel"
+          aria-describedby="account-phone-hint"
+          required
+          bind:value={phone}
+        />
+        <p class="muted" id="account-phone-hint">{t('account_phone_hint')}</p>
+      {:else}
+        <label for="account-email">{t('account_email')}</label>
+        <input id="account-email" type="email" autocomplete="email" required bind:value={email} />
+      {/if}
       <button class="button" type="submit" disabled={busy}>{t('account_send_code')}</button>
+      {#if whatsapp}
+        <button
+          type="button"
+          class="plain"
+          data-testid="account-via"
+          onclick={() => {
+            via = via === 'phone' ? 'email' : 'phone';
+            error = '';
+          }}
+        >
+          {t(via === 'phone' ? 'account_use_email' : 'account_use_whatsapp')}
+        </button>
+      {/if}
     </form>
   {:else if step === 'code'}
     <form onsubmit={signIn}>
-      <label for="account-code">{t('account_code')}</label>
+      <label for="account-code">
+        {t(via === 'phone' ? 'account_code_whatsapp' : 'account_code')}
+      </label>
       <input
         id="account-code"
         inputmode="numeric"
@@ -268,7 +314,7 @@
       />
       <button class="button" type="submit" disabled={busy}>{t('account_sign_in')}</button>
       <button type="button" class="plain" onclick={() => (step = 'email')}>
-        {t('account_other_email')}
+        {t(via === 'phone' ? 'account_other_phone' : 'account_other_email')}
       </button>
     </form>
   {:else if age === 'paused'}
