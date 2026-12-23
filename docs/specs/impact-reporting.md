@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.33 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.34 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -157,7 +157,7 @@ POPIA treats every learner under 18 as a child: consent comes from a parent or g
 **5.1 Age: a band, never a birth date**
 - **School and club learners:** the grade already gives the age band, so nothing new is asked.
 - **Children in family groups, and learners not in a grade:** the parent chooses a band (5–6, 7–9, 10–12, 13–15, 16–17).
-- **Adults:** an optional band (18–24, 25–34, 35–49, 50+), chosen by the adult. The existing "18 or older" tick stays.
+- **Adults:** an optional band (18–24, 25–34, 35–49, 50+), chosen by the adult. The existing "18 or older" tick stays. Once an adult answers the neutral age screen (access and profile AP-6a, behind `adult_age_screen`), the band is worked out from the kept birth year and month instead, at once and before every nightly stats run, so it stays right as they get older (AP-b3, migration 0395); the year and month never reach a report.
 
 **5.2 Gender: required at enrolment, for everyone (owner decision, 2026-11-29)**
 - **One question on the existing enrolment forms**, answered once, so there's no separate admin step and every report covers every user:
@@ -330,3 +330,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.31 | 2026-12-21 | IR-7b2b1 built (IR-35): Reports → *Where active users are* shows South Africa's nine provinces shaded by active users in the month, read from `place_cells` split by region (the same minimum and merging into "other"); a province under the minimum or merged shows grey with *fewer than 10 or not known*, never a number; every province also listed in words. Outlines from Natural Earth's 1:10m admin-1 provinces (public domain), simplified to about a pixel, no words, in `apps/admin/src/lib/za-provinces.ts` (made by `scripts/za-provinces.py`). Site points, foundation centres' suburbs and the public country split stay in IR-7b2b2 |
 | 0.33 | 2026-12-21 | IR-8c2 built (IR-40): the chip check on live connections. The AI Lab's sensor sender (`rfa_ai.py`) prints the I2C addresses on the board's pins once a connection (`rfa-i2c:64,112`, numbers only). The phone matches them to a published robot profile's `detect` addresses: all of them, the most specific profile, none on a tie. It queues the connection with that profile and `confirmed`. `count_boards` (migration 0352) now takes a profile on a connection only when it is confirmed; such a note joins the month's distinct pairs only, never an expansion flash or a second connection. No profile lists chip addresses yet, so nothing is confirmed until a chip-driven board is added (EL-j3). |
 | 0.32 | 2026-12-21 | IR-7b2b3 built (IR-35): `active_users_place` and `devices_active` may go on the public page split by kind, which for them is the country's two-letter code (`COUNTRY_KIND_MEASURES`); the page heads them *by country* and names each country in the page's language with `Intl.DisplayNames` (isiZulu included), so there is no country list to translate; a key that isn't two letters fails the build and is left out when publishing |
+| 0.34 | 2026-12-23 | AP-b3 built (access and profile AP-6a): an adult who answered the age screen gets the age band worked out from the kept birth year and month (§5.1, migration 0395), refreshed before every nightly stats run; the age_band split covers them as before |
