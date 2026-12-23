@@ -58,6 +58,8 @@
   let remoteBuilds = $state(0);
   // EV-k3e: hackathons the learner can take part in (pick a strength, see their team).
   let hackathons = $state<readonly string[]>([]);
+  // The learner's robot name (access AP-12, AP-c1): with their pictures, sign-in on any phone.
+  let robotName = $state<string | null>(null);
   // EV-ME-a: the learner's events on now, each with the team's next slot (My event, EV-80).
   let myEvents = $state<readonly MyEventSummary[]>([]);
   // The Continue card: the lesson last opened on this phone, if any.
@@ -297,6 +299,17 @@
     } catch {
       // Offline: the programme shows next time.
     }
+    try {
+      const res = await fetch('/db/rest/v1/rpc/my_robot_name', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${me.token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      const name: unknown = res.ok ? await res.json() : null;
+      robotName = typeof name === 'string' ? name : null;
+    } catch {
+      // Offline: shown next time.
+    }
     // Remote build challenges the learner's team can hand in to (SUB-4d2); none when off.
     try {
       const res = await fetch('/db/rest/v1/rpc/my_remote_builds', {
@@ -482,6 +495,11 @@
       <h2><span aria-hidden="true">{emoji(me.avatar)}</span> {t('learner_hello')} {me.nickname}</h2>
       <p>{t('learner_home_subtitle')}</p>
     </section>
+    {#if robotName}
+      <p class="muted robot-name">
+        {t('learner_robot_yours').replace('{name}', robotName)}
+      </p>
+    {/if}
     {#each paths as path (path.id)}
       <section class="card group-path" aria-labelledby={`group-path-${path.id}`}>
         <span class="muted">{t('learner_group_path')}</span>

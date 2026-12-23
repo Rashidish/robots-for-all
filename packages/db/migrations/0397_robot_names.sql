@@ -97,6 +97,23 @@ $$;
 revoke all on function public.learner_robot_name(uuid) from public, anon;
 grant execute on function public.learner_robot_name(uuid) to authenticated;
 
+/** A parent's or guardian's own children's robot names (Grade R to 2 have none yet). */
+create function public.my_children_robot_names()
+returns table (learner_id uuid, robot_name text)
+language plpgsql stable security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_adult();
+  return query
+    select l.id, l.robot_name
+      from public.learner_guardians g join public.learners l on l.id = g.learner_id
+     where g.user_id = public.current_adult() and l.robot_name is not null;
+end
+$$;
+revoke all on function public.my_children_robot_names() from public, anon;
+grant execute on function public.my_children_robot_names() to authenticated;
+
 /**
  * For the sign-in service: the learner with this robot name, if they may sign in now (the record
  * consent and a parent or guardian not locked), with what is needed to check the PIN.

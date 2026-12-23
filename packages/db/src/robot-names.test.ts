@@ -7,7 +7,6 @@ const TEACHER = '00000000-0000-4000-8000-000000000011';
 const PARENT = '00000000-0000-4000-8000-000000000021';
 const STRANGER = '00000000-0000-4000-8000-000000000022';
 let t: TestDb;
-let code: string;
 let learner: string;
 let enrol = '';
 
@@ -49,13 +48,11 @@ beforeEach(async () => {
     ])
   );
   const c = await one(
-    t.as<{ enrol_token: string; class_code: string }>(
-      TEACHER,
-      `select enrol_token, class_code from public.classes where id = $1`,
-      [cls]
-    )
+    t.as<{ enrol_token: string }>(TEACHER, `select enrol_token from public.classes where id = $1`, [
+      cls
+    ])
   );
-  code = c.class_code;
+
   enrol = c.enrol_token;
   ({ id: learner } = await one(
     t.as<{ id: string }>(
@@ -116,6 +113,10 @@ describe('robot names (AP-c1, migration 0397)', () => {
         t.as<{ n: string }>(TEACHER, `select public.learner_robot_name($1) as n`, [learner])
       )
     ).toEqual({ n: name });
+    expect(
+      await t.as(PARENT, `select learner_id, robot_name from public.my_children_robot_names()`)
+    ).toEqual([{ learner_id: learner, robot_name: name }]);
+    expect(await t.as(STRANGER, `select * from public.my_children_robot_names()`)).toEqual([]);
     await expect(t.as(STRANGER, `select public.learner_robot_name($1)`, [learner])).rejects.toThrow(
       /teacher, coach or parent/
     );

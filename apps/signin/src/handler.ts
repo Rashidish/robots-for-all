@@ -4,6 +4,9 @@
 //   POST /signin/pin     {class_code, learner, pin, choose?}
 //        checks the picture PIN (or sets a first one) and returns a 30-day learner session
 //   POST /signin/card    {secret}   a printed QR sign-in card (events): the same session
+//   POST /signin/robot   {robot_name, pin}   a robot name and the picture PIN, on any phone
+//                                   (access AP-12): the same session; a first PIN is still
+//                                   chosen with the class code, never by robot name alone
 //   POST /signin/as      {learner}  "Learn as <child>" on a parent's own phone, or a personal
 //                                   learner's own session (family spec FF-4, FP-4): with the
 //                                   adult's own session; the database checks they're the guardian
@@ -101,7 +104,11 @@ interface SignInRow {
 export async function handle(request: Request, env: Env, deps: Deps): Promise<Response> {
   const { pathname } = new URL(request.url);
   if (request.method !== 'POST') return reply(405, { message: 'POST only' });
-  if (!['/signin/roster', '/signin/pin', '/signin/card', '/signin/as'].includes(pathname)) {
+  if (
+    !['/signin/roster', '/signin/pin', '/signin/card', '/signin/as', '/signin/robot'].includes(
+      pathname
+    )
+  ) {
     return reply(404, { message: 'not found' });
   }
   let body: Record<string, unknown>;
@@ -112,6 +119,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   }
   if (pathname === '/signin/card') return card(request, body, env, deps);
   if (pathname === '/signin/as') return learnAs(request, body, env, deps);
+  if (pathname === '/signin/robot') return robot(request, body, env, deps);
   const code = typeof body['class_code'] === 'string' ? body['class_code'].replace(/\s/g, '') : '';
   if (!CODE.test(code)) return reply(400, { message: 'class code' });
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
@@ -251,6 +259,63 @@ async function learnAs(
       { learner_id: string; nickname: string; avatar: string; session_version: number }[] | null
   )?.[0];
   if (!row) return reply(403, { message: 'not your child' });
+  await countPlace(request, env, deps, row.learner_id);
+  const session = await learnerToken(
+    env.SUPABASE_JWT_SECRET,
+    row.learner_id,
+    row.session_version,
+    Math.floor(deps.now() / 1000)
+  );
+  return reply(200, {
+    token: session.token,
+    expires_at: session.expiresAt,
+    learner: { id: row.learner_id, nickname: row.nickname, avatar: row.avatar }
+  });
+}
+
+const ROBOT = /^[A-Za-z]{3,12}-[0-9]{4}$/;
+
+/**
+ * A robot name and the picture PIN (access AP-12, AP-c1): rate-limited by address and by name;
+ * the same 5-try lockout as the class sign-in. A learner with no PIN yet chooses one with the
+ * class code first, so a robot name alone never sets a PIN.
+ */
+async function robot(
+  request: Request,
+  body: Record<string, unknown>,
+  env: Env,
+  deps: Deps
+): Promise<Response> {
+  const name = typeof body['robot_name'] === 'string' ? body['robot_name'].trim() : '';
+  const pin = body['pin'];
+  if (!ROBOT.test(name) || !validPin(pin)) return reply(400, { message: 'robot name and pin' });
+  const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  for (const [limiter, key] of [
+    [env.BY_ADDRESS, `a:${address}`],
+    [env.BY_CLASS, `r:${name.toLowerCase()}`]
+  ] as const) {
+    if (limiter && !(await limiter.limit({ key })).success) {
+      return reply(429, { message: 'too many tries' });
+    }
+  }
+  const rows = await rpc<SignInRow[]>(env, deps, 'learner_for_robot_sign_in', {
+    p_robot_name: name
+  });
+  if (rows === null) return reply(502, { message: 'try again' });
+  const row = rows[0];
+  // The same answer as a wrong PIN, so a robot name can't be tested on its own.
+  if (!row) return reply(401, { message: 'wrong name or pin' });
+  if (row.locked_until && Date.parse(row.locked_until) > deps.now()) {
+    return reply(423, { message: 'locked', until: row.locked_until });
+  }
+  if (row.pin_hash === null) return reply(409, { message: 'choose a pin with your class' });
+  const ok = await checkPin(pin, row.learner_id, row.pin_hash);
+  const allowed = await rpc<boolean>(env, deps, 'record_pin_attempt', {
+    p_learner: row.learner_id,
+    p_ok: ok
+  });
+  if (allowed === false) return reply(423, { message: 'locked' });
+  if (!ok) return reply(401, { message: 'wrong name or pin' });
   await countPlace(request, env, deps, row.learner_id);
   const session = await learnerToken(
     env.SUPABASE_JWT_SECRET,

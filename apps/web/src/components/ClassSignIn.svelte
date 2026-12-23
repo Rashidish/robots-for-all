@@ -1,7 +1,8 @@
 <script lang="ts">
   // A class's learners and how they sign in (M5 step 5c, ADR-0013), for its teachers and coaches:
   // who has chosen their secret pictures, who is locked after 5 wrong tries, a one-tap PIN reset
-  // (the learner chooses new pictures), "sign out everywhere", and QR sign-in cards for events.
+  // (the learner chooses new pictures), "sign out everywhere", QR sign-in cards for events, and
+  // each learner's robot name when the teacher asks for it (access AP-12, AP-c1).
   // Card secrets live only in this page until printed; the database keeps their hashes.
   import type { AccountClient } from '../account/client';
   import { AVATARS } from '../account/enrol';
@@ -27,6 +28,7 @@
   let cards = $state<{ nickname: string; avatar: string; qr: string }[]>([]);
   let busy = $state(false);
   let message = $state('');
+  let robotNames = $state<Record<string, string | null>>({});
   let error = $state('');
 
   async function load() {
@@ -58,6 +60,14 @@
     run(async () => {
       await client.rpc('revoke_learner_sessions', { p_learner: l.learner_id });
       message = `${t('signin_signed_out')} ${l.nickname}`;
+    });
+
+  const showRobotName = (l: Status) =>
+    run(async () => {
+      const name = await client.rpc<string | null>('learner_robot_name', {
+        p_learner: l.learner_id
+      });
+      robotNames = { ...robotNames, [l.learner_id]: name };
     });
 
   const makeCards = () => {
@@ -129,7 +139,17 @@
             >
               {t('signin_sign_out_everywhere')}
             </button>
+            {#if !(l.learner_id in robotNames)}
+              <button type="button" class="plain" disabled={busy} onclick={() => showRobotName(l)}>
+                {t('signin_show_robot_name')}
+              </button>
+            {/if}
           </span>
+          {#if l.learner_id in robotNames}
+            <span class="robot">
+              {robotNames[l.learner_id] ?? t('signin_no_robot_name')}
+            </span>
+          {/if}
         </li>
       {/each}
     </ul>
