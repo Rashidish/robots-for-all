@@ -5,7 +5,10 @@
   // at the event (one vote per pass, never for their own team's stand); judges score each stand
   // with the organiser's rubric; the organiser adds stands and criteria, opens the vote and
   // publishes. The database checks every change. Medal bands (EV-87, EV-SF-a; migration 0411):
-  // the organiser sets the bands on the final mark and whether results show bands only.
+  // the organiser sets the bands on the final mark and whether results show bands only. The
+  // project rubric (EV-88, EV-SF-b1; migration 0412): the organiser starts from the template or
+  // their own criteria and weighs them, and chooses the judges' average or moderated marks; the
+  // head judge moderates and locks.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
@@ -15,12 +18,17 @@
     type Exhibition,
     maxMark,
     mayVoteFor,
+    moderationPayload,
     peoplesChoice,
+    percent,
     ranked,
+    rubricTemplate,
     scoreForm,
     scorePayload,
     type Stand,
-    type VotingPass
+    type VotingPass,
+    weighted,
+    weightPayload
   } from '../competitions/exhibition';
   import { dbCall } from '../competitions/tickets';
 
@@ -42,6 +50,9 @@
   let crit = $state({ name: '', max: '5' });
   let bands = $state(bandForm([]));
   let bandsOnly = $state(false);
+  let weights = $state<Record<string, string>>({});
+  let mode = $state<'average' | 'moderated'>('average');
+  let moderation = $state<Record<string, string>>({});
 
   const top = $derived(ranked(ex?.stands ?? []));
   const choice = $derived(peoplesChoice(ex?.stands ?? []));
@@ -63,6 +74,19 @@
       scores = Object.fromEntries(e.stands.map((s) => [s.id, scoreForm(s, e.criteria)]));
       bands = bandForm(e.bands ?? []);
       bandsOnly = e.bands_only ?? false;
+      weights = Object.fromEntries(
+        e.criteria.map((c) => [
+          c.id,
+          c.weight === null || c.weight === undefined ? '' : String(c.weight)
+        ])
+      );
+      mode = e.rubric_mode ?? 'average';
+      moderation = Object.fromEntries(
+        e.stands.map((s) => [
+          s.id,
+          s.moderated === null || s.moderated === undefined ? '' : String(Number(s.moderated))
+        ])
+      );
       passes =
         signedIn && e.voting_open
           ? ((await client.rpc<VotingPass[] | null>('my_stand_votes', { p_comp: id })) ?? [])
@@ -149,6 +173,30 @@
     );
   }
 
+  async function saveWeight(criterion: string) {
+    const w = weightPayload(weights[criterion] ?? '');
+    if (w === undefined) {
+      error = t('comp_rub_weight_bad');
+      return;
+    }
+    await run(
+      () => client.rpc('save_criterion_weight', { p_comp: id, p_id: criterion, p_weight: w }),
+      t('comp_rub_weight_saved')
+    );
+  }
+
+  async function moderate(stand: string, clear: boolean) {
+    const p = clear ? null : moderationPayload(moderation[stand] ?? '');
+    if (!clear && p === null) {
+      error = t('comp_rub_moderate_bad');
+      return;
+    }
+    await run(
+      () => client.rpc('moderate_stand', { p_stand: stand, p_percent: p }),
+      t('comp_rub_moderated_saved')
+    );
+  }
+
   onMount(() => {
     const asked = new URLSearchParams(window.location.search).get('c') ?? '';
     if (!/^[0-9a-f-]{36}$/.test(asked)) {
@@ -169,6 +217,7 @@
       <p class="muted">{t('comp_exh_off')}</p>
     {:else}
       {#if ex.voting_open}<p class="card">{t('comp_exh_voting_open')}</p>{/if}
+      {#if ex.locked}<p class="card" data-testid="rub-locked">{t('comp_rub_locked')}</p>{/if}
 
       {#if showResults && (top.length || choice.length || banded.length)}
         <section class="card" aria-labelledby="exh-results-title" data-testid="exh-results">
@@ -178,7 +227,12 @@
             <ol class="plain">
               {#each top as r (r.stand.id)}
                 <li>
-                  {r.place}. {r.stand.name} · {r.stand.mark} / {maxMark(ex.criteria)}
+                  {r.place}. {r.stand.name} ·
+                  {#if ex.rubric_on && r.stand.final !== null && r.stand.final !== undefined}
+                    {percent(r.stand.final)}
+                  {:else}
+                    {r.stand.mark} / {maxMark(ex.criteria)}
+                  {/if}
                   {#if r.stand.band}<span>· <strong>{bandName(r.stand.band)}</strong></span>{/if}
                 </li>
               {/each}
@@ -231,7 +285,7 @@
                 </div>
               {/if}
 
-              {#if ex.can_judge && ex.criteria.length && !ex.published && scores[s.id]}
+              {#if ex.can_judge && ex.criteria.length && !ex.published && !ex.locked && scores[s.id]}
                 <form class="scores" onsubmit={(e) => saveScores(e, s)}>
                   <fieldset>
                     <legend>{t('comp_exh_your_scores')}</legend>
@@ -271,6 +325,57 @@
       {/if}
       {#if ex.voting_open && !passes.length}
         <p class="muted">{t('comp_exh_vote_how')}</p>
+      {/if}
+
+      {#if ex.can_moderate && ex.stands.length}
+        <section class="card" aria-labelledby="rub-head-title" data-testid="rub-head">
+          <h3 id="rub-head-title">{t('comp_rub_head')}</h3>
+          <p class="muted">{t('comp_rub_head_about')}</p>
+          <ul class="plain">
+            {#each ex.stands as s (s.id)}
+              <li class="moderate">
+                <p>
+                  <strong>{s.name}</strong> · {t('comp_rub_computed')}:
+                  {s.computed === null || s.computed === undefined ? '–' : percent(s.computed)}
+                  ({s.judges ?? 0}
+                  {t('comp_rub_judges')}) · {t('comp_rub_final')}: {percent(s.final) || '–'}
+                </p>
+                {#if ex.rubric_mode === 'moderated' && !ex.locked && (s.judges ?? 0) > 0}
+                  <form
+                    onsubmit={(e) => {
+                      e.preventDefault();
+                      void moderate(s.id, false);
+                    }}
+                  >
+                    <label class="field">
+                      {t('comp_rub_moderated')}
+                      <input inputmode="decimal" maxlength="6" bind:value={moderation[s.id]} />
+                    </label>
+                    <div class="actions">
+                      <button type="submit" disabled={busy}>{t('comp_rub_moderate_save')}</button>
+                      {#if s.moderated !== null && s.moderated !== undefined}
+                        <button type="button" disabled={busy} onclick={() => moderate(s.id, true)}>
+                          {t('comp_rub_moderate_clear')}
+                        </button>
+                      {/if}
+                    </div>
+                  </form>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+          <button
+            type="button"
+            disabled={busy}
+            onclick={() =>
+              run(
+                () => client.rpc('lock_stand_results', { p_comp: id, p_on: !ex?.locked }),
+                ex?.locked ? t('comp_rub_unlocked_done') : t('comp_rub_locked_done')
+              )}
+          >
+            {ex.locked ? t('comp_rub_unlock') : t('comp_rub_lock')}
+          </button>
+        </section>
       {/if}
 
       {#if ex.can_edit}
@@ -338,6 +443,21 @@
               {#each ex.criteria as c (c.id)}
                 <li class="row-item">
                   {c.name} (0–{c.max_points})
+                  {#if ex.rubric_on && !ex.locked}
+                    <label class="weight">
+                      {t('comp_rub_weight')}
+                      <input
+                        type="number"
+                        min="1"
+                        max="100"
+                        inputmode="numeric"
+                        bind:value={weights[c.id]}
+                      />
+                    </label>
+                    <button type="button" disabled={busy} onclick={() => saveWeight(c.id)}>
+                      {t('comp_rub_weight_save')}
+                    </button>
+                  {/if}
                   <button
                     type="button"
                     disabled={busy}
@@ -352,6 +472,50 @@
                 </li>
               {/each}
             </ul>
+          {/if}
+          {#if ex.rubric_on}
+            {#if ex.criteria.length && !weighted(ex.criteria)}
+              <p class="muted">{t('comp_rub_weights_missing')}</p>
+            {/if}
+            {#if !ex.criteria.length}
+              <p class="muted">{t('comp_rub_template_about')}</p>
+              <button
+                type="button"
+                disabled={busy}
+                data-testid="rub-template"
+                onclick={() =>
+                  run(
+                    () =>
+                      client.rpc('save_project_rubric', {
+                        p_comp: id,
+                        p_criteria: rubricTemplate(t)
+                      }),
+                    t('comp_rub_template_saved')
+                  )}
+              >
+                {t('comp_rub_use_template')}
+              </button>
+            {/if}
+            {#if !ex.locked}
+              <form
+                onsubmit={(e) => {
+                  e.preventDefault();
+                  void run(
+                    () => client.rpc('set_rubric_mode', { p_comp: id, p_mode: mode }),
+                    t('comp_rub_mode_saved')
+                  );
+                }}
+              >
+                <label class="field">
+                  {t('comp_rub_mode')}
+                  <select bind:value={mode}>
+                    <option value="average">{t('comp_rub_mode_average')}</option>
+                    <option value="moderated">{t('comp_rub_mode_moderated')}</option>
+                  </select>
+                </label>
+                <button type="submit" disabled={busy}>{t('comp_rub_mode_save')}</button>
+              </form>
+            {/if}
           {/if}
           <form onsubmit={addCriterion}>
             <label class="field">
@@ -463,6 +627,13 @@
   }
   .bands dd {
     margin: 0 0 var(--space-2);
+  }
+  .weight input {
+    width: 6rem;
+  }
+  .moderate {
+    border-block-end: 1px solid var(--color-border);
+    padding-block: var(--space-2);
   }
   .row-item {
     display: flex;

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.70 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail
+> **Version:** 5.71 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -334,6 +334,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B605 | **Evaluation passes** (AP-b6a; staging, an owner with MFA): in the back office, *Evaluation passes* → issue a pass for a test person and organisation for 7 days; copy the link (it is not shown again). On a cheap Android phone that has never used the site, open the link: *Welcome, …* shows, the address bar no longer shows the code, and every page has the *Evaluation* strip at the top with the person, organisation and end date. Open the 6th lesson and a world past the first five: they open whole. Check the list in the back office: the opening is counted today. Revoke the pass; the next day (or after clearing the phone's last check) the strip goes and the gate is back. Open the link again: *This pass has ended or was revoked*. With TalkBack on, the strip and *End evaluation* are read. |
 | B606 | **Guided tour and sample report** (AP-b6b; a phone with an evaluation pass open): tap *Take the guided tour*. Can someone who has never seen the platform follow the stops in half an hour and say what each is for? On the *Sample impact report*, is it plain at a glance that every figure is made up, so nobody could quote it as real? Is a stop missing that a funder would ask about? |
 | B601 | **New-device notices** (AP-c3a; staging, a learner with a parent account): sign the learner in on one phone, then on a second phone (or another browser). Does the parent's inbox show one notice naming only the nickname, and none for the first phone or a second sign-in on the same one? On a cheap Android phone, does a sign-in still work with the browser's storage cleared or blocked? Tap through 20 wrong PINs on one phone across different robot names: are further tries refused for a minute? |
+| B607 | **Project judging rubric** (EV-SF-b1; a science teacher and two judges on cheap phones): as the organiser, tap *Use the project rubric*. Are the six criteria and their weights right for a school science fair, and do the names read well? Have two judges score three projects; as the head judge, choose moderated marks, moderate one project and lock: do the final marks and medal bands match a hand calculation, and does judging stop until you unlock? Does it read well at 360 px and with a screen reader? | |
 | B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
@@ -829,6 +830,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.65 | 2026-12-23 | B584: slot notices to the team's adults (EV-ME-c1, c2) |
 | 5.68 | 2026-12-23 | B605: evaluation passes (AP-b6a) |
 | 5.69 | 2026-12-23 | B606: guided tour and sample report (AP-b6b) |
+| 5.71 | 2026-12-24 | B607: project judging rubric (EV-SF-b1) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
 | 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |

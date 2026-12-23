@@ -5,13 +5,17 @@ import {
   DEFAULT_MEDAL_BANDS,
   EXHIBITION_LIMITS,
   MEDAL_BANDS,
-  type MedalBand
+  type MedalBand,
+  PROJECT_RUBRIC,
+  type RubricMode
 } from '../../../../packages/events/src/blocks';
 
 export interface Criterion {
   id: string;
   name: string;
   max_points: number;
+  /** The criterion's weight with the project rubric on (EV-88), or null. */
+  weight?: number | null;
 }
 export interface Stand {
   id: string;
@@ -24,6 +28,11 @@ export interface Stand {
   mark: number | null;
   judges: number | null;
   votes: number | null;
+  /** The final mark as a percentage (EV-88), shown like the mark (and to head judges). */
+  final?: number | null;
+  /** To head judges only: the judges' mark and the moderated one, as percentages. */
+  computed?: number | null;
+  moderated?: number | null;
   /** The stand's medal band once results show (EV-87), or null. */
   band: MedalBand | null;
   /** The signed-in judge's own scores, criterion id to points. */
@@ -43,6 +52,12 @@ export interface Exhibition {
   bands: Band[];
   /** Results show bands only: the marks go to the organiser alone. */
   bands_only: boolean;
+  /** The project rubric (EV-88): on, how the final mark is worked out, locked by the head judge. */
+  rubric_on?: boolean;
+  rubric_mode?: RubricMode;
+  locked?: boolean;
+  /** The signed-in adult is a head judge here (moderates and locks). */
+  can_moderate?: boolean;
   criteria: Criterion[];
   stands: Stand[];
   teams: { id: string; name: string }[];
@@ -87,14 +102,21 @@ export function scorePayload(
   return out;
 }
 
-/** Stands by mark, highest first, each with its place (stands with equal marks share one). */
+/** What a stand is ranked by: its final mark when there is one (EV-88), else its mark. */
+const rankMark = (s: Stand): number | null =>
+  s.final !== undefined && s.final !== null ? Number(s.final) : s.mark;
+
+/**
+ * Stands by final mark (or mark), highest first, each with its place (stands with equal marks
+ * share one).
+ */
 export function ranked(stands: readonly Stand[]): { stand: Stand; place: number }[] {
   const sorted = [...stands]
-    .filter((s) => s.mark !== null && (s.judges ?? 0) > 0)
-    .sort((a, b) => (b.mark ?? 0) - (a.mark ?? 0) || a.name.localeCompare(b.name));
+    .filter((s) => s.mark !== null && rankMark(s) !== null && (s.judges ?? 0) > 0)
+    .sort((a, b) => (rankMark(b) ?? 0) - (rankMark(a) ?? 0) || a.name.localeCompare(b.name));
   return sorted.map((stand) => ({
     stand,
-    place: sorted.findIndex((x) => x.mark === stand.mark) + 1
+    place: sorted.findIndex((x) => rankMark(x) === rankMark(stand)) + 1
   }));
 }
 
@@ -150,3 +172,38 @@ export function byBand(
     }))
     .filter((g) => g.stands.length > 0);
 }
+
+/**
+ * The project rubric template's criteria to save (EV-88), named in the reader's language by
+ * `name(key)`.
+ */
+export const rubricTemplate = (name: (key: string) => string) =>
+  PROJECT_RUBRIC.map((c) => ({
+    name: name(`comp_rub_c_${c.key}`),
+    max_points: c.max_points,
+    weight: c.weight
+  }));
+
+/** Whether every criterion has a weight, so marks are weighted. */
+export const weighted = (criteria: readonly Criterion[]): boolean =>
+  criteria.length > 0 && criteria.every((c) => typeof c.weight === 'number');
+
+/** A typed weight, 1 to 100, or null (blank takes the weight away); undefined when it's wrong. */
+export function weightPayload(typed: string | number | null): number | null | undefined {
+  const v = String(typed ?? '').trim();
+  if (v === '') return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 1 && n <= 100 ? n : undefined;
+}
+
+/** A typed moderated mark, 0 to 100 with at most two decimals, or null when it's wrong. */
+export function moderationPayload(typed: string | number | null): number | null {
+  const v = String(typed ?? '').trim();
+  if (v === '' || !/^\d{1,3}([.,]\d{1,2})?$/.test(v)) return null;
+  const n = Number(v.replace(',', '.'));
+  return n >= 0 && n <= 100 ? n : null;
+}
+
+/** A percentage for showing: up to one decimal. */
+export const percent = (n: number | null | undefined): string =>
+  n === null || n === undefined ? '' : `${Math.round(Number(n) * 10) / 10}%`;

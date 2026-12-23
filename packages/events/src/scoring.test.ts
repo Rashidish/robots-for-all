@@ -5,7 +5,10 @@ import {
   fieldDrawV2,
   medalBandsSettings,
   missionSheet,
+  PROJECT_RUBRIC,
+  projectRubricSettings,
   roundTimer,
+  rubricPercent,
   type Sheet
 } from './blocks';
 import { fieldsOf, parseSettings, readFields } from './forms';
@@ -250,5 +253,36 @@ describe('medal bands (EV-87)', () => {
         { kind: 'gold', min: 70 }
       ])
     ).toBe(false);
+  });
+});
+
+describe('the project rubric (EV-88)', () => {
+  it('has six criteria in the template, weights adding up to 100', () => {
+    expect(PROJECT_RUBRIC).toHaveLength(6);
+    expect(PROJECT_RUBRIC.reduce((a, c) => a + c.weight, 0)).toBe(100);
+    const criteria = PROJECT_RUBRIC.map((c) => ({
+      name: c.key,
+      max_points: c.max_points,
+      weight: c.weight
+    }));
+    expect(projectRubricSettings.safeParse({ criteria, mode: 'average' }).success).toBe(true);
+    expect(projectRubricSettings.safeParse({ criteria, mode: 'best' }).success).toBe(false);
+    expect(
+      projectRubricSettings.safeParse({ criteria: [...criteria, criteria[0]], mode: 'average' })
+        .success
+    ).toBe(false);
+  });
+
+  it("weighs the judges' averages as the database does", () => {
+    const method = { id: 'm', max_points: 10, weight: 75 };
+    const poster = { id: 'p', max_points: 20, weight: 25 };
+    const criteria = [method, poster];
+    const scores = [
+      { m: 8, p: 20 },
+      { m: 6, p: 10 }
+    ];
+    expect(rubricPercent(criteria, scores)).toBe(71.25);
+    expect(rubricPercent([method, { ...poster, weight: null }], scores)).toBe(73.33);
+    expect(rubricPercent(criteria, [])).toBeNull();
   });
 });
