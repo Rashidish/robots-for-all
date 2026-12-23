@@ -805,7 +805,7 @@ export async function writeWeek(env: Env, deps: Deps, now = new Date()): Promise
 /**
  * *Listen* on the weekly question (VO-d2c): the reviewed recording of exactly its words, sent in
  * the service window the tap opened; else a line saying there is none yet. Nothing for another
- * number or message, or while voice for parents is off for the parent (migration 0399).
+ * number or message, or while voice for parents is off for the parent (migration 0400).
  */
 export async function sendVoiceNote(env: Env, deps: Deps, phone: string, messageId: string) {
   const note = await rpc<{ voice: boolean; body?: string; language?: string } | null>(
