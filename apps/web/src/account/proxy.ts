@@ -647,6 +647,15 @@ export const RPC = new Set([
   'my_event',
   'event_on_deck_teams',
   'set_on_deck_teams',
+  // EV-ME-b: reminders to the learner in the app and their inbox (migration 0402).
+  'my_event_reminders',
+  'my_event_notices',
+  'read_my_event_notices',
+  // EV-ME-c1: notices to the team's adults, the day-before times (migration 0403).
+  'event_day_before_times',
+  'set_event_day_before_times',
+  'my_event_slot_notices',
+  'set_event_slot_notices',
   // EV-k3e: the hackathon block (migration 0300).
   'event_hackathon',
   'events_with_hackathon',

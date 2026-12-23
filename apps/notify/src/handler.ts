@@ -45,6 +45,7 @@ import { type DormantDue, dormantBody } from './dormancy';
 import { type Email, sendEmail } from './email';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
 import { type RoomReportDue, roomReportEmail } from './room-report';
+import { type SlotMailDue, slotEmail } from './slot-mail';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import { type DigestDue, digestEmail } from './funders-digest';
 import {
@@ -271,6 +272,16 @@ export async function queueLiveReminders(env: Env, deps: Deps): Promise<number> 
  */
 export async function queueTeamNotes(env: Env, deps: Deps): Promise<number> {
   return (await rpc<number>(env, deps, 'event_team_queue_notes', {})) ?? 0;
+}
+
+/**
+ * A team's slot notices to its adults (event builder EV-82, EV-ME-c1): the database writes *On
+ * deck* and *You're next* for teams of events that are on, and from 16:00 the day-before notice,
+ * to the team's teachers, coaches and parents' in-app inboxes, once each. Inbox only for now
+ * (email with EV-ME-c2); never to a learner. Returns how many day-before notes were written.
+ */
+export async function queueSlotNotes(env: Env, deps: Deps): Promise<number> {
+  return (await rpc<number>(env, deps, 'event_slot_queue_notes', {})) ?? 0;
 }
 
 /** The cron job: send what is due and report each result. Returns how many were sent. Nothing
@@ -523,6 +534,32 @@ export async function sendRoomReportMail(env: Env, deps: Deps): Promise<number> 
     due,
     (d) => send({ to: d.email, ...roomReportEmail(d, admin) }),
     (d) => rpc(env, deps, 'room_report_mailed', { p_id: d.id })
+  );
+}
+
+/**
+ * A team's slot notices by email (EV-82, EV-ME-c2): each fresh notice in an adult's inbox goes to
+ * their account's own email once, in their language's words, unless they turned email off. One
+ * that can't be read is marked sent and skipped. Returns how many were sent.
+ */
+export async function sendSlotMail(env: Env, deps: Deps): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const due = await rpc<SlotMailDue[]>(env, deps, 'event_slot_mail_due', {
+    p_limit: MAIL_PER_RUN
+  });
+  const send = deps.email ?? (() => sendEmail(env));
+  const mark = (d: SlotMailDue) => rpc(env, deps, 'event_slot_mail_sent', { p_id: d.id });
+  return drainMail(
+    due,
+    async (d) => {
+      const mail = slotEmail(d, site, (key) => words(d.language, key));
+      if (!mail) {
+        await mark(d);
+        return { ok: false, final: true, error: 'unreadable note' };
+      }
+      return send({ to: d.email, ...mail });
+    },
+    mark
   );
 }
 

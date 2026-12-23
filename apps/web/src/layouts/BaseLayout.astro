@@ -6,6 +6,7 @@ import JuniorFrame from '../components/JuniorFrame.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import UpdateNotice from '../components/UpdateNotice.astro';
+import EventReminders from '../components/EventReminders.astro';
 import UseCounts from '../components/UseCounts.astro';
 import { localHref, m, pageLang } from '../i18n';
 import { basePath, siteLanguages } from '../site-languages';
@@ -87,6 +88,7 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     {!bare && !junior && <SiteFooter />}
     {!bare && !junior && bottomNav && <BottomNav />}
     {!bare && <UpdateNotice />}
+    {!bare && !junior && <EventReminders />}
     {featureOn('use_counts') && <UseCounts />}
   </body>
 </html>

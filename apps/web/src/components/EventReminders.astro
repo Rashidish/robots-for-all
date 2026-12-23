@@ -1,0 +1,92 @@
+---
+// Event builder EV-81 (EV-ME-b): the banner for a learner's event reminders, *On deck* and
+// *You're next*, on any page but the Junior screens (their one way out is Home, and their page
+// budget is tight). Hidden until a reminder comes; it asks only when this phone noted a learner
+// with an event on (competitions/events-on.ts).
+import { m } from '../i18n';
+---
+
+<div
+  class="reminder"
+  role="alert"
+  data-event-reminder
+  data-testid="event-reminder"
+  data-on-deck={m.learner_reminder_on_deck({ event: '{event}', table: '{table}', run: '{run}' })}
+  data-next={m.learner_reminder_next({ event: '{event}', table: '{table}', run: '{run}' })}
+  data-sound-off={m.learner_reminder_sound_off()}
+  data-sound-on={m.learner_reminder_sound_on()}
+  hidden
+>
+  <p data-reminder-text></p>
+  <div class="actions">
+    <a class="button" href="/competitions/my-event/" data-reminder-link>
+      {m.learner_my_event_open()}
+    </a>
+    <button type="button" class="quiet" data-reminder-sound></button>
+    <button type="button" class="quiet" data-reminder-close>
+      {m.learner_reminder_close()}
+    </button>
+  </div>
+</div>
+
+<script>
+  import { anyEventsOn } from '../competitions/events-on';
+  import { startReminders } from '../competitions/reminders-start';
+
+  const box = document.querySelector<HTMLElement>('[data-event-reminder]');
+  let on = false;
+  try {
+    on = !!box && anyEventsOn(localStorage);
+  } catch {
+    // Storage blocked: reminders show on My event and Me only.
+  }
+  if (box && on) startReminders(box);
+</script>
+
+<style>
+  .reminder {
+    position: fixed;
+    inset: var(--space-2) var(--space-2) auto var(--space-2);
+    z-index: 30;
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: 0 2px 12px color-mix(in srgb, var(--color-on-soft) 20%, transparent);
+  }
+
+  .reminder[hidden] {
+    display: none;
+  }
+
+  .reminder p {
+    margin: 0 0 var(--space-2);
+    font-weight: 700;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .quiet {
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  @media print {
+    .reminder {
+      display: none !important;
+    }
+  }
+</style>

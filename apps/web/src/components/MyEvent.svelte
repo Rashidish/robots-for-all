@@ -8,6 +8,7 @@
   // anyone is (EV-85).
   import { onDestroy, onMount } from 'svelte';
   import NextSlotCard from './NextSlotCard.svelte';
+  import { noteEventsOn } from '../competitions/events-on';
   import { venueTime } from '../competitions/eventday';
   import { whoEnters } from '../competitions/entrant';
   import {
@@ -53,6 +54,8 @@
     const got = await loadMyEvent(id, learner.id, learner.token, store(), fetch);
     event = got.event;
     asAt = got.asAt;
+    // EV-ME-b: with an event on, other pages ask for reminders (the banner, EV-81).
+    if (event && asAt === null) noteEventsOn(store(), learner.id, true);
     if (!event) problem = t('learner_my_event_none');
     else problem = '';
     loaded = true;

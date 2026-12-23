@@ -10,6 +10,8 @@ import {
   queueLiveReminders,
   queueTeamNotes,
   sendDormancyWhatsApp,
+  queueSlotNotes,
+  sendSlotMail,
   sendDue,
   sendEnquiryMail,
   sendRoomReportMail,
@@ -47,6 +49,9 @@ export default {
               .catch(() => 0)
               .then(() => sendDue(env, deps)),
         queueTeamNotes(env, deps).catch(() => 0),
+        queueSlotNotes(env, deps)
+          .catch(() => 0)
+          .then(() => sendSlotMail(env, deps)),
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
         sendEnquiryMail(env, deps),
