@@ -1,6 +1,6 @@
 # Spec: Partners and funders register (automation first)
 
-> **Version:** 0.4 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-20, planning chat)
+> **Version:** 0.5 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-20, planning chat)
 > **Class:** private (back office only; never in the public half, CLAUDE.md §9.12).
 > Builds on: back office (`docs/specs/back-office.md`), modules (`docs/specs/modules.md`), notify Worker's email intake (RS-g4a, Email Routing), newsletter and News intake ideas (`docs/specs/newsletter.md`), impact reporting (`docs/specs/impact-reporting.md`), foundations (`docs/specs/foundations.md`), event builder sponsors (EV-58, CPT-7).
 
@@ -109,10 +109,34 @@ Keep an up-to-date list of the foundations, companies, government bodies and int
 - FR-d: mailing list and newsletter links (FR-28 to FR-31), with newsletter NL-e. *(built 2026-12-22, migrations 0381, 0383 and 0384: the organisation page has a *STEM Brief* section with its state, *Send newsletter* (kept organisations only), *Do not contact* (unsubscribes at once, blocks every send and invite) and, per contact with an email, *Invite to newsletter* while `newsletter_invite` is on; *Use in the newsletter* puts an item in the Wider world queue with the first source's link; a confirmed subscription adds one to likelihood; the newsletter spec's NL-e note has the rest)*
 - FR-c: upkeep, reminders, templates and facts library, report pre-fill, weekly digest (FR-20 to FR-25). *(built 2026-12-22, migration 0378: re-checks from a *Re-check now* button on *This week* (sources of kept organisations last checked 90 or more days ago, ten at a time, read politely like the collectors; a page that can't be read is flagged *not reachable*, a page whose text hash changed *changed*, until a person clears it); reminders made by the notify run once a deadline is 30, 14 or 3 days away (only the nearest step when first seen late); the pipeline moves forward only: *Proposal sent* on a proposal activity (or *I sent it* from a proposal template), *Funded* when money received is dated (the call marked won), *Reporting* when a report date is set, *Renewal* 60 days before the grant ends; a facts library of typed facts plus live platform totals for the last 12 months (learners enrolled, schools and clubs, lessons taught, answer sheets returned, badges earned), each hidden under the minimum group size; letter, proposal and report templates with `{{fields}}` merged in the back office for a person to copy, finish and send; the weekly digest made each Monday and kept on *This week*, also emailed to the owners when an owner chooses email; WhatsApp waits for a WhatsApp provider)*
 
+### 12a. FR-b2c plan: the weekly read on its own (draft for the owner, 2026-12-23)
+
+Today the feeds, watched pages, the funding inbox and the 90-day re-checks are read only when a person presses *Read now* or *Re-check now*: the admin Worker reads them and saves what it finds through the register's functions, which check the person's *fundraising* or owner role (`fr_require`). A run on its own has no person, so it needs **an identity of its own**. This plan asks the owner to choose one; nothing is built until then (CLAUDE.md §9.2).
+
+**What the run does (the same in every option)**
+- Once a week, Monday 03:00 SAST, from a Cloudflare cron trigger: the same work as *Read now* (sources not read in six days, at most ten a run, robots rules, our own name, https only, no login) and then the inbox items waiting; the 90-day re-checks stay on the button for now (they flag, they don't add).
+- The code that reads stays in `apps/admin/src/lib/funder-collect.ts` (private, §9.12); the run calls the existing `runCollectors` and `runInbox` with a different way of calling the database.
+- What it saves is marked as made by *the weekly read* (no person): `created_by` empty and an audit row with actor `funders-weekly-read`.
+- A heartbeat `telemetry_heartbeat('funders_read')` each run, with a seven-day-and-a-day limit on Capacity, so a stopped run raises a warning (RS-25).
+- Still no AI call (FR-27, acceptance 6), and nothing is sent: the cards wait in the queue for a person (FR-18, FR-19).
+
+**The identity: three options**
+
+| | Option | What it holds | For | Against |
+|---|---|---|---|---|
+| 1 *(recommended)* | A database role of its own, `fr_collector`: no login, granted to Supabase's API role, allowed to run only new wrappers of the eight collector functions (`fr_collect_plan`, `fr_unseen`, `fr_mark_seen`, `fr_collect_card`, `fr_collect_low`, `fr_collector_checked`, `fr_inbox_waiting`, `fr_inbox_taken`) and the heartbeat. Its key is a long-lived token for that role, made once by the owner with Supabase's JWT secret (the secret stays with the sign-in service, ADR-0013) and set on the admin Worker as `FUNDERS_RUN_KEY`. | The admin Worker gains a key that can add cards and nothing else. | Least privilege; a leaked key can only add *to check* cards, which a person still approves. | One new owner step (making the token, `docs/deploy.md`); Supabase's newer API keys may change how custom roles are signed, so the token must be remade if the JWT secret changes. |
+| 2 | Supabase's service key on the admin Worker, used only by the cron path, with service-only wrappers. | The admin Worker gains the key that passes every rule. | No new role; the same pattern as the notify run. | The back office's Worker would hold the master key: a mistake anywhere in it could read or change any table. |
+| 3 | The notify run (already holding the service key, and already running `fr_upkeep`) does the reading. | No new key anywhere. | Nothing new to set up. | The reading code would move into `apps/notify`, which is public: the register's logic would cross the open/closed boundary (§9.12), so this would need the owner's exception. |
+
+**Tests when built:** the new role can run the eight wrappers and the heartbeat and nothing else (PGlite, `data-rules.test.ts` lists it); a card saved by the run has no `created_by` and an audit row; the cron path reads at most ten sources and skips when the key is unset; the heartbeat is recorded; no AI call.
+
+**Owner decision needed:** option 1, 2 or 3 (FR-b2c1 in `docs/next.md` waits on it).
+
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-23 | §12a: FR-b2c plan for the weekly read on its own (three options for its identity), for the owner |
 | 0.3 | 2026-12-22 | FR-c built (§12): how re-checks, reminders, the automatic moves, the facts library and the digest work |
 | 0.2 | 2026-12-20 | Owner: §8a mailing list drawn from the register (FR-28, legal switch off), invite built and off (FR-29), status and sync, intake into the newsletter |
 | 0.1 | 2026-12-20 | First draft from the planning chat (owner, 2026-12-20: free sources, automation first, no AI calls for now) |
