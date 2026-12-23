@@ -581,7 +581,7 @@ export const RPC = new Set([
   'my_ticket_orders',
   'event_ticket_setup',
   'save_ticket_type',
-  // The Follow ticket (event builder EV-FO-b3c; migration 0388).
+  // The Follow ticket (event builder EV-FO-b3c; migration 0389).
   'set_follow_ticket',
   'set_event_follow_access',
   'set_ticket_fee_payer',
@@ -818,6 +818,9 @@ export const RPC = new Set([
   'inventory_sign_out',
   'inventory_sign_in',
   'inventory_reorder_on',
+  // The staff inbox: running-low alerts for the organisation's admins (IN-a3a; migration 0389).
+  'my_staff_messages',
+  'staff_messages_read',
   // My inventory stored by Robots For All, for adults who choose it (IN-c2; migration 0245).
   'my_inventory_get',
   'my_inventory_store',
