@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.21 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.22 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -77,6 +77,8 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 **Admins' sign-in countries (RS-18, RS-b2b):** to see a back-office sign-in from a new country, the back office keeps, per back-office person, the two-letter countries Cloudflare gave their sign-ins after MFA and when each was last seen (no address, no city); a country not seen for a year is forgotten. Legal basis: legitimate interest in keeping the back office, which reaches children's data, safe. A new country is written to the audit log (who and which country, for the owner) and counted without who. An attacker who signs in through the back office can't skip it; one who reaches Supabase directly with a stolen session isn't seen by it, which the other signals (bulk reads, new roles) cover.
 
+**Owners' phones for critical alerts (RS-23, RS-g3b1).** Kept: each owner's own phone number, entered by them on Capacity, whether it is verified, and a pending six-digit code (in clear only until the notify service has sent it, then its hash only; 15 minutes, five tries, a new code at most once a minute). Legal basis: the owner's consent, given by entering their own number for this one purpose. It is used for nothing else, shown on the page with all but its last three digits hidden, written to the audit log the same way, removed when they remove it, when their account is deleted, or within five minutes of their no longer being an owner, and an unverified number is removed after a day. Threats: someone entering another person's number (the code must come back from that phone, and only a signed-in owner with MFA can enter one); a leaked or forged text (it says the figure and how much, carries no link and acting needs the back office sign-in, RS-24); WhatsApp being down (email stays the record, RS-g3a).
+
 ## 5. Acceptance criteria
 
 1. The load test meets §2 or records the breaking point and the fix.
@@ -102,6 +104,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.22 | 2026-12-23 | RS-g3b split; RS-g3b1 built: critical alerts on WhatsApp to owners' own verified phones (migration 0401: the number checked with a code, texted once on opening and to the second contacts after 30 minutes unacknowledged, warnings and cleared notices email only), set on Capacity; legal basis and threats in §4; nothing sent until Meta approves the `admin_alert` and `admin_code` templates (`docs/deploy.md` §11 step 4b). SMS is RS-g3b2, waiting for the SMS provider (ADR-0021) |
 | 0.21 | 2026-12-23 | RS-b2b built: a back-office sign-in from a new country (after MFA, Cloudflare's two-letter code) is audited as `auth.new_country` and counted as `security.admin_new_country`, a critical alert; the first country is the baseline, a country unseen for a year forgotten (migration 0396, §4 notes). Spikes in refused calls come from Cloudflare's firewall events (RS-g2b) once the owner sets a watermark on Capacity; `services.refused_calls` (module limits) still has no source; logs kept 90 days stay an owner plan setting (`docs/runbook.md` §8) |
 | 0.20 | 2026-12-23 | RS-g4b split; RS-g4b1 built: Cloudflare's alert webhooks posted to `/notify/alerts/webhook` with the shared secret in `cf-webhook-auth` (compared whole), off (not found) until the owner sets `ALERT_WEBHOOK_SECRET`; at most 64 KB, only the alert type and name kept as a cleaned subject, recorded with `intake_alert` like the emails (sender `cloudflare-webhook`, unrecognised kept), a failed record answered 503 so Cloudflare tries again; email stays the backup (`docs/deploy.md` §11 step 6). The outside watcher is RS-g4b2 |
 | 0.19 | 2026-12-18 | RS-h1 built: `.github/workflows/zap.yml`, the ZAP baseline scan (passive only, image pinned to its digest) of the drafts site after each deploy of `main` and weekly; `scripts/zap-check.mjs` fails on a high-risk finding not accepted in `.zap/rules.tsv` (each with a reason and a date); report kept 90 days; an Access service token lets it in once Access protects the drafts site (`docs/deploy.md` §5 step 8b) |

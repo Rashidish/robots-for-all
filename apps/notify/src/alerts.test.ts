@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { type AlertDue, alertEmail, amount } from './alerts';
-import { type Env, recordDatabaseFigures, sendTelemetryAlerts } from './handler';
+import {
+  type AlertDue,
+  adminCodeBody,
+  alertEmail,
+  alertLine,
+  amount,
+  type TextDue
+} from './alerts';
+import { type Env, recordDatabaseFigures, sendAlertTexts, sendTelemetryAlerts } from './handler';
+import { GRAPH } from './whatsapp';
 
 const env = { SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_KEY: 'k' } as Env;
 const row: AlertDue = {
@@ -106,5 +114,96 @@ describe('sending alerts', () => {
     const { calls, fetch } = fake([]);
     await recordDatabaseFigures(env, { fetch });
     expect(calls.map((c) => c.fn)).toEqual(['telemetry_record_db']);
+  });
+});
+
+describe('critical alerts on WhatsApp (RS-g3b1)', () => {
+  const text: TextDue = {
+    alert_id: 9,
+    kind: 'opened',
+    about: 'Database connections now',
+    unit: 'count',
+    quota: '100',
+    value: '120',
+    phones: ['+27821234567', '+27831234567']
+  };
+  const wa = {
+    ...env,
+    WHATSAPP_TOKEN: 't',
+    WHATSAPP_PHONE_ID: '1',
+    WHATSAPP_ADMIN_ALERT_TEMPLATE: 'admin_alert',
+    WHATSAPP_ADMIN_CODE_TEMPLATE: 'admin_code'
+  } as Env;
+  const fake = (texts: TextDue[], codes: unknown[] = [], status = 200) => {
+    const rpcs: { fn: string; body: unknown }[] = [];
+    const posts: { to: string; template: { name: string } }[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      if (String(url).startsWith(`${GRAPH}/`)) {
+        posts.push(body);
+        return new Response(JSON.stringify({ messages: [{ id: 'w' }] }), { status });
+      }
+      const fn = String(url).split('/rpc/')[1] ?? '';
+      rpcs.push({ fn, body });
+      const out =
+        fn === 'telemetry_alert_texts_due'
+          ? texts
+          : fn === 'telemetry_alert_phone_codes_due'
+            ? codes
+            : '';
+      return new Response(out === '' ? '' : JSON.stringify(out), { status: 200 });
+    }) as typeof globalThis.fetch;
+    return { rpcs, posts, fetch };
+  };
+
+  it('says the figure and how much, nothing else', () => {
+    expect(alertLine(text)).toBe('Database connections now: 120 of 100 (120%)');
+    expect(alertLine({ ...text, kind: 'escalated', quota: null })).toBe(
+      'Not yet acknowledged: Database connections now: 120'
+    );
+    const b = adminCodeBody('+27821234567', '123456', 'admin_code');
+    expect(b.to).toBe('27821234567');
+    expect(JSON.stringify(b)).toContain('123456');
+  });
+
+  it('sends the codes, then texts each phone and marks the alert', async () => {
+    const { rpcs, posts, fetch } = fake(
+      [text],
+      [{ user_id: 'u', phone: '+27821234567', code: '123456' }]
+    );
+    expect(await sendAlertTexts(wa, { fetch })).toBe(1);
+    expect(posts.map((p) => [p.to, p.template.name])).toEqual([
+      ['27821234567', 'admin_code'],
+      ['27821234567', 'admin_alert'],
+      ['27831234567', 'admin_alert']
+    ]);
+    expect(rpcs.map((r) => r.fn)).toEqual([
+      'telemetry_alert_phone_codes_due',
+      'telemetry_alert_phone_code_sent',
+      'telemetry_alert_texts_due',
+      'telemetry_alert_texted'
+    ]);
+    expect(rpcs[3]?.body).toEqual({ p_alert: 9, p_kind: 'opened' });
+  });
+
+  it('leaves a text for the next run while the provider is busy', async () => {
+    const { rpcs, fetch } = fake([text], [], 503);
+    expect(await sendAlertTexts(wa, { fetch })).toBe(0);
+    expect(rpcs.map((r) => r.fn)).not.toContain('telemetry_alert_texted');
+  });
+
+  it('sends nothing until the keys and templates are set', async () => {
+    const { rpcs, posts, fetch } = fake([text]);
+    expect(await sendAlertTexts(env, { fetch })).toBe(0);
+    expect(
+      await sendAlertTexts(
+        { ...wa, WHATSAPP_ADMIN_ALERT_TEMPLATE: '', WHATSAPP_ADMIN_CODE_TEMPLATE: '' } as Env,
+        {
+          fetch
+        }
+      )
+    ).toBe(0);
+    expect(rpcs).toHaveLength(0);
+    expect(posts).toHaveLength(0);
   });
 });

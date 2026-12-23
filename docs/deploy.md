@@ -371,6 +371,17 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    ```
 4. **Webhook:** in the Meta app, set the callback URL `https://robotsforall.org.za/notify/whatsapp`, the
    same verify token, and subscribe to `messages`.
+4b. **Critical alerts on WhatsApp (resilience and security RS-g3b1, RS-23):** submit two templates
+   in English. `admin_alert` (category utility), body with one value, the alert line, for example
+   *Robots For All critical alert: {{1}}. Acknowledge it in the back office.* (no link; the line
+   names the figure and how much, never a person); and `admin_code` (category authentication, with
+   a copy-code button), which sends the six-digit code that verifies an owner's phone. Once Meta
+   approves them, set `WHATSAPP_ADMIN_ALERT_TEMPLATE` and `WHATSAPP_ADMIN_CODE_TEMPLATE` in
+   `apps/notify/wrangler.jsonc` to their names; until then nothing is sent. Each owner then enters
+   their own number under **Capacity → Your phone for critical alerts** and types the code. These
+   messages are owners' alerts, not parent messages: they don't count against the WhatsApp cap.
+   While on the test number, an owner's phone must be one of `WHATSAPP_TEST_RECIPIENTS`. SMS waits
+   for the SMS provider (RS-g3b2).
 5. **Switch the deploy on:** GitHub Actions variable `NOTIFY_DEPLOY` = `true`. The deploy checks that the
    live webhook refuses an unsigned delivery.
 6. **Alert intake (resilience and security RS-g4a, RS-27):** Cloudflare's own notifications reach the

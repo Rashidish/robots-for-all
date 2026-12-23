@@ -25,6 +25,7 @@ import {
   sendNewsletterWhatsApp,
   sendSponsorMail,
   sendStaffMail,
+  sendAlertTexts,
   sendTelemetryAlerts,
   writeWeek
 } from './handler';
@@ -51,10 +52,9 @@ export default {
         sendEnquiryMail(env, deps),
         sendStaffMail(env, deps),
         sendRoomReportMail(env, deps),
-        Promise.allSettled([
-          recordDatabaseFigures(env, deps),
-          recordCloudflareFigures(env, deps)
-        ]).then(() => sendTelemetryAlerts(env, deps)),
+        Promise.allSettled([recordDatabaseFigures(env, deps), recordCloudflareFigures(env, deps)])
+          .then(() => sendTelemetryAlerts(env, deps).catch(() => 0))
+          .then(() => sendAlertTexts(env, deps)),
         sendFoundationReportMail(env, deps),
         sendFundersDigest(env, deps),
         sendDormancyWhatsApp(env, deps),
