@@ -44,6 +44,7 @@ import { type CloudflareEnv, cloudflareConfigured, fetchCloudflare } from './clo
 import { type DistrictDue, districtEmail } from './district';
 import { type DormantDue, dormantBody } from './dormancy';
 import { type Email, sendEmail } from './email';
+import { type FoundationExitDue, foundationExitBody } from './foundation-exit';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
 import { type RoomReportDue, roomReportEmail } from './room-report';
 import { type SlotMailDue, slotEmail } from './slot-mail';
@@ -105,6 +106,8 @@ export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv {
   WHATSAPP_ADMIN_ALERT_TEMPLATE?: string;
   /** The authentication template that sends an owner's phone code (RS-g3b1). */
   WHATSAPP_ADMIN_CODE_TEMPLATE?: string;
+  /** The keep-or-delete utility template for phone-only parents (AP-b4b2a); empty sends nothing. */
+  WHATSAPP_FOUNDATION_EXIT_TEMPLATE?: string;
 }
 
 export interface Deps {
@@ -996,6 +999,36 @@ export async function sendDormancyWhatsApp(env: Env, deps: Deps): Promise<number
     if (!r.ok && !r.final) break;
     if (!r.ok) continue;
     await rpc(env, deps, 'dormancy_notice_sent', { p_user: d.user_id });
+    sent++;
+  }
+  return sent;
+}
+
+/**
+ * Keep-or-delete on WhatsApp (AP-b4b2a, migration 0405): once a day, parents with no email but a
+ * phone number whose child's foundation agreement has ended get the approved utility template, the
+ * first at once and reminders at 30, 40 and 50 days, each counted once sent
+ * (foundation_exit_whatsapp_sent). Nothing happens until the template is set. A failure worth
+ * another try stops the batch until tomorrow; a number refused for good is tried again tomorrow.
+ */
+export async function sendFoundationExitWhatsApp(env: Env, deps: Deps): Promise<number> {
+  const template = env.WHATSAPP_FOUNDATION_EXIT_TEMPLATE;
+  if (!template || !env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
+  const today = await rpc<boolean>(env, deps, 'job_due', {
+    p_name: 'foundation_exit_whatsapp',
+    p_every: '23 hours'
+  });
+  if (!today) return 0;
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const due = await rpc<FoundationExitDue[]>(env, deps, 'foundation_exit_whatsapp_due', {
+    p_limit: 200
+  });
+  let sent = 0;
+  for (const d of due ?? []) {
+    const r = await postTemplate(env, deps.fetch, d.phone, foundationExitBody(d, template, site));
+    if (!r.ok && !r.final) break;
+    if (!r.ok) continue;
+    await rpc(env, deps, 'foundation_exit_whatsapp_sent', { p_id: d.id, p_user: d.user_id });
     sent++;
   }
   return sent;

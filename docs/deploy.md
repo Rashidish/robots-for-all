@@ -468,6 +468,17 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
       that is not in a class. To keep it, just sign in: {{2}}"
     - Set its name in `WHATSAPP_ACCOUNT_DORMANT_TEMPLATE` in `apps/notify/wrangler.jsonc` and deploy.
       The service checks once a day; each warning is counted only once Meta accepted it.
+12. **Keep-or-delete for parents with only a phone number (access and profile AP-b4b2a):** when a
+    foundation's agreement ends, a parent who registered with a WhatsApp code and no email is asked on
+    WhatsApp to keep or delete the child's profile (others get the email with a one-time link from the
+    certificate service). Without this step they see the question only in the app.
+    - In the Meta app, submit a **Utility** template in English with two parameters and wait for
+      approval. Suggested wording: "Our agreement with {{1}} has ended. Please choose whether to keep
+      your child's profile with Robots For All (lessons, badges and certificates) or delete it. Sign in
+      and open Children on your account page: {{2}}"
+    - Set its name in `WHATSAPP_FOUNDATION_EXIT_TEMPLATE` in `apps/notify/wrangler.jsonc` and deploy.
+      The service checks once a day: the first message at once, reminders at 30, 40 and 50 days while
+      nobody has answered, each counted only once Meta accepted it.
 
 Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between
