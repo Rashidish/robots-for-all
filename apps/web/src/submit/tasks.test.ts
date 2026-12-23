@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { allocationFrom, readTasks, saveTasks, type TaskCopy, taskState } from './tasks';
+import {
+  allocationFrom,
+  labGuideHidden,
+  readTasks,
+  saveTasks,
+  type TaskCopy,
+  taskState
+} from './tasks';
 
 const A = '0b7f0d3c-5d1e-4c55-9a43-6f1c2c0a9e10';
 const task: TaskCopy = {
@@ -23,7 +30,7 @@ describe('school tasks on the phone (SUB-3b2)', () => {
       setItem: (k: string, v: string) => void box.set(k, v)
     };
     saveTasks(storage, 'l1', [{ ...task, brief: 'Build…', partners: ['Sipho'] } as TaskCopy]);
-    expect(readTasks(storage, 'l1')).toEqual([task]);
+    expect(readTasks(storage, 'l1')).toEqual([{ ...task, lab_guide: true }]);
     expect([...box.values()].join()).not.toMatch(/Build…|Sipho/);
     expect(readTasks(storage, 'l2')).toEqual([]);
     expect(readTasks(undefined, 'l1')).toEqual([]);
@@ -56,5 +63,18 @@ describe('school tasks on the phone (SUB-3b2)', () => {
         after
       )
     ).toBe('open');
+  });
+
+  it('hides the lab guide while a task whose teacher hid it is still to hand in (EL-h4)', () => {
+    const before = Date.parse('2026-12-09T08:00:00Z');
+    const after = Date.parse('2026-12-11T08:00:00Z');
+    const off = { ...task, lab_guide: false };
+    expect(labGuideHidden([off], 'p1-crank-01', before)).toBe(true);
+    expect(labGuideHidden([off], 'p1-crank-01', after)).toBe(true); // late: still to hand in
+    expect(labGuideHidden([off], 'p2-led-01', before)).toBe(false);
+    expect(labGuideHidden([task], 'p1-crank-01', before)).toBe(false);
+    expect(labGuideHidden([{ ...off, handed_in_version: 1 }], 'p1-crank-01', after)).toBe(false);
+    expect(labGuideHidden([{ ...off, locked: true }], 'p1-crank-01', before)).toBe(false);
+    expect(labGuideHidden([], 'p1-crank-01', before)).toBe(false);
   });
 });
