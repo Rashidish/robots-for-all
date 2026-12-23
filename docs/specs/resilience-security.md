@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.20 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.21 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -75,6 +75,8 @@ Make the platform hold up under school-hour peaks, survive outages without stopp
 
 Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or Action (RS-14); a bad change merged by the AI builder (RS-15); bulk scraping of children's data (RS-16 to RS-18); ransomware or deletion of the database (RS-8, RS-9, RS-11); a fake or leaked alert (RS-24); alerts failing silently (RS-25); DDoS on exam or competition days (RS-4, RS-16).
 
+**Admins' sign-in countries (RS-18, RS-b2b):** to see a back-office sign-in from a new country, the back office keeps, per back-office person, the two-letter countries Cloudflare gave their sign-ins after MFA and when each was last seen (no address, no city); a country not seen for a year is forgotten. Legal basis: legitimate interest in keeping the back office, which reaches children's data, safe. A new country is written to the audit log (who and which country, for the owner) and counted without who. An attacker who signs in through the back office can't skip it; one who reaches Supabase directly with a stolen session isn't seen by it, which the other signals (bulk reads, new roles) cover.
+
 ## 5. Acceptance criteria
 
 1. The load test meets §2 or records the breaking point and the fix.
@@ -100,6 +102,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21 | 2026-12-23 | RS-b2b built: a back-office sign-in from a new country (after MFA, Cloudflare's two-letter code) is audited as `auth.new_country` and counted as `security.admin_new_country`, a critical alert; the first country is the baseline, a country unseen for a year forgotten (migration 0394, §4 notes). Spikes in refused calls come from Cloudflare's firewall events (RS-g2b) once the owner sets a watermark on Capacity; `services.refused_calls` (module limits) still has no source; logs kept 90 days stay an owner plan setting (`docs/runbook.md` §8) |
 | 0.20 | 2026-12-23 | RS-g4b split; RS-g4b1 built: Cloudflare's alert webhooks posted to `/notify/alerts/webhook` with the shared secret in `cf-webhook-auth` (compared whole), off (not found) until the owner sets `ALERT_WEBHOOK_SECRET`; at most 64 KB, only the alert type and name kept as a cleaned subject, recorded with `intake_alert` like the emails (sender `cloudflare-webhook`, unrecognised kept), a failed record answered 503 so Cloudflare tries again; email stays the backup (`docs/deploy.md` §11 step 6). The outside watcher is RS-g4b2 |
 | 0.19 | 2026-12-18 | RS-h1 built: `.github/workflows/zap.yml`, the ZAP baseline scan (passive only, image pinned to its digest) of the drafts site after each deploy of `main` and weekly; `scripts/zap-check.mjs` fails on a high-risk finding not accepted in `.zap/rules.tsv` (each with a reason and a date); report kept 90 days; an Access service token lets it in once Access protects the drafts site (`docs/deploy.md` §5 step 8b) |
 | 0.18 | 2026-12-18 | RS-h2 built: `/.well-known/security.txt` with an expiry test (fails with fewer than 30 days left or more than 366 ahead), the `/security/` page (no safe-harbour clause until the lawyer approves), a footer link; mail forwarded to `security@` on the alerts subdomain becomes a critical alert with nothing of the report kept (`docs/deploy.md` §11 step 8) |
