@@ -120,6 +120,8 @@ const ANON_FUNCTIONS = [
   'newsletter_subscribe',
   'newsletter_subscribe_whatsapp',
   'newsletter_unsubscribe',
+  // AP-b6a: an evaluation pass's private link; nothing for a wrong secret (migration 0408).
+  'open_evaluation_pass',
   'open_kit_requests',
   'organisation_staff_list',
   'prizes_for',
