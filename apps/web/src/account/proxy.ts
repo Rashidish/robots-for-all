@@ -742,7 +742,7 @@ export const RPC = new Set([
   'publish_stand_results',
   'my_stand_votes',
   'vote_stand',
-  // EV-SF-a: medal bands (migration 0406).
+  // EV-SF-a: medal bands (migration 0411).
   'save_medal_bands',
   'set_refund_rule',
   'organiser_refund',

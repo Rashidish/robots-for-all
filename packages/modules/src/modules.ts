@@ -284,7 +284,7 @@ export const MODULES: readonly ModuleDef[] = [
   m({ id: 'event_my_event', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-k3a: the exhibition block (migration 0296).
   m({ id: 'event_exhibition', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
-  // EV-SF-a: medal bands on the final mark (EV-87, migration 0406).
+  // EV-SF-a: medal bands on the final mark (EV-87, migration 0411).
   m({ id: 'event_medal_bands', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-k3b: the volunteer shifts block (migration 0297).
   m({ id: 'event_shifts', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
