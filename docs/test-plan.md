@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.68 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail
+> **Version:** 5.69 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -330,6 +330,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B597 | **Sign-in codes on WhatsApp** (AP-b4a; staging with phone sign-in, the Send SMS hook, the approved authentication template and the `whatsapp_code` switch on): on a cheap Android phone at 360 px, open *Your account*, tap *Get the code on WhatsApp instead* and give your number as 082…. Does one WhatsApp message arrive within a minute, with the code and a *Copy code* button? Does pasting it sign you in, and does the age screen follow? Ask for codes six times in an hour: is the sixth refused with *too many codes*, and is nothing sent? Does a screen reader read the number's label and its hint? |
 | B598 | **Dormancy warnings on WhatsApp** (AP-b4b1; staging with the approved utility template set in `WHATSAPP_ACCOUNT_DORMANT_TEMPLATE` and a test account registered with only a phone number): set the account's last sign-in to 10 months ago in the database. Does one WhatsApp message arrive the next day, saying how many months and with a link that opens *Your account*? Does signing in stop the 11-month one? Is the wording plain enough for a parent who reads little English? |
 | B599 | **Keep-or-delete on WhatsApp** (AP-b4b2a; staging with the approved utility template set in `WHATSAPP_FOUNDATION_EXIT_TEMPLATE`, a test foundation and a child whose only parent registered with a phone number): end the foundation's agreement in the database. Does one WhatsApp message arrive the next day naming the foundation, with a link that opens *Your account*, where *Children* shows the keep-or-delete question? Does answering stop the reminders? Is the wording plain enough for a parent who reads little English? |
+| B600 | **Messages for a phone-only parent** (AP-b4b2b; staging with a test parent registered with only a phone number and a child enrolled): on a cheap Android phone at 360 px, open *Your account* → *Weekly question about your child*. Is *Email* missing, and when you tick *WhatsApp*, is your own number already filled in? Save, then award the child a badge: does the badge notice arrive on WhatsApp? Does a screen reader read the number's label? |
 | B605 | **Evaluation passes** (AP-b6a; staging, an owner with MFA): in the back office, *Evaluation passes* → issue a pass for a test person and organisation for 7 days; copy the link (it is not shown again). On a cheap Android phone that has never used the site, open the link: *Welcome, …* shows, the address bar no longer shows the code, and every page has the *Evaluation* strip at the top with the person, organisation and end date. Open the 6th lesson and a world past the first five: they open whole. Check the list in the back office: the opening is counted today. Revoke the pass; the next day (or after clearing the phone's last check) the strip goes and the gate is back. Open the link again: *This pass has ended or was revoked*. With TalkBack on, the strip and *End evaluation* are read. |
 | B606 | **Guided tour and sample report** (AP-b6b; a phone with an evaluation pass open): tap *Take the guided tour*. Can someone who has never seen the platform follow the stops in half an hour and say what each is for? On the *Sample impact report*, is it plain at a glance that every figure is made up, so nobody could quote it as real? Is a stop missing that a funder would ask about? |
 | B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
@@ -819,12 +820,13 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.60 | 2026-12-23 | B595: robot names (AP-c1) |
 | 5.61 | 2026-12-23 | B597: sign-in codes on WhatsApp (AP-b4a) |
 | 5.62 | 2026-12-23 | B596: Junior picture names (AP-c2) |
+| 5.67 | 2026-12-23 | B600: messages for a phone-only parent (AP-b4b2b) |
 | 5.66 | 2026-12-23 | B599: keep-or-delete on WhatsApp (AP-b4b2a) |
 | 5.63 | 2026-12-23 | B598: dormancy warnings on WhatsApp (AP-b4b1) |
 | 5.64 | 2026-12-23 | B579: reminders to the learner in the app (EV-ME-b) |
 | 5.65 | 2026-12-23 | B584: slot notices to the team's adults (EV-ME-c1, c2) |
-| 5.67 | 2026-12-23 | B605: evaluation passes (AP-b6a) |
-| 5.68 | 2026-12-23 | B606: guided tour and sample report (AP-b6b) |
+| 5.68 | 2026-12-23 | B605: evaluation passes (AP-b6a) |
+| 5.69 | 2026-12-23 | B606: guided tour and sample report (AP-b6b) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
 | 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |

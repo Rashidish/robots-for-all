@@ -17,6 +17,10 @@ export interface ParentSettings {
   send_day: number;
   show_nickname: boolean;
   phone: string | null;
+  /** False for an adult who registered with only a phone number (AP-b4b2b): no email channel. */
+  has_email?: boolean;
+  /** The account's own number (+27…), offered for WhatsApp or SMS (AP-b4b2b). */
+  account_phone?: string | null;
   consents: Partial<Record<Channel, { given: boolean; at: string; notice: string }>>;
 }
 
@@ -112,3 +116,17 @@ export function moveChannel(list: readonly Channel[], channel: Channel, by: -1 |
 /** True when the choices need a phone number. */
 export const needsPhone = (list: readonly Channel[]): boolean =>
   list.some((c) => PHONE_CHANNELS.includes(c));
+
+/**
+ * The channels a parent may tick, and the number to start from (AP-b4b2b): an adult who registered
+ * with only a phone number has no email to choose, and is offered their own number.
+ */
+export function channelChoices(s: Pick<ParentSettings, 'has_email' | 'phone' | 'account_phone'>): {
+  optional: Channel[];
+  phone: string;
+} {
+  return {
+    optional: s.has_email === false ? ['whatsapp', 'sms'] : ['whatsapp', 'sms', 'email'],
+    phone: s.phone ?? s.account_phone ?? ''
+  };
+}

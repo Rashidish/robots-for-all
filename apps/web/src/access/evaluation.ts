@@ -5,7 +5,9 @@
 // account, no cookie; the pass is asked about again once a day when online, so a revoked pass
 // stops on this phone within a day, and an ended one at once.
 
-export const PASS_KEY = 'rfa-evaluation';
+import { PASS_KEY } from './evaluation-open';
+
+export { PASS_KEY };
 const RECHECK_MS = 24 * 3600_000;
 
 export interface KeptPass {
