@@ -5,6 +5,7 @@
   import { AccountError, type AccountClient } from '../account/client';
   import {
     type Channel,
+    channelChoices,
     moveChannel,
     needsPhone,
     normalisePhone,
@@ -20,11 +21,16 @@
   let { client, labels, initial }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
-  const OPTIONAL: Channel[] = ['whatsapp', 'sms', 'email'];
+  // An adult with only a phone number (AP-b4b2b) has no email to choose; their own number is
+  // offered for WhatsApp or SMS.
+  const choices = channelChoices(initial);
+  const OPTIONAL: Channel[] = choices.optional;
   const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
   // The parent's choices, in order (the inbox is added when saving).
-  let chosen = $state<Channel[]>(initial.channels.filter((c) => c !== 'inbox'));
-  let phone = $state(initial.phone ?? '');
+  let chosen = $state<Channel[]>(
+    initial.channels.filter((c) => c !== 'inbox' && OPTIONAL.includes(c))
+  );
+  let phone = $state(choices.phone);
   let day = $state(initial.send_day);
   let nickname = $state(initial.show_nickname);
   let busy = $state(false);
