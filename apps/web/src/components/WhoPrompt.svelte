@@ -5,7 +5,7 @@
   // "About you", where the adult can change their own answers. Never shown with a name elsewhere.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
-  import { type Gender, isGender, PROVINCES } from '../account/who';
+  import { type Gender, ageBandKey, isGender, PROVINCES } from '../account/who';
   import AgeBandField from './AgeBandField.svelte';
   import GenderField from './GenderField.svelte';
 
@@ -27,6 +27,8 @@
   let answered = $state(true);
   let gender = $state<Gender | null>(null);
   let ageBand = $state('');
+  // AP-b3: an adult who answered the age screen has a band worked out from it, not chosen here.
+  let ageKept = $state(false);
   let province = $state('');
   let learners = $state<Learner[]>([]);
   let busy = $state(false);
@@ -41,6 +43,12 @@
     gender = isGender(me?.gender) ? me.gender : null;
     ageBand = me?.age_band ?? '';
     province = me?.province ?? '';
+    try {
+      const state = await client.rpc<{ answered?: boolean } | null>('adult_age_state');
+      ageKept = state?.answered === true && ageBand !== '';
+    } catch {
+      ageKept = false;
+    }
     const rows =
       await client.rpc<{ learner_id: string; nickname: string; family: boolean }[]>(
         'learners_to_answer'
@@ -101,7 +109,15 @@
       <fieldset>
         <legend>{t('who_you')}</legend>
         <GenderField {t} bind:value={gender} name="who-me" />
-        <AgeBandField {t} bind:value={ageBand} adult id="who-me-age" />
+        {#if ageKept}
+          <p class="age-kept">
+            {t('who_age_adult_kept')}: <strong>{t(ageBandKey(ageBand))}</strong>. {t(
+              'who_age_kept'
+            )}
+          </p>
+        {:else}
+          <AgeBandField {t} bind:value={ageBand} adult id="who-me-age" />
+        {/if}
         <label for="who-me-province">{t('who_province')}</label>
         <select id="who-me-province" bind:value={province}>
           <option value="">{t('who_age_skip')}</option>

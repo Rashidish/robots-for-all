@@ -1,6 +1,6 @@
 # Spec: Access tiers and the learner profile for life
 
-> **Version:** 0.6 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.7 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: M5 (`docs/specs/M5-teach.md`: enrolment, consent, learner sign-in, one profile for life), family groups (`docs/specs/M5-family-and-personal.md`), foundations, the Junior tab (`docs/specs/junior-tab.md`), modules, impact reporting. Applies to everyone, every age.
 
 ## 1. Purpose
@@ -81,6 +81,7 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7 | 2026-12-23 | AP-b3 *(built)*: adult age groups in impact reports from the kept year and month (migration 0395): the adult's age band (18–24, 25–34, 35–49, 50+) is worked out when they answer and again before every nightly stats run, counted from the first of the birth month on South Africa's date; it replaces the band the adult chose (the account page shows it, with nothing to choose); reports keep reading the band, counts only, groups of 10 and more |
 | 0.6 | 2026-12-23 | AP-b split: AP-b1 *(built)*: the neutral age screen (AP-6a) behind the `adult_age_screen` legal switch, migration 0394; AP-b2 to AP-b6 queued (signs of a child and the 14-day deletion, adult age groups in reports, the WhatsApp code, read-only lessons and adult terms, evaluation passes) |
 | 0.5 | 2026-12-23 | AP-a2c2 split: AP-a2c2a *(built)*: signed out, the newsletter (News), The Build (My magazines and an issue's flipbook, text and print views), Build together in the code editor and live help sessions ask to register in the same words (`RegisterWays`); AP-a2c2b *(built)*: signed out (no adult and no learner on the phone), Competitions asks to register to take part below the public list, and *My projects* asks in place of sharing to the community project library; badges, the badge wall and certificates already live on the learner's and adult's own pages (*Me*, *Your account*), and the kit store stays adults only, asking adults to sign in, as before; AP-a2c2c: leaderboards for registered people only, which waits for the planning chat (CLAUDE.md §3 gives official competitions public leaderboards) |
 | 0.4 | 2026-12-23 | AP-a2c split: AP-a2c1 *(built)*: signed out, the AI helper and the hand-in screens (lesson, school task, remote build) ask to register in the same words as *Register free to keep going* (the area's own reason, then *I'm a learner* with sign in and *I'm an adult* with register free; `RegisterWays`); AP-a2c2: the other registration-only areas (AP-3); AP-a2c3: nothing saved signed out in the editor, simulator and lab |

@@ -2116,6 +2116,8 @@
   "who_gender_missing": "Choose female or male.",
   "who_age_child": "Age",
   "who_age_adult": "Your age (optional)",
+  "who_age_adult_kept": "Your age group",
+  "who_age_kept": "It comes from the date of birth you gave, so it can't be changed here.",
   "who_age_choose": "Choose an age band",
   "who_age_skip": "Not given",
   "who_age_missing": "Choose an age band.",
