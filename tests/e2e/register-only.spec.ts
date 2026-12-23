@@ -1,5 +1,5 @@
 // Registration-only areas (access and profile AP-3, AP-a2c2): signed out, the newsletter, The
-// Build, Build together and live help sessions ask to register in the same words as Register
+// Build, Build together, live help sessions and sharing to the project library ask to register in the same words as Register
 // free to keep going: Register free to use this, the area's own reason, and the two ways in.
 // Nothing is faked: signed out, none of these pages asks the database anything.
 import AxeBuilder from '@axe-core/playwright';
@@ -50,4 +50,9 @@ test('signed out, live help sessions ask to register', async ({ page }) => {
   await asksToRegister(page, 'Sign in on this phone to see your live sessions.', '/me/');
   const results = await new AxeBuilder({ page }).include('#live').analyze();
   expect(results.violations).toEqual([]);
+});
+
+test('signed out, sharing to the project library asks to register', async ({ page }) => {
+  await page.goto('/projects/mine/');
+  await asksToRegister(page, 'Sign in to share a project.', '/class/');
 });

@@ -41,7 +41,19 @@ test('anyone sees public competitions without signing in', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Competitions' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sizwe Maze Cup' })).toBeVisible();
   await expect(page.getByText('Opens soon')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  // Taking part needs registering, in the same words as Register free to keep going (AP-a2c2b).
+  const ways = page.getByTestId('register-ways');
+  await expect(
+    ways.getByText('Registered learners and adults take part in competitions and events')
+  ).toBeVisible();
+  await expect(ways.getByRole('link', { name: "I'm registered: sign in" })).toHaveAttribute(
+    'href',
+    '../me/'
+  );
+  await expect(ways.getByRole('link', { name: 'Register free' })).toHaveAttribute(
+    'href',
+    '../account/'
+  );
   expect(auth).toEqual([null]);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);

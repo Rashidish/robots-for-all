@@ -2,6 +2,7 @@
 // Competitions CPT-1 (docs/specs/competitions.md CP-1 to CP-3): the competitions anyone may see,
 // and set-up for teachers and coaches. Off on the live site until the owner switches "accounts"
 // on (competitions need accounts); the drafts preview shows it for trying.
+import { registerLabels } from '../access/register-ways';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { m, pageLang } from '../i18n';
 import { worldIds, worldPublished } from '../lessons/worlds';
@@ -12,11 +13,15 @@ import { toolHelp } from '../guides/page';
 import { FORMAT_TEMPLATES, runsAs, Template } from '../../../../packages/events/src/template';
 
 const open = competitionsShown();
-const labels = Object.fromEntries(
-  Object.entries(m)
-    .filter(([key]) => key.startsWith('comp_') || key.startsWith('guest_'))
-    .map(([key, message]) => [key, (message as () => string)()])
-);
+const labels = {
+  // Signed out, the same words as Register free to keep going (AP-a2c2b).
+  ...registerLabels(m),
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => key.startsWith('comp_') || key.startsWith('guest_'))
+      .map(([key, message]) => [key, (message as () => string)()])
+  )
+};
 const named = (prefix: string, id: string) => {
   const key = `${prefix}_${id.replace(/-/g, '_')}_name` as keyof typeof m;
   const message = m[key] as (() => string) | undefined;
