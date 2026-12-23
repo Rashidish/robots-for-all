@@ -50,7 +50,7 @@ A lost report used to find a person (EL-43 misuse check); a learner's name in a 
 
 ## 6. Work plan (queued in `docs/next.md`)
 
-- IN-a (IN-a1 database, IN-a2 page, IN-a3 alerts to the admin, split into IN-a3a the staff inbox with running-low alerts, IN-a3b email by opt-in per kind of notice, IN-a3c centres on items and the foundation's view): the page, who sees what, kits and parts, consumables with reorder levels, offline sync, module switch (IN-1, IN-3, IN-4, IN-10, IN-11, IN-13, IN-14).
+- IN-a (IN-a1 database, IN-a2 page, IN-a3 alerts to the admin, split into IN-a3a the staff inbox with running-low alerts *(built)*, IN-a3b email by opt-in per kind of notice *(built)*, IN-a3c centres on items and the foundation's view): the page, who sees what, kits and parts, consumables with reorder levels, offline sync, module switch (IN-1, IN-3, IN-4, IN-10, IN-11, IN-13, IN-14).
 - IN-b: boards (with EL-k and EL-l), tools sign-out, sponsored kits loaded on delivery, reorder (IN-2, IN-5, IN-6, IN-7).
 - IN-c: individual adults' choice (phone or stored), lesson readiness, reports (IN-8, IN-9, IN-12).
 
@@ -73,3 +73,4 @@ A lost report used to find a person (EL-43 misuse check); a learner's name in a 
 | 0.1 | 2026-12-15 | First draft from the planning chat (owner, 2026-12-15) |
 | 0.14 | 2026-12-22 | IN-4a: the staff inbox (answers IN-a3), email by opt-in, items tagged by centre |
 | 0.15 | 2026-12-23 | IN-a3a built (migration 0389): the staff inbox on Your account for adults who are staff of an organisation, separate from the parents' inbox; each admin gets one running-low message per alert (at most 20 a day), read from the item as it is now (no copy of its words kept), shown as done once filled or marked seen, hidden while the inventory module is off or the adult is no longer an admin; mark read, mark all read, the last inbox kept on the phone. IN-a3b (email by opt-in) and IN-a3c (centres) to come |
+| 0.16 | 2026-12-23 | IN-a3b built (migration 0391): *Email me too* in the staff inbox, a tick per kind of notice (running low first), off until ticked and stopped at once when unticked; the notify service emails each new running-low message to admins who ticked it, at the address they sign in with, while the alert is open and the message would still show in the inbox (at most 5 emails an adult a day, none for a message over two days old); no WhatsApp or SMS |

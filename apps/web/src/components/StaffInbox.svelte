@@ -3,6 +3,7 @@
   // organisation, separate from the parents' inbox. Running-low alerts first: each says what is
   // low and links to the inventory. One-way; no typing. The last inbox is kept on the phone, so
   // it still shows with no signal. Hidden for adults who are staff of no organisation.
+  // IN-a3b (migration 0391): *Email me too*, a tick per kind of notice, off until ticked.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import { messageText, parseKept, unread, type StaffInbox } from '../staff/inbox';
@@ -19,6 +20,8 @@
   let offline = $state(false);
   let busy = $state(false);
   let error = $state('');
+  let emailLow = $state<boolean | null>(null);
+  let saved = $state(false);
 
   async function load() {
     try {
@@ -40,7 +43,32 @@
       offline = box !== null;
     }
   }
-  onMount(load);
+  async function loadEmail() {
+    try {
+      emailLow = (await client.rpc<{ running_low: boolean }>('my_staff_notice_email', {}))
+        .running_low;
+    } catch {
+      emailLow = null;
+    }
+  }
+  onMount(() => {
+    void load().then(() => (box?.staff && !offline ? loadEmail() : undefined));
+  });
+
+  async function setEmail(on: boolean) {
+    error = '';
+    saved = false;
+    busy = true;
+    try {
+      await client.rpc('set_staff_notice_email', { p_kind: 'running_low', p_on: on });
+      emailLow = on;
+      saved = true;
+    } catch {
+      error = t('account_error');
+    } finally {
+      busy = false;
+    }
+  }
 
   async function read(id: number | null) {
     error = '';
@@ -97,6 +125,22 @@
         </button>
       {/if}
     {/if}
+    {#if emailLow !== null && !offline}
+      <fieldset class="email">
+        <legend>{t('account_staff_inbox_email_title')}</legend>
+        <p class="muted">{t('account_staff_inbox_email_intro')}</p>
+        <label>
+          <input
+            type="checkbox"
+            checked={emailLow}
+            disabled={busy}
+            onchange={(e) => setEmail(e.currentTarget.checked)}
+          />
+          {t('account_staff_inbox_email_low')}
+        </label>
+        {#if saved}<p class="muted" role="status">{t('account_staff_inbox_email_saved')}</p>{/if}
+      </fieldset>
+    {/if}
     {#if error}<p role="alert">{error}</p>{/if}
   </section>
 {/if}
@@ -120,6 +164,22 @@
   }
   .list li.unread {
     border-width: 2px;
+  }
+  .email {
+    margin-block-start: var(--space-3);
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius);
+    padding: var(--space-2);
+  }
+  .email label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+  }
+  .email input {
+    width: 24px;
+    height: 24px;
   }
   .count {
     font-size: 1rem;
