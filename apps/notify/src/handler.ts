@@ -12,7 +12,7 @@
 //        "please use the buttons" and are never stored.
 // SMS and email providers are not chosen yet (ADR-0021): those channels report "not set up",
 // which falls back at once, so nothing waits on them.
-import { type AlertEmail, receiveAlertEmail } from './intake';
+import { type AlertEmail, receiveAlertEmail, receiveAlertWebhook } from './intake';
 import { mailboxOf, receiveInboxEmail } from './inbox';
 import en from '../../../content/i18n/en.json';
 import zu from '../../../content/i18n/zu.json';
@@ -72,6 +72,8 @@ export interface Env extends WhatsAppEnv, CloudflareEnv {
   /** Alert intake (RS-g4a): sender domains accepted, and the owners' mailbox for a copy. */
   ALERT_SENDERS?: string;
   ALERTS_FORWARD_TO?: string;
+  /** Alert webhooks (RS-g4b1): the shared secret Cloudflare sends; unset keeps them off. */
+  ALERT_WEBHOOK_SECRET?: string;
   /** The newsletter's confirmation template on WhatsApp, once Meta approved it (NL-a2b). */
   WHATSAPP_NEWSLETTER_TEMPLATE?: string;
   /** The languages Meta approved that template in, comma-separated (English when unset). */
@@ -825,5 +827,14 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     if (request.method === 'POST') return whatsappWebhook(request, env, deps);
     return reply(405);
   }
+  // Cloudflare's alert webhooks (RS-g4b1), recorded like the alert emails.
+  if (url.pathname === '/notify/alerts/webhook')
+    return receiveAlertWebhook(request, env, (kind, sender, subject) =>
+      rpc(env, deps, 'intake_alert', {
+        p_kind: kind,
+        p_sender_domain: sender,
+        p_subject: subject
+      })
+    );
   return reply(404);
 }

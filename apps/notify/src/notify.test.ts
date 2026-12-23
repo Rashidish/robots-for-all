@@ -411,6 +411,32 @@ describe('the WhatsApp webhook', () => {
     expect(await signatureOk('', 'x', await sign('x'))).toBe(false);
   });
 
+  it('records a Cloudflare alert webhook once its secret is set (RS-g4b1)', async () => {
+    const req = () =>
+      new Request('https://robotsforall.org.za/notify/alerts/webhook', {
+        method: 'POST',
+        headers: { 'cf-webhook-auth': 'hook' },
+        body: JSON.stringify({ alert_type: 'workers_alert', name: 'Worker failing' })
+      });
+    const off = fake([]);
+    expect((await handle(req(), env, off.deps)).status).toBe(404);
+    expect(off.calls).toEqual([]);
+    const on = fake([]);
+    expect((await handle(req(), { ...env, ALERT_WEBHOOK_SECRET: 'hook' }, on.deps)).status).toBe(
+      204
+    );
+    expect(on.calls).toEqual([
+      {
+        url: 'https://db.test/rest/v1/rpc/intake_alert',
+        body: {
+          p_kind: 'critical',
+          p_sender_domain: 'cloudflare-webhook',
+          p_subject: 'workers alert: Worker failing'
+        }
+      }
+    ]);
+  });
+
   it('answers nothing else', async () => {
     expect(
       (await handle(new Request('https://robotsforall.org.za/notify/'), env, fake([]).deps)).status

@@ -133,3 +133,75 @@ export async function receiveAlertEmail(
   if (env.ALERTS_FORWARD_TO) await message.forward(env.ALERTS_FORWARD_TO).catch(() => undefined);
   return recorded ? 'recorded' : 'forwarded only';
 }
+
+// --- Webhooks (RS-g4b1; RS-27) --------------------------------------------------------------
+// Where a Cloudflare notification offers webhooks, it posts to /notify/alerts/webhook with the
+// shared secret in the `cf-webhook-auth` header; email stays as the backup. Off (not found)
+// until the owner sets ALERT_WEBHOOK_SECRET. The body is data: only the alert type and name are
+// kept, cleaned as an email subject, and the rest (its text, links and details) is never stored.
+
+/** Recorded as the sender for alerts that came by webhook. */
+export const WEBHOOK_SENDER = 'cloudflare-webhook';
+/** Bigger than any notification: refused unread. */
+export const MAX_WEBHOOK_BYTES = 64 * 1024;
+
+export interface WebhookEnv {
+  /** The secret set on the webhook destination in Cloudflare's Notifications. */
+  ALERT_WEBHOOK_SECRET?: string;
+}
+
+/** Compares two strings in time that doesn't depend on where they differ. */
+export function sameSecret(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a);
+  const y = new TextEncoder().encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
+}
+
+/** The webhook's alert as a subject line: "<alert type>: <name>", cleaned; underscores read as spaces. */
+export function webhookSubject(body: unknown): string {
+  const o = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+  const field = (k: string) => {
+    const v = (o as Record<string, unknown>)[k];
+    return typeof v === 'string' ? v.replace(/_/g, ' ').trim() : '';
+  };
+  const parts = [field('alert_type'), field('name')].filter(Boolean);
+  return cleanSubject(parts.length > 0 ? parts.join(': ') : null);
+}
+
+/**
+ * Handles one webhook post: 404 while no secret is set, 405 for anything but POST, 401 for a
+ * wrong secret, 413 when too big, 400 when not JSON; otherwise records it (unrecognised when we
+ * can't classify it, never dropped) and answers 204, or 503 if recording failed so Cloudflare
+ * tries again.
+ */
+export async function receiveAlertWebhook(
+  request: Request,
+  env: WebhookEnv,
+  record: (kind: IntakeKind, sender: string, subject: string) => Promise<unknown>
+): Promise<Response> {
+  const secret = env.ALERT_WEBHOOK_SECRET ?? '';
+  const answer = (status: number) =>
+    new Response(null, { status, headers: { 'cache-control': 'no-store' } });
+  if (!secret) return answer(404);
+  if (request.method !== 'POST') return answer(405);
+  if (!sameSecret(request.headers.get('cf-webhook-auth') ?? '', secret)) return answer(401);
+  const length = Number(request.headers.get('content-length') ?? '0');
+  if (length > MAX_WEBHOOK_BYTES) return answer(413);
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).length > MAX_WEBHOOK_BYTES) return answer(413);
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return answer(400);
+  }
+  const subject = webhookSubject(body);
+  try {
+    await record(classify(subject), WEBHOOK_SENDER, subject);
+  } catch {
+    return answer(503);
+  }
+  return answer(204);
+}
