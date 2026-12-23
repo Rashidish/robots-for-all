@@ -2,7 +2,8 @@
   // Learner sign-in on a shared phone (M5 step 5a, ADR-0013): "Who's using this phone?" lists
   // learners already signed in here; anyone else types the class code, taps their nickname and
   // their four secret pictures. The first time (or after a reset) they choose the pictures and
-  // repeat them. Nothing to type but the class code; no names, only nicknames.
+  // repeat them. Nothing to type but the class code; no names, only nicknames. From Grade 3 a
+  // learner may type their robot name instead (access AP-12), then the same pictures.
   import { onMount } from 'svelte';
   import { landingPath } from '../account/landing';
   import { AVATARS } from '../account/enrol';
@@ -23,10 +24,15 @@
   const t = (key: string) => labels[key] ?? key;
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
 
-  type Step = 'loading' | 'who' | 'code' | 'pick' | 'pin' | 'choose' | 'confirm' | 'locked';
+  type Step =
+    'loading' | 'who' | 'code' | 'robot' | 'pick' | 'pin' | 'choose' | 'confirm' | 'locked';
   let step = $state<Step>('loading');
   let saved = $state<LearnerSession[]>([]);
   let code = $state('');
+  let robotName = $state('');
+  /** Signing in with a robot name (AP-c1) rather than the class code. */
+  let byRobot = $state(false);
+  const ROBOT = /^[A-Za-z]{3,12}-[0-9]{4}$/;
   let roster = $state<{ learner_id: string; nickname: string; avatar: string }[]>([]);
   let chosen = $state<{ learner_id: string; nickname: string; avatar: string } | null>(null);
   let pin = $state<number[]>([]);
@@ -117,7 +123,41 @@
     });
   };
 
+  const findRobot = (e: SubmitEvent) => {
+    e.preventDefault();
+    if (!ROBOT.test(robotName.trim())) {
+      message = t('learner_robot_wrong_shape');
+      return;
+    }
+    message = '';
+    byRobot = true;
+    chosen = null;
+    pin = [];
+    step = 'pin';
+  };
+
+  async function sendRobot() {
+    const r = await call<SignedIn>('robot', { robot_name: robotName.trim(), pin });
+    pin = [];
+    if (r.status === 200) await signedIn(r.body);
+    else if (r.status === 409) {
+      byRobot = false;
+      step = 'code';
+      message = t('learner_robot_first');
+    } else if (r.status === 423) step = 'locked';
+    else if (r.status === 401) message = t('learner_robot_wrong');
+    else if (r.status === 429) message = t('learner_slow_down');
+    else message = t('learner_error');
+  }
+
+  /** Back to choosing who: the nickname list, or the robot name box. */
+  const back = () => {
+    pin = [];
+    step = byRobot ? 'robot' : 'pick';
+  };
+
   const pick = (l: (typeof roster)[number]) => {
+    byRobot = false;
     chosen = l;
     pin = [];
     step = 'pin';
@@ -146,7 +186,7 @@
     if (busy || pin.length >= 4) return;
     pin = [...pin, n];
     if (pin.length < 4) return;
-    if (step === 'pin') return run(() => send(false));
+    if (step === 'pin') return run(() => (byRobot ? sendRobot() : send(false)));
     if (step === 'choose') {
       firstChoice = pin;
       pin = [];
@@ -203,6 +243,42 @@
       />
       <button class="button" type="submit" disabled={busy}>{t('learner_next')}</button>
     </form>
+    <button
+      type="button"
+      class="plain"
+      onclick={() => {
+        message = '';
+        step = 'robot';
+      }}
+    >
+      {t('learner_robot_instead')}
+    </button>
+  {:else if step === 'robot'}
+    <form onsubmit={findRobot}>
+      <label for="robot-name">{t('learner_robot_name')}</label>
+      <p class="muted">{t('learner_robot_about')}</p>
+      <input
+        id="robot-name"
+        autocomplete="off"
+        autocapitalize="words"
+        spellcheck="false"
+        maxlength="17"
+        required
+        bind:value={robotName}
+      />
+      <button class="button" type="submit" disabled={busy}>{t('learner_next')}</button>
+    </form>
+    <button
+      type="button"
+      class="plain"
+      onclick={() => {
+        message = '';
+        byRobot = false;
+        step = 'code';
+      }}
+    >
+      {t('learner_code_instead')}
+    </button>
   {:else if step === 'pick'}
     <h2>{t('learner_pick')}</h2>
     <ul class="people">
@@ -217,12 +293,13 @@
     </ul>
   {:else if step === 'locked'}
     <p>{t('learner_locked')}</p>
-    <button type="button" class="button" onclick={() => (step = 'pick')}>
+    <button type="button" class="button" onclick={back}>
       {t('learner_back')}
     </button>
   {:else}
     <h2>
-      {#if chosen}<span aria-hidden="true">{emoji(chosen.avatar)}</span> {chosen.nickname}:{/if}
+      {#if chosen}<span aria-hidden="true">{emoji(chosen.avatar)}</span>
+        {chosen.nickname}:{:else if byRobot}{robotName.trim()}:{/if}
       {step === 'pin'
         ? t('learner_pin')
         : step === 'choose'
@@ -249,7 +326,7 @@
       <button type="button" class="plain" onclick={() => (pin = [])}>
         {t('learner_start_again')}
       </button>
-      <button type="button" class="plain" onclick={() => (step = 'pick')}>
+      <button type="button" class="plain" onclick={back}>
         {t('learner_not_me')}
       </button>
     </p>

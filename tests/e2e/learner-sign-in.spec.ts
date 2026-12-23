@@ -135,4 +135,51 @@ test.describe('learner sign-in (M5)', () => {
     await page.getByRole('button', { name: 'Next' }).click();
     await expect(page.getByRole('status')).toContainText('didn’t work');
   });
+
+  test('signs in with a robot name and the pictures; the first time goes to the class code (AP-c1)', async ({
+    page
+  }) => {
+    let hasPin = false;
+    const sent: { robot_name: string; pin: number[] }[] = [];
+    await page.route('**/signin/robot', (route) => {
+      const body = route.request().postDataJSON() as { robot_name: string; pin: number[] };
+      sent.push(body);
+      if (!hasPin) return route.fulfill(json({ message: 'choose a pin with your class' }, 409));
+      if (body.pin.join() !== '0,1,2,3')
+        return route.fulfill(json({ message: 'wrong name or pin' }, 401));
+      return route.fulfill(
+        json({
+          token: 'header.payload.sig',
+          expires_at: Math.floor(Date.now() / 1000) + 86400 * 30,
+          learner: { id: LEARNER, nickname: 'Thandi R', avatar: 'rocket' }
+        })
+      );
+    });
+    await page.route('**/db/rest/v1/rpc/my_landing', (route) => route.fulfill(json('me')));
+    await page.goto('/class/');
+    await page.getByRole('button', { name: 'Sign in with my robot name' }).click();
+    await page.getByLabel('Your robot name').fill('Rhino 4721');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('status')).toContainText('a word, a dash and four numbers');
+    await page.getByLabel('Your robot name').fill(' Rhino-4721 ');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('heading', { name: /Rhino-4721/ })).toBeVisible();
+    const tapAll = async (names: string[]) => {
+      for (const n of names) await page.getByRole('button', { name: n, exact: true }).click();
+    };
+    // No pictures chosen yet: back to the class code, with the reason.
+    await tapAll(['Sun', 'Moon', 'Star', 'Tree']);
+    await expect(page.getByRole('status')).toContainText('sign in with your class code');
+    await expect(page.getByLabel(/Class code/)).toBeVisible();
+    hasPin = true;
+    await page.getByRole('button', { name: 'Sign in with my robot name' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await tapAll(['Moon', 'Sun', 'Star', 'Tree']);
+    await expect(page.getByRole('status')).toContainText('pictures don');
+    await tapAll(['Sun', 'Moon', 'Star', 'Tree']);
+    await expect(page).toHaveURL(/\/me\/$/);
+    expect(sent.at(-1)).toEqual({ robot_name: 'Rhino-4721', pin: [0, 1, 2, 3] });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
 });

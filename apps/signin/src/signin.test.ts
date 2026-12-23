@@ -32,6 +32,10 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       if (row['pin_hash'] !== null) return Response.json(false);
       row['pin_hash'] = body['p_hash'];
       return Response.json(true);
+    case 'learner_for_robot_sign_in':
+      return Response.json(
+        String(body['p_robot_name']).toLowerCase() === 'rhino-4721' ? [row] : []
+      );
     case 'card_for_sign_in':
       return Response.json(body['p_hash'] === CARD_HASH ? [{ ...row, learner_id: LEARNER }] : []);
     case 'guardian_learner_session': {
@@ -278,5 +282,49 @@ describe('the sign-in service', () => {
     expect(claims(body.token)).toMatchObject({ kind: 'learner', learner_id: LEARNER, sv: 3 });
     expect((await as('a.stranger.token')).status).toBe(403);
     expect((await as(null)).status).toBe(401);
+  });
+
+  it('signs in with a robot name and the picture PIN; never sets a first PIN (AP-c1)', async () => {
+    const pin = [1, 2, 3, 4];
+    // No PIN yet: chosen with the class code first.
+    expect((await post('/signin/robot', { robot_name: 'Rhino-4721', pin })).status).toBe(409);
+    expect(calls.some((c) => c.fn === 'choose_learner_pin')).toBe(false);
+    row['pin_hash'] = await hashPin(pin, LEARNER);
+    const res = await post('/signin/robot', { robot_name: ' rhino-4721 ', pin });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { token: string; learner: { id: string } };
+    expect(body.learner.id).toBe(LEARNER);
+    expect(claims(body.token)['learner_id']).toBe(LEARNER);
+    // A wrong PIN and an unknown name get the same answer.
+    const wrong = await post('/signin/robot', { robot_name: 'Rhino-4721', pin: [4, 3, 2, 1] });
+    const unknown = await post('/signin/robot', { robot_name: 'Zebra-0001', pin });
+    expect([wrong.status, unknown.status]).toEqual([401, 401]);
+    expect(await wrong.json()).toEqual(await unknown.json());
+    for (const bad of [{ robot_name: 'Rhino', pin }, { robot_name: 'Rhino-4721', pin: [1] }, {}])
+      expect((await post('/signin/robot', bad)).status).toBe(400);
+  });
+
+  it('locks a robot-name sign-in after five wrong PINs, and rate-limits by name', async () => {
+    row['pin_hash'] = await hashPin([1, 2, 3, 4], LEARNER);
+    const statuses: number[] = [];
+    for (let i = 0; i < 5; i += 1)
+      statuses.push(
+        (await post('/signin/robot', { robot_name: 'Rhino-4721', pin: [0, 0, 0, 0] })).status
+      );
+    expect(statuses).toEqual([401, 401, 401, 401, 423]);
+    const keys: string[] = [];
+    const limiter: RateLimiter = {
+      limit: ({ key }) => {
+        keys.push(key);
+        return Promise.resolve({ success: !key.startsWith('r:') });
+      }
+    };
+    const limited = await post(
+      '/signin/robot',
+      { robot_name: 'Rhino-4721', pin: [1, 2, 3, 4] },
+      { ...env, BY_ADDRESS: limiter, BY_CLASS: limiter }
+    );
+    expect(limited.status).toBe(429);
+    expect(keys).toContain('r:rhino-4721');
   });
 });

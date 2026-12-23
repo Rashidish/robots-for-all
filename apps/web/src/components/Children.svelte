@@ -148,6 +148,8 @@
   let cameraSwitch = $state(false);
   let cameraNotice = $state<string | null>(null);
   let cameraOn = $state<Record<string, boolean>>({});
+  // Each child's robot name, for signing in on any phone (access AP-12, AP-c1).
+  let robotNames = $state<Record<string, string>>({});
   let cameraConsent = $state<Record<string, boolean>>({});
   // EN-b: events approved to show children's names, per child; the parent says Yes or No.
   interface NameOffer {
@@ -288,6 +290,13 @@
           .catch(() => null)) ?? [];
       cameraOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.camera_on]));
     }
+    robotNames = Object.fromEntries(
+      (
+        (await client
+          .rpc<{ learner_id: string; robot_name: string }[] | null>('my_children_robot_names')
+          .catch(() => null)) ?? []
+      ).map((r) => [r.learner_id, r.robot_name])
+    );
     nameOffers =
       (await client.rpc<NameOffer[] | null>('my_children_event_names').catch(() => null)) ?? [];
     const build =
@@ -595,6 +604,11 @@
           {child.nickname}
           <small>· {t('enrol_grade')} {child.grade === 0 ? 'R' : child.grade}</small>
         </h3>
+        {#if robotNames[child.id]}
+          <p class="muted">
+            {t('children_robot_name').replace('{name}', robotNames[child.id] ?? '')}
+          </p>
+        {/if}
         {#if exitOf(child)}
           {@const x = exitOf(child)}
           <div class="exit" role="group" aria-labelledby={`exit-${child.id}`}>
