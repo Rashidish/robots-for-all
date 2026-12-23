@@ -151,6 +151,15 @@ export const venueTime = (iso: string) =>
     timeZone: 'Africa/Johannesburg'
   });
 
+/** A day in South Africa, such as "Thursday 24 December" (EV-82's day-before notice). */
+export const venueDay = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-ZA', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Africa/Johannesburg'
+  });
+
 /** Counts for the event page's header: here, late, absent, not yet; passed inspection. */
 export function counts(teams: readonly EventTeam[]) {
   return {

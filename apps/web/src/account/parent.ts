@@ -35,7 +35,8 @@ export interface ParentMessage {
     | 'room_voice'
     | 'room_report'
     | 'library_share'
-    | 'event_team';
+    | 'event_team'
+    | 'event_slot';
   nickname: string | null;
   lesson_id: string | null;
   body: string;

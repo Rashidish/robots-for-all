@@ -16,6 +16,8 @@
   import { onMount } from 'svelte';
   import BadgeWall from './BadgeWall.svelte';
   import NextSlotCard from './NextSlotCard.svelte';
+  import EventNotices from './EventNotices.svelte';
+  import { noteEventsOn } from '../competitions/events-on';
   import type { MyEventSummary } from '../competitions/my-event';
   import { saveTasks } from '../submit/tasks';
   import { AVATARS } from '../account/enrol';
@@ -341,6 +343,8 @@
       });
       const list: unknown = res.ok ? await res.json() : [];
       myEvents = Array.isArray(list) ? (list as MyEventSummary[]) : [];
+      // EV-ME-b: other pages ask for reminders only while this learner has an event on.
+      if (res.ok) noteEventsOn(browserLocal(), me.learnerId, myEvents.length > 0);
     } catch {
       // Offline: My event itself keeps the last copy; the card shows next time.
     }
@@ -777,6 +781,7 @@
           linkLabel={t('learner_my_event_open')}
         />
       {/each}
+      <EventNotices {labels} token={me.token} />
       {#each hackathons as h (h)}
         <p><a href={`/competitions/hackathon/?c=${h}`}>{t('learner_hackathon')}</a></p>
       {/each}
