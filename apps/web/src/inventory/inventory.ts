@@ -73,6 +73,8 @@ export interface Item {
   /** Tools (IN-5): adult-only, and who has them now; missing in lists kept from before. */
   adult_only?: boolean;
   signouts?: Signout[];
+  /** A foundation's centre the item is at (IN-4a); a class's item is at its class's centre. */
+  centre_id?: string | null;
 }
 
 /** A tool signed out to an adult or a class (IN-5), not yet back. */
@@ -94,12 +96,19 @@ export interface Alert {
   at: string;
 }
 
+export interface Centre {
+  id: string;
+  name: string;
+}
+
 export interface Listing {
   admin: boolean;
   items: Item[];
   alerts: Alert[];
   /** Tools are switched on (inventory.tools); missing in lists kept from before. */
   tools?: boolean;
+  /** A foundation's centres (IN-4a); empty for others, missing in lists kept from before. */
+  centres?: Centre[];
   overdue?: { id: string; item_id: string; out_to: string; quantity: number; due_on: string }[];
   stocktake: { id: string; started_at: string; finished_at: string | null; counted: number } | null;
 }
@@ -268,6 +277,57 @@ export const missingParts = (item: Pick<Item, 'kit_parts'>) =>
 export const toolsIn = (item: Pick<Item, 'quantity' | 'signouts'>) =>
   item.quantity - (item.signouts ?? []).reduce((n, s) => n + s.quantity, 0);
 
+// --- Centres (IN-4a) ------------------------------------------------------------------------
+
+/** The page's centre filter: every item, those at one centre, or those at none. */
+export const ALL_CENTRES = '';
+export const NO_CENTRE = '-';
+
+/** The items at the chosen centre (ALL_CENTRES, NO_CENTRE or a centre id). */
+export const atCentre = <T extends Pick<Item, 'centre_id'>>(items: T[], centre: string): T[] =>
+  centre === ALL_CENTRES
+    ? items
+    : items.filter((i) => (i.centre_id ?? NO_CENTRE) === (centre || NO_CENTRE));
+
+export interface CentreTotal {
+  /** A centre id, or NO_CENTRE for items at none. */
+  centre: string;
+  name: string;
+  items: number;
+  /** How many of each kind there are (quantities added up). */
+  quantity: Record<Kind, number>;
+  low: number;
+}
+
+/**
+ * Each centre's totals, in the centres' order, then the items at no centre (only when there are
+ * some); a centre with nothing yet shows with zeros so the admin sees it is empty.
+ */
+export function centreTotals(
+  items: Pick<Item, 'centre_id' | 'kind' | 'quantity' | 'reorder_level'>[],
+  centres: Centre[],
+  noCentreName: string
+): CentreTotal[] {
+  const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0])) as Record<Kind, number>;
+  const rows = new Map<string, CentreTotal>(
+    centres.map((c) => [c.id, { centre: c.id, name: c.name, items: 0, quantity: zero(), low: 0 }])
+  );
+  const none: CentreTotal = {
+    centre: NO_CENTRE,
+    name: noCentreName,
+    items: 0,
+    quantity: zero(),
+    low: 0
+  };
+  for (const i of items) {
+    const row = (i.centre_id ? rows.get(i.centre_id) : undefined) ?? none;
+    row.items += 1;
+    row.quantity[i.kind] += i.quantity;
+    if (isLow(i)) row.low += 1;
+  }
+  return [...rows.values(), ...(none.items > 0 ? [none] : [])];
+}
+
 /** Items grouped by kind, in the page's order, sorted by name. */
 export function grouped(
   items: Item[],
@@ -294,6 +354,8 @@ export interface ItemForm {
   source: string;
   reorder_level: string;
   class_id: string;
+  /** A shared item's centre (IN-4a); '' for none. A class's item is at its class's centre. */
+  centre_id: string;
   kit_parts: { part: string; expected: string; missing: string }[];
   care_bag: string;
   care_case: string;
@@ -302,7 +364,7 @@ export interface ItemForm {
   adult_only: boolean;
 }
 
-export const emptyForm = (classId = ''): ItemForm => ({
+export const emptyForm = (classId = '', centreId = ''): ItemForm => ({
   kind: 'part',
   part: '',
   name: '',
@@ -312,6 +374,7 @@ export const emptyForm = (classId = ''): ItemForm => ({
   source: '',
   reorder_level: '',
   class_id: classId,
+  centre_id: classId ? '' : centreId,
   kit_parts: [],
   care_bag: '',
   care_case: '',
@@ -330,6 +393,7 @@ export const formFrom = (i: Item): ItemForm => ({
   source: i.source ?? '',
   reorder_level: i.reorder_level === null ? '' : String(i.reorder_level),
   class_id: i.class_id ?? '',
+  centre_id: i.class_id ? '' : (i.centre_id ?? ''),
   kit_parts: i.kit_parts.map((p) => ({
     part: p.part,
     expected: String(p.expected),
@@ -373,9 +437,13 @@ export function formProblems(f: ItemForm, admin: boolean): string[] {
   return out;
 }
 
-/** The form as the server takes it (inventory_save's p_item). */
-export function toPayload(f: ItemForm): Record<string, unknown> {
+/**
+ * The form as the server takes it (inventory_save's p_item). The centre goes only when the
+ * organisation has centres, so other organisations' items are saved as before.
+ */
+export function toPayload(f: ItemForm, centres = false): Record<string, unknown> {
   return {
+    ...(centres ? { centre_id: f.class_id ? null : f.centre_id || null } : {}),
     kind: f.kind,
     part: f.part || null,
     name: f.part ? null : f.name.trim(),
