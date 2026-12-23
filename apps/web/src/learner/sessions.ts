@@ -30,6 +30,38 @@ export const PIN_PICTURES = [
   { id: 'apple', emoji: '🍎' }
 ] as const;
 
+/**
+ * The pictures a Junior picture name is made from (access AP-12, AP-c2): the same ids, in the same
+ * order, as `picture_name_pictures()` in migration 0399. Not the PIN pictures, so the two steps
+ * don't look alike.
+ */
+export const NAME_PICTURES = [
+  { id: 'lion', emoji: '🦁' },
+  { id: 'elephant', emoji: '🐘' },
+  { id: 'giraffe', emoji: '🦒' },
+  { id: 'zebra', emoji: '🦓' },
+  { id: 'monkey', emoji: '🐒' },
+  { id: 'frog', emoji: '🐸' },
+  { id: 'turtle', emoji: '🐢' },
+  { id: 'penguin', emoji: '🐧' },
+  { id: 'owl', emoji: '🦉' },
+  { id: 'butterfly', emoji: '🦋' },
+  { id: 'dog', emoji: '🐶' },
+  { id: 'snail', emoji: '🐌' }
+] as const;
+
+/** A picture name's parts (e.g. owl-frog-0042), or null when it isn't one. */
+export function pictureNameParts(name: string): {
+  first: (typeof NAME_PICTURES)[number];
+  second: (typeof NAME_PICTURES)[number];
+  digits: string;
+} | null {
+  const m = /^([a-z]+)-([a-z]+)-([0-9]{4})$/.exec(name);
+  const first = NAME_PICTURES.find((p) => p.id === m?.[1]);
+  const second = NAME_PICTURES.find((p) => p.id === m?.[2]);
+  return m && first && second ? { first, second, digits: m[3] ?? '' } : null;
+}
+
 export const IDLE_MINUTES = 10;
 
 /** Sessions still valid now, most recently used first is the caller's choice; expired ones go. */

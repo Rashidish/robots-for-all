@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.61 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail
+> **Version:** 5.62 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -288,6 +288,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B564 | **The Junior picture gate** (AP-a2b1; same set-up as B545): signed out, on a phone with sound, open the sixth Junior lesson from the Junior tab's Build list (Grade R–2): does the big picture with *Ask a grown-up* show, is it said aloud (or after the first tap, or with *Say it again*), and is the rest of the lesson hidden? Would a Grade R child understand they must fetch a grown-up? Does a quick tap on *For grown-ups* only say *Ask a grown-up*, and does holding it show *I'm registered: sign in* and *Register free* first? With TalkBack, is the order sensible? Open the sixth Junior lesson's slides and Try at home page: the grown-ups' panel. Sign in: each page opens whole. | AP-1, AP-4 | |
 | B566 | **The Junior picture gate in missions and stories** (AP-a2b2; same set-up as B545): signed out, in Junior's code page tap missions 1 to 5 (they play), then 6: does *Ask a grown-up* take the mission's place and is it said aloud? Tap 1 again: does the mission come back? In Stories, retell stories 1 to 5 and *Say no, tell a grown-up* (all open), then the next: the picture gate. Is *Make your own* still free? Hold *For grown-ups*: are *I'm registered: sign in* and *Register free* first? Sign a learner in on the phone: every mission and story opens, offline too. | AP-1, AP-2, AP-4 | |
 | B595 | **Robot names** (AP-c1; staging, a Grade 4 learner who has chosen their pictures): on a cheap Android phone that has never been used for this learner, open `/class/`, tap *Sign in with my robot name*, type the robot name from the learner's page and tap the pictures. Is the robot name easy to read out and type for a Grade 4 learner, and is the box clear at 360 px? Check the parent sees it under *Your children* and the teacher with *Show robot name*, and that nobody else can find it. |
+| B596 | **Junior picture names** (AP-c2; staging, a Grade 1 learner with a parent): the parent opens *Your children*, taps *Choose the pictures with the child* and the child picks two animals. Then, on another cheap Android phone, the child alone taps *Sign in with my pictures*, their two animals, their four numbers and their secret pictures. Can a child who can't read do it without help? Are the animals easy to tell apart from the secret pictures, and are the tiles big enough at 360 px? |
 | B577 | **Worlds past the tries** (AP-a2b3; same set-up as B545): signed out, on a cheap phone open the code editor's Robot view and pick worlds 1 to 5 in the World list (they draw and run), then the 6th: does *Register free to keep going* take the world's place, with both ways in, and does Run leave the robot still? Pick world 1 again: is it back? Open a Phase 2 lesson's program whose world is past the tries: does the same panel show? Sign in on the phone: every world opens, offline too. | AP-1, AP-4 | |
 | B540 | **Countries on the public page** (IR-7b2b3; drafts preview after publishing *Active users by where they connect from* split by kind): are the countries named in words, in English and isiZulu, and does a country under 10 say *fewer than 10*? |
 | B539 | **The province map** (IR-7b2b1; staging with `place_counts` on and a month of counts): open Reports → *Where active users are*. Is each province where you expect it, is a darker province really the larger one, do provinces under 10 show grey with no number, and can a screen reader read every province and its figure from the list? |
@@ -811,6 +812,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.57 | 2026-12-23 | B583: the neutral age screen (AP-b1) |
 | 5.60 | 2026-12-23 | B595: robot names (AP-c1) |
 | 5.61 | 2026-12-23 | B597: sign-in codes on WhatsApp (AP-b4a) |
+| 5.62 | 2026-12-23 | B596: Junior picture names (AP-c2) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
 | 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |

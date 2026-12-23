@@ -2,10 +2,12 @@
   // A class's learners and how they sign in (M5 step 5c, ADR-0013), for its teachers and coaches:
   // who has chosen their secret pictures, who is locked after 5 wrong tries, a one-tap PIN reset
   // (the learner chooses new pictures), "sign out everywhere", QR sign-in cards for events, and
-  // each learner's robot name when the teacher asks for it (access AP-12, AP-c1).
+  // each learner's robot name, or a Junior learner's picture name, when the teacher asks for it
+  // (access AP-12, AP-c1 and AP-c2).
   // Card secrets live only in this page until printed; the database keeps their hashes.
   import type { AccountClient } from '../account/client';
   import { AVATARS } from '../account/enrol';
+  import PictureName from './PictureName.svelte';
 
   interface Props {
     client: AccountClient;
@@ -29,6 +31,7 @@
   let busy = $state(false);
   let message = $state('');
   let robotNames = $state<Record<string, string | null>>({});
+  let pictureNames = $state<Record<string, string | null>>({});
   let error = $state('');
 
   async function load() {
@@ -67,6 +70,10 @@
       const name = await client.rpc<string | null>('learner_robot_name', {
         p_learner: l.learner_id
       });
+      const pictures = name
+        ? null
+        : await client.rpc<string | null>('learner_picture_name', { p_learner: l.learner_id });
+      pictureNames = { ...pictureNames, [l.learner_id]: pictures };
       robotNames = { ...robotNames, [l.learner_id]: name };
     });
 
@@ -146,9 +153,18 @@
             {/if}
           </span>
           {#if l.learner_id in robotNames}
-            <span class="robot">
-              {robotNames[l.learner_id] ?? t('signin_no_robot_name')}
-            </span>
+            {#if pictureNames[l.learner_id]}
+              <PictureName
+                {client}
+                {labels}
+                learner={l.learner_id}
+                name={pictureNames[l.learner_id] ?? ''}
+              />
+            {:else}
+              <span class="robot">
+                {robotNames[l.learner_id] ?? t('signin_no_robot_name')}
+              </span>
+            {/if}
           {/if}
         </li>
       {/each}

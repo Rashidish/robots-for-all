@@ -1,6 +1,6 @@
 # Spec: Access tiers and the learner profile for life
 
-> **Version:** 0.9 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.10 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: M5 (`docs/specs/M5-teach.md`: enrolment, consent, learner sign-in, one profile for life), family groups (`docs/specs/M5-family-and-personal.md`), foundations, the Junior tab (`docs/specs/junior-tab.md`), modules, impact reporting. Applies to everyone, every age.
 
 ## 1. Purpose
@@ -81,6 +81,7 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10 | 2026-12-23 | **AP-c2** *(built)*: every Junior learner (Grades R to 2) has a picture name, two of 12 animal pictures (none of them a PIN picture) and four number tiles, given when added (existing Junior learners got one) and kept when they move up. Their parent or the staff who see them read it (*Your children*, the class's sign-in list) and can choose the two pictures with the child; the numbers stay unless that name is taken; audit action `learner.picture_name` (migration 0399). The class page's *Sign in with my pictures* is taps only: two pictures, four numbers, then the picture PIN, through `/signin/pictures`, with the same limits, lockout and answers as the robot name. |
 | 0.9 | 2026-12-23 | AP-b4 split: **AP-b4a** *(built)*: the WhatsApp one-time code for adults (migration 0398, site switch `whatsapp_code`, off; the Send SMS hook at `/notify/auth/code`); AP-b4b: WhatsApp messages for adults with only a phone number |
 | 0.8 | 2026-12-23 | AP-c split: **AP-c1** *(built)*: every learner from Grade 3 gets a robot name (a word from a list of 40 animals, a dash and four digits, e.g. *Rhino-4721*) when added or moved up into Grade 3; existing learners got one; it never changes. Only the learner (their page), their parents (*Your children*) and the staff who see them (*Show robot name* in the class's sign-in list) can read it; app roles have no column grant (migration 0397). The class page's *Sign in with my robot name* takes the robot name (any case) and the picture PIN; the sign-in service (`/signin/robot`) rate-limits by address and by name, keeps the 5-try lockout, answers an unknown name like a wrong PIN, and never sets a first PIN: a learner with no pictures yet is sent to the class code. Still to build: AP-c2 Junior picture names, AP-c3 limits per device and address with the back-office alert and new-device notices, AP-c4 *I forgot*. |
 | 0.7 | 2026-12-23 | AP-b3 *(built)*: adult age groups in impact reports from the kept year and month (migration 0395): the adult's age band (18–24, 25–34, 35–49, 50+) is worked out when they answer and again before every nightly stats run, counted from the first of the birth month on South Africa's date; it replaces the band the adult chose (the account page shows it, with nothing to choose); reports keep reading the band, counts only, groups of 10 and more |
