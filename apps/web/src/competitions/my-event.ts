@@ -3,7 +3,7 @@
 // before it (never a countdown: slots move on the day), the whole programme with a filter, and
 // Watch on the organiser's other events with the team's slot pinned. The last copy stays on the
 // phone with "as at" (EV-84). Nothing about where anyone is (EV-85): hall and table come from the
-// programme. The database works out the live queue (my_event, migration 0391).
+// programme. The database works out the live queue (my_event, migration 0392).
 
 /** The team's next run in the live queue. */
 export interface NextSlot {

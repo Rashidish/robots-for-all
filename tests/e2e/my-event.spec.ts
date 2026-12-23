@@ -1,4 +1,4 @@
-// Event builder EV-80, EV-83 to EV-85 (EV-ME-a; migration 0391): My event for a learner in a
+// Event builder EV-80, EV-83 to EV-85 (EV-ME-a; migration 0392): My event for a learner in a
 // registered team, on a 360 px phone. The learner's home shows the team's next slot counted in
 // teams before it; My event shows it with the planned time, the whole programme with a filter and
 // Watch on another event, which opens the Follow page with the slot pinned at the top; when the

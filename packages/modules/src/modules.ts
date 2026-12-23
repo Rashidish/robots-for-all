@@ -280,7 +280,7 @@ export const MODULES: readonly ModuleDef[] = [
   m({ id: 'event_stream', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-FO: follow this event remotely (EV-71, migration 0356).
   m({ id: 'event_follow', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
-  // EV-ME-a: My event for learners (EV-80, migration 0391).
+  // EV-ME-a: My event for learners (EV-80, migration 0392).
   m({ id: 'event_my_event', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-k3a: the exhibition block (migration 0296).
   m({ id: 'event_exhibition', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),

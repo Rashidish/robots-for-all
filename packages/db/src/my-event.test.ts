@@ -1,4 +1,4 @@
-// My event (migration 0391; event builder EV-80, EV-83, EV-85, EV-ME-a): a learner in a registered
+// My event (migration 0392; event builder EV-80, EV-83, EV-85, EV-ME-a): a learner in a registered
 // team sees the team's next slot, counted in teams before them in the live queue, the whole
 // programme and the organiser's other events to watch. Nicknames only; nothing for adults.
 import { beforeEach, describe, expect, it } from 'vitest';

@@ -633,7 +633,7 @@ export const RPC = new Set([
   'event_follow_teams',
   'follow_event_team',
   'my_event_team_follows',
-  // EV-ME-a: My event for learners, the organiser's on deck count (migration 0391).
+  // EV-ME-a: My event for learners, the organiser's on deck count (migration 0392).
   'my_events',
   'my_event',
   'event_on_deck_teams',
