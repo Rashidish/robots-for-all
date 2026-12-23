@@ -118,7 +118,8 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist code/lab code-panel 450
           node scripts/measure-build.mjs apps/web/dist junior junior-home 30
           # 55 KB (was 50) since the picture guide (GD-c5): 52.5 KB with it, its two icons drawn at build.
-          node scripts/measure-build.mjs apps/web/dist junior/code junior 55
+          # 56 KB since the lab shares the picture guide (GD-b3b1): it is its own chunk now, 55.5 KB.
+          node scripts/measure-build.mjs apps/web/dist junior/code junior 56
           node scripts/measure-build.mjs apps/web/dist junior/stories junior-stories 60
           node scripts/measure-build.mjs apps/web/dist junior/parts junior-parts 15
           node scripts/measure-build.mjs apps/web/dist machines machine-library 60
