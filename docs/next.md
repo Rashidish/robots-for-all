@@ -43,9 +43,6 @@ BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers 
 ## Tell marketing
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
-- 2026-12-23: **School science fairs (owner, planned):** schools will be able to run their own science fair on the platform: categories, project approval with a safety checklist, document checklist, judges' rubric with medal bands, table plan, interview slots and certificates, with the best projects going through to the next round. Plus a research project path that gets learners expo-ready. May say "Run your school science fair on Robots For All" (planned). Don't use or imply the Eskom Expo name or brand, or any link with it.
-- 2026-12-22: **My event (owner, planned):** learners at an event see their team's next slot (table, hall and how many teams are before them), the whole programme, and can watch other events without missing their turn. Reminders go to the learner in the app only, and to the coach or teacher and parents by inbox and email, with a day-before notice. May say: "Never miss your slot: reminders in the app, and for coaches and parents" and "no location tracking". Don't say: SMS or WhatsApp reminders (later, paid), or that children get messages outside the app. Status: planned.
-- 2026-12-22: **Build together (owner):** off until a teacher, coach or parent switches it on. Children's voice is the parents' call: each child's parent says yes for each session and may listen; the teacher has no voice role. Update the mock-up video: replace "Your teacher can listen" with "A parent is listening" and show the parent's Yes; keep "Mock-up · voice not yet available" on every frame (build together §2a, §6a).
 
 ## CLAUDE.md changes to log
 
