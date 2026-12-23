@@ -12,7 +12,7 @@ const open = competitionsShown();
 const keepPlaceholders = new Proxy({}, { get: (_, key) => `{${String(key)}}` });
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('comp_'))
+    .filter(([key]) => key.startsWith('comp_') || key.startsWith('learner_my_event_'))
     .map(([key, message]) => [key, (message as (i: unknown) => string)(keepPlaceholders)])
 );
 ---

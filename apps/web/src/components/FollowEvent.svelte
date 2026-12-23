@@ -14,6 +14,8 @@
   // tickets instead until the signed-in adult holds one.
   import { onDestroy, onMount } from 'svelte';
   import Bracket from './Bracket.svelte';
+  import MyEventPin from './MyEventPin.svelte';
+  import { idFrom } from '../competitions/my-event';
   import BuyTickets from './BuyTickets.svelte';
   import type { Bracket as BracketData } from '../competitions/bracket';
   import { type BoardRow, bracketKey, byBracket, shownName } from '../competitions/board';
@@ -51,6 +53,8 @@
   };
 
   let id = $state<string | null>(null);
+  // EV-ME-a: a learner watching from My event keeps their own slot pinned at the top (EV-80).
+  let pin = $state<string | null>(null);
   let info = $state<FollowInfo | null>(null);
   let display = $state<Display | null>(null);
   let rows = $state<BoardRow[]>([]);
@@ -202,6 +206,7 @@
   };
   onMount(() => {
     id = followId(location.search);
+    pin = idFrom(location.search, 'pin');
     if (!id) {
       problem = t('comp_follow_no_event');
       loaded = true;
@@ -225,6 +230,7 @@
 </script>
 
 <div class="follow" data-testid="follow">
+  {#if pin}<MyEventPin {labels} {pin} />{/if}
   {#if !loaded}<p>{t('comp_loading')}</p>{/if}
   {#if problem}<p role="alert" class="problem">{problem}</p>{/if}
   {#if info && !info.on}
