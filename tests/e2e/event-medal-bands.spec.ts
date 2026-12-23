@@ -1,4 +1,4 @@
-// Event builder EV-87 (EV-SF-a; migration 0405): medal bands on the exhibition's results. Signed
+// Event builder EV-87 (EV-SF-a; migration 0406): medal bands on the exhibition's results. Signed
 // out, with bands only, anyone sees the projects grouped by band and no marks; with marks, each
 // place shows its band; the organiser sets the bands and bands only. The database checks every
 // change (packages/db event-medal-bands tests).
