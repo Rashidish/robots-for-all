@@ -1,0 +1,19 @@
+# The outside watcher (RS-29): one run, started every minute by rfa-watcher.timer (docs/watcher.md).
+[Unit]
+Description=Robots For All outside watcher (one run)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=rfa-watcher
+EnvironmentFile=/etc/rfa-watcher.env
+StateDirectory=rfa-watcher
+Environment=WATCH_STATE=/var/lib/rfa-watcher/state.json
+ExecStart=/usr/bin/node /opt/rfa-watcher/watch.mjs
+SuccessExitStatus=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+TimeoutStartSec=50
