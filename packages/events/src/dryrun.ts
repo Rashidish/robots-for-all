@@ -735,6 +735,8 @@ const KNOWN = new Set([
   'stream_link',
   // Stands are judged on their own pages, apart from the day's runs (EV-k3a).
   'exhibition',
+  // Bands are worked out from the stands' marks on the exhibition's page (EV-SF-a).
+  'medal_bands',
   // Shifts are the staff's roster, apart from the day's runs (EV-k3b).
   'volunteer_shifts',
   // The survey comes after the event and changes nothing in it (EV-k3c).

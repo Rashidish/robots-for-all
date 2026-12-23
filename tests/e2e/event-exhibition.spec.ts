@@ -13,10 +13,16 @@ interface Over {
   can_judge?: boolean;
   voting_open?: boolean;
   published?: boolean;
+  /** Medal bands on (EV-SF-a), or on with bands only. */
+  medals?: 'on' | 'only';
 }
 function mock(page: Page, over: Over, passes: unknown[] = []) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
+  const { medals, ...flags } = over;
   const shown = over.published || over.can_edit;
+  const marks = shown && (medals !== 'only' || over.can_edit);
+  const bandsOf = (percent: number, band: number) =>
+    medals ? { percent: marks ? percent : null, band: shown ? band : null } : {};
   void page.route('**/db/**', async (route: Route) => {
     const fn = route.request().url().split('/').pop() ?? '';
     const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
@@ -31,7 +37,18 @@ function mock(page: Page, over: Over, passes: unknown[] = []) {
             can_judge: false,
             voting_open: false,
             published: false,
-            ...over,
+            ...flags,
+            medals: medals
+              ? {
+                  bands: [
+                    { kind: 'gold', name: null, min: 80 },
+                    { kind: 'silver', name: null, min: 70 },
+                    { kind: 'own', name: 'Merit', min: 50 }
+                  ],
+                  bands_only: medals === 'only',
+                  custom: true
+                }
+              : null,
             criteria: [
               { id: 'c1', name: 'The idea', max_points: 10 },
               { id: 'c2', name: 'How well it is built', max_points: 5 }
@@ -44,7 +61,8 @@ function mock(page: Page, over: Over, passes: unknown[] = []) {
                 about: 'It runs on sunlight.',
                 team_id: 't1',
                 team: 'Rhino Rangers',
-                mark: shown ? 11.5 : null,
+                mark: marks ? 11.5 : null,
+                ...bandsOf(76.7, 1),
                 judges: shown ? 2 : null,
                 votes: shown ? 4 : null,
                 my_scores: over.can_judge ? { c1: 8 } : null
@@ -56,7 +74,8 @@ function mock(page: Page, over: Over, passes: unknown[] = []) {
                 about: null,
                 team_id: null,
                 team: null,
-                mark: shown ? 9 : null,
+                mark: marks ? 9 : null,
+                ...bandsOf(60, 2),
                 judges: shown ? 1 : null,
                 votes: shown ? 6 : null,
                 my_scores: over.can_judge ? {} : null
@@ -168,5 +187,48 @@ test('the organiser scores a stand, adds a stand and a criterion and opens the v
   expect(calls.find((c) => c.fn === 'set_peoples_choice')?.body).toEqual({
     p_comp: ID,
     p_open: true
+  });
+});
+
+test('with bands only, everyone sees each stand’s medal band and no marks (EV-SF-a)', async ({
+  page
+}) => {
+  mock(page, { published: true, medals: 'only' });
+  await page.goto(`/competitions/exhibition/?c=${ID}`);
+  const bands = page.getByTestId('exh-bands');
+  await expect(bands).toContainText('Silver: Solar car');
+  await expect(bands).toContainText('Merit: Water pump');
+  await expect(page.getByTestId('exh-results')).not.toContainText('/ 15');
+  await check(page);
+});
+
+test('the organiser sees marks with bands and changes the bands (EV-SF-a)', async ({ page }) => {
+  await signIn(page);
+  const calls = mock(page, { can_edit: true, medals: 'on' });
+  await page.goto(`/competitions/exhibition/?c=${ID}`);
+  const results = page.getByTestId('exh-results');
+  await expect(results).toContainText('1. Solar car · 11.5 / 15 (76.7%) · Silver');
+  await expect(page.getByRole('heading', { name: 'Medal bands' })).toBeVisible();
+  await check(page);
+
+  // Checked on the phone first: bands go from the highest mark down.
+  const lowest = page.getByLabel('Lowest mark in this band (%)');
+  await lowest.nth(2).fill('75');
+  await page.getByRole('button', { name: 'Save the bands' }).click();
+  await expect(page.getByRole('alert')).toContainText('highest mark down');
+  expect(calls.some((c) => c.fn === 'set_medal_bands')).toBe(false);
+
+  await lowest.nth(2).fill('55');
+  await page.getByLabel('Show bands only: no marks or places for anyone but you').check();
+  await page.getByRole('button', { name: 'Save the bands' }).click();
+  await expect(page.getByText('Medal bands saved.')).toBeVisible();
+  expect(calls.find((c) => c.fn === 'set_medal_bands')?.body).toEqual({
+    p_comp: ID,
+    p_bands: [
+      { kind: 'gold', name: null, min: 80 },
+      { kind: 'silver', name: null, min: 70 },
+      { kind: 'own', name: 'Merit', min: 55 }
+    ],
+    p_bands_only: true
   });
 });

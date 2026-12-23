@@ -1315,3 +1315,37 @@ export const sponsorPackages = block({
 });
 
 LIBRARY.push(sponsorPackages);
+
+// --- Science fair blocks (EV-86), first: medal bands on the exhibition's marks (EV-SF-a, EV-87)
+
+/** A medal band's kind; `own` is the organiser's own name (migration 0404, set_medal_bands). */
+export const MEDAL_KINDS = ['gold', 'silver', 'bronze', 'commended', 'own'] as const;
+export type MedalKind = (typeof MEDAL_KINDS)[number];
+/** The default bands, highest first: each band's lowest percentage (EV-87). */
+export const DEFAULT_MEDAL_BANDS: readonly { kind: MedalKind; name: null; min: number }[] = [
+  { kind: 'gold', name: null, min: 80 },
+  { kind: 'silver', name: null, min: 70 },
+  { kind: 'bronze', name: null, min: 60 },
+  { kind: 'commended', name: null, min: 50 }
+];
+/** How many bands an event can have and how long an own band's name is (the database checks). */
+export const MEDAL_LIMITS = { bands: 6, name: 30 } as const;
+
+export const medalBands = block({
+  id: 'medal_bands',
+  version: 1,
+  role: 'results',
+  about:
+    "Medal bands on each stand's final mark, as a percentage of the rubric's points: gold 80%, silver 70%, bronze 60% and highly commended 50% unless the organiser changes them or names its own (one to six bands). Bands show with the ranking, or bands only: then no one but the organiser sees marks or places.",
+  screens: ['medal bands (organiser)', 'results with bands (everyone, once published)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ["the event's bands", 'whether only bands are shown'],
+  module: 'event_medal_bands',
+  requires: ['exhibition'],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(medalBands);

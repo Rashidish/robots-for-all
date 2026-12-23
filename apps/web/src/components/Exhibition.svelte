@@ -8,7 +8,15 @@
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
+    bandLabel,
+    type BandRow,
+    bandRows,
+    bandsPayload,
+    byBand,
+    DEFAULT_MEDAL_BANDS,
     type Exhibition,
+    MEDAL_KINDS,
+    MEDAL_LIMITS,
     maxMark,
     mayVoteFor,
     peoplesChoice,
@@ -36,10 +44,19 @@
   let scores = $state<Record<string, Record<string, string>>>({});
   let standForm = $state({ name: '', place: '', about: '', team: '' });
   let crit = $state({ name: '', max: '5' });
+  let bands = $state<BandRow[]>([]);
+  let bandsOnly = $state(false);
 
   const top = $derived(ranked(ex?.stands ?? []));
   const choice = $derived(peoplesChoice(ex?.stands ?? []));
   const showResults = $derived(!!ex && (ex.published || ex.can_edit));
+  const medals = $derived(ex?.medals ?? null);
+  // With bands only, everyone but the organiser gets no marks, so the bands are the results.
+  const groups = $derived(medals && !top.length ? byBand(ex?.stands ?? [], medals.bands) : []);
+  const bandOf = (s: Stand) =>
+    medals && s.band !== null && s.band !== undefined && medals.bands[s.band]
+      ? bandLabel(t, medals.bands[s.band])
+      : null;
 
   async function load() {
     try {
@@ -53,6 +70,10 @@
       }
       const e = ex;
       scores = Object.fromEntries(e.stands.map((s) => [s.id, scoreForm(s, e.criteria)]));
+      if (e.medals) {
+        bands = bandRows(e.medals.bands);
+        bandsOnly = e.medals.bands_only;
+      }
       passes =
         signedIn && e.voting_open
           ? ((await client.rpc<VotingPass[] | null>('my_stand_votes', { p_comp: id })) ?? [])
@@ -122,6 +143,19 @@
     if (ok) crit = { name: '', max: '5' };
   }
 
+  async function saveBands(e: SubmitEvent) {
+    e.preventDefault();
+    const p = bandsPayload(bands);
+    if ('error' in p) {
+      error = t(p.error);
+      return;
+    }
+    await run(
+      () => client.rpc('set_medal_bands', { p_comp: id, p_bands: p, p_bands_only: bandsOnly }),
+      t('comp_medal_saved')
+    );
+  }
+
   onMount(() => {
     const asked = new URLSearchParams(window.location.search).get('c') ?? '';
     if (!/^[0-9a-f-]{36}$/.test(asked)) {
@@ -143,7 +177,7 @@
     {:else}
       {#if ex.voting_open}<p class="card">{t('comp_exh_voting_open')}</p>{/if}
 
-      {#if showResults && (top.length || choice.length)}
+      {#if showResults && (top.length || groups.length || choice.length)}
         <section class="card" aria-labelledby="exh-results-title" data-testid="exh-results">
           <h3 id="exh-results-title">{t('comp_exh_results')}</h3>
           {#if !ex.published}<p class="muted">{t('comp_exh_not_published')}</p>{/if}
@@ -152,9 +186,21 @@
               {#each top as r (r.stand.id)}
                 <li>
                   {r.place}. {r.stand.name} · {r.stand.mark} / {maxMark(ex.criteria)}
+                  {#if medals && r.stand.percent !== null && r.stand.percent !== undefined}
+                    ({r.stand.percent}%){/if}
+                  {#if bandOf(r.stand)}· <strong>{bandOf(r.stand)}</strong>{/if}
                 </li>
               {/each}
             </ol>
+          {:else if groups.length}
+            <ul class="plain" data-testid="exh-bands">
+              {#each groups as g, i (i)}
+                <li>
+                  <strong>{g.band ? bandLabel(t, g.band) : t('comp_medal_none')}:</strong>
+                  {g.stands.map((s) => s.name).join(', ')}
+                </li>
+              {/each}
+            </ul>
           {/if}
           {#if choice.length}
             <p>
@@ -270,6 +316,64 @@
           </div>
         </section>
 
+        {#if medals}
+          <form class="card" onsubmit={saveBands} aria-labelledby="exh-medal-title">
+            <h3 id="exh-medal-title">{t('comp_medal_title')}</h3>
+            <p class="muted">{t('comp_medal_about')}</p>
+            {#each bands as b, i (i)}
+              <fieldset>
+                <legend>{t('comp_medal_band')} {i + 1}</legend>
+                <label class="field">
+                  {t('comp_medal_kind')}
+                  <select bind:value={b.kind}>
+                    {#each MEDAL_KINDS as k (k)}<option value={k}>
+                        {t(`comp_medal_${k}`)}
+                      </option>{/each}
+                  </select>
+                </label>
+                {#if b.kind === 'own'}
+                  <label class="field">
+                    {t('comp_medal_name')}
+                    <input bind:value={b.name} maxlength={MEDAL_LIMITS.name} required />
+                  </label>
+                {/if}
+                <label class="field">
+                  {t('comp_medal_min')}
+                  <input type="number" min="0" max="100" inputmode="numeric" bind:value={b.min} />
+                </label>
+                <button
+                  type="button"
+                  disabled={busy || bands.length <= 1}
+                  onclick={() => (bands = bands.filter((_, j) => j !== i))}
+                >
+                  {t('comp_medal_remove')}
+                </button>
+              </fieldset>
+            {/each}
+            <div class="actions">
+              <button
+                type="button"
+                disabled={busy || bands.length >= MEDAL_LIMITS.bands}
+                onclick={() => (bands = [...bands, { kind: 'own', name: '', min: '' }])}
+              >
+                {t('comp_medal_add')}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onclick={() => (bands = bandRows(DEFAULT_MEDAL_BANDS))}
+              >
+                {t('comp_medal_defaults')}
+              </button>
+            </div>
+            <label class="check">
+              <input type="checkbox" bind:checked={bandsOnly} />
+              {t('comp_medal_bands_only')}
+            </label>
+            <button type="submit" disabled={busy}>{t('comp_medal_save')}</button>
+          </form>
+        {/if}
+
         <form class="card" onsubmit={addStand} aria-labelledby="exh-stand-title">
           <h3 id="exh-stand-title">{t('comp_exh_add_stand')}</h3>
           <label class="field">
@@ -375,6 +479,15 @@
   select,
   textarea {
     width: 100%;
+  }
+  .check {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    margin-block: var(--space-2);
+  }
+  .check input {
+    width: auto;
   }
   .row-item {
     display: flex;
