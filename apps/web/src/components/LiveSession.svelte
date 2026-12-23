@@ -44,6 +44,7 @@
   } from '../live/code';
   import type { BlocksView } from '../live/blocks-view';
   import LiveReport from './LiveReport.svelte';
+  import RegisterWays from './RegisterWays.svelte';
   import { toPython } from '../../../../packages/blocks/src/index';
 
   interface Props {
@@ -526,8 +527,8 @@
   {#if phase === 'loading'}
     <p>{t('live_loading')}</p>
   {:else if phase === 'signin'}
-    <p>{t('live_sign_in')}</p>
-    <p><a href="/me/">{t('live_sign_in_link')}</a></p>
+    <!-- Live help sessions need registering (access and profile AP-3, AP-a2c2). -->
+    <RegisterWays reason={t('live_sign_in')} {labels} learnerHref="/me/" adultHref="/account/" />
   {:else if phase === 'list'}
     {#if message}<p class="note">{message}</p>{/if}
     {#if sessions.length > 0}

@@ -2,17 +2,22 @@
 // The in-app newsletter (newsletter spec NL-0): News for everyone signed in, the child edition
 // for learners. Off on the live site until "accounts" is switched on. Cached for offline once
 // opened; the issues themselves are kept on the phone by the island.
+import { registerLabels } from '../access/register-ways';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/components.css';
 import { m, pageLang } from '../i18n';
 import { featureOn } from '../site';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
-const labels = Object.fromEntries(
-  Object.entries(m)
-    .filter(([key]) => /^news_/.test(key))
-    .map(([key, message]) => [key, (message as () => string)()])
-);
+const labels = {
+  // Signed out, the same words as Register free to keep going (AP-a2c2).
+  ...registerLabels(m),
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => /^news_/.test(key))
+      .map(([key, message]) => [key, (message as () => string)()])
+  )
+};
 ---
 
 <BaseLayout title={m.news_title()} description={m.news_intro()}>

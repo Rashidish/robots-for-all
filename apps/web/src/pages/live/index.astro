@@ -4,6 +4,7 @@
 // live site until the owner switches live sessions on (after the lawyer's sign-off: the server
 // also checks the live_sessions legal switch); the drafts preview shows it for trying. The media
 // library loads only on this page, and only after the learner taps Join (ADR-0022).
+import { registerLabels } from '../../access/register-ways';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { m } from '../../i18n';
 import { moduleShown } from '../../site';
@@ -12,21 +13,25 @@ import { messageKeys } from '../../../../../packages/blocks/src/index';
 const open = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
 // The block words too, for the read-only blocks view (LS-6b).
 const blockWords = new Set(messageKeys().map((k) => k.toLowerCase()));
-const labels = Object.fromEntries(
-  Object.entries(m)
-    .filter(([key]) => key.startsWith('live_') || blockWords.has(key))
-    .map(([key, message]) => [
-      key,
-      // Placeholders stay as they are; the page fills them in.
-      (message as (i: Record<string, string>) => string)({
-        n: '{n}',
-        name: '{name}',
-        p0: '{p0}',
-        p1: '{p1}',
-        p2: '{p2}'
-      })
-    ])
-);
+const labels = {
+  // Signed out, the same words as Register free to keep going (AP-a2c2).
+  ...registerLabels(m),
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => key.startsWith('live_') || blockWords.has(key))
+      .map(([key, message]) => [
+        key,
+        // Placeholders stay as they are; the page fills them in.
+        (message as (i: Record<string, string>) => string)({
+          n: '{n}',
+          name: '{name}',
+          p0: '{p0}',
+          p1: '{p1}',
+          p2: '{p2}'
+        })
+      ])
+  )
+};
 ---
 
 <BaseLayout title={m.live_title()}>

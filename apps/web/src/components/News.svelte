@@ -4,6 +4,7 @@
   // for each reader, so it opens with no signal. The dot in the bottom menu can be switched off.
   import { onMount } from 'svelte';
   import { whoEnters } from '../competitions/entrant';
+  import RegisterWays from './RegisterWays.svelte';
   import SponsorBlock from './SponsorBlock.svelte';
   import {
     fetchIssues,
@@ -108,11 +109,13 @@
 {/snippet}
 
 {#if signedOut}
-  <p>{t('news_signed_out')}</p>
-  <p>
-    <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
-    <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
-  </p>
+  <!-- The newsletter needs registering (access and profile AP-3, AP-a2c2). -->
+  <RegisterWays
+    reason={t('news_signed_out')}
+    {labels}
+    learnerHref={`${prefix}/class/`}
+    adultHref={`${prefix}/account/`}
+  />
 {:else if issues === null}
   <p>{t('news_loading')}</p>
 {:else}

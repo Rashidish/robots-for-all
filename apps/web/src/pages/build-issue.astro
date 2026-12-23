@@ -9,14 +9,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/components.css';
 import { m, pageLang } from '../i18n';
 import { featureOn } from '../site';
+import { registerLabels } from '../access/register-ways';
 import { buildLabels } from '../thebuild/labels';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 const counting = featureOn('counting');
 const labels = {
   ...buildLabels(),
-  news_signin_learner: m.news_signin_learner(),
-  news_signin_adult: m.news_signin_adult(),
+  // Signed out, the same words as Register free to keep going (AP-a2c2).
+  ...registerLabels(m),
   lesson_phase_junior: m.lesson_phase_junior()
 };
 ---

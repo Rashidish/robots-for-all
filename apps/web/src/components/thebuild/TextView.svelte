@@ -2,6 +2,7 @@
   // The text-only view (docs/specs/the-build.md TB-18, hand-off §3c): every story of the issue
   // as plain text, page by page, in the phone's own colours; no pictures, no page layout, and
   // under 100 KB. Linked from the flipbook's first focus stop. The quiz answers stay folded.
+  import RegisterWays from '../RegisterWays.svelte';
   import { onMount } from 'svelte';
   import { type BuildIssue, edition } from '../../thebuild/reader';
   import { magazineAddress, openIssue } from '../../thebuild/open';
@@ -66,11 +67,13 @@
 {#if status === 'loading'}
   <p>{t('build_flip_loading')}</p>
 {:else if status === 'signed-out'}
-  <p>{t('build_flip_signed_out')}</p>
-  <p>
-    <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
-    <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
-  </p>
+  <!-- The Build needs registering (access and profile AP-3, AP-a2c2). -->
+  <RegisterWays
+    reason={t('build_flip_signed_out')}
+    {labels}
+    learnerHref={`${prefix}/class/`}
+    adultHref={`${prefix}/account/`}
+  />
 {:else if status === 'forbidden'}
   <p>{t('build_flip_forbidden')}</p>
 {:else if status === 'missing' || !issue}

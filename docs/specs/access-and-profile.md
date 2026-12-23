@@ -1,6 +1,6 @@
 # Spec: Access tiers and the learner profile for life
 
-> **Version:** 0.3 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.5 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: M5 (`docs/specs/M5-teach.md`: enrolment, consent, learner sign-in, one profile for life), family groups (`docs/specs/M5-family-and-personal.md`), foundations, the Junior tab (`docs/specs/junior-tab.md`), modules, impact reporting. Applies to everyone, every age.
 
 ## 1. Purpose
@@ -81,6 +81,7 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-23 | AP-a2c2 split: AP-a2c2a *(built)*: signed out, the newsletter (News), The Build (My magazines and an issue's flipbook, text and print views), Build together in the code editor and live help sessions ask to register in the same words (`RegisterWays`); AP-a2c2b: competitions and events, badges and the badge wall, certificates, the community project library and the kit store |
 | 0.4 | 2026-12-23 | AP-a2c split: AP-a2c1 *(built)*: signed out, the AI helper and the hand-in screens (lesson, school task, remote build) ask to register in the same words as *Register free to keep going* (the area's own reason, then *I'm a learner* with sign in and *I'm an adult* with register free; `RegisterWays`); AP-a2c2: the other registration-only areas (AP-3); AP-a2c3: nothing saved signed out in the editor, simulator and lab |
 | 0.3 | 2026-12-16 | AP-17a (owner): learners' birth year and month, entered by the parent, for impact age groups and age categories in competitions and events; organisers see only the category |
 | 0.2 | 2026-12-16 | AP-6a (owner): the neutral age screen; full birth date asked, only year and month kept for impact age groups; no quick retry; underage adult accounts paused and moved; higher-risk roles never rely on it |
