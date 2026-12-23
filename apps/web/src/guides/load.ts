@@ -93,6 +93,15 @@ const TOOLS: Record<string, { sources: Record<string, string>; events: string[] 
     ),
     events: []
   },
+  // The lab on a Junior lesson (GD-8, GD-b3b): the lab's controls, shown with Junior's picture
+  // guide (a finger and a ring, no words on screen; the words are read aloud).
+  labjunior: {
+    sources: import.meta.glob<string>(
+      ['../components/CircuitLab.svelte', '../components/JuniorGuide.svelte'],
+      { eager: true, query: '?raw', import: 'default' }
+    ),
+    events: []
+  },
   // The back office (GD-14, GD-d4c): read on its How do I…? page (apps/admin/src/pages/help.astro),
   // so its controls are the data-guide ids in the back office's pages. Never on the public site.
   admin: {

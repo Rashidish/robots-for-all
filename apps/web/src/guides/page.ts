@@ -89,3 +89,26 @@ export function toolHelp(tool: string): ToolHelp {
     voice: page.on ? { on: true, lang, phrases: guidePhrases(page.phrases, texts) } : null
   };
 }
+
+/**
+ * The lab's picture guide on a Junior lesson (guides GD-8, GD-b3b): the `labjunior` tour, its
+ * two brand icons, and read aloud for its words (a Junior guide has no words on screen). Null
+ * when the Guides switch is off or no tour is live.
+ */
+export function pictureHelp(icons: {
+  point: string;
+  next: string;
+}): (PageGuide & { icons: typeof icons; next: string; voice: GuideVoice | null }) | null {
+  if (!featureOn('guides')) return null;
+  const tour = toolGuides('labjunior', __RFA_SHOW_DRAFTS__, say).find((g) => g.kind === 'tour');
+  if (!tour) return null;
+  const lang = pageLang();
+  const page = pageVoice(lang);
+  const texts = tour.steps.map((s) => s.say);
+  return {
+    ...tour,
+    icons,
+    next: say('junior_guide_next'),
+    voice: page.on ? { on: true, lang, phrases: guidePhrases(page.phrases, texts) } : null
+  };
+}

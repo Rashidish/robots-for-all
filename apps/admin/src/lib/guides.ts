@@ -19,6 +19,8 @@ export const GUIDE_TOOL_PAGES: Record<string, string> = {
   class: '/account/',
   event: '/competitions/',
   junior: '/junior/code/',
+  // The Junior lessons' picture guide in the lab, tried on the lab page (GD-b3b).
+  labjunior: '/electronics/lab/?junior',
   // The back office's own guides are on its How do I…? page, not the drafts preview (GD-d4c).
   admin: '/help/'
 };

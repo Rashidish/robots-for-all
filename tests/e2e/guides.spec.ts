@@ -225,3 +225,32 @@ test('a guide opened and skipped is counted signed out, with only the month (GD-
   // Sent: nothing waits on the phone.
   expect(await page.evaluate(() => localStorage.getItem('rfa-guide-counts'))).toBeNull();
 });
+
+test('a Junior lesson gets the picture guide in the lab, with no words on screen (GD-b3b)', async ({
+  page
+}) => {
+  // Reviewers try it on the drafts preview's lab with ?junior; Junior lessons get it on the page.
+  await page.goto('/electronics/lab/?junior');
+  const open = page.getByTestId('junior-guide-open');
+  await expect(open).toBeVisible();
+  // No worded tour or Help in its place.
+  await expect(page.getByTestId('guide-bubble')).toHaveCount(0);
+  await open.click();
+  const guide = page.getByTestId('junior-guide');
+  await expect(guide).toBeVisible();
+  await expect(page.getByTestId('junior-guide-finger')).toBeVisible();
+  const shown = await guide.evaluate((el) =>
+    [...el.children]
+      .filter((c) => !c.classList.contains('visually-hidden'))
+      .map((c) => c.textContent ?? '')
+      .join('')
+  );
+  expect(shown.trim()).toBe('');
+  await expect(guide.locator('[aria-live]')).toContainText('Tap a part here');
+  // The parts, the board, the wire and the status box; Build it step by step needs a lesson's
+  // starting circuit, so that step is left out here.
+  for (let i = 0; i < 3; i++) await page.getByTestId('junior-guide-next').click();
+  await expect(guide.locator('[aria-live]')).toContainText('when your light can go on');
+  await page.getByTestId('junior-guide-next').click();
+  await expect(guide).toHaveCount(0);
+});

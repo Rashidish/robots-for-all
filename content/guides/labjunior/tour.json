@@ -1,0 +1,28 @@
+{
+  "kind": "tour",
+  "title": "guide_labjunior_tour_title",
+  "steps": [
+    {
+      "control": "tray",
+      "say": "guide_labjunior_tour_tray"
+    },
+    {
+      "control": "board",
+      "say": "guide_labjunior_tour_board"
+    },
+    {
+      "control": "wire",
+      "say": "guide_labjunior_tour_wire"
+    },
+    {
+      "control": "steps",
+      "say": "guide_labjunior_tour_steps"
+    },
+    {
+      "control": "status",
+      "say": "guide_labjunior_tour_status"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

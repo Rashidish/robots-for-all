@@ -6,6 +6,18 @@ describe('how-to guides (GD-2)', () => {
     expect(guidesProblems()).toEqual([]);
   });
 
+  it('Junior lessons have a picture tour of the lab with a few steps (GD-b3b)', () => {
+    const guides = toolGuides('labjunior', true, (key) => key);
+    expect(guides.map((g) => g.kind)).toEqual(['tour']);
+    expect(guides[0]?.steps.map((s) => s.control)).toEqual([
+      'tray',
+      'board',
+      'wire',
+      'steps',
+      'status'
+    ]);
+  });
+
   it('the lab has a tour of about five steps and the How do I…? tasks (GD-3, GD-4)', () => {
     const lab = toolGuides('lab', true, (key) => key);
     const tour = lab.filter((g) => g.kind === 'tour');

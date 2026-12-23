@@ -72,9 +72,15 @@
   import LabBoard from './LabBoard.svelte';
   import LabSheet from './LabSheet.svelte';
   import GuideHelp from './GuideHelp.svelte';
+  import JuniorGuide from './JuniorGuide.svelte';
+  import type { JuniorPageGuide } from '../junior/guide';
+  import { browserSpeaker } from '../junior/one-voice';
+  import { clipSpeaker } from '../voice/clip-speaker';
+  import { canPlayOpus } from '../voice/opus';
+  import { voiceOffForMe } from '../voice/module';
   import PanelHint, { setHints } from './PanelHint.svelte';
   import { onGuideAsk, type PageGuide } from '../../../../packages/ui/src/guide';
-  import type { GuideVoice } from '../guides/read-aloud';
+  import { type GuideVoice, type StepReader, stepReader } from '../guides/read-aloud';
   import type { Shop } from '../lab/wiring';
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
   import { featureOn } from '../site';
@@ -117,6 +123,11 @@
     printHref?: string | null;
     /** Read aloud for the guides' steps and hints (GD-6, VO-8); null when voice is off. */
     voice?: GuideVoice | null;
+    /**
+     * On a Junior lesson (guides GD-b3b): the picture guide (a finger and a ring, no words on
+     * screen) in place of the worded Help; its words are read aloud and given to screen readers.
+     */
+    picture?: (JuniorPageGuide & { next: string; voice: GuideVoice | null }) | null;
   }
   let {
     labels,
@@ -135,7 +146,8 @@
     hints = false,
     counts = false,
     printHref = null,
-    voice = null
+    voice = null,
+    picture = null
   }: Props = $props();
   const kit = $derived(kitFor(start, kitTopics));
   const t = (key: string) => labels[key] ?? key;
@@ -244,6 +256,29 @@
    * from what is on screen.
    */
   let root = $state<HTMLDivElement | null>(null);
+
+  // The picture guide's words, read aloud when voice is on (GD-b3b, VO-8).
+  let pictureReader: StepReader | null = null;
+  // Voice switched off for the person on this phone (VO-11) keeps the guide silent.
+  let pictureMuted = $state(false);
+  if (picture?.voice)
+    try {
+      voiceOffForMe(window.localStorage, window.sessionStorage, fetch, (off) => {
+        pictureMuted = off;
+      });
+    } catch {
+      // Storage blocked: nothing kept about the person, so the voice stays.
+    }
+  function pictureSay(text: string) {
+    const v = picture?.voice;
+    if (!v || !text || pictureMuted) return;
+    try {
+      pictureReader ??= stepReader(clipSpeaker(browserSpeaker(v.lang), v.phrases, canPlayOpus()));
+      pictureReader.read(text, () => {});
+    } catch {
+      // No voice on this phone: the words still go to screen readers.
+    }
+  }
   // Show less at first (GD-7): the lesson's stage, else Show everything, else the highest stage
   // this device reached in a lesson. Read when the lab opens; stage 1 keeps one view.
   let everything = $state(false);
@@ -878,7 +913,16 @@
 
 <div class="lab" bind:this={root} aria-busy={snapping}>
   <div class="controls">
-    {#if howTo.length || stage === null}
+    {#if picture}
+      <div class="guides">
+        <JuniorGuide
+          guide={picture}
+          root={root ?? undefined}
+          onsay={pictureSay}
+          nextLabel={picture.next}
+        />
+      </div>
+    {:else if howTo.length || stage === null}
       <div class="guides">
         {#if stage === null && (everything || (reached ?? 1) < LAB_STAGES)}
           <button
@@ -970,7 +1014,9 @@
         <h2 id="lab-guide-title">{t('lab_guide_title')}</h2>
         {#if guideAt === null}
           <p>{t('lab_guide_about')}</p>
-          <button type="button" onclick={startGuide}>{t('lab_guide_start')}</button>
+          <button type="button" onclick={startGuide} data-guide="steps">
+            {t('lab_guide_start')}
+          </button>
         {:else}
           <div aria-live="polite">
             {#if guideAt >= guide.length}

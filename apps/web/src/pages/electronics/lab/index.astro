@@ -7,7 +7,8 @@ import '../../../styles/components.css';
 import { m } from '../../../i18n';
 import { labShop } from '../../../parts/lab-shop';
 import { getTopics } from '../../../topics/load';
-import { toolHelp } from '../../../guides/page';
+import { pictureHelp, toolHelp } from '../../../guides/page';
+import { iconSvg } from '../../../brand-icons';
 import VideoGuide from '../../../components/VideoGuide.astro';
 
 const labels = Object.fromEntries(
@@ -26,6 +27,11 @@ const labels = Object.fromEntries(
 const shop = await labShop();
 const topics = (await getTopics('electronics')).map((topic) => topic.id);
 const help = toolHelp('lab');
+// Reviewers try the Junior lessons' picture guide here on the drafts preview, with ?junior
+// (guides GD-b3b); the live site never ships it on this page.
+const picture = __RFA_SHOW_DRAFTS__
+  ? pictureHelp({ point: iconSvg('point'), next: iconSvg('next') })
+  : null;
 ---
 
 <BaseLayout title={m.lab_title()} description={m.lab_intro()}>
@@ -38,6 +44,7 @@ const help = toolHelp('lab');
     data-shop={JSON.stringify(shop)}
     data-topics={JSON.stringify(topics)}
     data-help={JSON.stringify(help)}
+    data-picture={JSON.stringify(picture)}
   >
     <p>{m.lab_loading()}</p>
   </div>
@@ -52,7 +59,11 @@ const help = toolHelp('lab');
       { name: string; zar: [number, number] }
     >;
     const topics = JSON.parse(target.dataset['topics'] ?? '[]') as string[];
-    const help = JSON.parse(target.dataset['help'] ?? '{}') as Record<string, unknown>;
+    const picture = JSON.parse(target.dataset['picture'] ?? 'null') as unknown;
+    const junior = picture !== null && new URLSearchParams(window.location.search).has('junior');
+    const help = junior
+      ? { picture }
+      : (JSON.parse(target.dataset['help'] ?? '{}') as Record<string, unknown>);
     void Promise.all([
       import('svelte'),
       import('../../../components/CircuitLab.svelte'),
