@@ -128,7 +128,8 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist machines/round machine-round 60
           node scripts/measure-build.mjs apps/web/dist electronics electronics-library 60
           # 145 KB (was 140) since 2026-12-21: electronics lab spec 0.51.
-          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 145
+          # 147 KB since the Junior lessons' picture guide (GD-b3b1): 146.4 KB with it (143.8 before).
+          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 147
           node scripts/measure-build.mjs apps/web/dist home/p1-crank-01 try-at-home 60
           node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 60
           node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 60
