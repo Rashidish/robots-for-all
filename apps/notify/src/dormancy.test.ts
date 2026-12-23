@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { dormantBody } from './dormancy';
 import { type Env, sendDormancyWhatsApp } from './handler';
+import { GRAPH } from './whatsapp';
 
 const env = {
   SUPABASE_URL: 'https://db.example.org',
@@ -20,7 +21,7 @@ function fake(meta: Record<string, number> = {}, jobDue = true) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   const fetch = (async (url: string, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
-    if (String(url).includes('graph.facebook.com')) {
+    if (String(url).startsWith(`${GRAPH}/`)) {
       calls.push({ fn: 'meta', body });
       const status = meta[String(body['to'])] ?? 200;
       return new Response(JSON.stringify(status === 200 ? { messages: [{ id: 'w1' }] } : {}), {
