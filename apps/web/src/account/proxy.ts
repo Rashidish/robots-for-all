@@ -757,6 +757,13 @@ export const RPC = new Set([
   // EV-SF-c1: the document checklist (migration 0421).
   'save_document_checklist',
   'tick_stand_document',
+  // EV-SF-d1: levels that feed the next one (migration 0430).
+  'event_series',
+  'set_series_level',
+  'make_series_code',
+  'join_series',
+  'remove_series_link',
+  'invite_series_projects',
   // EV-SF-c2: a project's documents handed in before the event (migration 0429).
   'hand_in_stand_document',
   'my_project_documents',

@@ -1507,6 +1507,62 @@ export const documentChecklist = block({
 
 LIBRARY.push(documentChecklist);
 
+// --- Science fair blocks (EV-86), fourth: levels that feed the next one (EV-SF-d1)
+
+/** A round's level in a series (EV-90; the database checks the same). */
+export const SERIES_LEVELS = ['school', 'district', 'regional', 'provincial', 'national'] as const;
+export type SeriesLevel = (typeof SERIES_LEVELS)[number];
+/** How projects go through to the next round: at least a band, or the top N in each category. */
+export const SERIES_RULES = ['band', 'top'] as const;
+export type SeriesRule = (typeof SERIES_RULES)[number];
+/** The most projects per category, and earlier rounds feeding one round. */
+export const SERIES_LIMITS = { topMax: 50, feeders: 20 } as const;
+
+export const seriesSettings = z
+  .object({
+    level: z.enum(SERIES_LEVELS),
+    rule: z.enum(SERIES_RULES),
+    // Both are kept; the rule says which one counts.
+    min_band: z.enum(MEDAL_BANDS),
+    top_n: z.number().int().min(1).max(SERIES_LIMITS.topMax)
+  })
+  .strict();
+
+export const series = block({
+  id: 'series',
+  version: 1,
+  role: 'results',
+  about:
+    "Levels that feed the next one: the event is a round of a series (school, district, regional, provincial or national); the next round's organiser makes a round code with the rule for going through (at least a medal band, or the top N per category), the earlier round links with it, and once its results are published the chosen projects are invited. Each round's organisation is verified.",
+  screens: ['level and round codes (organiser)', 'chosen and invited projects (both organisers)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: [
+    "the round's level",
+    'which round feeds which, and the rule',
+    'the projects invited, with their category and band'
+  ],
+  module: 'event_series',
+  requires: ['exhibition'],
+  excludes: [],
+  settings: seriesSettings
+});
+
+LIBRARY.push(series);
+
+/** Whether a project goes through by a link's rule (the database's series_chosen does the same). */
+export function goesThrough(
+  rule: { rule: SeriesRule; min_band?: MedalBand | null; top_n?: number | null },
+  project: { band: MedalBand | null; place: number }
+): boolean {
+  const rank = (b: MedalBand | null | undefined) =>
+    b === 'gold' ? 4 : b === 'silver' ? 3 : b === 'bronze' ? 2 : b === 'commended' ? 1 : 0;
+  if (rule.rule === 'band')
+    return rank(project.band) >= rank(rule.min_band) && rank(project.band) > 0;
+  return project.place <= (rule.top_n ?? 0);
+}
+
 /**
  * How each listed document is handed in before the event (EV-SF-c2; migration 0429 checks the
  * same): photos of its pages, the abstract typed in, the plagiarism declaration ticked in the app,

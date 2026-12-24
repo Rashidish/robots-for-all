@@ -668,6 +668,7 @@
           <p><a href={`sales/?c=${c.id}`}>{t('comp_sale_link_edit')}</a></p>
           {#if !c.class_id}
             <p><a href={`cohosts/?c=${c.id}`}>{t('comp_host_link')}</a></p>
+            <p><a href={`rounds/?c=${c.id}`}>{t('comp_series_link_edit')}</a></p>
           {/if}
         {/if}
         {#if namesSwitch}

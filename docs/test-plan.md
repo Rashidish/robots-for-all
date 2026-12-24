@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.75 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
+> **Version:** 5.76 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -340,6 +340,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B610 | **Document checklist at project approval** (EV-SF-c1; a science teacher at a table with ten projects, on a cheap Android phone): pick the documents on the exhibition, then tick each project's documents as they are shown. Is it quick enough for a queue of projects at 360 px, are *Where needed* and *Not needed* clear, and does a judge see what is missing in the judge app? |
 | B611 | **Pilot interest page** (PILOT-1): on a low-cost phone at 360 px, light and dark mode, open `/pilot/`: the heading *Be a 2027 pilot*, two lines on what a pilot gets and the form fit without sideways scroll. With the `pilot_interest` legal switch off the form says it isn't taking details and gives info@robotsforall.org.za; in a test environment with it on, send one (try *Outside South Africa*, which asks for the country) and find it in the back office's *Pilot interest*, mark it contacted and delete it. Check the form with a screen reader: every field reads its label, the consent tick reads its sentence and the hidden honeypot field is never read or reached. |
 | B612 | **Documents handed in before the event** (EV-SF-c2; a Grade 7 team on a cheap Android phone, and the organiser): from Me, open *Hand in your project's documents*. Photograph two pages of the journal: are faces blurred, is the photo readable enough for a judge, and is the note about surnames and signatures clear? Type an abstract near 250 words: does the count keep up? Tick the declaration. Is it clear that permission letters come on the day? With flight mode on, hand one in: is it sent when the connection returns? As the organiser, open the pages beside the ticks: are they readable at 360 px? |
+| B613 | **Rounds of a series** (EV-SF-d1; a school science fair organiser and a district organiser, each on a cheap Android phone): as the district, make a round code with *Silver or better* and send it by message; as the school, link the fair with it, then publish the fair's results. Do both see the same chosen projects, grouped by category with their bands, and no marks or learners? As the district, tap *Invite the chosen projects*: is each marked *Invited*? Try a *Top 3 in each category* code too. Is it clear at 360 px which round is which? | |
 | B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
@@ -840,6 +841,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.73 | 2026-12-24 | B609: medal bands on certificates (EV-SF-b3) |
 | 5.74 | 2026-12-24 | B610: document checklist at project approval (EV-SF-c1) |
 | 5.75 | 2026-12-24 | B612: documents handed in before the event (EV-SF-c2) |
+| 5.76 | 2026-12-24 | B613: rounds of a series (EV-SF-d1) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
 | 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |
