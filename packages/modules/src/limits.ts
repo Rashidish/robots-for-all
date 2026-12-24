@@ -118,7 +118,8 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'build_together.swap', module: 'build_together', feature: 'room_swap' },
   { id: 'build_together.family_circles', module: 'build_together', feature: 'family_rooms' },
   { id: 'live_sessions.hand_raise', module: 'live_sessions', feature: 'live_hand' },
-  { id: 'python.write_build', module: 'python', feature: 'python_write_build' }
+  { id: 'python.write_build', module: 'python', feature: 'python_write_build' },
+  { id: 'kit_store.sponsor', module: 'kit_store', feature: 'sponsor_kits' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

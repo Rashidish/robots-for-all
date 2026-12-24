@@ -10,6 +10,9 @@ export function getStaticPaths() {
   return featureOn('store') || __RFA_SHOW_DRAFTS__ ? [{ params: { sponsor: 'sponsor' } }] : [];
 }
 
+// Modules MOD-g4z: sponsor a kit is a sub-switch of the kit store; off, the page says so and
+// loads nothing (the server takes no new sponsor either).
+const sponsorOn = featureOn('sponsor_kits');
 const holes = Object.fromEntries(['q', 'reason'].map((v) => [v, `{${v}}`]));
 const labels = Object.fromEntries(
   Object.entries(m)
@@ -20,10 +23,16 @@ const labels = Object.fromEntries(
 
 <BaseLayout title={m.sponsor_title()}>
   <h1>{m.sponsor_title()}</h1>
-  <p>{m.sponsor_intro()}</p>
-  <div id="sponsor" data-labels={JSON.stringify(labels)} data-language={pageLang()}>
-    <p>{m.sponsor_loading()}</p>
-  </div>
+  {sponsorOn ? (
+    <>
+      <p>{m.sponsor_intro()}</p>
+      <div id="sponsor" data-labels={JSON.stringify(labels)} data-language={pageLang()}>
+        <p>{m.sponsor_loading()}</p>
+      </div>
+    </>
+  ) : (
+    <p data-testid="sponsor-off">{m.sponsor_off()}</p>
+  )}
 </BaseLayout>
 
 <script>

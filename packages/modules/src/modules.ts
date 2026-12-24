@@ -418,7 +418,7 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     feature: 'store',
     legal: 'kit_store',
-    subFeatures: ['project_kits']
+    subFeatures: ['project_kits', 'sponsor_kits']
   }),
   // Foundations
   m({

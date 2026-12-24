@@ -6,6 +6,7 @@
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import KitRequests from './KitRequests.svelte';
+  import { featureOn } from '../site';
   import {
     type Cart,
     cartTotals,
@@ -149,11 +150,13 @@
   <button type="button" class="button" onclick={load}>{t('store_try_again')}</button>
 {:else}
   <p class="store-note">{t('store_free_note')}</p>
-  <p>
-    <a href={language === 'en' ? '/sponsor/kits/' : `/${language}/sponsor/kits/`}>
-      {t('store_sponsor_link')}
-    </a>
-  </p>
+  {#if featureOn('sponsor_kits')}
+    <p>
+      <a href={language === 'en' ? '/sponsor/kits/' : `/${language}/sponsor/kits/`}>
+        {t('store_sponsor_link')}
+      </a>
+    </p>
+  {/if}
   {#if onlyKits}
     <p>
       {t('store_for_project')}
@@ -273,7 +276,7 @@
   {/if}
 
   {#if accounts && signedIn}
-    <KitRequests {t} {kits} {language} />
+    <KitRequests {t} {kits} {language} asking={featureOn('sponsor_kits')} />
   {/if}
 
   {#if orders.length > 0}

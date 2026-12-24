@@ -69,6 +69,7 @@
     "room_swap": true,
     "family_rooms": true,
     "live_hand": true,
-    "python_write_build": true
+    "python_write_build": true,
+    "sponsor_kits": true
   }
 }
