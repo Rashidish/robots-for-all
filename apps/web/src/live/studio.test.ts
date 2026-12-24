@@ -145,6 +145,9 @@ describe('the studio calls', () => {
     expect(studioError("live sessions: you can't host for these learners")).toBe(
       'live_studio_cant_host'
     );
+    expect(studioError('live sessions: the live server is full at that time')).toBe(
+      'live_studio_server_full'
+    );
     expect(studioError('The session has ended')).toBe('live_ended');
     expect(studioError('something else')).toBe('live_problem');
   });

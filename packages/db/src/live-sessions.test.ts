@@ -233,3 +233,54 @@ describe('live sessions (LS-2a)', () => {
     expect(await t.service(`select public.live_purge() as n`)).toEqual([{ n: 1 }]);
   });
 });
+
+describe('live sessions sized to the server (RS-6, migration 0417)', () => {
+  const capacity = (quota: number | null) =>
+    t.as(ROOT, `select public.set_telemetry_watermark('services.live_learners', $1, 80, 100, $2)`, [
+      quota,
+      'Tested capacity from the load test'
+    ]);
+  const at = (hours: number) => `now() + interval '${hours} hours'`;
+  const booked = () =>
+    t
+      .service<{ value: string }>(
+        `select value from public.telemetry_db_figures() where metric = 'services.live_learners'`
+      )
+      .then((r) => Number(r[0]?.value));
+
+  it('refuses a session that would book more learners at once than the server carries', async () => {
+    await switchOn();
+    // No capacity set yet: nothing is refused.
+    for (let i = 0; i < 3; i++) await schedule(TEACHER, 'class', at(1));
+    await capacity(100);
+    // Three sessions of 30 at that hour: one more would make 120.
+    await expect(schedule(TEACHER, 'class', at(1))).rejects.toThrow(/live server is full/);
+    // Another time is free, and a cancelled session gives its places back.
+    await one(schedule(TEACHER, 'class', at(5)));
+    const [first] = await t.owner<{ id: string }>(
+      `select id from public.live_sessions where starts_at < now() + interval '2 hours' limit 1`
+    );
+    await t.as(TEACHER, `select public.live_cancel($1)`, [first?.id]);
+    await one(schedule(TEACHER, 'class', at(1)));
+  });
+
+  it('counts the learners booked into sessions running now for Capacity', async () => {
+    await switchOn();
+    expect(await booked()).toBe(0);
+    await one(schedule(TEACHER));
+    await one(schedule(TEACHER, 'class', at(3)));
+    expect(await booked()).toBe(30);
+  });
+
+  it('only owners set the capacity; hosts cannot read the bookings', async () => {
+    await expect(
+      t.as(
+        TEACHER,
+        `select public.set_telemetry_watermark('services.live_learners', 10, 80, 100, 'Not mine to set')`
+      )
+    ).rejects.toThrow(/only an owner/);
+    await expect(t.as(TEACHER, `select public.live_booked(now(), now())`)).rejects.toThrow(
+      /permission denied/
+    );
+  });
+});
