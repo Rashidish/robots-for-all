@@ -254,6 +254,11 @@
         </section>
       {/if}
 
+      {#if ex.can_judge && ex.criteria.length && ex.stands.length && !ex.published && !ex.locked}
+        <!-- Judging in a hall without internet: the judge app keeps the projects (EV-SF-b2). -->
+        <p><a href={`../judge/?c=${id}`}>{t('comp_pj_open')}</a></p>
+      {/if}
+
       {#if ex.stands.length === 0}
         <p class="muted">{t('comp_exh_none')}</p>
       {:else}
