@@ -191,7 +191,7 @@ export const MODULES: readonly ModuleDef[] = [
     id: 'teacher_courses',
     group: 'teaching',
     kind: 'core',
-    subFeatures: ['course_certificates']
+    subFeatures: ['course_certificates', 'sace_points']
   }),
   // AI
   m({ id: 'ai_helper', group: 'ai', kind: 'addon', feature: 'ai_helper' }),
@@ -415,7 +415,13 @@ export const MODULES: readonly ModuleDef[] = [
     dependsOn: ['accounts']
   }),
   // Reports
-  m({ id: 'impact_reports', group: 'reports', kind: 'addon', dependsOn: ['accounts'] }),
+  m({
+    id: 'impact_reports',
+    group: 'reports',
+    kind: 'addon',
+    dependsOn: ['accounts'],
+    subFeatures: ['impact_page']
+  }),
   m({ id: 'monthly_reports', group: 'reports', kind: 'addon', dependsOn: ['impact_reports'] }),
   m({ id: 'paper_use', group: 'reports', kind: 'addon' })
 ];

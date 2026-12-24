@@ -94,6 +94,7 @@ const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c
     data-practice={course.practice}
     data-language={pageLang()}
     data-certificates={featureOn('course_certificates') ? 'on' : 'off'}
+    data-sace={featureOn('sace_points') ? 'on' : 'off'}
   >
     <h2>{m.course_practice_title()}</h2>
     <p>{course.practice}</p>

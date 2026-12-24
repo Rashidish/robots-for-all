@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.40 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.41 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -244,6 +244,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 | 0.24 | 2026-12-14 | MOD-g4a built: Build together's room length read by the rooms service, 15 minutes to 2 hours (migration 0200) |
 | 0.25 | 2026-12-14 | MOD-g4b built: the kit store's orders a day per adult, 1 to 10, platform only (migration 0201) |
 | 0.26 | 2026-12-16 | MOD-g4c built: Junior's Stories is a sub-switch of the Junior module (`junior.stories`, site switch `junior_stories`, on; migration 0252). Off, `/code/junior/stories/` says so and loads nothing, and the Junior page hides its link. |
+| 0.41 | 2026-12-24 | MOD-g4r and MOD-g4s built: SACE PD points are a sub-switch of teacher courses (`teacher_courses.sace_points`, site switch `sace_points`, on), read for the platform; off, the course page says so and takes no new SACE number, the database refuses one and the monthly SACE export gives no rows; saved numbers stay and teachers can still remove them. The public impact page is a sub-switch of impact reports (`impact_reports.public_page`, site switch `impact_page`, on); off, `/impact/` says so and shows no figures and the footer link goes; the snapshot and back-office reports stay (migration 0429) |
 | 0.40 | 2026-12-24 | MOD-g4q built: the newsletter's child edition is a sub-switch of the newsletter module (`newsletter.child_edition`, site switch `newsletter_child`, on; migration 0427), read for the platform; off, a learner's News says so and the database gives learners no issues (and no new-issue dot); the adult edition carries on, and issues keep their child edition |
 | 0.39 | 2026-12-24 | MOD-g4p built: the SA-SAMS capture sheet is a sub-switch of formal assessment (`formal_assessment.sa_sams`, site switch `sa_sams`, on; migration 0426), read for the platform, a kind and the school; off, the markbook hides its button and the database gives the certificate service no rows for it, so no new sheet is printed; the record sheet, admission numbers and marks stay |
 | 0.38 | 2026-12-24 | MOD-g4o built: Where to buy and class kits, already modules of their own (§5.8 lists them under Parts and kits), get their site switches as their platform switches (`where_to_buy`, `class_kits`, both on; migration 0425), read for the platform since the pages are static; off, lesson, recipe and class kit pages show no shop links (prices, totals and stand-ins stay), or `/kit/` says so and the *Make a class kit* links go |

@@ -61,6 +61,8 @@
     "where_to_buy": true,
     "class_kits": true,
     "sa_sams": true,
-    "newsletter_child": true
+    "newsletter_child": true,
+    "sace_points": true,
+    "impact_page": true
   }
 }

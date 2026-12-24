@@ -110,7 +110,9 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'teacher_courses.certificates', module: 'teacher_courses', feature: 'course_certificates' },
   { id: 'competitions.view_counts', module: 'competitions', feature: 'competition_views' },
   { id: 'formal_assessment.sa_sams', module: 'formal_assessment', feature: 'sa_sams' },
-  { id: 'newsletter.child_edition', module: 'newsletter', feature: 'newsletter_child' }
+  { id: 'newsletter.child_edition', module: 'newsletter', feature: 'newsletter_child' },
+  { id: 'teacher_courses.sace_points', module: 'teacher_courses', feature: 'sace_points' },
+  { id: 'impact_reports.public_page', module: 'impact_reports', feature: 'impact_page' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

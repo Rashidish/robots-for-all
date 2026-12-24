@@ -107,6 +107,10 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'The SA-SAMS capture sheet in the markbook (MOD-g4p; off, its button goes and the database gives no rows for it; the record sheet stays)',
   newsletter_child:
     "The newsletter's child edition on News for learners (MOD-g4q; off, a learner's News says so and the database gives learners no issues; the adult edition carries on)",
+  sace_points:
+    'SACE PD points for teacher courses (MOD-g4r; off, the course page takes no new SACE number and the monthly SACE export gives no rows; saved numbers stay and can be removed)',
+  impact_page:
+    'The public impact page, /impact/ (MOD-g4s; off, the page says so and shows no figures, and the footer link goes; reports in the back office stay)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

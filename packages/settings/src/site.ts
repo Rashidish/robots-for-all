@@ -167,7 +167,15 @@ export const FEATURES = [
   // Modules MOD-g4q (§5.8): the newsletter's child edition (newsletter spec NL-0), a sub-switch of
   // the newsletter module, on. Off, a learner's News says so and the database gives learners no
   // issues; the adult edition carries on.
-  'newsletter_child'
+  'newsletter_child',
+  // Modules MOD-g4r (§5.8): SACE PD points for teacher courses (teacher PD PD-9), a sub-switch of
+  // the teacher courses module, on. Off, the course page takes no new SACE number and the monthly
+  // SACE export gives no rows; numbers already saved stay the teacher's to remove.
+  'sace_points',
+  // Modules MOD-g4s (§5.8): the public impact page /impact/ (impact reporting IR-6), a sub-switch
+  // of the impact reports module, on. Off, the page says so and shows no figures, and the footer
+  // link goes; the snapshot and every report in the back office stay.
+  'impact_page'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

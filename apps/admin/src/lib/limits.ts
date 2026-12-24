@@ -90,6 +90,10 @@ export const SUB_HELP: Record<string, string> = {
     'Try at home pages for families, /home/<lesson>/ (MOD-g4j). Off, the pages say so, their links go and the server takes no Home builder tick; ticks and parent badges already given stay.',
   'submissions.collect':
     "Collect mode, a teacher handing in the class's builds from one phone (/collect/, MOD-g4l). Off for the platform, a kind, a school or a class, the database refuses new Collect hand-ins; learners still hand in their own work, and hand-ins already collected stay.",
+  'teacher_courses.sace_points':
+    'SACE PD points for teacher courses (teacher PD PD-9, MOD-g4r), read for the platform. Off, the course page takes no new SACE number, the database refuses one and the monthly SACE export gives no rows; numbers already saved stay, and teachers can still remove theirs.',
+  'impact_reports.public_page':
+    'The public impact page, /impact/ (impact reporting IR-6, MOD-g4s). Off, the page says so and shows no figures and the footer link goes; the published snapshot and the reports in the back office stay.',
   'teacher_courses.certificates':
     'Teacher course certificates (TPD-2, MOD-g4m), read for the platform. Off, the course page says so and the database makes no new certificate code; progress is kept, and codes already given still check on /verify/.',
   'competitions.view_counts':
