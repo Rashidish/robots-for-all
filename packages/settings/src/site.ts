@@ -190,7 +190,12 @@ export const FEATURES = [
   // Modules MOD-g4x (§5.8): learners raising a hand in a live help session (live sessions FR-12),
   // a sub-switch of the live sessions module, on. The database reads it for the session's
   // organisation too; off, the Raise my hand button goes and the coach's raised hands are empty.
-  'live_hand'
+  'live_hand',
+  // Modules MOD-g4y (§5.8): the Python pathway's Write and Build stages (python pathway PY-2,
+  // stages 3 and 4), a sub-switch of the Python pathway module, on, read for the platform. Off, a
+  // stage 3 or 4 lesson's page says so in place of its Open in the editor link; the lesson's words
+  // stay to read, and programs already saved stay in My programs.
+  'python_write_build'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

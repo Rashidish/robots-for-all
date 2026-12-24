@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromFile } from '../code/files';
-import { findProgram, starterLink } from './programs';
+import { findProgram, stageOpens, starterLink } from './programs';
 
 /** The program file a /code/#open=… link carries. */
 function opened(link: string) {
@@ -53,5 +53,16 @@ describe('starter program links', () => {
         { check: 'number', min: 1, max: 6 }
       ])
     ).toMatch(/&checks=runs\.number-1-6$/);
+  });
+});
+
+describe('the Python pathway Write and Build switch (MOD-g4y)', () => {
+  it('keeps stages 3 and 4 out of the editor only while the switch is off', () => {
+    expect(stageOpens(null, false)).toBe(true);
+    expect(stageOpens(1, false)).toBe(true);
+    expect(stageOpens(2, false)).toBe(true);
+    expect(stageOpens(3, false)).toBe(false);
+    expect(stageOpens(4, false)).toBe(false);
+    expect(stageOpens(4, true)).toBe(true);
   });
 });

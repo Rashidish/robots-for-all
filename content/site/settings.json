@@ -68,6 +68,7 @@
     "room_pictures": true,
     "room_swap": true,
     "family_rooms": true,
-    "live_hand": true
+    "live_hand": true,
+    "python_write_build": true
   }
 }
