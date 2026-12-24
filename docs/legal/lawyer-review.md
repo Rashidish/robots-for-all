@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.55 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.56 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -254,6 +254,10 @@ Changes the design the `children_voice` switch was built for: the teacher no lon
 
 The mock-up video shows children's voice in Build together (teacher-enabled, *Your teacher can listen*, push to talk, *Report*) while `children_voice` is off. Every frame is labelled "Mock-up · voice not yet available", captions only, no children's voices in the audio, and it stays internal until the lawyer's sign-off on `children_voice` is recorded. Question for the lawyer: once signed off, may it be shown publicly with the label, and is any further wording needed (for example on consent and that sessions are never recorded)?
 
+### 3.16 Cloned voices and the pilot interest page (voice VO-14, VO-18; pilot interest PI-2 to PI-4; owner 2026-12-24)
+
+Cloned adult voices (the owner's, native-speaker adults', and an organisation's staff member's) used for lessons, events and marketing, labelled "voice made with AI". **For the lawyer:** the wording of the written voice consent (use, languages, duration, withdrawal, takedown); whether a voice is personal information (biometric) under POPIA and on which basis we keep the voice sample; terms for organisations supplying a staff voice. **Pilot page:** check the consent tick *"Robots For All may contact me about the 2027 pilot."* and the 12-month keeping rule.
+
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 
 Robots For All provides the event software only. Every host, including each co-host, links its own merchant account at a South African payment provider; ticket, door and link payments land directly in that host's account at PayFast or Paystack (the host chooses); we never split a payment or take a fee from it, and invoice the host for our services as agreed (owner, 2026-12-21). Buyers pay on the provider's own checkout page by redirect, so no card data reaches us (PCI DSS v4.0.1, SAQ A). Behind `event_payments` and `event_payments_external`.
@@ -347,3 +351,4 @@ Questions for the lawyer:
 | 0.53 | 2026-12-21 | §3.14: Build together mock-up video (owner exception) |
 | 0.54 | 2026-12-22 | §3.15: children's voice with parents as the one accountable adult (build together §2a) |
 | 0.55 | 2026-12-22 | §3.11: sign-up wording for platform sign-ups (FR-16a) |
+| 0.56 | 2026-12-24 | §3.16: cloned voices and the pilot interest page |
