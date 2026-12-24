@@ -124,7 +124,8 @@ describe('the certificate label (migration 0022)', () => {
         award_name: null,
         issued_on: expect.any(Date),
         issued_by_label: 'Sizwe Primary (not yet verified)',
-        valid: true
+        valid: true,
+        medal_band: null
       }
     ]);
     expect(JSON.stringify(shown)).not.toContain('Thandi');
