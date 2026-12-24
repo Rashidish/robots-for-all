@@ -1,6 +1,6 @@
 # Spec: Newsletter (events, competitions, results, rankings)
 
-> **Version:** 0.15 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
+> **Version:** 0.16 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
 > Depends on: parent engagement's messaging service `apps/notify` and channel switches (`docs/specs/parent-engagement.md`, ADR-0021), competitions results (`docs/specs/competitions.md`), impact reporting's public snapshot (`docs/specs/impact-reporting.md` §7), back office review flow, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -135,6 +135,7 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.16 | 2026-12-24 | Modules MOD-g4q: the child edition on News is a sub-switch of the newsletter module (`newsletter.child_edition`, site switch `newsletter_child`, on; migration 0427); off, learners are told and get no issues, adults carry on |
 | 0.15 | 2026-12-22 | NL-e built: Wider world, the STEM Brief edition, the register list and invite (switches off), sync, the short WhatsApp version and WhatsApp alerts (§9 step 5; migrations 0381 to 0384) |
 | 0.14 | 2026-12-22 | NL-f built: the STEM Brief flipbook (§12 step 6; migration 0380) |
 | 0.1 | 2026-12-02 | First draft with recommended defaults |

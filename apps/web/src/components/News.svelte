@@ -19,8 +19,10 @@
   interface Props {
     labels: Record<string, string>;
     lang: string;
+    /** The child edition's sub-switch (MOD-g4q); off, a learner is told and nothing is fetched. */
+    childEdition?: boolean;
   }
-  let { labels, lang }: Props = $props();
+  let { labels, lang, childEdition = true }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const prefix = lang === 'en' ? '' : `/${lang}`;
 
@@ -29,6 +31,7 @@
   let offline = $state(false);
   let signedOut = $state(false);
   let muted = $state(false);
+  let childOff = $state(false);
 
   const cacheKey = (r: Reader) => `rfa-news-cache:${r.owner}`;
   function store(): Storage | null {
@@ -45,6 +48,12 @@
     reader = await whoEnters();
     if (!reader) {
       signedOut = true;
+      return;
+    }
+    if (!childEdition && reader.owner.startsWith('learner:')) {
+      // The phone's kept list is left alone, so switching it back on shows it again.
+      childOff = true;
+      delete document.documentElement.dataset['news'];
       return;
     }
     try {
@@ -116,6 +125,8 @@
     learnerHref={`${prefix}/class/`}
     adultHref={`${prefix}/account/`}
   />
+{:else if childOff}
+  <p>{t('news_child_off')}</p>
 {:else if issues === null}
   <p>{t('news_loading')}</p>
 {:else}

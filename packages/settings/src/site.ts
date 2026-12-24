@@ -163,7 +163,11 @@ export const FEATURES = [
   // Modules MOD-g4p (§5.8): the SA-SAMS capture sheet (assessment §4.6), a sub-switch of the
   // formal assessment module, on. Off, the markbook hides it and the database gives no rows for
   // it; the record sheet stays.
-  'sa_sams'
+  'sa_sams',
+  // Modules MOD-g4q (§5.8): the newsletter's child edition (newsletter spec NL-0), a sub-switch of
+  // the newsletter module, on. Off, a learner's News says so and the database gives learners no
+  // issues; the adult edition carries on.
+  'newsletter_child'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

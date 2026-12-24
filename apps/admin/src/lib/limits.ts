@@ -96,6 +96,8 @@ export const SUB_HELP: Record<string, string> = {
     'Anonymous view counts of a competition, its leaderboard and results (MOD-g4k). Off, nothing new is counted; counts already made stay in statistics and impact reporting.',
   'formal_assessment.sa_sams':
     'The SA-SAMS capture sheet printed from the markbook (assessment §4.6, MOD-g4p). Off for the platform, a kind or a school, its button goes and the database gives the certificate service no rows for it; the record sheet, admission numbers and marks stay.',
+  'newsletter.child_edition':
+    "The newsletter's child edition, read by learners on News (newsletter NL-0, MOD-g4q), read for the platform. Off, a learner's News says so and the database gives learners no issues; the adult edition and issues already written stay.",
   'community_projects.remixing':
     'Make my own version of a community project, credited to the original (MOD-g4h). Off, nothing new is marked as a remix; credits already given stay.',
   'inventory.consumable_alerts':
