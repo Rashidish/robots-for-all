@@ -1,4 +1,4 @@
-// Event builder EV-89 (EV-SF-c1; migration 0418): the document checklist on the exhibition.
+// Event builder EV-89 (EV-SF-c1; migration 0419): the document checklist on the exhibition.
 // Everyone who may see the event sees what each project brings; the organiser picks the
 // documents; the organiser and judges tick each at project approval. The database checks every
 // change (packages/db event-document-checklist tests).

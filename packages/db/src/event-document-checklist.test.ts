@@ -1,4 +1,4 @@
-// The document checklist (migration 0418; event builder EV-89, EV-SF-c1): the organiser picks the
+// The document checklist (migration 0419; event builder EV-89, EV-SF-c1): the organiser picks the
 // documents each project brings, the organiser and judges tick each present, missing or not
 // needed at project approval, and only they see the ticks.
 import { beforeEach, describe, expect, it } from 'vitest';

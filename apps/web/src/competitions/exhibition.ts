@@ -225,7 +225,7 @@ export function moderationPayload(typed: string | number | null): number | null 
 export const percent = (n: number | null | undefined): string =>
   n === null || n === undefined ? '' : `${Math.round(Number(n) * 10) / 10}%`;
 
-// --- The document checklist (EV-89, EV-SF-c1; migration 0418)
+// --- The document checklist (EV-89, EV-SF-c1; migration 0419)
 
 /** A row of the checklist form: a listed kind or an own name, and whether only where needed. */
 export interface DocumentRow {

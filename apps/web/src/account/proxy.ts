@@ -752,7 +752,7 @@ export const RPC = new Set([
   'set_rubric_mode',
   'moderate_stand',
   'lock_stand_results',
-  // EV-SF-c1: the document checklist (migration 0418).
+  // EV-SF-c1: the document checklist (migration 0419).
   'save_document_checklist',
   'tick_stand_document',
   'set_refund_rule',
