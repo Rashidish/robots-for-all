@@ -249,6 +249,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
   report.staleRooms = await count(env, deps, 'close_stale_rooms');
   // Learners' sign-in devices not seen for 12 months (AP-c3a, migration 0407).
   await count(env, deps, 'forget_old_learner_devices');
+  // Pilot interest 12 months after the last contact (PI-4, migration 0428).
+  await count(env, deps, 'forget_old_pilot_interest');
   // Build together voice reports past a year (migration 0258).
   await count(env, deps, 'forget_old_voice_reports');
   // Live sessions' logs past 12 months, kept while a report is open (migration 0241).

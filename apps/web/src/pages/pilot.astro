@@ -1,0 +1,62 @@
+---
+// Pilot interest page (docs/specs/pilot-interest.md PI-1 to PI-6, owner 2026-12-24): where our
+// films and posts send adults who want to pilot Robots For All in 2027. Always on, in our
+// corporate identity, no trackers. The form saves an adult's details for the back office only,
+// through submit_pilot_interest behind the pilot_interest legal switch (lawyer review §3.16,
+// migration 0428); while the switch is off the form says it isn't taking details yet.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/components.css';
+import { m, pageLang } from '../i18n';
+
+const provinces = ['ec', 'fs', 'gp', 'kzn', 'lp', 'mp', 'nc', 'nw', 'wc'] as const;
+const labels: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => /^pilot_(form|kind|pilot)_/.test(key))
+      .map(([key, message]) => [key, (message as () => string)()])
+  ),
+  ...Object.fromEntries(
+    provinces.map((p) => [
+      `province_${p}`,
+      (m as unknown as Record<string, () => string>)[`checkout_province_${p}`]?.() ?? p
+    ])
+  )
+};
+---
+
+<BaseLayout title={m.pilot_page_title()} description={m.pilot_get_lessons()}>
+  <section class="banner schools pilot-banner">
+    <h1>{m.pilot_title()}</h1>
+    <p>{m.pilot_get_lessons()}</p>
+    <p>{m.pilot_get_help()}</p>
+  </section>
+
+  <section class="pilot-form-section" aria-labelledby="pilot-form-title">
+    <h2 id="pilot-form-title">{m.pilot_form_title()}</h2>
+    <div id="pilot-interest" data-labels={JSON.stringify(labels)} data-language={pageLang()}>
+      <p>{m.pilot_form_loading()}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('pilot-interest');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../pilot/interest-start').then(({ start }) => start(target, labels));
+  }
+</script>
+
+<style>
+  .pilot-banner h1 {
+    font-size: 2rem;
+  }
+
+  .pilot-banner p {
+    font-size: 1.0625rem;
+  }
+
+  .pilot-form-section {
+    max-width: 36rem;
+  }
+</style>

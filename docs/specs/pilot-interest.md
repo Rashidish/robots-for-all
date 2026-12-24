@@ -1,6 +1,6 @@
 # Pilot interest page
 
-> **Version:** 0.1 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · planning chat draft, owner approved 2026-12-24
+> **Version:** 0.2 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · planning chat draft, owner approved 2026-12-24
 
 ## 1. Why
 Our films and posts end with nowhere to go. Adults who want to pilot Robots For All in 2027 (schools, clubs, foundations, event organisers) need one short page to say so.
@@ -20,12 +20,22 @@ Our films and posts end with nowhere to go. Adults who want to pilot Robots For 
 Spam and abuse of a public form: rate limit per IP area, honeypot, length limits, no links rendered from entries in the back office. Personal data of adults only, minimal, consented.
 
 ## 4. Acceptance criteria
-- [ ] A visitor fills the form, ticks consent, and sees the thank-you message; the entry shows in *Pilot interest* in the back office.
-- [ ] Without the tick the form doesn't send.
-- [ ] Entries older than 12 months since last contact are deleted by the nightly job.
+- [x] A visitor fills the form, ticks consent, and sees the thank-you message; the entry shows in *Pilot interest* in the back office (once the legal switch is on).
+- [x] Without the tick the form doesn't send.
+- [x] Entries older than 12 months since last contact are deleted by the nightly job.
+
+## 5. As built (PILOT-1, 2026-12-24)
+
+- **The page** `/pilot/` is always on; its form sends through `/db/` to `submit_pilot_interest` (migration 0428), which takes details only while the **`pilot_interest` legal switch** is on (CLAUDE.md §7: the lawyer checks the consent tick and the 12-month rule, lawyer review §3.16). While it is off the form says it isn't taking details yet and gives info@robotsforall.org.za.
+- **Province or country:** the nine provinces or *Outside South Africa*, which asks for the country.
+- **Floods:** a hidden honeypot field (filled, it is thanked and dropped), length and email checks, 3 a day for the same email, 10 an hour from the same area (the country, region and city the `/db/` proxy already sends, migration 0343; counted per hour, never kept with the entry, gone after a day) and 60 an hour in all.
+- **Back office:** *Pilot interest* (owners): each entry with *Mark contacted* (starts the 12 months again) and *Delete* (on request or spam), shown as plain text; audit entries `pilot.contacted` and `pilot.deleted` carry no details.
+- **Keeping:** the certificate service's daily job calls `forget_old_pilot_interest` (12 months after the last contact). The privacy page has a line for it.
+- **Counts:** `pilot_interest` in the nightly stats and the report builder, by kind, what they'd pilot and province.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-24 | PILOT-1 built (§5): legal switch `pilot_interest`, migration 0428, back-office *Pilot interest*, area rate limit, counts |
 | 0.1 | 2026-12-24 | First draft (owner 2026-12-24, from RaF Marketing's call-to-action question) |

@@ -32,6 +32,7 @@ const pages = [
   '/ai/sensors/',
   '/foundation/',
   '/for-foundations/',
+  '/pilot/',
   '/courses/',
   '/competitions/',
   '/store/',

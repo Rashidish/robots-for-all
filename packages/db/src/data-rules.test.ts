@@ -142,6 +142,8 @@ const ANON_FUNCTIONS = [
   'store_kits',
   // FP-1: the foundation page's enquiry form, open to signed-out visitors (migration 0315).
   'submit_partner_enquiry',
+  // PILOT-1: the Be a 2027 pilot form, while its legal switch is on (migration 0428).
+  'submit_pilot_interest',
   'touch_adult',
   'tryit_round_challenges',
   'unassign_programme',
