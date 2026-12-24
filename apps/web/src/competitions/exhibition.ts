@@ -50,7 +50,7 @@ export interface Stand {
   /** To the organiser and judges (EV-SF-c2): document id to its latest hand-in. */
   handed?: Record<string, HandedDocument> | null;
 }
-/** A document's latest hand-in before the event (EV-SF-c2; migration 0428). */
+/** A document's latest hand-in before the event (EV-SF-c2; migration 0429). */
 export interface HandedDocument {
   submission: string;
   version: number;
@@ -318,7 +318,7 @@ export function documentSummary(
   };
 }
 
-// --- Documents handed in before the event (EV-SF-c2; migration 0428)
+// --- Documents handed in before the event (EV-SF-c2; migration 0429)
 
 /** A learner's own projects in an event, the documents and each one's latest hand-in. */
 export interface MyProjectDocuments {
