@@ -11,7 +11,9 @@
   // head judge moderates and locks. The document checklist (EV-89, EV-SF-c1; migration 0421):
   // the organiser picks the documents each project brings; the organiser and judges tick each
   // present, missing or not needed at project approval, beside what each project handed in before
-  // the event (EV-SF-c2; migration 0425).
+  // the event (EV-SF-c2; migration 0425). Levels that feed the next one (EV-90, EV-SF-d1;
+  // migration 0426): the organiser marks the round and how projects go through, and may choose
+  // by hand; who goes through shows with the results.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
@@ -21,6 +23,9 @@
     documentForm,
     documentName,
     documentsPayload,
+    ROUND_LEVELS,
+    roundForm,
+    roundPayload,
     type EventDocument,
     type Exhibition,
     maxMark,
@@ -61,6 +66,7 @@
   let mode = $state<'average' | 'moderated'>('average');
   let moderation = $state<Record<string, string>>({});
   let docForm = $state(documentForm([]));
+  let round = $state(roundForm(null, null));
   let ownDoc = $state('');
 
   const top = $derived(ranked(ex?.stands ?? []));
@@ -91,6 +97,7 @@
       );
       mode = e.rubric_mode ?? 'average';
       docForm = documentForm(e.documents ?? []);
+      round = roundForm(e.round_level, e.go_through);
       moderation = Object.fromEntries(
         e.stands.map((s) => [
           s.id,
@@ -246,6 +253,31 @@
     }
   }
 
+  // EV-SF-d1: the round and who goes through to the next one.
+  async function saveRound(e: SubmitEvent) {
+    e.preventDefault();
+    const p = roundPayload(round);
+    if (!p) {
+      error = t('comp_round_bad');
+      return;
+    }
+    await run(
+      () => client.rpc('save_event_round', { p_comp: id, p_level: p.level, p_rule: p.rule }),
+      t('comp_round_saved')
+    );
+  }
+
+  async function setGoes(stand: string, value: string) {
+    await run(
+      () =>
+        client.rpc('set_stand_goes_through', {
+          p_stand: stand,
+          p_goes: value === '' ? null : value === 'yes'
+        }),
+      t('comp_round_hand_saved')
+    );
+  }
+
   async function tickDoc(stand: string, d: EventDocument, state: string) {
     await run(
       () =>
@@ -335,6 +367,10 @@
         </section>
       {/if}
 
+      {#if ex.round_on && ex.round_level}
+        <p class="muted" data-testid="round-level">{t(`comp_round_level_${ex.round_level}`)}</p>
+      {/if}
+
       {#if ex.stands.length === 0}
         <p class="muted">{t('comp_exh_none')}</p>
       {:else}
@@ -346,6 +382,23 @@
                 <p class="muted">{[s.place, s.team].filter(Boolean).join(' · ')}</p>
               {/if}
               {#if s.about}<p>{s.about}</p>{/if}
+              {#if ex.round_on && s.goes}
+                <p class="goes" data-testid="goes-through">{t('comp_round_goes')}</p>
+              {/if}
+              {#if ex.round_on && ex.can_edit && ex.go_through}
+                <label class="row-item">
+                  <span>{t('comp_round_hand')}</span>
+                  <select
+                    value={s.goes_set ? (s.goes ? 'yes' : 'no') : ''}
+                    disabled={busy}
+                    onchange={(e) => setGoes(s.id, e.currentTarget.value)}
+                  >
+                    <option value="">{t('comp_round_hand_rule')}</option>
+                    <option value="yes">{t('comp_round_hand_yes')}</option>
+                    <option value="no">{t('comp_round_hand_no')}</option>
+                  </select>
+                </label>
+              {/if}
 
               {#if ex.voting_open && passes.length}
                 <div class="actions">
@@ -708,6 +761,53 @@
           </form>
         {/if}
 
+        {#if ex.round_on}
+          <form
+            class="card"
+            onsubmit={saveRound}
+            aria-labelledby="round-title"
+            data-testid="round-form"
+          >
+            <h3 id="round-title">{t('comp_round_title')}</h3>
+            <p class="muted">{t('comp_round_about')}</p>
+            <label class="field">
+              {t('comp_round_level')}
+              <select bind:value={round.level}>
+                <option value="">{t('comp_round_level_none')}</option>
+                {#each ROUND_LEVELS as l (l)}
+                  <option value={l}>{t(`comp_round_level_${l}`)}</option>
+                {/each}
+              </select>
+            </label>
+            <fieldset>
+              <legend>{t('comp_round_by')}</legend>
+              {#each ['none', 'band', 'top'] as const as by (by)}
+                <label>
+                  <input type="radio" name="round-by" value={by} bind:group={round.by} />
+                  {t(`comp_round_by_${by}`)}
+                </label>
+              {/each}
+            </fieldset>
+            {#if round.by === 'band'}
+              {#each Object.keys(round.bands) as b (b)}
+                <label>
+                  <input
+                    type="checkbox"
+                    bind:checked={round.bands[b as keyof typeof round.bands]}
+                  />
+                  {bandName(b)}
+                </label>
+              {/each}
+            {:else if round.by === 'top'}
+              <label class="field">
+                {t('comp_round_top')}
+                <input type="number" min="1" max="100" inputmode="numeric" bind:value={round.top} />
+              </label>
+            {/if}
+            <button type="submit" disabled={busy}>{t('comp_round_save')}</button>
+          </form>
+        {/if}
+
         {#if ex.docs_on}
           <section class="card" aria-labelledby="doc-title" data-testid="doc-form">
             <h3 id="doc-title">{t('comp_doc_title')}</h3>
@@ -804,6 +904,9 @@
   }
   .docs select {
     width: auto;
+  }
+  .goes {
+    font-weight: 700;
   }
   .handed {
     margin-block-end: var(--space-2);

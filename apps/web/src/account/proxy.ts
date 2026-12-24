@@ -759,6 +759,9 @@ export const RPC = new Set([
   'hand_in_stand_document',
   'my_project_documents',
   'events_with_my_documents',
+  // EV-SF-d1: levels that feed the next one (migration 0426).
+  'save_event_round',
+  'set_stand_goes_through',
   'set_refund_rule',
   'organiser_refund',
   'mark_ticket_refund_done',

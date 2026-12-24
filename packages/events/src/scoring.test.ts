@@ -308,3 +308,19 @@ describe('the document checklist (EV-89)', () => {
     ).toBe(false);
   });
 });
+
+describe('levels that feed the next one (EV-90)', () => {
+  it('goes through by band or the top places, checked once each', async () => {
+    const { goThroughRule, eventRoundsSettings } = await import('./blocks');
+    const ok = (rule: unknown) => goThroughRule.safeParse(rule).success;
+    expect(ok({ by: 'band', bands: ['gold', 'silver'] })).toBe(true);
+    expect(ok({ by: 'top', n: 10 })).toBe(true);
+    expect(ok({ by: 'band', bands: [] })).toBe(false);
+    expect(ok({ by: 'band', bands: ['gold', 'gold'] })).toBe(false);
+    expect(ok({ by: 'top', n: 0 })).toBe(false);
+    expect(ok({ by: 'top', n: 101 })).toBe(false);
+    const settings = { level: 'school', by: 'top', bands: [], top: 3 };
+    expect(eventRoundsSettings.safeParse(settings).success).toBe(true);
+    expect(eventRoundsSettings.safeParse({ ...settings, level: 'county' }).success).toBe(false);
+  });
+});

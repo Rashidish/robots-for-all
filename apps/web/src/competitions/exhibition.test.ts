@@ -241,3 +241,27 @@ describe('documents handed in before the event (EV-SF-c2)', () => {
     expect(documentHandInProblem('on_the_day', none)).toBe('on_the_day');
   });
 });
+
+describe('levels that feed the next one (EV-SF-d1)', () => {
+  it('the round form gives the rule the database takes, or nothing when wrong', async () => {
+    const { roundForm, roundPayload } = await import('./exhibition');
+    const f = roundForm('school', { by: 'band', bands: ['gold'] });
+    expect(f).toMatchObject({ level: 'school', by: 'band', top: '' });
+    expect(f.bands.gold).toBe(true);
+    f.bands.silver = true;
+    expect(roundPayload(f)).toEqual({
+      level: 'school',
+      rule: { by: 'band', bands: ['gold', 'silver'] }
+    });
+    expect(
+      roundPayload({ ...f, bands: { ...f.bands, gold: false, silver: false } })
+    ).toBeUndefined();
+    expect(roundPayload({ ...f, by: 'top', top: '5' })).toEqual({
+      level: 'school',
+      rule: { by: 'top', n: 5 }
+    });
+    expect(roundPayload({ ...f, by: 'top', top: '0' })).toBeUndefined();
+    expect(roundPayload({ ...f, by: 'top', top: '2.5' })).toBeUndefined();
+    expect(roundPayload({ ...roundForm(null, null) })).toEqual({ level: null, rule: null });
+  });
+});

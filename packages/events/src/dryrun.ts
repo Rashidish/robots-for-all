@@ -753,7 +753,9 @@ const KNOWN = new Set([
   // The project rubric weighs the judges' marks after judging and changes nothing in the day (EV-SF-b1).
   'project_rubric',
   // The document checklist is ticked at project approval and changes nothing in the day (EV-SF-c1).
-  'document_checklist'
+  'document_checklist',
+  // Going through to the next round is chosen after judging and changes nothing in the day (EV-SF-d1).
+  'rounds'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.75 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
+> **Version:** 5.76 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -339,6 +339,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B609 | **Medal bands on certificates** (EV-SF-b3; a science fair with bands set and results published, printed on a school printer): print a gold, a highly commended and a no-band project's certificates. Is *Medal band: Gold* clear under the title, does the medal's colour match the band, and is no mark shown anywhere? Check the gold certificate's code on `/verify/`: does it show the band? |
 | B610 | **Document checklist at project approval** (EV-SF-c1; a science teacher at a table with ten projects, on a cheap Android phone): pick the documents on the exhibition, then tick each project's documents as they are shown. Is it quick enough for a queue of projects at 360 px, are *Where needed* and *Not needed* clear, and does a judge see what is missing in the judge app? |
 | B611 | **Documents handed in before the event** (EV-SF-c2; a Grade 7 team on a cheap Android phone, and the organiser): from Me, open *Hand in your project's documents*. Photograph two pages of the journal: are faces blurred, is the photo readable enough for a judge, and is the note about surnames and signatures clear? Type an abstract near 250 words: does the count keep up? Tick the declaration. Is it clear that permission letters come on the day? With flight mode on, hand one in: is it sent when the connection returns? As the organiser, open the pages beside the ticks: are they readable at 360 px? |
+| B612 | **Going through to the next round** (EV-SF-d1; a school science fair's organiser on a cheap Android phone): mark the fair a school round, choose *By medal band* with Gold ticked, publish the results. Do the right projects say *Goes through to the next round*? Take one off by hand and switch to the top 3: is it clear which choices are by hand and which by the rule, and are projects with equal marks both through? Does it read well at 360 px and with a screen reader? |
 | B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
@@ -839,6 +840,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.73 | 2026-12-24 | B609: medal bands on certificates (EV-SF-b3) |
 | 5.74 | 2026-12-24 | B610: document checklist at project approval (EV-SF-c1) |
 | 5.75 | 2026-12-24 | B611: documents handed in before the event (EV-SF-c2) |
+| 5.76 | 2026-12-24 | B612: going through to the next round (EV-SF-d1) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
 | 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |

@@ -5,6 +5,9 @@ import {
   DEFAULT_DOCUMENTS,
   DEFAULT_MEDAL_BANDS,
   DOCUMENT_HAND_IN_LIMITS,
+  type GoThroughRule,
+  ROUND_LIMITS,
+  type RoundLevel,
   type DocumentHandIn,
   wordCount,
   DOCUMENT_KINDS,
@@ -47,6 +50,10 @@ export interface Stand {
   my_scores: Record<string, number> | null;
   /** To the organiser and judges with the checklist on (EV-89): document id to its tick. */
   docs?: Record<string, DocumentState> | null;
+  /** Goes through to the next round (EV-SF-d1): once results show, to the organiser before. */
+  goes?: boolean | null;
+  /** To the organiser: chosen by hand rather than by the rule. */
+  goes_set?: boolean | null;
   /** To the organiser and judges (EV-SF-c2): document id to its latest hand-in. */
   handed?: Record<string, HandedDocument> | null;
 }
@@ -90,6 +97,10 @@ export interface Exhibition {
   locked?: boolean;
   /** The signed-in adult is a head judge here (moderates and locks). */
   can_moderate?: boolean;
+  /** Levels that feed the next one (EV-90, EV-SF-d1): the round and how projects go through. */
+  round_on?: boolean;
+  round_level?: RoundLevel | null;
+  go_through?: GoThroughRule | null;
   /** The document checklist (EV-89): on, and the documents each project brings. */
   docs_on?: boolean;
   documents?: EventDocument[];
@@ -351,4 +362,47 @@ export function documentHandInProblem(
     ? null
     : 'words';
 }
-export { documentHandIn, wordCount } from '../../../../packages/events/src/blocks';
+
+// --- Levels that feed the next one (EV-90, EV-SF-d1; migration 0426)
+
+/** The round form: the level, and the rule as typed (bands ticked, or the top N). */
+export interface RoundForm {
+  level: RoundLevel | '';
+  by: 'none' | 'band' | 'top';
+  bands: Record<MedalBand, boolean>;
+  top: string;
+}
+
+export function roundForm(
+  level: RoundLevel | null | undefined,
+  rule: GoThroughRule | null | undefined
+): RoundForm {
+  const bands = Object.fromEntries(MEDAL_BANDS.map((b) => [b, false])) as Record<
+    MedalBand,
+    boolean
+  >;
+  if (rule?.by === 'band') for (const b of rule.bands) bands[b] = true;
+  return {
+    level: level ?? '',
+    by: rule?.by ?? 'none',
+    bands,
+    top: rule?.by === 'top' ? String(rule.n) : ''
+  };
+}
+
+/** The round to save, or undefined when the rule is wrong (no band ticked, N not 1 to 100). */
+export function roundPayload(
+  f: RoundForm
+): { level: RoundLevel | null; rule: GoThroughRule | null } | undefined {
+  const level = f.level || null;
+  if (f.by === 'none') return { level, rule: null };
+  if (f.by === 'band') {
+    const bands = MEDAL_BANDS.filter((b) => f.bands[b]);
+    return bands.length ? { level, rule: { by: 'band', bands } } : undefined;
+  }
+  const n = Number(f.top);
+  return Number.isInteger(n) && n >= 1 && n <= ROUND_LIMITS.top
+    ? { level, rule: { by: 'top', n } }
+    : undefined;
+}
+export { documentHandIn, ROUND_LEVELS, wordCount } from '../../../../packages/events/src/blocks';

@@ -1534,6 +1534,58 @@ export const wordCount = (text: string): number => {
   return s === '' ? 0 : s.split(/\s+/).length;
 };
 
+// --- Science fair blocks (EV-86), fourth: levels that feed the next one (EV-SF-d1)
+
+/** The rounds of a series an event can be (EV-90; the database checks the same). */
+export const ROUND_LEVELS = ['school', 'district', 'regional', 'provincial', 'national'] as const;
+export type RoundLevel = (typeof ROUND_LEVELS)[number];
+/** The most projects a "top N" rule lets through. */
+export const ROUND_LIMITS = { top: 100 } as const;
+/** How projects go through: every project in the chosen bands, or the top N by final mark. */
+export const goThroughRule = z.union([
+  z
+    .object({
+      by: z.literal('band'),
+      bands: z
+        .array(z.enum(MEDAL_BANDS))
+        .min(1)
+        .max(MEDAL_BANDS.length)
+        .refine((b) => unique(b), 'each band once')
+    })
+    .strict(),
+  z.object({ by: z.literal('top'), n: z.number().int().min(1).max(ROUND_LIMITS.top) }).strict()
+]);
+export type GoThroughRule = z.infer<typeof goThroughRule>;
+
+export const eventRoundsSettings = z
+  .object({
+    level: z.enum(ROUND_LEVELS),
+    by: z.enum(['band', 'top']),
+    bands: z.array(z.enum(MEDAL_BANDS)).max(MEDAL_BANDS.length),
+    top: z.number().int().min(1).max(ROUND_LIMITS.top)
+  })
+  .strict();
+
+export const eventRounds = block({
+  id: 'rounds',
+  version: 1,
+  role: 'event_day',
+  about:
+    'Levels that feed the next one: the event as a round of a series (school, district, regional, provincial or national) and the projects that go through to the next round, by medal band or the top places by final mark, with the organiser able to put a project through or take it off by hand.',
+  screens: ['round and rule (organiser)', 'going through, with the results'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ["the event's round and rule", 'each choice made by hand, with who and when'],
+  module: 'event_rounds',
+  requires: ['exhibition'],
+  excludes: [],
+  settings: eventRoundsSettings,
+  examples: { level: 'school', by: 'band', bands: ['gold'], top: 3 }
+});
+
+LIBRARY.push(eventRounds);
+
 /**
  * A project's final mark as a percentage (EV-88), as the database works it out: with every
  * criterion weighted, the judges' average per criterion as a share of its points times its weight,
