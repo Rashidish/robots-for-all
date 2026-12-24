@@ -201,7 +201,7 @@ describe('parent engagement as a module (migration 0181, modules MOD-14)', () =>
   });
 });
 
-describe('the weekly question as a sub-switch (migration 0418, modules MOD-g4i)', () => {
+describe('the weekly question as a sub-switch (migration 0419, modules MOD-g4i)', () => {
   it('off for the platform or the school, the job sees the child as off; back on, due again', async () => {
     await t.owner(
       `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,
