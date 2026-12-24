@@ -5033,6 +5033,8 @@
   "kitreq_status_declined": "Not accepted",
   "kitreq_status_withdrawn": "Withdrawn",
   "sponsor_title": "Sponsor kits for a school",
+  "kitreq_off": "Asking sponsors for kits is switched off for now. Requests already made stay here, and you can still confirm a delivery.",
+  "sponsor_off": "Sponsoring kits for no-fee schools is switched off for now. Orders already placed are still delivered.",
   "sponsor_intro": "These no-fee schools asked for kits for their learners. Choose one and pay for its kits: we send them to the school, and the school tells us when they arrive.",
   "sponsor_loading": "Loading the schools' requests…",
   "sponsor_offline": "The requests couldn't load. Check your connection and try again.",

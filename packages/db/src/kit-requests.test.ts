@@ -190,6 +190,25 @@ describe('sponsors pay for a request (migration 0132)', () => {
     expect(audit).toHaveLength(1);
   });
 
+  it('takes no new request or sponsor while sponsoring a kit is off, keeping what is there (MOD-g4z)', async () => {
+    const id = await openRequest();
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, organisation_id, is_on, reason)
+       values ('kit_store.sponsor', 'organisation', $1, false, 'Paused while kits are restocked')`,
+      [school]
+    );
+    await expect(ask(LEAD, school)).rejects.toThrow(/switched off/);
+    expect(await t.anon(`select * from public.open_kit_requests()`)).toEqual([]);
+    await expect(sponsor(id)).rejects.toThrow(/switched off/);
+    expect(
+      await t.owner<{ status: string }>(`select status from public.kit_requests where id = $1`, [
+        id
+      ])
+    ).toEqual([{ status: 'open' }]);
+    await t.owner(`delete from public.module_sub_values where sub = 'kit_store.sponsor'`);
+    expect(await t.anon(`select id from public.open_kit_requests()`)).toEqual([{ id }]);
+  });
+
   it('refuses a request still in review', async () => {
     const [r] = await ask(LEAD, school);
     await expect(sponsor(r?.id ?? '')).rejects.toThrow(/not waiting for a sponsor/);

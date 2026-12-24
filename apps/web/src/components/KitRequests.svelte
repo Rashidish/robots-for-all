@@ -29,8 +29,10 @@
     t: (key: string, vars?: Record<string, string | number>) => string;
     kits: StoreKit[];
     language: string;
+    /** Sponsor a kit is a sub-switch (modules MOD-g4z): off, no new request; deliveries stay. */
+    asking: boolean;
   }
-  let { t, kits, language }: Props = $props();
+  let { t, kits, language, asking }: Props = $props();
 
   let schools = $state<School[]>([]);
   let school = $state('');
@@ -158,78 +160,82 @@
       {/if}
     {/each}
 
-    <form onsubmit={send} novalidate>
-      {#if schools.length > 1}
+    {#if !asking}
+      <p>{t('kitreq_off')}</p>
+    {:else}
+      <form onsubmit={send} novalidate>
+        {#if schools.length > 1}
+          <label>
+            {t('kitreq_school')}
+            <select bind:value={school}>
+              {#each schools as s (s.organisation_id)}
+                <option value={s.organisation_id}>{s.name}</option>
+              {/each}
+            </select>
+          </label>
+        {/if}
         <label>
-          {t('kitreq_school')}
-          <select bind:value={school}>
-            {#each schools as s (s.organisation_id)}
-              <option value={s.organisation_id}>{s.name}</option>
-            {/each}
-          </select>
-        </label>
-      {/if}
-      <label>
-        {t('kitreq_kit')}
-        <select bind:value={kit} required>
-          <option value="">{t('checkout_choose')}</option>
-          {#each available as k (k.id)}<option value={k.id}>{k.name}</option>{/each}
-        </select>
-      </label>
-      <label>
-        {t('kitreq_qty')}
-        <input type="number" inputmode="numeric" min="1" max="20" bind:value={qty} />
-      </label>
-      <label>
-        {t('kitreq_reason')}
-        <textarea bind:value={reason} maxlength="300" rows="3" required></textarea>
-      </label>
-      <p class="muted">{t('kitreq_reason_note')}</p>
-      <fieldset>
-        <legend>{t('checkout_address')}</legend>
-        <label>
-          {t('checkout_name')}
-          <input bind:value={address.name} maxlength="120" required />
-        </label>
-        <label>
-          {t('checkout_street')}
-          <input bind:value={address.line1} maxlength="120" required />
-        </label>
-        <label>
-          {t('checkout_more')}
-          <input bind:value={address.line2} maxlength="120" />
-        </label>
-        <label>
-          {t('checkout_town')}
-          <input bind:value={address.town} maxlength="120" required />
-        </label>
-        <label>
-          {t('checkout_province')}
-          <select bind:value={address.province} required>
+          {t('kitreq_kit')}
+          <select bind:value={kit} required>
             <option value="">{t('checkout_choose')}</option>
-            {#each PROVINCES as p (p)}
-              <option value={p}>{t(`checkout_province_${p.toLowerCase()}`)}</option>
-            {/each}
+            {#each available as k (k.id)}<option value={k.id}>{k.name}</option>{/each}
           </select>
         </label>
         <label>
-          {t('checkout_postal')}
-          <input bind:value={address.postal_code} inputmode="numeric" maxlength="4" required />
+          {t('kitreq_qty')}
+          <input type="number" inputmode="numeric" min="1" max="20" bind:value={qty} />
         </label>
         <label>
-          {t('checkout_phone')}
-          <input bind:value={address.phone} type="tel" maxlength="20" required />
+          {t('kitreq_reason')}
+          <textarea bind:value={reason} maxlength="300" rows="3" required></textarea>
         </label>
-      </fieldset>
-      {#if problems.length > 0}
-        <ul role="alert">
-          {#each problems as p (p)}<li>{t(p)}</li>{/each}
-        </ul>
-      {/if}
-      {#if error}<p role="alert">{error}</p>{/if}
-      {#if notice}<p role="status">{notice}</p>{/if}
-      <button type="submit" class="button" disabled={sending}>{t('kitreq_send')}</button>
-    </form>
+        <p class="muted">{t('kitreq_reason_note')}</p>
+        <fieldset>
+          <legend>{t('checkout_address')}</legend>
+          <label>
+            {t('checkout_name')}
+            <input bind:value={address.name} maxlength="120" required />
+          </label>
+          <label>
+            {t('checkout_street')}
+            <input bind:value={address.line1} maxlength="120" required />
+          </label>
+          <label>
+            {t('checkout_more')}
+            <input bind:value={address.line2} maxlength="120" />
+          </label>
+          <label>
+            {t('checkout_town')}
+            <input bind:value={address.town} maxlength="120" required />
+          </label>
+          <label>
+            {t('checkout_province')}
+            <select bind:value={address.province} required>
+              <option value="">{t('checkout_choose')}</option>
+              {#each PROVINCES as p (p)}
+                <option value={p}>{t(`checkout_province_${p.toLowerCase()}`)}</option>
+              {/each}
+            </select>
+          </label>
+          <label>
+            {t('checkout_postal')}
+            <input bind:value={address.postal_code} inputmode="numeric" maxlength="4" required />
+          </label>
+          <label>
+            {t('checkout_phone')}
+            <input bind:value={address.phone} type="tel" maxlength="20" required />
+          </label>
+        </fieldset>
+        {#if problems.length > 0}
+          <ul role="alert">
+            {#each problems as p (p)}<li>{t(p)}</li>{/each}
+          </ul>
+        {/if}
+        {#if error}<p role="alert">{error}</p>{/if}
+        {#if notice}<p role="status">{notice}</p>{/if}
+        <button type="submit" class="button" disabled={sending}>{t('kitreq_send')}</button>
+      </form>
+    {/if}
   </section>
 {/if}
 

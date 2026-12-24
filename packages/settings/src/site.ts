@@ -195,7 +195,11 @@ export const FEATURES = [
   // stages 3 and 4), a sub-switch of the Python pathway module, on, read for the platform. Off, a
   // stage 3 or 4 lesson's page says so in place of its Open in the editor link; the lesson's words
   // stay to read, and programs already saved stay in My programs.
-  'python_write_build'
+  'python_write_build',
+  // Modules MOD-g4z (§5.8): sponsor a kit (kit store KS-6), a sub-switch of the kit store module,
+  // on. The database reads it for the school too; off, the store hides its sponsor link and the
+  // school's request form, /sponsor/kits/ says so, and no new request or sponsor's order is made.
+  'sponsor_kits'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
