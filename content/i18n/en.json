@@ -7041,6 +7041,7 @@
   "live_studio_not_on": "Live sessions aren't switched on for these learners.",
   "live_studio_cant_host": "You can't host for these learners. Class staff host for their class; verified coaches can host for anyone.",
   "live_studio_past": "The start time has passed.",
+  "live_studio_server_full": "The live server is full at that time. Choose another time, or fewer learners.",
   "live_studio_not_yours": "This isn't one of your sessions.",
   "live_studio_cohost_bad": "A co-host must be a verified coach or staff of the class.",
   "live_studio_controls": "Session controls",

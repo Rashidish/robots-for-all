@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.23 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.24 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -29,7 +29,7 @@ Make the platform hold up under school-hour peaks, survive outages without stopp
 | RS-3 | **Queues for batch work** (parent messages, certificates, monthly reports, competition reruns): spread over time, retried, never all at once. |
 | RS-4 | **Module limits as the safety valve** (MOD-22): platform-wide rate and at-once limits on every service, tuned from the load test. |
 | RS-5 | **Capacity view** in the back office: use against plan quotas (Cloudflare, Supabase, AI, messaging, live server) and module limits, warnings at 80%. |
-| RS-6 | **Live sessions sized**: the VPS's tested capacity recorded; sessions beyond it are refused with a plain message (MOD-26), never degraded for everyone. |
+| RS-6 | **Live sessions sized**: the VPS's tested capacity recorded; sessions beyond it are refused with a plain message (MOD-26), never degraded for everyone. *(Built RS-d2b1, 2026-12-24, migration 0417: the tested capacity is the quota of the figure `services.live_learners` on Capacity; scheduling a session refuses when the sessions overlapping it plus the new one would book more learners than that, counted as if every overlapping session met at once.)* |
 
 ### 3.2 Resilience
 
@@ -106,6 +106,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.24 | 2026-12-24 | RS-d2b1 built: live sessions sized to the server (RS-6): the live server's tested capacity is the quota of `services.live_learners` on Capacity, and a session that would book more learners at once is refused when scheduled (*The live server is full at that time*); nothing refused until the quota is set (migration 0417, public) |
 | 0.23 | 2026-12-24 | RS-g4b2 built: the outside watcher (`scripts/watcher/`, a systemd timer on the VPS) loads the site, `/db/` and the back office every minute and texts the owners on WhatsApp through Meta directly after three failed minutes, hourly while down, and when back (at most eight a day); SMS once RS-g3b2's provider is chosen; threat notes in §4 |
 | 0.22 | 2026-12-23 | RS-g3b split; RS-g3b1 built: critical alerts on WhatsApp to owners' own verified phones (migration 0401: the number checked with a code, texted once on opening and to the second contacts after 30 minutes unacknowledged, warnings and cleared notices email only), set on Capacity; legal basis and threats in §4; nothing sent until Meta approves the `admin_alert` and `admin_code` templates (`docs/deploy.md` §11 step 4b). SMS is RS-g3b2, waiting for the SMS provider (ADR-0021) |
 | 0.21 | 2026-12-23 | RS-b2b built: a back-office sign-in from a new country (after MFA, Cloudflare's two-letter code) is audited as `auth.new_country` and counted as `security.admin_new_country`, a critical alert; the first country is the baseline, a country unseen for a year forgotten (migration 0396, §4 notes). Spikes in refused calls come from Cloudflare's firewall events (RS-g2b) once the owner sets a watermark on Capacity; `services.refused_calls` (module limits) still has no source; logs kept 90 days stay an owner plan setting (`docs/runbook.md` §8) |

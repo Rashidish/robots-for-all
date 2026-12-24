@@ -359,6 +359,7 @@ export function studioError(error: string): string {
   if (/not on/.test(error)) return 'live_studio_not_on';
   if (/can't host/.test(error)) return 'live_studio_cant_host';
   if (/start is in the past/.test(error)) return 'live_studio_past';
+  if (/live server is full/.test(error)) return 'live_studio_server_full';
   if (/has ended/.test(error)) return 'live_ended';
   if (/Not your session/.test(error)) return 'live_studio_not_yours';
   if (/co-host/.test(error)) return 'live_studio_cohost_bad';

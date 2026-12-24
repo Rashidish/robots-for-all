@@ -34,3 +34,5 @@ The default mixes hold only pages and files anyone may load. Signed-in calls (pr
 *(Paste each run's summary here, newest first, with the Supabase plan, the module limits in force and what was changed after it. RS-1 asks for the breaking point and the fix.)*
 
 No runs on staging yet (RS-f2).
+
+**The live server (RS-6):** once the live sessions spike or a load run gives the learners the VPS carries at once, set it as the quota of *Learners booked into live sessions running now* (`services.live_learners`) on **Capacity**, with the run as the reason. From then on a session that would book more learners at once than that is refused when it is scheduled, with a plain message; Capacity warns at 80% as for every figure. Until it is set, nothing is refused.
