@@ -51,6 +51,16 @@
     // Keep-or-delete after a foundation's agreement ends, for parents with only a phone number
     // (AP-b4b2a): Meta's utility template once approved (empty sends nothing).
     "WHATSAPP_FOUNDATION_EXIT_TEMPLATE": "",
+    // Email through the owner's mailbox host (ADR-0021, src/email.ts): its SMTP server, 465 (TLS)
+    // or 587 (STARTTLS), the sender address on our domain, the login name if it isn't the sender,
+    // and the host's hourly limit. The password is a secret: `wrangler secret put EMAIL_SMTP_PASSWORD`.
+    // Empty sends no email (it stays queued).
+    "EMAIL_SMTP_HOST": "",
+    "EMAIL_SMTP_PORT": "465",
+    "EMAIL_SMTP_USER": "",
+    "EMAIL_FROM": "",
+    "EMAIL_FROM_NAME": "Robots For All",
+    "EMAIL_HOURLY_LIMIT": "60",
     "SITE_URL": "https://robotsforall.org.za"
   }
 }

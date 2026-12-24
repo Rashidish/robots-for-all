@@ -484,8 +484,28 @@ Every day at 17:00 (South African time) the service also writes the weekly quest
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between
 19:00 and 07:00.
 
-SMS and email are not set up until the owner chooses providers (ADR-0021); messages for those channels
-fall back to the parent's next channel, then the in-app inbox. Logs are off: they would hold numbers.
+**Email through the owner's mailbox host** (ADR-0021, `apps/notify/src/email.ts`): the service's own
+emails (the district's agreement, alerts to owners, newsletters, sponsors, enquiries, staff, Build together
+reports and the rest) go by SMTP from a mailbox on our domain. Until the settings below are in, nothing is
+sent and every email stays queued for the next run.
+1. In the mailbox host's control panel, create the sending mailbox (for example `info@robotsforall.org.za`)
+   and note its SMTP server, port (465 with TLS, or 587 with STARTTLS; port 25 is closed on Workers) and
+   the host's limit on emails an hour. Check the domain's SPF and DKIM records include the host, so mail
+   isn't marked as spam.
+2. In `apps/notify/wrangler.jsonc` set `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_FROM`,
+   `EMAIL_HOURLY_LIMIT` (and `EMAIL_SMTP_USER` only if the login name isn't the sender address).
+3. The password, as a secret (from `apps/notify`): `npx wrangler secret put EMAIL_SMTP_PASSWORD`.
+4. On staging, send a test issue of the newsletter to yourself, then ask a district agreement for a test
+   school with your own address (people checks B612 and B613 in `docs/test-plan.md`).
+
+Each run sends at most a twelfth of the hourly limit (the rest wait five minutes), over one session; the
+daily 17:00 run sends none itself, as a five-minute run starts in the same minute. An address the server
+refuses for good is skipped; a login refused or a server not answering stops email for that run only.
+Nothing about the emails is logged. A bulk sending service can replace this later if the limit is too low.
+
+SMS is not set up until the owner chooses a provider (ADR-0021), and a parent's email channel waits for its
+buttons as links (EMAIL-b); messages for those channels fall back to the parent's next channel, then the
+in-app inbox. Logs are off: they would hold numbers.
 
 ### 12. The files service (submissions S1, ADR-0023)
 A small **Cloudflare Worker** (`robots-for-all-files`, `apps/files`) answers `robotsforall.org.za/files/*`.
