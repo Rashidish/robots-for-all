@@ -99,6 +99,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Teacher course certificates (MOD-g4m; off, the course page says so and the database makes no new certificate code; codes already given still check)',
   competition_views:
     'Anonymous view counts of competitions, leaderboards and results (MOD-g4k; off, the page sends nothing and the server counts nothing new; counts already made stay)',
+  sa_sams:
+    'The SA-SAMS capture sheet in the markbook (MOD-g4n; off, its button goes and the database gives no rows for it; the record sheet stays)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

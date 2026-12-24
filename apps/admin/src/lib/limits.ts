@@ -94,6 +94,8 @@ export const SUB_HELP: Record<string, string> = {
     'Teacher course certificates (TPD-2, MOD-g4m), read for the platform. Off, the course page says so and the database makes no new certificate code; progress is kept, and codes already given still check on /verify/.',
   'competitions.view_counts':
     'Anonymous view counts of a competition, its leaderboard and results (MOD-g4k). Off, nothing new is counted; counts already made stay in statistics and impact reporting.',
+  'formal_assessment.sa_sams':
+    'The SA-SAMS capture sheet printed from the markbook (assessment §4.6, MOD-g4n). Off for the platform, a kind or a school, its button goes and the database gives the certificate service no rows for it; the record sheet, admission numbers and marks stay.',
   'community_projects.remixing':
     'Make my own version of a community project, credited to the original (MOD-g4h). Off, nothing new is marked as a remix; credits already given stay.',
   'inventory.consumable_alerts':

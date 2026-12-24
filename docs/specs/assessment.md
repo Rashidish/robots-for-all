@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.44 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.45 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -60,6 +60,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.41 | 2026-12-16 | ASM-8c2 built: the back-office AI moderation screen, the SMT's agree or not on marking, the advisory note |
 | 0.42 | 2026-12-16 | ASM-9a built: scanned scripts in the database and files service behind the `script_scans` switch and opt-in C (migration 0231) |
 | 0.43 | 2026-12-16 | ASM-9b built: guided capture of scanned scripts in the markbook |
+| 0.45 | 2026-12-24 | Modules MOD-g4n built: the SA-SAMS capture sheet is a sub-switch of formal assessment (`formal_assessment.sa_sams`, site switch `sa_sams`, on; migration 0425); off for the platform, a kind or the school, the markbook hides its button and the database gives no rows for it; the record sheet stays |
 | 0.44 | 2026-12-16 | ASM-9c built: scanned pages in AI first moderation of marking (migration 0232) |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |

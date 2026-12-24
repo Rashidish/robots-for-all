@@ -152,7 +152,11 @@ export const FEATURES = [
   'course_certificates',
   // Modules MOD-g4k (§5.8): anonymous view counts of competitions (CPT-6), a sub-switch of the
   // competitions module, on. Off, nothing new is counted; counts already made stay.
-  'competition_views'
+  'competition_views',
+  // Modules MOD-g4n (§5.8): the SA-SAMS capture sheet (assessment §4.6), a sub-switch of the
+  // formal assessment module, on. Off, the markbook hides it and the database gives no rows for
+  // it; the record sheet stays.
+  'sa_sams'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

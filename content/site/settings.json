@@ -57,6 +57,7 @@
     "try_at_home": true,
     "collect": true,
     "course_certificates": true,
-    "competition_views": true
+    "competition_views": true,
+    "sa_sams": true
   }
 }
