@@ -757,10 +757,19 @@ export const RPC = new Set([
   // EV-SF-c1: the document checklist (migration 0421).
   'save_document_checklist',
   'tick_stand_document',
-  // EV-SF-c2: a project's documents handed in before the event (migration 0434).
+  // EV-SF-c2: a project's documents handed in before the event (migration 0435).
   'hand_in_stand_document',
   'my_project_documents',
   'events_with_my_documents',
+  // EV-SF-d1: levels that feed the next one (migration 0436).
+  'event_rounds',
+  'make_next_round_code',
+  'link_next_round',
+  'unlink_next_round',
+  'save_next_round_rule',
+  'invite_next_round',
+  'my_next_round_invites',
+  'answer_next_round',
   // EV-SF-e: the table plan (migration 0440).
   'table_plan',
   'save_table_plan_halls',

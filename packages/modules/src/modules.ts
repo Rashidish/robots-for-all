@@ -327,6 +327,8 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     dependsOn: ['competitions']
   }),
+  // EV-SF-d1: levels that feed the next one (EV-90, migration 0436).
+  m({ id: 'event_next_round', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-SF-e: the table plan (EV-91, migration 0440).
   m({ id: 'event_table_plan', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-SF-f: the judging-hall rule (EV-92, migration 0441).
