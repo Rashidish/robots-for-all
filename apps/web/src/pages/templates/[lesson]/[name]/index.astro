@@ -2,6 +2,8 @@
 // Template page (M2 spec FR-7): view, print at true size, or draw by hand from the measurements.
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import PrintButton from '../../../../components/PrintButton.astro';
+import TryGate from '../../../../components/TryGate.astro';
+import { lessonPastTries } from '../../../../access/tiers';
 import { featureOn } from '../../../../site';
 import { localHref, m, pageLang } from '../../../../i18n';
 import { localLesson } from '../../../../lessons/translations';
@@ -42,6 +44,9 @@ const textLang = sheetLang === pageLang() ? undefined : sheetLang;
 const title = words?.title ?? entry.sheet.title;
 const file = templateFile(entry.lesson, entry.name, sheetLang);
 const lessonTitle = local.data.title;
+// Access tiers (AP-b5a): a lesson's printable sheets follow the lesson's tries, as its slides and
+// answer sheet do (AP-a2a); anyone registered on the phone, an adult included, opens them whole.
+const tryPast = lessonPastTries(lesson, lessons);
 ---
 
 <BaseLayout title={title}>
@@ -55,6 +60,9 @@ const lessonTitle = local.data.title;
       </a>
     </p>
     <h1 lang={textLang}>{title}</h1>
+  </div>
+  {tryPast && <TryGate past />}
+  <div class="template-info">
     <p>{m.template_print_hint()}</p>
     <PrintButton
       label={m.template_print()}
