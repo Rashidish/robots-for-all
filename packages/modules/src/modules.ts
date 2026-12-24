@@ -172,7 +172,13 @@ export const MODULES: readonly ModuleDef[] = [
     dependsOn: ['accounts'],
     subFeatures: ['badge_wall', 'class_wall', 'posters', 'cert_check']
   }),
-  m({ id: 'submissions', group: 'teaching', kind: 'addon', dependsOn: ['accounts'] }),
+  m({
+    id: 'submissions',
+    group: 'teaching',
+    kind: 'addon',
+    dependsOn: ['accounts'],
+    subFeatures: ['collect']
+  }),
   m({
     id: 'formal_assessment',
     group: 'teaching',

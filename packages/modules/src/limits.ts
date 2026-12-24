@@ -105,7 +105,8 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
     module: 'parent_engagement',
     feature: 'weekly_question'
   },
-  { id: 'parent_engagement.try_at_home', module: 'parent_engagement', feature: 'try_at_home' }
+  { id: 'parent_engagement.try_at_home', module: 'parent_engagement', feature: 'try_at_home' },
+  { id: 'submissions.collect', module: 'submissions', feature: 'collect' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

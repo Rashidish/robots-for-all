@@ -93,6 +93,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'The weekly question to parents (MOD-g4i; off, the notify service writes no new weekly question and the parent account says so; badge notices and other messages still go)',
   try_at_home:
     'Try at home pages for families (MOD-g4j; off, /home/<lesson>/ says so, the lesson, Cyber talk kit and inbox links go and the server takes no Home builder tick)',
+  collect:
+    'Collect mode, /collect/ (MOD-g4k; off, the page says so, the class Collect link goes and the database refuses new Collect hand-ins; learners still hand in their own work)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

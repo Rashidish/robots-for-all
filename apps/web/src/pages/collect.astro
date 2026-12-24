@@ -2,6 +2,8 @@
 // Collect mode (submissions spec §4.2, FR-S8, SUB-2b): a teacher or coach hands in their class's
 // builds from one phone. Off with the accounts switch, like the account page. The screen loads
 // after the page; it works offline once it has been opened online (the class list is kept).
+// Collect is a sub-switch of the submissions module (modules MOD-g4k, site switch collect): off,
+// the page says so and loads nothing; the database refuses new Collect hand-ins too.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { m } from '../i18n';
 import { getLessons } from '../lessons/load';
@@ -9,6 +11,7 @@ import { featureOn } from '../site';
 import '../styles/components.css';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const collectOn = featureOn('collect');
 // School tasks in Collect (SUB-3b3), after the lawyer signs off formal assessment.
 const formal = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
 const shotLabel = (id: string, names: Record<string, string>) =>
@@ -48,7 +51,9 @@ const labels = Object.fromEntries(
     <h1>{m.collect_title()}</h1>
   </div>
   <p>{m.collect_intro()}</p>
-  {open ? (
+  {open && !collectOn ? (
+    <p data-testid="collect-off">{m.progress_collect_off()}</p>
+  ) : open ? (
     <div
       id="collect"
       data-labels={JSON.stringify(labels)}

@@ -141,7 +141,11 @@ export const FEATURES = [
   // Modules MOD-g4j (§5.8): Try at home pages for families (/home/<lesson>/, PE-1), a sub-switch
   // of the parent engagement module, on. Off, the pages say so, their links go and the server
   // takes no Home builder tick; ticks and badges already given stay.
-  'try_at_home'
+  'try_at_home',
+  // Modules MOD-g4k (§5.8): Collect mode (/collect/, submissions §4.2), a sub-switch of the
+  // submissions module, on. Off, the page says so, the class's Collect link goes and the database
+  // refuses new Collect hand-ins; learners still hand in their own work.
+  'collect'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
