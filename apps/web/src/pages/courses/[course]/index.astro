@@ -4,6 +4,7 @@
 // practice task, the certificate and the optional SACE number (PD-3, PD-7, PD-8, TPD-2).
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { localHref, m, pageLang } from '../../../i18n';
+import { featureOn } from '../../../site';
 import { checkLabels } from '../../../courses/labels';
 import { getCourses, type LoadedCourse } from '../../../courses/load';
 import { gradesText } from '../../../lessons/schema';
@@ -92,6 +93,7 @@ const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c
     data-modules={JSON.stringify(course.modules)}
     data-practice={course.practice}
     data-language={pageLang()}
+    data-certificates={featureOn('course_certificates') ? 'on' : 'off'}
   >
     <h2>{m.course_practice_title()}</h2>
     <p>{course.practice}</p>

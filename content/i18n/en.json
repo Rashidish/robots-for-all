@@ -3607,6 +3607,7 @@
   "rubric_observe_mistake": "Finds a mistake in a sequence",
   "rubric_observe_partner": "Takes turns with a partner",
   "rubric_observe_explain": "Says what will happen before running",
+  "course_cert_off": "Course certificates are switched off for now. Your progress is kept, and you can get your certificate once they are back.",
   "collect_title": "Collect work",
   "progress_collect_off": "Collect mode is switched off for now. Learners can still hand in their own work, and paper still counts.",
   "collect_intro": "Hand in your class's builds from this phone: pick a learner or scan their Learner ID, photograph the build, tick built and working, then the next learner. It works without a connection and sends later.",

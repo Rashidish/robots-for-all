@@ -55,6 +55,7 @@
     "project_remix": true,
     "weekly_question": true,
     "try_at_home": true,
-    "collect": true
+    "collect": true,
+    "course_certificates": true
   }
 }

@@ -186,7 +186,12 @@ export const MODULES: readonly ModuleDef[] = [
     feature: 'formal_assessment',
     dependsOn: ['accounts']
   }),
-  m({ id: 'teacher_courses', group: 'teaching', kind: 'core' }),
+  m({
+    id: 'teacher_courses',
+    group: 'teaching',
+    kind: 'core',
+    subFeatures: ['course_certificates']
+  }),
   // AI
   m({ id: 'ai_helper', group: 'ai', kind: 'addon', feature: 'ai_helper' }),
   m({ id: 'ai_helper_children', group: 'ai', kind: 'addon', dependsOn: ['ai_helper', 'accounts'] }),

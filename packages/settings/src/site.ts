@@ -145,7 +145,11 @@ export const FEATURES = [
   // Modules MOD-g4k (§5.8): Collect mode (/collect/, submissions §4.2), a sub-switch of the
   // submissions module, on. Off, the page says so, the class's Collect link goes and the database
   // refuses new Collect hand-ins; learners still hand in their own work.
-  'collect'
+  'collect',
+  // Modules MOD-g4l (§5.8): teacher course certificates (TPD-2), a sub-switch of the teacher
+  // courses module, on. Off, the course page says so and the database makes no new certificate
+  // code; codes already given still check on /verify/.
+  'course_certificates'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

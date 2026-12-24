@@ -29,7 +29,8 @@ export function startFinish(target: HTMLElement): void {
     course: d['course'] ?? '',
     modules: JSON.parse(d['modules'] ?? '[]') as string[],
     practice: d['practice'] ?? '',
-    language: d['language'] ?? 'en'
+    language: d['language'] ?? 'en',
+    certificates: d['certificates'] !== 'off'
   };
   target.replaceChildren();
   mount(CourseFinish, { target, props });
