@@ -1,6 +1,6 @@
 // Voice VO-a1 (migration 0249; docs/specs/voice.md VO-2, VO-6, VO-10): the voice register and the
 // pronunciation list. A voice makes files only with a recorded licence that allows commercial
-// redistribution; Piper, XTTS and F5-TTS can't yet; never a child's voice; owners change the
+// redistribution; Piper, XTTS, F5-TTS, MMS and VoiceStudio can't (0430); never a child's voice; owners change the
 // register, content editors the pronunciations; admins only read; every change is audited.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';
@@ -47,8 +47,8 @@ describe('the voice register (VO-2, VO-10)', () => {
     expect(await usable('nobody')).toBe(false);
   });
 
-  it('refuses Piper, XTTS and F5-TTS as usable voices', async () => {
-    for (const provider of ['piper', 'xtts', 'f5-tts']) {
+  it('refuses Piper, XTTS, F5-TTS, MMS and VoiceStudio as usable voices (0430)', async () => {
+    for (const provider of ['piper', 'xtts', 'f5-tts', 'mms', 'voicestudio']) {
       await expect(save(ROOT, { ...KOKORO, id: `try-${provider}`, provider })).rejects.toThrow(
         /licences allow commercial use/
       );

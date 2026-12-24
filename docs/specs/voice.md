@@ -1,6 +1,6 @@
 # Voice: read-aloud across the platform
 
-> **Version:** 0.17 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-14, planning chat)
+> **Version:** 0.18 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-14, planning chat)
 
 ## 1. Purpose
 
@@ -73,6 +73,8 @@ A provider keeping or training on our text (published text only; terms recorded,
 - VO-b: the shared player, file format, offline saving and fallback (VO-7 to VO-9).
 - VO-c: Junior voiced (missions, stories, part cards).
 - VO-d: lessons and safety notes; then Cyber, parent voice notes, topics, simulator, courses and events in that order.
+- VO-P1 *(built)*: voice-make runs only engines whose code and weights allow commercial use (`scripts/voice-make/engines.ts`, ADR-0031): Kokoro and Chatterbox (English; `--sample` for a consented adult's voice, VO-14); VoiceStudio, XTTS, F5-TTS, MMS and Piper refused by name, and the voice register refuses them as usable (migration 0430). No listed engine speaks isiZulu, Sesotho or Afrikaans yet.
+- VO-P2: consent records for cloned voices in the voice register (VO-14). VO-P3: the pilot set and its scores (VO-16).
 - ⏸ **Owner:** choose the home-language provider after the terms check and native-speaker listening tests; decide whether to clone your own voice.
 
 ## Version history
@@ -96,3 +98,4 @@ A provider keeping or training on our text (published text only; terms recorded,
 | 0.2 | 2026-12-16 | VO-b1 built: the **voice module** (core learning, register and migration 0246; site switch `voice`, on), hidden for members of an organisation that switched it off (`apps/web/src/voice/module.ts`: the phone's kept module list, an adult's refreshed when online). The shared player is Cyber's Read to me (`components/ReadAloud.astro`, `read/player.ts`), now with Back 5 seconds (a recording goes back 5 s; the phone's voice starts its paragraph again), Slower and Faster (0.75 and 1.25×, one at a time) and a label for the voice reading the page: the recording's credit and *Voice made with AI*, or *Phone's voice*. The narration file (`content/<kind>/<id>/narration/<lang>.json`) is the voice file format: it now needs `text_hash`, the SHA-256 of the text it reads, whitespace-normalised (`voice/hash.ts`, VO-5); a recording of other words is left off the page and the phone's voice reads it. A page may carry an `mp3` beside its Opus, played where the phone can't play Opus (VO-7). Per-library sub-switches come with each library's voice (VO-c, VO-d). |
 | 0.1 | 2026-12-14 | First draft from the planning chat (owner, 2026-12-14) |
 | 0.17 | 2026-12-24 | Planning, owner 2026-12-24: §3a VO-13 to VO-18, open engines not the VoiceStudio app (commercial-use weights only), cloned voices (owner for English, native-speaker adults for home languages, written consent), human recordings first for key content, the voice pilot, event voice by phrase clips and night-before batches, organisation voices |
+| 0.18 | 2026-12-24 | VO-P1 built: engines in voice-make by name with code and weights licences (ADR-0031, proposed), Chatterbox added for English and cloned voices, refused engines named; migration 0430. Finding: no open engine with commercially licensed weights speaks isiZulu, Sesotho or Afrikaans |
