@@ -5,7 +5,7 @@
   // the date and the school or club
   // (or "Awarded by Robots For All"), never a name or nickname. Works without signing in.
   import { onMount } from 'svelte';
-  import { certTitle } from '../competitions/awards';
+  import { certBand, certTitle } from '../competitions/awards';
 
   interface Props {
     labels: Record<string, string>;
@@ -28,6 +28,7 @@
         place: number | null;
         award_kind: string | null;
         award_name: string | null;
+        medal_band: string | null;
         date: string;
         label: string;
         valid: boolean;
@@ -65,6 +66,7 @@
         place: number | null;
         award_kind?: string | null;
         award_name?: string | null;
+        medal_band?: string | null;
         issued_on: string;
         issued_by_label: string;
         valid: boolean;
@@ -79,6 +81,7 @@
             place: r.place,
             award_kind: r.award_kind ?? null,
             award_name: r.award_name ?? null,
+            medal_band: r.medal_band ?? null,
             date: r.issued_on,
             label: r.issued_by_label,
             valid: r.valid
@@ -137,6 +140,9 @@
             {t('comp_cert_in')}
           </p>
           <p><strong>{result.competition}</strong></p>
+          {#if certBand(t, result.medal_band)}
+            <p data-testid="verify-band">{certBand(t, result.medal_band)}</p>
+          {/if}
         {/if}
         <p>{t('verify_date')} {new Date(result.date).toLocaleDateString()}</p>
         <p>

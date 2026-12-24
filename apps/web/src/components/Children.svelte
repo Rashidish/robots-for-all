@@ -6,7 +6,7 @@
   import PictureName from './PictureName.svelte';
   import { onMount } from 'svelte';
   import ParentBadgeWall from './ParentBadgeWall.svelte';
-  import { certTitle } from '../competitions/awards';
+  import { certBand, certTitle } from '../competitions/awards';
   import type { AccountClient } from '../account/client';
   import ModuleNotice from './ModuleNotice.svelte';
   import {
@@ -59,6 +59,7 @@
     place: number | null;
     award_kind: string | null;
     award_name: string | null;
+    medal_band?: string | null;
   }
   let compAwards = $state<CompAward[] | null>(null);
   const downloadCompetition = (award: string) =>
@@ -745,7 +746,8 @@
               {#each (compAwards ?? []).filter((a) => a.learner_id === child.id) as a (a.id)}
                 <li>
                   {a.competition}:
-                  {certTitle(t, a)}
+                  {certTitle(t, a)}{#if certBand(t, a.medal_band)}
+                    · {certBand(t, a.medal_band)}{/if}
                   <button
                     type="button"
                     class="plain"
