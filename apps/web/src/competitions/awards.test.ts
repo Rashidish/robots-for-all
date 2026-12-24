@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   awardLabel,
+  certBand,
   certTitle,
   type DeliberationRow,
   dropNote,
@@ -35,6 +36,9 @@ describe('judging and awards helpers (CPT-4d)', () => {
     expect(awardLabel(t, 'teamwork', null)).toBe('[comp_award_teamwork]');
     expect(awardLabel(t, 'own', 'Tidiest wiring')).toBe('Tidiest wiring');
     expect(certTitle(t, { place: 2 })).toBe('[comp_cert_second]');
+    expect(certBand(t, 'gold')).toBe('[comp_cert_band_gold]');
+    expect(certBand(t, null)).toBeNull();
+    expect(certBand(t, 'platinum')).toBeNull();
     expect(certTitle(t, { place: null, award_kind: 'code' })).toBe(
       '[comp_cert_award]: [comp_award_code]'
     );

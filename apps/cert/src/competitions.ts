@@ -7,6 +7,7 @@
 // (competition_certificates_for, migration 0051) and gives the encrypted name only with
 // consent b: it is decrypted here, in memory, drawn and forgotten, as for badge certificates.
 // Awards beyond placings (CPT-4d, CP-27) print as "Award" with the award's name and a rosette.
+// A science fair project's medal band (EV-87, EV-SF-b3) prints under the title, never its mark.
 import { decryptName, fromBytea, loadKeys } from './crypto';
 import { type Deps, type Env, rpc } from './handler';
 import { words } from './mail';
@@ -33,6 +34,8 @@ interface Row {
   official: boolean;
   award_kind?: string | null;
   award_name?: string | null;
+  /** The team's project band from its final mark (event builder EV-87, migration 0417). */
+  medal_band?: string | null;
 }
 
 /** competition_certificate_design (migration 0111): the event's certificate choices. */
@@ -77,6 +80,25 @@ export function medal(place: number | null): string {
     `<g fill="#ffffff"><circle cx="60" cy="80" r="28"/></g>` +
     `<g fill="${c}"><path d="M60 60 L66 74 L81 75 L69 85 L73 100 L60 92 L47 100 L51 85 L39 75 L54 74 Z"/></g></svg>`
   );
+}
+
+/** Medal bands (EV-87) to a medal colour: gold, silver, bronze; highly commended is petrol. */
+const BAND_PLACE: Record<string, number | null> = {
+  gold: 1,
+  silver: 2,
+  bronze: 3,
+  commended: null
+};
+
+/** The certificate's medal: its place's colour, else its band's, else petrol for taking part. */
+export function medalFor(r: Pick<Row, 'place' | 'medal_band'>): string {
+  return medal(r.place ?? (r.medal_band ? (BAND_PLACE[r.medal_band] ?? null) : null));
+}
+
+/** The band's words on a certificate ("Medal band: Gold"), or null with no band. */
+export function bandWords(lang: string, r: Pick<Row, 'medal_band'>): string | null {
+  if (!r.medal_band || !(r.medal_band in BAND_PLACE)) return null;
+  return words(lang, `comp_cert_band_${r.medal_band}`, {});
 }
 
 /** A rosette without words, for an award beyond placings. */
@@ -220,11 +242,16 @@ export async function competitionCertificates(
     const w = (k: string) => words(lang, k, {});
     const b = design.design === 'branding' ? design.branding : undefined;
     const award = awardName(lang, r);
+    const band = award ? null : bandWords(lang, r);
     items.push({
       name,
       badgeName: r.competition,
-      badgeAbout: award ? `${award}. ${about(lang, r)}` : about(lang, r),
-      badgeSvg: award ? rosette() : medal(r.place),
+      badgeAbout: award
+        ? `${award}. ${about(lang, r)}`
+        : band
+          ? `${band}. ${about(lang, r)}`
+          : about(lang, r),
+      badgeSvg: award ? rosette() : medalFor(r),
       label,
       date: dateIn(lang, r.awarded_at),
       code,

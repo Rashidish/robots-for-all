@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { about, awardName, medal, printable, rosette } from './competitions';
+import { about, awardName, bandWords, medal, medalFor, printable, rosette } from './competitions';
 import { encryptName, loadKeys, toBytea } from './crypto';
 import { type Env, handle } from './handler';
 import { drawableSvg } from './svg';
@@ -114,6 +114,22 @@ describe('competition certificates', () => {
       'Tidiest wiring'
     );
     expect(awardName('en', { award_kind: null, award_name: null })).toBeNull();
+  });
+
+  it('a project’s medal band (EV-SF-b3) prints in words and colours the medal, never a mark', async () => {
+    expect(bandWords('en', { medal_band: 'gold' })).toBe('Medal band: Gold');
+    expect(bandWords('en', { medal_band: 'commended' })).toBe('Medal band: Highly commended');
+    expect(bandWords('en', { medal_band: null })).toBeNull();
+    expect(bandWords('en', { medal_band: 'platinum' })).toBeNull();
+    expect(medalFor({ place: null, medal_band: 'silver' })).toBe(medal(2));
+    expect(medalFor({ place: null, medal_band: 'commended' })).toBe(medal(null));
+    expect(medalFor({ place: 1, medal_band: 'bronze' })).toBe(medal(1));
+    rows = [await row({ place: null, medal_band: 'gold' })];
+    const res = await post({ award: AWARD });
+    expect(res.status).toBe(200);
+    expect((await PDFDocument.load(new Uint8Array(await res.arrayBuffer()))).getPageCount()).toBe(
+      1
+    );
   });
 
   it('names the bracket and the team with its nicknames', () => {
