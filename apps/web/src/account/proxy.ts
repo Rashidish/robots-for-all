@@ -744,6 +744,12 @@ export const RPC = new Set([
   'vote_stand',
   // EV-SF-a: medal bands (migration 0411).
   'save_medal_bands',
+  // EV-SF-b1: the project judging rubric (migration 0412).
+  'save_project_rubric',
+  'save_criterion_weight',
+  'set_rubric_mode',
+  'moderate_stand',
+  'lock_stand_results',
   'set_refund_rule',
   'organiser_refund',
   'mark_ticket_refund_done',

@@ -1363,3 +1363,97 @@ export const medalBands = block({
 });
 
 LIBRARY.push(medalBands);
+
+// --- Science fair blocks (EV-86), second: the project judging rubric (EV-SF-b1)
+
+/**
+ * The project rubric template (EV-88): six weighted criteria, each scored 0 to 10, the weights
+ * adding up to 100. Words live in content/i18n as comp_rub_c_<key>; the organiser can edit
+ * criteria and weights. Reviewed with the Science fair starter (docs/test-plan.md).
+ */
+export const PROJECT_RUBRIC = [
+  { key: 'introduction', max_points: 10, weight: 10 },
+  { key: 'method', max_points: 10, weight: 20 },
+  { key: 'results', max_points: 10, weight: 25 },
+  { key: 'conclusion', max_points: 10, weight: 15 },
+  { key: 'originality', max_points: 10, weight: 15 },
+  { key: 'communication', max_points: 10, weight: 15 }
+] as const;
+
+/** How a project's final mark is worked out: the judges' average, or the head judge's mark. */
+export const RUBRIC_MODES = ['average', 'moderated'] as const;
+export type RubricMode = (typeof RUBRIC_MODES)[number];
+
+export const projectRubricSettings = z
+  .object({
+    criteria: z
+      .array(
+        z.object({
+          name: z.string().trim().min(2).max(60),
+          max_points: z.number().int().min(1).max(EXHIBITION_LIMITS.maxPoints),
+          weight: z.number().int().min(1).max(100)
+        })
+      )
+      .min(1)
+      .max(EXHIBITION_LIMITS.criteria)
+      .refine((c) => unique(c.map((x) => x.name.toLowerCase())), 'each criterion once'),
+    mode: z.enum(RUBRIC_MODES)
+  })
+  .strict();
+
+export const projectRubric = block({
+  id: 'project_rubric',
+  version: 1,
+  role: 'scoring',
+  about:
+    "A project judging rubric for the exhibition: weighted criteria (the template's six, or the organiser's own), several judges per project, and the final mark as the judges' weighted average or the head judge's moderated mark. The head judge locks the results; medal bands read the final mark.",
+  screens: ['rubric and weights (organiser)', 'moderate and lock (head judge)'],
+  uses: ['organiser', 'judge'],
+  children: false,
+  feeds: [],
+  records: [
+    "each criterion's weight",
+    "the head judge's moderated marks",
+    'when results were locked'
+  ],
+  module: 'event_project_rubric',
+  requires: ['exhibition'],
+  excludes: [],
+  settings: projectRubricSettings,
+  examples: {
+    criteria: PROJECT_RUBRIC.map((c) => ({
+      name: c.key,
+      max_points: c.max_points,
+      weight: c.weight
+    })),
+    mode: 'average'
+  }
+});
+
+LIBRARY.push(projectRubric);
+
+/**
+ * A project's final mark as a percentage (EV-88), as the database works it out: with every
+ * criterion weighted, the judges' average per criterion as a share of its points times its weight,
+ * added up over the weights; otherwise the plain mark over the most it can be. Null when no judge
+ * has scored.
+ */
+export function rubricPercent(
+  criteria: readonly { id: string; max_points: number; weight: number | null }[],
+  scores: readonly Record<string, number>[]
+): number | null {
+  if (criteria.length === 0 || !scores.some((s) => Object.keys(s).length > 0)) return null;
+  const avg = (id: string) => {
+    const got = scores.map((s) => s[id]).filter((n): n is number => typeof n === 'number');
+    return got.length ? got.reduce((a, b) => a + b, 0) / got.length : 0;
+  };
+  const weighted = criteria.every((c) => c.weight !== null);
+  if (weighted) {
+    const total = criteria.reduce((a, c) => a + (c.weight ?? 0), 0);
+    const got = criteria.reduce((a, c) => a + (avg(c.id) / c.max_points) * (c.weight ?? 0), 0);
+    return Math.round((got * 10000) / total) / 100;
+  }
+  const max = criteria.reduce((a, c) => a + c.max_points, 0);
+  const got = criteria.reduce((a, c) => a + avg(c.id), 0);
+  return max > 0 ? Math.round((got * 10000) / max) / 100 : null;
+}

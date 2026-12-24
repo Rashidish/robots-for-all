@@ -135,7 +135,9 @@ jobs:
           # 147 KB since the Junior lessons' picture guide (GD-b3b1): 146.4 KB with it (143.8 before).
           # 149 KB (was 147) since EV-ME-b: the event reminder banner on every page (1.6 KB).
           # 150 KB (was 149) since AP-b6a: the Evaluation strip on every page but Junior's (0.6 KB).
-          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 150
+          # 151 KB (was 150) since EV-SF-b1: main sat 1 byte under, and each new module id in the
+          # site's module register (site switches, on every page) adds a few bytes.
+          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 151
           node scripts/measure-build.mjs apps/web/dist home/p1-crank-01 try-at-home 60
           # 62 KB (was 60) since EV-ME-b: the event reminder banner on every page (1.6 KB).
           node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 62

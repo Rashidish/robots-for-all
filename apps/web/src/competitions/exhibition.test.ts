@@ -5,6 +5,11 @@ import {
   byBand,
   maxMark,
   mayVoteFor,
+  moderationPayload,
+  percent,
+  rubricTemplate,
+  weighted,
+  weightPayload,
   peoplesChoice,
   ranked,
   scoreForm,
@@ -115,6 +120,44 @@ describe('medal bands on the exhibition (EV-87)', () => {
     expect(groups.map((g) => [g.kind, g.stands.map((s) => s.name)])).toEqual([
       ['gold', ['Solar']],
       ['silver', ['Arm', 'Wind']]
+    ]);
+  });
+});
+
+describe('the project rubric on the exhibition (EV-88)', () => {
+  it("names the template's six criteria in the reader's language, weights adding up to 100", () => {
+    const c = rubricTemplate((k) => `<${k}>`);
+    expect(c).toHaveLength(6);
+    expect(c[0]).toEqual({ name: '<comp_rub_c_introduction>', max_points: 10, weight: 10 });
+    expect(c.reduce((a, x) => a + x.weight, 0)).toBe(100);
+  });
+
+  it('checks weights and moderated marks as the database does', () => {
+    expect(weighted([])).toBe(false);
+    expect(weighted([{ id: 'a', name: 'A', max_points: 5, weight: 10 }])).toBe(true);
+    expect(weighted([{ id: 'a', name: 'A', max_points: 5, weight: null }])).toBe(false);
+    expect(weightPayload('')).toBeNull();
+    expect(weightPayload('25')).toBe(25);
+    expect(weightPayload(0)).toBeUndefined();
+    expect(weightPayload('101')).toBeUndefined();
+    expect(weightPayload('2.5')).toBeUndefined();
+    expect(moderationPayload('64')).toBe(64);
+    expect(moderationPayload('64,25')).toBe(64.25);
+    expect(moderationPayload('64.255')).toBeNull();
+    expect(moderationPayload('101')).toBeNull();
+    expect(moderationPayload('')).toBeNull();
+    expect(percent(71.25)).toBe('71.3%');
+    expect(percent(null)).toBe('');
+  });
+
+  it('ranks by the final mark when there is one', () => {
+    const r = ranked([
+      stand({ id: 'a', name: 'High mark', mark: 18, judges: 2, final: 60 }),
+      stand({ id: 'b', name: 'Moderated up', mark: 15, judges: 2, final: 80 })
+    ]);
+    expect(r.map((x) => [x.stand.name, x.place])).toEqual([
+      ['Moderated up', 1],
+      ['High mark', 2]
     ]);
   });
 });
