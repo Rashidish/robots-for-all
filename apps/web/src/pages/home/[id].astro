@@ -17,6 +17,7 @@ import { narrationFor } from '../../read/narration';
 import { homeMarkdown, homeVoiceText } from '../../voice/home';
 import { resolveImages } from '../../lessons/slides';
 import { topicPicture } from '../../topics/load';
+import { featureOn } from '../../site';
 import '../../styles/components.css';
 
 // Built URLs of every lesson image, so the steps can show the same pictures as the handbook.
@@ -72,6 +73,9 @@ const narration = narrationFor(
 // does. A Junior lesson's counts by the Junior list (AP-a2b1); this page is for families, so it
 // uses the grown-ups' gate.
 const tryPast = lessonPastTries(lesson, lessons);
+// Modules MOD-g4j: Try at home is a sub-switch of parent engagement (site switch try_at_home, on).
+// Switched off, the page says so and shows nothing else; the server takes no Home builder tick.
+const on = featureOn('try_at_home') || __RFA_SHOW_DRAFTS__;
 ---
 
 <BaseLayout title={`${m.home_title()}: ${data.title}`} description={m.home_about()}>
@@ -83,51 +87,60 @@ const tryPast = lessonPastTries(lesson, lessons);
   <div class="banner families">
     <h1>{m.home_title()}</h1>
   </div>
-  <p class="lead">{m.home_about()}</p>
-  {local.notice === 'english' && <p class="muted">{m.lesson_in_english_notice()}</p>}
-  {tryPast && <TryGate past />}
-
-  <section class="ask" aria-labelledby="ask-title">
-    <h2 id="ask-title">{m.home_ask_title()}</h2>
-    <div class="ask-read">
-      <p class="question" lang={textLang}>
-        {data.home_question}
-      </p>
-    </div>
-  </section>
-
-  <ReadAloud
-    item={`home.${lesson.id}`}
-    narration={narration}
-    library="home"
-    body=".steps"
-    lead=".ask-read"
-  />
-
-  {picture && (
-    <div class="picture" aria-hidden="true">
-      <Fragment set:html={picture} />
-    </div>
+  {!on && (
+    <p class="lead" data-testid="home-off">
+      {m.home_off()}
+    </p>
   )}
+  {on && (
+    <>
+      <p class="lead">{m.home_about()}</p>
+      {local.notice === 'english' && <p class="muted">{m.lesson_in_english_notice()}</p>}
+      {tryPast && <TryGate past />}
 
-  <section class="steps" aria-labelledby="steps-title" lang={textLang}>
-    <h2 id="steps-title">{section.heading}</h2>
-    <Fragment set:html={section.html} />
-  </section>
+      <section class="ask" aria-labelledby="ask-title">
+        <h2 id="ask-title">{m.home_ask_title()}</h2>
+        <div class="ask-read">
+          <p class="question" lang={textLang}>
+            {data.home_question}
+          </p>
+        </div>
+      </section>
 
-  <p class="safety" role="note">
-    ⚠️ {m.home_safety()}
-  </p>
+      <ReadAloud
+        item={`home.${lesson.id}`}
+        narration={narration}
+        library="home"
+        body=".steps"
+        lead=".ask-read"
+      />
 
-  <!-- Home builder (PE-18): a signed-in parent ticks it, on trust. Hidden for everyone else. -->
-  <p class="built" data-built={lesson.id} hidden>
-    <button type="button" class="button" data-built-button>
-      🏠 {m.home_built_button()}
-    </button>
-    <span data-built-done tabindex="-1" hidden>
-      ✅ {m.home_built_done()}
-    </span>
-  </p>
+      {picture && (
+        <div class="picture" aria-hidden="true">
+          <Fragment set:html={picture} />
+        </div>
+      )}
+
+      <section class="steps" aria-labelledby="steps-title" lang={textLang}>
+        <h2 id="steps-title">{section.heading}</h2>
+        <Fragment set:html={section.html} />
+      </section>
+
+      <p class="safety" role="note">
+        ⚠️ {m.home_safety()}
+      </p>
+
+      <!-- Home builder (PE-18): a signed-in parent ticks it, on trust. Hidden for everyone else. -->
+      <p class="built" data-built={lesson.id} hidden>
+        <button type="button" class="button" data-built-button>
+          🏠 {m.home_built_button()}
+        </button>
+        <span data-built-done tabindex="-1" hidden>
+          ✅ {m.home_built_done()}
+        </span>
+      </p>
+    </>
+  )}
 </BaseLayout>
 
 <script>

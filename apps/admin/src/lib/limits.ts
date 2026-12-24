@@ -84,6 +84,10 @@ export const SUB_HELP: Record<string, string> = {
     'Adults may register and sign in with a one-time code by WhatsApp as well as email (AP-b4a). The parent messaging service checks it before every code (on unless switched off; the page follows the site switch).',
   'parent_engagement.badge_sharing':
     'Parents share a badge on its public page /badge/ (MOD-g4g). Off, the page shows nothing and the server refuses new shares; no share is deleted.',
+  'parent_engagement.weekly_question':
+    'The weekly question to parents, with its Try at home link (MOD-g4i). Off, no new weekly question is written or sent; badge notices and other parent messages still go.',
+  'parent_engagement.try_at_home':
+    'Try at home pages for families, /home/<lesson>/ (MOD-g4j). Off, the pages say so, their links go and the server takes no Home builder tick; ticks and parent badges already given stay.',
   'community_projects.remixing':
     'Make my own version of a community project, credited to the original (MOD-g4h). Off, nothing new is marked as a remix; credits already given stay.',
   'inventory.consumable_alerts':

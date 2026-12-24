@@ -133,7 +133,15 @@ export const FEATURES = [
   // Modules MOD-g4h (§5.8): Make my own version in the community project library (PL-7), a
   // sub-switch of the community projects module, on. Off, nothing new is marked as a remix;
   // credits already given stay.
-  'project_remix'
+  'project_remix',
+  // Modules MOD-g4i (§5.8): the weekly question to parents (PE-2), a sub-switch of the parent
+  // engagement module, on. Off, the notify service writes no new weekly question; badge notices
+  // and other messages still go.
+  'weekly_question',
+  // Modules MOD-g4j (§5.8): Try at home pages for families (/home/<lesson>/, PE-1), a sub-switch
+  // of the parent engagement module, on. Off, the pages say so, their links go and the server
+  // takes no Home builder tick; ticks and badges already given stay.
+  'try_at_home'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

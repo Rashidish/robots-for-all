@@ -200,3 +200,28 @@ describe('parent engagement as a module (migration 0181, modules MOD-14)', () =>
     expect((await due())[0]?.off).toBe(false);
   });
 });
+
+describe('the weekly question as a sub-switch (migration 0418, modules MOD-g4i)', () => {
+  it('off for the platform or the school, the job sees the child as off; back on, due again', async () => {
+    await t.owner(
+      `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,
+      [cls, bee]
+    );
+    expect((await due())[0]?.off).toBe(false);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('parent_engagement.weekly_question', 'platform', false, 'Paused for testing')`
+    );
+    expect((await due())[0]?.off).toBe(true);
+    await t.owner(
+      `delete from public.module_sub_values where sub = 'parent_engagement.weekly_question'`
+    );
+    expect((await due())[0]?.off).toBe(false);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, organisation_id, is_on, reason)
+       values ('parent_engagement.weekly_question', 'organisation', $1, false, 'Not for this school')`,
+      [org]
+    );
+    expect((await due())[0]?.off).toBe(true);
+  });
+});
