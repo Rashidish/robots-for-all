@@ -179,7 +179,14 @@ export const FEATURES = [
   // Modules MOD-g4t (§5.8): sharing to the community project library (project library PL-1), a
   // sub-switch of the community projects module, on. Off, My projects has no Share button and the
   // database takes no new share; projects already shared stay.
-  'project_sharing'
+  'project_sharing',
+  // Modules MOD-g4u, MOD-g4v and MOD-g4w (§5.8): Build together's picture messages, passing the
+  // driving (Ask for control and Pass) and rooms in family groups, sub-switches of the Build
+  // together module, all on. The rooms service and the database read them per organisation and
+  // class; the site switch is the platform's and hides the buttons.
+  'room_pictures',
+  'room_swap',
+  'family_rooms'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

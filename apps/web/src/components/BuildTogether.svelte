@@ -8,6 +8,7 @@
   import type * as Blockly from 'blockly/core';
   import { moduleNotice, myModules } from '../account/modules';
   import { iconSvg } from '../brand-icons';
+  import { featureOn } from '../site';
   import { whoEnters } from '../competitions/entrant';
   import {
     circleMembers,
@@ -66,6 +67,15 @@
     ['try', iconSvg('try it')],
     ['well_done', iconSvg('well done')]
   ] as const;
+
+  // Sub-switches (MOD-g4u, MOD-g4v): the platform's site switch, then what the room says for this
+  // organisation and class. The rooms service drops what is off whatever the phone sends.
+  const picturesSite = featureOn('room_pictures') || __RFA_SHOW_DRAFTS__;
+  const swapSite = featureOn('room_swap') || __RFA_SHOW_DRAFTS__;
+  let roomPictures = $state(true);
+  let roomSwap = $state(true);
+  const picturesOn = $derived(picturesSite && roomPictures);
+  const swapOn = $derived(swapSite && roomSwap);
 
   let token = $state<string | null>(null);
   let message = $state('');
@@ -238,6 +248,8 @@
       case 'state': {
         me = m.you;
         members = m.members;
+        roomPictures = m.pictures !== false;
+        roomSwap = m.swap !== false;
         setDriver(m.driver);
         if (asking && !members.some((x) => x.id === asking)) asking = null;
         return;
@@ -537,7 +549,7 @@
         <li class={`c${m.colour % 5}`}>
           <span>{m.name}{m.id === me ? ` (${t('rooms_you')})` : ''}</span>
           {#if m.id === driver}<span class="badge">{t('rooms_driving')}</span>{/if}
-          {#if driving && m.id !== me}
+          {#if driving && swapOn && m.id !== me}
             <button type="button" class="small" onclick={() => pass(m.id)}>
               {t('rooms_pass_to')}
             </button>
@@ -546,7 +558,7 @@
       {/each}
     </ul>
 
-    {#if driving && asking}
+    {#if driving && swapOn && asking}
       <div class="ask" role="alert">
         <p>{nameOf(asking)} {t('rooms_ask_from')}</p>
         <button type="button" onclick={() => asking && pass(asking)}>{t('rooms_pass')}</button>
@@ -556,9 +568,13 @@
 
     <div class="actions">
       {#if !driving}
-        <button type="button" disabled={asked || status !== 'open'} onclick={ask}>
-          {asked ? t('rooms_asked') : t('rooms_ask')}
-        </button>
+        {#if swapOn}
+          <button type="button" disabled={asked || status !== 'open'} onclick={ask}>
+            {asked ? t('rooms_asked') : t('rooms_ask')}
+          </button>
+        {:else}
+          <p class="muted" data-testid="rooms-swap-off">{t('rooms_swap_off')}</p>
+        {/if}
         {#if meMember?.kind === 'adult'}
           <button type="button" class="secondary" onclick={() => send({ t: 'take' })}>
             {t('rooms_take')}
@@ -641,21 +657,23 @@
       {#if voiceNote}<p class="note" role="status">{voiceNote}</p>{/if}
     </section>
 
-    <h3>{t('rooms_messages')}</h3>
-    <div class="pictures">
-      {#each PICTURES as [id, picture] (id)}
-        <button
-          type="button"
-          class="picture"
-          aria-label={t(`rooms_pic_${id}`)}
-          title={t(`rooms_pic_${id}`)}
-          onclick={() => send({ t: 'msg', id })}
-        >
-          <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own icon files -->
-          {@html picture}
-        </button>
-      {/each}
-    </div>
+    {#if picturesOn}
+      <h3>{t('rooms_messages')}</h3>
+      <div class="pictures">
+        {#each PICTURES as [id, picture] (id)}
+          <button
+            type="button"
+            class="picture"
+            aria-label={t(`rooms_pic_${id}`)}
+            title={t(`rooms_pic_${id}`)}
+            onclick={() => send({ t: 'msg', id })}
+          >
+            <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own icon files -->
+            {@html picture}
+          </button>
+        {/each}
+      </div>
+    {/if}
 
     <p class="news" aria-live="polite">{news}</p>
 

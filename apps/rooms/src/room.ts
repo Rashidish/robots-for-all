@@ -44,6 +44,10 @@ export interface RoomLimits {
   learners?: number | null;
   /** How long the room stays open, in minutes (MOD-g4a). */
   minutes?: number | null;
+  /** Picture messages (BT-9), a sub-switch (MOD-g4u); on unless the database says off. */
+  pictures?: boolean | null;
+  /** Ask for control and Pass (BT-7), a sub-switch (MOD-g4v); on unless the database says off. */
+  swap?: boolean | null;
 }
 
 /** A limit from the database, kept between the hard floor and ceiling; missing means the ceiling. */
@@ -104,6 +108,9 @@ export class Room {
   private readonly maxLearners: number;
   /** How long the room stays open: the class's value, never above ROOM_MS (MOD-g4a). */
   private readonly roomMs: number;
+  /** Sub-switches (MOD-g4u, MOD-g4v): off only when the database said so. */
+  private readonly pictures: boolean;
+  private readonly swap: boolean;
 
   constructor(
     wire: Wire,
@@ -118,6 +125,8 @@ export class Room {
     this.maxPeople = roomLimit(limits.people, MIN_PEOPLE, MAX_PEOPLE);
     this.maxLearners = roomLimit(limits.learners, 1, MAX_LEARNERS);
     this.roomMs = roomLimit(limits.minutes, MIN_ROOM_MINUTES, ROOM_MS / 60_000) * 60_000;
+    this.pictures = limits.pictures !== false;
+    this.swap = limits.swap !== false;
   }
 
   get isEmpty(): boolean {
@@ -256,12 +265,14 @@ export class Room {
       }
       case 'msg': {
         const id = msg['id'];
+        if (!this.pictures) return;
         if (typeof id !== 'string' || !(PICTURES as readonly string[]).includes(id)) return;
         if (!this.slowEnough(m)) return;
         this.broadcast({ t: 'msg', by: from, id });
         return;
       }
       case 'ask': {
+        if (!this.swap) return;
         if (isDriver || this.driver === null || this.asking) return;
         this.asking = { by: from, at: this.now() };
         this.wire.send(this.driver, { t: 'ask', by: from });
@@ -269,7 +280,7 @@ export class Room {
       }
       case 'pass': {
         const to = msg['to'];
-        if (!isDriver || typeof to !== 'string' || !this.members.has(to)) return;
+        if (!this.swap || !isDriver || typeof to !== 'string' || !this.members.has(to)) return;
         this.setDriver(to);
         return;
       }
@@ -386,7 +397,15 @@ export class Room {
       colour: m.colour
     }));
     for (const id of this.members.keys()) {
-      this.wire.send(id, { t: 'state', you: id, driver: this.driver, members });
+      this.wire.send(id, {
+        t: 'state',
+        you: id,
+        driver: this.driver,
+        members,
+        // What the phone shows (MOD-g4u, MOD-g4v): the buttons for what is switched off go.
+        pictures: this.pictures,
+        swap: this.swap
+      });
     }
   }
 }

@@ -205,7 +205,13 @@ export const MODULES: readonly ModuleDef[] = [
     licence: 'ai_drafting'
   }),
   // Working together
-  m({ id: 'build_together', group: 'together', kind: 'addon', dependsOn: ['accounts'] }),
+  m({
+    id: 'build_together',
+    group: 'together',
+    kind: 'addon',
+    dependsOn: ['accounts'],
+    subFeatures: ['room_pictures', 'room_swap', 'family_rooms']
+  }),
   m({
     id: 'build_together_voice',
     group: 'together',

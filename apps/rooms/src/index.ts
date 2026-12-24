@@ -81,7 +81,9 @@ export class RoomObject {
         {
           people: ticket.maxPeople ?? null,
           learners: ticket.maxLearners ?? null,
-          minutes: ticket.maxMinutes ?? null
+          minutes: ticket.maxMinutes ?? null,
+          pictures: ticket.pictures ?? null,
+          swap: ticket.swap ?? null
         }
       );
       this.timer = setInterval(() => {

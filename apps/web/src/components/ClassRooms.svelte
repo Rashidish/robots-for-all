@@ -7,6 +7,7 @@
   // Voice for children is between each child and their own parent (BT-D2, BT-24): the teacher has
   // no voice switch here and doesn't listen in.
   import type { AccountClient } from '../account/client';
+  import { featureOn } from '../site';
 
   interface Props {
     client: AccountClient;
@@ -25,6 +26,8 @@
   let rooms = $state<OpenRoom[] | null>(null);
   let classOn = $state(false);
   let family = $state(false);
+  // MOD-g4w: rooms in family groups, a sub-switch (the site switch, then the family's own value).
+  let familyRooms = $state(featureOn('family_rooms') || __RFA_SHOW_DRAFTS__);
   let platformOn = $state(true);
   let busy = $state(false);
   let message = $state('');
@@ -34,14 +37,18 @@
     try {
       const [list, cls, on] = await Promise.all([
         client.rpc<OpenRoom[] | null>('class_rooms', { p_class: classId }),
-        client.rpc<{ on: boolean; family: boolean } | null>('class_build_together', {
-          p_class: classId
-        }),
+        client.rpc<{ on: boolean; family: boolean; family_rooms?: boolean } | null>(
+          'class_build_together',
+          {
+            p_class: classId
+          }
+        ),
         client.rpc<boolean | null>('build_together_on', {})
       ]);
       rooms = list ?? [];
       classOn = cls?.on === true;
       family = cls?.family === true;
+      if (cls?.family_rooms === false) familyRooms = false;
       platformOn = on !== false;
     } catch {
       message = t('account_error');
@@ -82,6 +89,8 @@
   <p class="muted">{t('account_rooms_about')}</p>
   {#if !platformOn}
     <p>{t('account_rooms_platform_off')}</p>
+  {:else if family && !familyRooms}
+    <p data-testid="family-rooms-off">{t('account_rooms_family_off')}</p>
   {/if}
   <label class="check">
     <input

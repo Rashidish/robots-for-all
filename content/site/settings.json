@@ -64,6 +64,9 @@
     "newsletter_child": true,
     "sace_points": true,
     "impact_page": true,
-    "project_sharing": true
+    "project_sharing": true,
+    "room_pictures": true,
+    "room_swap": true,
+    "family_rooms": true
   }
 }

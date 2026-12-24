@@ -113,7 +113,10 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'newsletter.child_edition', module: 'newsletter', feature: 'newsletter_child' },
   { id: 'teacher_courses.sace_points', module: 'teacher_courses', feature: 'sace_points' },
   { id: 'impact_reports.public_page', module: 'impact_reports', feature: 'impact_page' },
-  { id: 'community_projects.sharing', module: 'community_projects', feature: 'project_sharing' }
+  { id: 'community_projects.sharing', module: 'community_projects', feature: 'project_sharing' },
+  { id: 'build_together.pictures', module: 'build_together', feature: 'room_pictures' },
+  { id: 'build_together.swap', module: 'build_together', feature: 'room_swap' },
+  { id: 'build_together.family_circles', module: 'build_together', feature: 'family_rooms' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */
