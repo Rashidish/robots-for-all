@@ -8,7 +8,7 @@
   // the organiser sets the bands on the final mark and whether results show bands only. The
   // project rubric (EV-88, EV-SF-b1; migration 0412): the organiser starts from the template or
   // their own criteria and weighs them, and chooses the judges' average or moderated marks; the
-  // head judge moderates and locks. The document checklist (EV-89, EV-SF-c1; migration 0419):
+  // head judge moderates and locks. The document checklist (EV-89, EV-SF-c1; migration 0421):
   // the organiser picks the documents each project brings; the organiser and judges tick each
   // present, missing or not needed at project approval.
   import { onMount } from 'svelte';

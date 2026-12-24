@@ -294,7 +294,7 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     dependsOn: ['competitions']
   }),
-  // EV-SF-c1: the document checklist (EV-89, migration 0419).
+  // EV-SF-c1: the document checklist (EV-89, migration 0421).
   m({
     id: 'event_document_checklist',
     group: 'competitions',
