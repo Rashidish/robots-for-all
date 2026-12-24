@@ -279,6 +279,16 @@
     {:else}
       {#if ex.voting_open}<p class="card">{t('comp_exh_voting_open')}</p>{/if}
       {#if ex.locked}<p class="card" data-testid="rub-locked">{t('comp_rub_locked')}</p>{/if}
+      {#if ex.can_edit}
+        <p>
+          <a
+            href={`/competitions/series/?c=${encodeURIComponent(id)}`}
+            data-testid="exh-series-link"
+          >
+            {t('comp_exh_series_link')}
+          </a>
+        </p>
+      {/if}
 
       {#if showResults && (top.length || choice.length || banded.length)}
         <section class="card" aria-labelledby="exh-results-title" data-testid="exh-results">

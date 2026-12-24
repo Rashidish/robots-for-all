@@ -1559,3 +1559,76 @@ export function rubricPercent(
   const got = criteria.reduce((a, c) => a + avg(c.id), 0);
   return max > 0 ? Math.round((got * 10000) / max) / 100 : null;
 }
+
+// --- Levels that feed the next one (EV-90, EV-SF-d1)
+
+/** The rounds of a series, lowest first (EV-90; migration 0432 checks the same). */
+export const SERIES_ROUNDS = ['school', 'district', 'regional', 'provincial', 'national'] as const;
+export type SeriesRound = (typeof SERIES_ROUNDS)[number];
+/** The most projects per category a round can send on with the top-N rule. */
+export const ADVANCE_TOP_MAX = 50;
+
+export const advanceRule = z.discriminatedUnion('by', [
+  z.object({ by: z.literal('band'), band: z.enum(MEDAL_BANDS) }).strict(),
+  z.object({ by: z.literal('top'), top: z.number().int().min(1).max(ADVANCE_TOP_MAX) }).strict()
+]);
+export type AdvanceRule = z.infer<typeof advanceRule>;
+
+/** The block's settings in the builder: the round, and who goes through (by band or top N). */
+export const seriesSettings = z
+  .object({
+    round: z.enum(SERIES_ROUNDS),
+    go_through: z.enum(['band', 'top']),
+    band: z.enum(MEDAL_BANDS),
+    top: z.number().int().min(1).max(ADVANCE_TOP_MAX)
+  })
+  .strict();
+
+/** True when a round may feed another: only into a higher level. */
+export const mayFeed = (from: SeriesRound, into: SeriesRound): boolean =>
+  SERIES_ROUNDS.indexOf(into) > SERIES_ROUNDS.indexOf(from);
+
+/**
+ * Which projects go through under a rule, as the database works it out (round_projects): from a
+ * band up, or the top N by final mark in each category, ties kept; a project no judge has scored
+ * never goes.
+ */
+export function goingThrough<
+  P extends { category: string; final: number | null; band: MedalBand | null }
+>(projects: readonly P[], rule: AdvanceRule | null): Set<P> {
+  const goes = new Set<P>();
+  if (!rule) return goes;
+  for (const p of projects) {
+    if (p.final === null) continue;
+    if (rule.by === 'band') {
+      if (p.band !== null && MEDAL_BANDS.indexOf(p.band) <= MEDAL_BANDS.indexOf(rule.band))
+        goes.add(p);
+    } else {
+      const above = projects.filter(
+        (q) => q.category === p.category && q.final !== null && q.final > (p.final ?? 0)
+      ).length;
+      if (above < rule.top) goes.add(p);
+    }
+  }
+  return goes;
+}
+
+export const series = block({
+  id: 'series',
+  version: 1,
+  role: 'results',
+  about:
+    'Levels that feed the next one: the event as a school, district, regional, provincial or national round; the next round shares a code, this round enters it, and its projects go through from a medal band up or as the top N in each category.',
+  screens: ['round and who goes through (organiser)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ["the event's round", 'the round it feeds', 'who goes through'],
+  module: 'event_series',
+  requires: ['exhibition'],
+  excludes: [],
+  settings: seriesSettings,
+  examples: { round: 'school', go_through: 'top', band: 'gold', top: 3 }
+});
+
+LIBRARY.push(series);

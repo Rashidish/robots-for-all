@@ -314,6 +314,8 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     dependsOn: ['competitions']
   }),
+  // EV-SF-d1: levels that feed the next one (EV-90, migration 0432).
+  m({ id: 'event_series', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-k3b: the volunteer shifts block (migration 0297).
   m({ id: 'event_shifts', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-k3c: the feedback survey block (migration 0298).
