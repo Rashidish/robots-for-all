@@ -5,10 +5,19 @@
   // or a guest team's coach) checks the whole team in, so learners never need their own phone.
   // Self check-in: scan the desk screen's code with this phone. The printed pass is the backup.
   // A Follow ticket's pass (EV-FO-b3c) has no code: it links to the event's Follow page instead.
+  // The table plan (EV-91): a team pass shows its projects' IDs, tables and halls. The judging-hall
+  // rule (EV-92): a pass that may not go into a hall while it is judged shows the hall closed
+  // then; a team pass says the learners go in and the adults wait outside.
   import { onDestroy, onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { keep, kept } from '../competitions/eventday';
   import { type EventPass, PASS_STEP, passCode } from '../competitions/passes';
+  import {
+    type MyProjectTable,
+    type PassHalls,
+    tableName,
+    timeSpan
+  } from '../competitions/table-plan';
   import { canScan, qrImage, startScanning } from '../competitions/qr';
   import ShareEvent from './ShareEvent.svelte';
 
@@ -28,6 +37,11 @@
   };
 
   let passes = $state<EventPass[] | null>(null);
+  let halls = $state<PassHalls[]>([]);
+  let tables = $state<MyProjectTable[]>([]);
+  const hallsOf = (p: EventPass) => halls.find((h) => h.pass === p.pass) ?? null;
+  const tablesOf = (p: EventPass) =>
+    p.kind === 'team' ? tables.filter((x) => x.team_id === p.team) : [];
   let savedAt = $state<number | null>(null);
   let shown = $state('');
   let qr = $state('');
@@ -53,8 +67,23 @@
       passes = fresh ?? [];
       savedAt = null;
       keep(store(), KEPT, 'me', passes);
+      // Older services have neither; the passes still work without them.
+      const [h, x] = await Promise.all([
+        client.rpc<PassHalls[]>('my_pass_halls', {}).catch(() => null),
+        client.rpc<MyProjectTable[]>('my_project_tables', {}).catch(() => null)
+      ]);
+      halls = h ?? [];
+      tables = x ?? [];
+      keep(store(), `${KEPT}-halls`, 'me', { halls, tables });
     } catch (err) {
       const old = kept<EventPass[]>(store(), KEPT, 'me');
+      const extra = kept<{ halls: PassHalls[]; tables: MyProjectTable[] }>(
+        store(),
+        `${KEPT}-halls`,
+        'me'
+      );
+      halls = extra?.value.halls ?? [];
+      tables = extra?.value.tables ?? [];
       if (old) {
         passes = old.value;
         savedAt = old.at;
@@ -155,6 +184,24 @@
               <button type="button" onclick={() => print(p)}>{t('comp_pass_print')}</button>
             </span>
           {/if}
+          {#each tablesOf(p) as x (x.code)}
+            <p data-testid="pass-table">
+              <strong>{x.code}</strong>
+              {x.name}: {x.table ? tableName(x.table) : t('comp_tp_no_table')}
+            </p>
+          {/each}
+          {#if hallsOf(p)}
+            <div class="closed" data-testid="pass-hall-closed">
+              <p>
+                <strong>{t('comp_hr_pass_closed')}</strong>
+                {#each hallsOf(p)?.closed ?? [] as c, i (i)}
+                  {i > 0 ? '; ' : ''}{c.hall_name ?? t('comp_hr_every_hall')}
+                  {timeSpan(c.starts_at, c.ends_at)}
+                {/each}
+              </p>
+              {#if hallsOf(p)?.adults_wait}<p>{t('comp_hr_adults_wait')}</p>{/if}
+            </div>
+          {/if}
           {#if p.kind === 'staff'}
             <p class="links">
               {t('comp_pass_screens')}
@@ -200,6 +247,9 @@
   <div class="print-only printed">
     <h2>{current.title}</h2>
     <p>{label(current)}</p>
+    {#each tablesOf(current) as x (x.code)}
+      <p><strong>{x.code}</strong> {x.name}: {x.table ? tableName(x.table) : ''}</p>
+    {/each}
     <img src={printQr} alt={t('comp_pass_qr')} width="200" height="200" />
     <p>{t('comp_pass_print_note')}</p>
   </div>
@@ -215,6 +265,15 @@
     gap: 0.25rem;
     padding-block: var(--space-2);
     border-bottom: 1px solid var(--color-border);
+  }
+  .closed {
+    padding: var(--space-1) var(--space-2);
+    border-inline-start: 4px solid var(--color-accent);
+    background: var(--color-gold-tint);
+    color: var(--color-text);
+  }
+  .closed p {
+    margin: 0;
   }
   .actions {
     display: flex;

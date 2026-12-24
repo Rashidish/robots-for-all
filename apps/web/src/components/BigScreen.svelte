@@ -15,6 +15,8 @@
   // connection drops. With ?events=a,b,c (2 or more events) it is the All events view instead.
   // EV-BS3: the hall in the header, the round in each Running chip, the scored run's items at the
   // foot of a table's card (Rhinos found ●●○ 2 of 3), a Last run strip, and special awards cards.
+  // EV-SF-e (EV-91): a Tables view with each hall's tables and the project ID on each. EV-SF-f
+  // (EV-92): a gold chip in the header while a hall is learners and judges only.
   import { onDestroy, onMount } from 'svelte';
   import EventBrand from './EventBrand.svelte';
   import AllEvents from './AllEvents.svelte';
@@ -51,6 +53,14 @@
     secondsSince,
     tableProgress
   } from '../competitions/screen-data';
+  import {
+    closedNow,
+    type HallClosure,
+    hallBoard,
+    type TablePlan,
+    timeSpan
+  } from '../competitions/table-plan';
+  import { dbCall } from '../competitions/tickets';
 
   interface Props {
     labels: Record<string, string>;
@@ -82,6 +92,13 @@
   // EV-k2b: today's programme sessions still to finish (null without a programme).
   let programme = $state<NowNextSession[] | null>(null);
   const sessions = $derived(nowAndNext(programme ?? [], now));
+  // EV-SF-e, EV-SF-f: the table plan and judging times, as a signed-out visitor sees them.
+  let plan = $state<TablePlan | null>(null);
+  let hallTimes = $state<HallClosure[] | null>(null);
+  const board = $derived(
+    plan?.on && plan.projects.some((p) => p.table_id) ? hallBoard(plan) : null
+  );
+  const shutNow = $derived((hallTimes ?? []).filter((c) => closedNow([c], c.hall, now) !== null));
   let now = $state(Date.now());
   let view = $state(0);
   let stale = $state(false);
@@ -94,7 +111,7 @@
   let root = $state<HTMLElement | undefined>();
   let band = $state<HTMLElement | undefined>();
   const canFill = () => typeof document !== 'undefined' && !!document.fullscreenEnabled;
-  const VIEWS = ['deck', 'programme', 'bracket', 'schedule', 'awards'] as const;
+  const VIEWS = ['deck', 'programme', 'tables', 'bracket', 'schedule', 'awards'] as const;
   const views = $derived(
     VIEWS.filter((v) =>
       v === 'awards'
@@ -103,7 +120,9 @@
           ? bracket !== null
           : v === 'programme'
             ? sessions.now.length + sessions.next.length > 0
-            : v !== 'schedule' || (display?.slots.length ?? 0) > 0
+            : v === 'tables'
+              ? board !== null
+              : v !== 'schedule' || (display?.slots.length ?? 0) > 0
     )
   );
   const current = $derived(
@@ -112,6 +131,7 @@
   const viewName: Record<(typeof VIEWS)[number], string> = {
     deck: 'comp_screen_live',
     programme: 'comp_screen_programme',
+    tables: 'comp_tp_screen',
     bracket: 'comp_match_knockout',
     schedule: 'comp_screen_schedule',
     awards: 'comp_screen_awards'
@@ -140,6 +160,13 @@
       void loadBranding(() => ask<Branding | null>('competition_branding_of'), store(), id).then(
         (b) => (branding = b)
       );
+    void Promise.all([
+      dbCall<TablePlan | null>('table_plan', { p_comp: id }).catch(() => plan),
+      dbCall<HallClosure[] | null>('hall_closures', { p_comp: id }).catch(() => hallTimes)
+    ]).then(([p, c]) => {
+      plan = p;
+      hallTimes = c;
+    });
     const s = await loadScreen(id, ask, store());
     if (s.kind === 'refused') {
       problem = t('comp_board_refused');
@@ -319,6 +346,12 @@
             {fill('comp_screen_reconnecting', { time: venueTime(new Date(newsAt).toISOString()) })}
           </span>
         {/if}
+        {#each shutNow as c (c.id)}
+          <span class="chip gold" data-testid="screen-hall-closed">
+            {t('comp_hr_screen_closed')}: {c.hall_name ?? t('comp_hr_every_hall')}
+            {timeSpan(c.starts_at, c.ends_at)}
+          </span>
+        {/each}
         <span class="view">{t(viewName[current])}</span>
         <span class="clock" aria-hidden="true">{venueTime(new Date(now).toISOString())}</span>
       </span>
@@ -442,6 +475,25 @@
               </ol>
             </section>
           {/if}
+        {/each}
+      </div>
+    {:else if current === 'tables' && board}
+      <h3 class="title">{t('comp_tp_screen')}</h3>
+      <div class="tables" data-testid="screen-tables">
+        {#each board as h (h.id)}
+          <section class="card" aria-label={h.name}>
+            <h4>{h.name}</h4>
+            <ol class="plan">
+              {#each h.rows as r (r.label)}
+                {#each r.tables.filter((x) => x.project) as x (x.id)}
+                  <li>
+                    <strong>{r.label}{x.number}</strong>
+                    {x.project?.code} · {x.project?.name}
+                  </li>
+                {/each}
+              {/each}
+            </ol>
+          </section>
         {/each}
       </div>
     {:else if current === 'bracket' && bracket}
@@ -620,6 +672,10 @@
     color: var(--color-on-banner);
   }
 
+  .plan {
+    padding: 0;
+    list-style: none;
+  }
   .card {
     background: var(--color-screen-card);
     border: 2px solid var(--color-screen-edge);

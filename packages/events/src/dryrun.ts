@@ -753,7 +753,11 @@ const KNOWN = new Set([
   // The project rubric weighs the judges' marks after judging and changes nothing in the day (EV-SF-b1).
   'project_rubric',
   // The document checklist is ticked at project approval and changes nothing in the day (EV-SF-c1).
-  'document_checklist'
+  'document_checklist',
+  // The table plan places projects before the day; the day only shows it (EV-SF-e).
+  'table_plan',
+  // The judging-hall rule refuses some scans at the desk; scores and the order stay (EV-SF-f).
+  'hall_rule'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

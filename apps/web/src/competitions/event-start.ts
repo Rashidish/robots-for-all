@@ -4,7 +4,7 @@
 // tickets on /competitions/tickets/, a buyer's ticket order on /competitions/ticket/ and the door
 // phone on /competitions/door/ and the organiser's event services on /competitions/services/
 // and an event's programme on /competitions/programme/, its exhibition on
-// /competitions/exhibition/, its volunteer shifts on /competitions/shifts/, its feedback survey
+// /competitions/exhibition/, its table plan and judging times on /competitions/table-plan/, its volunteer shifts on /competitions/shifts/, its feedback survey
 // on /competitions/feedback/, its impact report on /competitions/impact/, its hackathon on
 // /competitions/hackathon/, its merchandise and donations on /competitions/sales/ and its
 // sponsor packages on /competitions/sponsors/ and its request to show children's names on
@@ -25,6 +25,7 @@ import ImpactReport from '../components/ImpactReport.svelte';
 import Programme from '../components/Programme.svelte';
 import Sales from '../components/Sales.svelte';
 import Shifts from '../components/Shifts.svelte';
+import TablePlan from '../components/TablePlan.svelte';
 import SponsorPackages from '../components/SponsorPackages.svelte';
 import CoHosts from '../components/CoHosts.svelte';
 import TicketPage from '../components/TicketPage.svelte';
@@ -48,6 +49,7 @@ export function start(
     | 'services'
     | 'programme'
     | 'exhibition'
+    | 'table-plan'
     | 'shifts'
     | 'feedback'
     | 'impact'
@@ -70,6 +72,7 @@ export function start(
   else if (page === 'door') mount(DoorSales, { target, props: { labels } });
   else if (page === 'programme') mount(Programme, { target, props: { labels } });
   else if (page === 'exhibition') mount(Exhibition, { target, props: { labels } });
+  else if (page === 'table-plan') mount(TablePlan, { target, props: { labels } });
   else if (page === 'shifts') mount(Shifts, { target, props: { labels } });
   else if (page === 'feedback') mount(Feedback, { target, props: { labels } });
   else if (page === 'impact') mount(ImpactReport, { target, props: { labels } });

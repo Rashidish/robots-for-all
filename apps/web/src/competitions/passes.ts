@@ -126,6 +126,8 @@ export interface DeskScan {
   direction: 'in' | 'out';
   present?: string[];
   present_count?: number;
+  /** The hall the desk stood at (judging-hall rule EV-92); left out at the venue's door. */
+  hall?: string | null;
 }
 
 /** Has this pass already arrived today, on this desk or in the downloaded list? */
