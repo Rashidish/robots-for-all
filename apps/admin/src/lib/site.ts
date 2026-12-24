@@ -99,6 +99,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Teacher course certificates (MOD-g4m; off, the course page says so and the database makes no new certificate code; codes already given still check)',
   competition_views:
     'Anonymous view counts of competitions, leaderboards and results (MOD-g4k; off, the page sends nothing and the server counts nothing new; counts already made stay)',
+  big_screen:
+    'The big screen, /competitions/screen/ (MOD-g4aa; off, the page says so and the Big screen links go; scoring and results carry on)',
   where_to_buy:
     'Where to buy links on lesson, recipe and class kit pages (MOD-g4o; off, no shop link is shown; prices and stand-ins stay)',
   class_kits:

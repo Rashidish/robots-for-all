@@ -1,6 +1,6 @@
 # Spec: Competitions (simulator and real-robot events)
 
-> **Version:** 0.28 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors are built now behind switches (§4.6); money values are settings, so nothing waits for the funding model
+> **Version:** 0.29 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors are built now behind switches (§4.6); money values are settings, so nothing waits for the funding model
 > Depends on: M4 simulator, worlds, courses and seasons (`content/worlds`, `content/seasons`), M5 accounts, classes, clubs, family groups and bulk certificates (`docs/specs/M5-teach.md`), back office (`docs/specs/back-office.md` §3 Competition manager, §5 Competitions), impact reporting (`docs/specs/impact-reporting.md`), submissions and assessment (`docs/specs/submissions.md`, `docs/specs/assessment.md`: AI scoring with people confirming top places).
 
 ## 1. Purpose
@@ -250,6 +250,7 @@ One PR per step; ⏸ marks a stop for review.
 | 0.25 | 2026-12-16 | SUB-4d2 built: *Build at home* in the set-up form (judges, no event day), the team's hand-in page and the hand-ins in the judge app |
 | 0.26 | 2026-12-16 | SUB-4d3 built: the AI's first score of remote builds, shown to judges as provisional; people score the top three, those near the cut-off and the unsure before confirming |
 | 0.27 | 2026-12-16 | SUB-4d4a built: the remote build gallery in the database, behind its legal switch, the organiser's choice and parents' consent, each entry reviewed by a person |
+| 0.29 | 2026-12-24 | The big screen (CP-17 to CP-19) is a sub-switch of competitions (modules MOD-g4aa, `big_screen`, on); off, `/competitions/screen/` says so and its links go |
 | 0.28 | 2026-12-16 | SUB-4d4b built: the gallery's pages (organisers' review, public gallery, parents' consent); remote build challenges complete |
 | 0.23 | 2026-12-12 | Owner: §4.7 switches for every kind of competition, who may organise and per organisation (CP-36 to CP-40); step CPT-8 |
 | 0.22 | 2026-12-05 | CPT-2b2 built (§9 step 2b): rerun results, the back-office switch, the organiser's device, the people check |

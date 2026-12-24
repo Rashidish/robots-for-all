@@ -199,7 +199,12 @@ export const FEATURES = [
   // Modules MOD-g4z (§5.8): sponsor a kit (kit store KS-6), a sub-switch of the kit store module,
   // on. The database reads it for the school too; off, the store hides its sponsor link and the
   // school's request form, /sponsor/kits/ says so, and no new request or sponsor's order is made.
-  'sponsor_kits'
+  'sponsor_kits',
+  // Modules MOD-g4aa (§5.8): the big screen (competitions CPT-4b, CP-17 to CP-19; event builder),
+  // a sub-switch of the competitions module, on, read for the platform since the page is static.
+  // Off, /competitions/screen/ says so and loads nothing, and the Big screen links go; the event
+  // day page, scores and results carry on.
+  'big_screen'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

@@ -3,6 +3,9 @@
   // their staff (and head judges), ask for a second judge per run (one judge is enough), open the judge app, and see every
   // judge's scores with the runs flagged for the head judge. The database checks every rule.
   import { onMount } from 'svelte';
+  import { featureOn } from '../site';
+  // Modules MOD-g4aa: the big screen is a sub-switch of competitions.
+  const bigScreen = featureOn('big_screen') || __RFA_SHOW_DRAFTS__;
   import { AccountError, type AccountClient } from '../account/client';
   import { clock } from '../competitions/judging';
   import { ROLES } from '../competitions/training';
@@ -180,8 +183,10 @@
     </label>{/if}
   {#if eventDay}
     <p>
-      <a href={`event/?c=${id}`}>{t('comp_event_link')}</a> ·
-      <a href={`screen/?c=${id}`}>{t('comp_screen_link')}</a>
+      <a href={`event/?c=${id}`}>{t('comp_event_link')}</a>
+      {#if bigScreen}
+        · <a href={`screen/?c=${id}`}>{t('comp_screen_link')}</a>
+      {/if}
     </p>
   {/if}
   <p>

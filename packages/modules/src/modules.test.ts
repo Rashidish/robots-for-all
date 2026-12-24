@@ -79,6 +79,12 @@ describe('the check (MOD-2), in the order of spec §2', () => {
     ).toBe(false);
   });
 
+  it('keeps competitions on when only the big screen is off (MOD-g4aa)', () => {
+    const ctx = { platform: sitePlatform({ ...allOn, big_screen: false }) };
+    expect(moduleOn('competitions', ctx)).toBe(true);
+    expect(MODULES.find((d) => d.id === 'competitions')?.subFeatures).toContain('big_screen');
+  });
+
   it("uses the organisation's own setting, else its kind's default", () => {
     const kindOff = (d: ModuleDef, k: string) => !(d.id === 'seasons' && k === 'school');
     expect(moduleStoppedBy('seasons', { orgKind: 'school', kindDefault: kindOff })).toEqual({

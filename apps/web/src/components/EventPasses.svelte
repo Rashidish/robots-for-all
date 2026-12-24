@@ -6,6 +6,9 @@
   // Self check-in: scan the desk screen's code with this phone. The printed pass is the backup.
   // A Follow ticket's pass (EV-FO-b3c) has no code: it links to the event's Follow page instead.
   import { onDestroy, onMount } from 'svelte';
+  import { featureOn } from '../site';
+  // Modules MOD-g4aa: the big screen is a sub-switch of competitions.
+  const bigScreen = featureOn('big_screen') || __RFA_SHOW_DRAFTS__;
   import { AccountError, browserClient } from '../account/client';
   import { keep, kept } from '../competitions/eventday';
   import { type EventPass, PASS_STEP, passCode } from '../competitions/passes';
@@ -159,8 +162,10 @@
             <p class="links">
               {t('comp_pass_screens')}
               <a href={`../event/?c=${p.competition}`}>{t('comp_event_title')}</a> ·
-              <a href={`../judge/?c=${p.competition}`}>{t('comp_judge_open')}</a> ·
-              <a href={`../screen/?c=${p.competition}`}>{t('comp_screen_link')}</a>
+              <a href={`../judge/?c=${p.competition}`}>{t('comp_judge_open')}</a>
+              {#if bigScreen}
+                · <a href={`../screen/?c=${p.competition}`}>{t('comp_screen_link')}</a>
+              {/if}
               {#if (p.roles ?? []).some((r) => r === 'door_sales' || r === 'organiser')}
                 · <a href={`../door/?c=${p.competition}`}>{t('comp_door_title')}</a>
               {/if}

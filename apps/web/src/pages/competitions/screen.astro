@@ -8,6 +8,8 @@ import { competitionsShown, featureOn } from '../../site';
 import { pageVoice } from '../../voice/page-voice';
 
 const open = competitionsShown();
+// Modules MOD-g4aa: the big screen is a sub-switch of competitions, read for the platform.
+const screenOn = featureOn('big_screen') || __RFA_SHOW_DRAFTS__;
 // Messages with {placeholders} keep them, filled in on the screen (big screen CI: "{n} events
 // live", "results as at {time}").
 const keepPlaceholders = new Proxy({}, { get: (_, key) => `{${String(key)}}` });
@@ -25,7 +27,9 @@ const voice = featureOn('voice_events')
 <BaseLayout title={m.comp_screen_title()}>
   <h1 class="visually-hidden">{m.comp_screen_title()}</h1>
   <p class="visually-hidden">{m.comp_screen_intro()}</p>
-  {open ? (
+  {open && !screenOn ? (
+    <p data-testid="big-screen-off">{m.comp_screen_off()}</p>
+  ) : open ? (
     <div id="screen" data-labels={JSON.stringify(labels)} data-voice={JSON.stringify(voice)}>
       <p>{m.comp_loading()}</p>
     </div>

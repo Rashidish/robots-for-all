@@ -6,6 +6,9 @@
   // without internet; changes need a connection (one phone's hotspot is enough).
   // EV-BS3: the organiser names the hall and the day for the big screen on the Schedule tab.
   import { onMount } from 'svelte';
+  import { featureOn } from '../site';
+  // Modules MOD-g4aa: the big screen is a sub-switch of competitions.
+  const bigScreen = featureOn('big_screen') || __RFA_SHOW_DRAFTS__;
   import { AccountError, browserClient } from '../account/client';
   import RoleGate from './RoleGate.svelte';
   import EventPlan from './EventPlan.svelte';
@@ -285,7 +288,7 @@
       {n.absent} · {t('comp_event_not_yet')}: {n.waiting} · {t('comp_event_passed')}: {n.passed}
     </p>
     <p>
-      <a href={`../screen/?c=${day.id}`}>{t('comp_screen_link')}</a> ·
+      {#if bigScreen}<a href={`../screen/?c=${day.id}`}>{t('comp_screen_link')}</a> ·{/if}
       <a href={`../judge/?c=${day.id}`}>{t('comp_judge_open')}</a> ·
       <a href="../passes/">{t('comp_pass_link')}</a>
       {#if day.organiser}
