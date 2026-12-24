@@ -149,7 +149,10 @@ export const FEATURES = [
   // Modules MOD-g4m (§5.8): teacher course certificates (TPD-2), a sub-switch of the teacher
   // courses module, on. Off, the course page says so and the database makes no new certificate
   // code; codes already given still check on /verify/.
-  'course_certificates'
+  'course_certificates',
+  // Modules MOD-g4k (§5.8): anonymous view counts of competitions (CPT-6), a sub-switch of the
+  // competitions module, on. Off, nothing new is counted; counts already made stay.
+  'competition_views'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

@@ -30,6 +30,12 @@ describe('countView', () => {
     });
   });
 
+  it('sends nothing while view counts are switched off (MOD-g4k)', async () => {
+    const post = vi.fn(async () => new Response('true'));
+    expect(await countView(ID, 'leaderboard', post, memory(), memory(), false)).toBe(false);
+    expect(post).not.toHaveBeenCalled();
+  });
+
   it('says only whether someone is signed in on the device', async () => {
     const post = vi.fn(async () => new Response('true'));
     await countView(ID, 'competition', post, memory(), memory({ 'rfa-session': '{"token":"x"}' }));

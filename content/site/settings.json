@@ -56,6 +56,7 @@
     "weekly_question": true,
     "try_at_home": true,
     "collect": true,
-    "course_certificates": true
+    "course_certificates": true,
+    "competition_views": true
   }
 }

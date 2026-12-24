@@ -107,7 +107,8 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   },
   { id: 'parent_engagement.try_at_home', module: 'parent_engagement', feature: 'try_at_home' },
   { id: 'submissions.collect', module: 'submissions', feature: 'collect' },
-  { id: 'teacher_courses.certificates', module: 'teacher_courses', feature: 'course_certificates' }
+  { id: 'teacher_courses.certificates', module: 'teacher_courses', feature: 'course_certificates' },
+  { id: 'competitions.view_counts', module: 'competitions', feature: 'competition_views' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

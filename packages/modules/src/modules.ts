@@ -235,7 +235,8 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     feature: 'competitions',
     dependsOn: ['accounts'],
-    competitionSwitch: 'competitions'
+    competitionSwitch: 'competitions',
+    subFeatures: ['competition_views']
   }),
   ...(
     [

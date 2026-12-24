@@ -170,6 +170,31 @@ describe('competition statistics (§4.5)', () => {
     expect(s.views).toMatchObject({ leaderboard: 2, results: 1, competition: 0, signed_in: 1 });
   });
 
+  it('counts nothing new while view counts are switched off, keeping earlier ones (MOD-g4k)', async () => {
+    await t.anon(`select public.count_competition_view($1, 'leaderboard', false)`, [comp]);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('competitions.view_counts', 'platform', false, 'Counting paused for testing')`
+    );
+    expect(
+      (
+        await one(
+          t.anon<{ ok: boolean }>(
+            `select public.count_competition_view($1, 'leaderboard', false) as ok`,
+            [comp]
+          )
+        )
+      ).ok
+    ).toBe(false);
+    await t.owner(`delete from public.module_sub_values where sub = 'competitions.view_counts'`);
+    await t.anon(`select public.count_competition_view($1, 'leaderboard', false)`, [comp]);
+    const rows = await t.owner<{ views: number }>(
+      `select views from public.competition_views where competition_id = $1`,
+      [comp]
+    );
+    expect(rows.map((r) => r.views)).toEqual([2]);
+  });
+
   it('adds competition measures to impact reporting, small groups hidden', async () => {
     await t.anon(`select public.count_competition_view($1, 'competition', false)`, [comp]);
     await t.service(`select public.build_stats()`);

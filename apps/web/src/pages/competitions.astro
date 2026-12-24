@@ -72,6 +72,7 @@ const switches = {
       data-seasons={JSON.stringify(seasons)}
       data-language={pageLang()}
       data-switches={JSON.stringify(switches)}
+      data-view-counts={featureOn('competition_views') ? 'on' : 'off'}
       data-templates={JSON.stringify(templates)}
       data-challenges={JSON.stringify(challenges)}
       data-event-help={eventHelp.howTo.length ? JSON.stringify(eventHelp) : undefined}
