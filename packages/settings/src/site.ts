@@ -159,7 +159,11 @@ export const FEATURES = [
   'where_to_buy',
   // Modules MOD-g4o (§5.8): the class kit page /kit/ (robot-parts-next §2.3), the class_kits
   // module's platform switch, on. Off, the page says so and the links to it go.
-  'class_kits'
+  'class_kits',
+  // Modules MOD-g4p (§5.8): the SA-SAMS capture sheet (assessment §4.6), a sub-switch of the
+  // formal assessment module, on. Off, the markbook hides it and the database gives no rows for
+  // it; the record sheet stays.
+  'sa_sams'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

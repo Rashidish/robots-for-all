@@ -531,6 +531,15 @@ describe('marks in the database (ASM-5b)', () => {
     });
     await expect(rows(PARENT)).rejects.toThrow(/only the class/);
     expect(await t.owner(`select kind from public.named_prints`)).toEqual([{ kind: 'sa_sams' }]);
+    // The SA-SAMS sheet as a sub-switch (migration 0426, modules MOD-g4p): off, no rows and nothing
+    // printed; on again, the sheet comes back.
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('formal_assessment.sa_sams', 'platform', false, 'Paused for testing')`
+    );
+    await expect(rows(DH)).rejects.toThrow(/SA-SAMS sheet is switched off/);
+    await t.owner(`delete from public.module_sub_values where sub = 'formal_assessment.sa_sams'`);
+    expect(await rows(DH)).toHaveLength(kids.length);
     // A key rotation sees them.
     expect(
       await t.service(`select kind from public.names_to_rekey(2, 10) where kind = 'admission'`)
