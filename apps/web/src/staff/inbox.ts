@@ -1,5 +1,5 @@
 // The staff inbox (inventory IN-4a; IN-a3a, migration 0389): one in-app inbox for adults acting as
-// staff, separate from the parents' inbox. Running-low alerts come first; the words are built here
+// staff, separate from the parents' inbox. Running-low alerts came first (AP-c4 adds *I forgot*); the words are built here
 // from the item as it is now, so nothing is kept on the server but which alert it was.
 
 export interface StaffItem {
@@ -9,17 +9,27 @@ export interface StaffItem {
   place: string | null;
   quantity: number;
 }
-export interface StaffMessage {
+interface StaffMessageBase {
   id: number;
-  kind: 'running_low';
   at: string;
   read: boolean;
   done: boolean;
   organisation: string;
   organisation_id: string;
+}
+export interface RunningLowMessage extends StaffMessageBase {
+  kind: 'running_low';
   item: StaffItem;
   reorder_level: number;
 }
+/** AP-c4 (migration 0414): a learner tapped *I forgot*; pin_ask names the open ask for Reset. */
+export interface PinForgottenMessage extends StaffMessageBase {
+  kind: 'pin_forgotten';
+  nickname: string;
+  class: string | null;
+  pin_ask: number | null;
+}
+export type StaffMessage = RunningLowMessage | PinForgottenMessage;
 export interface StaffInbox {
   staff: boolean;
   messages: StaffMessage[];
@@ -38,6 +48,12 @@ export function itemName(item: StaffItem, labels: Record<string, string>): strin
 /** One message as a line of words: "Glue sticks (Cupboard 2): 4 left, reorder at 5." */
 export function messageText(m: StaffMessage, labels: Record<string, string>): string {
   const t = (key: string) => labels[key] ?? key;
+  if (m.kind === 'pin_forgotten') {
+    return fill(t('account_staff_inbox_pin'), {
+      nickname: m.nickname,
+      class: m.class ?? ''
+    }).replace(' ()', '');
+  }
   const name = itemName(m.item, labels);
   const where = m.item.place
     ? fill(t('account_staff_inbox_place'), { name, at: m.item.place })

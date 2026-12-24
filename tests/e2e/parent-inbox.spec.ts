@@ -122,6 +122,60 @@ test.describe('parent inbox and weekly question (PE-b)', () => {
     );
   });
 
+  test('a parent resets the pictures of a child who tapped I forgot (AP-c4)', async ({ page }) => {
+    let open = true;
+    const resets: unknown[] = [];
+    await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+    await page.route('**/db/**', async (route) => {
+      const url = new URL(route.request().url());
+      const ok = (body: unknown) =>
+        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+      switch (url.pathname) {
+        case '/db/rest/v1/rpc/my_parent_settings':
+          return ok({
+            is_parent: true,
+            saved: true,
+            channels: ['inbox'],
+            send_day: 6,
+            show_nickname: false,
+            phone: null,
+            consents: {}
+          });
+        case '/db/rest/v1/rpc/my_parent_messages':
+          return ok([
+            {
+              id: 'm2',
+              kind: 'pin_forgotten',
+              nickname: 'Bee',
+              lesson_id: null,
+              body: 'Bee can’t remember their picture PIN.',
+              language: 'en',
+              created_at: '2027-01-16T08:00:00Z',
+              reply: null,
+              teacher_told: false,
+              can_reply: false,
+              can_tell_teacher: false,
+              pin_ask: open ? 5 : null
+            }
+          ]);
+        case '/db/rest/v1/rpc/reset_pin_for_ask':
+          resets.push(route.request().postDataJSON());
+          open = false;
+          return ok(true);
+        case '/db/rest/v1/adults':
+          return ok([{ display_name: 'Ma Dube' }]);
+      }
+      if (url.pathname.startsWith('/db/rest/v1/')) return ok([]);
+      return route.fulfill({ status: 404, body: '{}' });
+    });
+    await page.goto('/account/');
+    const inbox = page.getByRole('region', { name: 'Messages' });
+    await expect(inbox.getByText(/Bee can’t remember their secret pictures/)).toBeVisible();
+    await inbox.getByRole('button', { name: 'Reset their pictures' }).click();
+    await expect.poll(() => resets).toEqual([{ p_ask: 5 }]);
+    await expect(inbox.getByText(/Nothing more to do/)).toBeVisible();
+  });
+
   test('a wrong number is caught before saving', async ({ page }) => {
     await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
     let calls = 0;

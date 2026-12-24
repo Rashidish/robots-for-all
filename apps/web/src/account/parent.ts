@@ -40,7 +40,8 @@ export interface ParentMessage {
     | 'room_report'
     | 'library_share'
     | 'event_team'
-    | 'event_slot';
+    | 'event_slot'
+    | 'pin_forgotten';
   nickname: string | null;
   lesson_id: string | null;
   body: string;
@@ -50,6 +51,8 @@ export interface ParentMessage {
   teacher_told: boolean;
   can_reply: boolean;
   can_tell_teacher: boolean;
+  /** AP-c4: the open *I forgot* ask a Reset answers (pin_forgotten only), else null. */
+  pin_ask?: number | null;
 }
 
 /** The parent badges (PE-18, migration 0067; Family Lookout: cyber CY-13, migration 0216), in the order the account page shows them. */

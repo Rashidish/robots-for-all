@@ -225,4 +225,37 @@ test.describe('learner sign-in (M5)', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
   });
+
+  test('I forgot my pictures tells the grown-ups, from the PIN step and when locked (AP-c4)', async ({
+    page
+  }) => {
+    const asked: Record<string, unknown>[] = [];
+    await page.route('**/signin/roster', (route) =>
+      route.fulfill(
+        json({ learners: [{ learner_id: LEARNER, nickname: 'Thandi R', avatar: 'rocket' }] })
+      )
+    );
+    await page.route('**/signin/pin', (route) => route.fulfill(json({ message: 'locked' }, 423)));
+    await page.route('**/signin/forgot', (route) => {
+      asked.push(route.request().postDataJSON() as Record<string, unknown>);
+      return route.fulfill(json({ message: 'told' }, 202));
+    });
+    await page.goto('/class/');
+    await page.getByLabel(/Class code/).fill('BCDFGH');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: /Thandi R/ }).click();
+    await page.getByRole('button', { name: 'I forgot my pictures' }).click();
+    await expect(page.getByRole('status')).toContainText('We told your grown-up and your teacher');
+    expect(asked[0]).toEqual({
+      class_code: 'BCDFGH',
+      learner: LEARNER,
+      device: expect.stringMatching(/^[0-9a-f]{32}$/)
+    });
+    for (const k of ['1', '2', '3', '4']) await page.keyboard.press(k);
+    await expect(page.getByText(/Too many tries/)).toBeVisible();
+    await page.getByRole('button', { name: 'I forgot my pictures' }).click();
+    await expect.poll(() => asked.length).toBe(2);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
 });

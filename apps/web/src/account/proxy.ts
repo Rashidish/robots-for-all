@@ -110,6 +110,8 @@ export const RPC = new Set([
   'delete_learner',
   'my_children_classes',
   'reset_learner_pin',
+  // AP-c4 (migration 0414): the one-tap Reset in an *I forgot* notice.
+  'reset_pin_for_ask',
   'revoke_learner_sessions',
   'cancel_pending_enrolment',
   'class_learner_status',
