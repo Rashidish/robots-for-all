@@ -4,6 +4,8 @@ import {
   fieldDraw,
   fieldDrawV2,
   medalBandsSettings,
+  goesThrough,
+  nextRoundSettings,
   missionSheet,
   DEFAULT_DOCUMENTS,
   documentChecklistSettings,
@@ -255,6 +257,29 @@ describe('medal bands (EV-87)', () => {
         { kind: 'gold', min: 70 }
       ])
     ).toBe(false);
+  });
+});
+
+describe('levels that feed the next one (EV-90)', () => {
+  it('takes every project at or above the band, or the top N in its category', () => {
+    const silver = { by: 'band', band: 'silver' } as const;
+    expect(goesThrough(silver, { band: 'gold', place: 4 })).toBe(true);
+    expect(goesThrough(silver, { band: 'silver', place: null })).toBe(true);
+    expect(goesThrough(silver, { band: 'bronze', place: 1 })).toBe(false);
+    expect(goesThrough(silver, { band: null, place: 1 })).toBe(false);
+    const top2 = { by: 'top', n: 2 } as const;
+    expect(goesThrough(top2, { band: null, place: 2 })).toBe(true);
+    expect(goesThrough(top2, { band: 'gold', place: 3 })).toBe(false);
+    expect(goesThrough(top2, { band: 'gold', place: null })).toBe(false);
+  });
+
+  it('checks the settings', () => {
+    const ok = (v: unknown) => nextRoundSettings.safeParse(v).success;
+    expect(ok({ by: 'band', band: 'commended', n: 3 })).toBe(true);
+    expect(ok({ by: 'top', band: 'gold', n: 20 })).toBe(true);
+    expect(ok({ by: 'top', band: 'gold', n: 21 })).toBe(false);
+    expect(ok({ by: 'luck', band: 'gold', n: 3 })).toBe(false);
+    expect(ok({ by: 'band', band: 'platinum', n: 3 })).toBe(false);
   });
 });
 
