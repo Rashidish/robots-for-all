@@ -45,6 +45,11 @@ export function certTitle(
   return t(`comp_cert_${['took_part', 'first', 'second', 'third'][r.place ?? 0] ?? 'took_part'}`);
 }
 
+const BANDS = ['gold', 'silver', 'bronze', 'commended'];
+/** A science fair project's medal band on its certificate (EV-87, EV-SF-b3), or null. */
+export const certBand = (t: T, band: string | null | undefined): string | null =>
+  band && BANDS.includes(band) ? t(`comp_cert_band_${band}`) : null;
+
 export interface Panel {
   id: string;
   name: string;

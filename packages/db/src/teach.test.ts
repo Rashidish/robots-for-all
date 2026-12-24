@@ -388,6 +388,7 @@ describe('badges and certificates', () => {
       'course_id',
       'issued_by_label',
       'issued_on',
+      'medal_band',
       'place',
       'valid'
     ]);
