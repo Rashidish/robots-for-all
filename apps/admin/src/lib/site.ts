@@ -87,6 +87,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Adults get their one-time code by WhatsApp as well as email (AP-b4a; turn on once Meta approves the authentication template and the Send SMS hook is set in Supabase; see docs/deploy.md §11 step 10)',
   badge_sharing:
     'Parents share a badge on its public page /badge/ (MOD-g4g; off, the page and the Share button go and the server refuses; existing shares come back when it is on again)',
+  project_remix:
+    'Make my own version of a community project (MOD-g4h; off, the remix buttons go and the server marks nothing new as a remix; credits already given stay)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

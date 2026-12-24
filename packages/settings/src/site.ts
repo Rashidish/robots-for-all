@@ -129,7 +129,11 @@ export const FEATURES = [
   'whatsapp_code',
   // Modules MOD-g4g (§5.8): sharing a parent badge on its public page (/badge/?c=), a sub-switch
   // of the parent engagement module, on. Off, nothing is shared or shown; no share is deleted.
-  'badge_sharing'
+  'badge_sharing',
+  // Modules MOD-g4h (§5.8): Make my own version in the community project library (PL-7), a
+  // sub-switch of the community projects module, on. Off, nothing new is marked as a remix;
+  // credits already given stay.
+  'project_remix'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

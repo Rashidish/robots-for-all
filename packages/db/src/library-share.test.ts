@@ -740,6 +740,22 @@ describe('remixes (PL-c3, migration 0150)', () => {
     await shareAs(MAKER, P1, 'Mr Maker');
     await expect(mark(MAKER, P1, P2)).rejects.toThrow(/someone else/);
   });
+
+  it('marks nothing new while remixing is switched off; credits stay (MOD-g4h)', async () => {
+    await autoOn();
+    await shareAsAdult(P2);
+    await publishNext();
+    await shareAs(READER, P3, 'Ms Reader');
+    await mark(READER, P3, P2);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('community_projects.remixing', 'platform', false, 'Remixing paused for testing')`
+    );
+    await shareAs(PARENT, P1, 'A Parent');
+    await expect(mark(PARENT, P1, P2)).rejects.toThrow(/switched off/);
+    await publishNext();
+    expect(await publicProject(P3)).toMatchObject({ remix_of: { id: P2 } });
+  });
 });
 
 describe('the featured shelf (PL-c4a, migration 0151)', () => {

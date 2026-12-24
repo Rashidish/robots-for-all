@@ -84,6 +84,8 @@ export const SUB_HELP: Record<string, string> = {
     'Adults may register and sign in with a one-time code by WhatsApp as well as email (AP-b4a). The parent messaging service checks it before every code (on unless switched off; the page follows the site switch).',
   'parent_engagement.badge_sharing':
     'Parents share a badge on its public page /badge/ (MOD-g4g). Off, the page shows nothing and the server refuses new shares; no share is deleted.',
+  'community_projects.remixing':
+    'Make my own version of a community project, credited to the original (MOD-g4h). Off, nothing new is marked as a remix; credits already given stay.',
   'inventory.consumable_alerts':
     'Running-low alerts when a consumable falls to its reorder level (IN-4).',
   'inventory.tools':

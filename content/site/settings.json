@@ -51,6 +51,7 @@
     "use_counts": false,
     "access_tiers": false,
     "whatsapp_code": false,
-    "badge_sharing": true
+    "badge_sharing": true,
+    "project_remix": true
   }
 }

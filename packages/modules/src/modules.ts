@@ -205,7 +205,8 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'together',
     kind: 'addon',
     feature: 'projects',
-    dependsOn: ['accounts']
+    dependsOn: ['accounts'],
+    subFeatures: ['project_remix']
   }),
   // Behind the live_sessions legal switch (LS-2a, migration 0236) and site feature (LS-3b, 0237).
   m({

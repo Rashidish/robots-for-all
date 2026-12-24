@@ -3378,6 +3378,8 @@
   "shared_badge_by": "Earned by",
   "shared_badge_on": "on",
   "shared_badge_gone": "This badge isn’t shared any more.",
+  "library_remix_off": "Making your own version of a project is switched off for now.",
+  "project_remix_off": "Making your own version of a project is switched off for now, so this one is shared as your own project.",
   "shared_badge_off": "Shared badges can’t be shown right now. Please try again later.",
   "parent_badge_sharing_off": "Sharing badges is switched off for now. Badges you shared before come back when it is on again.",
   "shared_badge_about": "Robots For All gives badges to parents and carers who help children learn robotics at home.",

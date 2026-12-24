@@ -41,8 +41,10 @@
     lessons: Record<string, LessonInfo>;
     parts: { id: string; name: string }[];
     hints: Record<Hint, string>;
+    /** MOD-g4h: Make my own version (site switch project_remix); off, ?remix= is not followed. */
+    remixing?: boolean;
   }
-  let { labels, lang, lessons, parts, hints }: Props = $props();
+  let { labels, lang, lessons, parts, hints, remixing = true }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
@@ -157,7 +159,8 @@
     }
     await load();
     const remixId = remixFrom(window.location.search);
-    if (remixId) await startRemix(remixId);
+    if (remixId && remixing) await startRemix(remixId);
+    else if (remixId) notice = t('project_remix_off');
   });
 
   /** Make my own version: a new share with the original's parts, credited to it. */
