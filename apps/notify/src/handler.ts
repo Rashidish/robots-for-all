@@ -45,7 +45,8 @@ import {
 import { type CloudflareEnv, cloudflareConfigured, fetchCloudflare } from './cloudflare';
 import { type DistrictDue, districtEmail } from './district';
 import { type DormantDue, dormantBody } from './dormancy';
-import { type Email, type EmailEnv, sendEmail } from './email';
+import { type Email, type EmailEnv, OVER_LIMIT, sendEmail, smtpConfig } from './email';
+import { actionPage, parentEmail, readActionLink } from './parent-email';
 import { type FoundationExitDue, foundationExitBody } from './foundation-exit';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
 import { type RoomReportDue, roomReportEmail } from './room-report';
@@ -83,6 +84,8 @@ export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv, EmailEnv {
   WHATSAPP_APP_SECRET?: string;
   WHATSAPP_VERIFY_TOKEN?: string;
   SMS_PROVIDER?: string;
+  /** Secret: signs a parent email's button and unsubscribe links (EMAIL-b); unset, no parent email. */
+  EMAIL_LINK_SECRET?: string;
   SITE_URL?: string;
   /** The back office, for the link in alert emails (RS-24: it needs signing in). */
   ADMIN_URL?: string;
@@ -254,8 +257,29 @@ async function sendOne(
   switch (d.channel) {
     case 'whatsapp':
       return sendWhatsApp(env, deps.fetch, m);
-    // SMS (PE-9) waits for the owner's provider (ADR-0021). A parent's email (PE-10) needs its
-    // three buttons as signed links first (EMAIL-b); until then both fall back at once.
+    case 'email': {
+      // PE-10 (EMAIL-b): without the mailbox host's settings or the link secret it falls back at
+      // once, as before; within the run's email budget otherwise (a failure is tried once more).
+      if (!d.email || !env.EMAIL_LINK_SECRET || !smtpConfig(env) || !deps.email)
+        return { ok: false, final: true, error: 'not set up' };
+      const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+      return deps.email(
+        await parentEmail(
+          {
+            messageId: d.message_id,
+            kind: d.kind,
+            to: d.email,
+            body: m.body,
+            link: m.link,
+            language: d.language
+          },
+          site,
+          env.EMAIL_LINK_SECRET,
+          words
+        )
+      );
+    }
+    // SMS (PE-9) waits for the owner's provider (ADR-0021): it falls back at once.
     default:
       return { ok: false, final: true, error: 'not set up' };
   }
@@ -306,6 +330,8 @@ export async function sendDue(env: Env, deps: Deps, limit = 50, now = new Date()
     for (const d of due) {
       const r = await sendOne(env, deps, d, on, templates);
       if (r.ok) sent++;
+      // Over this run's share of the email limit: left queued as it is, not counted as a try.
+      if (!r.ok && r.error === OVER_LIMIT) continue;
       await rpc(env, deps, 'notify_result', {
         p_id: d.id,
         p_ok: r.ok,
@@ -960,6 +986,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     if (request.method === 'POST') return whatsappWebhook(request, env, deps);
     return reply(405);
   }
+  if (url.pathname.startsWith('/notify/email/')) return emailLink(request, url, env, deps);
   if (url.pathname === '/notify/auth/code')
     return receiveAuthCode(request, env, deps.fetch, (phone) =>
       rpc<boolean>(env, deps, 'whatsapp_code_may_send', { p_phone: phone })
@@ -974,6 +1001,55 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       })
     );
   return reply(404);
+}
+
+/**
+ * A link from a parent's email (EMAIL-b, PE-10). GET shows one button (mail apps and scanners open
+ * links on their own, so nothing is recorded yet); POST, the tap or a mail app's one-click
+ * unsubscribe, records the answer (notify_reply_email) or stops email (notify_stop_email). A link
+ * not signed by us gets a plain "this link doesn't work".
+ */
+async function emailLink(request: Request, url: URL, env: Env, deps: Deps): Promise<Response> {
+  const lang = url.searchParams.get('l') ?? 'en';
+  const language = /^[a-z]{2,3}$/.test(lang) ? lang : 'en';
+  const w = (k: string) => words(language, k);
+  const page = (status: number, title: string, line: string, button: string | null = null) =>
+    new Response(actionPage(language, title, line, button), {
+      status,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'no-referrer',
+        'x-robots-tag': 'noindex',
+        'content-security-policy':
+          "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+      }
+    });
+  if (request.method !== 'GET' && request.method !== 'POST') return reply(405);
+  const link = await readActionLink(env.EMAIL_LINK_SECRET ?? '', url.pathname);
+  if (!link) return page(404, w('notify_email_bad_title'), w('notify_email_bad'));
+  const stop = link.action === 'stop';
+  if (request.method === 'GET')
+    return stop
+      ? page(200, w('notify_email_stop_title'), w('notify_email_stop_ask'), w('notify_email_stop'))
+      : page(
+          200,
+          w('notify_email_answer_title'),
+          w('notify_email_answer_ask'),
+          w(`parent_reply_${link.action}`)
+        );
+  if (stop) {
+    await rpc(env, deps, 'notify_stop_email', { p_message: link.messageId });
+    return page(200, w('notify_email_stop_title'), w('notify_email_stopped'));
+  }
+  const ok = await rpc<boolean>(env, deps, 'notify_reply_email', {
+    p_message: link.messageId,
+    p_reply: link.action
+  });
+  return ok
+    ? page(200, w('notify_email_thanks_title'), w('notify_email_thanks'))
+    : page(200, w('notify_email_answer_title'), w('notify_email_stale'));
 }
 
 /**

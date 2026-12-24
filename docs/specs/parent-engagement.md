@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.14 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.15 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -173,7 +173,8 @@ One PR per step; ⏸ marks a stop for review.
 - **WhatsApp** (PE-8, PE-8a): Meta's Cloud API directly, the approved template `weekly_question` with the question, the link to `/home/<lesson>/` in the parent's language and the three reply buttons. Badge and notice messages need their own templates (PE-15) and fall back until they exist.
 - **Test number** (PE-8b): `WHATSAPP_PHONE_ID` and `WHATSAPP_TEST_RECIPIENTS` in the Worker's settings; nobody outside the list is sent to.
 - **Webhook:** signed by Meta (app secret). Statuses (delivered, read, failed) update the record; a button counts only from the parent's own number and only on their latest question; **STOP** (also *yima*, *misa*, *unsubscribe*) drops WhatsApp at once, records the stop, skips what is queued on it and moves it to the next channel, then says so. Other words get "please use the buttons" (English: the webhook doesn't know the parent's language) and are never stored.
-- **SMS and email** (PE-9, PE-10): providers not chosen (ADR-0021, owner); they count as *not set up* and fall back at once.
+- **SMS** (PE-9): provider not chosen (ADR-0021, owner); it counts as *not set up* and falls back at once.
+- **Email** (PE-10; EMAIL-a and EMAIL-b, 2026-12-24, migration 0450): through the owner's mailbox host by SMTP (ADR-0021 decision 4). The email holds the message and its link; a weekly question adds the three buttons as links (*We did it*, *Not yet*, *Help*), and every email ends with why it came and *Stop these emails* (also the one-click `List-Unsubscribe` header). Each link is signed by the notify service (`EMAIL_LINK_SECRET`) over the message and the action. Opening a link shows a page with one button and records nothing, as mail apps and scanners open links on their own; the tap records the same answer as the WhatsApp buttons (`notify_reply_email`, latest question only, only once that question went by email) or drops email, records the stop and moves anything queued to the next channel (`notify_stop_email`). The page names nothing about the parent or child. Without the mailbox settings or the link secret, email falls back at once as before; over a run's share of the hourly limit it stays queued for the next run, not counted as a try.
 - **Channels on or off:** the Worker's `CHANNELS` setting until PE-e's back office screen, with caps and quiet hours (replaced by the back office in PE-e, §14).
 - **Not yet:** SMS and email adapters (provider choice); one-time sign-in codes stay with Supabase's mailer until an email provider is chosen; caps, quiet hours and templates in the back office (PE-e); the weekly job that writes the questions (PE-d).
 
@@ -235,3 +236,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.12 | 2026-12-05 | Built PE-f part 2 (§17): parent badge certificates with the name typed when made; statistics as PE-f3 |
 | 0.13 | 2026-12-05 | Built PE-f part 3 (§18): parent statistics into impact reporting |
 | 0.14 | 2026-12-20 | PE-21: one page for a parent's name opt-ins (events and the newsletter) |
+| 0.15 | 2026-12-24 | §13: email built (EMAIL-a, EMAIL-b): the mailbox host by SMTP, the buttons and unsubscribe as signed links with a confirm tap |

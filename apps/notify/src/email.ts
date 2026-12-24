@@ -51,6 +51,8 @@ export type Connect = (
 export const DEFAULT_HOURLY_LIMIT = 60;
 /** The service runs every five minutes, so a twelfth of the hourly limit per run. */
 export const RUNS_PER_HOUR = 12;
+/** The error when the run's share of the hourly limit is used: not a failure, just "later". */
+export const OVER_LIMIT = 'hourly limit';
 /** How long to wait for the server's answer to one command. */
 export const SMTP_TIMEOUT_MS = 15_000;
 
@@ -333,7 +335,7 @@ export function createMailer(
   const one = async (m: Email): Promise<SendResult> => {
     if (broken || !cfg) return { ok: false, final: false, error: broken ?? 'not set up' };
     if (!EMAIL_RE.test(m.to)) return { ok: false, final: true, error: 'not a valid address' };
-    if (budget <= 0) return { ok: false, final: false, error: 'hourly limit' };
+    if (budget <= 0) return { ok: false, final: false, error: OVER_LIMIT };
     let c: Conversation;
     try {
       session ??= open(connect, cfg, timeoutMs);
