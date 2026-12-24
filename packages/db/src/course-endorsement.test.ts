@@ -120,6 +120,42 @@ describe('the SACE export rows (migration 0046)', () => {
     ).rejects.toThrow(/three months/);
   });
 
+  it('SACE PD points switched off (MOD-g4r): no rows, no new numbers, removing still works', async () => {
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('teacher_courses.sace_points', 'platform', false, 'Paused for testing')`
+    );
+    const rows = await t.as(PD, `select * from public.sace_export_rows($1::date, $1::date)`, [
+      today()
+    ]);
+    expect(rows).toEqual([]);
+    const [audit] = await t.owner<{ after: Record<string, unknown> }>(
+      `select after from public.audit_log where action = 'courses.sace_export'`
+    );
+    expect(audit?.after).toMatchObject({ rows: 0, switched_off: true });
+    await expect(
+      t.service(`select public.save_sace_number($1, decode($2, 'hex'), 1)`, [T2, 'cd'.repeat(40)])
+    ).rejects.toThrow(/SACE PD points are switched off/);
+    await expect(
+      t.service(`select public.save_sace_number($1, decode($2, 'hex'), 1)`, [T1, 'cd'.repeat(40)])
+    ).rejects.toThrow(/SACE PD points are switched off/);
+    await t.as(T1, `select public.remove_sace_number()`);
+    expect(
+      await t.owner(`select 1 from public.teacher_sace_numbers where user_id = $1`, [T1])
+    ).toEqual([]);
+    await t.owner(`delete from public.module_sub_values where sub = 'teacher_courses.sace_points'`);
+    await t.service(`select public.save_sace_number($1, decode($2, 'hex'), 1)`, [
+      T2,
+      'cd'.repeat(40)
+    ]);
+    const back = await t.as<{ holder_id: string }>(
+      PD,
+      `select holder_id from public.sace_export_rows($1::date, $1::date)`,
+      [today()]
+    );
+    expect(back).toEqual([{ holder_id: T2 }]);
+  });
+
   it('the SACE reviewer reads course reports, but not comments or reflections', async () => {
     const rows = await t.as<{ small: boolean; certificates: number | null }>(
       SACE,

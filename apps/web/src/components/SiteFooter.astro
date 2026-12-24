@@ -12,7 +12,8 @@ const competitions = competitionsShown();
 const here = basePath(Astro.url.pathname);
 const others = siteLanguages.filter((l) => l.code !== pageLang());
 const more = [
-  { href: '/impact/', label: m.nav_impact() },
+  // Modules MOD-g4s: the public impact page has its own sub-switch.
+  ...(featureOn('impact_page') ? [{ href: '/impact/', label: m.nav_impact() }] : []),
   { href: '/courses/', label: m.nav_courses() },
   ...(featureOn('caps_page') ? [{ href: '/caps/', label: m.nav_caps() }] : []),
   { href: '/status/', label: m.status_title() },

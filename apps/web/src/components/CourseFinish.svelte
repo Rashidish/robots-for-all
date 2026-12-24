@@ -33,8 +33,18 @@
     language: string;
     /** Course certificates, a sub-switch of teacher courses (MOD-g4m, site switch course_certificates). */
     certificates?: boolean;
+    /** SACE PD points, a sub-switch of teacher courses (MOD-g4r, site switch sace_points). */
+    sacePoints?: boolean;
   }
-  let { labels, course, modules, practice, language, certificates = true }: Props = $props();
+  let {
+    labels,
+    course,
+    modules,
+    practice,
+    language,
+    certificates = true,
+    sacePoints = true
+  }: Props = $props();
   const t = (key: string, holes: Record<string, string | number> = {}) =>
     Object.entries(holes).reduce(
       (text, [k, v]) => text.replaceAll(`{${k}}`, String(v)),
@@ -255,11 +265,14 @@
   {#if signedIn}
     <h3>{t('course_sace_heading')}</h3>
     <p>{t('course_sace_about')}</p>
+    {#if !sacePoints}
+      <p data-testid="course-sace-off">{t('course_sace_off')}</p>
+    {/if}
     {#if saceSaved}
       <button type="button" class="button secondary" disabled={busy} onclick={removeSace}>
         {t('course_sace_remove')}
       </button>
-    {:else}
+    {:else if sacePoints}
       <form onsubmit={(e) => (e.preventDefault(), void saveSace())}>
         <label for="sace">{t('course_sace_label')}</label>
         <input id="sace" inputmode="numeric" autocomplete="off" maxlength="16" bind:value={sace} />
