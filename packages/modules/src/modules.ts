@@ -233,7 +233,8 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     feature: 'live_sessions',
     legal: 'live_sessions',
-    dependsOn: ['accounts']
+    dependsOn: ['accounts'],
+    subFeatures: ['live_hand']
   }),
   // Competitions and events (CPT-8)
   m({

@@ -6997,6 +6997,7 @@
   "live_lower_hand": "Lower my hand",
   "live_hand_raised": "Your hand is up.",
   "live_hand_lowered": "Your hand is down.",
+  "live_hand_off": "Raising a hand is switched off for now. You can still ask a question below.",
   "live_question_label": "Ask the coach a question",
   "live_question_hint": "Only the coach reads it. Don't share phone numbers, emails or other apps.",
   "live_ask": "Ask",

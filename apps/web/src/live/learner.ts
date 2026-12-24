@@ -82,6 +82,9 @@ export const raiseHand = (f: Fetch, token: string, session: string, up: boolean)
   rpc<null>(f, token, 'live_hand', { p_session: session, p_up: up });
 export const myHand = (f: Fetch, token: string, session: string) =>
   rpc<boolean>(f, token, 'live_my_hand', { p_session: session });
+/** Whether raising a hand is switched on for this session (modules MOD-g4x). */
+export const handOn = (f: Fetch, token: string, session: string) =>
+  rpc<boolean>(f, token, 'live_hand_on', { p_session: session });
 export const ask = (f: Fetch, token: string, session: string, body: string) =>
   rpc<number>(f, token, 'live_ask', { p_session: session, p_body: body });
 export const questions = (f: Fetch, token: string, session: string) =>

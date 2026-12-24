@@ -119,6 +119,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Build together Ask for control and Pass (MOD-g4v; off, whoever drives keeps driving until they leave; a teacher, coach or parent can still take control)',
   family_rooms:
     'Build together in family groups (MOD-g4w; off, families have no rooms and open family rooms end within 20 seconds; nothing is deleted)',
+  live_hand:
+    'Raising a hand in a live help session (MOD-g4x; off, the Raise my hand button goes and the coach sees no raised hands; questions carry on; the database reads it per organisation too)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

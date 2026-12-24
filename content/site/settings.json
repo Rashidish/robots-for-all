@@ -67,6 +67,7 @@
     "project_sharing": true,
     "room_pictures": true,
     "room_swap": true,
-    "family_rooms": true
+    "family_rooms": true,
+    "live_hand": true
   }
 }
