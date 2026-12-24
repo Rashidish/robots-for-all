@@ -384,8 +384,9 @@ export const MODULES: readonly ModuleDef[] = [
   }),
   // Parts and kits
   m({ id: 'price_list', group: 'parts', kind: 'addon' }),
-  m({ id: 'where_to_buy', group: 'parts', kind: 'addon' }),
-  m({ id: 'class_kits', group: 'parts', kind: 'addon' }),
+  // Modules MOD-g4o (§5.8): Where to buy and class kits are their modules' site switches.
+  m({ id: 'where_to_buy', group: 'parts', kind: 'addon', feature: 'where_to_buy' }),
+  m({ id: 'class_kits', group: 'parts', kind: 'addon', feature: 'class_kits' }),
   m({
     id: 'inventory',
     group: 'parts',

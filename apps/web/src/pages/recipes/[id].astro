@@ -25,7 +25,7 @@ import type { Recipe } from '../../recipes/schema';
 import { cardKey, getTopics, KINDS } from '../../topics/load';
 import { gradeRange } from '../../topics/schema';
 import { localTopic } from '../../topics/translations';
-import { featureOn } from '../../site';
+import { featureOn, moduleShown } from '../../site';
 import { familyEmoji } from '../../topics/words';
 import { randRange, totals, type NeedLine } from '../../../../../packages/settings/src/parts';
 
@@ -178,7 +178,7 @@ const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
     )}
     <p class="muted">{m.recipe_kit_note()}</p>
     <WhereToBuyAll parts={needs.map((n) => ({ name: n.item, links: whereToBuy(n.part) }))} />
-    {builds.length > 0 && (
+    {builds.length > 0 && moduleShown('class_kits') && (
       <p class="kit-link">
         <a href={localHref(`/kit/?lessons=${builds.join(',')}`)}>{m.kit_make()}</a>
       </p>

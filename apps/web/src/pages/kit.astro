@@ -10,7 +10,7 @@ import { localLesson } from '../lessons/translations';
 import { phaseLabel } from '../lessons/labels';
 import { getCatalogue, whereToBuy } from '../parts/load';
 import { lessonNeeds } from '../parts/needs';
-import { featureOn } from '../site';
+import { featureOn, moduleShown } from '../site';
 
 const catalogue = await getCatalogue();
 const words = m as unknown as Record<string, () => string>;
@@ -70,10 +70,16 @@ const data = {
 
 <BaseLayout title={m.kit_title()}>
   <h1>{m.kit_title()}</h1>
-  <p class="no-print">{m.kit_intro()}</p>
-  <div id="kit" data-kit={JSON.stringify(data)}>
-    <p class="muted">{m.kit_loading()}</p>
-  </div>
+  {moduleShown('class_kits') ? (
+    <>
+      <p class="no-print">{m.kit_intro()}</p>
+      <div id="kit" data-kit={JSON.stringify(data)}>
+        <p class="muted">{m.kit_loading()}</p>
+      </div>
+    </>
+  ) : (
+    <p data-testid="kit-off">{m.kit_off()}</p>
+  )}
 </BaseLayout>
 
 <script>

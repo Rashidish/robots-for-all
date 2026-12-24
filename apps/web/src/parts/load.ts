@@ -9,6 +9,7 @@ import {
   visibleStores,
   type Store
 } from '../../../../packages/settings/src/stores';
+import { moduleShown } from '../site';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -23,7 +24,8 @@ export function getStores(): Store[] {
 export function whereToBuy(
   part: Part | undefined
 ): { name: string; url: string; draft: boolean }[] {
-  if (!part?.buy) return [];
+  // Where to buy is a module with its own site switch (modules MOD-g4o): off, no shop links.
+  if (!part?.buy || !moduleShown('where_to_buy')) return [];
   const shown = visibleStores(getStores(), __RFA_SHOW_DRAFTS__);
   return shown.flatMap((s) => {
     const link = part.buy?.find((l) => l.store === s.id);

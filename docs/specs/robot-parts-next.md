@@ -1,6 +1,6 @@
 # Spec: Robot parts, next steps (kit lists, more topics, robot recipes, Junior part cards)
 
-> **Version:** 0.10 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
+> **Version:** 0.11 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
 > Depends on: Machines (`docs/specs/machines.md`), Electronics (`docs/specs/electronics.md`), lesson format (ADR-0004, CLAUDE.md §6), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-senior-codes.md` Table 2-9), Junior (`docs/specs/junior.md`), M5 classes, the back-office review flow.
 > Build after the Electronics section in `docs/next.md`.
 
@@ -187,3 +187,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.8 | 2026-12-02 | RP-3 built: 13 more topics, CAPS codes on every topic |
 | 0.9 | 2026-12-02 | RP-4 built: robot recipes |
 | 0.10 | 2026-12-03 | Owner review approved; RP-6 built: the grades filter under the recipes heading |
+| 0.11 | 2026-12-24 | Modules MOD-g4o: Where to buy (§2.6) and class kits (§2.3) follow their modules' site switches (`where_to_buy`, `class_kits`, both on); off, no shop links are shown, or `/kit/` says so and its links go |
