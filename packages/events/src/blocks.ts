@@ -1508,7 +1508,7 @@ export const documentChecklist = block({
 LIBRARY.push(documentChecklist);
 
 /**
- * How each listed document is handed in before the event (EV-SF-c2; migration 0428 checks the
+ * How each listed document is handed in before the event (EV-SF-c2; migration 0429 checks the
  * same): photos of its pages, the abstract typed in, the plagiarism declaration ticked in the app,
  * or shown on the day only (permission letters and ethics clearance carry adults' names and
  * signatures, so they are never uploaded). The organiser's own documents are photographed.
