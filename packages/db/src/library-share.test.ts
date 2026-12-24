@@ -453,6 +453,21 @@ describe('share screens (PL-a3, migration 0145)', () => {
     ).toEqual({ open: true });
   });
 
+  it('takes no new share or re-share while sharing is switched off; shares stay (MOD-g4t)', async () => {
+    expect(await shareAsAdult(P2)).toBe('judging');
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('community_projects.sharing', 'platform', false, 'Sharing paused for testing')`
+    );
+    expect(
+      await one(t.as<{ open: boolean }>(MAKER, `select open from public.library_can_share()`))
+    ).toEqual({ open: false });
+    await expect(shareAsAdult(P1)).rejects.toThrow(/sharing projects is switched off/);
+    expect(await status(P2)).toMatchObject({ status: 'judging' });
+    await t.owner(`delete from public.module_sub_values where sub = 'community_projects.sharing'`);
+    expect(await shareAsAdult(P1)).toBe('judging');
+  });
+
   it('lists the learner’s hand-ins with checked photos and a program that ran', async () => {
     const rows = await asLearner<{
       id: string;

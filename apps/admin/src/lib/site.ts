@@ -111,6 +111,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'SACE PD points for teacher courses (MOD-g4r; off, the course page takes no new SACE number and the monthly SACE export gives no rows; saved numbers stay and can be removed)',
   impact_page:
     'The public impact page, /impact/ (MOD-g4s; off, the page says so and shows no figures, and the footer link goes; reports in the back office stay)',
+  project_sharing:
+    'Sharing to the community project library (MOD-g4t; off, My projects has no Share button and the database takes no new share; projects already shared stay)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

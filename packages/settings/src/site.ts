@@ -175,7 +175,11 @@ export const FEATURES = [
   // Modules MOD-g4s (§5.8): the public impact page /impact/ (impact reporting IR-6), a sub-switch
   // of the impact reports module, on. Off, the page says so and shows no figures, and the footer
   // link goes; the snapshot and every report in the back office stay.
-  'impact_page'
+  'impact_page',
+  // Modules MOD-g4t (§5.8): sharing to the community project library (project library PL-1), a
+  // sub-switch of the community projects module, on. Off, My projects has no Share button and the
+  // database takes no new share; projects already shared stay.
+  'project_sharing'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

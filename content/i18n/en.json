@@ -5142,6 +5142,7 @@
   "project_error": "That didn't work. Please try again.",
   "project_paused": "Sharing is paused for a while because three shares were declined. You can share again from",
   "project_shut": "Sharing projects isn't open yet.",
+  "project_sharing_off": "Sharing projects is switched off for now. Projects you already shared stay as they are.",
   "project_need_handin": "Hand in a lesson first: you share from one of your hand-ins.",
   "project_new": "Share a project",
   "project_list_title": "Your shares",
