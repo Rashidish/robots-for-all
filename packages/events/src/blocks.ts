@@ -1432,6 +1432,81 @@ export const projectRubric = block({
 
 LIBRARY.push(projectRubric);
 
+// --- Science fair blocks (EV-86), third: the document checklist (EV-SF-c1)
+
+/** The listed documents a project can be asked to bring (EV-89; the database checks the same). */
+export const DOCUMENT_KINDS = [
+  'journal',
+  'research_plan',
+  'report',
+  'abstract',
+  'plagiarism',
+  'permission',
+  'ethics'
+] as const;
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
+/** The checklist an organiser starts with: permission letters and ethics only where needed. */
+export const DEFAULT_DOCUMENTS: { kind: DocumentKind; where_needed: boolean }[] =
+  DOCUMENT_KINDS.map((kind) => ({
+    kind,
+    where_needed: kind === 'permission' || kind === 'ethics'
+  }));
+/** The most documents on one checklist, and an own document's name length. */
+export const DOCUMENT_LIMITS = { documents: 12, nameMin: 2, nameMax: 60 } as const;
+/** How a document is ticked at project approval. */
+export const DOCUMENT_STATES = ['present', 'missing', 'not_needed'] as const;
+export type DocumentState = (typeof DOCUMENT_STATES)[number];
+
+export const documentChecklistSettings = z
+  .object({
+    documents: z
+      .array(
+        z
+          .object({
+            // A listed kind, or the organiser's own name: one of the two.
+            kind: z.enum(DOCUMENT_KINDS).optional(),
+            name: z
+              .string()
+              .trim()
+              .min(DOCUMENT_LIMITS.nameMin)
+              .max(DOCUMENT_LIMITS.nameMax)
+              .optional(),
+            where_needed: z.boolean()
+          })
+          .strict()
+      )
+      .max(DOCUMENT_LIMITS.documents)
+      .refine(
+        (d) => d.every((x) => (x.kind === undefined) !== (x.name === undefined)),
+        'a kind or a name'
+      )
+      .refine(
+        (d) => unique(d.map((x) => x.kind ?? `own:${(x.name ?? '').toLowerCase()}`)),
+        'each document once'
+      )
+  })
+  .strict();
+
+export const documentChecklist = block({
+  id: 'document_checklist',
+  version: 1,
+  role: 'event_day',
+  about:
+    "A document checklist for the exhibition: the documents each project brings (journal, research plan, report, abstract of at most 250 words, plagiarism declaration, permission letters and ethics clearance where needed, or the organiser's own), each ticked present, missing or not needed at project approval; judges see the ticks.",
+  screens: ['documents to bring (organiser)', 'ticks at project approval (organiser and judges)'],
+  uses: ['organiser', 'judge'],
+  children: false,
+  feeds: [],
+  records: ["the event's documents", "each project's ticks, with who ticked and when"],
+  module: 'event_document_checklist',
+  requires: ['exhibition'],
+  excludes: [],
+  settings: documentChecklistSettings,
+  examples: { documents: DEFAULT_DOCUMENTS }
+});
+
+LIBRARY.push(documentChecklist);
+
 /**
  * A project's final mark as a percentage (EV-88), as the database works it out: with every
  * criterion weighted, the judges' average per criterion as a share of its points times its weight,

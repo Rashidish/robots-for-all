@@ -5,6 +5,8 @@ import {
   fieldDrawV2,
   medalBandsSettings,
   missionSheet,
+  DEFAULT_DOCUMENTS,
+  documentChecklistSettings,
   PROJECT_RUBRIC,
   projectRubricSettings,
   roundTimer,
@@ -284,5 +286,25 @@ describe('the project rubric (EV-88)', () => {
     expect(rubricPercent(criteria, scores)).toBe(71.25);
     expect(rubricPercent([method, { ...poster, weight: null }], scores)).toBe(73.33);
     expect(rubricPercent(criteria, [])).toBeNull();
+  });
+});
+
+describe('the document checklist (EV-89)', () => {
+  it('starts with seven documents and checks each once, at most 12', () => {
+    expect(DEFAULT_DOCUMENTS).toHaveLength(7);
+    const ok = (documents: unknown) => documentChecklistSettings.safeParse({ documents }).success;
+    expect(ok(DEFAULT_DOCUMENTS)).toBe(true);
+    expect(ok([...DEFAULT_DOCUMENTS, { name: 'Logbook photos', where_needed: false }])).toBe(true);
+    expect(
+      ok([
+        { kind: 'journal', where_needed: false },
+        { kind: 'journal', where_needed: true }
+      ])
+    ).toBe(false);
+    expect(ok([{ kind: 'diary', where_needed: false }])).toBe(false);
+    expect(ok([{ kind: 'report', name: 'Report', where_needed: false }])).toBe(false);
+    expect(
+      ok(Array.from({ length: 13 }, (_, i) => ({ name: `Doc ${i}`, where_needed: false })))
+    ).toBe(false);
   });
 });

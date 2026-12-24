@@ -2,7 +2,12 @@
 // organiser's rubric and a people's choice vote. The judge's score form is checked on the phone
 // before the database checks it again; the results are ranked here for showing.
 import {
+  DEFAULT_DOCUMENTS,
   DEFAULT_MEDAL_BANDS,
+  DOCUMENT_KINDS,
+  DOCUMENT_LIMITS,
+  type DocumentKind,
+  type DocumentState,
   EXHIBITION_LIMITS,
   MEDAL_BANDS,
   type MedalBand,
@@ -37,6 +42,15 @@ export interface Stand {
   band: MedalBand | null;
   /** The signed-in judge's own scores, criterion id to points. */
   my_scores: Record<string, number> | null;
+  /** To the organiser and judges with the checklist on (EV-89): document id to its tick. */
+  docs?: Record<string, DocumentState> | null;
+}
+/** A document on the event's checklist (EV-89): a listed kind, or the organiser's own name. */
+export interface EventDocument {
+  id: string;
+  kind: DocumentKind | null;
+  name: string | null;
+  where_needed: boolean;
 }
 export interface Exhibition {
   id: string;
@@ -58,6 +72,9 @@ export interface Exhibition {
   locked?: boolean;
   /** The signed-in adult is a head judge here (moderates and locks). */
   can_moderate?: boolean;
+  /** The document checklist (EV-89): on, and the documents each project brings. */
+  docs_on?: boolean;
+  documents?: EventDocument[];
   criteria: Criterion[];
   stands: Stand[];
   teams: { id: string; name: string }[];
@@ -207,3 +224,78 @@ export function moderationPayload(typed: string | number | null): number | null 
 /** A percentage for showing: up to one decimal. */
 export const percent = (n: number | null | undefined): string =>
   n === null || n === undefined ? '' : `${Math.round(Number(n) * 10) / 10}%`;
+
+// --- The document checklist (EV-89, EV-SF-c1; migration 0418)
+
+/** A row of the checklist form: a listed kind or an own name, and whether only where needed. */
+export interface DocumentRow {
+  kind: DocumentKind | null;
+  name: string;
+  on: boolean;
+  where_needed: boolean;
+}
+
+/** The checklist form: every listed kind (the event's choice, or the defaults), then own ones. */
+export function documentForm(docs: readonly EventDocument[]): DocumentRow[] {
+  const listed = DOCUMENT_KINDS.map((kind) => {
+    const mine = docs.find((d) => d.kind === kind);
+    const start = DEFAULT_DOCUMENTS.find((d) => d.kind === kind)?.where_needed ?? false;
+    return {
+      kind,
+      name: '',
+      on: docs.length === 0 || !!mine,
+      where_needed: mine ? mine.where_needed : start
+    };
+  });
+  const own = docs
+    .filter((d) => d.kind === null && d.name)
+    .map((d) => ({ kind: null, name: d.name ?? '', on: true, where_needed: d.where_needed }));
+  return [...listed, ...own];
+}
+
+/** The checklist to save, in order, or null when a name is wrong, repeated or there are too many. */
+export function documentsPayload(
+  form: readonly DocumentRow[]
+):
+  | ({ kind: DocumentKind; where_needed: boolean } | { name: string; where_needed: boolean })[]
+  | null {
+  const out: (
+    { kind: DocumentKind; where_needed: boolean } | { name: string; where_needed: boolean }
+  )[] = [];
+  const seen = new Set<string>();
+  for (const row of form) {
+    if (!row.on) continue;
+    if (row.kind) {
+      if (seen.has(row.kind)) return null;
+      seen.add(row.kind);
+      out.push({ kind: row.kind, where_needed: row.where_needed });
+      continue;
+    }
+    const name = row.name.trim();
+    const key = `own:${name.toLowerCase()}`;
+    if (name.length < DOCUMENT_LIMITS.nameMin || name.length > DOCUMENT_LIMITS.nameMax) return null;
+    if (seen.has(key)) return null;
+    seen.add(key);
+    out.push({ name, where_needed: row.where_needed });
+  }
+  return out.length > DOCUMENT_LIMITS.documents ? null : out;
+}
+
+/** A document's words: the listed kind's, or the organiser's own name. */
+export const documentName = (t: (key: string) => string, d: EventDocument): string =>
+  d.kind ? t(`comp_doc_k_${d.kind}`) : (d.name ?? '');
+
+/** A project's documents at a glance: how many are present, which are missing, how many unticked. */
+export function documentSummary(
+  docs: readonly EventDocument[],
+  ticks: Record<string, DocumentState> | null | undefined
+): { present: number; needed: number; missing: EventDocument[]; unchecked: number } {
+  const of = ticks ?? {};
+  const needed = docs.filter((d) => of[d.id] !== 'not_needed');
+  return {
+    present: needed.filter((d) => of[d.id] === 'present').length,
+    needed: needed.length,
+    missing: needed.filter((d) => of[d.id] === 'missing'),
+    unchecked: needed.filter((d) => of[d.id] === undefined).length
+  };
+}
