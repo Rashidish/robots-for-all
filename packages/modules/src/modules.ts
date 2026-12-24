@@ -106,7 +106,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'learning',
     kind: 'core',
     feature: 'junior',
-    subFeatures: ['junior_stories']
+    subFeatures: ['junior_stories', 'junior_voices']
   }),
   // AI Lab AI-3 (docs/specs/ai-lab.md): the tab (Core), its sound and camera trainers (Add-ons,
   // each behind its legal switch, lawyer review §3.8).

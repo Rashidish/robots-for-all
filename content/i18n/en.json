@@ -1990,6 +1990,7 @@
   "children_voices_title": "Junior stories voices",
   "children_voices_turned_on": "Voice recording is on for Junior stories.",
   "children_voices_turned_off": "Voice recording is off. Recorded lines are deleted from devices your child signs in to.",
+  "stories_record_off": "Recording voices is switched off for now. Voices you made before still play, and you can use the ready-made sounds.",
   "stories_voices_off": "Ask your grown-up to switch this on. You can use the ready-made sounds.",
   "stories_record": "Record a line",
   "stories_recording": "Recording. Tap to stop.",

@@ -203,7 +203,11 @@ export const FEATURES = [
   // Modules MOD-g4aa (§5.8): parent badges (parent engagement PE-18), a sub-switch of the parent
   // engagement module, on, read for the platform. Off, no new parent badge is awarded and the
   // account page shows only badges already earned; nothing is deleted.
-  'parent_badges'
+  'parent_badges',
+  // Modules MOD-g4ab (§5.8): recorded voices in Junior stories, a sub-switch of the Junior module,
+  // on, read for the platform. Off, the stories page has no microphone; lines already kept on a
+  // phone stay and still play (they never leave the phone).
+  'junior_voices'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

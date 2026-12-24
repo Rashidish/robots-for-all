@@ -76,6 +76,8 @@
     voice?: PageVoice;
     /** Access tiers (AP-a2b2): the Junior picture gate's set-up, or null when it can't run. */
     tryGate?: JuniorGateSetup | null;
+    /** Modules MOD-g4ab: recorded voices (site switch junior_voices); off, no microphone. */
+    recordOn?: boolean;
   }
   let {
     labels,
@@ -85,6 +87,7 @@
     props,
     language,
     tryGate = null,
+    recordOn = true,
     voice: voiceSetup = { on: true, phrases: null }
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
@@ -271,7 +274,7 @@
   }
 
   async function startRecording() {
-    if (running || rec !== 'idle') return;
+    if (running || rec !== 'idle' || !recordOn) return;
     if (!lineOwner || !voicesOk) {
       say(t('stories_voices_off'));
       return;
@@ -1134,7 +1137,12 @@
       </div>
       <!-- The microphone sits below the cards, under ×5 (owner, 2026-12-03). -->
       <div class="voice">
-        {#if rec === 'idle'}
+        {#if !recordOn}
+          <p class="muted" data-testid="stories-record-off">
+            <span aria-hidden="true">🎤🔒</span>
+            {t('stories_record_off')}
+          </p>
+        {:else if rec === 'idle'}
           <button
             type="button"
             class="tool mic"
