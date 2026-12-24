@@ -12,8 +12,10 @@
 //        three reply buttons, the newsletter's "Yes, subscribe" button (NL-a2b), and STOP (that
 //        channel and any newsletter on that number stop at once). Other words get a short
 //        "please use the buttons" and are never stored.
-// SMS and email providers are not chosen yet (ADR-0021): those channels report "not set up",
-// which falls back at once, so nothing waits on them.
+// The SMS provider is not chosen yet (ADR-0021): that channel reports "not set up", which falls
+// back at once. Service emails (district, alerts, newsletter and the rest) go through the owner's
+// mailbox host by SMTP (email.ts) once its settings are in; until then they stay queued. A
+// parent's email channel (PE-10, with the three buttons as links) still falls back at once.
 import { type AlertEmail, receiveAlertEmail, receiveAlertWebhook } from './intake';
 import { type AuthCodeEnv, receiveAuthCode } from './auth-code';
 import { mailboxOf, receiveInboxEmail } from './inbox';
@@ -43,7 +45,7 @@ import {
 import { type CloudflareEnv, cloudflareConfigured, fetchCloudflare } from './cloudflare';
 import { type DistrictDue, districtEmail } from './district';
 import { type DormantDue, dormantBody } from './dormancy';
-import { type Email, sendEmail } from './email';
+import { type Email, type EmailEnv, sendEmail } from './email';
 import { type FoundationExitDue, foundationExitBody } from './foundation-exit';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
 import { type RoomReportDue, roomReportEmail } from './room-report';
@@ -75,13 +77,12 @@ import { type StaffMailDue, staffLowEmail } from './staff';
 import { type VoiceManifest, voiceNoteLink } from './voice';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
-export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv {
+export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv, EmailEnv {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_KEY: string;
   WHATSAPP_APP_SECRET?: string;
   WHATSAPP_VERIFY_TOKEN?: string;
   SMS_PROVIDER?: string;
-  EMAIL_PROVIDER?: string;
   SITE_URL?: string;
   /** The back office, for the link in alert emails (RS-24: it needs signing in). */
   ADMIN_URL?: string;
@@ -253,8 +254,8 @@ async function sendOne(
   switch (d.channel) {
     case 'whatsapp':
       return sendWhatsApp(env, deps.fetch, m);
-    // SMS (PE-9) and email (PE-10) adapters are added when the owner chooses providers
-    // (ADR-0021); until then they fall back at once.
+    // SMS (PE-9) waits for the owner's provider (ADR-0021). A parent's email (PE-10) needs its
+    // three buttons as signed links first (EMAIL-b); until then both fall back at once.
     default:
       return { ok: false, final: true, error: 'not set up' };
   }

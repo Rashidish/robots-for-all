@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.74 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
+> **Version:** 5.75 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -339,6 +339,8 @@ How to use this list: add a row whenever a step adds something only a person can
 | B609 | **Medal bands on certificates** (EV-SF-b3; a science fair with bands set and results published, printed on a school printer): print a gold, a highly commended and a no-band project's certificates. Is *Medal band: Gold* clear under the title, does the medal's colour match the band, and is no mark shown anywhere? Check the gold certificate's code on `/verify/`: does it show the band? |
 | B610 | **Document checklist at project approval** (EV-SF-c1; a science teacher at a table with ten projects, on a cheap Android phone): pick the documents on the exhibition, then tick each project's documents as they are shown. Is it quick enough for a queue of projects at 360 px, are *Where needed* and *Not needed* clear, and does a judge see what is missing in the judge app? |
 | B611 | **Pilot interest page** (PILOT-1): on a low-cost phone at 360 px, light and dark mode, open `/pilot/`: the heading *Be a 2027 pilot*, two lines on what a pilot gets and the form fit without sideways scroll. With the `pilot_interest` legal switch off the form says it isn't taking details and gives info@robotsforall.org.za; in a test environment with it on, send one (try *Outside South Africa*, which asks for the country) and find it in the back office's *Pilot interest*, mark it contacted and delete it. Check the form with a screen reader: every field reads its label, the consent tick reads its sentence and the hidden honeypot field is never read or reached. |
+| B612 | **Email through the mailbox host** (EMAIL-a, ADR-0021): once the settings and the password are in (`docs/deploy.md` §11), on staging send a test issue of the newsletter to your own address. Does it arrive in the inbox (not spam) from the sending mailbox, as plain text with the right subject, no tracking and working links? Check the headers show the host's DKIM signature passing. Then send five at once and count: no more than a twelfth of the hourly limit goes in the first five minutes. | |
+| B613 | **The district email on staging** (EMAIL-a, ASM-3b): as a test principal, ask a district agreement with your own address as the official. Does the email arrive within five minutes with the `/district/#…` link, does the link open the agreement page, and after agreeing does the reminder stop? Change the password to a wrong one for a run: is nothing sent and the email tried again once it's right? | |
 | B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
@@ -664,6 +666,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 5.75 | 2026-12-24 | B612, B613: email through the mailbox host and the district email on staging (EMAIL-a) |
 | 3.39 | 2026-12-15 | B346: badge wall poster with the certificate name (BW-b2) |
 | 3.40 | 2026-12-15 | B347: circuits in community projects (EL-i3a) |
 | 3.44 | 2026-12-15 | B351: boards in use in the reports (EL-k2a) |

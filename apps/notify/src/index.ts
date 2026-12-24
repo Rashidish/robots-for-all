@@ -1,4 +1,6 @@
 // Cloudflare Worker entry for the parent messaging service (route robotsforall.org.za/notify/*).
+import { connect } from 'cloudflare:sockets';
+import { createMailer } from './email';
 import type { AlertEmail } from './intake';
 import {
   type Env,
@@ -41,7 +43,11 @@ export default {
   /** Cloudflare's alert emails, routed here by Email Routing on alerts.robotsforall.org.za. */
   email: (message: AlertEmail, env: Env) => receiveAlert(message, env, { fetch }),
   scheduled: (event: { cron: string }, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) => {
-    const deps = { fetch };
+    // One SMTP session for the run's emails (email.ts). The daily run starts in the same minute as
+    // a five-minute one, so it sends no email itself: its emails go five minutes later, which keeps
+    // the hour within the mailbox host's limit.
+    const mailer = createMailer(env, connect, event.cron === WEEKLY_CRON ? { budget: 0 } : {});
+    const deps = { fetch, email: mailer.send };
     ctx.waitUntil(
       Promise.allSettled([
         event.cron === WEEKLY_CRON
@@ -71,7 +77,7 @@ export default {
         sendNewsletterInvites(env, deps),
         sendNewsletterAlerts(env, deps),
         sendNewsletterIssuesWhatsApp(env, deps).then(() => sendNewsletterAlertsWhatsApp(env, deps))
-      ])
+      ]).then(() => mailer.close())
     );
   }
 };
