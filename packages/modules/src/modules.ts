@@ -205,7 +205,8 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'together',
     kind: 'addon',
     feature: 'projects',
-    dependsOn: ['accounts']
+    dependsOn: ['accounts'],
+    subFeatures: ['project_remix']
   }),
   // Behind the live_sessions legal switch (LS-2a, migration 0236) and site feature (LS-3b, 0237).
   m({
@@ -339,7 +340,13 @@ export const MODULES: readonly ModuleDef[] = [
     }
   }),
   // Families
-  m({ id: 'parent_engagement', group: 'families', kind: 'addon', dependsOn: ['accounts'] }),
+  m({
+    id: 'parent_engagement',
+    group: 'families',
+    kind: 'addon',
+    dependsOn: ['accounts'],
+    subFeatures: ['badge_sharing']
+  }),
   ...(['whatsapp', 'sms', 'email'] as const).map((channel) =>
     m({
       id: `parent_${channel}`,

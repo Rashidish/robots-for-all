@@ -221,6 +221,32 @@ describe('parent badges (PE-18)', () => {
     ).rejects.toThrow(/not earned/);
   });
 
+  it('shares nothing while the badge sharing sub-switch is off, and deletes nothing (MOD-g4g)', async () => {
+    await t.as(PARENT, `select public.parent_home_built('p1-crank-01')`);
+    const { code } = await one(
+      t.as<{ code: string }>(
+        PARENT,
+        `select public.parent_badge_share('home-builder', 'Thandi') as code`
+      )
+    );
+    const shared = () =>
+      t.anon<{ badge_id: string }>(`select badge_id from public.shared_parent_badge($1)`, [code]);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('parent_engagement.badge_sharing', 'platform', false, 'Sharing paused for testing')`
+    );
+    expect(await shared()).toEqual([]);
+    await expect(
+      t.as(PARENT, `select public.parent_badge_share('home-builder', 'Thandi')`)
+    ).rejects.toThrow(/switched off/);
+    // The share is kept, and stopping sharing still works.
+    expect((await mine()).badges[0]).toMatchObject({ share_code: code });
+    await t.owner(
+      `delete from public.module_sub_values where sub = 'parent_engagement.badge_sharing'`
+    );
+    expect(await shared()).toEqual([{ badge_id: 'home-builder' }]);
+  });
+
   it('the child sees their grown-up’s badges, never a name; tables stay closed', async () => {
     await t.as(PARENT, `select public.parent_home_built('p1-crank-01')`);
     await t.as(PARENT, `select public.parent_badge_share('home-builder', 'Thandi')`);

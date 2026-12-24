@@ -10,6 +10,9 @@ import { PARENT_BADGES } from '../../../../packages/badges/src/badge';
 import { badgeKey } from '../lessons/badges';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+// Modules MOD-g4g: sharing is a sub-switch of parent engagement (site switch badge_sharing, on).
+// Off, the page says so and asks nothing; the server finds nothing either (migration 0415).
+const sharing = featureOn('badge_sharing') || __RFA_SHOW_DRAFTS__;
 const words = m as unknown as Record<string, () => string>;
 const names = Object.fromEntries(
   PARENT_BADGES.map((id) => [id, words[`badge_${badgeKey(id)}_name`]?.() ?? id])
@@ -21,7 +24,9 @@ const abouts = Object.fromEntries(
 
 <BaseLayout title={m.shared_badge_title()}>
   <h1>{m.shared_badge_title()}</h1>
-  {open ? (
+  {open && !sharing ? (
+    <p data-sharing-off>{m.shared_badge_off()}</p>
+  ) : open ? (
     <div
       id="shared-badge"
       data-names={JSON.stringify(names)}

@@ -11,6 +11,7 @@
     sharedBadgeLink
   } from '../account/parent';
   import { saveFile } from '../account/download';
+  import { badgeSwitchOn } from '../account/badge-switches';
 
   interface Props {
     client: AccountClient;
@@ -42,6 +43,9 @@
       year: 'numeric'
     });
   const origin = typeof location === 'undefined' ? '' : location.origin;
+  // MOD-g4g: sharing on a public page is a sub-switch (site switch badge_sharing); off, the Share
+  // button and shared links go, and nothing is deleted.
+  const sharingOn = badgeSwitchOn('badge-sharing');
 
   async function load() {
     try {
@@ -152,7 +156,9 @@
                 </button>
               {/if}
               {#if printed === id}<p role="status">{t('parent_badge_printed')}</p>{/if}
-              {#if got.share_code}
+              {#if !sharingOn}
+                {#if got.share_code}<p class="muted">{t('parent_badge_sharing_off')}</p>{/if}
+              {:else if got.share_code}
                 {@const link = sharedBadgeLink(origin, got.share_code)}
                 <p>{t('parent_badge_shared')}</p>
                 <p class="link"><a href={link}>{link}</a></p>

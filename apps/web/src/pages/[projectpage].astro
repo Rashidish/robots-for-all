@@ -19,6 +19,8 @@ export function getStaticPaths() {
 const data = await libraryData();
 // PL-d4: "Get the parts as a kit" (revenue, off) needs the kit store on as well.
 const kitLink = (featureOn('project_kits') && featureOn('store')) || __RFA_SHOW_DRAFTS__;
+// Modules MOD-g4h: Make my own version is a sub-switch (site switch project_remix, on).
+const remixing = featureOn('project_remix') || __RFA_SHOW_DRAFTS__;
 ---
 
 <BaseLayout title={m.library_page_title()} description={m.library_intro()}>
@@ -31,6 +33,7 @@ const kitLink = (featureOn('project_kits') && featureOn('store')) || __RFA_SHOW_
     data-machines={JSON.stringify(data.machines)}
     data-electronics={JSON.stringify(data.electronics)}
     data-kits={kitLink ? 'on' : undefined}
+    data-remix={remixing ? 'on' : 'off'}
   >
     <p>{m.library_loading_one()}</p>
   </div>
@@ -52,7 +55,8 @@ const kitLink = (featureOn('project_kits') && featureOn('store')) || __RFA_SHOW_
             partNames: json('parts'),
             machines: json('machines'),
             electronics: json('electronics'),
-            kitLink: target.dataset['kits'] === 'on'
+            kitLink: target.dataset['kits'] === 'on',
+            remixing: target.dataset['remix'] !== 'off'
           }
         });
       }

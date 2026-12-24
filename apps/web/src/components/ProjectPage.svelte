@@ -38,8 +38,19 @@
     electronics: Record<string, string>;
     /** PL-d4: look for kits holding every part (the project_kits and store switches are on). */
     kitLink?: boolean;
+    /** MOD-g4h: Make my own version (site switch project_remix); credits always show. */
+    remixing?: boolean;
   }
-  let { labels, lang, prices, partNames, machines, electronics, kitLink = false }: Props = $props();
+  let {
+    labels,
+    lang,
+    prices,
+    partNames,
+    machines,
+    electronics,
+    kitLink = false,
+    remixing = true
+  }: Props = $props();
   const t = (key: string, vars: Record<string, string | number> = {}) =>
     Object.entries(vars).reduce(
       (s, [k, v]) => s.replaceAll(`{${k}}`, String(v)),
@@ -327,22 +338,26 @@
 
     <section class="remix no-print" aria-labelledby="remix-title">
       <h2 id="remix-title">{t('library_remix_title')}</h2>
-      <p>{t('library_remix_about', { name: project.credit_name })}</p>
-      <div class="actions">
-        {#if project.program}
-          <button
-            type="button"
-            class="button secondary"
-            disabled={opening}
-            onclick={() => openInEditor(true)}
-          >
-            {t('library_remix_copy')}
-          </button>
-        {/if}
-        <a class="button secondary" href={remixShareHref(project.id, lang)}>
-          {t('library_remix_share')}
-        </a>
-      </div>
+      {#if !remixing}
+        <p class="meta">{t('library_remix_off')}</p>
+      {:else}
+        <p>{t('library_remix_about', { name: project.credit_name })}</p>
+        <div class="actions">
+          {#if project.program}
+            <button
+              type="button"
+              class="button secondary"
+              disabled={opening}
+              onclick={() => openInEditor(true)}
+            >
+              {t('library_remix_copy')}
+            </button>
+          {/if}
+          <a class="button secondary" href={remixShareHref(project.id, lang)}>
+            {t('library_remix_share')}
+          </a>
+        </div>
+      {/if}
       {#if (project.remixes ?? []).length > 0}
         <h3>{t('library_remixes')}</h3>
         <ul>

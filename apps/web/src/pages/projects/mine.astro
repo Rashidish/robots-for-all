@@ -68,6 +68,7 @@ const hints = {
       data-lessons={JSON.stringify(lessonInfo)}
       data-parts={JSON.stringify(parts)}
       data-hints={JSON.stringify(hints)}
+      data-remix={featureOn('project_remix') || __RFA_SHOW_DRAFTS__ ? 'on' : 'off'}
     >
       <p>{m.project_loading()}</p>
     </div>
@@ -90,7 +91,8 @@ const hints = {
             lang: target.dataset['lang'] ?? 'en',
             lessons: json('lessons'),
             parts: json('parts'),
-            hints: json('hints')
+            hints: json('hints'),
+            remixing: target.dataset['remix'] !== 'off'
           }
         });
       }
