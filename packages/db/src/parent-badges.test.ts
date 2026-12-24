@@ -247,6 +247,34 @@ describe('parent badges (PE-18)', () => {
     expect(await shared()).toEqual([{ badge_id: 'home-builder' }]);
   });
 
+  it('awards nothing new while parent badges are off, keeps earned ones and catches up (MOD-g4aa)', async () => {
+    await t.as(PARENT, `select public.parent_home_built('p1-crank-01')`);
+    expect(await ids()).toEqual(['home-builder']);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('parent_engagement.parent_badges', 'platform', false, 'Badges paused for testing')`
+    );
+    // The tick is kept, but no badge and no inbox note come of it.
+    expect(await t.as(PARENT, `select public.parent_home_built('p2-lockbox-01') as b`)).toEqual([
+      { b: [] }
+    ]);
+    expect(await ids()).toEqual(['home-builder']);
+    expect((await mine()).home_builds).toBe(2);
+    const notes = () =>
+      t.owner<{ body: string }>(
+        `select body from public.parent_messages where user_id = $1 and kind = 'badge' order by body`,
+        [PARENT]
+      );
+    expect(await notes()).toEqual([{ body: 'home-builder' }]);
+    // On again, the next award gives the badge earned meanwhile.
+    await t.owner(
+      `delete from public.module_sub_values where sub = 'parent_engagement.parent_badges'`
+    );
+    await t.as(PARENT, `select public.parent_showcase(false, null)`);
+    expect((await ids()).sort()).toEqual(['family-lookout', 'home-builder']);
+    expect(await notes()).toEqual([{ body: 'family-lookout' }, { body: 'home-builder' }]);
+  });
+
   it('takes no Home builder tick while Try at home is off, and keeps the badge (MOD-g4j)', async () => {
     await t.as(PARENT, `select public.parent_home_built('p1-crank-01')`);
     await t.owner(

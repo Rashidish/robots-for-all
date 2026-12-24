@@ -116,6 +116,8 @@ export const SUB_HELP: Record<string, string> = {
     "The Python pathway's Write and Build stages (python pathway PY-2, stages 3 and 4; MOD-g4y), read for the platform, since lesson pages are static. Off, a stage 3 or 4 lesson's page says so in place of its Open in the editor link; the lesson's words stay to read, and programs already saved stay in My programs.",
   'kit_store.sponsor':
     'Sponsor a kit (kit store KS-6, MOD-g4z), read for the platform, a kind and the school the request is for. Off, the school asks for no new kits, the public list of requests is empty and no sponsor order is made; requests already made stay (the school can still withdraw one), orders already placed are paid and delivered, and the school still confirms a delivery.',
+  'parent_engagement.parent_badges':
+    "Parent badges (parent engagement PE-18; MOD-g4aa), read for the platform, since a parent's badges are the parent's own. Off, no new badge is awarded and no badge note is sent; the account shows only badges already earned, which stay printable. What parents do meanwhile is kept, so badges earned while it was off are given at the next award once it is on again.",
   'community_projects.remixing':
     'Make my own version of a community project, credited to the original (MOD-g4h). Off, nothing new is marked as a remix; credits already given stay.',
   'inventory.consumable_alerts':

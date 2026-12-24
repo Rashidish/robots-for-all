@@ -46,6 +46,10 @@
   // MOD-g4g: sharing on a public page is a sub-switch (site switch badge_sharing); off, the Share
   // button and shared links go, and nothing is deleted.
   const sharingOn = badgeSwitchOn('badge-sharing');
+  // MOD-g4aa: parent badges are a sub-switch (site switch parent_badges); off, no new badge is
+  // awarded, so only badges already earned are listed (still printable), with a plain note.
+  const badgesOn = badgeSwitchOn('parent-badges');
+  const shown = $derived(PARENT_BADGES.filter((id) => badgesOn || earned(id) !== null));
 
   async function load() {
     try {
@@ -114,9 +118,13 @@
 {#if data?.is_parent}
   <section class="badges" aria-labelledby="parent-badges-title">
     <h2 id="parent-badges-title">{t('parent_badges_title')}</h2>
-    <p>{t('parent_badges_intro')}</p>
+    {#if badgesOn}
+      <p>{t('parent_badges_intro')}</p>
+    {:else}
+      <p data-testid="parent-badges-off">{t('parent_badges_off')}</p>
+    {/if}
     <ul>
-      {#each PARENT_BADGES as id (id)}
+      {#each shown as id (id)}
         {@const got = earned(id)}
         <li class:got>
           <img

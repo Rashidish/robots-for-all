@@ -384,7 +384,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'families',
     kind: 'addon',
     dependsOn: ['accounts'],
-    subFeatures: ['badge_sharing', 'weekly_question', 'try_at_home']
+    subFeatures: ['badge_sharing', 'weekly_question', 'try_at_home', 'parent_badges']
   }),
   ...(['whatsapp', 'sms', 'email'] as const).map((channel) =>
     m({

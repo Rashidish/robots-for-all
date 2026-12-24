@@ -199,7 +199,11 @@ export const FEATURES = [
   // Modules MOD-g4z (§5.8): sponsor a kit (kit store KS-6), a sub-switch of the kit store module,
   // on. The database reads it for the school too; off, the store hides its sponsor link and the
   // school's request form, /sponsor/kits/ says so, and no new request or sponsor's order is made.
-  'sponsor_kits'
+  'sponsor_kits',
+  // Modules MOD-g4aa (§5.8): parent badges (parent engagement PE-18), a sub-switch of the parent
+  // engagement module, on, read for the platform. Off, no new parent badge is awarded and the
+  // account page shows only badges already earned; nothing is deleted.
+  'parent_badges'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
