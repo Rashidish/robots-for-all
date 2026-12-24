@@ -177,6 +177,7 @@ describe('telemetry (RS-g1)', () => {
       'intake.warning',
       'security.admin_new_country',
       'security.bulk_reads',
+      'security.learner_sign_in_failures',
       'security.new_admin_role',
       'services.ai_spend',
       'services.message_spend',

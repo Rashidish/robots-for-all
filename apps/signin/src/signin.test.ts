@@ -52,6 +52,8 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     case 'learner_device_seen':
       if (deviceFails) return new Response('{}', { status: 500 });
       return Response.json(true);
+    case 'count_learner_sign_in_failure':
+      return new Response(null, { status: 204 });
     case 'record_pin_attempt':
       if (body['p_ok']) failures = 0;
       else failures += 1;
@@ -309,6 +311,9 @@ describe('the sign-in service', () => {
     const unknown = await post('/signin/robot', { robot_name: 'Zebra-0001', pin });
     expect([wrong.status, unknown.status]).toEqual([401, 401]);
     expect(await wrong.json()).toEqual(await unknown.json());
+    // The unknown name is counted for the spike alert (AP-c3b), with nothing about who.
+    const counted = calls.filter((c) => c.fn === 'count_learner_sign_in_failure');
+    expect(counted).toEqual([{ fn: 'count_learner_sign_in_failure', body: {} }]);
     for (const bad of [{ robot_name: 'Rhino', pin }, { robot_name: 'Rhino-4721', pin: [1] }, {}])
       expect((await post('/signin/robot', bad)).status).toBe(400);
   });

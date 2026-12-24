@@ -367,8 +367,16 @@ async function byName(
   const rows = await rpc<SignInRow[]>(env, deps, kind.lookup, { [kind.param]: name });
   if (rows === null) return reply(502, { message: 'try again' });
   const row = rows[0];
-  // The same answer as a wrong PIN, so a name can't be tested on its own.
-  if (!row) return reply(401, { message: 'wrong name or pin' });
+  // The same answer as a wrong PIN, so a name can't be tested on its own; counted for the spike
+  // alert like a wrong PIN (AP-c3b), never who.
+  if (!row) {
+    try {
+      await rpc(env, deps, 'count_learner_sign_in_failure', {});
+    } catch {
+      // Counting is best effort.
+    }
+    return reply(401, { message: 'wrong name or pin' });
+  }
   if (row.locked_until && Date.parse(row.locked_until) > deps.now()) {
     return reply(423, { message: 'locked', until: row.locked_until });
   }
