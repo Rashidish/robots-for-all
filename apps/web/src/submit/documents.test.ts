@@ -33,7 +33,7 @@ const page = (position: number) => ({
 const handIn = (over: Partial<HandIn> = {}): HandIn => ({
   id: 'a'.repeat(32),
   learner_id: 'learner-1',
-  document: { stand: STAND, document: DOC, abstract: null, declared: null },
+  document: { p_stand: STAND, p_document: DOC, p_abstract: null, p_declared: null },
   lesson: '',
   recorded_at: '2026-12-24T10:00:00.000Z',
   items: [],
@@ -73,7 +73,12 @@ describe("a project's document hand-in (EV-SF-c2)", () => {
     const store = memoryStore([
       handIn({
         files: [],
-        document: { stand: STAND, document: DOC, abstract: 'We built a car.', declared: null }
+        document: {
+          p_stand: STAND,
+          p_document: DOC,
+          p_abstract: 'We built a car.',
+          p_declared: null
+        }
       })
     ]);
     const doFetch = (async () =>
