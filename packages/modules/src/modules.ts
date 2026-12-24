@@ -339,7 +339,13 @@ export const MODULES: readonly ModuleDef[] = [
     }
   }),
   // Families
-  m({ id: 'parent_engagement', group: 'families', kind: 'addon', dependsOn: ['accounts'] }),
+  m({
+    id: 'parent_engagement',
+    group: 'families',
+    kind: 'addon',
+    dependsOn: ['accounts'],
+    subFeatures: ['badge_sharing']
+  }),
   ...(['whatsapp', 'sms', 'email'] as const).map((channel) =>
     m({
       id: `parent_${channel}`,

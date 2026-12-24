@@ -50,6 +50,7 @@
     "junior": true,
     "use_counts": false,
     "access_tiers": false,
-    "whatsapp_code": false
+    "whatsapp_code": false,
+    "badge_sharing": true
   }
 }
