@@ -88,7 +88,10 @@
     await sendHandIns(store, learner.id, learner.token, fetch, onMobileData()).catch(() => null);
     const left = (await store.pending(learner.id)).filter((h) => h.document);
     waiting = Object.fromEntries(
-      left.map((h) => [key(h.document?.stand ?? '', h.document?.document ?? ''), h.refused ?? ''])
+      left.map((h) => [
+        key(h.document?.p_stand ?? '', h.document?.p_document ?? ''),
+        h.refused ?? ''
+      ])
     );
   }
 
@@ -154,10 +157,10 @@
       id: await handInId(learner.id, `doc:${open.stand}:${open.document}`, at),
       learner_id: learner.id,
       document: {
-        stand: open.stand,
-        document: open.document,
-        abstract: openDoc.way === 'text' ? abstract.trim() : null,
-        declared: openDoc.way === 'declaration' ? true : null
+        p_stand: open.stand,
+        p_document: open.document,
+        p_abstract: openDoc.way === 'text' ? abstract.trim() : null,
+        p_declared: openDoc.way === 'declaration' ? true : null
       },
       lesson: '',
       recorded_at: at,
