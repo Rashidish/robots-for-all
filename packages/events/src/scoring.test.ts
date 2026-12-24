@@ -8,6 +8,11 @@ import {
   nextRoundSettings,
   missionSheet,
   DEFAULT_DOCUMENTS,
+  closedOut,
+  hallRuleSettings,
+  projectCode,
+  rowLabel,
+  tablePlanSettings,
   documentChecklistSettings,
   PROJECT_RUBRIC,
   projectRubricSettings,
@@ -331,5 +336,46 @@ describe('the document checklist (EV-89)', () => {
     expect(
       ok(Array.from({ length: 13 }, (_, i) => ({ name: `Doc ${i}`, where_needed: false })))
     ).toBe(false);
+  });
+});
+
+describe('the table plan (EV-91)', () => {
+  it('names project IDs and rows, and checks halls and rows once each', () => {
+    expect(projectCode('ENG', 12)).toBe('ENG-012');
+    expect([0, 1, 25, 26, 27].map(rowLabel)).toEqual(['A', 'B', 'Z', 'AA', 'AB']);
+    const ok = (halls: unknown) => tablePlanSettings.safeParse({ halls }).success;
+    expect(ok([{ name: 'Main hall', rows: [{ label: 'A', tables: 10 }] }])).toBe(true);
+    expect(
+      ok([
+        {
+          name: 'Main hall',
+          rows: [
+            { label: 'A', tables: 10 },
+            { label: 'A', tables: 2 }
+          ]
+        }
+      ])
+    ).toBe(false);
+    expect(
+      ok([
+        { name: 'Hall', rows: [{ label: 'A', tables: 1 }] },
+        { name: 'hall', rows: [{ label: 'A', tables: 1 }] }
+      ])
+    ).toBe(false);
+    expect(ok([{ name: 'Hall', rows: [{ label: 'A', tables: 61 }] }])).toBe(false);
+  });
+});
+
+describe('the judging-hall rule (EV-92)', () => {
+  it('keeps judging times within 12 hours and lets learners and judges in', () => {
+    const ok = (times: unknown) => hallRuleSettings.safeParse({ times }).success;
+    expect(ok([{ from: 540, to: 720 }])).toBe(true);
+    expect(ok([{ from: 720, to: 540 }])).toBe(false);
+    expect(ok([{ from: 0, to: 800 }])).toBe(false);
+    expect(closedOut('team', null)).toBe(false);
+    expect(closedOut('staff', ['judge'])).toBe(false);
+    expect(closedOut('staff', ['organiser'])).toBe(false);
+    expect(closedOut('staff', ['scorekeeper'])).toBe(true);
+    expect(closedOut('ticket', null)).toBe(true);
   });
 });

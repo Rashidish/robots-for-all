@@ -4,6 +4,9 @@
   // checked without signal; scans wait in a queue on the phone and are sent when the connection
   // returns, and the database checks every code again. A team pass opens its members to tick
   // present. The desk can also show the self check-in code, which changes every 30 seconds.
+  // The judging-hall rule (EV-92, migration 0441): the desk names the hall it stands at; while
+  // that hall is learners and judges only, other passes are refused (here, and again by the
+  // database when the scans arrive).
   import { onDestroy, onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { keep, kept } from '../competitions/eventday';
@@ -15,6 +18,8 @@
     type EventPass
   } from '../competitions/passes';
   import { canScan, qrImage, startScanning } from '../competitions/qr';
+  import { closedNow, type HallClosure, timeSpan } from '../competitions/table-plan';
+  import { closedOut } from '../../../../packages/events/src/blocks';
 
   interface DeskPass extends EventPass {
     members?: { id: string; nickname: string }[] | null;
@@ -31,6 +36,7 @@
   const KEYS = 'rfa-pass-keys';
   const QUEUE = 'rfa-pass-queue';
   const SENT = 'rfa-pass-sent';
+  const HALLS = 'rfa-pass-halls';
   const store = () => {
     try {
       return window.localStorage;
@@ -41,6 +47,10 @@
   const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
 
   let passes = $state<DeskPass[]>([]);
+  // The judging times (null: the hall rule is off) and the halls this desk can stand at.
+  let closures = $state<HallClosure[] | null>(null);
+  let halls = $state<{ id: string; name: string }[]>([]);
+  let hall = $state('');
   let keysAt = $state<number | null>(null);
   let queue = $state<DeskScan[]>([]);
   let sent = $state<string[]>([]);
@@ -72,7 +82,23 @@
       passes = fresh ?? [];
       keysAt = Date.now();
       keep(store(), KEYS, id, { day: today(), passes: passes });
+      const [c, plan] = await Promise.all([
+        client.rpc<HallClosure[] | null>('hall_closures', { p_comp: id }).catch(() => null),
+        client
+          .rpc<{ halls: { id: string; name: string }[] } | null>('table_plan', { p_comp: id })
+          .catch(() => null)
+      ]);
+      closures = c;
+      halls = (plan?.halls ?? []).map((h) => ({ id: h.id, name: h.name }));
+      keep(store(), HALLS, id, { closures, halls });
     } catch (err) {
+      const h = kept<{ closures: HallClosure[] | null; halls: { id: string; name: string }[] }>(
+        store(),
+        HALLS,
+        id
+      );
+      closures = h?.value.closures ?? null;
+      halls = h?.value.halls ?? [];
       const old = kept<{ day: string; passes: DeskPass[] }>(store(), KEYS, id);
       if (old) {
         passes = old.value.passes;
@@ -88,15 +114,30 @@
     keep(store(), SENT, id, { day: today(), sent: $state.snapshot(sent) });
   }
 
+  /** A scan as the database takes it: the hall goes with the batch, not each scan. */
+  const withoutHall = (x: DeskScan): DeskScan => {
+    const out = { ...x };
+    delete out.hall;
+    return out;
+  };
+
   let sending = false;
   async function send() {
     if (sending || queue.length === 0) return;
     sending = true;
-    const batch = queue.slice(0, 200);
+    // One hall at a time: the scans taken at the same hall, in order.
+    const at = queue[0]?.hall ?? null;
+    const run = queue.findIndex((x) => (x.hall ?? null) !== at);
+    const batch = queue.slice(0, Math.min(200, run === -1 ? queue.length : run));
     try {
       const results = await client.rpc<
         { ok: boolean; pass?: string; flagged?: boolean; reason?: string }[]
-      >('record_pass_scans', { p_id: id, p_scans: batch });
+      >(
+        closures !== null ? 'hall_scans' : 'record_pass_scans',
+        closures !== null
+          ? { p_id: id, p_hall: at, p_scans: batch.map(withoutHall) }
+          : { p_id: id, p_scans: batch.map(withoutHall) }
+      );
       queue = queue.slice(batch.length);
       const name = (pass?: string) => nameOf(passes.find((p) => p.pass === pass) ?? passes[0]);
       problems = [
@@ -139,7 +180,20 @@
       result = { tone: 'warn', text: `${nameOf(pass)}: ${t('comp_pass_used_today')}` };
       return;
     }
-    const scan: DeskScan = { code: text, at: new Date(ms).toISOString(), direction };
+    const shut = direction === 'in' && closures ? closedNow(closures, hall || null, ms) : null;
+    if (shut && closedOut(pass.kind, pass.roles)) {
+      result = {
+        tone: 'bad',
+        text: `${nameOf(pass)}: ${t('comp_hr_desk_refused')} ${timeSpan(shut.starts_at, shut.ends_at)}`
+      };
+      return;
+    }
+    const scan: DeskScan = {
+      code: text,
+      at: new Date(ms).toISOString(),
+      direction,
+      ...(closures !== null ? { hall: hall || null } : {})
+    };
     if (pass.kind === 'team' && direction === 'in') {
       team = {
         pass,
@@ -163,7 +217,11 @@
       ? { ...team.scan, present: team.ticked }
       : { ...team.scan, present_count: team.count };
     record(scan, team.pass);
-    result = { tone: 'ok', text: `${nameOf(team.pass)}: ${t('comp_pass_welcome')}` };
+    const shut = closures ? closedNow(closures, hall || null, Date.now()) : null;
+    result = {
+      tone: shut ? 'warn' : 'ok',
+      text: `${nameOf(team.pass)}: ${t('comp_pass_welcome')}${shut ? ` ${t('comp_hr_adults_wait')}` : ''}`
+    };
     team = null;
   }
 
@@ -230,6 +288,18 @@
       {new Date(keysAt).toLocaleTimeString()}
       <button type="button" onclick={loadKeys}>{t('comp_pass_keys_refresh')}</button>
     </p>
+  {/if}
+  {#if closures !== null}
+    <label data-testid="pass-hall">
+      {t('comp_hr_desk_hall')}
+      <select bind:value={hall}>
+        <option value="">{t('comp_hr_desk_door')}</option>
+        {#each halls as h (h.id)}<option value={h.id}>{h.name}</option>{/each}
+      </select>
+    </label>
+    {#if closedNow(closures, hall || null, Date.now())}
+      <p class="result warn" data-testid="pass-hall-shut">{t('comp_hr_desk_shut')}</p>
+    {/if}
   {/if}
   <div class="row" role="group" aria-label={t('comp_pass_direction')}>
     <button type="button" aria-pressed={direction === 'in'} onclick={() => (direction = 'in')}>
@@ -320,7 +390,8 @@
     outline: 2px solid var(--color-accent);
   }
   button,
-  input {
+  input,
+  select {
     min-height: 44px;
     min-width: 44px;
     font: inherit;

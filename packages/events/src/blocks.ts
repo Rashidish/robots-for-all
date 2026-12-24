@@ -1511,6 +1511,136 @@ LIBRARY.push(documentChecklist);
 
 /** The most projects per category the next round takes with a top-N rule (EV-90). */
 export const NEXT_ROUND_LIMITS = { topMin: 1, topMax: 20 } as const;
+// --- Science fair blocks (EV-86), fifth: the table plan (EV-SF-e)
+
+/** The table plan's limits (EV-91; the database checks the same). */
+export const TABLE_PLAN_LIMITS = {
+  halls: 10,
+  rows: 26,
+  tablesPerRow: 60,
+  hallName: 40,
+  widthCm: { min: 30, max: 500, default: 150 },
+  depthCm: { min: 30, max: 300, default: 80 },
+  projectsPerCategory: 999
+} as const;
+/** A category's code in a project ID: 2 to 5 capital letters (ENG). */
+export const CATEGORY_CODE = /^[A-Z]{2,5}$/;
+/** A project's ID: its category's code and its number there, ENG-012. */
+export const projectCode = (category: string, seq: number) =>
+  `${category}-${String(seq).padStart(3, '0')}`;
+/** A row's name: one or two letters, A to Z then AA, AB… */
+export const rowLabel = (i: number): string =>
+  i < 26 ? String.fromCharCode(65 + i) : rowLabel(Math.floor(i / 26) - 1) + rowLabel(i % 26);
+
+const tableRow = z
+  .object({
+    label: z.string().regex(/^[A-Z]{1,2}$/),
+    tables: z.number().int().min(1).max(TABLE_PLAN_LIMITS.tablesPerRow),
+    width_cm: z
+      .number()
+      .int()
+      .min(TABLE_PLAN_LIMITS.widthCm.min)
+      .max(TABLE_PLAN_LIMITS.widthCm.max)
+      .optional(),
+    depth_cm: z
+      .number()
+      .int()
+      .min(TABLE_PLAN_LIMITS.depthCm.min)
+      .max(TABLE_PLAN_LIMITS.depthCm.max)
+      .optional()
+  })
+  .strict();
+
+export const tablePlanSettings = z
+  .object({
+    halls: z
+      .array(
+        z
+          .object({
+            name: z.string().trim().min(1).max(TABLE_PLAN_LIMITS.hallName),
+            rows: z
+              .array(tableRow)
+              .min(1)
+              .max(TABLE_PLAN_LIMITS.rows)
+              .refine((r) => unique(r.map((x) => x.label)), 'each row once')
+          })
+          .strict()
+      )
+      .max(TABLE_PLAN_LIMITS.halls)
+      .refine((h) => unique(h.map((x) => x.name.toLowerCase())), 'each hall once')
+  })
+  .strict();
+
+export const tablePlan = block({
+  id: 'table_plan',
+  version: 1,
+  role: 'event_day',
+  about:
+    'A table plan for the exhibition: each project gets a project ID by category (ENG-012) and a table; the organiser lays out halls, rows and tables (150 × 80 cm unless changed) and places projects by hand or lets the app place them by category; the table and hall show on passes, the big screen and My event.',
+  screens: ['halls, rows and tables (organiser)', 'categories and places (organiser)'],
+  uses: ['organiser', 'big_screen'],
+  children: false,
+  feeds: [],
+  records: ["the event's halls and tables", "each project's category, number and table"],
+  module: 'event_table_plan',
+  requires: ['exhibition'],
+  excludes: [],
+  settings: tablePlanSettings,
+  examples: { halls: [{ name: 'Main hall', rows: [{ label: 'A', tables: 10 }] }] }
+});
+
+LIBRARY.push(tablePlan);
+
+// --- Science fair blocks (EV-86), sixth: the judging-hall rule (EV-SF-f)
+
+/** At most this many judging times, each at most this many hours (EV-92). */
+export const HALL_RULE_LIMITS = { times: 20, hours: 12 } as const;
+
+export const hallRuleSettings = z
+  .object({
+    // Judging times as minutes from the start of the day; the organiser sets the real times.
+    times: z
+      .array(
+        z
+          .object({
+            from: z.number().int().min(0).max(1439),
+            to: z.number().int().min(1).max(1440)
+          })
+          .strict()
+          .refine(
+            (x) => x.to > x.from && x.to - x.from <= HALL_RULE_LIMITS.hours * 60,
+            'ends after it starts, within 12 hours'
+          )
+      )
+      .max(HALL_RULE_LIMITS.times)
+  })
+  .strict();
+
+export const hallRule = block({
+  id: 'hall_rule',
+  version: 1,
+  role: 'event_day',
+  about:
+    'A judging-hall rule: judging times marked learners and judges only, for one hall or every hall; passes for teachers, parents and visitors show the hall closed, and check-in at that hall is refused for them.',
+  screens: ['judging times (organiser)', 'hall closed (passes and desk)'],
+  uses: ['organiser', 'desk'],
+  children: false,
+  feeds: [],
+  records: ["the event's judging times"],
+  module: 'event_hall_rule',
+  requires: ['exhibition'],
+  excludes: [],
+  settings: hallRuleSettings,
+  examples: { times: [{ from: 540, to: 720 }] }
+});
+
+LIBRARY.push(hallRule);
+
+/** Is the pass, of this kind and with these roles, closed out of a learners-and-judges hall? */
+export const closedOut = (kind: string, roles: readonly string[] | null) =>
+  kind === 'ticket' ||
+  (kind === 'staff' && roles !== null && !roles.includes('judge') && !roles.includes('organiser'));
+
 /**
  * Who goes through to the next round (EV-90; migration 0436 checks the same): every project at
  * or above a medal band, or the top N per category, from the earlier round's final marks.

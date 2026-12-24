@@ -552,6 +552,7 @@
           {/if}
           {#if withExhibition.includes(c.id)}
             <p><a href={`exhibition/?c=${c.id}`}>{t('comp_exh_link')}</a></p>
+            <p><a href={`table-plan/?c=${c.id}`}>{t('comp_tp_link')}</a></p>
           {/if}
           {#if withShifts.includes(c.id)}
             <p><a href={`shifts/?c=${c.id}`}>{t('comp_shift_link')}</a></p>
@@ -663,6 +664,7 @@
           <p><a href={`programme/?c=${c.id}`}>{t('comp_prog_link_edit')}</a></p>
           <p><a href={`exhibition/?c=${c.id}`}>{t('comp_exh_link_edit')}</a></p>
           <p><a href={`next-round/?c=${c.id}`}>{t('comp_nr_link')}</a></p>
+          <p><a href={`table-plan/?c=${c.id}`}>{t('comp_tp_link_edit')}</a></p>
           <p><a href={`shifts/?c=${c.id}`}>{t('comp_shift_link_edit')}</a></p>
           <p><a href={`feedback/?c=${c.id}`}>{t('comp_fb_link_edit')}</a></p>
           <p><a href={`impact/?c=${c.id}`}>{t('comp_imp_link_edit')}</a></p>

@@ -770,6 +770,18 @@ export const RPC = new Set([
   'invite_next_round',
   'my_next_round_invites',
   'answer_next_round',
+  // EV-SF-e: the table plan (migration 0440).
+  'table_plan',
+  'save_table_plan_halls',
+  'set_project_category',
+  'place_project',
+  'auto_place_projects',
+  'my_project_tables',
+  // EV-SF-f: the judging-hall rule (migration 0441).
+  'hall_closures',
+  'save_hall_closures',
+  'hall_scans',
+  'my_pass_halls',
   'set_refund_rule',
   'organiser_refund',
   'mark_ticket_refund_done',

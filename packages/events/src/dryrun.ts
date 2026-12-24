@@ -755,7 +755,11 @@ const KNOWN = new Set([
   // The document checklist is ticked at project approval and changes nothing in the day (EV-SF-c1).
   'document_checklist',
   // Next-round invitations follow the published results and change nothing in the day (EV-SF-d1).
-  'next_round'
+  'next_round',
+  // The table plan places projects before the day; the day only shows it (EV-SF-e).
+  'table_plan',
+  // The judging-hall rule refuses some scans at the desk; scores and the order stay (EV-SF-f).
+  'hall_rule'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

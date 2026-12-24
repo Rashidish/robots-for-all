@@ -5,7 +5,8 @@
   // (table, category, my team); then Watch on the organiser's other events, which opens the
   // Follow page with this slot pinned at the top. Asked for every 30 seconds while shown; when the
   // connection drops, the last copy with "as at" (EV-84). Nicknames only; nothing about where
-  // anyone is (EV-85).
+  // anyone is (EV-85). The table plan (EV-91, EV-SF-e): the team's projects with their project
+  // IDs, tables and halls.
   import { onDestroy, onMount } from 'svelte';
   import NextSlotCard from './NextSlotCard.svelte';
   import { noteEventsOn } from '../competitions/events-on';
@@ -22,6 +23,8 @@
     type SlotFilter,
     watchHref
   } from '../competitions/my-event';
+  import { type MyProjectTable, tableName } from '../competitions/table-plan';
+  import { dbCall } from '../competitions/tickets';
 
   interface Props {
     labels: Record<string, string>;
@@ -45,6 +48,7 @@
   let problem = $state('');
   let loaded = $state(false);
   let filter = $state<SlotFilter>(noFilter());
+  let projects = $state<MyProjectTable[]>([]);
 
   const choices = $derived(filterChoices(event?.slots ?? []));
   const shown = $derived(filterSlots(event?.slots ?? [], filter));
@@ -54,6 +58,13 @@
     const got = await loadMyEvent(id, learner.id, learner.token, store(), fetch);
     event = got.event;
     asAt = got.asAt;
+    // Without a connection the last tables stay shown.
+    projects =
+      (await dbCall<MyProjectTable[] | null>(
+        'my_project_tables',
+        { p_comp: id },
+        learner.token
+      ).catch(() => projects)) ?? [];
     // EV-ME-b: with an event on, other pages ask for reminders (the banner, EV-81).
     if (event && asAt === null) noteEventsOn(store(), learner.id, true);
     if (!event) problem = t('learner_my_event_none');
@@ -109,6 +120,19 @@
       onDeck={event.on_deck}
       {asAt}
     />
+    {#if projects.length > 0}
+      <section aria-labelledby="my-event-tables" data-testid="my-event-tables">
+        <h2 id="my-event-tables">{t('learner_my_event_tables')}</h2>
+        <ul class="watch">
+          {#each projects as x (x.code)}
+            <li>
+              <strong>{x.code}</strong>
+              {x.name}: {x.table ? tableName(x.table) : t('learner_my_event_no_table')}
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
     <p class="muted">{t('learner_my_event_no_location')}</p>
 
     <section aria-labelledby="my-event-programme">
