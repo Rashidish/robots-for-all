@@ -449,9 +449,11 @@ import VideoGuide from '../../components/VideoGuide.astro';
         hidden
       />
     )}
-    <p class="kit-link">
-      <a href={localHref(`/kit/?lessons=${lesson.id}`)}>{m.kit_make()}</a>
-    </p>
+    {moduleShown('class_kits') && (
+      <p class="kit-link">
+        <a href={localHref(`/kit/?lessons=${lesson.id}`)}>{m.kit_make()}</a>
+      </p>
+    )}
     {storeOpen && (
       <p class="kit-link" data-kit-link hidden>
         <a href={localHref(`/store/#for=${lesson.id}`)}>{m.store_kit_link()}</a>

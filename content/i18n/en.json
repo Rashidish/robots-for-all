@@ -2077,6 +2077,7 @@
   "kit_title": "Class kit",
   "kit_intro": "Choose one lesson or a term's lessons, say how many learners there are and how many work in a group, then print one shopping list.",
   "kit_make": "Make a class kit",
+  "kit_off": "Class kits are switched off for now. Each lesson's own list of what you need is still on its page.",
   "kit_make_many": "Make a class kit for several lessons",
   "kit_lessons": "Lessons",
   "kit_chosen": "{n} lessons chosen",

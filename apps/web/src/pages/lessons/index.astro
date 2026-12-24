@@ -81,9 +81,11 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
   <section id="for-school" data-way-list="school" aria-label={m.lessons_way_school()}>
     {lessons.length > 0 && <LessonFilters lessons={lessons} machines={machines} />}
     <div class="goto" role="group" aria-label={m.lessons_more_label()}>
-      <a class="go" href={localHref('/kit/')}>
-        {m.kit_make_many()}
-      </a>
+      {moduleShown('class_kits') && (
+        <a class="go" href={localHref('/kit/')}>
+          {m.kit_make_many()}
+        </a>
+      )}
       {moduleShown('junior') && (
         <a class="go" href={localHref('/junior/')}>
           {m.lessons_junior_link()}
@@ -132,9 +134,11 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
       />
       <YouFilters interests={lessons.flatMap((l) => l.data.interests)} />
       <div class="goto" role="group" aria-label={m.lessons_more_label()}>
-        <a class="go" href={localHref('/kit/')}>
-          {m.kit_make_many()}
-        </a>
+        {moduleShown('class_kits') && (
+          <a class="go" href={localHref('/kit/')}>
+            {m.kit_make_many()}
+          </a>
+        )}
         {moduleShown('junior') && (
           <a class="go" href={localHref('/junior/')}>
             {m.lessons_junior_link()}

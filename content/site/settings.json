@@ -57,6 +57,8 @@
     "try_at_home": true,
     "collect": true,
     "course_certificates": true,
-    "competition_views": true
+    "competition_views": true,
+    "where_to_buy": true,
+    "class_kits": true
   }
 }

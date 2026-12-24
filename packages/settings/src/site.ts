@@ -152,7 +152,14 @@ export const FEATURES = [
   'course_certificates',
   // Modules MOD-g4k (§5.8): anonymous view counts of competitions (CPT-6), a sub-switch of the
   // competitions module, on. Off, nothing new is counted; counts already made stay.
-  'competition_views'
+  'competition_views',
+  // Modules MOD-g4o (§5.8): the Where to buy links on lesson, recipe and class kit pages
+  // (robot-parts-next §2.6), the where_to_buy module's platform switch, on. Off, no shop link is
+  // shown; prices and stand-ins stay.
+  'where_to_buy',
+  // Modules MOD-g4o (§5.8): the class kit page /kit/ (robot-parts-next §2.3), the class_kits
+  // module's platform switch, on. Off, the page says so and the links to it go.
+  'class_kits'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

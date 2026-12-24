@@ -70,6 +70,15 @@ describe('the check (MOD-2), in the order of spec §2', () => {
     expect(moduleOn('junior', ctx)).toBe(true);
   });
 
+  it('switches Where to buy and class kits off with their own site switches (MOD-g4o)', () => {
+    const ctx = { platform: sitePlatform({ ...allOn, where_to_buy: false }) };
+    expect(moduleOn('where_to_buy', ctx)).toBe(false);
+    expect(moduleOn('class_kits', ctx)).toBe(true);
+    expect(
+      moduleOn('class_kits', { platform: sitePlatform({ ...allOn, class_kits: false }) })
+    ).toBe(false);
+  });
+
   it("uses the organisation's own setting, else its kind's default", () => {
     const kindOff = (d: ModuleDef, k: string) => !(d.id === 'seasons' && k === 'school');
     expect(moduleStoppedBy('seasons', { orgKind: 'school', kindDefault: kindOff })).toEqual({
