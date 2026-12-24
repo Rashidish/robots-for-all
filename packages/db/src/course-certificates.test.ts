@@ -171,7 +171,7 @@ describe('course certificates (PD-7)', () => {
   });
 });
 
-describe('course certificates as a sub-switch (migration 0422, modules MOD-g4m)', () => {
+describe('course certificates as a sub-switch (migration 0423, modules MOD-g4m)', () => {
   it('off, no new code is made; a code already given is still returned and still checks', async () => {
     await complete(TEACHER);
     const [made] = await code();
