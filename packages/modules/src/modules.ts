@@ -141,7 +141,13 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'core',
     subFeatures: ['robot_world', 'send_to_microbit']
   }),
-  m({ id: 'python', group: 'learning', kind: 'core', dependsOn: ['editor'] }),
+  m({
+    id: 'python',
+    group: 'learning',
+    kind: 'core',
+    dependsOn: ['editor'],
+    subFeatures: ['python_write_build']
+  }),
   m({
     id: 'electronics_lab',
     group: 'learning',

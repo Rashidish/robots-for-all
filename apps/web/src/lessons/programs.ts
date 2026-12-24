@@ -50,3 +50,10 @@ export function starterLink(
   const open = base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   return `/code/#open=${open}${world ? `&world=${world}` : ''}${handInLesson ? `&lesson=${handInLesson}` : ''}${stage ? `&stage=${stage}` : ''}${checks.length ? `&checks=${encodeChecks(checks)}` : ''}${machine ? `&machine=${machine}` : ''}`;
 }
+
+/**
+ * Whether a lesson's starter program opens in the editor (modules MOD-g4y): the Python pathway's
+ * Write and Build stages (3 and 4) are a sub-switch; every other lesson always opens.
+ */
+export const stageOpens = (stage: number | null | undefined, writeBuildOn: boolean): boolean =>
+  (stage ?? 0) < 3 || writeBuildOn;
