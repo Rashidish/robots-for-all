@@ -1,6 +1,6 @@
 # Voice: read-aloud across the platform
 
-> **Version:** 0.16 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-14, planning chat)
+> **Version:** 0.17 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-14, planning chat)
 
 ## 1. Purpose
 
@@ -30,6 +30,17 @@ Many of our learners can't read yet (Grades R–2), read English as a second lan
 | VO-10 | **Never children's voices**: no recording of learners, no cloning anyone but the owner (consent recorded). |
 | VO-11 | **Module switch** (modules spec): Voice on or off for the platform and per organisation, and per library (Junior, lessons, Cyber, parent messages, courses, events). |
 | VO-12 | **Counts only**: plays per file for impact reporting (anonymous, minimum group 10); nothing per learner. |
+
+## 3a. Owner decisions (2026-12-24): natural voices, engines not apps
+
+| ID | Requirement |
+|---|---|
+| VO-13 | **Open engines, not the VoiceStudio app.** No VoiceStudio code (AGPL-3.0) goes into the platform or is served from it. `voice-make` gains more open voice engines, run on our own machine like Kokoro (VO-3); only engines whose code **and model weights** allow commercial use are added (no non-commercial weights), each recorded in the voice register (VO-2) with a short ADR. VoiceStudio may be used on our own machine to try engines and voices, never to make files that ship unless its engine passes this rule. |
+| VO-14 | **Cloned voices:** the owner's voice for English, and **native-speaker adults** for home languages, each with written consent kept in the voice register, withdrawable (files made from a withdrawn voice are taken down). Never a child's voice, never a public figure, never another organisation's voice without its signed consent. Every file stays labelled "voice made with AI" (VO-8). |
+| VO-15 | **Human recordings first** for the content that matters most: safety notes, the Junior voice, Cyber stories and the weekly parent questions, by consenting native-speaker adults (paid or credited); cloned or AI voices fill the rest. |
+| VO-16 | **Voice pilot:** the same five lesson safety notes and one Cyber page made in English (owner's cloned voice), isiZulu, Sesotho and Afrikaans with the best engine that passes VO-13; a native speaker scores each (clear, correct, natural, safe for children); a language that passes goes into Read to me through the normal review (VO-5); one that fails waits for human recordings or the home-language provider. Results recorded in the voice register. |
+| VO-17 | **Event voice:** big-screen call-outs and announcements (event builder EV-94 to EV-96): fixed words as reviewed phrase clips (`content/voice/phrases`: "to table", "you're on deck", halls, numbers 1–100, times), changing words (moderated team nicknames, announcement texts) generated in one batch when registration closes and saved with the event, so the day works offline. No live AI voice per call. |
+| VO-18 | **Organisation voices:** a foundation or event organiser may have its programme narrated, through the same review flow (VO-5), and may use a consenting staff member's cloned voice (signed consent in the voice register, paid extra, priced in the back office). |
 
 ## 4. Where voice is used (in order)
 
@@ -84,3 +95,4 @@ A provider keeping or training on our text (published text only; terms recorded,
 | 0.3 | 2026-12-16 | VO-b2 built: **Save audio** (shown when a page has a recording) fetches every page's recording, the MP3 on phones without Opus, so the service worker keeps them for offline; it says when it's done or that it couldn't save. **Play counts** (VO-12): the first time each page starts reading while the page is open, one play is queued on the phone (`voice/plays.ts`) and sent signed out to `count_voice_plays` (migration 0247, at most 20 at a time, counter limit, a queued play keeps its day up to 2 days back). It adds 1 to `voice_plays` in the impact stats by item (`<kind>.<id>`), voice (recording or phone), language and learner or adult; no event table, nothing about the person or phone. The back office's report builder lists *Read to me plays* (minimum group 10). |
 | 0.2 | 2026-12-16 | VO-b1 built: the **voice module** (core learning, register and migration 0246; site switch `voice`, on), hidden for members of an organisation that switched it off (`apps/web/src/voice/module.ts`: the phone's kept module list, an adult's refreshed when online). The shared player is Cyber's Read to me (`components/ReadAloud.astro`, `read/player.ts`), now with Back 5 seconds (a recording goes back 5 s; the phone's voice starts its paragraph again), Slower and Faster (0.75 and 1.25×, one at a time) and a label for the voice reading the page: the recording's credit and *Voice made with AI*, or *Phone's voice*. The narration file (`content/<kind>/<id>/narration/<lang>.json`) is the voice file format: it now needs `text_hash`, the SHA-256 of the text it reads, whitespace-normalised (`voice/hash.ts`, VO-5); a recording of other words is left off the page and the phone's voice reads it. A page may carry an `mp3` beside its Opus, played where the phone can't play Opus (VO-7). Per-library sub-switches come with each library's voice (VO-c, VO-d). |
 | 0.1 | 2026-12-14 | First draft from the planning chat (owner, 2026-12-14) |
+| 0.17 | 2026-12-24 | Planning, owner 2026-12-24: §3a VO-13 to VO-18, open engines not the VoiceStudio app (commercial-use weights only), cloned voices (owner for English, native-speaker adults for home languages, written consent), human recordings first for key content, the voice pilot, event voice by phrase clips and night-before batches, organisation voices |
