@@ -1507,8 +1507,76 @@ export const documentChecklist = block({
 
 LIBRARY.push(documentChecklist);
 
+// --- Science fair blocks (EV-86), fourth: levels that feed the next one (EV-SF-d1)
+
+/** The most projects per category the next round takes with a top-N rule (EV-90). */
+export const NEXT_ROUND_LIMITS = { topMin: 1, topMax: 20 } as const;
 /**
- * How each listed document is handed in before the event (EV-SF-c2; migration 0434 checks the
+ * Who goes through to the next round (EV-90; migration 0436 checks the same): every project at
+ * or above a medal band, or the top N per category, from the earlier round's final marks.
+ */
+export const nextRoundRule = z.discriminatedUnion('by', [
+  z.object({ by: z.literal('band'), band: z.enum(MEDAL_BANDS) }).strict(),
+  z
+    .object({
+      by: z.literal('top'),
+      n: z.number().int().min(NEXT_ROUND_LIMITS.topMin).max(NEXT_ROUND_LIMITS.topMax)
+    })
+    .strict()
+]);
+export type NextRoundRule = z.infer<typeof nextRoundRule>;
+
+/** The block's settings in the builder: the rule's parts (the band used with by band, N with top). */
+export const nextRoundSettings = z
+  .object({
+    by: z.enum(['band', 'top']),
+    band: z.enum(MEDAL_BANDS),
+    n: z.number().int().min(NEXT_ROUND_LIMITS.topMin).max(NEXT_ROUND_LIMITS.topMax)
+  })
+  .strict();
+
+/**
+ * Whether a project goes through by the rule: its band at or above the rule's band, or its place
+ * within its category at most N (as the database chooses them).
+ */
+export function goesThrough(
+  rule: NextRoundRule,
+  project: { band: MedalBand | null; place: number | null }
+): boolean {
+  if (rule.by === 'band') {
+    return (
+      project.band !== null && MEDAL_BANDS.indexOf(project.band) <= MEDAL_BANDS.indexOf(rule.band)
+    );
+  }
+  return project.place !== null && project.place <= rule.n;
+}
+
+export const nextRound = block({
+  id: 'next_round',
+  version: 1,
+  role: 'results',
+  about:
+    "Levels that feed the next one: the event is a round of a series (school, district, regional). The earlier round's organiser gives a one-time code; the next round's organiser links with it, chooses who goes through (every project at or above a medal band, or the top N per category) and invites them; each class's teacher accepts, which enters the same team and project.",
+  screens: ['rounds (organisers of both rounds)', 'next-round invitations (teachers)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: [
+    'the link between the rounds, with who made and used the code',
+    'the rule',
+    "each invitation: the project's name, category, band and place, and the teacher's answer"
+  ],
+  module: 'event_next_round',
+  requires: ['exhibition'],
+  excludes: [],
+  settings: nextRoundSettings,
+  examples: { by: 'band', band: 'silver', n: 3 }
+});
+
+LIBRARY.push(nextRound);
+
+/**
+ * How each listed document is handed in before the event (EV-SF-c2; migration 0435 checks the
  * same): photos of its pages, the abstract typed in, the plagiarism declaration ticked in the app,
  * or shown on the day only (permission letters and ethics clearance carry adults' names and
  * signatures, so they are never uploaded). The organiser's own documents are photographed.

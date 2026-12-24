@@ -611,6 +611,7 @@
       <p class="muted">{t('comp_mine_none')}</p>
     {/if}
     <p><a href="cohosts/">{t('comp_host_join_link')}</a></p>
+    <p><a href="next-round/">{t('comp_nr_mine_link')}</a></p>
     {#each mine as c (c.id)}
       <section class="card" bind:this={eventEls[c.id]}>
         <h3>{c.name}</h3>
@@ -661,6 +662,7 @@
           <p><a href={`services/?c=${c.id}`}>{t('comp_svc_link')}</a></p>
           <p><a href={`programme/?c=${c.id}`}>{t('comp_prog_link_edit')}</a></p>
           <p><a href={`exhibition/?c=${c.id}`}>{t('comp_exh_link_edit')}</a></p>
+          <p><a href={`next-round/?c=${c.id}`}>{t('comp_nr_link')}</a></p>
           <p><a href={`shifts/?c=${c.id}`}>{t('comp_shift_link_edit')}</a></p>
           <p><a href={`feedback/?c=${c.id}`}>{t('comp_fb_link_edit')}</a></p>
           <p><a href={`impact/?c=${c.id}`}>{t('comp_imp_link_edit')}</a></p>
