@@ -60,6 +60,7 @@
     "competition_views": true,
     "where_to_buy": true,
     "class_kits": true,
-    "sa_sams": true
+    "sa_sams": true,
+    "newsletter_child": true
   }
 }

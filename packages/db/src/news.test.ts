@@ -96,6 +96,32 @@ describe('the News page (NL-0)', () => {
     expect(latest[0]?.at).toBeTruthy();
   });
 
+  it('gives learners nothing while the child edition is switched off (MOD-g4q)', async () => {
+    await issue(
+      '2026-12',
+      'published',
+      edition('December for teachers', []),
+      edition('December for you', [])
+    );
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('newsletter.child_edition', 'platform', false, 'Paused for testing')`
+    );
+    expect(await asLearner(learner, `select title from public.news_issues('en')`)).toEqual([]);
+    const latest = await asLearner<{ at: string | null }>(
+      learner,
+      `select public.news_latest() as at`
+    );
+    expect(latest[0]?.at).toBeNull();
+    expect(await t.as(PARENT, `select title from public.news_issues('en')`)).toEqual([
+      { title: 'December for teachers' }
+    ]);
+    await t.owner(`delete from public.module_sub_values where sub = 'newsletter.child_edition'`);
+    expect(await asLearner(learner, `select title from public.news_issues('en')`)).toEqual([
+      { title: 'December for you' }
+    ]);
+  });
+
   it('is for signed-in people only, and nobody reads the table directly', async () => {
     await expect(t.anon(`select * from public.news_issues('en')`)).rejects.toThrow();
     await expect(t.as(PARENT, `select * from public.newsletter_issues`)).rejects.toThrow();

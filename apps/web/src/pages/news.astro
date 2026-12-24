@@ -9,6 +9,8 @@ import { m, pageLang } from '../i18n';
 import { featureOn } from '../site';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+// Modules MOD-g4q: the child edition is a sub-switch of the newsletter; off, learners are told.
+const childEdition = featureOn('newsletter_child');
 const labels = {
   // Signed out, the same words as Register free to keep going (AP-a2c2).
   ...registerLabels(m),
@@ -23,7 +25,12 @@ const labels = {
 <BaseLayout title={m.news_title()} description={m.news_intro()}>
   <h1>{m.news_title()}</h1>
   {open ? (
-    <div id="news" data-labels={JSON.stringify(labels)} data-lang={pageLang()}>
+    <div
+      id="news"
+      data-labels={JSON.stringify(labels)}
+      data-lang={pageLang()}
+      data-child-edition={childEdition ? 'on' : 'off'}
+    >
       <p>{m.news_loading()}</p>
     </div>
   ) : (
@@ -36,10 +43,11 @@ const labels = {
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const lang = target.dataset['lang'] ?? 'en';
+    const childEdition = target.dataset['childEdition'] !== 'off';
     void Promise.all([import('svelte'), import('../components/News.svelte')]).then(
       ([{ mount }, { default: News }]) => {
         target.replaceChildren();
-        mount(News, { target, props: { labels, lang } });
+        mount(News, { target, props: { labels, lang, childEdition } });
       }
     );
   }
