@@ -2,7 +2,8 @@
   // Competitions CPT-4 (spec CP-7, CP-8): the judge app. Open it once with a connection; the
   // competition and its teams stay on the phone, and scores are kept until the database has them,
   // so a venue without internet works. The judge picks the team, times the run (or scores the
-  // showcase), adds penalties and saves. The database checks every rule again.
+  // showcase), adds penalties and saves. The database checks every rule again. With an
+  // exhibition, judges score its projects here too (EV-SF-b2).
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
   import {
@@ -30,6 +31,7 @@
   import MissionSheet from './MissionSheet.svelte';
   import { scoreSheet, sheetFor } from '../../../../packages/events/src/scoring';
   import JudgeInterviews from './JudgeInterviews.svelte';
+  import ProjectJudging from './ProjectJudging.svelte';
   import RemoteBuildView from './RemoteBuildView.svelte';
   import RoleGate from './RoleGate.svelte';
   import TimingGate from './TimingGate.svelte';
@@ -225,6 +227,8 @@
     {#if message}<p role="status">{message}</p>{/if}
 
     <JudgeInterviews id={event.id} {labels} />
+    <!-- An exhibition's projects, scored with the event's rubric (EV-88, EV-SF-b2). -->
+    <ProjectJudging id={event.id} {labels} />
 
     <RoleGate
       id={event.id}
