@@ -5,7 +5,7 @@
   // (score_stand), so a hall without internet works. The database checks every rule again: the
   // judge, the ranges, and that results are neither locked nor published. With the document
   // checklist (EV-89, EV-SF-c1) the judge sees which documents the project brought, as ticked at
-  // project approval.
+  // project approval, and which it handed in before the event with its abstract (EV-SF-c2).
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
   import {
@@ -57,6 +57,11 @@
     ex?.docs_on && ex.documents?.length && chosen?.docs
       ? documentSummary(ex.documents, chosen.docs)
       : null
+  );
+  // EV-SF-c2: the documents the project handed in before the event (pages are opened on the
+  // exhibition; the abstract is read here).
+  const handedDocs = $derived(
+    ex?.docs_on && chosen?.handed ? (ex.documents ?? []).filter((d) => chosen.handed?.[d.id]) : []
   );
   const total = $derived(
     ex
@@ -192,6 +197,15 @@
                 .join(' · ')}
             </p>
           {/if}
+          {#if handedDocs.length}
+            <p data-testid="pj-handed">
+              {t('comp_doc_handed_count')}: {handedDocs.map((d) => documentName(t, d)).join(', ')}
+            </p>
+            {#each handedDocs as d (d.id)}
+              {@const abstract = chosen.handed?.[d.id]?.abstract}
+              {#if abstract}<blockquote class="abstract">{abstract}</blockquote>{/if}
+            {/each}
+          {/if}
           {#each ex.criteria as c (c.id)}
             <label for={`pj-${c.id}`}>{c.name} (0–{c.max_points})</label>
             <input
@@ -270,5 +284,10 @@
   .big {
     font-size: 1.25rem;
     min-height: 64px;
+  }
+  .abstract {
+    margin: 0.5rem 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 </style>

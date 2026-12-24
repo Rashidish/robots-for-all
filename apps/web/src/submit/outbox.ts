@@ -71,6 +71,8 @@ export interface HandIn {
   challenge?: string;
   /** A remote build challenge's team (SUB-4d2): sent to hand_in_competition. */
   team?: string;
+  /** One of a project's documents for an event (EV-SF-c2): sent to hand_in_stand_document. */
+  document?: StandDocument;
   /** Why the database last refused this school task or challenge, kept to show the learner. */
   refused?: string;
   /** The lesson; empty for a school task without one. */
@@ -82,6 +84,16 @@ export interface HandIn {
   textSent: boolean;
   /** Positions of files the files service has. */
   filesSent: number[];
+}
+
+/** A project's document handed in before an event (EV-89): its pages are the hand-in's files. */
+export interface StandDocument {
+  stand: string;
+  document: string;
+  /** The abstract's words, for the abstract only. */
+  abstract: string | null;
+  /** The plagiarism declaration ticked, for the declaration only. */
+  declared: boolean | null;
 }
 
 export interface HandInStore {
@@ -144,73 +156,87 @@ export async function sendHandIns(
           p_items: h.items,
           p_files: h.files.length
         };
-        const res = h.team
-          ? await doFetch('/db/rest/v1/rpc/hand_in_competition', {
+        const res = h.document
+          ? await doFetch('/db/rest/v1/rpc/hand_in_stand_document', {
               method: 'POST',
               headers: json(token),
               body: JSON.stringify({
                 p_id: h.id,
-                p_team: h.team,
+                p_stand: h.document.stand,
+                p_document: h.document.document,
                 p_recorded_at: h.recorded_at,
-                p_items: h.items,
+                p_abstract: h.document.abstract,
+                p_declared: h.document.declared,
                 p_files: h.files.length
               })
             })
-          : h.challenge
-            ? await doFetch('/db/rest/v1/rpc/hand_in_challenge', {
+          : h.team
+            ? await doFetch('/db/rest/v1/rpc/hand_in_competition', {
                 method: 'POST',
                 headers: json(token),
                 body: JSON.stringify({
                   p_id: h.id,
-                  p_challenge: h.challenge,
-                  p_recorded_at: h.recorded_at
+                  p_team: h.team,
+                  p_recorded_at: h.recorded_at,
+                  p_items: h.items,
+                  p_files: h.files.length
                 })
               })
-            : h.allocation && h.collect
-              ? await doFetch('/db/rest/v1/rpc/collect_task', {
+            : h.challenge
+              ? await doFetch('/db/rest/v1/rpc/hand_in_challenge', {
                   method: 'POST',
                   headers: json(token),
                   body: JSON.stringify({
                     p_id: h.id,
-                    p_allocation: h.allocation,
-                    p_learners: h.collect.learner_ids,
-                    p_recorded_at: h.recorded_at,
-                    p_built_working: h.collect.built_working,
-                    p_items: h.items,
-                    p_files: h.files.length
+                    p_challenge: h.challenge,
+                    p_recorded_at: h.recorded_at
                   })
                 })
-              : h.allocation
-                ? await doFetch('/db/rest/v1/rpc/hand_in_task', {
+              : h.allocation && h.collect
+                ? await doFetch('/db/rest/v1/rpc/collect_task', {
                     method: 'POST',
                     headers: json(token),
                     body: JSON.stringify({
                       p_id: h.id,
                       p_allocation: h.allocation,
+                      p_learners: h.collect.learner_ids,
                       p_recorded_at: h.recorded_at,
+                      p_built_working: h.collect.built_working,
                       p_items: h.items,
                       p_files: h.files.length
                     })
                   })
-                : h.collect
-                  ? await doFetch('/db/rest/v1/rpc/collect_hand_in', {
+                : h.allocation
+                  ? await doFetch('/db/rest/v1/rpc/hand_in_task', {
                       method: 'POST',
                       headers: json(token),
                       body: JSON.stringify({
-                        ...common,
-                        p_class: h.collect.class_id,
-                        p_learners: h.collect.learner_ids,
-                        p_built_working: h.collect.built_working
+                        p_id: h.id,
+                        p_allocation: h.allocation,
+                        p_recorded_at: h.recorded_at,
+                        p_items: h.items,
+                        p_files: h.files.length
                       })
                     })
-                  : await doFetch('/db/rest/v1/rpc/hand_in', {
-                      method: 'POST',
-                      headers: json(token),
-                      body: JSON.stringify(common)
-                    });
+                  : h.collect
+                    ? await doFetch('/db/rest/v1/rpc/collect_hand_in', {
+                        method: 'POST',
+                        headers: json(token),
+                        body: JSON.stringify({
+                          ...common,
+                          p_class: h.collect.class_id,
+                          p_learners: h.collect.learner_ids,
+                          p_built_working: h.collect.built_working
+                        })
+                      })
+                    : await doFetch('/db/rest/v1/rpc/hand_in', {
+                        method: 'POST',
+                        headers: json(token),
+                        body: JSON.stringify(common)
+                      });
         if (res.status === 401 || res.status === 403)
           return { sent, left: waiting.length - sent, signedOut: true, full: false };
-        if ((h.allocation || h.challenge || h.team) && res.status === 400) {
+        if ((h.allocation || h.challenge || h.team || h.document) && res.status === 400) {
           h.refused = refusal(await res.text());
           await store.put(h);
           continue;
