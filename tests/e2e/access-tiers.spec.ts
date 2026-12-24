@@ -67,6 +67,43 @@ test("the 6th lesson's slides, answer sheet and Try at home ask too (AP-a2a)", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
 
+test("a lesson's printable sheets follow its tries; a registered adult prints them (AP-b5a)", async ({
+  page
+}) => {
+  const lessons = await lessonLinks(page);
+  const sheetOf = async (lesson: string) => {
+    await page.goto(lesson);
+    const hrefs = await page
+      .locator('a[href^="/templates/"]')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    return hrefs.find((h) => /^\/templates\/[^/]+\/[^/]+\/$/.test(h));
+  };
+  let first: string | undefined;
+  for (const l of lessons.slice(0, 5)) if (!first) first = await sheetOf(l);
+  let past: string | undefined;
+  for (const l of lessons.slice(5)) if (!past) past = await sheetOf(l);
+  expect(first).toBeTruthy();
+  expect(past).toBeTruthy();
+
+  await page.goto(first ?? '/');
+  await expect(page.locator('img.sheet')).toBeVisible();
+  await expect(page.getByTestId('try-gate')).toHaveCount(0);
+
+  await page.goto(past ?? '/');
+  await expect(page.getByTestId('try-gate')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('img.sheet')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Print template' })).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+
+  await page.evaluate(() =>
+    localStorage.setItem('rfa-session', JSON.stringify({ userId: 'u-adult' }))
+  );
+  await page.goto(past ?? '/');
+  await expect(page.locator('img.sheet')).toBeVisible();
+  await expect(page.getByTestId('try-gate')).toBeHidden();
+});
+
 test("a course's 6th module asks; its first five open (AP-a2a)", async ({ page }) => {
   await page.goto('/courses/crr-foundation/');
   const hrefs = await page
