@@ -34,7 +34,7 @@ interface Row {
   official: boolean;
   award_kind?: string | null;
   award_name?: string | null;
-  /** The team's project band from its final mark (event builder EV-87, migration 0417). */
+  /** The team's project band from its final mark (event builder EV-87, migration 0418). */
   medal_band?: string | null;
 }
 

@@ -1,4 +1,4 @@
-// Medal bands on certificates (migration 0417; event builder EV-87, EV-88, EV-SF-b3): a learner's
+// Medal bands on certificates (migration 0418; event builder EV-87, EV-88, EV-SF-b3): a learner's
 // competition certificate carries their team's project band from its final mark, once the
 // exhibition's results are published; the code keeps the band that was printed.
 import { beforeEach, describe, expect, it } from 'vitest';
