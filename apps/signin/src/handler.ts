@@ -11,6 +11,9 @@
 //   POST /signin/as      {learner}  "Learn as <child>" on a parent's own phone, or a personal
 //                                   learner's own session (family spec FF-4, FP-4): with the
 //                                   adult's own session; the database checks they're the guardian
+//   POST /signin/forgot  {class_code, learner} | {robot_name} | {picture_name}   *I forgot*
+//                                   (access AP-16, migration 0414): each parent and teacher gets a
+//                                   one-tap reset notice; the same answer whoever was found
 // Limits: 5 wrong PINs lock the learner for 5 minutes (database); per address, per class or name
 // and per device rate limits here (access AP-13). Each sign-in body may carry `device`, the phone's
 // random id; a learner signing in on a new one sends their parents a notice (AP-c3a, migration
@@ -143,7 +146,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       '/signin/card',
       '/signin/as',
       '/signin/robot',
-      '/signin/pictures'
+      '/signin/pictures',
+      '/signin/forgot'
     ].includes(pathname)
   ) {
     return reply(404, { message: 'not found' });
@@ -158,6 +162,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   if (pathname === '/signin/as') return learnAs(request, body, env, deps);
   if (pathname === '/signin/robot') return byName(request, body, env, deps, BY_ROBOT);
   if (pathname === '/signin/pictures') return byName(request, body, env, deps, BY_PICTURES);
+  if (pathname === '/signin/forgot') return forgot(request, body, env, deps);
   const code = typeof body['class_code'] === 'string' ? body['class_code'].replace(/\s/g, '') : '';
   if (!CODE.test(code)) return reply(400, { message: 'class code' });
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
@@ -367,8 +372,16 @@ async function byName(
   const rows = await rpc<SignInRow[]>(env, deps, kind.lookup, { [kind.param]: name });
   if (rows === null) return reply(502, { message: 'try again' });
   const row = rows[0];
-  // The same answer as a wrong PIN, so a name can't be tested on its own.
-  if (!row) return reply(401, { message: 'wrong name or pin' });
+  // The same answer as a wrong PIN, so a name can't be tested on its own; counted for the spike
+  // alert like a wrong PIN (AP-c3b), never who.
+  if (!row) {
+    try {
+      await rpc(env, deps, 'count_learner_sign_in_failure', {});
+    } catch {
+      // Counting is best effort.
+    }
+    return reply(401, { message: 'wrong name or pin' });
+  }
   if (row.locked_until && Date.parse(row.locked_until) > deps.now()) {
     return reply(423, { message: 'locked', until: row.locked_until });
   }
@@ -393,4 +406,63 @@ async function byName(
     expires_at: session.expiresAt,
     learner: { id: row.learner_id, nickname: row.nickname, avatar: row.avatar }
   });
+}
+
+/**
+ * *I forgot* (AP-16): the learner is found as for a sign-in (class code and nickname, robot name or
+ * picture name) under the same limits, and the database tells each parent and teacher, at most once
+ * a day per learner. The answer is the same whether or not anyone was found or told, so it can't be
+ * used to test names.
+ */
+async function forgot(
+  request: Request,
+  body: Record<string, unknown>,
+  env: Env,
+  deps: Deps
+): Promise<Response> {
+  const text = (k: string) => (typeof body[k] === 'string' ? (body[k] as string).trim() : '');
+  const code = text('class_code').replace(/\s/g, '');
+  const learner = text('learner');
+  let lookup: { fn: string; args: Record<string, unknown>; key: string };
+  if (code && CODE.test(code) && UUID.test(learner)) {
+    lookup = {
+      fn: 'learner_for_sign_in',
+      args: { p_class_code: code, p_learner: learner },
+      key: `c:${code.toUpperCase()}`
+    };
+  } else if (BY_ROBOT.shape.test(text('robot_name'))) {
+    const name = text('robot_name');
+    lookup = {
+      fn: BY_ROBOT.lookup,
+      args: { [BY_ROBOT.param]: name },
+      key: `r:${name.toLowerCase()}`
+    };
+  } else if (BY_PICTURES.shape.test(text('picture_name'))) {
+    const name = text('picture_name');
+    lookup = {
+      fn: BY_PICTURES.lookup,
+      args: { [BY_PICTURES.param]: name },
+      key: `p:${name.toLowerCase()}`
+    };
+  } else {
+    return reply(400, { message: 'who forgot' });
+  }
+  const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  for (const [limiter, key] of [
+    [env.BY_ADDRESS, `a:${address}`],
+    [env.BY_CLASS, lookup.key]
+  ] as const) {
+    if (limiter && !(await limiter.limit({ key })).success) {
+      return reply(429, { message: 'too many tries' });
+    }
+  }
+  if (!(await deviceAllowed(env, body))) return reply(429, { message: 'too many tries' });
+  const rows = await rpc<SignInRow[]>(env, deps, lookup.fn, lookup.args);
+  if (rows === null) return reply(502, { message: 'try again' });
+  const row = rows[0];
+  if (row) {
+    const told = await rpc<boolean>(env, deps, 'forgot_learner_pin', { p_learner: row.learner_id });
+    if (told === null) return reply(502, { message: 'try again' });
+  }
+  return reply(202, { message: 'told' });
 }

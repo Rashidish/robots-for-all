@@ -82,6 +82,20 @@
       busy = false;
     }
   }
+  // AP-c4: the one-tap Reset for a learner who forgot their picture PIN.
+  async function resetPin(ask: number | null) {
+    if (ask === null) return;
+    error = '';
+    busy = true;
+    try {
+      await client.rpc('reset_pin_for_ask', { p_ask: ask });
+      await load();
+    } catch {
+      error = t('account_error');
+    } finally {
+      busy = false;
+    }
+  }
   const when = (at: string) => at.slice(0, 10);
 </script>
 
@@ -103,10 +117,29 @@
       <ul class="list">
         {#each box.messages as m (m.id)}
           <li class:unread={!m.read && !m.done}>
-            <strong>{t('account_staff_inbox_low_title')}</strong>
+            <strong>
+              {t(
+                m.kind === 'pin_forgotten'
+                  ? 'account_staff_inbox_pin_title'
+                  : 'account_staff_inbox_low_title'
+              )}
+            </strong>
             <span>{messageText(m, labels)}</span>
             <span class="muted">{m.organisation} · {when(m.at)}</span>
-            {#if m.done}
+            {#if m.kind === 'pin_forgotten'}
+              {#if m.done || m.pin_ask === null}
+                <span class="muted">{t('account_staff_inbox_pin_done')}</span>
+              {:else}
+                <button
+                  type="button"
+                  class="button"
+                  disabled={busy || offline}
+                  onclick={() => resetPin(m.pin_ask)}
+                >
+                  {t('account_staff_inbox_pin_reset')}
+                </button>
+              {/if}
+            {:else if m.done}
               <span class="muted">{t('account_staff_inbox_done')}</span>
             {:else}
               <a href="/inventory/">{t('account_staff_inbox_open')}</a>

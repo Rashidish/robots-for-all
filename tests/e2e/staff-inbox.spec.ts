@@ -98,3 +98,64 @@ test('an admin sees what is running low, marks it read and keeps the inbox offli
   await expect(inbox).toContainText('Glue sticks (Cupboard 2)');
   await expect(inbox.getByRole('status')).toContainText("You're offline");
 });
+
+// Access and profile AP-c4: a learner tapped *I forgot*; their teacher resets with one tap.
+test('a teacher resets a learner’s forgotten pictures with one tap', async ({ page }) => {
+  let open = true;
+  const resets: unknown[] = [];
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token);
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const body = route.request().postData() ? route.request().postDataJSON() : null;
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    switch (url.pathname) {
+      case '/db/auth/v1/user':
+        return reply({ id: 'u1', factors: [] });
+      case '/db/rest/v1/rpc/my_staff_messages':
+        return reply({
+          staff: true,
+          messages: [
+            {
+              id: 9,
+              kind: 'pin_forgotten',
+              at: '2026-12-24T08:00:00Z',
+              read: false,
+              done: !open,
+              organisation: 'Sizwe Primary',
+              organisation_id: 'o1',
+              nickname: 'Thandi R',
+              class: 'Grade 4B',
+              pin_ask: open ? 3 : null
+            }
+          ]
+        });
+      case '/db/rest/v1/rpc/my_staff_notice_email':
+        return reply({ running_low: false });
+      case '/db/rest/v1/rpc/reset_pin_for_ask':
+        resets.push(body);
+        open = false;
+        return reply(true);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+  await page.goto('/account/');
+  const inbox = page.getByTestId('staff-inbox');
+  await expect(inbox).toContainText('Forgot their pictures');
+  await expect(inbox).toContainText('Thandi R (Grade 4B) can’t remember their picture PIN.');
+  await inbox.getByRole('button', { name: 'Reset their pictures' }).click();
+  await expect.poll(() => resets).toEqual([{ p_ask: 3 }]);
+  await expect(inbox).toContainText('Done: their pictures were reset, or they remembered them.');
+  await expect(inbox.getByRole('button', { name: 'Reset their pictures' })).toHaveCount(0);
+});

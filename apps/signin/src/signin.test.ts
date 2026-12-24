@@ -52,6 +52,10 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     case 'learner_device_seen':
       if (deviceFails) return new Response('{}', { status: 500 });
       return Response.json(true);
+    case 'forgot_learner_pin':
+      return Response.json(true);
+    case 'count_learner_sign_in_failure':
+      return new Response(null, { status: 204 });
     case 'record_pin_attempt':
       if (body['p_ok']) failures = 0;
       else failures += 1;
@@ -309,6 +313,9 @@ describe('the sign-in service', () => {
     const unknown = await post('/signin/robot', { robot_name: 'Zebra-0001', pin });
     expect([wrong.status, unknown.status]).toEqual([401, 401]);
     expect(await wrong.json()).toEqual(await unknown.json());
+    // The unknown name is counted for the spike alert (AP-c3b), with nothing about who.
+    const counted = calls.filter((c) => c.fn === 'count_learner_sign_in_failure');
+    expect(counted).toEqual([{ fn: 'count_learner_sign_in_failure', body: {} }]);
     for (const bad of [{ robot_name: 'Rhino', pin }, { robot_name: 'Rhino-4721', pin: [1] }, {}])
       expect((await post('/signin/robot', bad)).status).toBe(400);
   });
@@ -431,5 +438,33 @@ describe('the sign-in service', () => {
       (await post('/signin/roster', { class_code: 'bcdfgh' }, { ...env, BY_DEVICE: byDevice }))
         .status
     ).toBe(200);
+  });
+
+  it('I forgot: finds the learner as a sign-in does and tells their adults (AP-c4)', async () => {
+    const asked = () => calls.filter((c) => c.fn === 'forgot_learner_pin').map((c) => c.body);
+    const byCode = await post('/signin/forgot', { class_code: 'bcdfgh', learner: LEARNER });
+    expect(byCode.status).toBe(202);
+    expect(asked()).toEqual([{ p_learner: LEARNER }]);
+    expect((await post('/signin/forgot', { robot_name: 'Rhino-4721' })).status).toBe(202);
+    expect((await post('/signin/forgot', { picture_name: 'owl-frog-0042' })).status).toBe(202);
+    expect(asked()).toHaveLength(3);
+    // Nobody found: the same answer, and nobody is told.
+    const unknown = await post('/signin/forgot', { robot_name: 'Zebra-0001' });
+    expect(unknown.status).toBe(202);
+    expect(await unknown.json()).toEqual(await byCode.json());
+    expect(asked()).toHaveLength(3);
+    for (const bad of [{}, { robot_name: 'Rhino' }, { class_code: 'bcdfgh', learner: 'x' }])
+      expect((await post('/signin/forgot', bad)).status).toBe(400);
+  });
+
+  it('I forgot is rate-limited like a sign-in', async () => {
+    const no: RateLimiter = { limit: () => Promise.resolve({ success: false }) };
+    const res = await post(
+      '/signin/forgot',
+      { robot_name: 'Rhino-4721' },
+      { ...env, BY_ADDRESS: no }
+    );
+    expect(res.status).toBe(429);
+    expect(calls.some((c) => c.fn === 'forgot_learner_pin')).toBe(false);
   });
 });

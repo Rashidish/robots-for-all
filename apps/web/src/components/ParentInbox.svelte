@@ -205,6 +205,24 @@
           {:else}
             <p class="body">{t('parent_slot_unknown')}</p>
           {/if}
+        {:else if msg.kind === 'pin_forgotten'}
+          <!-- AP-c4: the child tapped I forgot; one tap resets while the ask is open. -->
+          <p class="body">
+            {fill('parent_pin_forgotten_message', { nickname: msg.nickname ?? '' })}
+          </p>
+          {#if msg.pin_ask !== null && msg.pin_ask !== undefined}
+            <button
+              type="button"
+              class="button"
+              disabled={busy || offline}
+              onclick={() => act('reset_pin_for_ask', { p_ask: msg.pin_ask })}
+            >
+              {t('parent_pin_forgotten_reset')}
+            </button>
+            <p class="muted">{t('parent_pin_forgotten_after')}</p>
+          {:else}
+            <p class="muted">{t('parent_pin_forgotten_done')}</p>
+          {/if}
         {:else if msg.kind === 'live'}
           <!-- LS-7c2: the body is only the start time (South African time); nothing else. -->
           <p class="body">{t('parent_live_message')} {msg.body}</p>

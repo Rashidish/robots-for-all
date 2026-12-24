@@ -1,4 +1,5 @@
 <script lang="ts">
+  // AP-c4: *I forgot my pictures* on the PIN step tells the learner's parents and teachers.
   // Learner sign-in on a shared phone (M5 step 5a, ADR-0013): "Who's using this phone?" lists
   // learners already signed in here; anyone else types the class code, taps their nickname and
   // their four secret pictures. The first time (or after a reset) they choose the pictures and
@@ -201,6 +202,26 @@
     else message = t('learner_error');
   }
 
+  /** *I forgot* (AP-c4): the parents and teachers get a one-tap reset; the same answer for all. */
+  const forgot = () =>
+    run(async () => {
+      const who =
+        byName === 'robot'
+          ? { robot_name: robotName.trim() }
+          : byName === 'pictures'
+            ? { picture_name: pictureName() }
+            : { class_code: cleanCode(code), learner: chosen?.learner_id };
+      const r = await call<unknown>('forgot', who);
+      pin = [];
+      message = t(
+        r.status === 202
+          ? 'learner_forgot_sent'
+          : r.status === 429
+            ? 'learner_slow_down'
+            : 'learner_error'
+      );
+    });
+
   /** Back to choosing who: the nickname list, the robot name box or the picture name. */
   const back = () => {
     pin = [];
@@ -402,6 +423,9 @@
     <button type="button" class="button" onclick={back}>
       {t('learner_back')}
     </button>
+    <button type="button" class="plain" disabled={busy} onclick={forgot}>
+      {t('learner_forgot')}
+    </button>
   {:else}
     <h2>
       {#if chosen}<span aria-hidden="true">{emoji(chosen.avatar)}</span>
@@ -441,6 +465,11 @@
       <button type="button" class="plain" onclick={back}>
         {t('learner_not_me')}
       </button>
+      {#if step === 'pin'}
+        <button type="button" class="plain" disabled={busy} onclick={forgot}>
+          {t('learner_forgot')}
+        </button>
+      {/if}
     </p>
   {/if}
   {#if message}<p class="message" role="status">{message}</p>{/if}

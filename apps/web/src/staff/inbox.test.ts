@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { itemName, messageText, parseKept, unread, type StaffMessage } from './inbox';
+import { itemName, messageText, parseKept, unread, type RunningLowMessage } from './inbox';
 
 const labels = {
   account_staff_inbox_low: '{name}: {n} left, reorder at {level}.',
   account_staff_inbox_place: '{name} ({at})',
-  part_aa_battery_name: 'AA battery'
+  part_aa_battery_name: 'AA battery',
+  account_staff_inbox_pin: '{nickname} ({class}) can’t remember their picture PIN.'
 };
-const msg = (over: Partial<StaffMessage> = {}): StaffMessage => ({
+const msg = (over: Partial<RunningLowMessage> = {}): RunningLowMessage => ({
   id: 1,
   kind: 'running_low',
   at: '2026-12-23T08:00:00Z',
@@ -34,6 +35,19 @@ describe('staff inbox words (IN-4a)', () => {
     expect(itemName(item, labels)).toBe('AA battery');
     expect(messageText(msg({ item }), labels)).toBe('AA battery: 2 left, reorder at 5.');
     expect(itemName({ ...item, part: 'no-such-part' }, labels)).toBe('no-such-part');
+  });
+  it('names a learner who forgot their picture PIN, with the class when there is one (AP-c4)', () => {
+    const pin = {
+      ...msg(),
+      kind: 'pin_forgotten' as const,
+      nickname: 'Thandi R',
+      class: 'Grade 4B',
+      pin_ask: 7
+    };
+    expect(messageText(pin, labels)).toBe('Thandi R (Grade 4B) can’t remember their picture PIN.');
+    expect(messageText({ ...pin, class: null }, labels)).toBe(
+      'Thandi R can’t remember their picture PIN.'
+    );
   });
   it('counts only unread messages that are still open', () => {
     expect(unread([msg(), msg({ id: 2, read: true }), msg({ id: 3, done: true })])).toBe(1);
