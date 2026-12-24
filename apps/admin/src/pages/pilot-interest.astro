@@ -1,0 +1,134 @@
+---
+// Pilot interest (docs/specs/pilot-interest.md PI-3, PI-4; migration 0428): the adults who sent
+// the Be a 2027 pilot form on /pilot/. Owners only. The form takes details only while the
+// pilot_interest legal switch is on. Nothing is emailed: the owner replies from here. Each entry
+// is kept 12 months from the last contact (Mark contacted starts the 12 months again), then the
+// daily job deletes it; Delete removes one at once, on request or as spam. Entries are shown as
+// plain text, never as links.
+import Admin from '../layouts/Admin.astro';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const id = String(form.get('id') ?? '');
+  const { error: e } =
+    action === 'delete'
+      ? await supabase.rpc('delete_pilot_interest', { p_id: id })
+      : await supabase.rpc('set_pilot_interest_contacted', { p_id: id });
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else notice = action === 'delete' ? 'Deleted.' : 'Contact recorded: kept 12 more months.';
+}
+
+interface Entry {
+  id: string;
+  created_at: string;
+  name: string;
+  organisation: string;
+  role: string;
+  email: string;
+  kind: string;
+  pilot: string;
+  province: string;
+  country: string | null;
+  last_contact_at: string;
+}
+const KIND: Record<string, string> = {
+  school: 'School',
+  club: 'Club',
+  foundation: 'Foundation or NGO',
+  event_organiser: 'Event organiser',
+  other: 'Other'
+};
+const { data, error: readError } = await supabase.rpc('pilot_interest_view');
+const entries = (data as Entry[] | null) ?? [];
+const when = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+const deletes = (iso: string) => {
+  const d = new Date(iso);
+  d.setMonth(d.getMonth() + 12);
+  return when(d.toISOString());
+};
+---
+
+<Admin title="Pilot interest">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Adults who sent <q>Be a 2027 pilot</q> on <code>/pilot/</code>. The form takes details only
+    while the <a href="/legal-switches/">legal switch</a>
+    <code>pilot_interest</code> is on. Reply to each one yourself, then mark them contacted: each
+    entry is deleted 12 months after the last contact. Delete one at once when someone asks, or when
+    it is spam. Counts by kind and province are in Reports (<em>Pilot interest</em>).
+  </p>
+
+  <h2>Entries</h2>
+  {entries.length === 0 ? (
+    <p>No entries.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Sent</th>
+            <th scope="col">Person</th>
+            <th scope="col">Organisation</th>
+            <th scope="col">Pilot</th>
+            <th scope="col">Where</th>
+            <th scope="col">Kept until</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((e) => (
+            <tr>
+              <td>{when(e.created_at)}</td>
+              <td>
+                {e.name}, {e.role}
+                <br />
+                {e.email}
+              </td>
+              <td>
+                {e.organisation}
+                <br />
+                {KIND[e.kind] ?? e.kind}
+              </td>
+              <td>{e.pilot}</td>
+              <td>{e.province === 'outside' ? e.country : e.province}</td>
+              <td>{deletes(e.last_contact_at)}</td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="id" value={e.id} />
+                  <button type="submit" name="action" value="contacted">
+                    Mark contacted
+                  </button>
+                </form>
+                <form method="post">
+                  <input type="hidden" name="id" value={e.id} />
+                  <button type="submit" name="action" value="delete">
+                    Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>

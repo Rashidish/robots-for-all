@@ -606,6 +606,15 @@ export const MEASURES: readonly Measure[] = [
     splits: ['kind'],
     counting: 'month'
   },
+  // Pilot interest PI-5 (migration 0428): adults who sent the Be a 2027 pilot form, counts only.
+  {
+    id: 'pilot_interest',
+    label: 'Pilot interest',
+    definition:
+      'Be a 2027 pilot forms sent, on the day sent, by kind of organisation (Kind: school, club, foundation, event organiser, other), what they’d pilot (Lesson: lessons, events or both) and province (none from outside South Africa). Counts stay after the entries are deleted.',
+    splits: ['kind', 'item', 'province'],
+    counting: 'sum'
+  },
   // Newsletter NL-10 (migration 0141). Subscribers carry no province, gender or age band: they are
   // counted by channel, section and language only.
   {
