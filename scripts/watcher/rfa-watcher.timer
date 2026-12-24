@@ -1,0 +1,11 @@
+# Starts the outside watcher every minute (RS-29, docs/watcher.md).
+[Unit]
+Description=Robots For All outside watcher, every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
