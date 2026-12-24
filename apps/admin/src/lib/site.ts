@@ -89,6 +89,10 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Parents share a badge on its public page /badge/ (MOD-g4g; off, the page and the Share button go and the server refuses; existing shares come back when it is on again)',
   project_remix:
     'Make my own version of a community project (MOD-g4h; off, the remix buttons go and the server marks nothing new as a remix; credits already given stay)',
+  weekly_question:
+    'The weekly question to parents (MOD-g4i; off, the notify service writes no new weekly question and the parent account says so; badge notices and other messages still go)',
+  try_at_home:
+    'Try at home pages for families (MOD-g4j; off, /home/<lesson>/ says so, the lesson, Cyber talk kit and inbox links go and the server takes no Home builder tick)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

@@ -12,6 +12,7 @@
     PARENT_NOTICE_VERSION,
     type ParentSettings
   } from '../account/parent';
+  import { badgeSwitchOn } from '../account/badge-switches';
 
   interface Props {
     client: AccountClient;
@@ -20,6 +21,9 @@
   }
   let { client, labels, initial }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  // MOD-g4i: the weekly question is a sub-switch of parent engagement (site switch
+  // weekly_question); off, nothing new is asked, and the channels still carry other messages.
+  const weeklyOn = badgeSwitchOn('weekly-question');
 
   // An adult with only a phone number (AP-b4b2b) has no email to choose; their own number is
   // offered for WhatsApp or SMS.
@@ -79,6 +83,7 @@
 <section class="parent-channels" aria-labelledby={`pc-title-${uid}`}>
   <h2 id={`pc-title-${uid}`}>{t('parent_channels_title')}</h2>
   <p>{t('parent_channels_about')}</p>
+  {#if !weeklyOn}<p class="muted" data-testid="weekly-off">{t('parent_weekly_off')}</p>{/if}
   <form onsubmit={save}>
     <fieldset>
       <legend>{t('parent_channels_legend')}</legend>

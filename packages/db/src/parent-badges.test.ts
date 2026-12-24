@@ -247,6 +247,24 @@ describe('parent badges (PE-18)', () => {
     expect(await shared()).toEqual([{ badge_id: 'home-builder' }]);
   });
 
+  it('takes no Home builder tick while Try at home is off, and keeps the badge (MOD-g4j)', async () => {
+    await t.as(PARENT, `select public.parent_home_built('p1-crank-01')`);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('parent_engagement.try_at_home', 'platform', false, 'Try at home paused for testing')`
+    );
+    await expect(t.as(PARENT, `select public.parent_home_built('p2-lockbox-01')`)).rejects.toThrow(
+      /switched off/
+    );
+    expect((await mine()).home_builds).toBe(1);
+    expect(await ids()).toContain('home-builder');
+    await t.owner(
+      `delete from public.module_sub_values where sub = 'parent_engagement.try_at_home'`
+    );
+    await t.as(PARENT, `select public.parent_home_built('p2-lockbox-01')`);
+    expect((await mine()).home_builds).toBe(2);
+  });
+
   it('the child sees their grown-up’s badges, never a name; tables stay closed', async () => {
     await t.as(PARENT, `select public.parent_home_built('p1-crank-01')`);
     await t.as(PARENT, `select public.parent_badge_share('home-builder', 'Thandi')`);

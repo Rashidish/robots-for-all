@@ -14,6 +14,7 @@
   import RoomVoiceAsks from './RoomVoiceAsks.svelte';
   import type { Speaker } from '../junior/one-voice';
   import { voiceOffForMe } from '../voice/module';
+  import { badgeSwitchOn } from '../account/badge-switches';
   import { hasClip, weeklySpeaker, type WeeklyVoice } from '../voice/weekly-voice';
 
   interface Props {
@@ -30,6 +31,8 @@
   const KEY = 'rfa-parent-inbox';
   const REPLIES: Reply[] = ['did_it', 'not_yet', 'help'];
   const prefix = lang === 'en' ? '' : `/${lang}`;
+  // MOD-g4j: Try at home is a sub-switch of parent engagement; off, the link goes.
+  const tryAtHome = badgeSwitchOn('try-at-home');
 
   let messages = $state<ParentMessage[] | null>(null);
   let offline = $state(false);
@@ -245,7 +248,7 @@
             </p>
           {/if}
         {/if}
-        {#if msg.lesson_id}
+        {#if msg.lesson_id && tryAtHome}
           <p><a href={`${prefix}/home/${msg.lesson_id}/`}>{t('parent_try_link')}</a></p>
         {/if}
         {#if msg.kind === 'question'}

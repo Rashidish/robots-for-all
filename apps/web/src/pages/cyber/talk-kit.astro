@@ -9,6 +9,7 @@ import { localLesson } from '../../lessons/translations';
 import { TALK_STEPS, talkSessions } from '../../cyber/talk-kit';
 import { getTopics } from '../../topics/load';
 import { localTopic } from '../../topics/translations';
+import { featureOn } from '../../site';
 
 const lang = pageLang();
 const lessons = await getLessons();
@@ -81,8 +82,13 @@ const stepWords = {
         </dd>
         <dt>{m.cyber_talk_step_do()}</dt>
         <dd>
-          <a href={localHref(`/home/${s.lesson}/`)}>{m.cyber_talk_try_home()}</a>
-          {' · '}
+          {/* Modules MOD-g4j: Try at home is a sub-switch of parent engagement. */}
+          {featureOn('try_at_home') && (
+            <>
+              <a href={localHref(`/home/${s.lesson}/`)}>{m.cyber_talk_try_home()}</a>
+              {' · '}
+            </>
+          )}
           <a href={localHref(`/lessons/${s.lesson}/`)}>{m.cyber_talk_lesson()}</a>
         </dd>
       </dl>

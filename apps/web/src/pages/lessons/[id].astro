@@ -304,7 +304,8 @@ import VideoGuide from '../../components/VideoGuide.astro';
         {m.lesson_answer_sheet_link()}
       </a>
     )}
-    {hasHome(local.steps) && (
+    {/* Modules MOD-g4j: Try at home is a sub-switch of parent engagement (try_at_home). */}
+    {hasHome(local.steps) && featureOn('try_at_home') && (
       <a class="button" href={localHref(`/home/${lesson.id}/`)} data-offline>
         {m.lesson_home_link()}
       </a>
