@@ -746,6 +746,7 @@
   "lesson_code_microbit": "Try it on the on-screen micro:bit first, then send it to a real micro:bit if you have one.",
   "lesson_code_microbit_motor": "Try it on the on-screen micro:bit first. To make a real robot move you need a micro:bit, a motor driver board and a battery pack for the motor.",
   "lesson_open_in_editor": "Open the starter program in the code editor",
+  "lesson_python_stage_off": "The Write and Build stages of the Python pathway are switched off for now, so this lesson doesn't open in the code editor. You can still read it, and your saved programs stay in My programs.",
   "lesson_basics_note": "New to coding? Do Microcontroller basics first: it shows what a robot's brain does. You can still do this lesson now:",
   "lesson_basics_done_button": "I've finished Microcontroller basics",
   "lesson_basics_done_saved": "Saved on this device. Coding lessons won't remind you about it again.",

@@ -33,7 +33,7 @@ import PrintButton from '../../components/PrintButton.astro';
 import TaughtThis from '../../components/TaughtThis.astro';
 import LessonCheck from '../../components/LessonCheck.astro';
 import { findTemplate, templateFile, templatePage } from '../../templates/load';
-import { starterLink } from '../../lessons/programs';
+import { stageOpens, starterLink } from '../../lessons/programs';
 import { localHref, m, pageLang } from '../../i18n';
 import { localLesson, localTitles } from '../../lessons/translations';
 import { getLessons, type LessonEntry } from '../../lessons/load';
@@ -117,6 +117,8 @@ const starter = data.starter_program
     )
   : undefined;
 const withdrawnHere = isOff('lesson', lesson.id);
+// Modules MOD-g4y: the Python pathway's Write and Build stages (3 and 4) are a sub-switch.
+const stageOff = !stageOpens(data.stage, featureOn('python_write_build'));
 // "Parts in this robot" (machines FR-6, electronics EL-5): mechanical parts first, then electronic
 // ones, each only when its topic is visible in this build.
 const partsOf = async (kind: TopicKind, ids: readonly string[]) => {
@@ -568,11 +570,15 @@ import VideoGuide from '../../components/VideoGuide.astro';
             })}
           </p>
         )}
-        <p>
-          <a class="button" href={localHref(starter)}>
-            {m.lesson_open_in_editor()}
-          </a>
-        </p>
+        {stageOff ? (
+          <p data-testid="python-stage-off">{m.lesson_python_stage_off()}</p>
+        ) : (
+          <p>
+            <a class="button" href={localHref(starter)}>
+              {m.lesson_open_in_editor()}
+            </a>
+          </p>
+        )}
       </section>
     )}
 
