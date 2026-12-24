@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.75 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
+> **Version:** 5.76 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -341,6 +341,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B611 | **Pilot interest page** (PILOT-1): on a low-cost phone at 360 px, light and dark mode, open `/pilot/`: the heading *Be a 2027 pilot*, two lines on what a pilot gets and the form fit without sideways scroll. With the `pilot_interest` legal switch off the form says it isn't taking details and gives info@robotsforall.org.za; in a test environment with it on, send one (try *Outside South Africa*, which asks for the country) and find it in the back office's *Pilot interest*, mark it contacted and delete it. Check the form with a screen reader: every field reads its label, the consent tick reads its sentence and the hidden honeypot field is never read or reached. |
 | B612 | **Email through the mailbox host** (EMAIL-a, ADR-0021): once the settings and the password are in (`docs/deploy.md` §11), on staging send a test issue of the newsletter to your own address. Does it arrive in the inbox (not spam) from the sending mailbox, as plain text with the right subject, no tracking and working links? Check the headers show the host's DKIM signature passing. Then send five at once and count: no more than a twelfth of the hourly limit goes in the first five minutes. | |
 | B613 | **The district email on staging** (EMAIL-a, ASM-3b): as a test principal, ask a district agreement with your own address as the official. Does the email arrive within five minutes with the `/district/#…` link, does the link open the agreement page, and after agreeing does the reminder stop? Change the password to a wrong one for a run: is nothing sent and the email tried again once it's right? | |
+| B614 | **Documents handed in before the event** (EV-SF-c2; a Grade 7 team on a cheap Android phone, and the organiser): from Me, open *Hand in your project's documents*. Photograph two pages of the journal: are faces blurred, is the photo readable enough for a judge, and is the note about surnames and signatures clear? Type an abstract near 250 words: does the count keep up? Tick the declaration. Is it clear that permission letters come on the day? With flight mode on, hand one in: is it sent when the connection returns? As the organiser, open the pages beside the ticks: are they readable at 360 px? |
 | B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
@@ -841,6 +842,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.72 | 2026-12-24 | B608: judging projects without internet (EV-SF-b2) |
 | 5.73 | 2026-12-24 | B609: medal bands on certificates (EV-SF-b3) |
 | 5.74 | 2026-12-24 | B610: document checklist at project approval (EV-SF-c1) |
+| 5.76 | 2026-12-24 | B614: documents handed in before the event (EV-SF-c2) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
 | 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |
