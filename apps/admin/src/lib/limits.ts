@@ -110,6 +110,8 @@ export const SUB_HELP: Record<string, string> = {
     'Ask for control and Pass in Build together rooms (BT-7, MOD-g4v), read for the platform, a kind, the organisation and the class. Off, whoever drives keeps driving until they leave; a teacher, coach or parent can still take control.',
   'build_together.family_circles':
     'Build together rooms in family groups (MOD-g4w), read for the platform, the family kind and the family. Off, the family has no circle, the database refuses its rooms and open ones end at the next check; nothing is deleted.',
+  'live_sessions.hand_raise':
+    "Learners raising a hand in a live help session (live sessions FR-12, MOD-g4x), read for the platform, a kind and the session's organisation. Off, the Raise my hand button goes, the database refuses a new raised hand and the coach's list is empty; lowering a hand still works and Q&A carries on.",
   'community_projects.remixing':
     'Make my own version of a community project, credited to the original (MOD-g4h). Off, nothing new is marked as a remix; credits already given stay.',
   'inventory.consumable_alerts':

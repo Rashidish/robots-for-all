@@ -186,7 +186,11 @@ export const FEATURES = [
   // class; the site switch is the platform's and hides the buttons.
   'room_pictures',
   'room_swap',
-  'family_rooms'
+  'family_rooms',
+  // Modules MOD-g4x (§5.8): learners raising a hand in a live help session (live sessions FR-12),
+  // a sub-switch of the live sessions module, on. The database reads it for the session's
+  // organisation too; off, the Raise my hand button goes and the coach's raised hands are empty.
+  'live_hand'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

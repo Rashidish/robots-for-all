@@ -9,11 +9,13 @@
   import type { Room, RemoteTrack, RemoteTrackPublication } from 'livekit-client';
   import { moduleNotice, myModules } from '../account/modules';
   import { whoEnters } from '../competitions/entrant';
+  import { featureOn } from '../site';
   import {
     ask,
     coachMain,
     dataSaverDefault,
     estimates,
+    handOn,
     join,
     joinable,
     leave,
@@ -129,6 +131,8 @@
   let tracks = $state<Record<string, RemoteTrack>>({});
   let needsTap = $state(false);
   let hand = $state(false);
+  /** Raising a hand is a sub-switch (modules MOD-g4x): the site's switch, then the session's. */
+  let handAllowed = $state(featureOn('live_hand'));
   let list = $state<Question[]>([]);
   let draft = $state('');
   let news = $state('');
@@ -198,6 +202,7 @@
     if (/isn't open/.test(error)) return t('live_not_open');
     if (/wait a moment/.test(error)) return t('live_wait_moment');
     if (/most questions/.test(error)) return t('live_too_many');
+    if (/raising a hand is switched off/.test(error)) return t('live_hand_off');
     return t('live_problem');
   }
 
@@ -405,6 +410,10 @@
       }
     }, 1000);
     if (isLearner && token && current) {
+      if (handAllowed) {
+        const on = await handOn(fetch, token, current.id);
+        if (on.ok) handAllowed = on.value;
+      }
       const h = await myHand(fetch, token, current.id);
       if (h.ok) hand = h.value;
       await refreshQuestions();
@@ -740,11 +749,15 @@
       </p>
     {/if}
     {#if isLearner}
-      <p>
-        <button type="button" aria-pressed={hand} onclick={() => void toggleHand()}>
-          {hand ? t('live_lower_hand') : t('live_raise_hand')}
-        </button>
-      </p>
+      {#if handAllowed || hand}
+        <p>
+          <button type="button" aria-pressed={hand} onclick={() => void toggleHand()}>
+            {hand ? t('live_lower_hand') : t('live_raise_hand')}
+          </button>
+        </p>
+      {:else}
+        <p class="note">{t('live_hand_off')}</p>
+      {/if}
       <form class="ask" onsubmit={(e) => void send(e)}>
         <label for="live-question">{t('live_question_label')}</label>
         <textarea id="live-question" rows="2" maxlength={MAX_QUESTION} bind:value={draft}

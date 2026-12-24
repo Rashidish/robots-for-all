@@ -142,6 +142,37 @@ describe('live hands and questions (LS-3a)', () => {
     expect(await t.as(TEACHER, `select * from public.live_hands($1)`, [id])).toEqual([]);
   });
 
+  it('takes no raised hand while raising a hand is switched off, still lowering one (MOD-g4x)', async () => {
+    const { id } = await start();
+    await t.as(TEACHER, `select public.live_admit($1, null)`, [id]);
+    await asLearner(thandi, `select public.live_hand($1, true)`, [id]);
+    expect(await asLearner(thandi, `select public.live_hand_on($1) as on`, [id])).toEqual([
+      { on: true }
+    ]);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, organisation_id, is_on, reason)
+       values ('live_sessions.hand_raise', 'organisation', $1, false, 'Q&A only this term')`,
+      [org]
+    );
+    expect(await asLearner(sipho, `select public.live_hand_on($1) as on`, [id])).toEqual([
+      { on: false }
+    ]);
+    await expect(asLearner(sipho, `select public.live_hand($1, true)`, [id])).rejects.toThrow(
+      /raising a hand is switched off/
+    );
+    expect(await t.as(TEACHER, `select * from public.live_hands($1)`, [id])).toEqual([]);
+    await t.owner(`update public.live_people set hand_changed_at = now() - interval '1 minute'`);
+    await asLearner(thandi, `select public.live_hand($1, false)`, [id]);
+    expect(await asLearner(thandi, `select public.live_my_hand($1) as up`, [id])).toEqual([
+      { up: false }
+    ]);
+    await t.owner(`delete from public.module_sub_values where sub = 'live_sessions.hand_raise'`);
+    await asLearner(sipho, `select public.live_hand($1, true)`, [id]);
+    expect(
+      await t.as<{ name: string }>(TEACHER, `select name from public.live_hands($1)`, [id])
+    ).toEqual([{ name: 'Sipho M' }]);
+  });
+
   it('shows questions to the coach, and to the group only once shown, without the asker', async () => {
     const { id } = await start();
     await t.as(TEACHER, `select public.live_admit($1, null)`, [id]);

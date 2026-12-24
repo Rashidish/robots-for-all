@@ -816,6 +816,7 @@ export const RPC = new Set([
   'live_leave',
   'live_hand',
   'live_my_hand',
+  'live_hand_on',
   'live_ask',
   'live_questions_for',
   // The coach studio (LS-4a; migrations 0236 to 0238): scheduling, the waiting room, people,
