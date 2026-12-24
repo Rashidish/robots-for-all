@@ -494,18 +494,22 @@ sent and every email stays queued for the next run.
    isn't marked as spam.
 2. In `apps/notify/wrangler.jsonc` set `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_FROM`,
    `EMAIL_HOURLY_LIMIT` (and `EMAIL_SMTP_USER` only if the login name isn't the sender address).
-3. The password, as a secret (from `apps/notify`): `npx wrangler secret put EMAIL_SMTP_PASSWORD`.
+3. The password, as a secret (from `apps/notify`): `npx wrangler secret put EMAIL_SMTP_PASSWORD`. For parents'
+   emails (EMAIL-b), also a random secret that signs their answer and unsubscribe links:
+   `openssl rand -base64 32 | npx wrangler secret put EMAIL_LINK_SECRET` (changing it breaks the links in
+   emails already sent; without it parents' emails fall back to their next channel).
 4. On staging, send a test issue of the newsletter to yourself, then ask a district agreement for a test
-   school with your own address (people checks B612 and B613 in `docs/test-plan.md`).
+   school with your own address (people checks B612, B613 and B616 in `docs/test-plan.md`).
 
 Each run sends at most a twelfth of the hourly limit (the rest wait five minutes), over one session; the
 daily 17:00 run sends none itself, as a five-minute run starts in the same minute. An address the server
 refuses for good is skipped; a login refused or a server not answering stops email for that run only.
 Nothing about the emails is logged. A bulk sending service can replace this later if the limit is too low.
 
-SMS is not set up until the owner chooses a provider (ADR-0021), and a parent's email channel waits for its
-buttons as links (EMAIL-b); messages for those channels fall back to the parent's next channel, then the
-in-app inbox. Logs are off: they would hold numbers.
+A parent's email over the run's share of the limit stays queued for the next run; with many parents on email
+the weekly questions may take a few runs to go out. SMS is not set up until the owner chooses a provider
+(ADR-0021); its messages fall back to the parent's next channel, then the in-app inbox. Logs are off: they
+would hold numbers.
 
 ### 12. The files service (submissions S1, ADR-0023)
 A small **Cloudflare Worker** (`robots-for-all-files`, `apps/files`) answers `robotsforall.org.za/files/*`.
