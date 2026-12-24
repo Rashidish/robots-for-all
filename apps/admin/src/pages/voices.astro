@@ -66,10 +66,11 @@ if (Astro.request.method === 'POST') {
   )}
   <p>
     Every voice that reads on the site is listed here with its licence. A voice can make files only
-    once its licence is recorded and allows commercial redistribution. Piper, XTTS and F5-TTS wait
-    until their licences allow it. Never a child's voice: a person's recording needs the reader
-    confirmed as an adult, and only the owner's own voice may be cloned, with their consent
-    recorded.
+    once its licence is recorded and allows commercial redistribution, for the engine's code and its
+    weights (ADR-0031). Piper, XTTS, F5-TTS and Meta's MMS voices wait until their licences allow
+    it; VoiceStudio is only for trying voices on your own machine. Never a child's voice: a person's
+    recording needs the reader confirmed as an adult, and only the owner's own voice may be cloned,
+    with their consent recorded.
   </p>
   {view && (
     <>

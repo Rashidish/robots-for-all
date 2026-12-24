@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.26 (draft) · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail
+> **Version:** 1.27 (draft) · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -329,7 +329,7 @@ translate: npm run translation-hash -- <lesson, topic or map id>   # translated_
 sheets:    npm run build && npm run sheet-codes   # after changing a lesson: keep its new sheet code
 safety:    ANTHROPIC_API_KEY=... npm run helper-safety -- <model> [adult prompt] [child prompt]   # the helper's safety test set, live
 calibrate: ANTHROPIC_API_KEY=... npm run library-calibrate -- --photos <folder> [--record]   # the library judge's calibration set, live (PL-22)
-voice:     npm run voice-make -- --kind <cyber|machines|electronics|lessons|home|weekly|courses> --id <topic or lesson> --voice <voice> --credit "…" [--pronunciations <list.json>]   # Read to me files, own machine only (VO-a2)
+voice:     npm run voice-make -- --kind <cyber|machines|electronics|lessons|home|weekly|courses> --id <topic or lesson> --voice <voice> --credit "…" [--engine <kokoro|chatterbox>] [--sample <consented.wav>] [--pronunciations <list.json>]   # Read to me files, own machine only (VO-a2; engines ADR-0031)
 load:      LOAD_TARGET=<staging> LOAD_CONFIRM=<its host> npm run load-test -- <scenario>   # load test, never the live site (RS-1, docs/load-tests.md)
 ```
 Always commit `package-lock.json` changes; CI installs with `npm ci` and fails if it is out of date.
@@ -491,3 +491,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.24 | 2026-12-19 | Lesson format: `family` (family projects, learn your way LW-18): a younger and an older role in the same build; translations carry their words |
 | 1.25 | 2026-12-21 | §9.11: the queue check (QUEUE-1, `scripts/queue.test.ts`): CI fails when an unticked item leaves `docs/next.md` without being ticked or named as removed |
 | 1.26 | 2026-12-22 | Logged from the planning chat (#739): §3 "Build together" line, children's voice only with their own parent's yes for each session (parents accountable, listening muted); §7 "Build together voice" line, no teacher role. BT-D built (migrations 0375–0377) |
+| 1.27 | 2026-12-24 | Commands: `voice-make --engine` names an engine from `scripts/voice-make/engines.ts` (code and weights allow commercial use; Kokoro, Chatterbox) and `--sample` a consented adult's voice (voice VO-P1, ADR-0031) |

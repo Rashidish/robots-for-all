@@ -14,7 +14,9 @@
 // text's hash. The file says `reviewed_by: null`, so it stays off the site until a person listens
 // to it all (VO-5).
 //
-// The voice is any command (--engine, default the Kokoro helper beside this file) that reads
+// The voice is one of the engines listed in engines.ts (--engine, default kokoro; ADR-0031): only
+// engines whose code and weights allow commercial use (VO-13). `--sample <wav>` gives a cloning
+// engine a consented adult's voice (VO-14). Each engine's helper beside this file reads
 // {"text","voice","lang","wav"} as JSON on stdin, writes the WAV to "wav" and prints
 // {"words":[{"text","start"}]} on stdout.
 import { spawnSync } from 'node:child_process';
@@ -35,6 +37,7 @@ import { HOME_STEP } from '../../apps/web/src/lessons/steps.ts';
 import { homeMarkdown, homeVoiceText, markdownSections } from '../../apps/web/src/voice/home.ts';
 import { lessonVoiceText } from '../../apps/web/src/voice/lesson.ts';
 import { voiceText } from '../../apps/web/src/voice/text.ts';
+import { engineCommand, engineFor, ENGINES } from './engines.ts';
 import { pageStarts, pagesOf, spokenWords, type Pronunciation, type Timed } from './plan.ts';
 
 /**
@@ -295,17 +298,27 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       voice: { type: 'string' },
       credit: { type: 'string' },
       pronunciations: { type: 'string' },
-      engine: { type: 'string' }
+      engine: { type: 'string' },
+      sample: { type: 'string' }
     }
   });
   try {
+    if (values.engine === 'help') {
+      for (const e of ENGINES) {
+        console.log(`${e.id}: ${e.about}. Code ${e.code.name}, weights ${e.weights.name}.`);
+      }
+      process.exit(0);
+    }
     if (!values.voice) throw new Error('--voice is required (a voice from the register)');
     const list = values.pronunciations
       ? readPronunciations(JSON.parse(readFileSync(values.pronunciations, 'utf8')))
       : [];
-    const engine = values.engine
-      ? values.engine.split(/\s+/).filter(Boolean)
-      : ['python3', join(import.meta.dirname, 'kokoro_say.py')];
+    if (values.sample && !existsSync(values.sample)) throw new Error(`${values.sample} is missing`);
+    const engine = engineCommand(
+      engineFor(values.engine ?? 'kokoro', values.lang ?? 'en'),
+      import.meta.dirname,
+      values.sample
+    );
     const common = {
       root: join(import.meta.dirname, '..', '..'),
       lang: values.lang ?? 'en',
