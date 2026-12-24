@@ -1,4 +1,4 @@
-// Event builder EV-89 (EV-SF-c2; migration 0430): a learner hands in their project's documents
+// Event builder EV-89 (EV-SF-c2; migration 0431): a learner hands in their project's documents
 // before the event from Me (pages as photos, the abstract typed in, the declaration ticked;
 // permission letters shown on the day only), and the organiser sees them beside the ticks at
 // project approval. /db/ and /files/ are faked; the database checks every rule (packages/db

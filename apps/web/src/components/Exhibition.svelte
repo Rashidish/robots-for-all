@@ -11,7 +11,7 @@
   // head judge moderates and locks. The document checklist (EV-89, EV-SF-c1; migration 0421):
   // the organiser picks the documents each project brings; the organiser and judges tick each
   // present, missing or not needed at project approval, beside what each project handed in before
-  // the event (EV-SF-c2; migration 0430).
+  // the event (EV-SF-c2; migration 0431).
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {

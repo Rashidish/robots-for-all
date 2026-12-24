@@ -1,4 +1,4 @@
-// A project's documents handed in before the event (migration 0430; event builder EV-89,
+// A project's documents handed in before the event (migration 0431; event builder EV-89,
 // EV-SF-c2): a team member hands in pages, the abstract or the declaration through the submission
 // kit; permission letters and ethics clearance are shown on the day only; the organiser and judges
 // see the latest hand-in of each document beside the ticks, nobody else does.
