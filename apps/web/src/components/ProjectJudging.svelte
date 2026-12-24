@@ -3,10 +3,17 @@
   // with an exhibition picks a project and scores it with the event's rubric. The projects and
   // rubric are kept on the phone and each project's scores wait there until the database has them
   // (score_stand), so a hall without internet works. The database checks every rule again: the
-  // judge, the ranges, and that results are neither locked nor published.
+  // judge, the ranges, and that results are neither locked nor published. With the document
+  // checklist (EV-89, EV-SF-c1) the judge sees which documents the project brought, as ticked at
+  // project approval.
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
-  import { type Exhibition, maxMark } from '../competitions/exhibition';
+  import {
+    documentName,
+    documentSummary,
+    type Exhibition,
+    maxMark
+  } from '../competitions/exhibition';
   import {
     dropStandScore,
     judgeable,
@@ -46,6 +53,11 @@
   let busy = $state(false);
 
   const chosen = $derived(ex?.stands.find((s) => s.id === stand) ?? null);
+  const docs = $derived(
+    ex?.docs_on && ex.documents?.length && chosen?.docs
+      ? documentSummary(ex.documents, chosen.docs)
+      : null
+  );
   const total = $derived(
     ex
       ? ex.criteria.reduce((n, c) => {
@@ -167,6 +179,19 @@
         <form onsubmit={save}>
           <h4>{chosen.name}</h4>
           {#if chosen.about}<p>{chosen.about}</p>{/if}
+          {#if docs}
+            <p data-testid="pj-docs">
+              {[
+                `${t('comp_doc_summary')}: ${docs.present} / ${docs.needed}`,
+                docs.missing.length
+                  ? `${t('comp_doc_missing_list')}: ${docs.missing.map((d) => documentName(t, d)).join(', ')}`
+                  : '',
+                docs.unchecked ? `${docs.unchecked} ${t('comp_doc_waiting')}` : ''
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          {/if}
           {#each ex.criteria as c (c.id)}
             <label for={`pj-${c.id}`}>{c.name} (0–{c.max_points})</label>
             <input

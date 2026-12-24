@@ -294,6 +294,13 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     dependsOn: ['competitions']
   }),
+  // EV-SF-c1: the document checklist (EV-89, migration 0421).
+  m({
+    id: 'event_document_checklist',
+    group: 'competitions',
+    kind: 'addon',
+    dependsOn: ['competitions']
+  }),
   // EV-k3b: the volunteer shifts block (migration 0297).
   m({ id: 'event_shifts', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-k3c: the feedback survey block (migration 0298).

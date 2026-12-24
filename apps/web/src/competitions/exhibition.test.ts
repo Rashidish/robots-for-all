@@ -3,6 +3,11 @@ import {
   bandForm,
   bandsPayload,
   byBand,
+  documentForm,
+  documentName,
+  documentsPayload,
+  documentSummary,
+  type EventDocument,
   maxMark,
   mayVoteFor,
   moderationPayload,
@@ -159,5 +164,58 @@ describe('the project rubric on the exhibition (EV-88)', () => {
       ['Moderated up', 1],
       ['High mark', 2]
     ]);
+  });
+});
+
+describe('the document checklist (EV-89)', () => {
+  const docs: EventDocument[] = [
+    { id: 'd1', kind: 'journal', name: null, where_needed: false },
+    { id: 'd2', kind: 'ethics', name: null, where_needed: true },
+    { id: 'd3', kind: null, name: 'Logbook photos', where_needed: false }
+  ];
+
+  it('starts from the seven listed documents, permission and ethics where needed', () => {
+    const form = documentForm([]);
+    expect(form).toHaveLength(7);
+    expect(form.every((r) => r.on)).toBe(true);
+    expect(form.filter((r) => r.where_needed).map((r) => r.kind)).toEqual(['permission', 'ethics']);
+    expect(documentsPayload(form)).toHaveLength(7);
+  });
+
+  it("keeps the event's choice and its own documents", () => {
+    const form = documentForm(docs);
+    expect(form.filter((r) => r.on).map((r) => r.kind ?? r.name)).toEqual([
+      'journal',
+      'ethics',
+      'Logbook photos'
+    ]);
+    expect(documentsPayload(form)).toEqual([
+      { kind: 'journal', where_needed: false },
+      { kind: 'ethics', where_needed: true },
+      { name: 'Logbook photos', where_needed: false }
+    ]);
+    const twice = [
+      ...form,
+      { kind: null, name: ' logbook PHOTOS ', on: true, where_needed: false }
+    ];
+    expect(documentsPayload(twice)).toBeNull();
+    expect(documentsPayload([{ kind: null, name: 'x', on: true, where_needed: false }])).toBeNull();
+    const many = Array.from({ length: 13 }, (_, i) => ({
+      kind: null,
+      name: `Doc ${i}`,
+      on: true,
+      where_needed: false
+    }));
+    expect(documentsPayload(many)).toBeNull();
+  });
+
+  it('names and sums up a project’s documents', () => {
+    const t = (k: string) => `[${k}]`;
+    expect(documentName(t, docs[0] as EventDocument)).toBe('[comp_doc_k_journal]');
+    expect(documentName(t, docs[2] as EventDocument)).toBe('Logbook photos');
+    const sum = documentSummary(docs, { d1: 'present', d2: 'not_needed' });
+    expect(sum).toMatchObject({ present: 1, needed: 2, unchecked: 1 });
+    expect(documentSummary(docs, { d3: 'missing' }).missing.map((d) => d.id)).toEqual(['d3']);
+    expect(documentSummary(docs, null).unchecked).toBe(3);
   });
 });

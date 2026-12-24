@@ -74,6 +74,7 @@ export const MODULE_LABELS: Record<string, string> = {
   event_exhibition: 'Events: exhibition',
   event_medal_bands: 'Events: medal bands',
   event_project_rubric: 'Events: project judging rubric',
+  event_document_checklist: 'Events: document checklist',
   event_shifts: 'Events: volunteer shifts',
   event_feedback: 'Events: feedback survey',
   event_impact: 'Events: post-event impact report',

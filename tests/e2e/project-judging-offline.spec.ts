@@ -103,3 +103,40 @@ test('a judge scores a project offline; it is sent when back online', async ({ p
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+test('a judge sees which documents a project brought (EV-SF-c1)', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  const withDocs = {
+    ...exhibition,
+    docs_on: true,
+    documents: [
+      { id: 'd1', kind: 'journal', name: null, where_needed: false },
+      { id: 'd2', kind: 'abstract', name: null, where_needed: false },
+      { id: 'd3', kind: 'ethics', name: null, where_needed: true }
+    ],
+    stands: [
+      {
+        ...stand('s1', 'Solar oven', 'Hall A'),
+        docs: { d1: 'present', d2: 'missing', d3: 'not_needed' }
+      }
+    ]
+  };
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.pathname === '/db/rest/v1/rpc/judge_competition') return reply([event]);
+    if (url.pathname === '/db/rest/v1/rpc/exhibition') return reply(withDocs);
+    return route.fulfill({ status: 404, body: '{}' });
+  });
+  await page.goto(`/competitions/judge/?c=${ID}`);
+  await page.getByRole('button', { name: /Solar oven/ }).click();
+  await expect(page.getByTestId('pj-docs')).toHaveText(
+    'Documents: 1 / 2 · Missing: Abstract (at most 250 words)'
+  );
+});

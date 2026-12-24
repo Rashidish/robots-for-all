@@ -8,13 +8,19 @@
   // the organiser sets the bands on the final mark and whether results show bands only. The
   // project rubric (EV-88, EV-SF-b1; migration 0412): the organiser starts from the template or
   // their own criteria and weighs them, and chooses the judges' average or moderated marks; the
-  // head judge moderates and locks.
+  // head judge moderates and locks. The document checklist (EV-89, EV-SF-c1; migration 0421):
+  // the organiser picks the documents each project brings; the organiser and judges tick each
+  // present, missing or not needed at project approval.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
     bandForm,
     bandsPayload,
     byBand,
+    documentForm,
+    documentName,
+    documentsPayload,
+    type EventDocument,
     type Exhibition,
     maxMark,
     mayVoteFor,
@@ -53,6 +59,8 @@
   let weights = $state<Record<string, string>>({});
   let mode = $state<'average' | 'moderated'>('average');
   let moderation = $state<Record<string, string>>({});
+  let docForm = $state(documentForm([]));
+  let ownDoc = $state('');
 
   const top = $derived(ranked(ex?.stands ?? []));
   const choice = $derived(peoplesChoice(ex?.stands ?? []));
@@ -81,6 +89,7 @@
         ])
       );
       mode = e.rubric_mode ?? 'average';
+      docForm = documentForm(e.documents ?? []);
       moderation = Object.fromEntries(
         e.stands.map((s) => [
           s.id,
@@ -197,6 +206,38 @@
     );
   }
 
+  async function saveDocs() {
+    const p = documentsPayload(docForm);
+    if (!p) {
+      error = t('comp_doc_bad');
+      return;
+    }
+    await run(
+      () => client.rpc('save_document_checklist', { p_comp: id, p_items: p }),
+      t('comp_doc_saved')
+    );
+  }
+
+  function addOwnDoc(e: SubmitEvent) {
+    e.preventDefault();
+    const name = ownDoc.trim();
+    if (!name) return;
+    docForm = [...docForm, { kind: null, name, on: true, where_needed: false }];
+    ownDoc = '';
+  }
+
+  async function tickDoc(stand: string, d: EventDocument, state: string) {
+    await run(
+      () =>
+        client.rpc('tick_stand_document', {
+          p_stand: stand,
+          p_document: d.id,
+          p_state: state || null
+        }),
+      t('comp_doc_ticked')
+    );
+  }
+
   onMount(() => {
     const asked = new URLSearchParams(window.location.search).get('c') ?? '';
     if (!/^[0-9a-f-]{36}$/.test(asked)) {
@@ -259,6 +300,21 @@
         <p><a href={`../judge/?c=${id}`}>{t('comp_pj_open')}</a></p>
       {/if}
 
+      {#if ex.docs_on && ex.documents?.length}
+        <section class="card" aria-labelledby="doc-list-title" data-testid="doc-list">
+          <h3 id="doc-list-title">{t('comp_doc_list')}</h3>
+          <ul>
+            {#each ex.documents as d (d.id)}
+              <li>
+                {d.where_needed
+                  ? `${documentName(t, d)} (${t('comp_doc_where_needed').toLowerCase()})`
+                  : documentName(t, d)}
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
       {#if ex.stands.length === 0}
         <p class="muted">{t('comp_exh_none')}</p>
       {:else}
@@ -309,6 +365,29 @@
                   </fieldset>
                   <button type="submit" disabled={busy}>{t('comp_exh_score_save')}</button>
                 </form>
+              {/if}
+
+              {#if ex.docs_on && ex.documents?.length && s.docs}
+                <fieldset class="docs" data-testid="doc-ticks">
+                  <legend>{t('comp_doc_approval')}</legend>
+                  {#each ex.documents as d (d.id)}
+                    <label class="row-item">
+                      <span>{documentName(t, d)}</span>
+                      <select
+                        value={s.docs[d.id] ?? ''}
+                        disabled={busy}
+                        onchange={(e) => tickDoc(s.id, d, e.currentTarget.value)}
+                      >
+                        <option value="">{t('comp_doc_s_none')}</option>
+                        <option value="present">{t('comp_doc_s_present')}</option>
+                        <option value="missing">{t('comp_doc_s_missing')}</option>
+                        {#if d.where_needed}
+                          <option value="not_needed">{t('comp_doc_s_not_needed')}</option>
+                        {/if}
+                      </select>
+                    </label>
+                  {/each}
+                </fieldset>
               {/if}
 
               {#if ex.can_edit}
@@ -581,6 +660,42 @@
             </div>
           </form>
         {/if}
+
+        {#if ex.docs_on}
+          <section class="card" aria-labelledby="doc-title" data-testid="doc-form">
+            <h3 id="doc-title">{t('comp_doc_title')}</h3>
+            <p class="muted">{t('comp_doc_about')}</p>
+            {#each docForm as row, i (row.kind ?? `own-${i}`)}
+              <div class="row-item">
+                <label>
+                  <input type="checkbox" bind:checked={row.on} />
+                  {row.kind ? t(`comp_doc_k_${row.kind}`) : row.name}
+                </label>
+                <label>
+                  <input type="checkbox" bind:checked={row.where_needed} disabled={!row.on} />
+                  {t('comp_doc_where_needed')}
+                </label>
+                {#if !row.kind}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onclick={() => (docForm = docForm.filter((_, j) => j !== i))}
+                  >
+                    {t('comp_doc_remove')}
+                  </button>
+                {/if}
+              </div>
+            {/each}
+            <form onsubmit={addOwnDoc}>
+              <label class="field">
+                {t('comp_doc_own')}
+                <input bind:value={ownDoc} maxlength="60" />
+              </label>
+              <button type="submit" disabled={busy}>{t('comp_doc_own_add')}</button>
+            </form>
+            <button type="button" disabled={busy} onclick={saveDocs}>{t('comp_doc_save')}</button>
+          </section>
+        {/if}
       {/if}
     {/if}
   {/if}
@@ -639,6 +754,9 @@
   .moderate {
     border-block-end: 1px solid var(--color-border);
     padding-block: var(--space-2);
+  }
+  .docs select {
+    width: auto;
   }
   .row-item {
     display: flex;
