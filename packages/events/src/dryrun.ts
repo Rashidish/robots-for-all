@@ -2,7 +2,7 @@
 // random scores and absences, and shows the schedule, ranking, knockout, awards, certificates and
 // exports, with every rule it couldn't apply. A template can't be sent for review until a dry run
 // has no problems. Pure and seeded: the same template and seed always give the same event.
-import { BRACKETS, findBlock, type TIEBREAKS } from './blocks';
+import { BRACKETS, findBlock, rubricPercent, type TIEBREAKS } from './blocks';
 import { type CategorySettings, categoryOf, yearsOf } from './registration';
 import {
   emptyHistory,
@@ -17,6 +17,7 @@ import {
 } from './eventday';
 import { random } from './random';
 import {
+  medalBandFor,
   clock,
   drawField,
   type FieldDrawSettings,
@@ -451,6 +452,12 @@ export function dryRun(
       'rubric'
     );
     const match = settingsOf<Parameters<typeof playMatches>[1]>(t, 'match_play');
+    // The project rubric (EV-88): each project scored by two judges on the weighted criteria,
+    // its final mark their weighted average as a percentage, with its medal band (EV-87).
+    const projects = settingsOf<{
+      criteria: { name: string; max_points: number; weight: number }[];
+    }>(t, 'project_rubric');
+    const bands = settingsOf<{ bands: { kind: string; min: number }[] }>(t, 'medal_bands');
     const sheet = sheets ? sheetFor(sheets, bracket) : undefined;
     if (sheets && !sheet) continue;
     if (sheet) {
@@ -584,6 +591,28 @@ export function dryRun(
         })
       );
       out.schedule.push(`${bracket}: ${rows.length} timed runs`);
+    } else if (projects) {
+      const criteria = projects.criteria.map((c, i) => ({ ...c, id: String(i) }));
+      const judge = () =>
+        Object.fromEntries(
+          criteria.map((c) => [c.id, Math.floor(rnd() * (c.max_points + 1))] as const)
+        );
+      const rows = present
+        .map((x) => ({ team: x.name, pct: rubricPercent(criteria, [judge(), judge()]) ?? 0 }))
+        .sort((a, b) => b.pct - a.pct);
+      const places = place(rows, (a, b) => a.pct === b.pct);
+      rows.forEach((r, i) => {
+        const band = bands ? medalBandFor(bands.bands, r.pct, 100) : null;
+        out.ranking.push({
+          team: r.team,
+          bracket,
+          place: places[i] as number,
+          score: `${r.pct}%${band ? ` (${band})` : ''}`
+        });
+      });
+      out.schedule.push(
+        `${bracket}: ${rows.length} projects, two judges each on ${criteria.length} weighted criteria`
+      );
     } else if (rubric) {
       const most = rubric.criteria.reduce((s, c) => s + c.max, 0);
       const rows = present

@@ -338,3 +338,14 @@ describe('dry run with categories and consents (EV-c)', () => {
     expect(r.exports.report[1]?.value).toBe('fewer than 10');
   });
 });
+
+describe('dry run of the Science fair (EV-SF-g1)', () => {
+  it('scores projects on the weighted rubric with their medal bands', () => {
+    const r = dryRun(read('science-fair'), { seed: 5 });
+    expect(r.problems).toEqual([]);
+    expect(r.ranking.length).toBeGreaterThan(0);
+    for (const x of r.ranking)
+      expect(x.score).toMatch(/^\d+(\.\d+)?%( \((gold|silver|bronze|commended)\))?$/);
+    expect(r.schedule.join('\n')).toMatch(/two judges each on 6 weighted criteria/);
+  });
+});

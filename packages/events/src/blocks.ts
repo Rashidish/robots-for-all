@@ -68,6 +68,11 @@ export interface Block<S extends z.ZodTypeAny = z.ZodTypeAny> {
   requires: readonly string[];
   /** Blocks it can't share a template with. */
   excludes: readonly string[];
+  /**
+   * The scoring block whose marks this one sets how to work out (EV-SF-g1): the two count as one
+   * scoring block in a cart or template, so the project rubric can sit with the exhibition.
+   */
+  refines?: string;
   settings: S;
   /**
    * A starting value for each setting the builder edits as JSON (lists of objects such as a
@@ -1419,6 +1424,7 @@ export const projectRubric = block({
   module: 'event_project_rubric',
   requires: ['exhibition'],
   excludes: [],
+  refines: 'exhibition',
   settings: projectRubricSettings,
   examples: {
     criteria: PROJECT_RUBRIC.map((c) => ({
@@ -1551,8 +1557,69 @@ const tableRow = z
   })
   .strict();
 
+/** The most project categories a table plan lists, and sub-categories in one (EV-93). */
+export const PROJECT_CATEGORY_LIMITS = { categories: 20, subs: 12, name: 60 } as const;
+
+const projectCategory = z
+  .object({
+    code: z.string().regex(CATEGORY_CODE),
+    name: z.string().trim().min(2).max(PROJECT_CATEGORY_LIMITS.name),
+    subs: z
+      .array(z.string().trim().min(2).max(PROJECT_CATEGORY_LIMITS.name))
+      .max(PROJECT_CATEGORY_LIMITS.subs)
+      .refine((x) => unique(x.map((n) => n.toLowerCase())), 'each sub-category once')
+  })
+  .strict();
+
+/**
+ * The project categories a science fair starts with (EV-93): 13, each with its code for project
+ * IDs (ENG-012) and its sub-categories, all editable by the organiser. Our own list, named after
+ * no other organisation's expo. Reviewed with the Science fair template (docs/test-plan.md).
+ */
+export const PROJECT_CATEGORIES: z.infer<typeof projectCategory>[] = [
+  { code: 'BIO', name: 'Biology', subs: ['Plants', 'Animals', 'Micro-organisms'] },
+  { code: 'CHE', name: 'Chemistry', subs: ['Materials', 'Reactions', 'Kitchen chemistry'] },
+  { code: 'PHY', name: 'Physics', subs: ['Forces and motion', 'Light and sound', 'Electricity'] },
+  {
+    code: 'ENV',
+    name: 'Earth and environment',
+    subs: ['Water', 'Weather and climate', 'Waste and recycling']
+  },
+  { code: 'NRG', name: 'Energy', subs: ['Solar and wind', 'Saving energy', 'Storing energy'] },
+  { code: 'AGR', name: 'Agriculture and food', subs: ['Growing food', 'Soil', 'Food science'] },
+  { code: 'HLT', name: 'Health', subs: ['Hygiene', 'Nutrition', 'Fitness'] },
+  {
+    code: 'ENG',
+    name: 'Engineering',
+    subs: ['Structures', 'Machines and mechanisms', 'Design for people']
+  },
+  { code: 'ROB', name: 'Robotics and electronics', subs: ['Robots', 'Sensors', 'Circuits'] },
+  {
+    code: 'CSC',
+    name: 'Computer science',
+    subs: ['Apps and games', 'Data', 'Artificial intelligence']
+  },
+  {
+    code: 'MAT',
+    name: 'Mathematics',
+    subs: ['Patterns and number', 'Shape and space', 'Statistics']
+  },
+  {
+    code: 'SPC',
+    name: 'Space and astronomy',
+    subs: ['The night sky', 'Rockets', 'The solar system']
+  },
+  { code: 'SOC', name: 'Social sciences', subs: ['People and behaviour', 'Communities', 'History'] }
+];
+
 export const tablePlanSettings = z
   .object({
+    /** The event's project categories (EV-93); none, and the organiser types category codes. */
+    categories: z
+      .array(projectCategory)
+      .max(PROJECT_CATEGORY_LIMITS.categories)
+      .refine((c) => unique(c.map((x) => x.code)), 'each category code once')
+      .refine((c) => unique(c.map((x) => x.name.toLowerCase())), 'each category name once'),
     halls: z
       .array(
         z
@@ -1586,7 +1653,10 @@ export const tablePlan = block({
   requires: ['exhibition'],
   excludes: [],
   settings: tablePlanSettings,
-  examples: { halls: [{ name: 'Main hall', rows: [{ label: 'A', tables: 10 }] }] }
+  examples: {
+    categories: PROJECT_CATEGORIES,
+    halls: [{ name: 'Main hall', rows: [{ label: 'A', tables: 10 }] }]
+  }
 });
 
 LIBRARY.push(tablePlan);

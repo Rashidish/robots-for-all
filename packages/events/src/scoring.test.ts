@@ -343,7 +343,7 @@ describe('the table plan (EV-91)', () => {
   it('names project IDs and rows, and checks halls and rows once each', () => {
     expect(projectCode('ENG', 12)).toBe('ENG-012');
     expect([0, 1, 25, 26, 27].map(rowLabel)).toEqual(['A', 'B', 'Z', 'AA', 'AB']);
-    const ok = (halls: unknown) => tablePlanSettings.safeParse({ halls }).success;
+    const ok = (halls: unknown) => tablePlanSettings.safeParse({ categories: [], halls }).success;
     expect(ok([{ name: 'Main hall', rows: [{ label: 'A', tables: 10 }] }])).toBe(true);
     expect(
       ok([
