@@ -7,6 +7,7 @@ import {
   type Outgoing,
   type Person,
   ROOM_MS,
+  type RoomLimits,
   Room,
   roomLimit
 } from './room';
@@ -26,7 +27,7 @@ const adult = (id: string, guardianOf: string[] = []): Person => ({
   guardianOf
 });
 
-function setUp(kind: 'class' | 'team' | 'staff' = 'class') {
+function setUp(kind: 'class' | 'team' | 'staff' = 'class', limits: RoomLimits = {}) {
   let clock = 1_000_000;
   const sent: { to: string; m: Outgoing }[] = [];
   const closed: { to: string; reason: string }[] = [];
@@ -36,7 +37,8 @@ function setUp(kind: 'class' | 'team' | 'staff' = 'class') {
       close: (to, reason) => closed.push({ to, reason })
     },
     () => clock,
-    kind
+    kind,
+    limits
   );
   return {
     room,
@@ -134,6 +136,34 @@ describe('a Build together room', () => {
     expect(to('thandi', 'run')).toEqual([{ t: 'run', by: 'sipho', seed: 42 }]);
     room.message('sipho', 'not json');
     room.message('nobody', JSON.stringify({ t: 'msg', id: 'look' }));
+  });
+
+  it('picture messages switched off (MOD-g4u): dropped, and the phones are told', () => {
+    const { room, to } = setUp('class', { pictures: false });
+    room.join(learner('thandi'));
+    room.join(learner('sipho'));
+    say(room, 'sipho', { t: 'msg', id: 'look' });
+    expect(to('thandi', 'msg')).toHaveLength(0);
+    expect(to('sipho', 'state').at(-1)).toMatchObject({ pictures: false, swap: true });
+  });
+
+  it('passing switched off (MOD-g4v): no asking or passing; an adult can still take control', () => {
+    const { room, to, advance } = setUp('class', { swap: false });
+    room.join(learner('thandi'));
+    room.join(learner('sipho'));
+    room.join(adult('teacher'));
+    say(room, 'sipho', { t: 'ask' });
+    expect(to('thandi', 'ask')).toHaveLength(0);
+    say(room, 'thandi', { t: 'pass', to: 'sipho' });
+    advance(ASK_MS);
+    room.tick();
+    expect(room.driver).toBe('thandi');
+    expect(to('sipho', 'state').at(-1)).toMatchObject({ pictures: true, swap: false });
+    say(room, 'teacher', { t: 'take' });
+    expect(room.driver).toBe('teacher');
+    // Someone still drives when the driver leaves.
+    room.leave('teacher');
+    expect(room.driver).toBe('thandi');
   });
 
   it('holds 4 learners, and 5 with a teacher', () => {
@@ -273,6 +303,21 @@ describe('the rooms service', () => {
         })
       ).status
     ).toBe(401);
+  });
+
+  it('the ticket carries the room’s picture messages and passing switches (MOD-g4u, MOD-g4v)', async () => {
+    const { e, fetcher } = env({ status: 200, body: { ...joined, pictures: false, swap: true } });
+    const res = await handle(post('/rooms/ticket', { kind: 'class', circle: CIRCLE }), e, {
+      fetch: fetcher
+    });
+    const { ticket } = (await res.json()) as { ticket: string };
+    const value = await verify<{ exp: number; pictures: boolean; swap: boolean }>(
+      e.ROOM_KEY,
+      'ticket',
+      ticket,
+      0
+    );
+    expect(value).toMatchObject({ pictures: false, swap: true });
   });
 
   it('a room QR code lasts 10 minutes and still goes through the membership check', async () => {

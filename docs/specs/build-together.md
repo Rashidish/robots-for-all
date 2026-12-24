@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.18 · **Date:** 2026-12-22 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.19 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -190,3 +190,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | 0.16 | 2026-12-21 | Planning: §6a owner exception for the mock-up video (voice shown with a "Mock-up · voice not yet available" label on every frame, captions only, internal only until the lawyer signs off) |
 | 0.17 | 2026-12-22 | Planning, owner 2026-12-22: §2a permission first and parents accountable for children's voice (BT-23 to BT-28): Build together off until the teacher, coach or parent switches it on; each session's voice approved by the child's own parent; parents listen muted with "A parent is listening"; one consent; reports to parents and our safeguarding team; the school keeps an off switch only; the teacher's voice role removed (replaces decision 2); §6a video wording updated |
 | 0.18 | 2026-12-22 | Built BT-D (#742): BT-23 permission first (0375); BT-24 parents' Yes or No per child and room, consent wording 2.0, the school's off switch (0376); BT-25 *Ask to talk*, muted listening through `/rooms/listen` and *A parent is listening*; BT-27 reports to the room's parents and the safeguarding address set in the back office (0377) |
+| 0.19 | 2026-12-24 | Modules MOD-g4u to MOD-g4w (migration 0432): picture messages (BT-9), passing the driving (Ask for control and Pass, BT-7) and rooms in family groups are sub-switches of the module, all on, read per organisation and class. Off, the room drops picture messages, or keeps the driver until they leave (an adult can still take control), or families have no rooms and open ones end at the next check; nothing is deleted |

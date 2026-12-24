@@ -104,6 +104,12 @@ export const SUB_HELP: Record<string, string> = {
     "The newsletter's child edition, read by learners on News (newsletter NL-0, MOD-g4q), read for the platform. Off, a learner's News says so and the database gives learners no issues; the adult edition and issues already written stay.",
   'community_projects.sharing':
     'Sharing to the community project library (project library PL-1, MOD-g4t), read for the platform, a kind and the organisation the share is credited to. Off, My projects has no Share button and the database takes no new share or re-share; projects already shared stay, the judge carries on, and makers can still withdraw or appeal.',
+  'build_together.pictures':
+    'Picture messages in Build together rooms (BT-9, MOD-g4u), read for the platform, a kind, the organisation and the class. Off, the rooms service drops them and the phone hides them.',
+  'build_together.swap':
+    'Ask for control and Pass in Build together rooms (BT-7, MOD-g4v), read for the platform, a kind, the organisation and the class. Off, whoever drives keeps driving until they leave; a teacher, coach or parent can still take control.',
+  'build_together.family_circles':
+    'Build together rooms in family groups (MOD-g4w), read for the platform, the family kind and the family. Off, the family has no circle, the database refuses its rooms and open ones end at the next check; nothing is deleted.',
   'community_projects.remixing':
     'Make my own version of a community project, credited to the original (MOD-g4h). Off, nothing new is marked as a remix; credits already given stay.',
   'inventory.consumable_alerts':

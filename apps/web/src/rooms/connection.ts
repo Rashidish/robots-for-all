@@ -15,7 +15,15 @@ export interface RoomMember {
 
 /** Messages from the room (apps/rooms/src/room.ts). */
 export type FromRoom =
-  | { t: 'state'; you: string; driver: string | null; members: RoomMember[] }
+  | {
+      t: 'state';
+      you: string;
+      driver: string | null;
+      members: RoomMember[];
+      /** Sub-switches for the room (MOD-g4u, MOD-g4v); missing from an older room means on. */
+      pictures?: boolean;
+      swap?: boolean;
+    }
   | { t: 'ops'; by: string; ops: unknown[] }
   | { t: 'snapshot'; program: unknown }
   | { t: 'need_snapshot' }

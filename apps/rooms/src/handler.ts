@@ -52,6 +52,9 @@ export interface Ticket {
   maxLearners?: number | null;
   /** How long the room stays open, in minutes (MOD-g4a); older tickets have none. */
   maxMinutes?: number | null;
+  /** Picture messages and passing the driving (MOD-g4u, MOD-g4v); older tickets have none (on). */
+  pictures?: boolean | null;
+  swap?: boolean | null;
   /** Seconds since 1970. */
   exp: number;
 }
@@ -168,6 +171,8 @@ async function roomJoin(
       max_people?: number | null;
       max_learners?: number | null;
       max_minutes?: number | null;
+      pictures?: boolean | null;
+      swap?: boolean | null;
     }
   };
 }
@@ -299,6 +304,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       maxPeople: j.max_people ?? null,
       maxLearners: j.max_learners ?? null,
       maxMinutes: j.max_minutes ?? null,
+      pictures: j.pictures ?? null,
+      swap: j.swap ?? null,
       exp: nowSeconds + TICKET_SECONDS
     };
     // The circle too, so a phone that joined by QR code can ask for a new ticket when it reconnects.
