@@ -123,6 +123,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Raising a hand in a live help session (MOD-g4x; off, the Raise my hand button goes and the coach sees no raised hands; questions carry on; the database reads it per organisation too)',
   python_write_build:
     "The Python pathway's Write and Build stages (MOD-g4y; off, a stage 3 or 4 lesson's page says so in place of its Open in the editor link; the lesson's words and saved programs stay)",
+  sponsor_kits:
+    'Sponsor a kit for a no-fee school (MOD-g4z; off, the store hides its sponsor link and the request form, /sponsor/kits/ says so, and the database takes no new request or sponsor; orders already placed carry on; read per school too)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

@@ -1,6 +1,6 @@
 # Spec: Kit store (kits and supplies ordering)
 
-> **Version:** 0.11 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
+> **Version:** 0.12 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
 > Depends on: the parts catalogue, class kits and Where to buy (`docs/specs/robot-parts-next.md`), M5 accounts and verified organisations, back office (Shop → Price list), impact reporting, CLAUDE.md §2 (free at the core), §7 (POPIA, payments threat model).
 > The funding model (margins, who subsidises what) is **not** a blocker: every money setting here is a back-office value the owner sets later.
 
@@ -117,3 +117,4 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 | 0.9 | 2026-12-09 | As built: KS-d1 (no-fee schools ask for kits; reviewed before sponsors see them) |
 | 0.10 | 2026-12-09 | As built: KS-d2 (sponsors pay for a school's request; address hidden from the sponsor) |
 | 0.11 | 2026-12-09 | As built: KS-d3 (school confirms delivery, sponsor emailed, counts into impact reporting) |
+| 0.12 | 2026-12-24 | Modules MOD-g4z: sponsor a kit (KS-6) is a sub-switch of the kit store module (`kit_store.sponsor`, site switch `sponsor_kits`, on; migration 0437), read for the platform, a kind and the school; off, the store hides its sponsor link and the school's request form, `/sponsor/kits/` says so, and the database takes no new request or sponsor's order; requests already made stay, orders already placed are delivered and the school still confirms a delivery |
