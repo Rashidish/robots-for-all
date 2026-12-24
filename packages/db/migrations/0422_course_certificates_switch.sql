@@ -1,4 +1,4 @@
--- Modules MOD-g4l (docs/specs/modules.md §5.8): teacher course certificates (teacher PD TPD-2,
+-- Modules MOD-g4m (docs/specs/modules.md §5.8): teacher course certificates (teacher PD TPD-2,
 -- migration 0044) are a sub-switch of the teacher courses module in the module register's mirror
 -- (migration 0187), with its site switch course_certificates (packages/modules/src/limits.ts
 -- SUB_SWITCHES; a test keeps the two the same).

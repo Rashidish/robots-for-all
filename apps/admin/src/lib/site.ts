@@ -94,9 +94,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   try_at_home:
     'Try at home pages for families (MOD-g4j; off, /home/<lesson>/ says so, the lesson, Cyber talk kit and inbox links go and the server takes no Home builder tick)',
   collect:
-    'Collect mode, /collect/ (MOD-g4k; off, the page says so, the class Collect link goes and the database refuses new Collect hand-ins; learners still hand in their own work)',
+    'Collect mode, /collect/ (MOD-g4l; off, the page says so, the class Collect link goes and the database refuses new Collect hand-ins; learners still hand in their own work)',
   course_certificates:
-    'Teacher course certificates (MOD-g4l; off, the course page says so and the database makes no new certificate code; codes already given still check)',
+    'Teacher course certificates (MOD-g4m; off, the course page says so and the database makes no new certificate code; codes already given still check)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

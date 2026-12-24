@@ -466,7 +466,7 @@ describe('Collect mode (§4.2, FR-S8, SUB-2a, migration 0077)', () => {
   });
 });
 
-describe('Collect mode as a sub-switch (migration 0421, modules MOD-g4k)', () => {
+describe('Collect mode as a sub-switch (migration 0421, modules MOD-g4l)', () => {
   const collect = (cls: string, id: string) =>
     t.as<{ v: number }>(
       TEACHER,

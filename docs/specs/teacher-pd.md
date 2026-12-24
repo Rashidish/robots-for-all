@@ -245,4 +245,4 @@ Later: a moderated discussion space per course, facilitated cohorts for district
 | 0.10 | 2026-12-03 | TPD-4 built: Course 4, seven modules, `in_review` |
 | 0.11 | 2026-12-03 | TPD-5a built: Courses review, PD manager role, course reports, flagged reflections |
 | 0.12 | 2026-12-03 | TPD-5b built: SACE endorsement and activity profile, the SACE report, the SACE reviewer role |
-| 0.13 | 2026-12-24 | Modules MOD-g4l built: course certificates are a sub-switch of teacher courses (`teacher_courses.certificates`, site switch `course_certificates`, on; migration 0422), read for the platform; off, the course page says so and the database makes no new certificate code; codes already given still check on `/verify/` |
+| 0.13 | 2026-12-24 | Modules MOD-g4m built: course certificates are a sub-switch of teacher courses (`teacher_courses.certificates`, site switch `course_certificates`, on; migration 0422), read for the platform; off, the course page says so and the database makes no new certificate code; codes already given still check on `/verify/` |

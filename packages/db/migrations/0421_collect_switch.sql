@@ -1,4 +1,4 @@
--- Modules MOD-g4k (docs/specs/modules.md §5.8): Collect mode (submissions §4.2, FR-S8, migrations
+-- Modules MOD-g4l (docs/specs/modules.md §5.8): Collect mode (submissions §4.2, FR-S8, migrations
 -- 0077 and 0086) is a sub-switch of the submissions module in the module register's mirror
 -- (migration 0187), with its site switch collect (packages/modules/src/limits.ts SUB_SWITCHES; a
 -- test keeps the two the same).

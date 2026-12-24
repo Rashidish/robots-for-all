@@ -31,7 +31,7 @@
     modules: string[];
     practice: string;
     language: string;
-    /** Course certificates, a sub-switch of teacher courses (MOD-g4l, site switch course_certificates). */
+    /** Course certificates, a sub-switch of teacher courses (MOD-g4m, site switch course_certificates). */
     certificates?: boolean;
   }
   let { labels, course, modules, practice, language, certificates = true }: Props = $props();

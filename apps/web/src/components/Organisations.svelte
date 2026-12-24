@@ -66,7 +66,7 @@
   // Each class's section, the scope its Help points into (GD-d4a).
   let classEls = $state<Record<string, HTMLElement | undefined>>({});
   const t = (key: string) => labels[key] ?? key;
-  // Collect mode is a sub-switch of submissions (MOD-g4k, site switch collect).
+  // Collect mode is a sub-switch of submissions (MOD-g4l, site switch collect).
   const collectOn = badgeSwitchOn('collect');
 
   interface Org {
