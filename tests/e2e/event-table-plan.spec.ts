@@ -159,3 +159,61 @@ test('the organiser lays out a hall and sets a judging time', async ({ page }) =
   expect(sent.map((x) => x.hall)).toEqual(['h1']);
   await check(page);
 });
+
+test("a team pass shows the team's table and the hall closed for judging", async ({ page }) => {
+  await signIn(page);
+  const PASS = '66666666-6666-4666-8666-666666666667';
+  const TEAM = '44444444-4444-4444-8444-444444444445';
+  void page.route('**/db/**', async (route: Route) => {
+    const fn = route.request().url().split('/').pop() ?? '';
+    const reply =
+      fn === 'my_event_passes'
+        ? [
+            {
+              pass: PASS,
+              competition: ID,
+              kind: 'team',
+              team: TEAM,
+              team_name: 'Ants',
+              roles: null,
+              secret: Buffer.alloc(32, 9).toString('base64url'),
+              title: 'School Science Fair'
+            }
+          ]
+        : fn === 'my_pass_halls'
+          ? [
+              {
+                pass: PASS,
+                competition: ID,
+                adults_wait: true,
+                closed: [{ hall_name: 'Main hall', starts_at: soon(-1), ends_at: soon(1) }]
+              }
+            ]
+          : fn === 'my_project_tables'
+            ? [
+                {
+                  competition_id: ID,
+                  team_id: TEAM,
+                  name: 'Solar oven',
+                  code: 'ENG-001',
+                  table: {
+                    hall: 'Main hall',
+                    hall_id: 'h1',
+                    row: 'A',
+                    number: 2,
+                    width_cm: 150,
+                    depth_cm: 80
+                  }
+                }
+              ]
+            : null;
+    await route.fulfill({ json: reply });
+  });
+  await page.goto('/competitions/passes/');
+  await expect(page.getByTestId('pass-table')).toContainText('ENG-001');
+  await expect(page.getByTestId('pass-table')).toContainText('Main hall · A2');
+  const closed = page.getByTestId('pass-hall-closed');
+  await expect(closed).toContainText('Hall closed for judging: Main hall');
+  await expect(closed).toContainText('the adults wait outside');
+  await check(page);
+});

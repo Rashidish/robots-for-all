@@ -59,11 +59,12 @@
     event = got.event;
     asAt = got.asAt;
     // Without a connection the last tables stay shown.
-    projects = await dbCall<MyProjectTable[]>(
-      'my_project_tables',
-      { p_comp: id },
-      learner.token
-    ).catch(() => projects);
+    projects =
+      (await dbCall<MyProjectTable[] | null>(
+        'my_project_tables',
+        { p_comp: id },
+        learner.token
+      ).catch(() => projects)) ?? [];
     // EV-ME-b: with an event on, other pages ask for reminders (the banner, EV-81).
     if (event && asAt === null) noteEventsOn(store(), learner.id, true);
     if (!event) problem = t('learner_my_event_none');
