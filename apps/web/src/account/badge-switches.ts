@@ -1,10 +1,17 @@
 // The badge wall's site switches (badge wall spec BW-11): Badge wall, Class wall and Posters, sub-
 // switches of the certificates module, and Badge sharing (MOD-g4g), a sub-switch of parent
 // engagement, with the weekly question (MOD-g4i) and Try at home (MOD-g4j). The page carries each
-// as a data attribute; a switch is on unless the page says it is off.
+// as a data attribute; a switch is on unless the page says it is off. Collect mode (MOD-g4l), a
+// sub-switch of submissions, rides the same way.
 
 export type BadgeSwitch =
-  'badge-wall' | 'class-wall' | 'posters' | 'badge-sharing' | 'weekly-question' | 'try-at-home';
+  | 'badge-wall'
+  | 'class-wall'
+  | 'posters'
+  | 'badge-sharing'
+  | 'weekly-question'
+  | 'try-at-home'
+  | 'collect';
 
 export const badgeSwitchOn = (name: BadgeSwitch): boolean =>
   typeof document === 'undefined' || document.querySelector(`[data-${name}="off"]`) === null;

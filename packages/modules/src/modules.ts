@@ -172,7 +172,13 @@ export const MODULES: readonly ModuleDef[] = [
     dependsOn: ['accounts'],
     subFeatures: ['badge_wall', 'class_wall', 'posters', 'cert_check']
   }),
-  m({ id: 'submissions', group: 'teaching', kind: 'addon', dependsOn: ['accounts'] }),
+  m({
+    id: 'submissions',
+    group: 'teaching',
+    kind: 'addon',
+    dependsOn: ['accounts'],
+    subFeatures: ['collect']
+  }),
   m({
     id: 'formal_assessment',
     group: 'teaching',
@@ -180,7 +186,12 @@ export const MODULES: readonly ModuleDef[] = [
     feature: 'formal_assessment',
     dependsOn: ['accounts']
   }),
-  m({ id: 'teacher_courses', group: 'teaching', kind: 'core' }),
+  m({
+    id: 'teacher_courses',
+    group: 'teaching',
+    kind: 'core',
+    subFeatures: ['course_certificates']
+  }),
   // AI
   m({ id: 'ai_helper', group: 'ai', kind: 'addon', feature: 'ai_helper' }),
   m({ id: 'ai_helper_children', group: 'ai', kind: 'addon', dependsOn: ['ai_helper', 'accounts'] }),
@@ -224,7 +235,8 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     feature: 'competitions',
     dependsOn: ['accounts'],
-    competitionSwitch: 'competitions'
+    competitionSwitch: 'competitions',
+    subFeatures: ['competition_views']
   }),
   ...(
     [

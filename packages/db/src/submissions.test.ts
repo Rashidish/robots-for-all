@@ -466,6 +466,51 @@ describe('Collect mode (§4.2, FR-S8, SUB-2a, migration 0077)', () => {
   });
 });
 
+describe('Collect mode as a sub-switch (migration 0422, modules MOD-g4l)', () => {
+  const collect = (cls: string, id: string) =>
+    t.as<{ v: number }>(
+      TEACHER,
+      `select public.collect_hand_in($1, 'p1-gear-01', $2, $3::uuid[], now(), true,
+         '[]'::jsonb, 0) as v`,
+      [id, cls, `{${learner}}`]
+    );
+
+  it('off for the platform, the school or the class, Collect is refused; nothing is lost', async () => {
+    const { cls, org } = await one(
+      t.owner<{ cls: string; org: string }>(
+        `select c.id as cls, c.organisation_id as org from public.class_learners cl
+           join public.classes c on c.id = cl.class_id where cl.learner_id = $1`,
+        [learner]
+      )
+    );
+    expect(await collect(cls, ID)).toEqual([{ v: 1 }]);
+    const off = async (level: string, extra: string, values: unknown[]) => {
+      await t.owner(
+        `insert into public.module_sub_values (sub, level, ${extra} is_on, reason)
+         values ('submissions.collect', $1, ${values.map((_, i) => `$${i + 2},`).join(' ')}
+           false, 'Paused for testing')`,
+        [level, ...values]
+      );
+      await expect(collect(cls, 'b'.repeat(64))).rejects.toThrow(/Collect mode is switched off/);
+      // The hand-in already collected, sent again from the outbox, still answers.
+      expect(await collect(cls, ID)).toEqual([{ v: 1 }]);
+      await t.owner(`delete from public.module_sub_values where sub = 'submissions.collect'`);
+    };
+    await off('platform', '', []);
+    await off('organisation', 'organisation_id,', [org]);
+    await off('unit', 'organisation_id, unit_kind, unit_id,', [org, 'class', cls]);
+    expect(await collect(cls, 'b'.repeat(64))).toEqual([{ v: 2 }]);
+  });
+
+  it('a learner’s own hand-in is not Collect and still goes while it is off', async () => {
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('submissions.collect', 'platform', false, 'Paused for testing')`
+    );
+    expect(await handIn(learner)).toEqual([{ v: 1 }]);
+  });
+});
+
 describe('submissions as a module (migration 0182, modules MOD-14, MOD-15)', () => {
   it('a school with submissions off refuses new hand-ins and keeps the old ones', async () => {
     const { class_id: cls } = await one(

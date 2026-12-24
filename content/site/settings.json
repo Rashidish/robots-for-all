@@ -54,6 +54,9 @@
     "badge_sharing": true,
     "project_remix": true,
     "weekly_question": true,
-    "try_at_home": true
+    "try_at_home": true,
+    "collect": true,
+    "course_certificates": true,
+    "competition_views": true
   }
 }

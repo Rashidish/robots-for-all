@@ -28,6 +28,7 @@
   import ClassModules from './ClassModules.svelte';
   import PartnerRegister from './PartnerRegister.svelte';
   import { registerOpen, setRegister, tickText } from '../partners/register';
+  import { badgeSwitchOn } from '../account/badge-switches';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -65,6 +66,8 @@
   // Each class's section, the scope its Help points into (GD-d4a).
   let classEls = $state<Record<string, HTMLElement | undefined>>({});
   const t = (key: string) => labels[key] ?? key;
+  // Collect mode is a sub-switch of submissions (MOD-g4l, site switch collect).
+  const collectOn = badgeSwitchOn('collect');
 
   interface Org {
     role: 'admin' | 'teacher' | 'coach' | 'principal' | 'dh';
@@ -700,7 +703,11 @@
             {#if org.kind !== 'school'}<ClassPath {client} {labels} classId={c.id} ages />{/if}
             <ClassModules {client} {labels} classId={c.id} />
             <p data-guide="class-collect">
-              <a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a>
+              {#if collectOn}
+                <a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a>
+              {:else}
+                <span class="muted" data-testid="collect-off">{t('progress_collect_off')}</span>
+              {/if}
             </p>
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
             <ClassIds {client} {labels} classId={c.id} className={c.name} />

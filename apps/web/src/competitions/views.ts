@@ -16,14 +16,21 @@ const storage = (name: 'localStorage' | 'sessionStorage'): Store | null => {
   }
 };
 
+// Modules MOD-g4k: view counts are a sub-switch of competitions (site switch competition_views);
+// the page says when it is off, and the server checks too.
+const countsOn = (): boolean =>
+  typeof document === 'undefined' || document.querySelector('[data-view-counts="off"]') === null;
+
 /** Adds one view unless this tab already counted it. Returns true when it was sent. */
 export async function countView(
   id: string,
   page: ViewPage,
   post: typeof fetch = fetch,
   session: Store | null = storage('sessionStorage'),
-  local: Store | null = storage('localStorage')
+  local: Store | null = storage('localStorage'),
+  on: boolean = countsOn()
 ): Promise<boolean> {
+  if (!on) return false;
   const key = `rfa-viewed-${page}-${id}`;
   try {
     if (session?.getItem(key)) return false;

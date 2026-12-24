@@ -170,3 +170,27 @@ describe('course certificates (PD-7)', () => {
     expect(await verify()).toMatchObject({ course_id: COURSE, valid: true });
   });
 });
+
+describe('course certificates as a sub-switch (migration 0423, modules MOD-g4m)', () => {
+  it('off, no new code is made; a code already given is still returned and still checks', async () => {
+    await complete(TEACHER);
+    const [made] = await code();
+    await complete(OTHER);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('teacher_courses.certificates', 'platform', false, 'Paused for testing')`
+    );
+    await expect(code(OTHER)).rejects.toThrow(/Course certificates are switched off/);
+    expect((await code())[0]?.code).toBe(made?.code);
+    const [checked] = (
+      await t.db.query<{ valid: boolean }>(`select valid from public.verify_certificate($1)`, [
+        made?.code
+      ])
+    ).rows;
+    expect(checked?.valid).toBe(true);
+    await t.owner(
+      `delete from public.module_sub_values where sub = 'teacher_courses.certificates'`
+    );
+    expect((await code(OTHER))[0]?.code).toMatch(/^RFA-/);
+  });
+});

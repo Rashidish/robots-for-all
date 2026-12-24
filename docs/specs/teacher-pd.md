@@ -1,6 +1,6 @@
 # Spec: Teacher professional development (SACE-endorsed courses)
 
-> **Version:** 0.12 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; four courses: one per school phase plus AI and robotics)
+> **Version:** 0.13 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; four courses: one per school phase plus AI and robotics)
 > Depends on: lesson format and player (ADR-0004), M5 accounts (teachers), the certificate service (`apps/cert`, ADR-0015), the M6 helper rules (CLAUDE.md §8), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`), back office (`docs/specs/back-office.md`), impact reporting (teachers' measures).
 
 ## 1. Purpose
@@ -245,3 +245,4 @@ Later: a moderated discussion space per course, facilitated cohorts for district
 | 0.10 | 2026-12-03 | TPD-4 built: Course 4, seven modules, `in_review` |
 | 0.11 | 2026-12-03 | TPD-5a built: Courses review, PD manager role, course reports, flagged reflections |
 | 0.12 | 2026-12-03 | TPD-5b built: SACE endorsement and activity profile, the SACE report, the SACE reviewer role |
+| 0.13 | 2026-12-24 | Modules MOD-g4m built: course certificates are a sub-switch of teacher courses (`teacher_courses.certificates`, site switch `course_certificates`, on; migration 0423), read for the platform; off, the course page says so and the database makes no new certificate code; codes already given still check on `/verify/` |

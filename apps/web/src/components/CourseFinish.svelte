@@ -31,8 +31,10 @@
     modules: string[];
     practice: string;
     language: string;
+    /** Course certificates, a sub-switch of teacher courses (MOD-g4m, site switch course_certificates). */
+    certificates?: boolean;
   }
-  let { labels, course, modules, practice, language }: Props = $props();
+  let { labels, course, modules, practice, language, certificates = true }: Props = $props();
   const t = (key: string, holes: Record<string, string | number> = {}) =>
     Object.entries(holes).reduce(
       (text, [k, v]) => text.replaceAll(`{${k}}`, String(v)),
@@ -220,7 +222,9 @@
 
 <section aria-labelledby="cert-title">
   <h2 id="cert-title">{t('course_cert_heading')}</h2>
-  {#if needs.length > 0}
+  {#if !certificates}
+    <p data-testid="course-cert-off">{t('course_cert_off')}</p>
+  {:else if needs.length > 0}
     <p>{t('course_cert_needs')}</p>
     <ul>
       {#each needs as need (need)}
@@ -228,7 +232,9 @@
       {/each}
     </ul>
   {/if}
-  {#if !signedIn}
+  {#if !certificates}
+    <!-- Off: no certificate is made; the SACE number below stays the teacher's to keep or remove. -->
+  {:else if !signedIn}
     <p>{t('course_cert_sign_in')}</p>
   {:else if needs.length === 0}
     <form onsubmit={(e) => (e.preventDefault(), void getCertificate())}>

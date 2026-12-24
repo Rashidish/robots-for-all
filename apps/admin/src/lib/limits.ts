@@ -88,6 +88,12 @@ export const SUB_HELP: Record<string, string> = {
     'The weekly question to parents, with its Try at home link (MOD-g4i). Off, no new weekly question is written or sent; badge notices and other parent messages still go.',
   'parent_engagement.try_at_home':
     'Try at home pages for families, /home/<lesson>/ (MOD-g4j). Off, the pages say so, their links go and the server takes no Home builder tick; ticks and parent badges already given stay.',
+  'submissions.collect':
+    "Collect mode, a teacher handing in the class's builds from one phone (/collect/, MOD-g4l). Off for the platform, a kind, a school or a class, the database refuses new Collect hand-ins; learners still hand in their own work, and hand-ins already collected stay.",
+  'teacher_courses.certificates':
+    'Teacher course certificates (TPD-2, MOD-g4m), read for the platform. Off, the course page says so and the database makes no new certificate code; progress is kept, and codes already given still check on /verify/.',
+  'competitions.view_counts':
+    'Anonymous view counts of a competition, its leaderboard and results (MOD-g4k). Off, nothing new is counted; counts already made stay in statistics and impact reporting.',
   'community_projects.remixing':
     'Make my own version of a community project, credited to the original (MOD-g4h). Off, nothing new is marked as a remix; credits already given stay.',
   'inventory.consumable_alerts':

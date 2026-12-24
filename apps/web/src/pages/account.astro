@@ -141,6 +141,7 @@ const labels = Object.fromEntries(
         data-badge-sharing={featureOn('badge_sharing') ? 'on' : 'off'}
         data-weekly-question={featureOn('weekly_question') ? 'on' : 'off'}
         data-try-at-home={featureOn('try_at_home') ? 'on' : 'off'}
+        data-collect={featureOn('collect') ? 'on' : 'off'}
         data-labels={JSON.stringify(labels)}
         data-languages={JSON.stringify(
           siteLanguages.map((l) => ({ code: l.code, native: l.native }))
