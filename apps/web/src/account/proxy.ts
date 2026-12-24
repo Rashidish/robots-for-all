@@ -757,6 +757,10 @@ export const RPC = new Set([
   // EV-SF-c1: the document checklist (migration 0421).
   'save_document_checklist',
   'tick_stand_document',
+  // EV-SF-c2: a project's documents handed in before the event (migration 0426).
+  'hand_in_stand_document',
+  'my_project_documents',
+  'events_with_my_documents',
   'set_refund_rule',
   'organiser_refund',
   'mark_ticket_refund_done',
