@@ -4,6 +4,9 @@
 import {
   DEFAULT_DOCUMENTS,
   DEFAULT_MEDAL_BANDS,
+  DOCUMENT_HAND_IN_LIMITS,
+  type DocumentHandIn,
+  wordCount,
   DOCUMENT_KINDS,
   DOCUMENT_LIMITS,
   type DocumentKind,
@@ -44,6 +47,21 @@ export interface Stand {
   my_scores: Record<string, number> | null;
   /** To the organiser and judges with the checklist on (EV-89): document id to its tick. */
   docs?: Record<string, DocumentState> | null;
+  /** To the organiser and judges (EV-SF-c2): document id to its latest hand-in. */
+  handed?: Record<string, HandedDocument> | null;
+}
+/** A document's latest hand-in before the event (EV-SF-c2; migration 0425). */
+export interface HandedDocument {
+  submission: string;
+  version: number;
+  at: string;
+  /** The pages' keys the files service serves (photos that passed or were blurred). */
+  pages: string[];
+  /** The pages the learner sent (some may still be coming). */
+  expected: number;
+  abstract: string | null;
+  words: number | null;
+  declared: boolean | null;
 }
 /** A document on the event's checklist (EV-89): a listed kind, or the organiser's own name. */
 export interface EventDocument {
@@ -299,3 +317,38 @@ export function documentSummary(
     unchecked: needed.filter((d) => of[d.id] === undefined).length
   };
 }
+
+// --- Documents handed in before the event (EV-SF-c2; migration 0425)
+
+/** A learner's own projects in an event, the documents and each one's latest hand-in. */
+export interface MyProjectDocuments {
+  id: string;
+  name: string;
+  open: boolean;
+  closes_at: string;
+  documents: (EventDocument & { way: DocumentHandIn })[];
+  projects: {
+    id: string;
+    name: string;
+    team: string | null;
+    handed: Record<string, { version: number; at: string }>;
+  }[];
+}
+
+/** What a hand-in for one document must hold before it is kept, or the reason it can't be. */
+export function documentHandInProblem(
+  way: DocumentHandIn,
+  o: { pages: number; abstract: string; declared: boolean }
+): 'pages' | 'words' | 'declare' | 'on_the_day' | null {
+  if (way === 'on_the_day') return 'on_the_day';
+  if (way === 'pages')
+    return o.pages >= 1 && o.pages <= DOCUMENT_HAND_IN_LIMITS.pages ? null : 'pages';
+  if (way === 'declaration') return o.declared ? null : 'declare';
+  const words = wordCount(o.abstract);
+  return words >= 1 &&
+    words <= DOCUMENT_HAND_IN_LIMITS.words &&
+    o.abstract.trim().length <= DOCUMENT_HAND_IN_LIMITS.letters
+    ? null
+    : 'words';
+}
+export { documentHandIn, wordCount } from '../../../../packages/events/src/blocks';

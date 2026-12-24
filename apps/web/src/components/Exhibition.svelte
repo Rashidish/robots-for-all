@@ -10,7 +10,8 @@
   // their own criteria and weighs them, and chooses the judges' average or moderated marks; the
   // head judge moderates and locks. The document checklist (EV-89, EV-SF-c1; migration 0421):
   // the organiser picks the documents each project brings; the organiser and judges tick each
-  // present, missing or not needed at project approval.
+  // present, missing or not needed at project approval, beside what each project handed in before
+  // the event (EV-SF-c2; migration 0425).
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
@@ -226,6 +227,25 @@
     ownDoc = '';
   }
 
+  // EV-SF-c2: the pages handed in, through the files service (signed links for 10 minutes, only
+  // for the event's organiser and judges, sees_submission).
+  let links = $state<Record<string, string>>({});
+  async function showPages(keys: string[]) {
+    const s = await client.session().catch(() => null);
+    if (!s) return;
+    try {
+      const res = await fetch('/files/links', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${s.accessToken}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ keys })
+      });
+      const body = (await res.json()) as { links?: Record<string, string> };
+      links = { ...links, ...(body.links ?? {}) };
+    } catch {
+      error = t('comp_doc_pages_offline');
+    }
+  }
+
   async function tickDoc(stand: string, d: EventDocument, state: string) {
     await run(
       () =>
@@ -386,6 +406,33 @@
                         {/if}
                       </select>
                     </label>
+                    {@const h = s.handed?.[d.id]}
+                    {#if h}
+                      <div class="handed" data-testid="doc-handed">
+                        <p class="muted">
+                          {t('comp_doc_handed')}: {t('comp_doc_handed_v')}
+                          {h.version} · {new Date(h.at).toLocaleString()}
+                          {#if h.expected > 0}
+                            · {t('comp_doc_pages')}: {h.pages.length}{/if}
+                          {#if h.words}
+                            · {t('comp_doc_abstract_words')}: {h.words}{/if}
+                          {#if h.declared}
+                            · {t('comp_doc_declared')}{/if}
+                        </p>
+                        {#if h.abstract}<blockquote>{h.abstract}</blockquote>{/if}
+                        {#if h.pages.length}
+                          {#if h.pages.every((k) => links[k])}
+                            {#each h.pages as k, n (k)}
+                              <img src={links[k]} alt={`${documentName(t, d)} ${n + 1}`} />
+                            {/each}
+                          {:else}
+                            <button type="button" onclick={() => showPages(h.pages)}>
+                              {t('comp_doc_show_pages')}
+                            </button>
+                          {/if}
+                        {/if}
+                      </div>
+                    {/if}
                   {/each}
                 </fieldset>
               {/if}
@@ -757,6 +804,20 @@
   }
   .docs select {
     width: auto;
+  }
+  .handed {
+    margin-block-end: var(--space-2);
+  }
+  .handed img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin-block: var(--space-2);
+  }
+  .handed blockquote {
+    margin: var(--space-2) 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .row-item {
     display: flex;

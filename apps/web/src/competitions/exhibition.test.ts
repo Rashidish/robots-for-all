@@ -219,3 +219,25 @@ describe('the document checklist (EV-89)', () => {
     expect(documentSummary(docs, null).unchecked).toBe(3);
   });
 });
+
+describe('documents handed in before the event (EV-SF-c2)', () => {
+  it('each kind is handed in its own way, checked as the database checks it', async () => {
+    const { documentHandIn, documentHandInProblem, wordCount } = await import('./exhibition');
+    expect(
+      ['journal', 'abstract', 'plagiarism', 'ethics', null].map((k) =>
+        documentHandIn(k as Parameters<typeof documentHandIn>[0])
+      )
+    ).toEqual(['pages', 'text', 'declaration', 'on_the_day', 'pages']);
+    expect(wordCount('  We built  a car. ')).toBe(4);
+    expect(wordCount('   ')).toBe(0);
+    const none = { pages: 0, abstract: '', declared: false };
+    expect(documentHandInProblem('pages', none)).toBe('pages');
+    expect(documentHandInProblem('pages', { ...none, pages: 12 })).toBeNull();
+    expect(documentHandInProblem('pages', { ...none, pages: 13 })).toBe('pages');
+    expect(documentHandInProblem('text', { ...none, abstract: 'word '.repeat(250) })).toBeNull();
+    expect(documentHandInProblem('text', { ...none, abstract: 'word '.repeat(251) })).toBe('words');
+    expect(documentHandInProblem('declaration', none)).toBe('declare');
+    expect(documentHandInProblem('declaration', { ...none, declared: true })).toBeNull();
+    expect(documentHandInProblem('on_the_day', none)).toBe('on_the_day');
+  });
+});

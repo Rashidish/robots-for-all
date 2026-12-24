@@ -1508,6 +1508,33 @@ export const documentChecklist = block({
 LIBRARY.push(documentChecklist);
 
 /**
+ * How each listed document is handed in before the event (EV-SF-c2; migration 0425 checks the
+ * same): photos of its pages, the abstract typed in, the plagiarism declaration ticked in the app,
+ * or shown on the day only (permission letters and ethics clearance carry adults' names and
+ * signatures, so they are never uploaded). The organiser's own documents are photographed.
+ */
+export type DocumentHandIn = 'pages' | 'text' | 'declaration' | 'on_the_day';
+export const DOCUMENT_HAND_IN: Record<DocumentKind, DocumentHandIn> = {
+  journal: 'pages',
+  research_plan: 'pages',
+  report: 'pages',
+  abstract: 'text',
+  plagiarism: 'declaration',
+  permission: 'on_the_day',
+  ethics: 'on_the_day'
+};
+/** A hand-in's limits: pages per document, and the abstract's words and letters. */
+export const DOCUMENT_HAND_IN_LIMITS = { pages: 12, words: 250, letters: 2000 } as const;
+/** How a document is handed in: the listed kind's way, or pages for the organiser's own. */
+export const documentHandIn = (kind: DocumentKind | null): DocumentHandIn =>
+  kind ? DOCUMENT_HAND_IN[kind] : 'pages';
+/** The words in a text, counted as the database counts them (runs of non-space letters). */
+export const wordCount = (text: string): number => {
+  const s = text.trim();
+  return s === '' ? 0 : s.split(/\s+/).length;
+};
+
+/**
  * A project's final mark as a percentage (EV-88), as the database works it out: with every
  * criterion weighted, the judges' average per criterion as a share of its points times its weight,
  * added up over the weights; otherwise the plain mark over the most it can be. Null when no judge
