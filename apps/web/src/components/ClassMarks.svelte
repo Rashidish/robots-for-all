@@ -13,6 +13,7 @@
   import { pdfPages } from '../impact/prints';
   import { countSchoolPrint } from '../impact/school-prints';
   import AdmissionNumbers from './AdmissionNumbers.svelte';
+  import { badgeSwitchOn } from '../account/badge-switches';
   import {
     classMarks,
     type ClassMarks,
@@ -27,6 +28,8 @@
   }
   let { client, labels, classId }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  // The SA-SAMS sheet is a sub-switch of formal assessment (MOD-g4p, site switch sa_sams).
+  const saSamsOn = badgeSwitchOn('sa-sams');
   const fill = (s: string, v: Record<string, string | number>) =>
     s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
@@ -297,9 +300,11 @@
       <button type="button" disabled={printing} onclick={() => printSheet('record-sheet')}>
         {t('task_marks_record_sheet')}
       </button>
-      <button type="button" disabled={printing} onclick={() => printSheet('sa-sams')}>
-        {t('task_marks_sa_sams_sheet')}
-      </button>
+      {#if saSamsOn}
+        <button type="button" disabled={printing} onclick={() => printSheet('sa-sams')}>
+          {t('task_marks_sa_sams_sheet')}
+        </button>
+      {/if}
     </p>
     <AdmissionNumbers {client} {labels} {classId} />
   {/if}

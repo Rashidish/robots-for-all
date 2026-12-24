@@ -59,6 +59,7 @@
     "course_certificates": true,
     "competition_views": true,
     "where_to_buy": true,
-    "class_kits": true
+    "class_kits": true,
+    "sa_sams": true
   }
 }

@@ -103,6 +103,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Where to buy links on lesson, recipe and class kit pages (MOD-g4o; off, no shop link is shown; prices and stand-ins stay)',
   class_kits:
     'The class kit page, /kit/ (MOD-g4o; off, the page says so and the Make a class kit links go)',
+  sa_sams:
+    'The SA-SAMS capture sheet in the markbook (MOD-g4p; off, its button goes and the database gives no rows for it; the record sheet stays)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };
