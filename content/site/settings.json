@@ -63,6 +63,7 @@
     "sa_sams": true,
     "newsletter_child": true,
     "sace_points": true,
-    "impact_page": true
+    "impact_page": true,
+    "project_sharing": true
   }
 }

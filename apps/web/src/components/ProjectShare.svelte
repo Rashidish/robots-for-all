@@ -43,8 +43,10 @@
     hints: Record<Hint, string>;
     /** MOD-g4h: Make my own version (site switch project_remix); off, ?remix= is not followed. */
     remixing?: boolean;
+    /** MOD-g4t: sharing to the library (site switch project_sharing); the server checks too. */
+    sharing?: boolean;
   }
-  let { labels, lang, lessons, parts, hints, remixing = true }: Props = $props();
+  let { labels, lang, lessons, parts, hints, remixing = true, sharing = true }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
@@ -127,7 +129,7 @@
     try {
       const [can] =
         await call<{ open: boolean; paused_until: string | null }[]>('library_can_share');
-      canShare = can?.open ?? false;
+      canShare = (can?.open ?? false) && sharing;
       paused = can?.paused_until ?? null;
       const list = await call<Mine[] | null>('my_library_projects');
       mine = Array.isArray(list) ? list : [];
@@ -551,6 +553,8 @@
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if paused}
     <p>{t('project_paused')} {date(paused)}</p>
+  {:else if !sharing}
+    <p class="muted" data-testid="project-sharing-off">{t('project_sharing_off')}</p>
   {:else if !canShare}
     <p class="muted">{t('project_shut')}</p>
   {:else if learner && handIns.length === 0}
