@@ -60,6 +60,8 @@
   let remoteBuilds = $state(0);
   // EV-k3e: hackathons the learner can take part in (pick a strength, see their team).
   let hackathons = $state<readonly string[]>([]);
+  // EV-SF-c2: events where the learner's team has a project with documents to hand in.
+  let documentEvents = $state<string[]>([]);
   // The learner's robot name (access AP-12, AP-c1): with their pictures, sign-in on any phone.
   let robotName = $state<string | null>(null);
   // EV-ME-a: the learner's events on now, each with the team's next slot (My event, EV-80).
@@ -332,6 +334,17 @@
       });
       const list: unknown = res.ok ? await res.json() : [];
       hackathons = Array.isArray(list) ? (list as string[]) : [];
+    } catch {
+      // Offline: the link shows next time.
+    }
+    try {
+      const res = await fetch('/db/rest/v1/rpc/events_with_my_documents', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${me.token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      const list: unknown = res.ok ? await res.json() : [];
+      documentEvents = Array.isArray(list) ? (list as string[]) : [];
     } catch {
       // Offline: the link shows next time.
     }
@@ -782,6 +795,11 @@
         />
       {/each}
       <EventNotices {labels} token={me.token} />
+      {#each documentEvents as d (d)}
+        <p>
+          <a href={`/competitions/documents/?c=${d}`}>{t('learner_project_documents')}</a>
+        </p>
+      {/each}
       {#each hackathons as h (h)}
         <p><a href={`/competitions/hackathon/?c=${h}`}>{t('learner_hackathon')}</a></p>
       {/each}
