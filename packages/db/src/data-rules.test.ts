@@ -89,6 +89,8 @@ const ANON_FUNCTIONS = [
   'foundation_brand',
   'foundation_exit_by_token',
   'has_certificate_name',
+  // EV-SF-f: an event's judging times, like the exhibition (0441).
+  'hall_closures',
   'has_consent',
   'has_role',
   'is_admin',
@@ -144,6 +146,8 @@ const ANON_FUNCTIONS = [
   'submit_partner_enquiry',
   // PILOT-1: the Be a 2027 pilot form, while its legal switch is on (migration 0428).
   'submit_pilot_interest',
+  // EV-SF-e: an event's table plan, like the exhibition (0440).
+  'table_plan',
   'touch_adult',
   'tryit_round_challenges',
   'unassign_programme',
