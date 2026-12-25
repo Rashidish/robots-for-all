@@ -1116,6 +1116,7 @@
   "children_name_title": "Name on certificates",
   "children_name_added": "added",
   "children_name_none": "not added",
+  "children_name_off": "Names aren’t printed on certificates at the moment: they print with a blank line to write the name on. The name you added is kept and comes back on the next print once names are on again.",
   "children_name_about": "Your child’s first name and surname, as they should be printed. It is stored locked (encrypted) and appears only on their certificates and badges, and to their class’s teachers when they ask to see it. We never show it back to you; you can replace or remove it.",
   "children_name_label": "First name and surname",
   "children_name_replace": "Replace it with",

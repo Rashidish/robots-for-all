@@ -131,6 +131,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     "Parent badges (MOD-g4aa; off, no new parent badge is awarded and the parent's account shows only badges already earned; nothing is deleted)",
   project_reactions:
     "Reactions on community projects (MOD-g4ac; off, a project's page has no 🙂 button and the database takes no new or changed reaction; reactions and counts already given stay)",
+  cert_names:
+    "Names on certificates (MOD-g4ad; off, badge certificates, badge cards and the named poster print with a blank name line; the parent's account says so and stored names stay)",
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

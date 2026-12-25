@@ -116,6 +116,8 @@ export const SUB_HELP: Record<string, string> = {
     "The Python pathway's Write and Build stages (python pathway PY-2, stages 3 and 4; MOD-g4y), read for the platform, since lesson pages are static. Off, a stage 3 or 4 lesson's page says so in place of its Open in the editor link; the lesson's words stay to read, and programs already saved stay in My programs.",
   'community_projects.reactions':
     "Reactions on community projects (project library PL-6; §5.8 calls them comments, and the library has no comments; MOD-g4ac), read for the platform, since a project's readers come from every organisation. Off, the page has no 🙂 button and the database takes no new or changed reaction; reactions and counts already given stay and still show, and points from them stay.",
+  'certificates.names':
+    "Names on certificates (M5 FR-20 to FR-23, MOD-g4ad), read for the platform, a kind and the learner's school or club. Off, badge certificates, badge cards and the named badge wall poster print with the blank name line they have without the name consent; stored names, consents and codes stay, and the next print once it is on again carries the name. The teacher's Show names, the record and SA-SAMS sheets and named event results are not part of it.",
   'kit_store.sponsor':
     'Sponsor a kit (kit store KS-6, MOD-g4z), read for the platform, a kind and the school the request is for. Off, the school asks for no new kits, the public list of requests is empty and no sponsor order is made; requests already made stay (the school can still withdraw one), orders already placed are paid and delivered, and the school still confirms a delivery.',
   'junior.voices':

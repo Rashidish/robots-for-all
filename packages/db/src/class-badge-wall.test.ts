@@ -81,6 +81,8 @@ describe('badge wall sub-switches and posters (migration 0206)', () => {
       // The certificate check page (MOD-g4f, migration 0263).
       { id: 'certificates.check_page', feature: 'cert_check' },
       { id: 'certificates.class_wall', feature: 'class_wall' },
+      // Names on certificates (MOD-g4ad, migration 0452).
+      { id: 'certificates.names', feature: 'cert_names' },
       { id: 'certificates.posters', feature: 'posters' }
     ]);
   });

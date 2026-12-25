@@ -73,6 +73,7 @@
     "sponsor_kits": true,
     "parent_badges": true,
     "junior_voices": true,
-    "project_reactions": true
+    "project_reactions": true,
+    "cert_names": true
   }
 }
