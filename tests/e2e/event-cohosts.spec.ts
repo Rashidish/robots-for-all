@@ -1,6 +1,7 @@
 // Event builder EV-62 (EV-l2a; migration 0305): co-hosted events. The lead host makes a one-time
 // code and chooses whose branding leads; a partner's organiser joins with the code; each host sees
-// only its own teams. The database checks every step (packages/db event-cohosts tests).
+// only its own teams. The database checks every step (packages/db event-cohosts tests). EV-PAY-c3
+// (migration 0478): a co-host's organiser sees its own ticket dashboard and payout statement.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -9,7 +10,7 @@ const ID = '44444444-4444-4444-8444-444444444444';
 const LEAD_ORG = '55555555-5555-4555-8555-555555555555';
 const PARTNER_ORG = '66666666-6666-4666-8666-666666666666';
 
-function mock(page: Page) {
+function mock(page: Page, partner = false) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   const cohosts: Record<string, unknown>[] = [
     {
@@ -40,7 +41,13 @@ function mock(page: Page) {
       fn === 'my_competitions'
         ? [{ id: ID, organisation_id: LEAD_ORG }]
         : fn === 'event_cohosts'
-          ? { can_edit: true, lead: 'Hillside Primary', brand_lead: brand, mine: [], cohosts }
+          ? {
+              can_edit: !partner,
+              lead: 'Hillside Primary',
+              brand_lead: brand,
+              mine: partner ? [PARTNER_ORG] : [],
+              cohosts
+            }
           : fn === 'cohost_report'
             ? {
                 organisation: 'Hillside Primary',
@@ -62,7 +69,40 @@ function mock(page: Page) {
                   : []
                 : fn === 'join_as_cohost'
                   ? ID
-                  : null;
+                  : fn === 'cohost_ticket_dashboard'
+                    ? {
+                        name: 'League Day',
+                        host: 'Bolt Club',
+                        refund_rule: 'none',
+                        refund_days: null,
+                        types: [
+                          {
+                            name: 'Partner walk-in',
+                            kind: 'paid',
+                            capacity: 50,
+                            sold: 12,
+                            refunded: 0,
+                            sponsored: 0
+                          }
+                        ],
+                        money: {
+                          card: 0,
+                          link: 0,
+                          invoice: 0,
+                          cash: 36000,
+                          card_machine: 0,
+                          refunded: 0,
+                          refunds_pending: 0,
+                          booking_fees: 0,
+                          fees_by_buyer: 0
+                        },
+                        door_sales: 4,
+                        door_seats: 12,
+                        passes: 12,
+                        arrived: 9,
+                        refunds: []
+                      }
+                    : null;
     await route.fulfill({ json: reply });
   });
   return calls;
@@ -123,5 +163,24 @@ test("a partner's organiser joins with the code and sees the event listed", asyn
     p_org: PARTNER_ORG
   });
   await expect(page.getByTestId('cohosted')).toContainText('League Day');
+  await check(page);
+});
+
+test("a co-host's organiser sees only its own ticket sales", async ({ page }) => {
+  await signIn(page);
+  const calls = mock(page, true);
+  await page.goto(`/competitions/cohosts/?c=${ID}`);
+  const sales = page.getByTestId('host-sales');
+  await expect(sales).toContainText('Your ticket sales: Bolt Club');
+  // The refund rule is the lead host's: not offered here.
+  await expect(sales.getByRole('button', { name: 'Save the refund rule' })).toHaveCount(0);
+  await sales.getByRole('button', { name: 'Show the dashboard' }).click();
+  await expect(sales.getByTestId('ticket-dashboard')).toContainText('Partner walk-in');
+  await expect(sales.getByTestId('ticket-dashboard-host')).toContainText('Bolt Club');
+  expect(calls.find((c) => c.fn === 'cohost_ticket_dashboard')?.body).toEqual({
+    p_comp: ID,
+    p_org: PARTNER_ORG
+  });
+  expect(calls.some((c) => c.fn === 'event_ticket_dashboard')).toBe(false);
   await check(page);
 });

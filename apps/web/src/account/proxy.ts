@@ -806,6 +806,8 @@ export const RPC = new Set([
   'door_refund',
   'event_ticket_dashboard',
   'event_payout_lines',
+  'cohost_ticket_dashboard',
+  'cohost_payout_lines',
   'mark_ticket_invoice_paid',
   'give_tickets',
   'add_walk_in_team',
