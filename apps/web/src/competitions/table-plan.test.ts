@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  categoryChoice,
   categoryCode,
+  categoryName,
   closedNow,
   closuresPayload,
   hallBoard,
   hallForm,
   hallsPayload,
   newRow,
+  planCategories,
   tableName,
   type TablePlan
 } from './table-plan';
@@ -109,5 +112,22 @@ describe('the judging-hall rule (EV-92)', () => {
       closuresPayload([{ hall: '', from: '2026-12-24T00:00', to: '2026-12-24T13:00' }])
     ).toBeNull();
     expect(closuresPayload([{ hall: '', from: '', to: '2026-12-24T13:00' }])).toBeNull();
+  });
+});
+
+describe('the categories the organiser picks from (EV-SF-g2a)', () => {
+  const own = [{ code: 'ROB', name: 'Robots', subs: ['Arms'] }];
+  it("offers the template's categories, else the 13 every plan starts with", () => {
+    expect(planCategories({ categories: own })).toEqual(own);
+    expect(planCategories({ categories: [] })).toHaveLength(13);
+    expect(planCategories({}).map((c) => c.code)).toContain('ENG');
+  });
+  it('picks a listed code, none, or another code typed by hand', () => {
+    expect(categoryChoice('', own)).toBe('');
+    expect(categoryChoice(' rob ', own)).toBe('ROB');
+    expect(categoryChoice('ENG', own)).toBe('other');
+    expect(categoryName('ROB', own)).toBe('Robots');
+    expect(categoryName('ENG', own)).toBeNull();
+    expect(categoryName(null, own)).toBeNull();
   });
 });

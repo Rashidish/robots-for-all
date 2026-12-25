@@ -4,6 +4,7 @@
 import {
   CATEGORY_CODE,
   HALL_RULE_LIMITS,
+  PROJECT_CATEGORIES,
   rowLabel,
   TABLE_PLAN_LIMITS
 } from '../../../../packages/events/src/blocks';
@@ -38,10 +39,18 @@ export interface PlanProject {
   table_id: string | null;
   table: TableAt | null;
 }
+/** A project category the organiser picks from (EV-93): its code, name and sub-categories. */
+export interface ProjectCategory {
+  code: string;
+  name: string;
+  subs: string[];
+}
 export interface TablePlan {
   id: string;
   on: boolean;
   can_edit: boolean;
+  /** The event's template's categories (migration 0452); [] when it has none. */
+  categories?: ProjectCategory[];
   halls: PlanHall[];
   projects: PlanProject[];
 }
@@ -215,3 +224,22 @@ export const timeSpan = (from: string, to: string) => {
   };
   return `${hm(from)}–${hm(to)}`;
 };
+
+/**
+ * The categories the organiser picks from (EV-SF-g2a): the event's template's, else the 13 every
+ * table plan starts with. A code typed by hand stays possible ("Another code").
+ */
+export const planCategories = (plan: Pick<TablePlan, 'categories'>): ProjectCategory[] =>
+  plan.categories && plan.categories.length > 0 ? plan.categories : PROJECT_CATEGORIES;
+
+/** The picker's choice for a project's code: '' none, a listed code, or 'other' (typed). */
+export const categoryChoice = (code: string, list: ProjectCategory[]): string =>
+  code.trim() === ''
+    ? ''
+    : list.some((c) => c.code === code.trim().toUpperCase())
+      ? code.trim().toUpperCase()
+      : 'other';
+
+/** A listed category's name for a project's code, or null. */
+export const categoryName = (code: string | null, list: ProjectCategory[]): string | null =>
+  code === null ? null : (list.find((c) => c.code === code)?.name ?? null);

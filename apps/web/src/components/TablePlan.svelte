@@ -8,7 +8,9 @@
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
+    categoryChoice,
     categoryCode,
+    categoryName,
     closedNow,
     closureForm,
     type ClosureForm,
@@ -18,6 +20,7 @@
     type HallForm,
     hallsPayload,
     newRow,
+    planCategories,
     type PlanProject,
     tableName,
     type TablePlan,
@@ -38,6 +41,9 @@
   let halls = $state<HallForm[]>([]);
   let closures = $state<ClosureForm[]>([]);
   let cats = $state<Record<string, string>>({});
+  // The picker's choice per project: '' none, a listed code, or 'other' (typed by hand).
+  let picks = $state<Record<string, string>>({});
+  const list = $derived(plan ? planCategories(plan) : []);
   let error = $state('');
   let message = $state('');
   let busy = $state(false);
@@ -69,6 +75,10 @@
       halls = hallForm(p.halls);
       closures = closureForm(c ?? []);
       cats = Object.fromEntries(p.projects.map((x) => [x.stand_id, x.category ?? '']));
+      const offered = planCategories(p);
+      picks = Object.fromEntries(
+        p.projects.map((x) => [x.stand_id, categoryChoice(x.category ?? '', offered)])
+      );
     } catch {
       error = t('comp_event_need_connection');
     }
@@ -101,6 +111,13 @@
       t('comp_tp_halls_saved')
     );
   }
+
+  function pick(p: PlanProject, choice: string) {
+    picks[p.stand_id] = choice;
+    if (choice !== 'other') cats[p.stand_id] = choice;
+  }
+
+  const subsOf = (code: string) => list.find((c) => c.code === code)?.subs ?? [];
 
   function saveCategory(p: PlanProject) {
     const typed = cats[p.stand_id] ?? '';
@@ -182,21 +199,48 @@
                   {#if p.code}<strong class="code">{p.code}</strong>{/if}
                   {p.name}{#if p.team}<span class="muted"> · {p.team}</span>{/if}
                 </p>
+                {#if categoryName(p.category, list)}
+                  <p class="muted">{categoryName(p.category, list)}</p>
+                {/if}
                 <p>{p.table ? tableName(p.table) : t('comp_tp_no_table')}</p>
                 {#if plan.can_edit}
                   <div class="actions">
                     <label>
-                      {t('comp_tp_category')}
-                      <input
-                        bind:value={cats[p.stand_id]}
-                        maxlength="5"
-                        autocapitalize="characters"
-                        size="6"
-                      />
+                      {t('comp_tp_category_pick')}
+                      <select
+                        disabled={busy}
+                        value={picks[p.stand_id] ?? ''}
+                        onchange={(e) => pick(p, e.currentTarget.value)}
+                      >
+                        <option value="">{t('comp_tp_category_none')}</option>
+                        {#each list as c (c.code)}
+                          <option value={c.code}>{c.code} · {c.name}</option>
+                        {/each}
+                        <option value="other">{t('comp_tp_category_other')}</option>
+                      </select>
                     </label>
+                    {#if picks[p.stand_id] === 'other'}
+                      <label>
+                        {t('comp_tp_category')}
+                        <input
+                          bind:value={cats[p.stand_id]}
+                          maxlength="5"
+                          autocapitalize="characters"
+                          size="6"
+                        />
+                      </label>
+                    {/if}
                     <button type="button" disabled={busy} onclick={() => saveCategory(p)}>
                       {t('comp_tp_category_save')}
                     </button>
+                    {#if subsOf(picks[p.stand_id] ?? '').length > 0}
+                      <p class="muted subs">
+                        {t('comp_tp_category_subs').replace(
+                          '{subs}',
+                          subsOf(picks[p.stand_id] ?? '').join(', ')
+                        )}
+                      </p>
+                    {/if}
                     {#if p.code}
                       <label>
                         {t('comp_tp_table')}
@@ -365,6 +409,9 @@
   }
   .code {
     font-variant-numeric: tabular-nums;
+  }
+  .subs {
+    flex-basis: 100%;
   }
   .field {
     display: grid;
