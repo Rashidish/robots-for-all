@@ -24,12 +24,14 @@
     watchHref
   } from '../competitions/my-event';
   import { type MyProjectTable, tableName } from '../competitions/table-plan';
+  import type { EventVoice } from '../competitions/read-aloud';
   import { dbCall } from '../competitions/tickets';
 
   interface Props {
     labels: Record<string, string>;
+    voice?: EventVoice | null;
   }
-  let { labels }: Props = $props();
+  let { labels, voice = null }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
@@ -118,6 +120,7 @@
       team={event.team.name}
       next={event.next}
       onDeck={event.on_deck}
+      {voice}
       {asAt}
     />
     {#if projects.length > 0}

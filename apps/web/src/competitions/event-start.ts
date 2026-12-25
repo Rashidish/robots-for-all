@@ -68,7 +68,7 @@ export function start(
   if (page === 'event') mount(EventDay, { target, props: { labels } });
   else if (page === 'badges') mount(Badges, { target, props: { labels } });
   else if (page === 'exports') mount(EventExports, { target, props: { labels } });
-  else if (page === 'passes') mount(EventPasses, { target, props: { labels } });
+  else if (page === 'passes') mount(EventPasses, { target, props: { labels, voice } });
   else if (page === 'tickets') mount(TicketSetup, { target, props: { labels } });
   else if (page === 'ticket') mount(TicketPage, { target, props: { labels } });
   else if (page === 'door') mount(DoorSales, { target, props: { labels } });
