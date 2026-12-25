@@ -64,6 +64,8 @@ Once approved: add the packages to the back office as named module packages (mod
 
 - **OP-a2**: the public page `/what-we-offer/`, linked from the foundation page: the five outcome packages named with their outcome and what each is built from (OP-5 first, marked *Planned* until the Cyber books are final: `planned` in `apps/web/src/offer.ts`), the three ways to start, the add-ons, *Learning is always free*, and *Be a 2027 pilot* or *Talk to us*. No prices, no partner names, no books shown; words in `content/i18n` as `offer_…`.
 
+- **OP-a3** (migration 0473, private): *People → Partner trainers* (`/partner-trainers/`) for coach verifiers and support. A partner trainer is an adult account named by email, with the partner they work for and what they deliver (teacher training days, talks). They pass the same safeguarding checks as volunteer coaches (`live_check_kinds`: one list for both, dates only) and are trained on our material for each thing they deliver (the date only); a verifier verifies once all of it is done and in date, a check that runs out makes them unverified again, and stopping one needs a reason. Nobody adds, checks or verifies themselves; every step is in the audit log. Being a partner trainer never lets anyone host a live session. `partner_trainer_verified` is there for bookings of training days and talks later; the partner agreement and how partners are paid wait for the lawyer (§5a.1).
+
 ## Version history
 
 | Version | Date | Change |
@@ -73,3 +75,4 @@ Once approved: add the packages to the back office as named module packages (mod
 | 0.3 | 2026-12-25 | Owner: two tiers, Starter (free) and Programme; the former top tier's items become add-ons; "Partner" means the trainers |
 | 0.4 | 2026-12-25 | Owner: a third tier that adds full events management (working name Events); simple club events stay in Programme; outside organisers still buy per event without a tier |
 | 0.5 | 2026-12-25 | §8 Built: OP-a1 (Claude Code) |
+| 0.6 | 2026-12-25 | §8 Built: OP-a2 and OP-a3 (Claude Code) |

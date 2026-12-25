@@ -1,0 +1,236 @@
+---
+// People → Partner trainers (outcome packages §5a.1, OP-a3). Partners, not Robots For All staff,
+// deliver teacher training days and talks. Each of their trainers is an adult account, checked
+// like a volunteer coach (the same list of checks, dates only: never a document, an ID number or a
+// certificate number) and trained on our material for each thing they deliver. Coach verifiers
+// and support; the database (migration 0473) checks every step, stops anyone adding, checking or
+// verifying themselves, and writes each one to the audit log. Being a partner trainer never lets
+// anyone host a live session. Partner names are never shown on the public site.
+import Admin from '../layouts/Admin.astro';
+import { canVerifyCoaches } from '../lib/roles';
+import { checkState, type CoachCheck } from '../lib/live';
+import {
+  OFFER_WORDS,
+  TRAINER_STATE_WORDS,
+  materialOffer,
+  offersInWords,
+  trainerState,
+  type TrainerRow
+} from '../lib/partnerTrainers';
+
+const { supabase, roles } = Astro.locals;
+if (!canVerifyCoaches(roles)) return Astro.redirect('/', 303);
+
+const url = new URL(Astro.request.url);
+let chosen = url.searchParams.get('trainer') ?? '';
+let notice = '';
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  chosen = String(form.get('trainer') ?? '');
+  const done = String(form.get('done_on') ?? '');
+  if (action === 'add') {
+    const { data, error: e } = await supabase.rpc('partner_trainer_add', {
+      p_email: String(form.get('email') ?? ''),
+      p_partner: String(form.get('partner') ?? ''),
+      p_offers: form.getAll('offers').map(String)
+    });
+    if (e) error = e.message;
+    else {
+      chosen = String(data ?? '');
+      notice = 'Trainer added. Record their checks and training next.';
+    }
+  } else {
+    let call: PromiseLike<{ error: { message: string } | null }> | null = null;
+    const kind = String(form.get('kind') ?? '');
+    const offer = materialOffer(kind);
+    if (action === 'record')
+      call = offer
+        ? supabase.rpc('partner_trainer_trained', { p_user: chosen, p_offer: offer, p_done: done })
+        : supabase.rpc('partner_trainer_record', { p_user: chosen, p_kind: kind, p_done: done });
+    else if (action === 'verify') call = supabase.rpc('partner_trainer_verify', { p_user: chosen });
+    else if (action === 'revoke')
+      call = supabase.rpc('partner_trainer_revoke', {
+        p_user: chosen,
+        p_note: String(form.get('note') ?? '')
+      });
+    else error = 'Unknown action.';
+    if (call) {
+      const { error: e } = await call;
+      if (e) error = e.message;
+      else
+        notice =
+          action === 'record'
+            ? 'Recorded.'
+            : action === 'verify'
+              ? 'Trainer verified: they may deliver.'
+              : 'Trainer stopped.';
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: listError } = await supabase.rpc('partner_trainer_list');
+const trainers = (data ?? []) as TrainerRow[];
+const trainer = trainers.find((x) => x.user_id === chosen) ?? null;
+let checks: CoachCheck[] = [];
+if (trainer) {
+  const { data: c } = await supabase.rpc('partner_trainer_checks_of', { p_user: trainer.user_id });
+  checks = ((c ?? []) as Omit<CoachCheck, 'recorded_at'>[]).map((x) => ({
+    ...x,
+    recorded_at: null
+  }));
+}
+const today = new Date().toISOString().slice(0, 10);
+const day = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+---
+
+<Admin title="Partner trainers">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || listError) && (
+    <p class="error" role="alert">
+      {error || listError?.message}
+    </p>
+  )}
+  <p>
+    Partners deliver teacher training days and talks for the outcome packages. Each of their
+    trainers is checked like a volunteer coach and trained on our material before they deliver.
+    Record the date each check was done: never keep a copy of a document, an ID number or a
+    certificate number here. Their sessions follow our child-safety rules. How partners are paid is
+    set in the partner agreement, which waits for the lawyer. Partner names never appear on the
+    public site.
+  </p>
+
+  {trainer ? (
+    <>
+      <p>
+        <a href="/partner-trainers/">All partner trainers</a>
+      </p>
+      <h2>{trainer.display_name ?? 'Trainer'}</h2>
+      <p>
+        {trainer.partner}: {offersInWords(trainer.offers)}.{' '}
+        <strong>{TRAINER_STATE_WORDS[trainerState(trainer)]}</strong>
+        <span class="muted"> Added {day(trainer.added_at)}.</span>
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Done on</th>
+            <th scope="col">Runs out</th>
+            <th scope="col">Record</th>
+          </tr>
+        </thead>
+        <tbody>
+          {checks.map((c) => (
+            <tr>
+              <td>
+                {c.about}
+                {!c.required && <span class="muted"> (not required)</span>}
+              </td>
+              <td>
+                {checkState(c, today) === 'missing'
+                  ? 'Not yet'
+                  : checkState(c, today) === 'expired'
+                    ? `${c.done_on} (run out)`
+                    : c.done_on}
+              </td>
+              <td>{c.expires_on ?? ''}</td>
+              <td>
+                {!trainer.revoked_at && (
+                  <form method="post" class="inline">
+                    <input type="hidden" name="action" value="record" />
+                    <input type="hidden" name="trainer" value={trainer.user_id} />
+                    <input type="hidden" name="kind" value={c.kind} />
+                    <label>
+                      Date done
+                      <input type="date" name="done_on" max={today} required />
+                    </label>
+                    <button type="submit">Record</button>
+                  </form>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!trainer.revoked_at && (
+        <form method="post">
+          <input type="hidden" name="action" value="verify" />
+          <input type="hidden" name="trainer" value={trainer.user_id} />
+          <button type="submit">Verify this trainer</button>
+        </form>
+      )}
+      {!trainer.revoked_at && (
+        <form method="post">
+          <input type="hidden" name="action" value="revoke" />
+          <input type="hidden" name="trainer" value={trainer.user_id} />
+          <label>
+            Why stop this trainer (kept in the audit log)
+            <input type="text" name="note" minlength="3" maxlength="500" required />
+          </label>
+          <button type="submit">Stop this trainer</button>
+        </form>
+      )}
+    </>
+  ) : (
+    <>
+      <h2>Add a trainer</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="add" />
+        <label>
+          Their account's email (they sign up as an adult first)
+          <input type="email" name="email" required maxlength="254" />
+        </label>
+        <label>
+          The partner they work for
+          <input type="text" name="partner" required minlength="2" maxlength="120" />
+        </label>
+        <fieldset>
+          <legend>What they deliver</legend>
+          {Object.entries(OFFER_WORDS).map(([key, words]) => (
+            <label>
+              <input type="checkbox" name="offers" value={key} /> {words}
+            </label>
+          ))}
+        </fieldset>
+        <button type="submit">Add trainer</button>
+      </form>
+      {trainers.length > 0 ? (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Trainer</th>
+              <th scope="col">Partner</th>
+              <th scope="col">Delivers</th>
+              <th scope="col">Where they stand</th>
+            </tr>
+          </thead>
+          <tbody>
+            {trainers.map((x) => (
+              <tr>
+                <td>
+                  <a href={`/partner-trainers/?trainer=${x.user_id}`}>
+                    {x.display_name ?? 'Trainer'}
+                  </a>
+                </td>
+                <td>{x.partner}</td>
+                <td>{offersInWords(x.offers)}</td>
+                <td>{TRAINER_STATE_WORDS[trainerState(x)]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p>No partner trainers yet.</p>
+      )}
+    </>
+  )}
+</Admin>
