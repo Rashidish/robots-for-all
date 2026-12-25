@@ -5,6 +5,9 @@
 // is kept 12 months from the last contact (Mark contacted starts the 12 months again), then the
 // daily job deletes it; Delete removes one at once, on request or as spam. Entries are shown as
 // plain text, never as links.
+// Growth engine GE-9 and GE-10 (migrations 0482, 0483): each entry moves through the pilot stages
+// (each move audited and counted as a contact), shows how they heard about us when they said, and
+// the page counts entries by stage, kind and how they heard. Counts only.
 import Admin from '../layouts/Admin.astro';
 import { canManagePeople } from '../lib/roles';
 
@@ -20,11 +23,22 @@ if (Astro.request.method === 'POST') {
   const { error: e } =
     action === 'delete'
       ? await supabase.rpc('delete_pilot_interest', { p_id: id })
-      : await supabase.rpc('set_pilot_interest_contacted', { p_id: id });
+      : action === 'stage'
+        ? await supabase.rpc('set_pilot_interest_stage', {
+            p_id: id,
+            p_stage: String(form.get('stage') ?? '')
+          })
+        : await supabase.rpc('set_pilot_interest_contacted', { p_id: id });
   if (e) {
     error = e.message;
     Astro.response.status = 400;
-  } else notice = action === 'delete' ? 'Deleted.' : 'Contact recorded: kept 12 more months.';
+  } else
+    notice =
+      action === 'delete'
+        ? 'Deleted.'
+        : action === 'stage'
+          ? 'Stage changed: kept 12 more months.'
+          : 'Contact recorded: kept 12 more months.';
 }
 
 interface Entry {
@@ -39,7 +53,31 @@ interface Entry {
   province: string;
   country: string | null;
   last_contact_at: string;
+  stage: string;
+  heard: string | null;
 }
+interface Count {
+  stage: string;
+  kind: string;
+  heard: string | null;
+  n: number;
+}
+const STAGE: Record<string, string> = {
+  new: 'New',
+  contacted: 'Contacted',
+  setting_up: 'Setting up',
+  live: 'Live',
+  first_report: 'First impact report',
+  testimonial: 'Testimonial'
+};
+const HEARD: Record<string, string> = {
+  talk: 'A talk',
+  event: 'An event',
+  linkedin: 'LinkedIn',
+  newsletter: 'Our newsletter',
+  friend: 'A friend or colleague',
+  other: 'Somewhere else'
+};
 const KIND: Record<string, string> = {
   school: 'School',
   club: 'Club',
@@ -49,6 +87,18 @@ const KIND: Record<string, string> = {
 };
 const { data, error: readError } = await supabase.rpc('pilot_interest_view');
 const entries = (data as Entry[] | null) ?? [];
+const { data: countData } = await supabase.rpc('pilot_interest_counts');
+const counts = (countData as Count[] | null) ?? [];
+const sum = (pick: (c: Count) => string) => {
+  const by = new Map<string, number>();
+  for (const c of counts) by.set(pick(c), (by.get(pick(c)) ?? 0) + c.n);
+  return [...by.entries()];
+};
+const byStage = Object.keys(STAGE).map(
+  (k) => [k, sum((c) => c.stage).find(([s]) => s === k)?.[1] ?? 0] as const
+);
+const byKind = sum((c) => c.kind);
+const byHeard = sum((c) => c.heard ?? '');
 const when = (iso: string) =>
   new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
 const deletes = (iso: string) => {
@@ -74,8 +124,51 @@ const deletes = (iso: string) => {
     while the <a href="/legal-switches/">legal switch</a>
     <code>pilot_interest</code> is on. Reply to each one yourself, then mark them contacted: each
     entry is deleted 12 months after the last contact. Delete one at once when someone asks, or when
-    it is spam. Counts by kind and province are in Reports (<em>Pilot interest</em>).
+    it is spam. Move each pilot along its stages as it goes (each move is audited and counts as a
+    contact). Counts by kind and province over time are in Reports (<em>Pilot interest</em>).
   </p>
+
+  <h2>Counts</h2>
+  <p>Counts only, of the entries kept now.</p>
+  <div class="table-wrap">
+    <table>
+      <caption>By stage</caption>
+      <tbody>
+        {byStage.map(([k, n]) => (
+          <tr>
+            <th scope="row">{STAGE[k]}</th>
+            <td>{n}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>By kind of organisation</caption>
+      <tbody>
+        {byKind.map(([k, n]) => (
+          <tr>
+            <th scope="row">{KIND[k] ?? k}</th>
+            <td>{n}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>How they heard about us</caption>
+      <tbody>
+        {byHeard.map(([k, n]) => (
+          <tr>
+            <th scope="row">{k ? (HEARD[k] ?? k) : 'Didn’t say'}</th>
+            <td>{n}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 
   <h2>Entries</h2>
   {entries.length === 0 ? (
@@ -90,6 +183,8 @@ const deletes = (iso: string) => {
             <th scope="col">Organisation</th>
             <th scope="col">Pilot</th>
             <th scope="col">Where</th>
+            <th scope="col">Heard from</th>
+            <th scope="col">Stage</th>
             <th scope="col">Kept until</th>
             <th scope="col">Actions</th>
           </tr>
@@ -110,6 +205,25 @@ const deletes = (iso: string) => {
               </td>
               <td>{e.pilot}</td>
               <td>{e.province === 'outside' ? e.country : e.province}</td>
+              <td>{e.heard ? (HEARD[e.heard] ?? e.heard) : ''}</td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="id" value={e.id} />
+                  <label>
+                    <span class="visually-hidden">Stage for {e.organisation}</span>
+                    <select name="stage">
+                      {Object.entries(STAGE).map(([k, label]) => (
+                        <option value={k} selected={k === e.stage}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="submit" name="action" value="stage">
+                    Move
+                  </button>
+                </form>
+              </td>
               <td>{deletes(e.last_contact_at)}</td>
               <td>
                 <form method="post">

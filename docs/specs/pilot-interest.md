@@ -1,6 +1,6 @@
 # Pilot interest page
 
-> **Version:** 0.2 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · planning chat draft, owner approved 2026-12-24
+> **Version:** 0.3 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · planning chat draft, owner approved 2026-12-24
 
 ## 1. Why
 Our films and posts end with nowhere to go. Adults who want to pilot Robots For All in 2027 (schools, clubs, foundations, event organisers) need one short page to say so.
@@ -31,11 +31,13 @@ Spam and abuse of a public form: rate limit per IP area, honeypot, length limits
 - **Floods:** a hidden honeypot field (filled, it is thanked and dropped), length and email checks, 3 a day for the same email, 10 an hour from the same area (the country, region and city the `/db/` proxy already sends, migration 0343; counted per hour, never kept with the entry, gone after a day) and 60 an hour in all.
 - **Back office:** *Pilot interest* (owners): each entry with *Mark contacted* (starts the 12 months again) and *Delete* (on request or spam), shown as plain text; audit entries `pilot.contacted` and `pilot.deleted` carry no details.
 - **Keeping:** the certificate service's daily job calls `forget_old_pilot_interest` (12 months after the last contact). The privacy page has a line for it.
+- **How you heard about us and stages** (growth engine GE-9, GE-10; 2026-12-25): an optional choice on the form (migration 0482), and the pilot stages on *Pilot interest* (migration 0483); see `growth-engine.md` §7. The privacy page's line names the choice.
 - **Counts:** `pilot_interest` in the nightly stats and the report builder, by kind, what they'd pilot and province.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-25 | GE-c: How you heard about us (optional) and the pilot stages (§5; migrations 0482, 0483) |
 | 0.2 | 2026-12-24 | PILOT-1 built (§5): legal switch `pilot_interest`, migration 0428, back-office *Pilot interest*, area rate limit, counts |
 | 0.1 | 2026-12-24 | First draft (owner 2026-12-24, from RaF Marketing's call-to-action question) |

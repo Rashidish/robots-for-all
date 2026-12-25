@@ -12,7 +12,7 @@ const provinces = ['ec', 'fs', 'gp', 'kzn', 'lp', 'mp', 'nc', 'nw', 'wc'] as con
 const labels: Record<string, string> = {
   ...Object.fromEntries(
     Object.entries(m)
-      .filter(([key]) => /^pilot_(form|kind|pilot)_/.test(key))
+      .filter(([key]) => /^pilot_(form|kind|pilot|heard)_/.test(key))
       .map(([key, message]) => [key, (message as () => string)()])
   ),
   ...Object.fromEntries(

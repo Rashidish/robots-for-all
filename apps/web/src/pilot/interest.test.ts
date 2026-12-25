@@ -35,8 +35,16 @@ describe('pilot interest (PI-2 to PI-4)', () => {
       p_province: 'KZN',
       p_country: null,
       p_consent_version: '1.0',
-      p_website: ''
+      p_website: '',
+      p_heard: null
     });
+  });
+
+  it('sends how they heard about us only when they chose one (GE-9)', async () => {
+    const post = vi.fn(async () => new Response(null, { status: 204 }));
+    await sendInterest({ ...good, heard: 'talk' }, post);
+    const [, init] = post.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body)).p_heard).toBe('talk');
   });
 
   it('checks the fields before sending, a country only from outside South Africa', async () => {
@@ -46,6 +54,8 @@ describe('pilot interest (PI-2 to PI-4)', () => {
     expect(complete({ ...good, kind: 'learner' })).toBe(false);
     expect(complete({ ...good, province: 'outside' })).toBe(false);
     expect(complete({ ...good, province: 'outside', country: 'Kenya' })).toBe(true);
+    expect(complete({ ...good, heard: 'linkedin' })).toBe(true);
+    expect(complete({ ...good, heard: 'a tracking tag' })).toBe(false);
     expect(await sendInterest({ ...good, role: '' }, post)).toBe('bad');
     expect(post).not.toHaveBeenCalled();
   });

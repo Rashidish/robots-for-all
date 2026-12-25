@@ -77,10 +77,12 @@ describe('pilot interest', () => {
     expect(await count()).toBe(0);
     const audit = await t.owner<{ action: string; before: unknown; after: unknown }>(
       `select action, before, after from public.audit_log where action like 'pilot.%'
-        order by at`
+        order by id`
     );
     expect(audit).toEqual([
       { action: 'pilot.contacted', before: null, after: null },
+      // GE-10 (migration 0483): Mark contacted moves a new entry to contacted.
+      { action: 'pilot.stage', before: { stage: 'new' }, after: { stage: 'contacted' } },
       { action: 'pilot.deleted', before: null, after: null }
     ]);
   });
