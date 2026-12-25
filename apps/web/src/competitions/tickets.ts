@@ -105,9 +105,22 @@ export interface TicketRefund {
   created_at: string;
 }
 
-/** The organiser's ticket dashboard (EV-49). */
+/** A co-host's totals on the lead host's dashboard (EV-PAY-c3): never its buyers or orders. */
+export interface CohostTotals {
+  organisation: string;
+  name: string;
+  joined: boolean;
+  seats: number;
+  money_in: number;
+  refunded: number;
+  refunds_pending: number;
+}
+
+/** A host's ticket dashboard (EV-49): its own tickets only on a co-hosted event (EV-PAY-c3). */
 export interface TicketDashboard {
   name: string;
+  /** The host whose sales these are. */
+  host?: string;
   refund_rule: RefundRule;
   refund_days: number | null;
   types: {
@@ -134,6 +147,8 @@ export interface TicketDashboard {
   passes: number;
   arrived: number;
   refunds: TicketRefund[];
+  /** The lead host's dashboard only: each co-host's totals. */
+  cohosts?: CohostTotals[];
 }
 
 /** One line of the payout statement (EV-49): a sale or a refund. */
