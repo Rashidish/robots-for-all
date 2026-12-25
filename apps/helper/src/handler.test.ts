@@ -602,6 +602,36 @@ describe('growth engine drafts (GE-a2)', () => {
     expect(input?.context).not.toContain('Not for an issue');
   });
 
+  it('gives a follow-up its event without places, and links the draft to it (GE-b2)', async () => {
+    draftTake = Response.json({
+      reason: null,
+      inputs: {
+        kind: 'event_followup',
+        event: { name: 'Rhino Run', official: true, closed: '2027-03-14' },
+        month: { results: 'Never for a follow-up' }
+      },
+      organisation: null,
+      competition: '55555555-5555-4555-8555-555555555555'
+    });
+    reply = () => ({
+      text: JSON.stringify({ title: 'Thank you', body: 'Thank you for Rhino Run.', sources: [] }),
+      refused: false,
+      usage: { input: 10, cacheRead: 0, cacheWrite: 0, output: 10 }
+    });
+    const r = await post('/helper/draft', {
+      kind: 'event_followup',
+      call: '55555555-5555-4555-8555-555555555555'
+    });
+    expect((await json(r)).status).toBe('ok');
+    const [input] = asked;
+    expect(input?.context).toContain('Event: Rhino Run');
+    expect(input?.context).not.toContain('Never for a follow-up');
+    expect(calls('ge_draft_event')[0]?.body).toEqual({
+      p_id: '99999999-9999-4999-8999-999999999999',
+      p_competition: '55555555-5555-4555-8555-555555555555'
+    });
+  });
+
   it('saves nothing when the reply is not a draft', async () => {
     draftTake = Response.json({ reason: null, inputs: INPUTS, organisation: null });
     reply = () => ({

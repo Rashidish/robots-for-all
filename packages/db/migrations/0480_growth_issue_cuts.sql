@@ -261,7 +261,7 @@ begin
         'FMDD FMMonth YYYY')), E'\n') into v_coming
     from jsonb_array_elements(f -> 'competitions') x;
   select string_agg(concat_ws(E'\n', '- ' || (r ->> 'competition'),
-      case when p_names then (select string_agg(format('  %s place%s: %s', p ->> 'place',
+      case when p_names then (select string_agg(format('  Place %s%s: %s', p ->> 'place',
           case when coalesce(p ->> 'bracket', '') <> '' then ' (' || (p ->> 'bracket') || ')'
                else '' end, p ->> 'name'), E'\n')
         from jsonb_array_elements(r -> 'places') p) end), E'\n') into v_results
