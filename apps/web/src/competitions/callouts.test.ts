@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { callout } from './callouts';
+import { callout, callsTeams, queueCalls } from './callouts';
+import type { Slot, TableNow } from './eventday';
 
 const m = (...pairs: [number, number][]) => new Map(pairs);
 
@@ -22,5 +23,69 @@ describe('big screen countdowns (VO-d5)', () => {
     expect(callout(m([1, 61], [2, 61]), m([1, 60], [2, 60]))).toBe('comp_voice_minute');
     expect(callout(m(), m([1, 5]))).toBeNull();
     expect(callout(m([1, 0]), m([1, 180]))).toBeNull();
+  });
+});
+
+describe('calling teams to their table (EV-94)', () => {
+  const slot = (n: number, team: string | null, kind: 'run' | 'break' = 'run'): Slot => ({
+    arena: 1,
+    slot: n,
+    starts_at: `2027-03-06T08:0${n}:00Z`,
+    kind,
+    run: kind === 'run' ? 1 : null,
+    team
+  });
+  const table = (arena: number, next: Slot | null, onDeck: Slot | null): TableNow => ({
+    arena,
+    now: null,
+    next: next && { ...next, arena },
+    onDeck: onDeck && { ...onDeck, arena },
+    secondsLeft: 30
+  });
+
+  it('calls a team once when it becomes next or on deck, next first', () => {
+    const seen = new Set<string>();
+    const both = ['on_deck', 'next'];
+    expect(queueCalls(seen, [table(3, slot(1, 'Rhino Rangers'), slot(2, 'Owls'))], both)).toEqual([
+      { key: 'comp_voice_call_next', team: 'Rhino Rangers', table: 3 },
+      { key: 'comp_voice_call_on_deck', team: 'Owls', table: 3 }
+    ]);
+    expect(queueCalls(seen, [table(3, slot(1, 'Rhino Rangers'), slot(2, 'Owls'))], both)).toEqual(
+      []
+    );
+    // The queue moves on: Owls are next, Bees on deck.
+    expect(queueCalls(seen, [table(3, slot(2, 'Owls'), slot(3, 'Bees'))], both)).toEqual([
+      { key: 'comp_voice_call_next', team: 'Owls', table: 3 },
+      { key: 'comp_voice_call_on_deck', team: 'Bees', table: 3 }
+    ]);
+  });
+
+  it('keeps to the moments chosen, says nothing while priming, and skips breaks and unchecked names', () => {
+    const seen = new Set<string>();
+    expect(
+      queueCalls(seen, [table(1, slot(1, 'A team'), slot(2, 'B team'))], ['next'], true)
+    ).toEqual([]);
+    expect(queueCalls(seen, [table(1, slot(1, 'A team'), slot(2, 'B team'))], ['next'])).toEqual(
+      []
+    );
+    expect(queueCalls(seen, [table(1, slot(2, 'B team'), slot(3, 'C team'))], ['next'])).toEqual([
+      { key: 'comp_voice_call_next', team: 'B team', table: 1 }
+    ]);
+    expect(
+      queueCalls(
+        new Set(),
+        [table(1, slot(4, null), slot(5, 'Break', 'break'))],
+        ['next', 'on_deck']
+      )
+    ).toEqual([]);
+  });
+
+  it('calls only when the module is on, not muted and a moment is chosen', () => {
+    const v = { on: true, can_edit: false, muted: false, moments: ['next'] };
+    expect(callsTeams(v)).toBe(true);
+    expect(callsTeams({ ...v, muted: true })).toBe(false);
+    expect(callsTeams({ ...v, on: false })).toBe(false);
+    expect(callsTeams({ ...v, moments: [] })).toBe(false);
+    expect(callsTeams(null)).toBe(false);
   });
 });
