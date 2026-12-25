@@ -76,6 +76,8 @@
     "project_reactions": true,
     "cert_names": true,
     "helper_faq": true,
-    "helper_home": true
+    "helper_home": true,
+    "teacher_learners": true,
+    "parent_learners": true
   }
 }

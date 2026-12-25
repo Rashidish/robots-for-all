@@ -15,6 +15,7 @@
   import type { Gender } from '../account/who';
   import type { AccountClient } from '../account/client';
   import { spacedCode, whatsappShare } from '../account/classes';
+  import { badgeSwitchOn } from '../account/badge-switches';
   import { AVATARS, childProblems, NOTICE_VERSION, VOICES_NOTICE } from '../account/enrol';
 
   interface Props {
@@ -24,6 +25,8 @@
   }
   let { client, labels, languages }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  // Parents adding a new child is a sub-switch of accounts (MOD-g4ah, site switch parent_learners).
+  const newChildOn = badgeSwitchOn('parent-learners');
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
 
   let classId = $state<string | null | undefined>(undefined);
@@ -195,7 +198,9 @@
     {#if classId}<ClassChallenges {client} {labels} {classId} />{/if}
     {#if classId}<ClassRooms {client} {labels} {classId} />{/if}
 
-    {#if members.length < 8}
+    {#if !newChildOn}
+      <p class="muted" data-testid="family-add-off">{t('family_add_off')}</p>
+    {:else if members.length < 8}
       <details>
         <summary>{t('family_add_new')}</summary>
         <form onsubmit={addNew}>

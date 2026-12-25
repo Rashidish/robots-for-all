@@ -68,6 +68,9 @@
   const t = (key: string) => labels[key] ?? key;
   // Collect mode is a sub-switch of submissions (MOD-g4l, site switch collect).
   const collectOn = badgeSwitchOn('collect');
+  // Teachers creating learner accounts is a sub-switch of accounts (MOD-g4ag, site switch
+  // teacher_learners); off, the form goes and requests already sent stay listed.
+  const teacherLearnersOn = badgeSwitchOn('teacher-learners');
 
   interface Org {
     role: 'admin' | 'teacher' | 'coach' | 'principal' | 'dh';
@@ -718,56 +721,62 @@
             <details class="enrol-for">
               <summary>{t('account_enrol_title')}</summary>
               <p class="muted">{t('account_enrol_about')}</p>
-              <p class="muted">{t('who_gender_why')}</p>
-              <form onsubmit={(e) => sendEnrolment(e, c)}>
-                {#each rowsFor(c.id) as row, i (i)}
-                  <fieldset>
-                    <legend>{t('account_enrol_learner')} {i + 1}</legend>
-                    <label for={`en-name-${c.id}-${i}`}>{t('account_enrol_name')}</label>
-                    <input
-                      id={`en-name-${c.id}-${i}`}
-                      autocomplete="off"
-                      required
-                      minlength="2"
-                      maxlength="80"
-                      bind:value={row.name}
-                    />
-                    <label for={`en-grade-${c.id}-${i}`}>{t('account_enrol_grade')}</label>
-                    <select id={`en-grade-${c.id}-${i}`} bind:value={row.grade}>
-                      {#each Array.from({ length: 13 }, (_, g) => g) as g (g)}
-                        <option value={g}>{g === 0 ? 'R' : g}</option>
-                      {/each}
-                    </select>
-                    <label for={`en-email-${c.id}-${i}`}>{t('account_enrol_email')}</label>
-                    <input
-                      id={`en-email-${c.id}-${i}`}
-                      type="email"
-                      autocomplete="off"
-                      required
-                      bind:value={row.email}
-                    />
-                    <GenderField
-                      {t}
-                      bind:value={row.gender}
-                      name={`en-gender-${c.id}-${i}`}
-                      why={false}
-                    />
-                    {#if rowsFor(c.id).length > 1}
-                      <button type="button" class="plain" onclick={() => removeRow(c.id, i)}>
-                        {t('account_enrol_remove_row')}
-                      </button>
-                    {/if}
-                  </fieldset>
-                {/each}
-                <p class="actions">
-                  <button type="button" class="plain" onclick={() => addRow(c.id)}>
-                    {t('account_enrol_add_row')}
-                  </button>
-                  <button type="submit" class="button" disabled={busy}>
-                    {t('account_enrol_send')}
-                  </button>
+              {#if !teacherLearnersOn}
+                <p class="muted" data-testid="teacher-learners-off">
+                  {t('account_enrol_off')}
                 </p>
-              </form>
+              {:else}
+                <p class="muted">{t('who_gender_why')}</p>
+                <form onsubmit={(e) => sendEnrolment(e, c)}>
+                  {#each rowsFor(c.id) as row, i (i)}
+                    <fieldset>
+                      <legend>{t('account_enrol_learner')} {i + 1}</legend>
+                      <label for={`en-name-${c.id}-${i}`}>{t('account_enrol_name')}</label>
+                      <input
+                        id={`en-name-${c.id}-${i}`}
+                        autocomplete="off"
+                        required
+                        minlength="2"
+                        maxlength="80"
+                        bind:value={row.name}
+                      />
+                      <label for={`en-grade-${c.id}-${i}`}>{t('account_enrol_grade')}</label>
+                      <select id={`en-grade-${c.id}-${i}`} bind:value={row.grade}>
+                        {#each Array.from({ length: 13 }, (_, g) => g) as g (g)}
+                          <option value={g}>{g === 0 ? 'R' : g}</option>
+                        {/each}
+                      </select>
+                      <label for={`en-email-${c.id}-${i}`}>{t('account_enrol_email')}</label>
+                      <input
+                        id={`en-email-${c.id}-${i}`}
+                        type="email"
+                        autocomplete="off"
+                        required
+                        bind:value={row.email}
+                      />
+                      <GenderField
+                        {t}
+                        bind:value={row.gender}
+                        name={`en-gender-${c.id}-${i}`}
+                        why={false}
+                      />
+                      {#if rowsFor(c.id).length > 1}
+                        <button type="button" class="plain" onclick={() => removeRow(c.id, i)}>
+                          {t('account_enrol_remove_row')}
+                        </button>
+                      {/if}
+                    </fieldset>
+                  {/each}
+                  <p class="actions">
+                    <button type="button" class="plain" onclick={() => addRow(c.id)}>
+                      {t('account_enrol_add_row')}
+                    </button>
+                    <button type="submit" class="button" disabled={busy}>
+                      {t('account_enrol_send')}
+                    </button>
+                  </p>
+                </form>
+              {/if}
               {#if pending.some((p) => p.class_id === c.id)}
                 <h4>{t('account_enrol_waiting')}</h4>
                 <ul class="waiting">
