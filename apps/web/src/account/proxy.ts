@@ -876,6 +876,8 @@ export const RPC = new Set([
   'live_hands',
   'live_hand_down',
   'live_question_set',
+  // Recording (LS-REC2b, migration 0482): the studio's shared code, kept only while recording.
+  'live_recording_code',
   'live_session_set',
   'live_mics',
   'live_studio_state',

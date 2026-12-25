@@ -10,5 +10,9 @@
   "routes": [{ "pattern": "robotsforall.org.za/live/api/*", "zone_name": "robotsforall.org.za" }],
   "workers_dev": false,
   "preview_urls": false,
-  "observability": { "enabled": false }
+  "observability": { "enabled": false },
+  // Recording (LS-REC2b): the private bucket the media server's egress writes to; the Worker only
+  // deletes from it, every hour, the files of recordings past their time.
+  "r2_buckets": [{ "binding": "RECORDINGS", "bucket_name": "robots-for-all-live-recordings" }],
+  "triggers": { "crons": ["41 * * * *"] }
 }

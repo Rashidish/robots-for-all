@@ -34,6 +34,7 @@
     type CodeMessage
   } from '../live/code';
   import { mySessions, type MySession } from '../live/learner';
+  import { codeRecorder } from '../live/record-code';
   import {
     admit,
     camLink,
@@ -66,6 +67,7 @@
     sortPeople,
     STUDIO_POLL_MS,
     studioError,
+    recordCode,
     studioQuestions,
     studioState,
     uncam,
@@ -184,6 +186,7 @@
 
   async function refresh() {
     if (!token || !sessionId) return;
+    recorder.poke();
     const [s, p, h, q, m, c] = await Promise.all([
       studioState(fetch, token, sessionId),
       loadPeople(fetch, token, sessionId),
@@ -538,6 +541,10 @@
   let board: BoardMessage | null = null;
   let codeChannel: BroadcastChannel | null = null;
   let hello: ReturnType<typeof setInterval> | null = null;
+  // The shared code is kept with an open recording too (LS-REC2b): the egress can't record it.
+  const recorder = codeRecorder((m) =>
+    token && sessionId ? recordCode(fetch, token, sessionId, m) : Promise.resolve(null)
+  );
 
   async function sendCode(m: CodeMessage, to?: string[]) {
     try {
@@ -578,6 +585,7 @@
       if (shown && JSON.stringify(shown) === JSON.stringify(m)) return;
       shown = m;
       void sendCode(m);
+      recorder.offer(m);
     };
     channel.postMessage({ t: 'studio' });
     hello = setInterval(() => channel.postMessage({ t: 'studio' }), STUDIO_HELLO_MS);
@@ -588,7 +596,10 @@
     hello = null;
     codeChannel?.close();
     codeChannel = null;
-    if (showing && shown) void sendCode({ t: 'hide' });
+    if (showing && shown) {
+      void sendCode({ t: 'hide' });
+      recorder.offer({ t: 'hide' });
+    }
     showing = false;
     shown = null;
     board = null;
