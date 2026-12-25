@@ -783,6 +783,9 @@ export const RPC = new Set([
   'save_hall_closures',
   'hall_scans',
   'my_pass_halls',
+  // EV-VA-a: voice announcements on the big screen (migration 0457).
+  'event_voice',
+  'set_event_voice',
   'set_refund_rule',
   'organiser_refund',
   'mark_ticket_refund_done',
