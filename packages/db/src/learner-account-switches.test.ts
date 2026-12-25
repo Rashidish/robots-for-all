@@ -1,4 +1,4 @@
-// Modules MOD-g4ag and MOD-g4ah (migration 0455): teachers and parents creating learner accounts
+// Modules MOD-g4ag and MOD-g4ah (migration 0456): teachers and parents creating learner accounts
 // are sub-switches of accounts, read for the platform, a kind, the organisation and the class.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';
@@ -74,7 +74,7 @@ beforeEach(async () => {
   await t.as(MOM, `select public.create_family_group('zu')`);
 });
 
-describe('new learner accounts as sub-switches of accounts (migration 0455)', () => {
+describe('new learner accounts as sub-switches of accounts (migration 0456)', () => {
   it('both are in the register mirror', async () => {
     expect(
       await t.owner(
