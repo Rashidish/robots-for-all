@@ -142,6 +142,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Teachers creating learner accounts (MOD-g4ag; off, the class page has no Add learners form and the database makes no new enrolment request; requests already sent can still be confirmed)',
   parent_learners:
     "Parents creating accounts for a new child (MOD-g4ah; off, the enrolment link and family groups take no new child; parents still link a child they have and confirm a school's request)",
+  school_moderation:
+    'Moderation by people at school and moderator links (MOD-g4ai; off, no new moderation is started and no new moderator link is made; open moderations, links already given and sign-off carry on)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

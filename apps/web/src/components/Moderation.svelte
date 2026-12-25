@@ -5,6 +5,7 @@
   // teacher's marks never change here), then sign a report with an outcome. Nicknames and Learner
   // IDs only. Needs a connection.
   import type { AccountClient } from '../account/client';
+  import { badgeSwitchOn } from '../account/badge-switches';
 
   interface Props {
     client: AccountClient;
@@ -14,6 +15,9 @@
   }
   let { client, labels, allocationId, onchange }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  // Moderation by people is a sub-switch of formal assessment (MOD-g4ai, site switch
+  // school_moderation): off, no new moderation starts; an open one can still be marked and signed.
+  const startOn = badgeSwitchOn('school-moderation');
   const fill = (s: string, v: Record<string, string | number>) =>
     s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
@@ -168,7 +172,9 @@
     </p>
     <p class="report">{last.report}</p>
   {/if}
-  {#if mods && !open}
+  {#if mods && !open && !startOn}
+    <p>{t('task_moderation_off')}</p>
+  {:else if mods && !open}
     {#if candidates.length === 0}
       <p>{t('task_moderation_none_marked')}</p>
     {:else}
