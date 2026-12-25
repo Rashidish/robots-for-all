@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.78 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
+> **Version:** 5.79 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -348,6 +348,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B617 | **The hall closed for judging** (EV-SF-f; a desk volunteer at the hall door and a parent, both on cheap Android phones, one without signal): set a judging time for the hall, then scan a parent's ticket, a judge's pass and a team pass at the hall's desk and at the venue's door. Is the refusal clear to the volunteer and the parent, does the team pass say the adults wait outside, does self check-in turn the parent away while judging, and does the parent's pass show the hall closed with the times? |
 | B618 | **The Science fair starter and template** (EV-SF-g1; a science teacher who has run a school science fair, on a cheap Android phone at 360 px): on *Event services*, choose the *Expo-ready school science fair* starter: does the cart read as a full expo, and is anything missing or not needed for a school fair? Read `content/events/science-fair/template.json` with them: are the 13 categories and their sub-categories right for South African schools (codes such as ENG and BIO), is the display safety checklist complete (brand names a note, not a fail), and are one or two learners per project, the documents, the rubric weights, the medal bands and the 08:00 to 12:00 judging time sensible defaults? Then mark the starter and template reviewed. | |
 | B619 | **Project categories on the table plan** (EV-SF-g2a; a science teacher on a cheap Android phone at 360 px): on a draft event made from the *Expo-ready school science fair* template, open the table plan: is picking each project's category from the list (code and name, its sub-categories shown) quick, is *Another code* easy to find, and does the category's name under the project ID help visitors? | |
+| B621 | **A project with a learner from another school** (EV-SF-g2c; two science teachers at different verified schools, each on a cheap Android phone at 360 px): the first teacher makes a one-learner team for a science fair and taps *Invite a learner from another school*, then sends the code by WhatsApp; the second teacher checks the code, reads the event's terms and adds one of their learners. Is the code easy to read out and type, does each teacher understand they see only nicknames and grades, and is *Take off the team* clear before the project is entered? Then check each learner's pass, My event and certificate. | |
 | B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
@@ -852,6 +853,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.76 | 2026-12-24 | B614: documents handed in before the event (EV-SF-c2) |
 | 5.77 | 2026-12-24 | B615: a project goes through to the next round (EV-SF-d1) |
 | 5.78 | 2026-12-24 | B616, B617: the table plan and the hall closed for judging (EV-SF-e, EV-SF-f) |
+| 5.79 | 2026-12-25 | B621: a project with a learner from another school (EV-SF-g2c) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
 | 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |

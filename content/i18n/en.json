@@ -9682,5 +9682,22 @@
   "comp_hr_screen_closed": "Judging, learners and judges only",
   "comp_pass_refused_hall_closed": "the hall was learners and judges only",
   "learner_my_event_tables": "Your projects and tables",
-  "learner_my_event_no_table": "no table yet"
+  "learner_my_event_no_table": "no table yet",
+  "comp_partner_title": "Teams with a learner from another school",
+  "comp_partner_intro": "A project can have one learner from your class and one from another school. Tap Invite a learner from another school under a team to get a code, and give it to the other school's teacher. A teacher who has a code enters it below and chooses one of their own learners. Each teacher sees only the team's name and the members' nicknames and grades. Both schools must be verified, and each learner's parent still says yes to the event.",
+  "comp_partner_invite": "Invite a learner from another school",
+  "comp_partner_code_made": "Code made. Give it to the other school's teacher: it works once, for 7 days.",
+  "comp_partner_code": "Code for the other school's teacher:",
+  "comp_partner_grade": "Grade",
+  "comp_partner_other": "from the other school",
+  "comp_partner_remove": "Take off the team",
+  "comp_partner_left": "Learner taken off the team.",
+  "comp_partner_join_code": "Code from the other school's teacher",
+  "comp_partner_check": "Check the code",
+  "comp_partner_no_code": "That code isn't right, has been used or is more than 7 days old, or your classes can't enter this event.",
+  "comp_partner_join_class": "Your class",
+  "comp_partner_join_learner": "Your learner",
+  "comp_partner_join": "Add my learner to the team",
+  "comp_partner_cancel": "Cancel",
+  "comp_partner_joined": "Your learner is on the team."
 }
