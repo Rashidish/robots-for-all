@@ -30,6 +30,7 @@ import {
   sendNewsletterWhatsApp,
   sendSponsorMail,
   sendStaffMail,
+  sendOutboxMail,
   sendAlertTexts,
   sendTelemetryAlerts,
   writeWeek
@@ -63,6 +64,7 @@ export default {
         sendSponsorMail(env, deps),
         sendEnquiryMail(env, deps),
         sendStaffMail(env, deps),
+        sendOutboxMail(env, deps),
         sendRoomReportMail(env, deps),
         Promise.allSettled([recordDatabaseFigures(env, deps), recordCloudflareFigures(env, deps)])
           .then(() => sendTelemetryAlerts(env, deps).catch(() => 0))

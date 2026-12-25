@@ -1,6 +1,6 @@
 # Spec: Outbox (platform-drafted emails, sent only by a person)
 
-> **Version:** 0.2 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
 > **Class:** private (back office only).
 > Depends on: the messaging service `apps/notify` (ADR-0021), the audit log, open designs (`open-designs.md` OD-19), growth engine (`growth-engine.md` GE-4, GE-6, GE-8), CLAUDE.md §7 and §8.
 
@@ -40,9 +40,16 @@ Mis-sent or harmful email: a person sends each one, with a confirmation; the aud
 4. A reply is filed against its item and alerts the staff inbox (test).
 5. An email that answers nothing is filed as Unmatched and alerts the staff inbox (test).
 
+## 6. Built
+
+**OB-a1 (2026-12-26; migration 0482, private):** back office *Outbox* (`/outbox/`): every email with its kind, recipient, subject, what it is about, who drafted it ("AI draft" where AI wrote it) and its status (draft, sent and waiting to go, sent, discarded), filtered by kind and status, the oldest first. One email's page edits the draft (the checks run again), sends it after one confirmation, takes a queued one back, or discards it (the address is deleted). `ob_send` is the only way an email leaves: a signed-in person with the kind's send role and `p_confirmed`; the service role and signed-out callers can't call it, and platform drafts (`ob_platform_draft`, internal, for designer notes from OD-19) always land as drafts. The notify service sends only queued emails (`ob_mail_due`), from the kind's address on our own domain (any other domain falls back to the login's address), plain text as written, with Reply-To the same address. Sending is off (`ob_settings.sending_on`) until the owner turns it on once the domain's SPF, DKIM and DMARC are set up; a daily limit (20 by default). `ob_tracking` refuses HTML images and links, links with tracking parameters and redirecting or shortened links, and the notify service checks again. Recipients that are a learner's guardian's account are refused (OB-4); deleting the register entry, call or event deletes its emails. AI drafts pass the claims check (GE-5) at save and send; proposals and event follow-ups that mention open designs are flagged (OB-6). *Outbox settings* (owner): sending on or off, the daily limit, and per kind the sending address, the sender's name and the roles that send it (owners by default, OB-7). Approved proposals, letters and event follow-ups go into the Outbox from their draft (`ob_from_draft`).
+
+**Still to build (OB-a2):** replies filed against their item (OB-5), reply alerts in the staff inbox (OB-5a) and unmatched mail (OB-5b), acceptance 4 and 5.
+
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-26 | §6 Built: OB-a1 (migration 0482) |
 | 0.2 | 2026-12-25 | Reply alerts in the staff inbox; unmatched mail filed for a person (owner) |
 | 0.1 | 2026-12-25 | First draft from the planning chat (owner, 2026-12-25) |

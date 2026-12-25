@@ -1,0 +1,125 @@
+---
+// Outbox → settings (docs/specs/outbox.md OB-3, OB-7; migration 0482), owner only: sending on or
+// off (off until the sending domain's SPF, DKIM and DMARC are set up), the daily limit, and per
+// kind the address it is sent from (on our own domain) and the roles that may send it.
+import Admin from '../../layouts/Admin.astro';
+import { OUTBOX_KINDS, rolesFrom, type OutboxKind } from '../../lib/outbox';
+import { canManagePeople, ROLE_LABELS, ROLES } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/outbox/', 303);
+
+interface Settings {
+  sending_on: boolean;
+  daily_limit: number;
+  kinds: {
+    kind: OutboxKind;
+    label: string;
+    from_address: string | null;
+    from_name: string;
+    send_roles: string[];
+  }[];
+}
+
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'sending') {
+    const { error: e } = await supabase.rpc('ob_settings_set', {
+      p_sending_on: form.get('sending_on') === 'on',
+      p_daily_limit: Number(form.get('daily_limit') ?? 20)
+    });
+    if (e) error = e.message;
+    else notice = 'Saved.';
+  } else if (action === 'kind') {
+    const { error: e } = await supabase.rpc('ob_kind_set', {
+      p_kind: String(form.get('kind') ?? ''),
+      p_from: String(form.get('from_address') ?? ''),
+      p_from_name: String(form.get('from_name') ?? ''),
+      p_roles: rolesFrom(form.getAll('roles'))
+    });
+    if (e) error = e.message;
+    else notice = 'Saved.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('ob_settings_read');
+const settings = data as Settings | null;
+const sendable = ROLES.filter((r) => r !== 'super_admin');
+---
+
+<Admin title="Outbox settings">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/outbox/">Outbox</a>
+  </p>
+  {settings && (
+    <>
+      <h2>Sending</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="sending" />
+        <label>
+          <input type="checkbox" name="sending_on" checked={settings.sending_on} />
+          Sending is on (only once the domain's SPF, DKIM and DMARC are set up)
+        </label>
+        <label>
+          Emails a day at most
+          <input
+            name="daily_limit"
+            type="number"
+            min="1"
+            max="200"
+            value={settings.daily_limit}
+            required
+          />
+        </label>
+        <button type="submit">Save</button>
+      </form>
+      <h2>Kinds</h2>
+      {settings.kinds.map((k) => (
+        <form method="post">
+          <fieldset>
+            <legend>{OUTBOX_KINDS[k.kind] ?? k.label}</legend>
+            <input type="hidden" name="action" value="kind" />
+            <input type="hidden" name="kind" value={k.kind} />
+            <label>
+              Sent from (an address at robotsforall.org.za)
+              <input name="from_address" type="email" value={k.from_address ?? ''} />
+            </label>
+            <label>
+              Sender's name
+              <input name="from_name" value={k.from_name} maxlength="60" />
+            </label>
+            <fieldset>
+              <legend>Who may send it</legend>
+              {sendable.map((r) => (
+                <label>
+                  <input
+                    type="checkbox"
+                    name="roles"
+                    value={r}
+                    checked={k.send_roles.includes(r)}
+                  />
+                  {ROLE_LABELS[r]}
+                </label>
+              ))}
+            </fieldset>
+            <button type="submit">Save</button>
+          </fieldset>
+        </form>
+      ))}
+    </>
+  )}
+</Admin>

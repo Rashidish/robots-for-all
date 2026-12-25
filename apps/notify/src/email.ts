@@ -33,6 +33,11 @@ export interface Email {
   text: string;
   /** Extra headers, e.g. List-Unsubscribe on every newsletter (NL-3). */
   headers?: Record<string, string>;
+  /**
+   * The sender shown, e.g. designs@robotsforall.org.za for the Outbox (OB-3): used only when it is
+   * on the same domain as the login's sender address; replies go to it.
+   */
+  from?: { address: string; name: string };
 }
 
 /** A TCP connection as `cloudflare:sockets` gives it (a fake one in tests). */
@@ -138,6 +143,18 @@ function displayName(name: string): string {
   return headerWord(v);
 }
 
+/** A sender on the login's own domain (OB-3), or null: no other domain is ever used. */
+export function ownSender(
+  loginFrom: string,
+  from: Email['from']
+): { address: string; name: string } | null {
+  if (!from) return null;
+  const address = oneLine(from.address).toLowerCase();
+  const domain = loginFrom.split('@')[1]?.toLowerCase();
+  if (!EMAIL_RE.test(address) || !domain || address.split('@')[1] !== domain) return null;
+  return { address, name: oneLine(from.name) || 'Robots For All' };
+}
+
 /** Extra headers we allow callers to set (anything else is dropped). */
 const EXTRA_HEADERS = new Set(['list-unsubscribe', 'list-unsubscribe-post', 'reply-to']);
 
@@ -149,8 +166,9 @@ export function buildMessage(
   now = new Date()
 ): string {
   const domain = cfg.from.split('@')[1];
+  const own = ownSender(cfg.from, m.from);
   const lines = [
-    `From: ${displayName(cfg.fromName)} <${cfg.from}>`,
+    `From: ${displayName(own?.name ?? cfg.fromName)} <${own?.address ?? cfg.from}>`,
     `To: <${m.to}>`,
     `Subject: ${headerWord(m.subject)}`,
     `Date: ${now.toUTCString().replace('GMT', '+0000')}`,

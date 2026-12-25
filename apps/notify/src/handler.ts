@@ -73,6 +73,7 @@ import {
   whatsappConfirmBody,
   whatsappIssueBody
 } from './newsletter';
+import { type OutboxDue, outboxEmail, outboxTracking } from './outbox';
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type StaffMailDue, staffLowEmail } from './staff';
 import { type VoiceManifest, voiceNoteLink } from './voice';
@@ -551,6 +552,24 @@ export async function sendStaffMail(env: Env, deps: Deps): Promise<number> {
     due,
     (d) => send({ to: d.email, ...staffLowEmail(d, site, en) }),
     (d) => rpc(env, deps, 'staff_mail_sent', { p_id: d.id })
+  );
+}
+
+/**
+ * The Outbox (OB-3): only emails a person pressed Send on and confirmed (ob_mail_due holds nothing
+ * else), from the kind's address. One with tracking in it is never sent (the database refuses it
+ * first). One not sent stays queued for the next run. Returns how many were sent.
+ */
+export async function sendOutboxMail(env: Env, deps: Deps): Promise<number> {
+  const due = await rpc<OutboxDue[]>(env, deps, 'ob_mail_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  return drainMail(
+    due,
+    (d) =>
+      outboxTracking(`${d.subject}\n${d.body}`)
+        ? Promise.resolve({ ok: false, final: true, error: 'tracking' })
+        : send(outboxEmail(d)),
+    (d) => rpc(env, deps, 'ob_mail_sent', { p_id: d.id })
   );
 }
 

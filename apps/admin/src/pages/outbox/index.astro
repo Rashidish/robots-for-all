@@ -1,0 +1,115 @@
+---
+// Outbox (docs/specs/outbox.md OB-1, OB-2; migration 0482): every email the platform drafted to an
+// adult, the oldest first, filtered by kind and status. A person opens one to review, edit, send or
+// discard it; nothing here is ever sent automatically.
+import Admin from '../../layouts/Admin.astro';
+import {
+  canSeeOutbox,
+  draftedBy,
+  outboxFilters,
+  OUTBOX_KINDS,
+  OUTBOX_STATUSES,
+  type OutboxKind,
+  type OutboxStatus
+} from '../../lib/outbox';
+import { canManagePeople } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeOutbox(roles)) return Astro.redirect('/', 303);
+const isOwner = canManagePeople(roles);
+const { kind, status } = outboxFilters(Astro.url.searchParams);
+
+interface Row {
+  id: string;
+  kind: OutboxKind;
+  recipient_email: string | null;
+  recipient_name: string | null;
+  subject: string;
+  about: { type: string; label: string | null } | null;
+  drafted_by: string;
+  flags: unknown[];
+  status: OutboxStatus;
+  created_at: string;
+}
+
+const { data, error } = await supabase.rpc('ob_list', { p_kind: kind, p_status: status });
+const rows = (data ?? []) as Row[];
+---
+
+<Admin title="Outbox">
+  {error && (
+    <p class="error" role="alert">
+      {error.message}
+    </p>
+  )}
+  <p>
+    Emails the platform drafted to adults: designer notes, permission requests, proposals and event
+    follow-ups. A person reviews each one and sends or discards it. Nothing is sent automatically.
+    {isOwner && (
+      <>
+        {' '}
+        <a href="/outbox/settings/">Sending addresses, roles and limits</a>
+      </>
+    )}
+  </p>
+  <form method="get">
+    <label>
+      Kind
+      <select name="kind">
+        <option value="">All kinds</option>
+        {Object.entries(OUTBOX_KINDS).map(([k, label]) => (
+          <option value={k} selected={k === kind}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Status
+      <select name="status">
+        <option value="">All</option>
+        {Object.entries(OUTBOX_STATUSES).map(([k, label]) => (
+          <option value={k} selected={k === status}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+    <button type="submit">Show</button>
+  </form>
+  {rows.length === 0 ? (
+    <p>No emails here.</p>
+  ) : (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Drafted</th>
+          <th scope="col">Kind</th>
+          <th scope="col">To</th>
+          <th scope="col">Subject</th>
+          <th scope="col">About</th>
+          <th scope="col">By</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <td>{r.created_at.slice(0, 10)}</td>
+            <td>{OUTBOX_KINDS[r.kind] ?? r.kind}</td>
+            <td>{r.recipient_name ?? r.recipient_email ?? '(removed)'}</td>
+            <td>
+              <a href={`/outbox/email/?id=${r.id}`}>{r.subject}</a>
+            </td>
+            <td>{r.about?.label ?? ''}</td>
+            <td>{r.drafted_by === 'ai' ? <strong>AI draft</strong> : draftedBy(r.drafted_by)}</td>
+            <td>
+              {OUTBOX_STATUSES[r.status]}
+              {r.flags.length > 0 && <> · flagged</>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</Admin>

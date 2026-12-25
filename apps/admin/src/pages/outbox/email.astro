@@ -1,0 +1,192 @@
+---
+// Outbox → one email (docs/specs/outbox.md OB-1 to OB-4, OB-6; migration 0482): review and edit a
+// draft, see what the claims check flagged, then send it (the page asks once to confirm) or
+// discard it (the address goes with it). A queued email can be taken back until it has gone.
+import Admin from '../../layouts/Admin.astro';
+import {
+  canSeeOutbox,
+  draftedBy,
+  OUTBOX_KINDS,
+  OUTBOX_STATUSES,
+  type OutboxKind,
+  type OutboxStatus
+} from '../../lib/outbox';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeOutbox(roles)) return Astro.redirect('/', 303);
+const id = Astro.url.searchParams.get('id') ?? '';
+if (!/^[0-9a-f-]{36}$/.test(id)) return Astro.redirect('/outbox/', 303);
+
+interface Email {
+  id: string;
+  kind: OutboxKind;
+  recipient_email: string | null;
+  recipient_name: string | null;
+  subject: string;
+  body: string;
+  about: { type: string; label: string | null } | null;
+  drafted_by: string;
+  label: string | null;
+  flags: { kind: string; text: string }[];
+  status: OutboxStatus;
+  queued_at: string | null;
+  sent_at: string | null;
+  sent_by: string | null;
+  can_send: boolean;
+}
+
+let error = '';
+let notice = '';
+let confirming = false;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'save') {
+    const { error: e } = await supabase.rpc('ob_edit', {
+      p_id: id,
+      p_email: String(form.get('email') ?? ''),
+      p_name: String(form.get('name') ?? '') || null,
+      p_subject: String(form.get('subject') ?? ''),
+      p_body: String(form.get('body') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Saved and checked.';
+  } else if (action === 'confirm') {
+    confirming = true;
+  } else if (action === 'send') {
+    const { error: e } = await supabase.rpc('ob_send', {
+      p_id: id,
+      p_confirmed: form.get('confirmed') === 'yes'
+    });
+    if (e) error = e.message;
+    else notice = 'Sent: it goes within five minutes.';
+  } else if (action === 'unqueue') {
+    const { error: e } = await supabase.rpc('ob_unqueue', { p_id: id });
+    if (e) error = e.message;
+    else notice = 'Taken back: it is a draft again.';
+  } else if (action === 'discard') {
+    const { error: e } = await supabase.rpc('ob_discard', { p_id: id });
+    if (e) error = e.message;
+    else notice = 'Discarded. The address is deleted.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('ob_item', { p_id: id });
+const email = data as Email | null;
+const to = email
+  ? email.recipient_name
+    ? `${email.recipient_name} <${email.recipient_email ?? ''}>`
+    : (email.recipient_email ?? '')
+  : '';
+---
+
+<Admin title={email ? email.subject : 'Email'}>
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/outbox/">Outbox</a>
+  </p>
+  {email && (
+    <>
+      <p>
+        {OUTBOX_KINDS[email.kind] ?? email.kind}
+        {email.about?.label && <> about {email.about.label}</>} ·{' '}
+        {email.label ? <strong>{email.label}</strong> : draftedBy(email.drafted_by)} ·{' '}
+        {OUTBOX_STATUSES[email.status]}
+        {email.sent_by && <> by {email.sent_by}</>}
+        {email.sent_at && <> on {email.sent_at.slice(0, 16).replace('T', ' ')}</>}
+      </p>
+      {email.flags.length > 0 && (
+        <section aria-labelledby="flags">
+          <h2 id="flags">The claims check flagged</h2>
+          <ul>
+            {email.flags.map((f) => (
+              <li>{f.text}</li>
+            ))}
+          </ul>
+          <p>Edit the text and save; it can be sent once nothing is flagged.</p>
+        </section>
+      )}
+      {email.status === 'draft' && email.can_send ? (
+        <>
+          <form method="post">
+            <input type="hidden" name="action" value="save" />
+            <label>
+              To (an adult's business or public address)
+              <input
+                name="email"
+                type="email"
+                value={email.recipient_email ?? ''}
+                required
+                maxlength="254"
+              />
+            </label>
+            <label>
+              Their name (optional)
+              <input name="name" value={email.recipient_name ?? ''} maxlength="120" />
+            </label>
+            <label>
+              Subject
+              <input name="subject" value={email.subject} required minlength="2" maxlength="200" />
+            </label>
+            <label>
+              Text (plain text; give pages' own addresses, no tracked or shortened links)
+              <textarea name="body" required maxlength="30000" rows="16">{email.body}</textarea>
+            </label>
+            <button type="submit">Save and check</button>
+          </form>
+          {confirming ? (
+            <section aria-labelledby="confirm" role="alertdialog">
+              <h2 id="confirm">Send this email?</h2>
+              <p>
+                It goes to {to} from the address set for {OUTBOX_KINDS[email.kind]} emails, with
+                your name in the audit log. It can't be called back once it has gone.
+              </p>
+              <form method="post">
+                <input type="hidden" name="action" value="send" />
+                <input type="hidden" name="confirmed" value="yes" />
+                <button type="submit">Yes, send it</button>
+              </form>
+              <p>
+                <a href={`/outbox/email/?id=${email.id}`}>No, go back</a>
+              </p>
+            </section>
+          ) : (
+            <form method="post">
+              <input type="hidden" name="action" value="confirm" />
+              <button type="submit" disabled={email.flags.length > 0}>
+                Send
+              </button>
+            </form>
+          )}
+          <form method="post">
+            <input type="hidden" name="action" value="discard" />
+            <button type="submit">Discard</button>
+          </form>
+        </>
+      ) : (
+        <>
+          <p>To: {to || '(removed)'}</p>
+          <p>Subject: {email.subject}</p>
+          <pre>{email.body}</pre>
+          {email.status === 'draft' && <p>Only the roles the owner chose send this kind.</p>}
+          {email.status === 'queued' && email.can_send && (
+            <form method="post">
+              <input type="hidden" name="action" value="unqueue" />
+              <button type="submit">Take it back</button>
+            </form>
+          )}
+        </>
+      )}
+    </>
+  )}
+</Admin>
