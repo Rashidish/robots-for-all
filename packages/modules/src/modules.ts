@@ -191,7 +191,7 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     feature: 'formal_assessment',
     dependsOn: ['accounts'],
-    subFeatures: ['sa_sams']
+    subFeatures: ['sa_sams', 'school_moderation']
   }),
   m({
     id: 'teacher_courses',

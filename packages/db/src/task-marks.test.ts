@@ -773,6 +773,70 @@ describe('marks in the database (ASM-5b)', () => {
     );
   });
 
+  it('moderation by people is a sub-switch: off, nothing new starts; open work and links carry on (MOD-g4ai)', async () => {
+    const alloc = await ready();
+    const now = Math.floor(Date.now() / 1000);
+    const recent = { signedInAt: now - 60 };
+    await t.as(DH, `select public.touch_adult('Nomsa Dlamini')`);
+    for (const k of kids) await save(alloc, k, 0, 'marked', marks([10]));
+    const off = (level: 'platform' | 'organisation') =>
+      t.owner(
+        `insert into public.module_sub_values (sub, level, is_on, reason, organisation_id)
+         values ('formal_assessment.moderation', $1, false, 'Paused for testing', $2)`,
+        [level, level === 'organisation' ? school : null]
+      );
+    const on = () =>
+      t.owner(`delete from public.module_sub_values where sub = 'formal_assessment.moderation'`);
+    const start = () =>
+      t.as<{ id: string }>(DH, `select public.start_moderation($1, $2::uuid[]) as id`, [
+        alloc,
+        [k0]
+      ]);
+
+    await off('platform');
+    await expect(start()).rejects.toThrow(/switched off for now/);
+    await on();
+    await off('organisation');
+    await expect(start()).rejects.toThrow(/switched off for now/);
+    await on();
+    const [{ id } = { id: '' }] = await start();
+
+    // Switched off while a moderation is open: it can still be marked and signed.
+    await off('organisation');
+    await t.as(DH, `select public.save_moderation_mark($1, $2, 50, null)`, [id, k0]);
+    await t.as(
+      DH,
+      `select public.sign_moderation($1, 'accept', 'Well marked against the memo.', 'Nomsa Dlamini')`,
+      [id],
+      recent
+    );
+    await t.as(DH, `select public.sign_off_marks($1, 'Nomsa Dlamini')`, [alloc], recent);
+
+    // No new moderator link while it is off; a link already given keeps working.
+    await t.as(
+      ROOT,
+      `select public.record_legal_signoff('moderator_links', 'Signed 2027-01-10 by counsel')`
+    );
+    await t.as(ROOT, `select public.set_legal_switch('moderator_links', true)`);
+    const link = () =>
+      t.as<{ token: string }>(
+        DH,
+        `select public.create_moderator_link($1, 'district', $2::uuid[], 14, null) as token`,
+        [school, [alloc]]
+      );
+    await expect(link()).rejects.toThrow(/switched off for now/);
+    await on();
+    const [{ token } = { token: '' }] = await link();
+    await off('platform');
+    await expect(link()).rejects.toThrow(/switched off for now/);
+    const [{ pack } = { pack: {} }] = await t.anon<{ pack: Record<string, unknown> }>(
+      `select public.moderation_pack($1) as pack`,
+      [token]
+    );
+    expect(pack['tasks']).toHaveLength(1);
+    await on();
+  });
+
   it('builds the teacher file by Learner ID, with intervention notes and moderation (ASM-6d)', async () => {
     const [, k1] = kids as [string, string];
     const alloc = await ready();
