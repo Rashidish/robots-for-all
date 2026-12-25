@@ -220,7 +220,11 @@ export const FEATURES = [
   // Modules MOD-g4ae (§5.8): the AI helper's Common questions (M6 FR-15 to FR-19), a sub-switch of
   // the AI helper module, on, read for the platform. Off, lesson pages' helper panel has no
   // Common questions, the helper service serves none and drafts none; stored answers stay.
-  'helper_faq'
+  'helper_faq',
+  // Modules MOD-g4af (§5.8): asking the AI helper from the adult's home page (M6 FR-1), a
+  // sub-switch of the AI helper module, on, read for the platform. Off, the account page has no
+  // helper button and the helper service refuses questions not on a lesson page; lessons carry on.
+  'helper_home'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
