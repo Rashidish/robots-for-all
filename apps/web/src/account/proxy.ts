@@ -792,6 +792,10 @@ export const RPC = new Set([
   // EV-VA-a: voice announcements on the big screen (migration 0459).
   'event_voice',
   'set_event_voice',
+  // EV-VA-b1: programme announcements read aloud (migration 0464).
+  'save_event_voice_announcement',
+  'delete_event_voice_announcement',
+  'play_event_voice_announcement',
   'set_refund_rule',
   'organiser_refund',
   'mark_ticket_refund_done',

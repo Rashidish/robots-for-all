@@ -47,6 +47,16 @@ export interface EventVoice {
   can_edit: boolean;
   muted: boolean;
   moments: string[];
+  /** EV-VA-b1 (migration 0464): the programme announcements, timed ones first. */
+  announcements?: VoiceAnnouncement[];
+}
+
+/** A programme announcement (EV-95): its words, set time and the organiser's last Play now. */
+export interface VoiceAnnouncement {
+  id: string;
+  body: string;
+  at: string | null;
+  tapped_at: string | null;
 }
 
 export interface QueueCall {
@@ -89,3 +99,48 @@ export function queueCalls(
   }
   return out;
 }
+
+// --- Programme announcements (event builder EV-95, EV-VA-b1; migration 0464) --------------------
+
+/** How long after its time or tap a screen still says an announcement (it looks every 20 s). */
+export const ANNOUNCE_WINDOW_MS = 90_000;
+
+/**
+ * The announcements to say now: each one whose set time has come, or that the organiser tapped
+ * Play now, within the last 90 seconds, once each (the keys kept in `seen`, which is changed). With
+ * `prime` (Sound just turned on) nothing is said, so a screen opened late doesn't replay the day.
+ * Nothing is said while muted.
+ */
+export function dueAnnouncements(
+  seen: Set<string>,
+  v: EventVoice | null,
+  now: number,
+  prime = false
+): string[] {
+  if (!v || !v.on || v.muted) return [];
+  const out: string[] = [];
+  for (const a of v.announcements ?? []) {
+    for (const [kind, when] of [
+      ['at', a.at],
+      ['tap', a.tapped_at]
+    ] as const) {
+      if (!when) continue;
+      const ms = Date.parse(when);
+      if (Number.isNaN(ms) || ms > now) continue;
+      const id = `${kind}|${a.id}|${when}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      if (!prime && now - ms <= ANNOUNCE_WINDOW_MS && !out.includes(a.body)) out.push(a.body);
+    }
+  }
+  return out;
+}
+
+/** The ready announcements an organiser picks from (EV-95), then edits as they like. */
+export const READY_ANNOUNCEMENTS = [
+  'comp_vann_ready_judging',
+  'comp_vann_ready_prizes',
+  'comp_vann_ready_lunch',
+  'comp_vann_ready_tables',
+  'comp_vann_ready_hall'
+] as const;

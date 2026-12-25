@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { callout, callsTeams, queueCalls } from './callouts';
+import { callout, callsTeams, dueAnnouncements, queueCalls } from './callouts';
 import type { Slot, TableNow } from './eventday';
 
 const m = (...pairs: [number, number][]) => new Map(pairs);
@@ -87,5 +87,53 @@ describe('calling teams to their table (EV-94)', () => {
     expect(callsTeams({ ...v, on: false })).toBe(false);
     expect(callsTeams({ ...v, moments: [] })).toBe(false);
     expect(callsTeams(null)).toBe(false);
+  });
+});
+
+describe('programme announcements (EV-95)', () => {
+  const T = Date.parse('2027-03-06T12:00:00Z');
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const voice = (
+    announcements: { id: string; body: string; at: string | null; tapped_at: string | null }[],
+    muted = false
+  ) => ({
+    on: true,
+    can_edit: false,
+    muted,
+    moments: ['next'],
+    announcements
+  });
+
+  it('says one when its time comes or the organiser taps Play now, once each', () => {
+    const seen = new Set<string>();
+    const v = voice([
+      { id: 'a', body: 'Prize giving starts at 14:00.', at: iso(T + 30_000), tapped_at: null },
+      { id: 'b', body: 'Lunch until 13:00.', at: null, tapped_at: null }
+    ]);
+    expect(dueAnnouncements(seen, v, T)).toEqual([]);
+    expect(dueAnnouncements(seen, v, T + 31_000)).toEqual(['Prize giving starts at 14:00.']);
+    expect(dueAnnouncements(seen, v, T + 32_000)).toEqual([]);
+    const tapped = voice([
+      { id: 'a', body: 'Prize giving starts at 14:00.', at: iso(T + 30_000), tapped_at: null },
+      { id: 'b', body: 'Lunch until 13:00.', at: null, tapped_at: iso(T + 40_000) }
+    ]);
+    expect(dueAnnouncements(seen, tapped, T + 55_000)).toEqual(['Lunch until 13:00.']);
+    // Tapped again: said again.
+    const again = voice([
+      { id: 'b', body: 'Lunch until 13:00.', at: null, tapped_at: iso(T + 80_000) }
+    ]);
+    expect(dueAnnouncements(seen, again, T + 85_000)).toEqual(['Lunch until 13:00.']);
+  });
+
+  it('says nothing while priming, muted, or long after its time', () => {
+    const v = voice([
+      { id: 'a', body: 'Judging closes in 10 minutes.', at: iso(T), tapped_at: iso(T) }
+    ]);
+    const seen = new Set<string>();
+    expect(dueAnnouncements(seen, v, T + 5_000, true)).toEqual([]);
+    expect(dueAnnouncements(seen, v, T + 6_000)).toEqual([]);
+    expect(dueAnnouncements(new Set(), voice(v.announcements, true), T + 5_000)).toEqual([]);
+    expect(dueAnnouncements(new Set(), v, T + 5 * 60_000)).toEqual([]);
+    expect(dueAnnouncements(new Set(), v, T + 1_000)).toEqual(['Judging closes in 10 minutes.']);
   });
 });

@@ -38,6 +38,7 @@
   import {
     callout,
     callsTeams,
+    dueAnnouncements,
     type EventVoice,
     queueCalls,
     type ScreenVoice
@@ -228,9 +229,13 @@
   let eventVoice = $state<EventVoice | null>(null);
   let called = new Set<string>();
   let primed = false;
+  // EV-VA-b1 (EV-95): programme announcements said at their time or the organiser's Play now.
+  let announced = new Set<string>();
+  let annPrimed = false;
   function toggleSound() {
     sound = !sound;
     primed = false;
+    annPrimed = false;
     if (sound && voice)
       speaker ??= clipSpeaker(browserSpeaker(voice.lang), voice.phrases, canPlayOpus());
     if (!sound) speaker?.cancel();
@@ -248,23 +253,26 @@
     const say = sound ? callout(lastLeft, left) : null;
     lastLeft = left;
     if (say && speaker) speaker.speak(t(say), () => {});
-    if (sound && speaker && eventVoice && callsTeams(eventVoice)) {
+    if (!sound || !speaker || !eventVoice) return;
+    // EV-VA-b1: announcements due now go before the calls; a countdown said this second goes
+    // first and the rest wait for the next second. Everything due together is said as one, so
+    // none cuts another off.
+    const words = say ? [] : dueAnnouncements(announced, eventVoice, now, !annPrimed);
+    if (!say) annPrimed = true;
+    if (callsTeams(eventVoice)) {
       const tables = (table !== null ? [table] : arenas(d.slots)).map((a) =>
         tableNow(d.slots, a, d.cycle_seconds, now)
       );
-      // A countdown said this second goes first; the calls wait for the next second. Several
-      // calls together are said as one, so none cuts another off.
       if (!primed) queueCalls(called, tables, eventVoice.moments, true);
-      else if (!say) {
-        const calls = queueCalls(called, tables, eventVoice.moments);
-        if (calls.length)
-          speaker.speak(
-            calls.map((c) => fill(c.key, { team: c.team, table: c.table })).join(' '),
-            () => {}
-          );
-      }
+      else if (!say)
+        words.push(
+          ...queueCalls(called, tables, eventVoice.moments).map((c) =>
+            fill(c.key, { team: c.team, table: c.table })
+          )
+        );
       primed = true;
     }
+    if (words.length && !say) speaker.speak(words.join(' '), () => {});
   }
 
   function remember(on: boolean) {
