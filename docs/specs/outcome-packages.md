@@ -62,6 +62,8 @@ Once approved: add the packages to the back office as named module packages (mod
 
 - **OP-a1** (migration 0461, private): module packages have a **role** (tier, add-on or package) and the **services** they come with (help pages, email support, event set-up help, training days, talks, foundation set-up, kit fulfilment, live help). Seeded: the tiers *Starter* (no modules: the defaults for each kind apply), *Programme* and *Events* (working name), and the add-ons *Training days and talks*, *Foundation workspace* and *Live help sessions*. The outcome packages OP-1 to OP-5 are named bundles (for whom, the outcome promised, one tier, add-ons, services, in the launch set, available); OP-5 is not available until the Cyber books are final. Back office *Modules → Outcome packages* (`/modules/outcomes/`): the ladder, the add-ons, the outcome packages, and giving one to an organisation, which sets its tier as its one package and switches the add-ons' modules on as its own settings (named in the reason; taken away when the package changes). The module check is unchanged. Simple club and school events need community competitions, which stay with *who may organise* (CPT-8), so no tier holds them; the same for hosted events.
 
+- **OP-a2**: the public page `/what-we-offer/`, linked from the foundation page: the five outcome packages named with their outcome and what each is built from (OP-5 first, marked *Planned* until the Cyber books are final: `planned` in `apps/web/src/offer.ts`), the three ways to start, the add-ons, *Learning is always free*, and *Be a 2027 pilot* or *Talk to us*. No prices, no partner names, no books shown; words in `content/i18n` as `offer_…`.
+
 ## Version history
 
 | Version | Date | Change |
