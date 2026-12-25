@@ -192,3 +192,89 @@ describe('the stream link (EV-58)', () => {
     ).rejects.toThrow(/switched off/);
   });
 });
+
+describe('slots in one go (EV-93, EV-SF-g2b; migration 0456)', () => {
+  const slots = (p: Record<string, unknown>, who = LEAD) =>
+    t.as<{ n: number }>(who, `select public.make_event_slots($1, $2::jsonb) as n`, [
+      comp,
+      JSON.stringify(p)
+    ]);
+
+  it('makes back-to-back interview slots with a seat each, and the public viewing', async () => {
+    const hall = await room('Judging hall');
+    await expect(
+      slots(
+        { title: 'Interview', starts_at: '2027-03-06T07:00:00Z', ends_at: '2027-03-06T08:00:00Z' },
+        STRANGER
+      )
+    ).rejects.toThrow(/organiser/);
+    const [made] = await slots({
+      title: 'Interview',
+      starts_at: '2027-03-06T07:00:00Z',
+      ends_at: '2027-03-06T07:55:00Z',
+      minutes: 10,
+      seats: 1,
+      room: hall,
+      viewing: {
+        title: 'Public viewing',
+        starts_at: '2027-03-06T10:00:00Z',
+        ends_at: '2027-03-06T12:00:00Z'
+      }
+    });
+    // 07:00 to 07:55 holds five 10-minute slots; the viewing is the sixth session.
+    expect(made?.n).toBe(6);
+    const p = await programmeAs(null);
+    expect(p?.sessions.map((s) => [s.title, s.room, s.capacity])).toEqual([
+      ['Interview 1', 'Judging hall', 1],
+      ['Interview 2', 'Judging hall', 1],
+      ['Interview 3', 'Judging hall', 1],
+      ['Interview 4', 'Judging hall', 1],
+      ['Interview 5', 'Judging hall', 1],
+      ['Public viewing', null, null]
+    ]);
+  });
+
+  it('leaves a gap when asked, and makes none when any slot clashes or is out of bounds', async () => {
+    const hall = await room('Judging hall');
+    const [gapped] = await slots({
+      title: 'Talk',
+      starts_at: '2027-03-06T07:00:00Z',
+      ends_at: '2027-03-06T08:00:00Z',
+      minutes: 15,
+      gap: 5
+    });
+    expect(gapped?.n).toBe(3);
+    await session({
+      title: 'Lunch',
+      starts_at: '2027-03-06T09:25:00Z',
+      ends_at: '2027-03-06T09:35:00Z',
+      room: hall
+    });
+    await expect(
+      slots({
+        title: 'Interview',
+        starts_at: '2027-03-06T09:00:00Z',
+        ends_at: '2027-03-06T10:00:00Z',
+        room: hall
+      })
+    ).rejects.toThrow(/another session/);
+    expect((await programmeAs(null))?.sessions.map((s) => s.title)).toEqual([
+      'Talk 1',
+      'Talk 2',
+      'Talk 3',
+      'Lunch'
+    ]);
+    const base = { title: 'Interview', starts_at: '2027-03-06T09:00:00Z' };
+    await expect(slots({ ...base, ends_at: '2027-03-06T09:05:00Z' })).rejects.toThrow(/no slot/);
+    await expect(slots({ ...base, ends_at: '2027-03-06T10:00:00Z', minutes: 2 })).rejects.toThrow(
+      /5 to 60/
+    );
+    await expect(slots({ ...base, ends_at: '2027-03-06T21:00:00Z', minutes: 5 })).rejects.toThrow(
+      /at most 60/
+    );
+    await expect(slots({ ...base, ends_at: '2027-03-06T08:00:00Z' })).rejects.toThrow(/end after/);
+    await expect(slots({ ...base, title: 'X', ends_at: '2027-03-06T10:00:00Z' })).rejects.toThrow(
+      /2 to 90/
+    );
+  });
+});
