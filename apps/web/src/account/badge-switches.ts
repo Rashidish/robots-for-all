@@ -5,7 +5,8 @@
 // sub-switch of submissions, and the SA-SAMS sheet (MOD-g4p), a
 // sub-switch of formal assessment, ride the same way, as do Parent badges (MOD-g4aa)
 // and names on certificates (MOD-g4ad), and teachers' and parents' new learner accounts (MOD-g4ag,
-// MOD-g4ah), sub-switches of accounts.
+// MOD-g4ah), sub-switches of accounts, and moderation by people (MOD-g4ai), a sub-switch of
+// formal assessment.
 
 export type BadgeSwitch =
   | 'badge-wall'
@@ -19,7 +20,8 @@ export type BadgeSwitch =
   | 'parent-badges'
   | 'cert-names'
   | 'teacher-learners'
-  | 'parent-learners';
+  | 'parent-learners'
+  | 'school-moderation';
 
 export const badgeSwitchOn = (name: BadgeSwitch): boolean =>
   typeof document === 'undefined' || document.querySelector(`[data-${name}="off"]`) === null;

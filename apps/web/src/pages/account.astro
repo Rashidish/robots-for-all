@@ -147,6 +147,7 @@ const labels = Object.fromEntries(
         data-teacher-learners={featureOn('teacher_learners') ? 'on' : 'off'}
         data-parent-learners={featureOn('parent_learners') ? 'on' : 'off'}
         data-sa-sams={featureOn('sa_sams') ? 'on' : 'off'}
+        data-school-moderation={featureOn('school_moderation') ? 'on' : 'off'}
         data-labels={JSON.stringify(labels)}
         data-languages={JSON.stringify(
           siteLanguages.map((l) => ({ code: l.code, native: l.native }))

@@ -126,6 +126,8 @@ export const SUB_HELP: Record<string, string> = {
     "Teachers and coaches creating learner accounts with the class's list (M5 step 4b, MOD-g4ag), read for the platform, a kind, the organisation and the class. Off, the class page has no Add learners form and the database makes no new enrolment request; requests already sent can still be confirmed by the parent, and nothing is deleted. Parents can still enrol their child from the class's link.",
   'accounts.parent_learners':
     "Parents creating an account for a new child (M5 FR-5 and family groups, MOD-g4ah), read for the platform, a kind, the organisation and the class or family. Off, the class's enrolment link and the family group take no new child; a parent can still link a child they already have to a class and confirm a school's request, and nothing is deleted.",
+  'formal_assessment.moderation':
+    "Moderation of a task's marks by people (assessment ASM-6c1 and ASM-6c2, MOD-g4ai), read for the platform, a kind and the school. Off, a DH or principal starts no new school moderation and makes no new moderator link for cluster, district or province moderators; moderations already open can still be marked and signed, links already given work until they end or are revoked, teachers still sign off tasks, and nothing is deleted. The AI first moderator is its own module.",
   'kit_store.sponsor':
     'Sponsor a kit (kit store KS-6, MOD-g4z), read for the platform, a kind and the school the request is for. Off, the school asks for no new kits, the public list of requests is empty and no sponsor order is made; requests already made stay (the school can still withdraw one), orders already placed are paid and delivered, and the school still confirms a delivery.',
   'junior.voices':

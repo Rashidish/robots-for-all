@@ -5,6 +5,7 @@
   // revoked at once. Offered only while the `moderator_links` legal switch is on; the database
   // checks it on every call.
   import type { AccountClient } from '../account/client';
+  import { badgeSwitchOn } from '../account/badge-switches';
 
   interface Props {
     client: AccountClient;
@@ -14,6 +15,9 @@
   }
   let { client, labels, orgId, tasks }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  // New links are part of moderation by people (MOD-g4ai, site switch school_moderation): off, no
+  // new link is made; links already given are listed and can still be revoked.
+  const makeOn = badgeSwitchOn('school-moderation');
   const fill = (s: string, v: Record<string, string | number>) =>
     s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
@@ -91,7 +95,9 @@
   <details class="moderator-links">
     <summary>{t('modlink_school_title')}</summary>
     <p class="muted">{t('modlink_school_about')}</p>
-    {#if signed.length === 0}
+    {#if !makeOn}
+      <p>{t('modlink_off')}</p>
+    {:else if signed.length === 0}
       <p>{t('modlink_none_signed')}</p>
     {:else}
       <form
