@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.58 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.59 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -268,6 +268,8 @@ Only the coach is recorded (cameras, screen, code, voice); learners' voices, cam
 5. The software contract clause and the discount for licensing recorded lessons.
 6. Whether a learner's question read out by the coach needs any further step (planned: coaches told not to read out names).
 
+*Built behind `live_recording` (off): LS-REC1, migration 0474 (rules, the record button, copies per use, retention defaults as suggested in 3 above, which the owner changes once the lawyer confirms them).*
+
 ### 3.18 Testimonials and AI-drafted marketing (growth engine GE-3 to GE-5, GE-13; owner 2026-12-25)
 
 Adults only (teachers, principals, coaches, parents, funders) give a quote with written consent; never children. Behind `testimonials`. AI drafts proposals, newsletters and posts; a person approves each, and a claims check blocks planned features described as available. **For the lawyer:**
@@ -275,6 +277,14 @@ Adults only (teachers, principals, coaches, parents, funders) give a quote with 
 2. Whether a parent's testimonial that mentions their child (without the child's name) needs more than this.
 3. Whether AI-drafted marketing must say it was made with AI (planned: no label once a person has approved and edited it).
 4. Consumer Protection Act and advertising rules for claims about planned features and impact numbers.
+
+### 3.19 Open designs library (open designs OD-2 to OD-7, OD-16, OD-22; owner 2026-12-25)
+
+Outside designs under CC licences (including NonCommercial and ShareAlike) adapted into free lessons, each keeping its maker's licence and credit; never sold, refused to members of paying organisations, never used in marketing or proposals. A monthly finder uses official APIs or feeds. Behind `open_designs`. **For the lawyer:**
+1. Whether offering CC BY-NC and BY-NC-SA adaptations free, on a platform that also has paid tiers, is non-commercial use under the licence (planned safeguards: OD-5, OD-6).
+2. The credit and "changes made" wording (OD-2).
+3. Whether a person's own free account inside a paying school may see the library (owner: yes, never inside the school's workspace).
+4. The terms of each finder source (OD-16) and the 7-day takedown (OD-7).
 
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 
@@ -372,3 +382,4 @@ Questions for the lawyer:
 | 0.56 | 2026-12-24 | §3.16: cloned voices and the pilot interest page |
 | 0.57 | 2026-12-25 | §3.17: live session recording |
 | 0.58 | 2026-12-25 | §3.18: testimonials and AI-drafted marketing |
+| 0.59 | 2026-12-25 | §3.19: open designs library |

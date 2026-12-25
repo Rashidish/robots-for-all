@@ -102,6 +102,8 @@
     "foundations.md": "public",
     "funders-register.md": "private",
     "growth-engine.md": "private",
+    "open-designs.md": "private",
+    "outbox.md": "private",
     "guides.md": "public",
     "home-redesign.md": "public",
     "impact-reporting.md": "public",
@@ -380,7 +382,8 @@
       "0470": "public",
       "0471": "public",
       "0472": "public",
-      "0473": "private"
+      "0473": "private",
+      "0474": "public"
     }
   }
 }
