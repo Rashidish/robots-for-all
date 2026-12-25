@@ -789,7 +789,7 @@ export const RPC = new Set([
   'join_team_partner',
   'leave_team_partner',
   'my_team_partners',
-  // EV-VA-a: voice announcements on the big screen (migration 0458).
+  // EV-VA-a: voice announcements on the big screen (migration 0459).
   'event_voice',
   'set_event_voice',
   'set_refund_rule',
