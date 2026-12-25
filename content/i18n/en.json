@@ -9844,5 +9844,18 @@
   "offer_ready_text": "Tell us what you want your learners to reach, and we will put the package together with you.",
   "offer_pilot": "Be a 2027 pilot",
   "offer_talk": "Talk to us",
-  "partners_offer": "What we offer"
+  "partners_offer": "What we offer",
+  "od_register_title": "Open designs register",
+  "od_register_intro": "Some of our lessons are built from other people's cardboard designs, shared under open licences. Here is every one we have published or taken down: who made it, where the original is, its licence, when we checked it and what we changed.",
+  "od_register_takedown": "Made one of these designs? Ask us to take it down and we will do it within 7 days.",
+  "od_register_empty": "No open designs yet.",
+  "od_register_live": "Published",
+  "od_register_withdrawn": "Taken down on {date}",
+  "od_register_original": "Original",
+  "od_register_maker": "Made by",
+  "od_register_licence": "Licence",
+  "od_register_permission": "Used with the maker's written permission",
+  "od_register_checked": "Licence checked",
+  "od_register_changes": "What we changed",
+  "od_register_why": "Why we took it down"
 }

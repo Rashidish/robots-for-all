@@ -72,6 +72,11 @@ export interface ModuleDef {
   organiserDefaults?: true;
   /** What a foundation's licence must allow (level 4). */
   licence?: LicenceSwitch;
+  /**
+   * Never sold (open designs OD-5): it can't be put in any package, tier or add-on, and the
+   * server refuses it to anyone acting inside an organisation on a paid tier or add-on.
+   */
+  neverSold?: true;
   /** Default per kind of organisation (level 3), used when the organisation has no setting. */
   defaults: Record<OrgKind, boolean>;
 }
@@ -124,6 +129,16 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     legal: 'ai_lab_camera',
     dependsOn: ['ai_lab']
+  }),
+  // Open designs OD-4, OD-5 (docs/specs/open-designs.md): outside designs under open licences,
+  // for free use only. An add-on behind its legal switch, its platform switch off by default
+  // (migration 0485), never sold and refused to paying partners whatever the switches say.
+  m({
+    id: 'open_designs',
+    group: 'learning',
+    kind: 'addon',
+    legal: 'open_designs',
+    neverSold: true
   }),
   m({ id: 'libraries', group: 'learning', kind: 'core', subFeatures: ['read_to_me', 'narration'] }),
   // Voice VO-11 (docs/specs/voice.md): the shared Read to me player everywhere; per-library
@@ -491,6 +506,7 @@ export function checkRegister(list: readonly ModuleDef[]): RegisterProblem[] {
       else if (d.kind === 'core' && on.kind !== 'core')
         err(d.id, `is core, so it can't depend on the add-on ${dep}`);
     }
+    if (d.neverSold && d.kind !== 'addon') err(d.id, 'is never sold, so it must be an add-on');
     if (d.organiserDefaults && !d.competitionSwitch)
       err(d.id, 'takes organiser defaults only with a competition switch');
   }

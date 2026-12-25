@@ -23,7 +23,14 @@ import { CONTROLLER } from './controllers';
 import { GUIDE } from './guides';
 import { VIDEO } from './videos';
 import { PATH } from './paths';
-import { readItems, readLessons } from './review';
+import { LESSON, readItems, readLessons } from './review';
+
+/** Open designs OD-7: adapted outside designs, in the lesson format in their own folder. */
+const OPEN_DESIGN = {
+  ...LESSON,
+  path: (id: string) => `content/open-designs/${id}/index.md`,
+  list: { folder: 'content/open-designs', entries: 'dirs' as const }
+};
 
 export const TYPE_LABELS: Record<WithdrawType, string> = {
   lesson: 'Lesson',
@@ -40,7 +47,8 @@ export const TYPE_LABELS: Record<WithdrawType, string> = {
   controller: 'Controller profile',
   guide: 'Guide',
   video: 'Orientation video',
-  path: 'Learning path'
+  path: 'Learning path',
+  open_design: 'Open design'
 };
 
 export interface LiveItem {
@@ -57,7 +65,7 @@ export async function readWithdrawn(gh: GitHub): Promise<{ list: WithdrawnList; 
 /**
  * Everything live that could be withdrawn: published lessons and their templates, worlds,
  * seasons, published Machines, Electronics, Cyber and Understand AI topics, published Electronics maps and
- * published lab circuits, controller profiles, guides, orientation videos and learning paths.
+ * published lab circuits, controller profiles, guides, orientation videos, learning paths and published open designs.
  */
 export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveItem[]> {
   const [
@@ -73,7 +81,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     controllers,
     guides,
     videos,
-    paths
+    paths,
+    openDesigns
   ] = await Promise.all([
     readLessons(gh),
     gh.listDir('content/worlds'),
@@ -87,7 +96,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     readItems(gh, CONTROLLER),
     readItems(gh, GUIDE),
     readItems(gh, VIDEO),
-    readItems(gh, PATH)
+    readItems(gh, PATH),
+    readItems(gh, OPEN_DESIGN)
   ]);
   const out: LiveItem[] = [];
   for (const l of lessons.filter((x) => x.status === 'published')) {
@@ -123,6 +133,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     out.push({ type: 'video', id: v.id, label: `${v.title} (${v.id})` });
   for (const p of paths.filter((x) => x.status === 'published'))
     out.push({ type: 'path', id: p.id, label: p.id });
+  for (const d of openDesigns.filter((x) => x.status === 'published'))
+    out.push({ type: 'open_design', id: d.id, label: `${d.title} (${d.id})` });
   const off = new Set(list.items.map((i) => `${i.type}:${i.id}`));
   return out.filter((i) => !off.has(`${i.type}:${i.id}`));
 }
