@@ -8,11 +8,13 @@ import { canManagePeople } from '../../lib/roles';
 import {
   isKind,
   isPackageId,
+  isPackageRole,
   KIND_LABELS,
   moduleLabel,
   ORG_KINDS,
   PACKAGEABLE,
-  parseOrgIds
+  parseOrgIds,
+  ROLE_LABELS
 } from '../../lib/modules';
 
 const { supabase, roles } = Astro.locals;
@@ -22,6 +24,7 @@ interface Pack {
   id: string;
   name: string;
   about: string | null;
+  role: string;
   modules: string[];
   organisations: number;
 }
@@ -133,7 +136,8 @@ const list = (ids: string[]) => (ids.length ? ids.map(moduleLabel).join(', ') : 
   )}
   <p>
     <a href="/modules/">All modules</a> · <a href="/modules/organisation/">One organisation</a> ·
-    <a href="/modules/bulk/">Bulk change</a> · <a href="/modules/requests/">Requests</a>
+    <a href="/modules/bulk/">Bulk change</a> · <a href="/modules/requests/">Requests</a> ·
+    <a href="/modules/outcomes/">Outcome packages</a>
   </p>
   <p>
     A package is a named set of add-on modules. An organisation has at most one; its own settings
@@ -159,8 +163,7 @@ const list = (ids: string[]) => (ids.length ? ids.map(moduleLabel).join(', ') : 
           {packs.map((p) => (
             <tr>
               <th scope="row">
-                {p.name}
-                {p.about && <br />}
+                {p.name} ({isPackageRole(p.role) ? ROLE_LABELS[p.role] : p.role}){p.about && <br />}
                 {p.about}
               </th>
               <td>{list(p.modules)}</td>
