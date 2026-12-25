@@ -1,0 +1,59 @@
+# Outcome packages
+
+> **Version:** 0.1 (draft, for the owner's review) · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · class: private (commercial)
+
+## 1. Why
+Schools, foundations, sponsors and event organisers don't buy features ("the event builder"); they buy outcomes ("our school runs a robotics club and a science fair in Term 1"). We already have the parts in four kinds (owner brainstorm, 2026-12-25):
+
+- **Education:** lessons, learning paths, teacher courses (SACE), the research project path, the Cyber library.
+- **Tools:** event builder, assessment and markbook, inventory, simulator and lab, impact reports.
+- **Community:** clubs, competitions, the community library, the newsletter, parent engagement.
+- **Services:** live help sessions, event hosting and voice, teacher training days, kit fulfilment, foundation set-up.
+
+An outcome package bundles modules (modules spec, packages of modules) and services under an outcome name, with what the buyer can expect at the end.
+
+## 2. Rules that don't change
+1. **Core learning is always free** (CLAUDE.md §2.6): every learner, every lesson, every path. Packages add tools, community and services for organisations; they never take learning away.
+2. **Licences are per site, priced by size band** (foundations decision 14), never per learner or seat.
+3. **No prices in public material** until the licence and the size bands are settled with the lawyer; packages are named, not priced, outside the back office.
+4. **Tier names are outcome names**, not Bronze, Silver and Gold (those are science fair medal bands, and they read as ranking children).
+5. Every package is a set of modules and services switched in the back office (modules spec); nothing new is built just for packaging.
+
+## 3. The ladder
+
+| | **Starter** (free) | **Programme** | **Partner** |
+|---|---|---|---|
+| Education | all lessons and paths | + teacher courses with certificates and SACE points | + teacher training days on site |
+| Tools | classes and progress | + assessment, term reports, events, impact reports | + foundation workspace and own lessons |
+| Community | competitions, newsletter | + club and school events, parent engagement | + hosted official events |
+| Services | help pages and guides | + email support | + live help sessions, set-up, voice announcements |
+
+## 4. Outcome packages (first three)
+
+| ID | Package | Outcome promised | Built from |
+|---|---|---|---|
+| OP-1 | **Robotics club in a term** (schools, clubs) | A running club with weekly lessons, a showcase event at the end of term, badges and a short report for the principal. | Learn your way paths, classes, event builder (club event starter), badge wall, term report; Programme ladder. |
+| OP-2 | **Teachers ready for Coding and Robotics** (schools, districts) | Named teachers complete a SACE-endorsed course, earn PD points and teach the CAPS lessons with the markbook. | Teacher courses, assessment, CAPS reference, optional training day; Programme or Partner. |
+| OP-3 | **Funder-ready programme** (foundations, sponsors) | Every centre running lessons and events, with a monthly impact report a funder accepts. | Foundation workspace, programmes, events by licence, impact and performance reports, partners register; Partner. |
+| OP-4 | **Science fair season** (schools, districts) | A school science fair with judging and medals, feeding the next round. | Science fair blocks and starter, research project path, certificates; Programme. |
+
+## 5. The signature package
+| ID | Package | Outcome promised | Built from |
+| --- | --- | --- | --- |
+| OP-5 | **A cyber-safe school in one term** (schools, foundations, companies sponsoring schools) | Learners, teachers and parents trained against scams and online risks, with a parent talk and a closing family badge. | Cyber library (the owner's *Stop! Think! Ask!* books, once final), lookout micro:bit activities, the teacher course module, the Lookout talk kit, parent weekly questions, Family Lookout Plan badge; an optional talk by the owner or a trained presenter. |
+
+The owner's experience in cyber security is what makes this one hard to copy. The books must be final (Cyber library) before it is sold.
+
+## 6. Open questions for the owner
+1. Approve the three ladder names (Starter, Programme, Partner) or choose others.
+2. Which packages to launch with in 2027 (suggested: OP-1 and OP-3, then OP-5 once the books are final).
+3. Whether training days and talks are delivered by us, by verified coaches, or by partners (affects services pricing).
+
+## 7. Next
+Once approved: add the packages to the back office as named module packages (modules spec), a one-page *What we offer* for organisations without prices, and lines for RaF Marketing. Pricing waits for the lawyer and the size bands.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-25 | First draft from the owner's brainstorm (Education, Tools, Community, Services; sell outcomes, not time) |
