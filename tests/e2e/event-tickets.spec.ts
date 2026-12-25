@@ -190,3 +190,69 @@ test('an outside organiser adds its own booking fee; ours is never asked for', a
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
 });
+
+test('a co-hosted event: a new ticket type is chosen for one host, whose own account decides', async ({
+  page
+}) => {
+  await signedIn(page);
+  const calls: { fn: string; body: Record<string, unknown> }[] = [];
+  await page.route('**/db/**', async (route: Route) => {
+    const fn = route.request().url().split('/').pop() ?? '';
+    const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+    calls.push({ fn, body });
+    const reply =
+      fn === 'event_ticket_setup'
+        ? {
+            name: 'League Day',
+            official: false,
+            host_fee_cents: 0,
+            types: [{ ...type, host: 'co-1' }],
+            charge_block: 'link your payment account first',
+            hosts: [
+              {
+                id: 'lead-1',
+                name: 'Robot League SA',
+                lead: true,
+                charge_block: 'link your payment account first'
+              },
+              { id: 'co-1', name: 'Maker Trust', lead: false, charge_block: null }
+            ],
+            fee_paid_by: 'buyer',
+            waiting: 0,
+            follow_on: false,
+            follow_ticket: false
+          }
+        : fn === 'save_ticket_type'
+          ? TYPE
+          : fn === 'event_ticket_orders'
+            ? []
+            : null;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(reply)
+    });
+  });
+  await page.goto(`/competitions/tickets/?c=${ID}`);
+  await expect(page.getByRole('heading', { name: 'League Day' })).toBeVisible();
+  // Each type names its host.
+  await expect(page.locator('.types')).toContainText('Maker Trust');
+  const host = page.getByLabel('Whose tickets');
+  await expect(host).toHaveValue('');
+  // The lead host has no account: paid is off for its tickets, on for the co-host's.
+  await expect(page.getByRole('option', { name: 'Paid' })).toBeDisabled();
+  await host.selectOption({ label: 'Maker Trust' });
+  await expect(page.getByRole('option', { name: 'Paid' })).toBeEnabled();
+  await page.getByLabel('Name (for example Spectator or Team entry)').fill('Partner seat');
+  await page.getByLabel('Seats', { exact: true }).fill('20');
+  await page.getByRole('button', { name: 'Save the ticket type' }).click();
+  await expect(page.getByRole('status')).toContainText('Saved.');
+  expect(calls.find((c) => c.fn === 'save_ticket_type')?.body).toMatchObject({
+    p_id: null,
+    p: { name: 'Partner seat', host: 'co-1' }
+  });
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations).toEqual([]);
+});
