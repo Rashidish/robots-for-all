@@ -1,0 +1,197 @@
+---
+// Growth → The story and the claims list (growth engine GE-1, GE-5; migration 0476). The story's
+// five fields, each versioned: writers propose a version, only the owner approves one, and drafts
+// use the latest approved version. The claims list (built, in development, planned) that every
+// draft is checked against, kept by the owner and communications.
+import Admin from '../../layouts/Admin.astro';
+import { CLAIM_STATUS, STORY_FIELDS, type StoryField } from '../../lib/growth';
+import { canCommunicate, canManagePeople, canSeeGrowth } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeGrowth(roles)) return Astro.redirect('/', 303);
+const isOwner = canManagePeople(roles);
+const keepsClaims = canCommunicate(roles);
+
+interface Version {
+  field: StoryField;
+  version: number;
+  value: string;
+  approved: boolean;
+  approved_at: string | null;
+}
+interface Claim {
+  name: string;
+  status: keyof typeof CLAIM_STATUS;
+  note: string;
+}
+
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const get = (k: string) => String(form.get(k) ?? '');
+  const action = get('action');
+  let result: { error: { message: string } | null } = { error: null };
+  if (action === 'propose')
+    result = await supabase.rpc('ge_story_propose', {
+      p_field: get('field'),
+      p_value: get('value')
+    });
+  else if (action === 'approve')
+    result = await supabase.rpc('ge_story_approve', {
+      p_field: get('field'),
+      p_version: Number(get('version'))
+    });
+  else if (action === 'claim')
+    result = await supabase.rpc('ge_claim_save', {
+      p_name: get('name'),
+      p_status: get('status'),
+      p_note: get('note')
+    });
+  else if (action === 'remove_claim')
+    result = await supabase.rpc('ge_claim_remove', { p_name: get('name') });
+  if (result.error) {
+    error = result.error.message;
+    Astro.response.status = 400;
+  } else if (action) notice = 'Saved.';
+}
+
+const [{ data: s, error: storyError }, { data: c }] = await Promise.all([
+  supabase.rpc('ge_story_read'),
+  supabase.rpc('ge_claims_read')
+]);
+const versions = (s ?? []) as Version[];
+const claims = (c ?? []) as Claim[];
+const fields = (Object.keys(STORY_FIELDS) as StoryField[]).map((field) => {
+  const mine = versions.filter((v) => v.field === field);
+  return {
+    field,
+    approved: mine.find((v) => v.approved) ?? null,
+    waiting: mine.filter(
+      (v) => !v.approved && v.version > (mine.find((x) => x.approved)?.version ?? 0)
+    )
+  };
+});
+---
+
+<Admin title="The story and the claims list">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || storyError) && (
+    <p class="error" role="alert">
+      {error || storyError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/growth/">Drafts</a> · <a href="/funders/library/">Facts and templates</a>
+  </p>
+
+  <h2>The story</h2>
+  <p>Drafts and templates take the story only from here, the latest version the owner approved.</p>
+  {fields.map((f) => (
+    <section aria-labelledby={`story-${f.field}`}>
+      <h3 id={`story-${f.field}`}>{STORY_FIELDS[f.field]}</h3>
+      {f.approved ? (
+        <p>
+          {f.approved.value}{' '}
+          <small>
+            (version {f.approved.version}, approved {f.approved.approved_at?.slice(0, 10)})
+          </small>
+        </p>
+      ) : (
+        <p>No approved version yet.</p>
+      )}
+      {f.waiting.map((v) => (
+        <div>
+          <p>
+            <strong>Waiting for the owner, version {v.version}:</strong> {v.value}
+          </p>
+          {isOwner && (
+            <form method="post" class="inline">
+              <input type="hidden" name="action" value="approve" />
+              <input type="hidden" name="field" value={f.field} />
+              <input type="hidden" name="version" value={v.version} />
+              <button type="submit">Approve version {v.version}</button>
+            </form>
+          )}
+        </div>
+      ))}
+      <form method="post">
+        <input type="hidden" name="action" value="propose" />
+        <input type="hidden" name="field" value={f.field} />
+        <label>
+          A new version
+          <textarea name="value" required minlength="2" maxlength="2000" rows="3"></textarea>
+        </label>
+        <button type="submit">Propose</button>
+      </form>
+    </section>
+  ))}
+
+  <h2>The approved claims list</h2>
+  <p>
+    A draft that describes something planned or in development without saying so is flagged and
+    can't be approved until it is edited.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Claim</th>
+        <th scope="col">Status</th>
+        <th scope="col">Note</th>
+        {keepsClaims && (
+          <th scope="col">
+            <span class="visually-hidden">Remove</span>
+          </th>
+        )}
+      </tr>
+    </thead>
+    <tbody>
+      {claims.map((cl) => (
+        <tr>
+          <td>{cl.name}</td>
+          <td>{CLAIM_STATUS[cl.status]}</td>
+          <td>{cl.note}</td>
+          {keepsClaims && (
+            <td>
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="remove_claim" />
+                <input type="hidden" name="name" value={cl.name} />
+                <button type="submit">Remove</button>
+              </form>
+            </td>
+          )}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  {keepsClaims && (
+    <form method="post">
+      <input type="hidden" name="action" value="claim" />
+      <label>
+        Claim (a new one, or one above to change its status)
+        <input name="name" required minlength="3" maxlength="80" />
+      </label>
+      <label>
+        Status
+        <select name="status">
+          {Object.entries(CLAIM_STATUS).map(([k, l]) => (
+            <option value={k}>{l}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Note
+        <input name="note" maxlength="300" />
+      </label>
+      <button type="submit">Save claim</button>
+    </form>
+  )}
+  <p>
+    Partners and funders are named only with their permission: set it on each organisation's page in{' '}
+    <a href="/funders/">Partners and funders</a>.
+  </p>
+</Admin>
