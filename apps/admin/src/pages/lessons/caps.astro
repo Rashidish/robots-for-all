@@ -3,7 +3,9 @@
 // Robotics codes from the reference (content/caps), offered only for the lesson's grades. An editor
 // can ask the AI to suggest codes (answered by the helper service within a few minutes); each
 // suggestion shows its reason and nothing is saved until the editor picks. Saving opens a pull
-// request that changes only the lesson's `caps` lines; the normal review applies.
+// request that changes only the lesson's `caps` lines; the normal review applies. Open designs
+// (open designs OD-11) are picked here too: their ids never clash with our lessons' (build check),
+// so an id with no lesson is looked for in content/open-designs/.
 import Admin from '../../layouts/Admin.astro';
 import {
   AREA_LABELS,
@@ -34,6 +36,7 @@ const id = String(form?.get('lesson') ?? Astro.url.searchParams.get('lesson') ??
 let lesson: LessonSummary | null = null;
 let text = '';
 let sha = '';
+let path = '';
 let current: string[] = [];
 let choices: CapsChoice[] = [];
 let error = '';
@@ -44,12 +47,19 @@ const action = String(form?.get('action') ?? 'save');
 if (id && !/^(p[1-3]|j)-[a-z]+-\d{2}$/.test(id)) error = 'Lesson ids look like p1-crank-01.';
 else if (id && gh) {
   try {
-    ({ text, sha } = await gh.readFile(`content/lessons/${id}/index.md`));
+    path = `content/lessons/${id}/index.md`;
+    try {
+      ({ text, sha } = await gh.readFile(path));
+    } catch (err) {
+      if (!(err instanceof GitHubError && err.status === 404)) throw err;
+      path = `content/open-designs/${id}/index.md`;
+      ({ text, sha } = await gh.readFile(path));
+    }
     lesson = summarise(id, text);
     current = capsOf(text);
     choices = choicesFor(lesson.grades);
   } catch {
-    error = 'No lesson with this id on main (or GitHub could not be reached).';
+    error = 'No lesson or open design with this id on main (or GitHub could not be reached).';
   }
 }
 
@@ -93,7 +103,7 @@ if (post && gh && lesson && !error && action === 'suggest') {
         const title = `CAPS codes for ${id}`;
         const url = await gh.proposeChanges({
           branch: capsBranch(id, new Date()),
-          files: [{ path: `content/lessons/${id}/index.md`, text: next, sha }],
+          files: [{ path, text: next, sha }],
           message: `${title} (back office)`,
           title,
           body:
@@ -174,8 +184,9 @@ const groups = Object.keys(PHASE_LABELS).flatMap((phase) =>
     <section aria-labelledby="codes">
       <h2 id="codes">{lesson.title}</h2>
       <p>
-        {id} · phase {lesson.phase} · grades{' '}
-        {lesson.grades.map((g) => (g === 0 ? 'R' : g)).join(', ')} · now:{' '}
+        {id}
+        {path.startsWith('content/open-designs/') && ' (open design)'} · phase {lesson.phase} ·
+        grades {lesson.grades.map((g) => (g === 0 ? 'R' : g)).join(', ')} · now:{' '}
         {current.length ? current.join(', ') : 'no codes'}
       </p>
       <form method="post">
