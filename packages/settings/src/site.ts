@@ -224,7 +224,15 @@ export const FEATURES = [
   // Modules MOD-g4af (§5.8): asking the AI helper from the adult's home page (M6 FR-1), a
   // sub-switch of the AI helper module, on, read for the platform. Off, the account page has no
   // helper button and the helper service refuses questions not on a lesson page; lessons carry on.
-  'helper_home'
+  'helper_home',
+  // Modules MOD-g4ag (§5.8): teachers creating learner accounts (the teacher's list, M5 step 4b),
+  // a sub-switch of accounts, on, read for the platform, kind, organisation and class. Off, the
+  // class page has no Add learners form and the database makes no new enrolment request.
+  'teacher_learners',
+  // Modules MOD-g4ah (§5.8): parents creating accounts for a new child (a class's enrolment link
+  // and family groups), a sub-switch of accounts, on, read the same way. Off, a parent can still
+  // link a child they already have and confirm a school's request.
+  'parent_learners'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

@@ -137,6 +137,10 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     "The AI helper's Common questions (MOD-g4ae; off, the helper panel on lesson pages has no Common questions, the helper serves and drafts none; stored answers and their votes stay)",
   helper_home:
     "Asking the AI helper from the adult's home page (MOD-g4af; off, the account page has no helper button and the helper refuses questions not on a lesson page; lesson pages carry on)",
+  teacher_learners:
+    'Teachers creating learner accounts (MOD-g4ag; off, the class page has no Add learners form and the database makes no new enrolment request; requests already sent can still be confirmed)',
+  parent_learners:
+    "Parents creating accounts for a new child (MOD-g4ah; off, the enrolment link and family groups take no new child; parents still link a child they have and confirm a school's request)",
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

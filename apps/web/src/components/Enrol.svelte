@@ -21,8 +21,10 @@
     languages: { code: string; native: string }[];
     /** Parents may choose WhatsApp, SMS or email for the weekly question (site switch, PE-b). */
     channels?: boolean;
+    /** Parents may add a new child (MOD-g4ah, site switch parent_learners); off, only link one. */
+    newChild?: boolean;
   }
-  let { labels, languages, channels = false }: Props = $props();
+  let { labels, languages, channels = false, newChild = true }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   let client = $state<AccountClient | undefined>();
@@ -66,6 +68,7 @@
   async function loadChildren() {
     children =
       (await client?.select<{ id: string; nickname: string }>('learners', 'id,nickname')) ?? [];
+    if (!newChild && which === 'new') which = children[0]?.id ?? 'new';
   }
 
   async function run(work: () => Promise<void>) {
@@ -169,7 +172,10 @@
       />
       <button class="button" type="submit" disabled={busy}>{t('account_sign_in')}</button>
     </form>
+  {:else if step === 'form' && !newChild && children.length === 0}
+    <p data-testid="enrol-new-off">{t('enrol_new_off')}</p>
   {:else if step === 'form'}
+    {#if !newChild}<p class="muted">{t('enrol_new_off')}</p>{/if}
     <form onsubmit={enrol}>
       <section aria-labelledby="notice-title" class="notice">
         <h2 id="notice-title">{t('enrol_notice_title')}</h2>
@@ -193,10 +199,12 @@
               {c.nickname}
             </label>
           {/each}
-          <label class="check">
-            <input type="radio" name="which" value="new" bind:group={which} />
-            {t('enrol_new_child')}
-          </label>
+          {#if newChild}
+            <label class="check">
+              <input type="radio" name="which" value="new" bind:group={which} />
+              {t('enrol_new_child')}
+            </label>
+          {/if}
         </fieldset>
       {/if}
 
