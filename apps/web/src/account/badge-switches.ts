@@ -4,7 +4,8 @@
 // as a data attribute; a switch is on unless the page says it is off. Collect mode (MOD-g4l), a
 // sub-switch of submissions, and the SA-SAMS sheet (MOD-g4p), a
 // sub-switch of formal assessment, ride the same way, as do Parent badges (MOD-g4aa)
-// and names on certificates (MOD-g4ad).
+// and names on certificates (MOD-g4ad), and teachers' and parents' new learner accounts (MOD-g4ag,
+// MOD-g4ah), sub-switches of accounts.
 
 export type BadgeSwitch =
   | 'badge-wall'
@@ -16,7 +17,9 @@ export type BadgeSwitch =
   | 'collect'
   | 'sa-sams'
   | 'parent-badges'
-  | 'cert-names';
+  | 'cert-names'
+  | 'teacher-learners'
+  | 'parent-learners';
 
 export const badgeSwitchOn = (name: BadgeSwitch): boolean =>
   typeof document === 'undefined' || document.querySelector(`[data-${name}="off"]`) === null;
