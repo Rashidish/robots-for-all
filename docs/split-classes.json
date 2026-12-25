@@ -387,7 +387,8 @@
       "0475": "public",
       "0476": "private",
       "0477": "private",
-      "0478": "public"
+      "0478": "public",
+      "0480": "private"
     }
   }
 }

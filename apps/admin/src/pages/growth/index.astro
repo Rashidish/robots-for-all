@@ -5,7 +5,8 @@
 // from an approved draft, and a person copies and sends it. The owner turns the drafting switches
 // on or off and sets the caps here. Draft with AI (GE-a2) asks the helper service, which is refused
 // while that kind's switch is off and uses only the allow-listed inputs; the result is saved as an
-// "AI draft" for a person to check and approve. A funding call comes in as ?call=<id>.
+// "AI draft" for a person to check and approve. A funding call comes in as ?call=<id>. GE-b1:
+// this month's issue drafted from the month's facts (migration 0480).
 import { SITE_URL } from 'astro:env/server';
 import Admin from '../../layouts/Admin.astro';
 import {
@@ -78,6 +79,14 @@ if (Astro.request.method === 'POST') {
     }
     if (status === 'ok' && id) return Astro.redirect(`/growth/draft/?id=${id}`, 303);
     error = `No AI draft: ${AI_REASONS[status] ?? AI_REASONS['unavailable'] ?? ''}`;
+  } else if (action === 'issue') {
+    // GE-b1: this month's issue drafted from the month's facts (not AI).
+    const month = String(form.get('month') ?? '');
+    const { data, error: e } = await supabase.rpc('ge_newsletter_draft', {
+      p_month: month || null
+    });
+    if (e) error = e.message;
+    else return Astro.redirect(`/growth/draft/?id=${String(data)}`, 303);
   } else if (action === 'new') {
     const { data, error: e } = await supabase.rpc('ge_draft_save', {
       p_id: null,
@@ -165,6 +174,25 @@ const rand = (cents: number) => `R${(cents / 100).toFixed(2)}`;
         ))}
       </tbody>
     </table>
+  )}
+
+  {kinds.includes('newsletter') && (
+    <>
+      <h2>This month’s issue</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="issue" />
+        <label>
+          Month
+          <input name="month" type="month" />
+        </label>
+        <button type="submit">Draft the issue from the month’s facts</button>
+        <p class="muted">
+          New lessons, competitions open and results (places by nickname or team only), the story
+          and live counts, each with its source. Once the issue is approved, cut three social posts
+          from it on its page.
+        </p>
+      </form>
+    </>
   )}
 
   {kinds.length > 0 && (
