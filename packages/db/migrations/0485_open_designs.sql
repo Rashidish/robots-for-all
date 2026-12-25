@@ -88,4 +88,4 @@ begin
 end
 $$;
 revoke all on function public.open_designs_stopped(uuid) from public;
-grant execute on function public.open_designs_stopped(uuid) to anon, authenticated;
+grant execute on function public.open_designs_stopped(uuid) to authenticated;
