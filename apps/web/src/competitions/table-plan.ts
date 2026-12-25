@@ -49,7 +49,7 @@ export interface TablePlan {
   id: string;
   on: boolean;
   can_edit: boolean;
-  /** The event's template's categories (migration 0454); [] when it has none. */
+  /** The event's template's categories (migration 0455); [] when it has none. */
   categories?: ProjectCategory[];
   halls: PlanHall[];
   projects: PlanProject[];
