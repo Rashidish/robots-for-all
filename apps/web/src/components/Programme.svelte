@@ -316,9 +316,11 @@
         <h3 id="prog-slots-title">{t('comp_prog_slots')}</h3>
         <p class="muted">{t('comp_prog_slots_about')}</p>
         {#if slotProblems.length}
-          <ul class="error" role="alert">
-            {#each slotProblems as p (p)}<li>{t(p)}</li>{/each}
-          </ul>
+          <div class="error" role="alert">
+            <ul>
+              {#each slotProblems as p (p)}<li>{t(p)}</li>{/each}
+            </ul>
+          </div>
         {/if}
         <label class="field">
           {t('comp_prog_slots_title_label')}
