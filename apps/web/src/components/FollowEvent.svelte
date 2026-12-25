@@ -11,10 +11,14 @@
   // page is counted once per tab, signed out (anonymous follower counts). *Follow a team*
   // (EV-FO-b2): a signed-in adult picks teams by nickname, and their news goes to the inbox.
   // When the organiser asks for a Follow ticket (EV-FO-b3c), the page offers the event's Follow
-  // tickets instead until the signed-in adult holds one.
+  // tickets instead until the signed-in adult holds one. Read aloud (EV-96, EV-VA-c): the event,
+  // now and next at each table and the latest announcement, with the news's own nicknames (a
+  // name waiting for its check is never sent).
   import { onDestroy, onMount } from 'svelte';
   import Bracket from './Bracket.svelte';
+  import GuideSpeak from './GuideSpeak.svelte';
   import MyEventPin from './MyEventPin.svelte';
+  import { readWords, sentences, type EventVoice } from '../competitions/read-aloud';
   import { idFrom } from '../competitions/my-event';
   import BuyTickets from './BuyTickets.svelte';
   import type { Bracket as BracketData } from '../competitions/bracket';
@@ -39,8 +43,9 @@
 
   interface Props {
     labels: Record<string, string>;
+    voice?: EventVoice | null;
   }
-  let { labels }: Props = $props();
+  let { labels, voice = null }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
@@ -113,6 +118,16 @@
       : s.kind === 'break'
         ? t('comp_event_break')
         : `${s.team ?? t('comp_board_team')} (${t('comp_judge_run')} ${s.run})`;
+  const spoken = $derived(
+    sentences([
+      info?.name ?? display?.name,
+      ...parts.tables.map(
+        (x) =>
+          `${t('comp_event_table')} ${x.arena}: ${t('comp_screen_now')} ${slotText(x.now)}, ${t('comp_screen_next')} ${slotText(x.next)}`
+      ),
+      info?.announcements?.[0]?.body
+    ])
+  );
 
   async function loadInfo(token: string | undefined) {
     const res = await fetch('/db/rest/v1/rpc/event_follow', {
@@ -261,6 +276,8 @@
         {fill('comp_follow_updated', { time: venueTime(new Date(newsAt).toISOString()) })}
       {/if}
     </p>
+
+    {#if info?.on !== false}<GuideSpeak text={spoken} {voice} words={readWords(t)} />{/if}
 
     {#if streamShown(info?.stream_url)}
       <p class="card" data-testid="follow-stream">

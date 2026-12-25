@@ -4,24 +4,34 @@
 // programme with a filter, and Watch on the organiser's other events with the slot pinned. Kept by
 // the service worker after one visit, with the last copy on the phone ("as at").
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { m } from '../../i18n';
-import { competitionsShown } from '../../site';
+import { m, pageLang } from '../../i18n';
+import { competitionsShown, featureOn } from '../../site';
+import { pageVoice } from '../../voice/page-voice';
 
 const open = competitionsShown();
 // Messages with {placeholders} keep them, filled in on the page.
 const keepPlaceholders = new Proxy({}, { get: (_, key) => `{${String(key)}}` });
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('learner_my_event_') || key === 'comp_loading')
+    .filter(
+      ([key]) =>
+        key.startsWith('learner_my_event_') ||
+        key.startsWith('comp_read_') ||
+        key === 'comp_loading'
+    )
     .map(([key, message]) => [key, (message as (i: unknown) => string)(keepPlaceholders)])
 );
+// EV-VA-c (EV-96): Read aloud on the cards, when the voice module and its events switch are on.
+const voice = featureOn('voice_events')
+  ? { ...pageVoice(pageLang()), lang: pageLang() }
+  : { on: false, phrases: null, lang: pageLang() };
 ---
 
 <BaseLayout title={m.learner_my_event_title()}>
   <h1>{m.learner_my_event_title()}</h1>
   <p>{m.learner_my_event_intro()}</p>
   {open ? (
-    <div id="my-event" data-labels={JSON.stringify(labels)}>
+    <div id="my-event" data-labels={JSON.stringify(labels)} data-voice={JSON.stringify(voice)}>
       <p>{m.comp_loading()}</p>
     </div>
   ) : (
@@ -30,9 +40,13 @@ const labels = Object.fromEntries(
 </BaseLayout>
 
 <script>
+  import type { EventVoice } from '../../competitions/read-aloud';
   const target = document.getElementById('my-event');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
-    void import('../../competitions/my-event-start').then(({ start }) => start(target, labels));
+    const voice = JSON.parse(target.dataset['voice'] ?? 'null') as EventVoice | null;
+    void import('../../competitions/my-event-start').then(({ start }) =>
+      start(target, labels, voice)
+    );
   }
 </script>

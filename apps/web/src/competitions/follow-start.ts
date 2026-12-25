@@ -2,8 +2,13 @@
 // so following an event downloads as little as possible.
 import { mount } from 'svelte';
 import FollowEvent from '../components/FollowEvent.svelte';
+import type { EventVoice } from './read-aloud';
 
-export function start(target: HTMLElement, labels: Record<string, string>): void {
+export function start(
+  target: HTMLElement,
+  labels: Record<string, string>,
+  voice: EventVoice | null = null
+): void {
   target.replaceChildren();
-  mount(FollowEvent, { target, props: { labels } });
+  mount(FollowEvent, { target, props: { labels, voice } });
 }

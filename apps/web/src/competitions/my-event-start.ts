@@ -2,8 +2,13 @@
 // page downloads as little as possible.
 import { mount } from 'svelte';
 import MyEvent from '../components/MyEvent.svelte';
+import type { EventVoice } from './read-aloud';
 
-export function start(target: HTMLElement, labels: Record<string, string>): void {
+export function start(
+  target: HTMLElement,
+  labels: Record<string, string>,
+  voice: EventVoice | null = null
+): void {
   target.replaceChildren();
-  mount(MyEvent, { target, props: { labels } });
+  mount(MyEvent, { target, props: { labels, voice } });
 }

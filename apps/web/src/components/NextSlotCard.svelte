@@ -2,8 +2,12 @@
   // Event builder EV-80, EV-83 (EV-ME-a): the learner's next slot, counted in teams before them
   // (never a countdown: slots move on the day). The planned time is labelled planned. Shown on My
   // event, pinned on the Follow page while watching another event, and on the learner's home.
+  // Read aloud (EV-96, EV-VA-c) where the page hands it a voice: the team's name only when it has
+  // passed its check (a waiting name never reaches the phone).
   import { venueTime } from '../competitions/eventday';
   import { type NextSlot, standing } from '../competitions/my-event';
+  import { readWords, sentences, type EventVoice } from '../competitions/read-aloud';
+  import GuideSpeak from './GuideSpeak.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -16,6 +20,7 @@
     asAt?: number | null;
     href?: string | null;
     linkLabel?: string | null;
+    voice?: EventVoice | null;
   }
   let {
     labels,
@@ -26,7 +31,8 @@
     onDeck,
     asAt = null,
     href = null,
-    linkLabel = null
+    linkLabel = null,
+    voice = null
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (key: string, vars: Record<string, string | number>) =>
@@ -44,6 +50,10 @@
             ? fill('learner_my_event_later', { n: next?.before ?? 0 })
             : t('learner_my_event_done')
   );
+  const slotLine = $derived(
+    next ? fill('learner_my_event_slot', { table: next.arena, run: next.run }) : null
+  );
+  const spoken = $derived(sentences([name, team, headline, slotLine]));
 </script>
 
 <section
@@ -58,9 +68,10 @@
   </p>
   <p class="team">{team ?? t('learner_my_event_name_waits')}</p>
   <p class="headline" data-testid="next-slot-standing">{headline}</p>
+  {#if voice}<GuideSpeak text={spoken} {voice} words={readWords(t)} />{/if}
   {#if next}
     <p>
-      {fill('learner_my_event_slot', { table: next.arena, run: next.run })}
+      {slotLine}
       <span class="muted">
         · {fill('learner_my_event_planned', { time: venueTime(next.planned) })}
       </span>

@@ -3,8 +3,9 @@
 // the QR code that changes every 10 seconds, self check-in and the printed pass. Kept by the
 // service worker after one visit; the passes stay on the device for a venue without signal.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { m } from '../../i18n';
-import { competitionsShown } from '../../site';
+import { m, pageLang } from '../../i18n';
+import { competitionsShown, featureOn } from '../../site';
+import { pageVoice } from '../../voice/page-voice';
 
 const open = competitionsShown();
 const labels = Object.fromEntries(
@@ -12,13 +13,17 @@ const labels = Object.fromEntries(
     .filter(([key]) => key.startsWith('comp_'))
     .map(([key, message]) => [key, (message as () => string)()])
 );
+// EV-VA-c (EV-96): Read aloud on the cards, when the voice module and its events switch are on.
+const voice = featureOn('voice_events')
+  ? { ...pageVoice(pageLang()), lang: pageLang() }
+  : { on: false, phrases: null, lang: pageLang() };
 ---
 
 <BaseLayout title={m.comp_pass_title()}>
   <h1>{m.comp_pass_title()}</h1>
   <p>{m.comp_pass_intro()}</p>
   {open ? (
-    <div id="passes" data-labels={JSON.stringify(labels)}>
+    <div id="passes" data-labels={JSON.stringify(labels)} data-voice={JSON.stringify(voice)}>
       <p>{m.comp_loading()}</p>
     </div>
   ) : (
@@ -27,11 +32,13 @@ const labels = Object.fromEntries(
 </BaseLayout>
 
 <script>
+  import type { ScreenVoice } from '../../competitions/callouts';
   const target = document.getElementById('passes');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const voice = JSON.parse(target.dataset['voice'] ?? 'null') as ScreenVoice | null;
     void import('../../competitions/event-start').then(({ start }) =>
-      start(target, labels, 'passes')
+      start(target, labels, 'passes', voice)
     );
   }
 </script>

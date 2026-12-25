@@ -17,6 +17,8 @@ export interface EventPass {
   kind: 'team' | 'staff' | 'ticket';
   team: string | null;
   team_name: string | null;
+  /** The team name has passed its check, so Read aloud may say it (EV-VA-c, migration 0462). */
+  team_checked?: boolean | null;
   roles: string[] | null;
   /** A ticket pass's ticket type (event builder EV-39). */
   ticket?: string | null;

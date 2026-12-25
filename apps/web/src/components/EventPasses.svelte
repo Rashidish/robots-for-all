@@ -8,6 +8,8 @@
   // The table plan (EV-91): a team pass shows its projects' IDs, tables and halls. The judging-hall
   // rule (EV-92): a pass that may not go into a hall while it is judged shows the hall closed
   // then; a team pass says the learners go in and the adults wait outside.
+  // Read aloud (EV-96, EV-VA-c): each pass can be read in the page's language; its team name only
+  // once the name has passed its check.
   import { onDestroy, onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { keep, kept } from '../competitions/eventday';
@@ -19,13 +21,27 @@
     timeSpan
   } from '../competitions/table-plan';
   import { canScan, qrImage, startScanning } from '../competitions/qr';
+  import { passSpoken, readWords, type EventVoice } from '../competitions/read-aloud';
+  import GuideSpeak from './GuideSpeak.svelte';
   import ShareEvent from './ShareEvent.svelte';
 
   interface Props {
     labels: Record<string, string>;
+    voice?: EventVoice | null;
   }
-  let { labels }: Props = $props();
+  let { labels, voice = null }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  const words = readWords(t);
+  const spoken = (p: EventPass) =>
+    passSpoken(
+      p,
+      t,
+      tablesOf(p).map((x) => ({
+        code: x.code,
+        place: x.table ? tableName(x.table) : t('comp_tp_no_table')
+      })),
+      hallsOf(p) ? t('comp_hr_pass_closed') : null
+    );
   const client = browserClient();
   const KEPT = 'rfa-my-passes';
   const store = () => {
@@ -166,6 +182,7 @@
         <li>
           <strong>{p.title}</strong>
           <span>{label(p)}</span>
+          <GuideSpeak text={spoken(p)} {voice} {words} />
           {#if p.follow}
             <p class="links" data-testid="pass-follow">
               {t('comp_pass_follow_note')}
