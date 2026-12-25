@@ -33,6 +33,7 @@ const pages = [
   '/foundation/',
   '/for-foundations/',
   '/pilot/',
+  '/what-we-offer/',
   '/courses/',
   '/competitions/',
   '/store/',

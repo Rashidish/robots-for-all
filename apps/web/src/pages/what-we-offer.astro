@@ -1,0 +1,252 @@
+---
+// What we offer (docs/specs/outcome-packages.md §7, OP-a2): a public page for organisations that
+// names the outcome packages and the three ways to start, and describes their outcomes, with no
+// prices (§2.3) and no partner names. Learning stays free in every package (§2.1). Always on; it
+// sends people to the pilot page or to Talk to us on the foundation page. The list is in
+// src/offer.ts; the words are offer_… in content/i18n.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/components.css';
+import Icon from '../components/Icon.astro';
+import { localHref, m } from '../i18n';
+import { OFFER_PACKAGES, OFFER_TIERS } from '../offer';
+
+const words = m as unknown as Record<string, () => string>;
+const say = (key: string): string => words[key]?.() ?? key;
+---
+
+<BaseLayout title={m.offer_page_title()} description={m.offer_tagline()}>
+  <section class="banner schools offer-banner">
+    <span class="chip">{m.offer_chip()}</span>
+    <h1>{m.offer_title()}</h1>
+    <p>{m.offer_tagline()}</p>
+  </section>
+
+  <section class="free" aria-labelledby="free-title">
+    <h2 id="free-title">{m.offer_free_title()}</h2>
+    <p>{m.offer_free_text()}</p>
+  </section>
+
+  <section aria-labelledby="packages-title">
+    <h2 id="packages-title">{m.offer_packages_title()}</h2>
+    <ul class="cards">
+      {OFFER_PACKAGES.map((p) => (
+        <li class="package">
+          <span class:list={['square', p.tint]}>
+            <Icon name={p.icon} />
+          </span>
+          <span>
+            <b>{say(`offer_${p.id}_name`)}</b>
+            {p.planned && <span class="planned">{m.offer_planned()}</span>}
+            <span class="for">{say(`offer_${p.id}_for`)}</span>
+            <span class="outcome">{say(`offer_${p.id}_outcome`)}</span>
+            <span class="line">
+              {m.offer_built_from()}: {say(`offer_${p.id}_from`)}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="tiers-title">
+    <h2 id="tiers-title">{m.offer_tiers_title()}</h2>
+    <ol class="tiers">
+      {OFFER_TIERS.map((t, i) => (
+        <li>
+          <span class:list={['number', i === 0 ? 'grey' : i === 1 ? 't-clubs' : 'brand']}>
+            {i + 1}
+          </span>
+          <span>
+            <b>{say(`offer_${t}_name`)}</b>
+            <span class="line">{say(`offer_${t}_text`)}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <h3>{m.offer_addons_title()}</h3>
+    <p>{m.offer_addons_text()}</p>
+  </section>
+
+  <section class="ready" aria-labelledby="ready-title">
+    <h2 id="ready-title">{m.offer_ready_title()}</h2>
+    <p>{m.offer_ready_text()}</p>
+    <p class="ready-actions">
+      <a class="button" href={localHref('/pilot/')}>
+        {m.offer_pilot()}
+      </a>
+      <a href={localHref('/for-foundations/#talk')}>{m.offer_talk()}</a>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .offer-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .offer-banner h1 {
+    font-size: 2rem;
+  }
+
+  .offer-banner p {
+    font-size: 1.0625rem;
+  }
+
+  .chip,
+  .planned {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .planned {
+    margin-block: var(--space-1);
+  }
+
+  .free {
+    margin-block: var(--space-5);
+    padding: var(--space-5);
+    border-radius: var(--radius-banner);
+    background-color: var(--color-banner-families);
+    color: var(--color-on-banner);
+  }
+
+  .free h2 {
+    margin: 0 0 var(--space-2);
+  }
+
+  .free p {
+    margin: 0;
+  }
+
+  .cards,
+  .tiers {
+    padding: 0;
+    list-style: none;
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .package {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .package b,
+  .tiers b {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .for {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .outcome {
+    display: block;
+    margin-block: var(--space-2);
+    line-height: 1.4;
+  }
+
+  .line {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  /* Icon squares and step numbers: a small-tag tint with its deep colour (brand §2.3). */
+  .square,
+  .number {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap);
+    height: var(--tap);
+    border-radius: var(--radius);
+    font-weight: 700;
+  }
+
+  .number {
+    border-radius: 50%;
+  }
+
+  .t-courses {
+    background: var(--color-tint-courses);
+    color: var(--color-on-tint-courses);
+  }
+
+  .t-schools {
+    background: var(--color-tint-schools);
+    color: var(--color-on-tint-schools);
+  }
+
+  .t-sea {
+    background: var(--color-soft-2);
+    color: var(--color-on-soft);
+  }
+
+  .t-gold {
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
+  }
+
+  .t-clubs {
+    background: var(--color-tint-clubs);
+    color: var(--color-on-tint-clubs);
+  }
+
+  .number.grey {
+    background: var(--color-surface-2);
+    color: var(--color-on-tint);
+  }
+
+  .number.brand {
+    background: var(--color-brand);
+    color: var(--color-on-banner);
+  }
+
+  .tiers li {
+    display: flex;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+
+  .ready {
+    margin-top: var(--space-6);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: var(--color-surface-2);
+  }
+
+  .ready h2 {
+    margin-top: 0;
+  }
+
+  .ready-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+</style>
