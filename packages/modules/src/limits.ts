@@ -136,7 +136,8 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
     id: 'formal_assessment.moderation',
     module: 'formal_assessment',
     feature: 'school_moderation'
-  }
+  },
+  { id: 'ai_helper.lesson_pages', module: 'ai_helper', feature: 'helper_lessons' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

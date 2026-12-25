@@ -1490,6 +1490,7 @@
   "helper_status_class_off": "Your teacher has switched the helper off for your class.",
   "helper_status_module_off": "The helper isn't switched on for your school or club. The common questions still work.",
   "helper_status_home_off": "You can ask the helper on any lesson page.",
+  "helper_status_lessons_off": "For now, you can ask the helper from your account page. The common questions still work.",
   "helper_status_class_cap": "Your class has asked all its questions for today. Try the common questions.",
   "helper_status_daily_cap": "You've asked your questions for today. They come back tomorrow.",
   "helper_status_paused": "The helper is paused for you until tomorrow.",

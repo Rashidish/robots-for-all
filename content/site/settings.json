@@ -79,6 +79,7 @@
     "helper_home": true,
     "teacher_learners": true,
     "parent_learners": true,
-    "school_moderation": true
+    "school_moderation": true,
+    "helper_lessons": true
   }
 }
