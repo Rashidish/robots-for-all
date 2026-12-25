@@ -16,6 +16,7 @@
   import ShareEvent from './ShareEvent.svelte';
   import { type Branding, loadBranding, shows } from '../competitions/branding';
   import TemplateChecklist from './TemplateChecklist.svelte';
+  import { ANNOUNCE_PICKS, type SpokenAnnouncement } from '../competitions/callouts';
   import {
     counts,
     type Display,
@@ -77,6 +78,10 @@
   let callouts = $state<{ on: boolean; muted: boolean; onDeck: boolean; next: boolean } | null>(
     null
   );
+  // EV-VA-b1 (EV-95, migration 0461): announcements the big screen says at a time or by a tap.
+  let spoken = $state<SpokenAnnouncement[]>([]);
+  let sayText = $state('');
+  let sayAt = $state('');
   // EV-ME-c1: the day-before notice to the team's adults (minutes before the team's first run).
   let arriveMins = $state(30);
   let inspectMins = $state<number | null>(null);
@@ -126,6 +131,11 @@
                   next: v.moments.includes('next')
                 }
               : null;
+            if (v?.on)
+              void client
+                .rpc<SpokenAnnouncement[] | null>('spoken_announcements', { p_comp: id })
+                .then((list) => (spoken = list ?? []))
+                .catch(() => undefined);
           })
           .catch(() => undefined);
       if (fresh.organiser)
@@ -552,6 +562,87 @@
             </label>
             <button type="submit" disabled={busy}>{t('comp_va_save')}</button>
           </form>
+          <section data-testid="spoken-announcements" aria-labelledby="sa-title">
+            <h3 id="sa-title">{t('comp_va_ann_title')}</h3>
+            <p>{t('comp_va_ann_about')}</p>
+            {#if spoken.length > 0}
+              <ul>
+                {#each spoken as a (a.id)}
+                  <li>
+                    {a.text}
+                    <span class="muted">
+                      · {a.at ? venueTime(a.at) : t('comp_va_ann_by_tap')}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onclick={() =>
+                        void run(
+                          () => client.rpc('say_spoken_announcement', { p_comp: id, p_id: a.id }),
+                          t('comp_va_ann_said')
+                        )}
+                    >
+                      {t('comp_va_ann_say')}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      aria-label={`${t('comp_va_ann_delete')}: ${a.text}`}
+                      onclick={() =>
+                        void run(() =>
+                          client.rpc('delete_spoken_announcement', { p_comp: id, p_id: a.id })
+                        )}
+                    >
+                      {t('comp_va_ann_delete')}
+                    </button>
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+            <form
+              onsubmit={(e) => {
+                e.preventDefault();
+                const text = sayText;
+                const at = sayAt ? new Date(sayAt).toISOString() : null;
+                void run(async () => {
+                  await client.rpc('save_spoken_announcement', {
+                    p_comp: id,
+                    p_id: null,
+                    p_text: text,
+                    p_at: at
+                  });
+                  sayText = '';
+                  sayAt = '';
+                }, t('comp_va_ann_saved'));
+              }}
+            >
+              <label>
+                {t('comp_va_ann_pick')}
+                <select
+                  onchange={(e) => {
+                    const k = e.currentTarget.value;
+                    if (k) sayText = t(k);
+                    e.currentTarget.value = '';
+                  }}
+                >
+                  <option value="">{t('comp_va_ann_pick_none')}</option>
+                  {#each ANNOUNCE_PICKS as k (k)}
+                    <option value={k}>{t(k)}</option>
+                  {/each}
+                </select>
+              </label>
+              <label>
+                {t('comp_va_ann_text')}
+                <input bind:value={sayText} minlength="2" maxlength="160" required />
+              </label>
+              <p class="muted">{t('comp_va_ann_no_names')}</p>
+              <label>
+                {t('comp_va_ann_at')}
+                <input type="datetime-local" bind:value={sayAt} />
+              </label>
+              <button type="submit" disabled={busy}>{t('comp_va_ann_add')}</button>
+            </form>
+          </section>
         {/if}
         <form
           data-testid="day-before"

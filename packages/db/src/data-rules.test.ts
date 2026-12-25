@@ -61,6 +61,8 @@ const ANON_FUNCTIONS = [
   'event_tickets',
   // EV-VA-a: the event's voice call-out settings, for a signed-out big screen (0457).
   'event_voice',
+  // EV-VA-b1: the big screen reads the programme announcements signed out (0461).
+  'spoken_announcements',
   'events_with_exhibition',
   'events_with_impact',
   'events_with_programme',

@@ -83,3 +83,79 @@ describe('voice announcements (EV-94)', () => {
     expect(await voiceAs(STRANGER)).toBeNull();
   });
 });
+
+// EV-VA-b1 (migration 0461; EV-95): programme announcements at a set time or by a tap.
+interface Announcement {
+  id: string;
+  text: string;
+  at: string | null;
+  tapped_at: string | null;
+}
+const listAs = async (who: string | null) => {
+  const sql = `select public.spoken_announcements($1) as v`;
+  const rows = who
+    ? await t.as<{ v: Announcement[] | null }>(who, sql, [comp])
+    : await t.anon<{ v: Announcement[] | null }>(sql, [comp]);
+  return rows[0]?.v ?? null;
+};
+const save = async (text: string, at: string | null, id: string | null = null, who = LEAD) => {
+  const [r] = await t.as<{ id: string }>(
+    who,
+    `select public.save_spoken_announcement($1, $2, $3, $4::timestamptz) as id`,
+    [comp, id, text, at]
+  );
+  return r?.id ?? '';
+};
+
+describe('programme announcements (EV-95)', () => {
+  it('the organiser writes, changes, says and deletes them; anyone who may see reads', async () => {
+    const later = await save('Prize giving starts in 15 minutes.', '2026-12-26T12:00:00Z');
+    const tap = await save('  Please go back to your tables.  ', null);
+    await save('Judging closes in 10 minutes.', '2026-12-26T09:50:00Z');
+    const list = await listAs(null);
+    expect(list?.map((a) => a.text)).toEqual([
+      'Judging closes in 10 minutes.',
+      'Prize giving starts in 15 minutes.',
+      'Please go back to your tables.'
+    ]);
+    await save('Prize giving starts in 5 minutes.', '2026-12-26T12:10:00Z', later);
+    expect((await listAs(null))?.[1]?.text).toBe('Prize giving starts in 5 minutes.');
+    expect((await listAs(null))?.[2]?.tapped_at).toBeNull();
+    await t.as(LEAD, `select public.say_spoken_announcement($1, $2)`, [comp, tap]);
+    expect((await listAs(null))?.[2]?.tapped_at).not.toBeNull();
+    await t.as(LEAD, `select public.delete_spoken_announcement($1, $2)`, [comp, tap]);
+    expect(await listAs(null)).toHaveLength(2);
+    const audit = await t.owner<{ action: string }>(
+      `select action from public.audit_log where action like 'events.spoken_announcement%'`
+    );
+    expect(audit).toHaveLength(6);
+  });
+
+  it('refuses others, blocked words, empty or long texts and a 31st', async () => {
+    await expect(save('Hello everyone.', null, null, STRANGER)).rejects.toThrow(
+      /only the organiser/
+    );
+    await expect(save(' a ', null)).rejects.toThrow(/2 to 160/);
+    await expect(save('x'.repeat(161), null)).rejects.toThrow(/2 to 160/);
+    const [w] = await t.owner<{ w: string }>(`select word as w from public.blocked_words limit 1`);
+    if (w) await expect(save(`Hello ${w.w}`, null)).rejects.toThrow(/isn't allowed/);
+    const one = await save('Lunch is ready.', null);
+    await expect(
+      t.as(STRANGER, `select public.say_spoken_announcement($1, $2)`, [comp, one])
+    ).rejects.toThrow(/only the organiser/);
+    for (let n = 1; n < 30; n += 1) await save(`Announcement ${n}`, null);
+    await expect(save('One too many.', null)).rejects.toThrow(/at most 30/);
+  });
+
+  it('is empty with the module off, and hidden for events nobody may see', async () => {
+    await save('Lunch is ready.', null);
+    await t.owner(
+      `update public.module_kind_defaults set is_on = false
+        where module = 'event_voice' and kind = 'club'`
+    );
+    expect(await listAs(null)).toEqual([]);
+    await expect(save('Lunch is over.', null)).rejects.toThrow(/switched off/);
+    await t.owner(`update public.competitions set visibility = 'entrants' where id = $1`, [comp]);
+    expect(await listAs(STRANGER)).toBeNull();
+  });
+});

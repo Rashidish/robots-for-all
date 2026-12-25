@@ -33,14 +33,18 @@
     mmss,
     type Slot,
     tableNow,
+    keep,
+    kept,
     venueTime
   } from '../competitions/eventday';
   import {
     callout,
     callsTeams,
+    dueAnnouncements,
     type EventVoice,
     queueCalls,
-    type ScreenVoice
+    type ScreenVoice,
+    type SpokenAnnouncement
   } from '../competitions/callouts';
   import { browserSpeaker, type Speaker } from '../junior/one-voice';
   import { clipSpeaker } from '../voice/clip-speaker';
@@ -171,6 +175,21 @@
       void dbCall<EventVoice | null>('event_voice', { p_comp: id }, who?.token ?? null)
         .then((v) => (eventVoice = v))
         .catch(() => {});
+    // EV-VA-b1 (migration 0461): the programme announcements, kept on the screen so the timed
+    // ones still play offline.
+    if (voice?.on) {
+      announcements ??= kept<SpokenAnnouncement[]>(store(), SPOKEN_KEY, id)?.value ?? null;
+      void dbCall<SpokenAnnouncement[] | null>(
+        'spoken_announcements',
+        { p_comp: id },
+        who?.token ?? null
+      )
+        .then((list) => {
+          announcements = list ?? [];
+          keep(store(), SPOKEN_KEY, id, announcements);
+        })
+        .catch(() => {});
+    }
     void Promise.all([
       dbCall<TablePlan | null>('table_plan', { p_comp: id }).catch(() => plan),
       dbCall<HallClosure[] | null>('hall_closures', { p_comp: id }).catch(() => hallTimes)
@@ -228,6 +247,10 @@
   let eventVoice = $state<EventVoice | null>(null);
   let called = new Set<string>();
   let primed = false;
+  // EV-VA-b1 (EV-95): programme announcements, each said once at its time or after a tap.
+  const SPOKEN_KEY = 'rfa-screen-spoken';
+  let announcements: SpokenAnnouncement[] | null = null;
+  let announced = new Set<string>();
   function toggleSound() {
     sound = !sound;
     primed = false;
@@ -237,6 +260,14 @@
   }
   function tick() {
     now = Date.now();
+    // Announcements come before the queue: they are said even with no schedule on the screen.
+    if (sound && speaker && eventVoice?.on && announcements) {
+      const due = dueAnnouncements(announced, announcements, now);
+      if (due.length) {
+        speaker.speak(due.join(' '), () => {});
+        return;
+      }
+    }
     const d = display;
     if (!d) return;
     const left = new Map(

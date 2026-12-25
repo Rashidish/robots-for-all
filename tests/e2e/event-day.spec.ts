@@ -347,6 +347,58 @@ test('the big screen calls teams to their table once Sound is on', async ({ page
   expect((await said()).some((x) => x.includes('Owls'))).toBe(false);
 });
 
+// Event builder EV-95 (EV-VA-b1): the big screen says an announcement at its time or after the
+// organiser's tap, once, and never one whose time is long past.
+test('the big screen says programme announcements once Sound is on', async ({ page }) => {
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    (window as unknown as { said: string[] }).said = said;
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speaking: false,
+        pending: false,
+        speak: (u: { text: string }) => said.push(u.text),
+        cancel: () => {}
+      }
+    });
+  });
+  const soon = new Date(Date.now() + 3_000).toISOString();
+  const tapped = new Date(Date.now() - 5_000).toISOString();
+  const old = new Date(Date.now() - 3_600_000).toISOString();
+  await page.route('**/db/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (fn === 'competition_display')
+      return reply({
+        name: 'Science Expo',
+        format: 'robot_timed',
+        tables: 1,
+        cycle_seconds: 600,
+        confirmed: false,
+        slots: []
+      });
+    if (fn === 'event_voice')
+      return reply({ on: true, can_edit: false, muted: false, moments: ['on_deck', 'next'] });
+    if (fn === 'spoken_announcements')
+      return reply([
+        { id: 'a', text: 'Judging closes in 10 minutes.', at: soon, tapped_at: null },
+        { id: 'b', text: 'Lunch is ready.', at: old, tapped_at: null },
+        { id: 'c', text: 'Please go back to your tables.', at: null, tapped_at: tapped }
+      ]);
+    if (fn === 'competition_leaderboard') return reply([]);
+    return reply(null);
+  });
+  await page.goto(`/competitions/screen/?c=${ID}`);
+  await page.getByTestId('screen-sound').click();
+  const said = () => page.evaluate(() => (window as unknown as { said: string[] }).said);
+  await expect.poll(said, { timeout: 10_000 }).toContain('Please go back to your tables.');
+  await expect.poll(said, { timeout: 10_000 }).toContain('Judging closes in 10 minutes.');
+  const all = await said();
+  expect(all.filter((x) => x.includes('Judging closes')).length).toBe(1);
+  expect(all.some((x) => x.includes('Lunch'))).toBe(false);
+});
+
 // Event builder EV-13 to EV-16: the template's own checklist (a measurement and a note that
 // doesn't stop the robot), the practice and round plans, and the badges page.
 test('event day from a template: its checklist, plans and badges', async ({ page }) => {

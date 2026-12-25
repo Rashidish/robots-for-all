@@ -89,3 +89,58 @@ export function queueCalls(
   }
   return out;
 }
+
+// --- Programme announcements (event builder EV-95, EV-VA-b1; migration 0461) ---------------------
+
+/** An announcement the organiser wrote or picked (spoken_announcements). */
+export interface SpokenAnnouncement {
+  id: string;
+  text: string;
+  /** When it plays by itself, or null: only by a tap. */
+  at: string | null;
+  /** The organiser's last Say now. */
+  tapped_at: string | null;
+}
+
+/** How long after its time (or a tap) an announcement may still be said: two minutes. */
+export const ANNOUNCE_WINDOW_MS = 120_000;
+/** A tap a little ahead of the screen's clock (the phone's and the screen's clocks differ). */
+const AHEAD_MS = 60_000;
+
+/**
+ * The announcements to say now, in order: each whose time has come within the last two minutes,
+ * and each the organiser tapped Say now in that time, once per time and tap (kept in `seen`,
+ * which is changed). A screen turned on late, or a tap long ago, says nothing.
+ */
+export function dueAnnouncements(
+  seen: Set<string>,
+  list: readonly SpokenAnnouncement[],
+  now: number
+): string[] {
+  const out: string[] = [];
+  for (const a of list) {
+    for (const [why, iso, ahead] of [
+      ['at', a.at, 0],
+      ['tap', a.tapped_at, AHEAD_MS]
+    ] as const) {
+      if (!iso) continue;
+      const when = Date.parse(iso);
+      if (Number.isNaN(when) || now < when - ahead || now > when + ANNOUNCE_WINDOW_MS) continue;
+      const key = `${a.id}|${why}|${iso}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (!out.includes(a.text)) out.push(a.text);
+    }
+  }
+  return out;
+}
+
+/** Ready-made announcements the organiser picks from (EV-95); each is a translation key. */
+export const ANNOUNCE_PICKS = [
+  'comp_va_pick_judging',
+  'comp_va_pick_prizes',
+  'comp_va_pick_lunch',
+  'comp_va_pick_tables',
+  'comp_va_pick_viewing',
+  'comp_va_pick_hall'
+] as const;
