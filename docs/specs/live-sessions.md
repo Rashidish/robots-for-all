@@ -1,6 +1,6 @@
 # Spec: Live help sessions (virtual classroom)
 
-> **Version:** 0.25 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
+> **Version:** 0.26 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
 > Milestone: *Later* (after M6 AI helper). Depends on: M3 (block editor, program JSON), M5 (accounts, classes, roles, learner sign-in), back office (coach verification, reports). Proposes ADR-0022 (video stack). Keep the version line current; log changes at the bottom.
 
 ---
@@ -50,7 +50,7 @@ Learners, parents and teachers get stuck on builds and code. **Live help session
 8. **Reminders** through in-platform notices, plus optional WhatsApp Business reminders to parents (opt-in, with no session content and no learner data).
 
 ### Out of scope (later)
-- Recording and replays (off for now).
+- Recording and replays (owner, 2026-12-25: built behind the `live_recording` legal switch, §4b).
 - Solo-learner virtual classroom (bucket list).
 - Breakout rooms.
 - Learner screen sharing and learner video.
@@ -154,6 +154,20 @@ Turning a switch during a live session takes effect within a few seconds without
 The results set the platform defaults and the numbers in §5.
 
 ---
+
+## 4b. Recording (owner, 2026-12-25; replaces "recording off for now")
+
+| ID | Requirement |
+|---|---|
+| FR-24 | **Record button** in the coach's studio and the class teacher's panel, shown only where the back office allows recording for that organisation, kind of session or session. |
+| FR-25 | **Back-office controls:** allow recording per organisation, per kind of session or per session; **always record** for all sessions or chosen ones, which the coach and teacher can't turn off. |
+| FR-26 | **Only the coach is recorded:** the coach's cameras, screen, shared code and voice. Learners' voices are never recorded (CLAUDE.md §4: children's voices are never recorded); learners' cameras stay off; learner questions and hand raises appear in the recording as *"A learner asked…"* with no nickname; the learner list is never in the recording. |
+| FR-27 | **Always visible:** while recording, every screen in the session (coach, teachers, learners, observers) shows a red sign **and a fixed line of text**: *"This session is being recorded. Only the coach is recorded."*; the pre-join screen says so before anyone joins; screen readers announce it. |
+| FR-28 | **Three users of a recording:** (1) **safeguarding**: every recording, seen only by our safeguarding team; (2) **the organisation**: its teachers and coaches replay and reuse it with their own learners; (3) **Robots For All**: our own reuse (library, coach training, foundations, clubs) under the software contract. Each use has its own access rules; every view and download is in the audit log. |
+| FR-29 | **Retention set by Robots For All** in the back office, per use, with defaults the lawyer approves; copies are deleted automatically when their period ends (safeguarding copies are never reused, whatever the period). |
+| FR-30 | **Consent through agreements, not per session:** coaches and teachers accept recording, the three uses and retention **in the coach agreement**, personally, when they are verified (an employer's contract alone is not enough: the coach is the person recorded). Organisations agree to recording and Robots For All's reuse in the **software contract**, which may offer a **discount** for licensing their coaches' recorded lessons for reuse (never for children's data). |
+| FR-31 | **Parents are told** in the session consent that sessions may be recorded **as a safeguard** and to reuse the coach's lessons, and that their child's voice, camera and name are never recorded. |
+| FR-32 | **Low data and cost:** recordings stored compressed; replay offers an *audio and screen only* version; replays served from our domain; storage use shown in the capacity view. Everything in §4b is behind the `live_recording` legal switch (off until the lawyer signs off). |
 
 ## 5. Non-functional requirements
 
@@ -283,7 +297,7 @@ The results set the platform defaults and the numbers in §5.
   - waiting room on by default;
   - single-use, expiring links;
   - phone-camera tokens can publish video only, and they expire.
-- **Recording: off for now** (owner, 2026-11-22). Not built; if added later, it needs notice, consent and a retention period.
+- **Recording** (owner, 2026-12-25, §4b): only the coach is recorded, never learners; always-visible notice in text; three users (safeguarding, the organisation, Robots For All) with retention set by Robots For All; consent through the coach agreement and the software contract; parents told it's a safeguard; behind `live_recording`.
 - **Data kept** (owner, 2026-11-22: store for review on request):
   - **What:** attendance, Q&A text, moderation actions, reports and streaming settings. No media is stored.
   - **How:** stored encrypted and **opened only on request**: a report or complaint, a request from a parent, school or the learner, or a legal request. Every opening is itself logged (who, when, why).
@@ -378,7 +392,7 @@ One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 ## 14. Owner decisions
 
 1. ~~Two adults rule~~ Decided 2026-11-22: no mandatory co-host, no routine review; logs stored and reviewed on request. Observers and Q&A flags approved with the spec (2026-11-27).
-2. ~~Recording~~ Decided: off for now.
+2. ~~Recording~~ Decided 2026-12-25 (replacing "off for now"): recorded behind `live_recording`, coach only, §4b.
 3. ~~Session size and length~~ Approved with the spec: 50 connections, 30–45 minutes.
 4. ~~Coach device~~ Decided 2026-11-27: laptop or tablet.
 5. ~~Names for adults~~ Decided 2026-11-27: learners see nicknames; the class's own teachers and coaches can toggle to first name + initial (FR-23).
@@ -414,3 +428,4 @@ One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 | 0.10 | 2026-12-16 | LS-2b built: the session Worker `apps/live` (join tokens, removing people and ending rooms on the media server) |
 | 0.9 | 2026-12-16 | LS-2a built: the session database (migration 0236) behind the `live_sessions` legal switch, off until the lawyer signs off coach verification |
 | 0.8 | 2026-12-10 | Step 1 built: `packages/live`, `npm run live-spike`, ADR-0022 proposed (self-hosted LiveKit); the owner approves the server and its cost before LS-2 |
+| 0.26 | 2026-12-25 | Owner: recording (§4b, FR-24 to FR-32): record buttons for coaches and teachers, back-office allow and always-record, only the coach recorded, always-visible text notice, three users with retention set by Robots For All, consent through the coach agreement and software contract (discount for licensing lessons), parents told it's a safeguard; behind `live_recording` |

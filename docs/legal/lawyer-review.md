@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.56 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.57 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -258,6 +258,16 @@ The mock-up video shows children's voice in Build together (teacher-enabled, *Yo
 
 Cloned adult voices (the owner's, native-speaker adults', and an organisation's staff member's) used for lessons, events and marketing, labelled "voice made with AI". **For the lawyer:** the wording of the written voice consent (use, languages, duration, withdrawal, takedown); whether a voice is personal information (biometric) under POPIA and on which basis we keep the voice sample; terms for organisations supplying a staff voice. **Pilot page:** check the consent tick *"Robots For All may contact me about the 2027 pilot."* and the 12-month keeping rule.
 
+### 3.17 Live session recording (live sessions §4b, FR-24 to FR-32; owner 2026-12-25)
+
+Only the coach is recorded (cameras, screen, code, voice); learners' voices, cameras and names never are. Three users: safeguarding, the organisation, Robots For All (reuse under the software contract, with a possible discount for licensing lessons). Retention set by Robots For All per use. Consent through the coach agreement (accepted personally at verification) and the software contract; parents told in the session consent. Behind `live_recording`. **For the lawyer:**
+1. The coach agreement clause: recording, the three uses, retention, licence of the recorded lesson to Robots For All, withdrawal on leaving.
+2. Whether a coach employed by a school or foundation must also accept personally (planned: yes).
+3. Retention defaults per use (suggested: safeguarding 90 days unless a report is open; organisation 12 months; Robots For All as licensed).
+4. Parent wording: *"Live sessions may be recorded to keep children safe and to reuse the coach's lessons. Only the coach is recorded; your child's voice, camera and name are never recorded."*
+5. The software contract clause and the discount for licensing recorded lessons.
+6. Whether a learner's question read out by the coach needs any further step (planned: coaches told not to read out names).
+
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 
 Robots For All provides the event software only. Every host, including each co-host, links its own merchant account at a South African payment provider; ticket, door and link payments land directly in that host's account at PayFast or Paystack (the host chooses); we never split a payment or take a fee from it, and invoice the host for our services as agreed (owner, 2026-12-21). Buyers pay on the provider's own checkout page by redirect, so no card data reaches us (PCI DSS v4.0.1, SAQ A). Behind `event_payments` and `event_payments_external`.
@@ -352,3 +362,4 @@ Questions for the lawyer:
 | 0.54 | 2026-12-22 | §3.15: children's voice with parents as the one accountable adult (build together §2a) |
 | 0.55 | 2026-12-22 | §3.11: sign-up wording for platform sign-ups (FR-16a) |
 | 0.56 | 2026-12-24 | §3.16: cloned voices and the pilot interest page |
+| 0.57 | 2026-12-25 | §3.17: live session recording |
