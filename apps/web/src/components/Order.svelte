@@ -88,7 +88,7 @@
   <h1>{order.status === 'paid' ? t('order_invoice') : t('order_title')} {order.reference}</h1>
   <p class={`status status-${order.status}`}>{t(stageKey(order.status, order.stage))}</p>
   {#if order.tracking_number}
-    <p data-testid="order-tracking">
+    <p class="tracking" data-testid="order-tracking">
       {t('order_tracking', { carrier: order.carrier ?? '', number: order.tracking_number })}
     </p>
   {/if}
@@ -257,6 +257,14 @@
   .facts dd,
   .sums dd {
     margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet > *,
+  .tracking {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .sums {
