@@ -788,7 +788,9 @@ const KNOWN = new Set([
   // The table plan places projects before the day; the day only shows it (EV-SF-e).
   'table_plan',
   // The judging-hall rule refuses some scans at the desk; scores and the order stay (EV-SF-f).
-  'hall_rule'
+  'hall_rule',
+  // Voice announcements read the queue aloud; the runs and scores stay (EV-VA-a).
+  'voice_announcements'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

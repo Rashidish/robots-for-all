@@ -35,7 +35,13 @@
     tableNow,
     venueTime
   } from '../competitions/eventday';
-  import { callout, type ScreenVoice } from '../competitions/callouts';
+  import {
+    callout,
+    callsTeams,
+    type EventVoice,
+    queueCalls,
+    type ScreenVoice
+  } from '../competitions/callouts';
   import { browserSpeaker, type Speaker } from '../junior/one-voice';
   import { clipSpeaker } from '../voice/clip-speaker';
   import { canPlayOpus } from '../voice/opus';
@@ -160,6 +166,11 @@
       void loadBranding(() => ask<Branding | null>('competition_branding_of'), store(), id).then(
         (b) => (branding = b)
       );
+    // EV-VA-a (migration 0457): the event's call-outs; kept as they were when offline.
+    if (voice?.on)
+      void dbCall<EventVoice | null>('event_voice', { p_comp: id }, who?.token ?? null)
+        .then((v) => (eventVoice = v))
+        .catch(() => {});
     void Promise.all([
       dbCall<TablePlan | null>('table_plan', { p_comp: id }).catch(() => plan),
       dbCall<HallClosure[] | null>('hall_closures', { p_comp: id }).catch(() => hallTimes)
@@ -212,8 +223,14 @@
   let sound = $state(false);
   let speaker: Speaker | null = null;
   let lastLeft = new Map<number, number>();
+  // EV-VA-a (EV-94): teams called to their table as they become next or on deck, once each;
+  // the teams already waiting when Sound goes on aren't called (primed).
+  let eventVoice = $state<EventVoice | null>(null);
+  let called = new Set<string>();
+  let primed = false;
   function toggleSound() {
     sound = !sound;
+    primed = false;
     if (sound && voice)
       speaker ??= clipSpeaker(browserSpeaker(voice.lang), voice.phrases, canPlayOpus());
     if (!sound) speaker?.cancel();
@@ -231,6 +248,23 @@
     const say = sound ? callout(lastLeft, left) : null;
     lastLeft = left;
     if (say && speaker) speaker.speak(t(say), () => {});
+    if (sound && speaker && eventVoice && callsTeams(eventVoice)) {
+      const tables = (table !== null ? [table] : arenas(d.slots)).map((a) =>
+        tableNow(d.slots, a, d.cycle_seconds, now)
+      );
+      // A countdown said this second goes first; the calls wait for the next second. Several
+      // calls together are said as one, so none cuts another off.
+      if (!primed) queueCalls(called, tables, eventVoice.moments, true);
+      else if (!say) {
+        const calls = queueCalls(called, tables, eventVoice.moments);
+        if (calls.length)
+          speaker.speak(
+            calls.map((c) => fill(c.key, { team: c.team, table: c.table })).join(' '),
+            () => {}
+          );
+      }
+      primed = true;
+    }
   }
 
   function remember(on: boolean) {
