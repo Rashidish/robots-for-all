@@ -130,6 +130,7 @@ export const STATUSES = [
   'lesson_only',
   'class_off',
   'module_off',
+  'home_off',
   'class_cap',
   'daily_cap',
   'paused',

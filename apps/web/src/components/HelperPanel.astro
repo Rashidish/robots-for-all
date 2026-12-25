@@ -1,7 +1,7 @@
 ---
 // "Ask the helper" (M6 spec §3): a button that loads the helper panel when tapped. Shown when the
 // owner has switched the helper on (Site settings) or in the drafts preview. Lesson pages pass the
-// lesson; the adult's home page passes none.
+// lesson; the adult's home page passes none, and shows it only while helper_home is on.
 import { m, pageLang } from '../i18n';
 import { featureOn } from '../site';
 import { registerLabels } from '../access/register-ways';
@@ -10,7 +10,10 @@ interface Props {
   lesson?: string;
 }
 const { lesson } = Astro.props;
-const open = featureOn('ai_helper') || __RFA_SHOW_DRAFTS__;
+// The adult's home page passes no lesson: that place has its own switch (MOD-g4af).
+const open =
+  (featureOn('ai_helper') && (lesson !== undefined || featureOn('helper_home'))) ||
+  __RFA_SHOW_DRAFTS__;
 const labels = {
   ...Object.fromEntries(
     Object.entries(m)
