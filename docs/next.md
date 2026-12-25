@@ -34,7 +34,7 @@ To build faster, the queue runs in **four lanes at once**, each in its own Claud
 EV-FO (follow this event remotely), EV-ME (My event and slot reminders), EV-SF (science fair blocks), EV-VA (voice announcements), EV-PAY (hosts' own accounts, invoices and PCI), then the rest of EV-k and l3b when their conditions are met.
 
 **Lane C, back office and running the platform**
-FR-a, FR-b, FR-d and NL-e, NL-f, FR-c (partners and funders register, STEM Brief, Wider world), TB-g (after NL-e), then the resilience items in order: RS-b2b, RS-c, RS-d2b, RS-g3b, RS-g4b, RS-f, RS-h, RS-a; then IN-a3 (the staff inbox, IN-4a). VO-P (voice engines and the pilot) first, as it is short.
+FR-a, FR-b, FR-d and NL-e, NL-f, FR-c (partners and funders register, STEM Brief, Wider world), TB-g (after NL-e), then the resilience items in order: RS-b2b, RS-c, RS-d2b, RS-g3b, RS-g4b, RS-f, RS-h, RS-a; then IN-a3 (the staff inbox, IN-4a). VO-P (voice engines and the pilot) first, as it is short. Then OP-a (outcome packages).
 
 **Lane D, learning and the site**
 BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cyber parents, adults and helper), GD-b3b, AI-e2b, PL-a5b, OV-a, VO-d2, EL-j2b, IR-8c2; then EL-i3b and AI-b2b once the planning chat answers. Then LW-RP (below).
@@ -48,7 +48,7 @@ BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers 
   - [ ] **VO-P2: consent records for cloned voices** (VO-14): written consent per cloned voice in the voice register (the owner's, and native-speaker adults'), withdrawable, files from a withdrawn voice taken down. *(Waits for the planning chat, 2026-12-24: see* Legal questions for the planning chat*.)*
   - [ ] **VO-P3: the pilot set and its scores** (VO-16): five safety notes and one Cyber page per language, a score sheet per native speaker, results in the voice register. *(Waits for the owner's voice sample for English; isiZulu, Sesotho and Afrikaans have no engine that passes VO-13 (ADR-0031): the planning chat to choose human recordings, the home-language provider or training a voice.)*
 
-- [ ] ⏸ **OP-a: outcome packages** (spec `docs/specs/outcome-packages.md`, draft v0.2; launch set OP-1, OP-3, OP-5 and partners deliver training decided 2026-12-25; waits for the owner's choice of ladder names, §6): named module packages in the back office and a *What we offer* page without prices.
+- [ ] **OP-a: outcome packages** (spec `docs/specs/outcome-packages.md` v0.3, owner decisions 2026-12-25; Lane C): the two tiers (Starter free, Programme) and the add-ons as named module packages in the back office (modules spec); the five outcome packages (OP-1 to OP-5) as named bundles with their outcome text; partner trainers verified and listed like coaches; a public *What we offer* page for organisations with no prices (packages named, outcomes described, Talk to us or the pilot page); OP-5 shown as available once the Cyber books are final.
 
 ## Tell marketing
 
