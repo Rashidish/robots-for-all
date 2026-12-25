@@ -511,6 +511,64 @@ describe('Collect mode as a sub-switch (migration 0422, modules MOD-g4l)', () =>
   });
 });
 
+describe('photos in hand-ins as a sub-switch (migration 0459, modules MOD-g4aj)', () => {
+  const photo = async (position: number) => {
+    const [{ ticket }] = (await asLearner<{ ticket: string }>(
+      learner,
+      `select public.begin_upload($1, 'photo', $2, 'image/webp', 900, $3, $4::jsonb) as ticket`,
+      [ID, position, SHA, JSON.stringify({ face_check: 'passed', description: 'The robot' })]
+    )) as [{ ticket: string }];
+    return t.service<{ k: string }>(`select public.finish_upload($1, $2) as k`, [
+      ticket,
+      `sub/${ID}/${ticket}`
+    ]);
+  };
+  const offFor = (level: string, extra: string, values: unknown[]) =>
+    t.owner(
+      `insert into public.module_sub_values (sub, level, ${extra} is_on, reason)
+       values ('submissions.photos', $1, ${values.map((_, i) => `$${i + 2},`).join(' ')}
+         false, 'Paused for testing')`,
+      [level, ...values]
+    );
+
+  it('off for the platform or the school, a new photo is refused; photos already in stay', async () => {
+    const { org } = await one(
+      t.owner<{ org: string }>(`select organisation_id as org from public.learner_school($1)`, [
+        learner
+      ])
+    );
+    await handIn(learner, ID, 4);
+    expect(await photo(8)).toHaveLength(1);
+    await offFor('platform', '', []);
+    await expect(photo(9)).rejects.toThrow(/Photos in hand-ins are switched off/);
+    await t.owner(`delete from public.module_sub_values where sub = 'submissions.photos'`);
+    await offFor('organisation', 'organisation_id,', [org]);
+    await expect(photo(9)).rejects.toThrow(/Photos in hand-ins are switched off/);
+    // Code still goes, and the photo already handed in is kept.
+    expect(await begin(learner)).toHaveLength(1);
+    expect(
+      await t.owner(
+        `select count(*)::int as n from public.submission_items
+          where submission_id = $1 and type = 'photo'`,
+        [ID]
+      )
+    ).toEqual([{ n: 1 }]);
+    await t.owner(`delete from public.module_sub_values where sub = 'submissions.photos'`);
+    expect(await photo(9)).toHaveLength(1);
+  });
+
+  it('another school switching photos off does not stop this learner', async () => {
+    const { org } = await one(
+      t.owner<{ org: string }>(`select organisation_id as org from public.learner_school($1)`, [
+        other
+      ])
+    );
+    await offFor('organisation', 'organisation_id,', [org]);
+    await handIn(learner, ID, 2);
+    expect(await photo(8)).toHaveLength(1);
+  });
+});
+
 describe('submissions as a module (migration 0182, modules MOD-14, MOD-15)', () => {
   it('a school with submissions off refuses new hand-ins and keeps the old ones', async () => {
     const { class_id: cls } = await one(
