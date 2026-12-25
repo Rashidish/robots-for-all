@@ -1827,3 +1827,34 @@ export function rubricPercent(
   const got = criteria.reduce((a, c) => a + avg(c.id), 0);
   return max > 0 ? Math.round((got * 10000) / max) / 100 : null;
 }
+
+// --- Voice announcements (EV-94, EV-VA-a; migration 0459) -----------------------------------------
+
+/** The moments the big screen calls a team (EV-94). */
+export const VOICE_MOMENTS = ['on_deck', 'next'] as const;
+export type VoiceMoment = (typeof VOICE_MOMENTS)[number];
+
+export const voiceAnnouncements = block({
+  id: 'voice_announcements',
+  version: 1,
+  role: 'event_day',
+  about:
+    'Voice announcements: the big screen reads the live queue aloud ("Rhino Rangers to Table 3, you\'re on deck."), with reviewed phrase clips where the words match and the screen\'s own voice otherwise, once someone at the screen turns Sound on. The organiser mutes it or chooses the moments (on deck, next); only moderated nicknames are spoken.',
+  screens: ['call-outs (organiser)', 'big screen'],
+  uses: ['organiser', 'big_screen'],
+  children: false,
+  feeds: [],
+  records: ["the event's call-out settings"],
+  module: 'event_voice',
+  requires: ['registration'],
+  excludes: [],
+  settings: z
+    .object({
+      muted: z.boolean(),
+      moments: z.array(z.enum(VOICE_MOMENTS)).max(VOICE_MOMENTS.length)
+    })
+    .strict(),
+  examples: { muted: false, moments: ['on_deck', 'next'] }
+});
+
+LIBRARY.push(voiceAnnouncements);

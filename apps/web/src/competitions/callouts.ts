@@ -4,6 +4,7 @@
 // translation keys: the screen says them with a reviewed recording or the device's own voice.
 
 import type { PageVoice } from '../voice/clip-speaker';
+import type { TableNow } from './eventday';
 
 /** What the screen page hands the big screen: the switches, reviewed phrases and language. */
 export type ScreenVoice = PageVoice & { lang: string };
@@ -36,4 +37,55 @@ export function callout(
     }
   }
   return best?.key ?? null;
+}
+
+// --- Calling teams to their table (event builder EV-94, EV-VA-a; migration 0459) ----------------
+
+/** The event's call-out settings (event_voice): the module, muted, and the moments called. */
+export interface EventVoice {
+  on: boolean;
+  can_edit: boolean;
+  muted: boolean;
+  moments: string[];
+}
+
+export interface QueueCall {
+  key: 'comp_voice_call_next' | 'comp_voice_call_on_deck';
+  team: string;
+  table: number;
+}
+
+/** Does this event call teams at all? */
+export const callsTeams = (v: EventVoice | null): boolean =>
+  v !== null && v.on && !v.muted && v.moments.length > 0;
+
+/**
+ * The teams to call now: each team that has just become next or on deck at a table, once per
+ * run and moment (the keys kept in `seen`, which is changed). With `prime` (the screen just turned
+ * Sound on) nothing is said, so the teams already waiting aren't called all at once. Breaks and
+ * names waiting for a moderator (null) are never called (EV-96). Next comes before on deck.
+ */
+export function queueCalls(
+  seen: Set<string>,
+  tables: readonly TableNow[],
+  moments: readonly string[],
+  prime = false
+): QueueCall[] {
+  const out: QueueCall[] = [];
+  const places = [
+    { moment: 'next', key: 'comp_voice_call_next', pick: (t: TableNow) => t.next },
+    { moment: 'on_deck', key: 'comp_voice_call_on_deck', pick: (t: TableNow) => t.onDeck }
+  ] as const;
+  for (const place of places) {
+    if (!moments.includes(place.moment)) continue;
+    for (const t of tables) {
+      const s = place.pick(t);
+      if (!s || s.kind !== 'run' || s.team === null) continue;
+      const id = `${place.moment}|${t.arena}|${s.slot}|${s.starts_at}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      if (!prime) out.push({ key: place.key, team: s.team, table: t.arena });
+    }
+  }
+  return out;
 }
