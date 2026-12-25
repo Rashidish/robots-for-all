@@ -141,3 +141,20 @@ describe('open designs register (OD-a3a)', () => {
     expect(isReason('toString')).toBe(false);
   });
 });
+
+describe('open design reviews (OD-a3b)', () => {
+  it('ticks a lesson’s checklist plus the licence, credit and rules (as migration 0489)', async () => {
+    const { CHECKLIST, OPEN_DESIGN, OPEN_DESIGN_CHECKLIST, pullsFor } = await import('./review');
+    expect(OPEN_DESIGN_CHECKLIST.map((c) => c.key)).toEqual([
+      ...CHECKLIST.map((c) => c.key),
+      'licence_checked',
+      'credit_right',
+      'rules_kept'
+    ]);
+    expect(OPEN_DESIGN.type).toBe('open_design');
+    expect(OPEN_DESIGN.path('p1-arm-01')).toBe('content/open-designs/p1-arm-01/index.md');
+    const pull = { head: { ref: 'admin/open_design-p1-arm-01-20261225-101112' } };
+    expect(pullsFor('open_design', [pull as never]).has('p1-arm-01')).toBe(true);
+    expect(pullsFor('lesson', [pull as never]).size).toBe(0);
+  });
+});
