@@ -28,16 +28,16 @@ To build faster, the queue runs in **four lanes at once**, each in its own Claud
 
 **Lane A, launch: access and sign-in** (launch-critical: free at the core, CLAUDE.md §2.6)
 1. - [x] **QUEUE-1: no item goes missing** (built 2026-12-21, #726) (owner, 2026-12-21): a CI check (`scripts/queue.test.ts`) that compares `docs/next.md` with the base branch and fails when an unticked item (a `- [ ]` line with a bold ID) disappears or loses its ID without being ticked; a line may move. Public class.
-2. AP-a, AP-b, AP-c, AP-e, AP-d (access tiers and the profile for life), then JT-c3b (the Junior gate becomes a grown-up's sign-in), then MOD-c and MOD-g4. Then PILOT-1 (the `/pilot/` page).
+2. AP-a, AP-b, AP-c, AP-e, AP-d (access tiers and the profile for life), then JT-c3b (the Junior gate becomes a grown-up's sign-in), then MOD-c and MOD-g4. Then PILOT-1 (the `/pilot/` page). Then GE-c and GE-e (growth engine).
 
 **Lane B, events**
 EV-FO (follow this event remotely), EV-ME (My event and slot reminders), EV-SF (science fair blocks), EV-VA (voice announcements), EV-PAY (hosts' own accounts, invoices and PCI), then the rest of EV-k and l3b when their conditions are met.
 
 **Lane C, back office and running the platform**
-FR-a, FR-b, FR-d and NL-e, NL-f, FR-c (partners and funders register, STEM Brief, Wider world), TB-g (after NL-e), then the resilience items in order: RS-b2b, RS-c, RS-d2b, RS-g3b, RS-g4b, RS-f, RS-h, RS-a; then IN-a3 (the staff inbox, IN-4a). VO-P (voice engines and the pilot) first, as it is short. Then OP-a (outcome packages).
+FR-a, FR-b, FR-d and NL-e, NL-f, FR-c (partners and funders register, STEM Brief, Wider world), TB-g (after NL-e), then the resilience items in order: RS-b2b, RS-c, RS-d2b, RS-g3b, RS-g4b, RS-f, RS-h, RS-a; then IN-a3 (the staff inbox, IN-4a). VO-P (voice engines and the pilot) first, as it is short. Then OP-a (outcome packages). Then GE-a and GE-b (growth engine).
 
 **Lane D, learning and the site**
-BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cyber parents, adults and helper), GD-b3b, AI-e2b, PL-a5b, OV-a, VO-d2, EL-j2b, IR-8c2; then EL-i3b and AI-b2b once the planning chat answers. Then LW-RP (below). Then LS-REC (live session recording).
+BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cyber parents, adults and helper), GD-b3b, AI-e2b, PL-a5b, OV-a, VO-d2, EL-j2b, IR-8c2; then EL-i3b and AI-b2b once the planning chat answers. Then LW-RP (below). Then LS-REC (live session recording). Then GE-d (growth engine measures).
 - [ ] **LW-RP: research project path (Grades 6–12)** (owner, 2026-12-23; learn your way paths): a learning path that takes learners through a science-fair research project in four types (scientific investigation, engineering or computer science, social sciences, mathematics): choosing an idea, the research plan, the journal, the report and abstract, the poster and the interview, with fill-in templates handed in through the submission kit and checks for the project rubric (EV-88); AI-drafted, reviewed before publishing; CAPS codes where they fit; a badge.
   - [x] **LW-RP0: the spec** (2026-12-23, #764): the queue line had no spec (CLAUDE.md §9.3), so `docs/specs/learn-your-way.md` §7a (v0.18) drafts it: four project types, six lessons (idea, research plan, journal, report and abstract, poster, interview) with a printable template each, handed in as notes or photos through the submission kit, `assessment` items after the EV-88 rubric, safety and survey rules, and the *Expo ready* badge (LW-21 to LW-27).
   - [ ] ⏸ **LW-RP1: the six lessons, templates and the path** (planning chat): answer the six questions in learn your way §7a (lesson shape, phase and level, Grades 10–12 without CAPS, where the project type is kept, social sciences surveys, one template set or four), then build in review.
@@ -55,9 +55,18 @@ BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers 
 
 - [ ] **LS-REC: live session recording** (live sessions §4b, FR-24 to FR-32; owner 2026-12-25; Lane D): record buttons in the coach studio and teacher panel; back-office allow per organisation, kind of session or session, and always-record for all or chosen sessions; record only the coach's tracks (media server egress of the coach's cameras, screen and voice, plus the code view), learner questions as "A learner asked…"; red sign plus a fixed text notice on every screen and before joining; three users with their own access (safeguarding, organisation, Robots For All) and audit log; retention per use set in the back office with automatic deletion; coach agreement and session consent wording updated; compressed storage and an audio-and-screen replay; capacity view; behind `live_recording`. Tests for each, including that no learner audio track is ever in a recording.
 
+- [ ] **GE: growth engine** (spec `docs/specs/growth-engine.md` v0.1, owner 2026-12-25): AI drafting back on for proposals, the newsletter and social posts, a person approving every draft; proposal packs, social cuts and event follow-ups; the pilot tracker; time to first lesson and time to first impact report; adult testimonials behind a legal switch.
+  - [ ] **GE-a: drafting and proposal packs** (GE-1 to GE-6; Lane C): the story fields in the facts library; the `funders_ai`, `newsletter_ai` and `social_ai` switches (off); one drafting path through the helper service (`drafter-v1`, caps, input allow-list, no personal data); "AI draft" label, approval and audit; the claims check against the approved claims list; proposal packs from a call card. Tests for acceptance 1 to 4.
+  - [ ] **GE-b: newsletter drafts, social cuts and event follow-ups** (GE-7, GE-8; Lane C, after GE-a): a monthly issue draft, three posts per issue (text only, no posting API), the approved picture library rule, event thank-you and results drafts for adults.
+  - [ ] **GE-c: pilot tracker** (GE-9, GE-10; Lane A): the optional *How you heard about us* choice on `/pilot/` (counts only), stages on *Pilot interest* with audit, counts by stage and kind.
+  - [ ] **GE-d: speed to value measures and the growth view** (GE-11, GE-12, GE-14; Lane D): time to first lesson and to first impact report per organisation, medians (public only over 10 or more organisations), nudges to the staff inbox, the back-office growth view. Test for acceptance 5.
+  - [ ] **GE-e: adult testimonials** (GE-13; Lane A): consent per quote, display choices, withdrawal and 7-day takedown, never children, behind the `testimonials` legal switch (lawyer review §3.18). Test for acceptance 6.
+
 ## Tell marketing
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
+- 2026-12-25: **Approved lines: expand your reach (owner):** foundations: *"We help you reach more learners, and show it."* School clubs: *"We help your club reach more learners and more of the community."* Parents: *"Help your child reach further."* Use them without numbers until pilot figures come from impact reporting (then e.g. learners reached in Gauteng). Never a made-up number.
+- 2026-12-25: **Growth engine (owner, planned):** AI will draft proposals, newsletter issues and social posts; a person approves every word before anything goes out, and drafts are checked against the approved claims list. LinkedIn first. A story one-pager is coming for owner approval; until then keep using the brief's approved lines. Testimonials only from adults with written consent, never children, and not until the lawyer signs off.
 - 2026-12-25: **Live session recording (owner, planned):** live help sessions may be recorded as a safeguard and so coaches' lessons can be replayed; only the coach is ever recorded, never children; a notice is on screen the whole time. Don't market it yet (waits for the lawyer), and never imply children are recorded.
 - 2026-12-25: **Cyber package (owner, planned):** *A cyber-safe school in one term* is part of the 2027 launch and what sets Robots For All apart: lessons, micro:bit lookout activities, parent talks, a teacher module and a family badge, built on the owner's *Stop! Think! Ask!* books. Training days and talks are delivered by partners. May say "Cyber safety for the whole school community, built in" (planned). Don't show the books or name partners yet; no prices.
 
@@ -65,6 +74,7 @@ BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers 
 
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
+- 2026-12-25 (growth engine): §8 back office, new line "AI drafting for proposals and content" (spec `docs/specs/growth-engine.md`).
 
 
 
