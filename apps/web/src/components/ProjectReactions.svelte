@@ -23,8 +23,15 @@
     t: (key: string, vars?: Record<string, string | number>) => string;
     /** Set by the page when someone presses and holds the project's photos. */
     picking?: boolean;
+    /** MOD-g4ac: reactions switched on (site switch project_reactions); off, counts only. */
+    reacting?: boolean;
   }
-  let { project, t, picking = $bindable(false) }: Props = $props();
+  let { project, t, picking = $bindable(false), reacting = true }: Props = $props();
+
+  // Off, pressing and holding the photos opens nothing.
+  $effect(() => {
+    if (!reacting && picking) picking = false;
+  });
 
   let who = $state<Entrant | null>(null);
   let reactions = $state<Reactions>(NONE);
@@ -101,19 +108,23 @@
       <span>{sum}</span>
     </button>
   {/if}
-  <button
-    type="button"
-    class="add"
-    aria-expanded={picking}
-    aria-label={reactions.mine
-      ? t('library_react_mine', { emoji: emojiOf(reactions.mine) })
-      : t('library_react')}
-    onclick={open}
-  >
-    {reactions.mine ? emojiOf(reactions.mine) : '🙂'}
-  </button>
+  {#if reacting}
+    <button
+      type="button"
+      class="add"
+      aria-expanded={picking}
+      aria-label={reactions.mine
+        ? t('library_react_mine', { emoji: emojiOf(reactions.mine) })
+        : t('library_react')}
+      onclick={open}
+    >
+      {reactions.mine ? emojiOf(reactions.mine) : '🙂'}
+    </button>
+  {:else}
+    <p class="note" data-testid="reactions-off">{t('library_react_off')}</p>
+  {/if}
 </div>
-{#if picking}
+{#if picking && reacting}
   <div class="row no-print" role="group" aria-label={t('library_react')}>
     {#each KINDS as k (k.kind)}
       <button

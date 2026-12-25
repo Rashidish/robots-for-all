@@ -21,6 +21,9 @@ const data = await libraryData();
 const kitLink = (featureOn('project_kits') && featureOn('store')) || __RFA_SHOW_DRAFTS__;
 // Modules MOD-g4h: Make my own version is a sub-switch (site switch project_remix, on).
 const remixing = featureOn('project_remix') || __RFA_SHOW_DRAFTS__;
+// Modules MOD-g4ac: reactions are a sub-switch (site switch project_reactions, on); the database
+// checks too.
+const reacting = featureOn('project_reactions') || __RFA_SHOW_DRAFTS__;
 ---
 
 <BaseLayout title={m.library_page_title()} description={m.library_intro()}>
@@ -34,6 +37,7 @@ const remixing = featureOn('project_remix') || __RFA_SHOW_DRAFTS__;
     data-electronics={JSON.stringify(data.electronics)}
     data-kits={kitLink ? 'on' : undefined}
     data-remix={remixing ? 'on' : 'off'}
+    data-react={reacting ? 'on' : 'off'}
   >
     <p>{m.library_loading_one()}</p>
   </div>
@@ -56,7 +60,8 @@ const remixing = featureOn('project_remix') || __RFA_SHOW_DRAFTS__;
             machines: json('machines'),
             electronics: json('electronics'),
             kitLink: target.dataset['kits'] === 'on',
-            remixing: target.dataset['remix'] !== 'off'
+            remixing: target.dataset['remix'] !== 'off',
+            reacting: target.dataset['react'] !== 'off'
           }
         });
       }

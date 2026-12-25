@@ -207,7 +207,12 @@ export const FEATURES = [
   // Modules MOD-g4ab (§5.8): recorded voices in Junior stories, a sub-switch of the Junior module,
   // on, read for the platform. Off, the stories page has no microphone; lines already kept on a
   // phone stay and still play (they never leave the phone).
-  'junior_voices'
+  'junior_voices',
+  // Modules MOD-g4ac (§5.8): reactions in the community project library (project library PL-6),
+  // a sub-switch of the community projects module, on, read for the platform. Off, a project's
+  // page has no 🙂 button and the database takes no new or changed reaction; reactions and
+  // counts already given stay.
+  'project_reactions'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

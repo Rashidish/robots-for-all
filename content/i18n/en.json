@@ -5332,6 +5332,7 @@
   "library_react_signin": "Sign in to react.",
   "library_react_own": "This is your project: others react to it.",
   "library_react_closed": "Reactions aren't open to learners yet.",
+  "library_react_off": "Reactions are switched off for now. The counts stay.",
   "library_react_busy": "That's a lot of reactions. Try again later.",
   "library_react_failed": "That didn't work. Try again when you have a signal.",
   "library_report_title": "Something wrong?",

@@ -40,6 +40,8 @@
     kitLink?: boolean;
     /** MOD-g4h: Make my own version (site switch project_remix); credits always show. */
     remixing?: boolean;
+    /** MOD-g4ac: reactions (site switch project_reactions); counts always show. */
+    reacting?: boolean;
   }
   let {
     labels,
@@ -49,7 +51,8 @@
     machines,
     electronics,
     kitLink = false,
-    remixing = true
+    remixing = true,
+    reacting = true
   }: Props = $props();
   const t = (key: string, vars: Record<string, string | number> = {}) =>
     Object.entries(vars).reduce(
@@ -245,7 +248,7 @@
       </ul>
     {/if}
 
-    <ProjectReactions project={project.id} {t} bind:picking />
+    <ProjectReactions project={project.id} {t} {reacting} bind:picking />
 
     {#if project.description}
       <p class="description" lang={project.wordsLang}>{project.description}</p>

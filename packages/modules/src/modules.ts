@@ -230,7 +230,7 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     feature: 'projects',
     dependsOn: ['accounts'],
-    subFeatures: ['project_remix', 'project_sharing']
+    subFeatures: ['project_remix', 'project_sharing', 'project_reactions']
   }),
   // Behind the live_sessions legal switch (LS-2a, migration 0236) and site feature (LS-3b, 0237).
   m({

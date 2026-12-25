@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.47 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.48 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -172,7 +172,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 | AI helper (children) | Lesson pages only (no other) | Questions per child per day (quota, **safety**); per minute (rate, **safety**) |
 | AI drafting (foundations) | Drafting; translations | Drafts per month (quota); rand per month (quota) |
 | Build together | Picture messages; driver and navigator swap; family circles; voice (legal, **safety**) | People per room (size); rooms at once per organisation (at once); session length (size) |
-| Community project library | Sharing; remixing; comments; AI judge auto-publish | Shares per learner per week (quota); AI judge runs per day (quota) |
+| Community project library | Sharing; remixing; reactions (the library has no comments, PL-6); AI judge auto-publish | Shares per learner per week (quota); AI judge runs per day (quota) |
 | Live help sessions | Group sessions; recording off (fixed); learner hand-raise | Sessions at once (at once); people per session (size); video quality, data saver minimum and ceiling (quality); session length (size) |
 | Competitions | Each kind (CPT-8); public leaderboards; anonymous view counts | Entries per learner per competition (quota); reruns per hour on the service (rate) |
 | Event builder | Hosted events; guest teams (legal); branding of outside organisations; big screen | Events at once per organiser (at once); teams per event (size) |
@@ -244,6 +244,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 | 0.24 | 2026-12-14 | MOD-g4a built: Build together's room length read by the rooms service, 15 minutes to 2 hours (migration 0200) |
 | 0.25 | 2026-12-14 | MOD-g4b built: the kit store's orders a day per adult, 1 to 10, platform only (migration 0201) |
 | 0.26 | 2026-12-16 | MOD-g4c built: Junior's Stories is a sub-switch of the Junior module (`junior.stories`, site switch `junior_stories`, on; migration 0252). Off, `/code/junior/stories/` says so and loads nothing, and the Junior page hides its link. |
+| 0.48 | 2026-12-25 | MOD-g4ac built: reactions on community projects (project library PL-6; §5.8's "comments", as the library has reactions and no comments) are a sub-switch of community projects (`community_projects.reactions`, site switch `project_reactions`, on; migration 0451), read for the platform, since a project's readers come from every organisation; off, a project's page has no reaction button and says so, and the database takes no new or changed reaction; reactions, counts and points already given stay |
 | 0.47 | 2026-12-25 | MOD-g4aa and MOD-g4ab built: parent badges are a sub-switch of parent engagement (`parent_engagement.parent_badges`, site switch `parent_badges`, on; migration 0442), read for the platform; off, no new parent badge is awarded and no badge note is sent, the account lists only badges already earned (still printable), and what parents do meanwhile is kept, so the next award once it is on again gives badges earned while it was off. Recorded voices in Junior stories are a sub-switch of Junior (`junior.voices`, site switch `junior_voices`, on; migration 0443), read for the platform; off, the stories page has no microphone, and cartoon lines already kept on a phone stay and still play |
 | 0.46 | 2026-12-24 | MOD-g4z built: sponsor a kit is a sub-switch of the kit store (`kit_store.sponsor`, site switch `sponsor_kits`, on; migration 0437), read for the platform, a kind and the school the request is for; off, the store hides its sponsor link and the school's request form, `/sponsor/kits/` says so, the database takes no new request or sponsor's order and the public list is empty; requests already made stay, orders already placed are paid and delivered, and the school still confirms a delivery |
 | 0.45 | 2026-12-24 | MOD-g4y built: the Python pathway's Write and Build stages (3 and 4) are a sub-switch of the Python pathway module (`python.write_build`, site switch `python_write_build`, on; migration 0434), read for the platform since lesson pages are static; off, a stage 3 or 4 lesson's page says so in place of its Open in the editor link; the lesson's words stay to read and saved programs stay in My programs |

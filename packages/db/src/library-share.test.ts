@@ -650,6 +650,29 @@ describe('reactions (PL-c1, migration 0148)', () => {
     await expect(react(READER, 'like')).rejects.toThrow(/no such project/);
   });
 
+  it('takes no new or changed reaction while reactions are switched off; counts stay (MOD-g4ac)', async () => {
+    await publishAdult();
+    expect(await react(READER, 'wow')).toMatchObject({ counts: { wow: 1 }, mine: 'wow' });
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('community_projects.reactions', 'platform', false, 'Reactions paused for testing')`
+    );
+    const seen = await t.as<{ r: Reactions & { can_react: boolean } }>(
+      PARENT,
+      `select public.library_reactions_of($1) as r`,
+      [P2]
+    );
+    expect(seen[0]?.r).toMatchObject({ counts: { wow: 1 }, can_react: false });
+    await expect(react(PARENT, 'love')).rejects.toThrow(/reactions are switched off/);
+    await expect(react(READER, 'like')).rejects.toThrow(/reactions are switched off/);
+    // Taking your own reaction back still works.
+    expect(await react(READER, 'wow')).toMatchObject({ counts: {}, mine: null });
+    await t.owner(
+      `delete from public.module_sub_values where sub = 'community_projects.reactions'`
+    );
+    expect(await react(PARENT, 'love')).toMatchObject({ counts: { love: 1 }, mine: 'love' });
+  });
+
   it('limits taps to 100 an hour per account', async () => {
     await publishAdult();
     for (let i = 0; i < 100; i++) await react(READER, i % 2 ? 'like' : 'love');
