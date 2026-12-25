@@ -106,6 +106,14 @@ describe('picture names (AP-c2, migration 0399)', () => {
   it('a parent or teacher chooses the two pictures; the number stays unless that name is taken', async () => {
     const name = (await pictureOf(learner)) ?? '';
     const digits = name.slice(-4);
+    // The random name can already be owl-frog (1 in 144): choosing the same name changes nothing
+    // and writes no audit, so start from another pair with the same number.
+    if (name.startsWith('owl-frog-')) {
+      await su(`update public.learners set picture_name = $2 where id = $1`, [
+        learner,
+        `lion-zebra-${digits}`
+      ]);
+    }
     const chosen = await one(
       t.as<{ n: string }>(PARENT, `select public.set_picture_name($1, 'owl', 'frog') as n`, [
         learner
