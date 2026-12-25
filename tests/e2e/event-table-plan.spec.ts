@@ -7,6 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
 
+// Categories come from the event's template; none here, so the 13 every table plan starts with.
 const ID = '77777777-7777-4777-8777-777777777779';
 const soon = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
 
@@ -120,13 +121,20 @@ test('the organiser gives a project a category and places the rest', async ({ pa
   await page.goto(`/competitions/table-plan/?c=${ID}`);
   const where = page.getByTestId('tp-projects');
   const bee = where.getByRole('listitem').filter({ hasText: 'Bee counter' });
-  await bee.getByLabel('Category code').fill('bio');
+  // The table plan offers the event's project categories (EV-SF-g2a): pick one from the list.
+  await bee.getByRole('combobox').first().selectOption('BIO');
+  await expect(bee).toContainText('Sub-categories: Plants');
   await bee.getByRole('button', { name: 'Save the category' }).click();
   await expect(page.getByText('Category saved.')).toBeVisible();
   expect(calls.find((c) => c.fn === 'set_project_category')?.body).toEqual({
     p_stand: 's2',
     p_category: 'BIO'
   });
+  // Another code is still typed by hand.
+  const ants = where.getByRole('listitem').filter({ hasText: 'Solar oven' });
+  await expect(ants).toContainText('Engineering');
+  await ants.getByRole('combobox').first().selectOption('other');
+  await expect(ants.getByLabel('Category code')).toBeVisible();
   await where.getByRole('button', { name: 'Place the rest by category' }).click();
   await expect(page.getByText('Projects placed on the free tables')).toBeVisible();
   await check(page);

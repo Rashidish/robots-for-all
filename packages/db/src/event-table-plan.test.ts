@@ -28,6 +28,7 @@ interface Table {
 interface Plan {
   on: boolean;
   can_edit: boolean;
+  categories: { code: string; name: string; subs: string[] }[];
   halls: {
     id: string;
     name: string;
@@ -248,6 +249,31 @@ describe('the table plan (EV-91)', () => {
       t.as<{ v: unknown[] }>(FAN, `select public.my_project_tables($1) as v`, [comp])
     );
     expect(fan.v).toEqual([]);
+  });
+
+  it("offers the categories its template's table plan records (EV-SF-g2a)", async () => {
+    expect((await plan(null))?.categories).toEqual([]);
+    const cats = [
+      { code: 'BIO', name: 'Biology', subs: ['Plants', 'Animals'] },
+      { code: 'ENG', name: 'Engineering', subs: [] }
+    ];
+    await t.owner(
+      `update public.event_templates set scoring = coalesce(scoring, '{}') || $1::jsonb
+        where id = 'timed-run' and version = 1`,
+      [JSON.stringify({ table_plan: { categories: cats } })]
+    );
+    await t.owner(
+      `update public.competitions set template_id = 'timed-run', template_version = 1
+        where id = $1`,
+      [comp]
+    );
+    expect((await plan(null))?.categories).toEqual(cats);
+    expect((await plan(LEAD))?.categories).toEqual(cats);
+    await t.owner(
+      `update public.module_kind_defaults set is_on = false
+        where module = 'event_table_plan' and kind = 'club'`
+    );
+    expect((await plan(LEAD))?.categories).toEqual([]);
   });
 
   it('is off with its module off', async () => {

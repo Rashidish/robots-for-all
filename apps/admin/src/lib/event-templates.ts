@@ -266,7 +266,9 @@ export function organiserRecord(
     awards: of('awards', 2),
     certificates: of('certificates', 2),
     // Which exports, and the post-event report's headings (EV-27).
-    exports: of('exports')
+    exports: of('exports'),
+    // The table plan's project categories the organiser picks from (EV-93, EV-SF-g2a).
+    table_plan: of('table_plan') ? { categories: of('table_plan')?.['categories'] ?? [] } : null
   };
   const kept = Object.entries(rules).filter(
     ([k, v]) => v !== null || k === 'timer' || k === 'draw'

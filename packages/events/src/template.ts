@@ -151,6 +151,9 @@ export function runsAs(t: Pick<Template, 'format' | 'blocks'>): Format | null {
     if (b.block === 'rubric') return 'robot_showcase';
     if (b.block === 'match_play') return 'robot_match';
     if (b.block === 'mission_sheet') return 'robot_missions';
+    // An exhibition (a science fair) runs as a showcase (EV-SF-g2a): real things at a venue,
+    // checked in and inspected, judged by people; its stands carry the marks, not runs.
+    if (b.block === 'exhibition') return 'robot_showcase';
     if (b.block === 'simulator_entries') {
       const world = b.settings['world'];
       return world === 'season' ? 'season_run' : world === 'maze' ? 'maze_day' : 'sim_challenge';

@@ -216,6 +216,25 @@ describe('templates for organisers (EV-30)', () => {
     });
     expect((r?.p_scoring?.['sheets'] as unknown[]).length).toBe(1);
   });
+  it('a table plan brings only its project categories (EV-SF-g2a)', () => {
+    const fair = JSON.parse(text('science-fair')) as TemplateFile;
+    const plan = fair.blocks.find((b) => b.block === 'table_plan');
+    expect(plan).toBeDefined();
+    const timed = JSON.parse(text('timed-run')) as TemplateFile;
+    timed.blocks.push(plan as TemplateFile['blocks'][number]);
+    const scoring = organiserRecord({ ...timed, format: null }, false)?.p_scoring;
+    const cats = (scoring?.['table_plan'] as { categories: { code: string }[] }).categories;
+    expect(Object.keys(scoring?.['table_plan'] as object)).toEqual(['categories']);
+    expect(cats).toHaveLength(13);
+    expect(cats[0]?.code).toBe('BIO');
+  });
+  it('records the science fair as a showcase with its categories once published (EV-SF-g2a)', () => {
+    const fair = JSON.parse(text('science-fair')) as TemplateFile;
+    const r = organiserRecord({ ...fair, status: 'published', reviewed_by: 'a reviewer' }, false);
+    expect(r?.p_format).toBe('robot_showcase');
+    expect((r?.p_scoring?.['table_plan'] as { categories: unknown[] }).categories).toHaveLength(13);
+    expect(organiserRecord(fair, false)).toBeNull();
+  });
   it('an unpublished version is taken away only if it was recorded', () => {
     expect(organiserRecord(file('draft'), false)).toBeNull();
     expect(organiserRecord(file('draft'), true)).toMatchObject({ p_available: false });
