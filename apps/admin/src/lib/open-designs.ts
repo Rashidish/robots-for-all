@@ -92,18 +92,56 @@ const y = (text: string): string => JSON.stringify(text.replace(/\s+/g, ' ').tri
 
 const TO_WRITE = 'To write';
 
-/** The first draft of the lesson for an accepted find, with its source block (OD-2). */
-export function lessonFromFind(f: Find, id: string, changes: string): string {
+/** An AI draft of an adaptation (migration 0488; the helper's lesson format). */
+export interface AiDraft {
+  front: Record<string, unknown>;
+  body: string;
+}
+
+const strs = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '') : [];
+
+/**
+ * The first draft of the lesson for an accepted find, with its source block (OD-2). By hand,
+ * every line a person writes says "To write" and it starts as a draft; from an AI draft (OD-14)
+ * the words come from the draft, it is marked AI-generated and goes straight to review.
+ */
+export function lessonFromFind(f: Find, id: string, changes: string, ai?: AiDraft): string {
   const phase = Number(id[1]);
   const write = (what: string) => `${TO_WRITE}: ${what}.`;
+  const d = ai?.front ?? {};
+  const list = (key: string, fallback: string[], min: number) => {
+    const got = strs(d[key]);
+    return (got.length >= min ? got : fallback).map((x) => `  - ${y(x)}`);
+  };
+  const grades = Array.isArray(d['grades'])
+    ? d['grades'].filter((g): g is number => Number.isInteger(g) && g >= 1 && g <= 12)
+    : [];
+  const safety = (d['safety'] ?? {}) as { adult_help?: unknown; notes?: unknown };
+  const notes = strs(safety.notes);
+  const parts = Array.isArray(d['parts'])
+    ? (d['parts'] as { item?: unknown; qty?: unknown; substitute?: unknown }[]).flatMap((p) =>
+        typeof p.item === 'string' && p.item.trim()
+          ? [
+              `  - { item: ${y(p.item)}, qty: ${String(Number.isInteger(p.qty) ? p.qty : 1)}` +
+                `${typeof p.substitute === 'string' && p.substitute.trim() ? `, substitute: ${y(p.substitute)}` : ''} }`
+            ]
+          : []
+      )
+    : [];
+  const text = (key: string, fallback: string) =>
+    typeof d[key] === 'string' && d[key].trim() ? d[key] : fallback;
+  const mechanism = text('mechanism', 'mechanism')
+    .toLowerCase()
+    .replace(/[^a-z-]/g, '');
   const front = [
     '---',
     `id: ${id}`,
-    `title: ${y(f.title)}`,
+    `title: ${y(text('title', f.title))}`,
     `phase: ${String(phase)}`,
-    'grades: [4, 5]',
-    'mechanism: mechanism',
-    `history: ${y(`${TO_WRITE}: one brief fact from history, checked by the reviewer`)}`,
+    `grades: [${(grades.length ? grades : [4, 5]).join(', ')}]`,
+    `mechanism: ${mechanism || 'mechanism'}`,
+    `history: ${y(text('history', `${TO_WRITE}: one brief fact from history, checked by the reviewer`))}`,
     'machines: []',
     'electronics: []',
     'syllabus_links: []',
@@ -111,25 +149,40 @@ export function lessonFromFind(f: Find, id: string, changes: string): string {
     'duration_minutes: 60',
     'cost_estimate_zar: 0',
     'parts:',
-    `  - { item: ${y(`${TO_WRITE}: the parts, named from the catalogue`)}, qty: 1 }`,
+    ...(parts.length
+      ? parts
+      : [`  - { item: ${y(`${TO_WRITE}: the parts, named from the catalogue`)}, qty: 1 }`]),
     'outcomes:',
-    `  - ${y(`${TO_WRITE}: what learners will know`)}`,
-    `  - ${y(`${TO_WRITE}: what learners will be able to do`)}`,
-    'concepts: []',
+    ...list(
+      'outcomes',
+      [`${TO_WRITE}: what learners will know`, `${TO_WRITE}: what learners will be able to do`],
+      2
+    ),
+    `concepts: [${strs(d['concepts'])
+      .map((c) => y(c))
+      .join(', ')}]`,
     'safety:',
-    '  adult_help: true',
+    `  adult_help: ${String(ai ? safety.adult_help === true : true)}`,
     '  notes:',
-    `    - ${y(`${TO_WRITE}: at least one safety note (battery only, low voltage, an adult cuts)`)}`,
+    ...(notes.length
+      ? notes
+      : [`${TO_WRITE}: at least one safety note (battery only, low voltage, an adult cuts)`]
+    ).map((n) => `    - ${y(n)}`),
     'assessment:',
-    `  - ${y(`I can ${TO_WRITE.toLowerCase()}: the first check`)}`,
-    `  - ${y(`I can ${TO_WRITE.toLowerCase()}: the second check`)}`,
-    `  - ${y(`I can ${TO_WRITE.toLowerCase()}: the third check`)}`,
+    ...list(
+      'assessment',
+      [1, 2, 3].map(
+        (n) =>
+          `I can ${TO_WRITE.toLowerCase()}: the ${['first', 'second', 'third'][n - 1] ?? ''} check`
+      ),
+      3
+    ),
     'prerequisites: []',
     'next: null',
     'templates: []',
     `hardware: ${phase >= 2 ? 'microbit-motor' : 'none'}`,
-    'status: draft',
-    'ai_generated: false',
+    `status: ${ai ? 'in_review' : 'draft'}`,
+    `ai_generated: ${String(Boolean(ai))}`,
     'reviewed_by: null',
     'build_tested_by: null',
     'source:',
@@ -144,6 +197,7 @@ export function lessonFromFind(f: Find, id: string, changes: string): string {
     `  changes: ${y(changes)}`,
     '---'
   ];
+  if (ai) return [...front, '', ai.body.trim(), ''].join('\n');
   const body = [
     '',
     '## Predict',

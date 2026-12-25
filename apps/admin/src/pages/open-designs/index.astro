@@ -4,12 +4,15 @@
 // start its lesson as a pull request (content/open-designs/<id>/index.md, status draft, the source
 // block filled in), which then goes through the normal review and build test. Published and
 // withdrawn come from the repository. The public register (/open-designs/register/) shows only
-// published and withdrawn designs; candidates and can't-adapt finds stay here.
+// published and withdrawn designs; candidates and can't-adapt finds stay here. While the legal
+// switch open_designs_ai is on, an accepted find can be drafted by the AI first (OD-14, OD-a3c):
+// the helper service writes it, and the lesson starts from it marked AI-generated and in review.
 import Admin from '../../layouts/Admin.astro';
 import { GitHubError } from '../../lib/github';
 import { githubFromEnv } from '../../lib/github-env';
 import { summarise } from '../../lib/lessons';
 import {
+  type AiDraft,
   designBranch,
   designIdProblem,
   type Find,
@@ -25,6 +28,15 @@ import {
 } from '../../lib/open-designs';
 import { canAdaptOpenDesigns } from '../../lib/roles';
 import { OPEN_DESIGN, readWithdrawn } from '../../lib/withdraw';
+
+interface DraftRow {
+  id: string;
+  find_id: string;
+  status: 'waiting' | 'taken' | 'done' | 'failed';
+  failure: string | null;
+  draft: AiDraft | null;
+  created_at: string;
+}
 
 const { supabase, roles } = Astro.locals;
 if (!canAdaptOpenDesigns(roles)) return Astro.redirect('/', 303);
@@ -97,11 +109,30 @@ if (post) {
     });
     if (e) error = why(e, 'The notes were not saved.');
     else notice = { text: 'Notes saved.' };
+  } else if (action === 'ask') {
+    const grades = field('grades')
+      .split(/[^0-9]+/)
+      .filter(Boolean)
+      .map(Number);
+    const { error: e } = await supabase.rpc('od_draft_ask', {
+      p_find: id,
+      p_phase: Number(field('phase')),
+      p_grades: grades,
+      p_about: field('about')
+    });
+    if (e) error = why(e, 'The draft was not asked for.');
+    else notice = { text: 'AI draft asked for: it is usually ready within ten minutes.' };
   } else if (action === 'start' && gh && !error) {
     const lesson = field('lesson');
     const changes = field('changes');
     const { data } = await supabase.rpc('od_finds');
     const find = ((data ?? []) as Find[]).find((f) => f.id === id);
+    let ai: AiDraft | undefined;
+    if (field('use_ai') === 'yes') {
+      const { data: d } = await supabase.rpc('od_drafts');
+      const done = ((d ?? []) as DraftRow[]).find((r) => r.find_id === id && r.status === 'done');
+      if (done?.draft) ai = done.draft;
+    }
     const problem = designIdProblem(lesson, taken);
     if (!find || find.status !== 'accepted') error = 'Only an accepted find can start a lesson.';
     else if (problem) error = problem;
@@ -115,7 +146,7 @@ if (post) {
           files: [
             {
               path: OPEN_DESIGN.path(lesson),
-              text: lessonFromFind(find, lesson, changes)
+              text: lessonFromFind(find, lesson, changes, ai)
             }
           ],
           message: `${title} (back office)`,
@@ -123,7 +154,10 @@ if (post) {
           body:
             `Started in the back office from the open designs register (open designs OD-a3a). ` +
             `The original: ${find.url} (${find.licence ?? 'the maker’s written permission'}).\n\n` +
-            `The draft is \`status: draft\`. Before review, replace every “To write” line: ` +
+            (ai
+              ? `The words are an AI draft (marked \`ai_generated: true\`, \`status: in_review\`). ` +
+                `Read every section and `
+              : `The draft is \`status: draft\`. Before review, replace every “To write” line, then `) +
             `rebuild it on one of our boards with robot calls, redraw the parts on our A4 ` +
             `template, name the parts from the catalogue, check it against our safety rules ` +
             `and choose its CAPS codes. Keep the source block. The normal review and build ` +
@@ -153,6 +187,28 @@ if (post) {
 }
 
 const { data: rows, error: readError } = await supabase.rpc('od_finds');
+const { data: statusRows } = await supabase.rpc('od_drafting_status');
+const drafting = (Array.isArray(statusRows) ? statusRows[0] : statusRows) as
+  { switch_on: boolean; month_cap: number; month: number; month_cents: number } | null | undefined;
+const { data: draftRows } = drafting?.switch_on
+  ? await supabase.rpc('od_drafts')
+  : { data: [] as DraftRow[] };
+/** Each find's latest draft. */
+const latestDraft = new Map<string, DraftRow>();
+for (const d of (draftRows ?? []) as DraftRow[])
+  if (!latestDraft.has(d.find_id)) latestDraft.set(d.find_id, d);
+const FAILURES: Record<string, string> = {
+  refused: 'the AI refused',
+  unsafe: 'it broke a safety rule, so it was not kept',
+  error: 'it could not be made',
+  switched_off: 'AI drafting was switched off'
+};
+const draftNote = (d: DraftRow) =>
+  d.status === 'done'
+    ? 'ready'
+    : d.status === 'failed'
+      ? `none (${FAILURES[d.failure ?? 'error'] ?? 'it could not be made'})`
+      : 'on its way';
 const finds = (rows ?? []) as Find[];
 const groups: Shown[] = [
   'candidate',
@@ -185,6 +241,11 @@ const today = new Date().toISOString().slice(0, 10);
     <a href="https://robotsforall.org.za/open-designs/register/">/open-designs/register/</a> shows
     published and withdrawn designs; candidates and can’t-adapt finds stay here. Withdraw a live
     design from <a href="/withdrawn/">Withdrawn</a>.
+  </p>
+  <p>
+    {drafting?.switch_on
+      ? `AI drafting is on: ${String(drafting.month)} of ${String(drafting.month_cap)} drafts this month (R${(drafting.month_cents / 100).toFixed(2)}).`
+      : 'AI drafting is off (the legal switch open_designs_ai). Lessons are started by hand.'}
   </p>
 
   <section aria-labelledby="add">
@@ -281,6 +342,39 @@ const today = new Date().toISOString().slice(0, 10);
               </div>
             </form>
           )}
+          {f.status === 'accepted' && latestDraft.get(f.id) && (
+            <p>AI draft: {draftNote(latestDraft.get(f.id) as DraftRow)}</p>
+          )}
+          {f.status === 'accepted' &&
+            drafting?.switch_on &&
+            !['waiting', 'taken'].includes(latestDraft.get(f.id)?.status ?? '') && (
+              <form method="post">
+                <input type="hidden" name="find" value={f.id} />
+                <input type="hidden" name="action" value="ask" />
+                <label for={`phase-${f.id}`}>Phase</label>
+                <select id={`phase-${f.id}`} name="phase">
+                  <option value="1">1 Build (one motor, no board)</option>
+                  <option value="2">2 Control (micro:bit)</option>
+                  <option value="3">3 Integrate</option>
+                </select>
+                <label for={`grades-${f.id}`}>Grades (for example 5, 6)</label>
+                <input id={`grades-${f.id}`} name="grades" pattern="[0-9, ]+" required />
+                <label for={`about-${f.id}`}>
+                  What the original is: what it does, how it moves, its materials and board (no
+                  names or links)
+                </label>
+                <textarea
+                  id={`about-${f.id}`}
+                  name="about"
+                  minlength="10"
+                  maxlength="800"
+                  required
+                ></textarea>
+                <div class="actions">
+                  <button type="submit">Ask the AI for a draft</button>
+                </div>
+              </form>
+            )}
           {f.status === 'accepted' && (
             <form method="post">
               <input type="hidden" name="find" value={f.id} />
@@ -303,6 +397,12 @@ const today = new Date().toISOString().slice(0, 10);
                 maxlength="400"
                 required
               ></textarea>
+              {latestDraft.get(f.id)?.status === 'done' && (
+                <label>
+                  <input type="checkbox" name="use_ai" value="yes" checked /> Start from the AI
+                  draft (marked AI-generated, straight to review)
+                </label>
+              )}
               <div class="actions">
                 <button type="submit" disabled={!gh}>
                   Start the lesson

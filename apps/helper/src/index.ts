@@ -3,13 +3,14 @@
 // the back office's CAPS code suggestions (caps-reference CR-5) and foundations' AI lesson
 // drafts (foundations FO-26 to FO-29), AI checks of hand-ins (submissions SUB-4a), the AI's first
 // score of remote builds (SUB-4d3) and AI first moderation of formal tasks and marking
-// (assessment ASM-8a, ASM-8b).
+// (assessment ASM-8a, ASM-8b), and AI drafts of adapted open designs (open designs OD-14).
 import { CAPS_SCHEMA, runCapsSuggest } from './caps.ts';
 import { CHECK_SCHEMA, runChecks } from './checks.ts';
 import { type DailyEnv, runDaily } from './daily.ts';
 import { DRAFT_SCHEMA, runFoundationDrafts } from './draft.ts';
 import { handle } from './handler.ts';
 import { MARK_REVIEW_SCHEMA, runMarkReviews } from './markReview.ts';
+import { runOpenDesignDrafts } from './od-draft.ts';
 import { BUILD_SCHEMA, runRemoteBuilds } from './remote-builds.ts';
 import { CHECKLIST_SCHEMA, type JudgeEnv, runJudge } from './judge.ts';
 import { anthropicJudge } from './providers/anthropic.ts';
@@ -40,6 +41,13 @@ export default {
         : undefined;
       ctx.waitUntil(
         runFoundationDrafts(env, {
+          fetch,
+          now: Date.now,
+          ...(drafter ? { judge: drafter } : {})
+        })
+      );
+      ctx.waitUntil(
+        runOpenDesignDrafts(env, {
           fetch,
           now: Date.now,
           ...(drafter ? { judge: drafter } : {})
