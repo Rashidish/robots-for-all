@@ -8,12 +8,16 @@
 //   POST /helper/faq-down {lesson, language, item}   👎 on a Common question; 3 hide it
 //   POST /helper/newsletter {month, lessons, competitions, results, language}   the back office's
 //        newsletter writer (owner or communications) gets two short openings (newsletter NL-c2)
+//   POST /helper/draft {kind, call?}   the back office's writer gets an AI draft of a proposal,
+//        letter, newsletter issue, social post or event follow-up, saved as an "AI draft" for a
+//        person to approve (growth engine GE-a2); refused while that kind's switch is off
 // Every reply is no-store JSON: {status, answer?, guide?} (guide: {tool, id}, a How do I…? task
 // the answer points to, guides GD-10). A status other than "ok" is a reason the page
 // shows in the person's language (off, daily_cap, refused, blocked, safety, ...).
 import { checkAnswer, soundsUnsafe } from '../../../packages/safety/src/check.ts';
 import { guidesContext, takeGuide, usableGuides } from './guides.ts';
 import { LANGUAGE_NAMES } from './languages.ts';
+import { DRAFTER_PROMPT, inputsText, isKind, parseDraft } from './drafter.ts';
 import { NEWSLETTER_PROMPT, factsText, parseOpenings, readFacts } from './newsletter.ts';
 import { promptFor } from './prompts.ts';
 import { anthropicProvider } from './providers/anthropic.ts';
@@ -219,7 +223,13 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   }
   if (request.method !== 'POST') return reply(405, { status: 'post_only' });
   if (
-    !['/helper/ask', '/helper/thumb', '/helper/faq-down', '/helper/newsletter'].includes(pathname)
+    ![
+      '/helper/ask',
+      '/helper/thumb',
+      '/helper/faq-down',
+      '/helper/newsletter',
+      '/helper/draft'
+    ].includes(pathname)
   ) {
     return reply(404, { status: 'not_found' });
   }
@@ -271,6 +281,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   }
 
   if (pathname === '/helper/newsletter') return newsletter(who, body, env, deps);
+  if (pathname === '/helper/draft') return draft(who, body, env, deps);
 
   if (pathname === '/helper/thumb') {
     if (typeof body['up'] !== 'boolean') return reply(400, { status: 'bad_request' });
@@ -462,4 +473,89 @@ async function newsletter(
   });
   if (!openings) return answer(out.refused ? 'refused' : 'blocked');
   return reply(200, { status: 'ok', ...openings });
+}
+
+/**
+ * Growth engine GE-a2: an AI draft for the back office. The database checks the writer's role, the
+ * drafting switch for the kind (off: no AI call), the month's cap and the platform's budget, and
+ * gives the only inputs allowed (ge_draft_take). The draft is saved as the writer, labelled
+ * "AI draft", and checked against the claims list (ge_draft_save); a person approves it.
+ */
+async function draft(
+  who: Asker,
+  body: Record<string, unknown>,
+  env: Env,
+  deps: Deps
+): Promise<Response> {
+  if (who.audience !== 'adult') return reply(403, { status: 'not_allowed' });
+  const kind = body['kind'];
+  const call = body['call'] ?? null;
+  if (!isKind(kind)) return reply(400, { status: 'bad_request' });
+  if (call !== null && (typeof call !== 'string' || !/^[0-9a-f-]{36}$/.test(call)))
+    return reply(400, { status: 'bad_request' });
+  const res = await deps.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/ge_draft_take`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      authorization: `Bearer ${who.token}`,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({ p_kind: kind, p_call: call })
+  });
+  const raw = await res.text();
+  if (!res.ok) {
+    return res.status === 401 || res.status === 403 || raw.includes('42501')
+      ? reply(403, { status: 'not_allowed' })
+      : answer('unavailable');
+  }
+  const taken = (raw ? JSON.parse(raw) : null) as {
+    reason: string | null;
+    inputs?: unknown;
+    organisation?: string | null;
+    max_tokens?: number;
+  } | null;
+  if (!taken) return answer('unavailable');
+  if (taken.reason) return answer(taken.reason);
+  const config = await rpc<Config>(env, deps, 'helper_config', {});
+  if (!config) return answer('unavailable');
+  const model = modelFor(config.adult_model, 'adult');
+  const providerFor = deps.provider ?? (() => anthropicProvider(env.ANTHROPIC_API_KEY ?? ''));
+  let out;
+  try {
+    out = await providerFor(model).ask({
+      model,
+      system: DRAFTER_PROMPT,
+      context: inputsText(taken.inputs, (s) => strip(s)),
+      turns: [{ role: 'user', text: `Write the ${kind.replace('_', ' ')} draft.` }],
+      maxTokens: Math.min(Math.max(taken.max_tokens ?? 1500, 200), 4000)
+    });
+  } catch {
+    return answer('unavailable');
+  }
+  const cents = ALLOWED[model] ? costCents(model, out.usage, Number(env.ZAR_PER_USD ?? '18')) : 0;
+  await rpc(env, deps, 'ge_draft_record', { p_cents: cents });
+  if (out.refused) return answer('refused');
+  const drafted = parseDraft(out.text, `AI draft: ${kind.replace('_', ' ')}`);
+  const checked = drafted ? checkAnswer(drafted.body, 8000) : null;
+  if (!drafted || !checked || checked.blocked) return answer('blocked');
+  const saved = await deps.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/ge_draft_save`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      authorization: `Bearer ${who.token}`,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({
+      p_id: null,
+      p_kind: kind,
+      p_title: drafted.title,
+      p_body: checked.text,
+      p_org: taken.organisation ?? null,
+      p_sources: drafted.sources,
+      p_ai: true
+    })
+  });
+  if (!saved.ok) return answer('unavailable');
+  const id = JSON.parse(await saved.text()) as string;
+  return reply(200, { status: 'ok', id });
 }

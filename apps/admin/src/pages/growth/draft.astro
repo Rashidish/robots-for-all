@@ -1,0 +1,155 @@
+---
+// Growth → one draft (growth engine GE-4, GE-5; migration 0476): edit the text and its sources,
+// see what the claims check flagged, approve it (refused while anything is flagged) and, once
+// approved, take the final text to copy and send yourself. Editing takes it back to a draft.
+import Admin from '../../layouts/Admin.astro';
+import {
+  DRAFT_KINDS,
+  parseSources,
+  sourcesText,
+  type DraftKind,
+  type Source
+} from '../../lib/growth';
+import { canSeeGrowth } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeGrowth(roles)) return Astro.redirect('/', 303);
+const id = Astro.url.searchParams.get('id') ?? '';
+if (!/^[0-9a-f-]{36}$/.test(id)) return Astro.redirect('/growth/', 303);
+
+interface Draft {
+  id: string;
+  kind: DraftKind;
+  title: string;
+  body: string;
+  organisation_id: string | null;
+  organisation: string | null;
+  sources: Source[];
+  label: string | null;
+  flags: { kind: string; text: string }[];
+  status: 'draft' | 'approved';
+  approved_at: string | null;
+}
+
+let error = '';
+let notice = '';
+let final: string | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'save') {
+    const { sources, bad } = parseSources(String(form.get('sources') ?? ''));
+    if (bad.length > 0) error = `Each source line needs "fact | where it comes from": ${bad[0]}`;
+    else {
+      const { error: e } = await supabase.rpc('ge_draft_save', {
+        p_id: id,
+        p_kind: null,
+        p_title: String(form.get('title') ?? ''),
+        p_body: String(form.get('body') ?? ''),
+        p_org: String(form.get('org') ?? '') || null,
+        p_sources: sources,
+        p_ai: false
+      });
+      if (e) error = e.message;
+      else notice = 'Saved and checked.';
+    }
+  } else if (action === 'approve') {
+    const { error: e } = await supabase.rpc('ge_draft_approve', { p_id: id });
+    if (e) error = e.message;
+    else notice = 'Approved.';
+  } else if (action === 'final') {
+    const { data, error: e } = await supabase.rpc('ge_draft_final', { p_id: id });
+    if (e) error = e.message;
+    else final = String(data);
+  } else if (action === 'remove') {
+    const { error: e } = await supabase.rpc('ge_draft_remove', { p_id: id });
+    if (e) error = e.message;
+    else return Astro.redirect('/growth/', 303);
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('ge_draft', { p_id: id });
+const draft = data as Draft | null;
+---
+
+<Admin title={draft ? draft.title : 'Draft'}>
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/growth/">Drafts</a> · <a href="/growth/story/">The story and the claims list</a>
+  </p>
+  {draft && (
+    <>
+      <p>
+        {DRAFT_KINDS[draft.kind]}
+        {draft.organisation && <> to {draft.organisation}</>} ·{' '}
+        {draft.label && <strong>{draft.label} · </strong>}
+        {draft.status === 'approved'
+          ? `Approved ${draft.approved_at?.slice(0, 10) ?? ''}`
+          : 'Not approved yet'}
+      </p>
+      {draft.flags.length > 0 && (
+        <section aria-labelledby="flags">
+          <h2 id="flags">The claims check flagged</h2>
+          <ul>
+            {draft.flags.map((f) => (
+              <li>{f.text}</li>
+            ))}
+          </ul>
+          <p>
+            Edit the text (or add the source) and save; it can be approved once nothing is flagged.
+          </p>
+        </section>
+      )}
+      <form method="post">
+        <input type="hidden" name="action" value="save" />
+        <input type="hidden" name="org" value={draft.organisation_id ?? ''} />
+        <label>
+          Title
+          <input name="title" value={draft.title} required minlength="2" maxlength="160" />
+        </label>
+        <label>
+          Text
+          <textarea name="body" required maxlength="30000" rows="14">{draft.body}</textarea>
+        </label>
+        <label>
+          Sources, one per line: fact | where it comes from
+          <textarea name="sources" rows="4">{sourcesText(draft.sources)}</textarea>
+        </label>
+        <button type="submit">Save and check</button>
+      </form>
+      {draft.status === 'draft' ? (
+        <form method="post">
+          <input type="hidden" name="action" value="approve" />
+          <button type="submit" disabled={draft.flags.length > 0}>
+            Approve
+          </button>
+        </form>
+      ) : (
+        <form method="post">
+          <input type="hidden" name="action" value="final" />
+          <button type="submit">Show the final text to copy</button>
+        </form>
+      )}
+      {final !== null && (
+        <label>
+          Final text: copy it and send or post it yourself
+          <textarea readonly rows="14">{final}</textarea>
+        </label>
+      )}
+      <form method="post">
+        <input type="hidden" name="action" value="remove" />
+        <button type="submit">Remove this draft</button>
+      </form>
+    </>
+  )}
+</Admin>
