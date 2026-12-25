@@ -1,6 +1,6 @@
 # Spec: Growth engine (speed to market, speed to value)
 
-> **Version:** 0.1 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
 > **Class:** private (back office only; never in the public half, CLAUDE.md §9.12).
 > Depends on: partners and funders register (`funders-register.md`, FR-24, FR-27), newsletter (`newsletter.md`), pilot interest (`pilot-interest.md`), outcome packages (`outcome-packages.md`), impact reporting (`impact-reporting.md`), events (`event-builder.md`), the helper service (ADR-0018), the staff inbox (inventory IN-4a), CLAUDE.md §7 and §8.
 
@@ -39,9 +39,9 @@ Audience for 2027: Gauteng schools first, and foundations and CSI funders. Linke
 
 | ID | Requirement |
 |---|---|
-| GE-6 | **Proposal pack** from a funding call card: a draft letter and proposal from the story, live impact numbers, the matching outcome package (OP-3 for funders, others as they fit) and a budget from kit costs (FR-24). The person edits, approves and sends from their own email. |
+| GE-6 | **Proposal pack** from a funding call card: a draft letter and proposal from the story, live impact numbers, the matching outcome package (OP-3 for funders, others as they fit) and a budget from kit costs (FR-24). The draft goes to the Outbox (`outbox.md`), where a person edits, approves and sends it. |
 | GE-7 | **Newsletter draft and social cuts:** a monthly issue drafted from the month's facts (newsletter req. 6), then three short posts per issue for LinkedIn first (also usable on Instagram and YouTube community). Text only, copied by a person; **no posting API, no trackers**. Pictures only from the approved library: no learners' faces unless a release is recorded. |
-| GE-8 | **Event follow-ups:** after an event closes, a draft thank-you and results summary for the organiser and partners (adults only) and a draft news item for the newsletter. Children appear by nickname and team only, as in results. |
+| GE-8 | **Event follow-ups:** after an event closes, a draft thank-you and results summary for the organiser and partners (adults only) and a draft news item for the newsletter; emails go to the Outbox for a person to send. Children appear by nickname and team only, as in results. |
 | GE-9 | **How you heard about us:** an optional choice on the pilot form (talk, event, LinkedIn, newsletter, a friend, other). Counts only; no tracking links or URL tags. |
 
 ### 3.4 Pilots and speed to value
@@ -83,4 +83,5 @@ January 2027: GE-a and GE-c (drafting, proposals, pilot tracker). February 2027,
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-25 | Proposal and follow-up emails go through the Outbox (`outbox.md`) |
 | 0.1 | 2026-12-25 | First draft from the planning chat (owner, 2026-12-25: AI drafting back on with a person approving; two speed measures; story one-pager) |
