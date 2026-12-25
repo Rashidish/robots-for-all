@@ -26,7 +26,7 @@ import { PATH } from './paths';
 import { LESSON, readItems, readLessons } from './review';
 
 /** Open designs OD-7: adapted outside designs, in the lesson format in their own folder. */
-const OPEN_DESIGN = {
+export const OPEN_DESIGN = {
   ...LESSON,
   path: (id: string) => `content/open-designs/${id}/index.md`,
   list: { folder: 'content/open-designs', entries: 'dirs' as const }
