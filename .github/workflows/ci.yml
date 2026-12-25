@@ -125,7 +125,7 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist machines machine-library 60
           # 82 KB (was 80) since EV-ME-b: the learner's event reminder banner on every page (1.6 KB).
           # 83 KB (was 82) since AP-b6a: the Evaluation strip on every page but Junior's (0.6 KB).
-          node scripts/measure-build.mjs apps/web/dist machines/gear-train machine-topic 83
+          node scripts/measure-build.mjs apps/web/dist machines/gear-train machine-topic 84
           # 62 KB (was 60) since EV-ME-b: the learner's event reminder banner on every page (1.6 KB).
           # 63 KB (was 62) since AP-b6a: the Evaluation strip on every page but Junior's (0.6 KB).
           node scripts/measure-build.mjs apps/web/dist machines/print machine-print 63

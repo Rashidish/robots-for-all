@@ -175,6 +175,23 @@ describe('event passes (EV-33 to EV-37)', () => {
     expect(JSON.stringify(teacher)).not.toMatch(/kid/);
   });
 
+  it('a pass says whether its team name has passed its check, for Read aloud (EV-VA-c)', async () => {
+    await eventDay();
+    await t.owner(`update public.competition_teams set needs_check = true where id = $1`, [
+      teams['Nuts']
+    ]);
+    const passes = (await mine(TEACHER)) as (Pass & { team_checked?: boolean })[];
+    expect(passes.map((p) => [p.team_name, p.team_checked]).sort()).toEqual([
+      ['Bolts', true],
+      ['Gears', true],
+      ['Nuts', false]
+    ]);
+    const staff = (await mine(LEAD)).find((p) => p.kind === 'staff') as Pass & {
+      team_checked?: boolean | null;
+    };
+    expect(staff.team_checked ?? null).toBeNull();
+  });
+
   it('only the check-in desk gets the keys; downloads are audited', async () => {
     await eventDay();
     await expect(keys(TEACHER)).rejects.toThrow(/check-in desk/);
