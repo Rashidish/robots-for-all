@@ -10,7 +10,10 @@
   import {
     asOffline,
     type Cashup,
+    deskHost,
     difference,
+    type DoorDesk,
+    type DoorHost,
     type DoorMethod,
     type DoorSale,
     newId,
@@ -23,7 +26,8 @@
     savedDesk,
     type SaleResult,
     settleCash,
-    settleSales
+    settleSales,
+    typesForHost
   } from '../competitions/door';
   import { keep, kept } from '../competitions/eventday';
   import { passCode } from '../competitions/passes';
@@ -49,11 +53,19 @@
   const TABS = ['sell', 'cash', 'refund', 'cashup'] as const;
   const KINDS = ['float', 'in', 'out'] as const;
 
-  type DoorType = TicketType & { door_price: number; door_fee: number };
+  type DoorType = TicketType & {
+    door_price: number;
+    door_fee: number;
+    /** Why this type's own host can't charge (EV-PAY-c2, migration 0473). */
+    charge_block?: string | null;
+  };
   interface Setup {
     name: string;
     charge_block: string | null;
     types: DoorType[];
+    /** The lead host and each joined co-host, and the desks made so far (EV-PAY-c2). */
+    hosts?: DoorHost[];
+    desks?: DoorDesk[];
   }
   let setup = $state<Setup | null>(null);
   let savedAt = $state<number | null>(null);
@@ -83,8 +95,29 @@
   let refundSeats = $state('1');
   let refundNote = $state('');
   let explanation = $state('');
+  // EV-PAY-c2: on a co-hosted event a desk sells for one host, chosen when the desk is made.
+  let hostChoice = $state('');
 
-  const chosen = $derived(setup?.types.find((x) => x.id === type) ?? null);
+  const cohosted = $derived((setup?.hosts ?? []).length > 1);
+  const madeDesk = $derived((setup?.desks ?? []).find((d) => d.desk === desk.trim()) ?? null);
+  const host = $derived(deskHost(setup?.hosts ?? [], setup?.desks ?? [], desk, hostChoice));
+  const hostName = $derived(
+    (setup?.hosts ?? []).find((x) => (host === null ? x.lead : x.id === host))?.name ?? ''
+  );
+  const sellable = $derived(setup ? typesForHost(setup.types, host) : []);
+  const hostPart = () => (host ? { host } : {});
+  const chosen = $derived(sellable.find((x) => x.id === type) ?? null);
+  const block = $derived(
+    chosen?.charge_block !== undefined ? chosen.charge_block : (setup?.charge_block ?? null)
+  );
+  $effect(() => {
+    if (setup && !sellable.some((x) => x.id === type)) type = sellable[0]?.id ?? '';
+  });
+  /** A desk used for the first time is made for its host: kept on the phone too. */
+  function deskMade() {
+    if (setup && !madeDesk && desk.trim())
+      setup.desks = [...(setup.desks ?? []), { desk: desk.trim(), host }];
+  }
   const unit = $derived(chosen ? chosen.door_price + chosen.door_fee : 0);
   const total = $derived(unit * Number(seats || 0));
   const offlineError = (err: unknown) => !(err instanceof AccountError);
@@ -160,8 +193,16 @@
           expires_at: string;
         }>('door_sale_link', {
           p_id: id,
-          p: { type: chosen.id, seats: Number(seats), desk: desk.trim(), name, email }
+          p: {
+            type: chosen.id,
+            seats: Number(seats),
+            desk: desk.trim(),
+            name,
+            email,
+            ...hostPart()
+          }
         });
+        deskMade();
         link = {
           reference: r.reference,
           qr: await qrImage(payLink(window.location.origin, r.reference, r.token), 6),
@@ -181,9 +222,11 @@
         at: new Date().toISOString(),
         ...(name.trim() ? { name: name.trim() } : {}),
         ...(email.trim() ? { email: email.trim() } : {}),
-        ...(method === 'card_machine' ? { note: note.trim() } : {})
+        ...(method === 'card_machine' ? { note: note.trim() } : {}),
+        ...hostPart()
       };
       queueSale(store(), id, sale);
+      deskMade();
       try {
         const r = await send(sale.client_id);
         if (r?.error) error = r.error;
@@ -247,8 +290,10 @@
       kind: cashKind,
       amount_cents: cents,
       ...(cashNote.trim() ? { note: cashNote.trim() } : {}),
-      at: new Date().toISOString()
+      at: new Date().toISOString(),
+      ...hostPart()
     });
+    deskMade();
     try {
       await send(null);
       message = t('comp_door_cash_saved');
@@ -362,6 +407,21 @@
           placeholder={t('comp_door_desk_example')}
         />
       </label>
+      {#if cohosted && setup}
+        {#if madeDesk}
+          <p class="muted" data-testid="door-host">{t('comp_door_host_kept')} {hostName}</p>
+        {:else}
+          <label class="field">
+            {t('comp_door_host')}
+            <select bind:value={hostChoice}>
+              {#each setup.hosts ?? [] as h (h.id)}
+                <option value={h.lead ? '' : h.id}>{h.name}</option>
+              {/each}
+            </select>
+          </label>
+          <p class="muted">{t('comp_door_host_about')}</p>
+        {/if}
+      {/if}
       <div class="tabs" role="group" aria-label={t('comp_door_title')}>
         {#each TABS as x (x)}
           <button
@@ -378,14 +438,14 @@
       </div>
 
       {#if tab === 'sell' && setup}
-        {#if setup.types.length === 0}
+        {#if sellable.length === 0}
           <p>{t('comp_door_no_types')}</p>
         {:else}
           <form onsubmit={sell} aria-label={t('comp_door_tab_sell')}>
             <label class="field">
               {t('comp_tkt_choose')}
               <select bind:value={type}>
-                {#each setup.types as x (x.id)}
+                {#each sellable as x (x.id)}
                   <option value={x.id}>
                     {x.name} · {x.kind === 'free'
                       ? t('comp_tkt_kind_free')
@@ -406,8 +466,8 @@
               />
             </label>
             {#if chosen?.kind === 'paid'}
-              {#if setup.charge_block}
-                <p class="error" data-testid="door-block">{setup.charge_block}</p>
+              {#if block}
+                <p class="error" data-testid="door-block">{block}</p>
               {:else}
                 <fieldset>
                   <legend>{t('comp_tkt_pay_how')}</legend>
@@ -448,9 +508,7 @@
             </details>
             <button
               type="submit"
-              disabled={busy ||
-                !desk.trim() ||
-                (chosen?.kind === 'paid' && Boolean(setup.charge_block))}
+              disabled={busy || !desk.trim() || (chosen?.kind === 'paid' && Boolean(block))}
             >
               {method === 'link' && chosen?.kind === 'paid'
                 ? t('comp_door_make_link')

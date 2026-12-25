@@ -39,7 +39,7 @@
     <ul role="list" class="desks" data-testid="door-cashups">
       {#each rows as r (`${r.day}-${r.desk}-${r.seller}`)}
         <li class="card">
-          <strong>{r.desk}</strong> · {r.seller} · {r.day}
+          <strong>{r.desk}</strong>{#if r.host}&nbsp;({r.host}){/if} · {r.seller} · {r.day}
           <br />
           {t('comp_door_fig_tickets')}: {r.figures.tickets} · {t('comp_door_cash')}:
           {rand(r.figures.cash_cents)} · {t('comp_door_card_machine')}:

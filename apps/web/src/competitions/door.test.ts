@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   asOffline,
+  deskHost,
   difference,
   type DoorSale,
   payLink,
@@ -11,7 +12,8 @@ import {
   saveDesk,
   savedDesk,
   settleCash,
-  settleSales
+  settleSales,
+  typesForHost
 } from './door';
 
 const memory = () => {
@@ -88,5 +90,27 @@ describe('door outbox', () => {
     };
     expect(difference(20000, f)).toBe(-1000);
     expect(difference(21000, f)).toBe(0);
+  });
+});
+
+describe('door desks on co-hosted events (EV-PAY-c2)', () => {
+  const hosts = [
+    { id: 'lead', name: 'Robot League SA', lead: true },
+    { id: 'co', name: 'Maker Trust', lead: false }
+  ];
+  const desks = [{ desk: 'Gate 2', host: 'co' }];
+
+  it('a made desk keeps its host; a new one takes the chosen host', () => {
+    expect(deskHost(hosts, desks, ' Gate 2 ', '')).toBe('co');
+    expect(deskHost(hosts, desks, 'Gate 1', 'co')).toBe('co');
+    expect(deskHost(hosts, desks, 'Gate 1', 'lead')).toBeNull();
+    expect(deskHost(hosts, desks, 'Gate 1', '')).toBeNull();
+    expect(deskHost(hosts, desks, 'Gate 1', 'someone else')).toBeNull();
+  });
+
+  it('a desk sells only its own host’s ticket types', () => {
+    const types = [{ id: 'a', host: null }, { id: 'b', host: 'co' }, { id: 'c' }];
+    expect(typesForHost(types, null).map((x) => x.id)).toEqual(['a', 'c']);
+    expect(typesForHost(types, 'co').map((x) => x.id)).toEqual(['b']);
   });
 });
