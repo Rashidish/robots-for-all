@@ -1,6 +1,6 @@
 # Spec: Outbox (platform-drafted emails, sent only by a person)
 
-> **Version:** 0.1 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
 > **Class:** private (back office only).
 > Depends on: the messaging service `apps/notify` (ADR-0021), the audit log, open designs (`open-designs.md` OD-19), growth engine (`growth-engine.md` GE-4, GE-6, GE-8), CLAUDE.md §7 and §8.
 
@@ -23,6 +23,8 @@ The platform drafts emails to adults: notes to designers whose work we adapted, 
 | OB-3 | **Sent from the platform** through `apps/notify`, from the address the owner chooses per kind (for example designs@robotsforall.org.za); the sender's name and the time are in the audit log. Plain text or simple HTML, **no tracking pixels or tracked links**. |
 | OB-4 | **Adults only:** recipients are adults' business or public contact addresses; never a learner or a child's parent for these kinds. Addresses are kept only with the item they belong to and deleted with it. |
 | OB-5 | **Replies:** the reply-to address files replies against the same item (the register entry, call or event), shown in the Outbox thread. |
+| OB-5a | **Reply alerts:** each reply adds a line to the staff inbox (inventory IN-4a), such as "Reply from [organisation] about [item]", linking to its Outbox thread, for those with the send role for that kind. |
+| OB-5b | **Unmatched mail:** an email to a sending address that answers no Outbox email is filed as *Unmatched*, with an alert in the staff inbox; a person attaches it to an item or archives it. Archived unmatched mail is deleted after 90 days. |
 | OB-6 | **Claims check** (growth engine GE-5) on every AI-drafted email before it can be sent; open designs are never mentioned in proposals or marketing emails. |
 | OB-7 | **Roles:** who may send each kind is set in the back office (owners by default). |
 
@@ -35,10 +37,12 @@ Mis-sent or harmful email: a person sends each one, with a confirmation; the aud
 1. A draft is never sent without a person pressing Send and confirming (test).
 2. Every send is in the audit log with the sender (test).
 3. No sent email contains a tracking pixel or a redirecting link (test).
-4. A reply is filed against its item (test).
+4. A reply is filed against its item and alerts the staff inbox (test).
+5. An email that answers nothing is filed as Unmatched and alerts the staff inbox (test).
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-25 | Reply alerts in the staff inbox; unmatched mail filed for a person (owner) |
 | 0.1 | 2026-12-25 | First draft from the planning chat (owner, 2026-12-25) |
