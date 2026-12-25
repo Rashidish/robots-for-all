@@ -511,7 +511,7 @@ describe('Collect mode as a sub-switch (migration 0422, modules MOD-g4l)', () =>
   });
 });
 
-describe('photos in hand-ins as a sub-switch (migration 0459, modules MOD-g4aj)', () => {
+describe('photos in hand-ins as a sub-switch (migration 0465, modules MOD-g4aj)', () => {
   const photo = async (position: number) => {
     const [{ ticket }] = (await asLearner<{ ticket: string }>(
       learner,
