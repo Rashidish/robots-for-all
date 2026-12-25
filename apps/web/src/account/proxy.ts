@@ -632,6 +632,7 @@ export const RPC = new Set([
   'delete_event_room',
   'save_event_session',
   'delete_event_session',
+  'make_event_slots',
   'set_event_stream',
   'book_event_session',
   'cancel_session_booking',
