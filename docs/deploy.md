@@ -672,6 +672,21 @@ session ends. Do these once, after the media server is set up (ADR-0022, `script
    `LIVE_DEPLOY` = `true`. The deploy checks the live service refuses a join without a sign-in.
 3. Live sessions stay off until the lawyer signs off and the `live_sessions` legal switch is turned on in
    the back office (LS-7). Logs are off.
+4. **Recording** (live sessions §4b, LS-REC2a; before the next deploy of this Worker, as it binds the
+   bucket): create the R2 bucket `robots-for-all-recordings` (Cloudflare → R2; no public access), and an R2
+   API token with *Object Read & Write* on that bucket only. Then, from `apps/live`:
+   ```
+   npx wrangler secret put SUPABASE_SERVICE_KEY
+   npx wrangler secret put RECORDING_S3_ENDPOINT   # https://<account id>.r2.cloudflarestorage.com
+   npx wrangler secret put RECORDING_S3_BUCKET     # robots-for-all-recordings
+   npx wrangler secret put RECORDING_S3_KEY        # the R2 token's access key id
+   npx wrangler secret put RECORDING_S3_SECRET     # the R2 token's secret
+   ```
+   and point the media server's webhook at `https://robotsforall.org.za/live/api/hook` (in its
+   `webhook:` setting, signed with the same API key). The media server needs its egress service running
+   (LiveKit Egress) to record. Nothing is recorded until the `live_recording` legal switch is on and the
+   back office allows recording (rules in *Live recording*, LS-REC4); every hour the Worker deletes the
+   files of recordings whose time has ended.
 
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.

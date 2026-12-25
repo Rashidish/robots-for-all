@@ -1,8 +1,9 @@
 // The live sessions service (live sessions spec §10.2, ADR-0022): join tokens for the media server
 // and removing people from it. Deployed by .github/workflows/deploy.yml from main only, once the
 // owner has set it up (docs/deploy.md §14). Secrets (SUPABASE_URL, SUPABASE_ANON_KEY,
-// LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET) are set with `wrangler secret put`, never
-// written here. Logs are off.
+// LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET; for recording, LS-REC2a: SUPABASE_SERVICE_KEY,
+// RECORDING_S3_ENDPOINT, RECORDING_S3_BUCKET, RECORDING_S3_KEY, RECORDING_S3_SECRET) are set with
+// `wrangler secret put`, never written here. Logs are off.
 {
   "name": "robots-for-all-live",
   "main": "src/index.ts",
@@ -10,5 +11,9 @@
   "routes": [{ "pattern": "robotsforall.org.za/live/api/*", "zone_name": "robotsforall.org.za" }],
   "workers_dev": false,
   "preview_urls": false,
-  "observability": { "enabled": false }
+  "observability": { "enabled": false },
+  // Recordings of the coach (live sessions §4b): the media server writes them through the bucket's
+  // S3 interface; the service deletes files whose time has ended, every hour.
+  "r2_buckets": [{ "binding": "RECORDINGS", "bucket_name": "robots-for-all-recordings" }],
+  "triggers": { "crons": ["23 * * * *"] }
 }

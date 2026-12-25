@@ -124,6 +124,8 @@ export async function adminToken(opts: {
   apiSecret: string;
   room: string;
   now?: number;
+  /** Also start and stop the egress of the coach's tracks (recording, LS-REC2a). */
+  record?: boolean;
 }): Promise<string> {
   const now = Math.floor((opts.now ?? Date.now()) / 1000);
   return signJwt(opts.apiSecret, {
@@ -131,7 +133,7 @@ export async function adminToken(opts: {
     sub: 'session-service',
     nbf: now,
     exp: now + 60,
-    video: { room: opts.room, roomAdmin: true }
+    video: { room: opts.room, roomAdmin: true, ...(opts.record ? { roomRecord: true } : {}) }
   });
 }
 

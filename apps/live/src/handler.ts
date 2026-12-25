@@ -13,8 +13,11 @@
 //   POST /live/api/cam     {code}              a phone camera, no sign-in: a single-use code from
 //                          the studio for a token that can only send video (FR-6, LS-5a)
 //   POST /live/api/uncam   {session, camera}   as the host or a co-host: remove a phone camera
+//   POST /live/api/record  {session, on}       start or stop recording, and the media server's
+//   POST /live/api/hook                        webhook (recording.ts, LS-REC2a)
 // Waiting learners get no token at all, so they receive nothing until they are admitted.
 import { adminToken, joinToken, type LiveRole } from '../../../packages/live/src/token';
+import { hook, type RecordingsBucket, stopEgress, syncEgress } from './recording';
 
 export interface Env {
   SUPABASE_URL: string;
@@ -24,6 +27,17 @@ export interface Env {
   LIVEKIT_URL: string;
   LIVEKIT_API_KEY: string;
   LIVEKIT_API_SECRET: string;
+  /**
+   * Recording (LS-REC2a): the service key for the egress's database functions, the S3 interface
+   * of our recordings bucket the media server writes to, and the bucket itself (to delete files).
+   * Without them nothing is recorded.
+   */
+  SUPABASE_SERVICE_KEY?: string;
+  RECORDING_S3_ENDPOINT?: string;
+  RECORDING_S3_BUCKET?: string;
+  RECORDING_S3_KEY?: string;
+  RECORDING_S3_SECRET?: string;
+  RECORDINGS?: RecordingsBucket;
 }
 
 export interface Deps {
@@ -119,7 +133,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   const path = new URL(request.url).pathname;
   if (request.method !== 'POST') return reply(405);
   const paths = ['/live/api/join', '/live/api/remove', '/live/api/end', '/live/api/mic'];
-  const more = ['/live/api/uncohost', '/live/api/cam', '/live/api/uncam'];
+  const more = ['/live/api/uncohost', '/live/api/cam', '/live/api/uncam', '/live/api/record'];
+  if (path === '/live/api/hook') return hook(request, env, deps);
   if (![...paths, ...more].includes(path)) return reply(404);
   if (Number(request.headers.get('content-length') ?? 0) > 1024) return reply(413);
   let input: {
@@ -203,6 +218,20 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
         )
     );
     return reply(200, { media: results.every(Boolean), changed: row.identities.length });
+  }
+
+  if (path === '/live/api/record') {
+    if (typeof input.on !== 'boolean') return reply(400);
+    const r = await rpc<boolean>(env, deps, session, 'live_record', {
+      p_session: id,
+      p_on: input.on
+    });
+    if (!r.ok) return reply(r.status, { message: r.message });
+    // The database has started or stopped it (and shows the notice); the egress follows.
+    const media = input.on
+      ? await syncEgress(env, deps, { session: id })
+      : await stopEgress(env, deps, id);
+    return reply(200, { recording: input.on, media });
   }
 
   if (path === '/live/api/uncam') {
