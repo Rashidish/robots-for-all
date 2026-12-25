@@ -135,6 +135,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     "Names on certificates (MOD-g4ad; off, badge certificates, badge cards and the named poster print with a blank name line; the parent's account says so and stored names stay)",
   helper_faq:
     "The AI helper's Common questions (MOD-g4ae; off, the helper panel on lesson pages has no Common questions, the helper serves and drafts none; stored answers and their votes stay)",
+  helper_home:
+    "Asking the AI helper from the adult's home page (MOD-g4af; off, the account page has no helper button and the helper refuses questions not on a lesson page; lesson pages carry on)",
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

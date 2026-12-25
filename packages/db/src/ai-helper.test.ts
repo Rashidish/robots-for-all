@@ -334,4 +334,41 @@ describe('the helper as a module (migration 0181, modules MOD-14)', () => {
     await settings({ enabled: false });
     expect(await take(null, kid)).toMatchObject({ reason: 'off' });
   });
+
+  it('asking from the home page is a platform sub-switch; lesson pages carry on (MOD-g4af)', async () => {
+    await settings({ enabled: true, children_enabled: true, class_daily_per_learner: 50 });
+    await t.owner(
+      `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,
+      [cls, kid]
+    );
+    await t.as(PARENT, `select public.set_helper_consent($1, true, '1.1')`, [kid]);
+    expect((await take(TEACHER, null, false)).allowed).toBe(true);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('ai_helper.home_page', 'platform', false, 'Home page questions paused for testing')`
+    );
+    expect(await take(TEACHER, null, false)).toMatchObject({
+      allowed: false,
+      reason: 'home_off',
+      audience: 'adult'
+    });
+    expect(await take(PARENT, null, false)).toMatchObject({ reason: 'home_off' });
+    // Nothing counted for the refused question.
+    const [used] = await t.owner<{ asked: number }>(
+      `select coalesce(sum(asked), 0)::int as asked from public.helper_usage where subject = $1`,
+      [TEACHER]
+    );
+    expect(used?.asked).toBe(1);
+    // Lesson pages carry on, for adults and children.
+    expect((await take(TEACHER, null, true)).allowed).toBe(true);
+    expect((await take(null, kid, true)).allowed).toBe(true);
+    // Children off the lesson page still get their own reason.
+    expect(await take(null, kid, false)).toMatchObject({ reason: 'lesson_only' });
+    // The module off for the school still says so first.
+    await setting('ai_helper', 'off');
+    expect(await take(TEACHER, null, false)).toMatchObject({ reason: 'module_off' });
+    await setting('ai_helper', 'default');
+    await t.owner(`delete from public.module_sub_values where sub = 'ai_helper.home_page'`);
+    expect((await take(TEACHER, null, false)).allowed).toBe(true);
+  });
 });

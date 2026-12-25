@@ -205,7 +205,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'ai',
     kind: 'addon',
     feature: 'ai_helper',
-    subFeatures: ['helper_faq']
+    subFeatures: ['helper_faq', 'helper_home']
   }),
   m({ id: 'ai_helper_children', group: 'ai', kind: 'addon', dependsOn: ['ai_helper', 'accounts'] }),
   m({ id: 'ai_moderator', group: 'ai', kind: 'addon', dependsOn: ['formal_assessment'] }),
