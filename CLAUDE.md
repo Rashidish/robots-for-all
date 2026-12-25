@@ -293,6 +293,7 @@ Teachers and content editors must be able to add a lesson without touching code.
 - Generates designs, templates, wiring diagrams, documents, parts lists, CAPS links and translations.
 - **Nothing AI-generated is published without human review** (`status: in_review` → `published`, `reviewed_by` set), except the helper's Common questions (front office, above).
 - **AI drafting for foundations** (owner decision 2026-12-11): behind a switch per foundation, set from its licence; drafts go through our helper service with caps, pass the automatic safety checks and need the foundation's own sign-off. Accountability stays with the foundation.
+- **AI drafting for proposals and content** (owner decision 2026-12-25; `docs/specs/growth-engine.md`): proposals, newsletter issues and social posts may be drafted by AI behind the `funders_ai`, `newsletter_ai` and `social_ai` switches, through our helper service with caps and no personal data; drafts are checked against the approved claims list and a person approves and sends every one.
 - Electrical designs must be checked for safe voltages and current (battery-only, low voltage).
 
 ---

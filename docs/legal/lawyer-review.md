@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.57 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.58 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -268,6 +268,14 @@ Only the coach is recorded (cameras, screen, code, voice); learners' voices, cam
 5. The software contract clause and the discount for licensing recorded lessons.
 6. Whether a learner's question read out by the coach needs any further step (planned: coaches told not to read out names).
 
+### 3.18 Testimonials and AI-drafted marketing (growth engine GE-3 to GE-5, GE-13; owner 2026-12-25)
+
+Adults only (teachers, principals, coaches, parents, funders) give a quote with written consent; never children. Behind `testimonials`. AI drafts proposals, newsletters and posts; a person approves each, and a claims check blocks planned features described as available. **For the lawyer:**
+1. Testimonial consent wording: *"I agree that Robots For All may use this quote, with my name, role and organisation as I have chosen, on its website, proposals, newsletters and social media. I can withdraw at any time at privacy@robotsforall.org.za and it will be removed within 7 days."*
+2. Whether a parent's testimonial that mentions their child (without the child's name) needs more than this.
+3. Whether AI-drafted marketing must say it was made with AI (planned: no label once a person has approved and edited it).
+4. Consumer Protection Act and advertising rules for claims about planned features and impact numbers.
+
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 
 Robots For All provides the event software only. Every host, including each co-host, links its own merchant account at a South African payment provider; ticket, door and link payments land directly in that host's account at PayFast or Paystack (the host chooses); we never split a payment or take a fee from it, and invoice the host for our services as agreed (owner, 2026-12-21). Buyers pay on the provider's own checkout page by redirect, so no card data reaches us (PCI DSS v4.0.1, SAQ A). Behind `event_payments` and `event_payments_external`.
@@ -363,3 +371,4 @@ Questions for the lawyer:
 | 0.55 | 2026-12-22 | §3.11: sign-up wording for platform sign-ups (FR-16a) |
 | 0.56 | 2026-12-24 | §3.16: cloned voices and the pilot interest page |
 | 0.57 | 2026-12-25 | §3.17: live session recording |
+| 0.58 | 2026-12-25 | §3.18: testimonials and AI-drafted marketing |

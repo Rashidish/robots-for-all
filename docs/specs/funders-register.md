@@ -1,12 +1,12 @@
 # Spec: Partners and funders register (automation first)
 
-> **Version:** 0.5 · **Date:** 2026-12-23 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-20, planning chat)
+> **Version:** planning · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-20, planning chat)
 > **Class:** private (back office only; never in the public half, CLAUDE.md §9.12).
 > Builds on: back office (`docs/specs/back-office.md`), modules (`docs/specs/modules.md`), notify Worker's email intake (RS-g4a, Email Routing), newsletter and News intake ideas (`docs/specs/newsletter.md`), impact reporting (`docs/specs/impact-reporting.md`), foundations (`docs/specs/foundations.md`), event builder sponsors (EV-58, CPT-7).
 
 ## 1. Purpose
 
-Keep an up-to-date list of the foundations, companies, government bodies and international funders interested in STEM education in South Africa, and of their funding calls, with as little hand work as possible. **Automation first**; one human step a week. **No AI calls for now** (owner, 2026-12-20): everything below works with feeds, page watching, keyword rules and simple pattern matching. AI features are listed in §9 and stay off behind a switch until the owner turns them on.
+Keep an up-to-date list of the foundations, companies, government bodies and international funders interested in STEM education in South Africa, and of their funding calls, with as little hand work as possible. **Automation first**; one human step a week. **No AI calls for now** (owner, 2026-12-20): everything below works with feeds, page watching, keyword rules and simple pattern matching. AI features are listed in §9 and stay off behind a switch until the owner turns them on. **Update (owner, 2026-12-25):** AI drafting (FR-27) is now to be built, through the growth engine (`growth-engine.md` GE-2 to GE-6), still behind `funders_ai` and with a person approving every draft.
 
 ## 2. Owner decisions (2026-12-20)
 
@@ -142,3 +142,4 @@ Today the feeds, watched pages, the funding inbox and the 90-day re-checks are r
 | 0.1 | 2026-12-20 | First draft from the planning chat (owner, 2026-12-20: free sources, automation first, no AI calls for now) |
 | 0.4 | 2026-12-22 | FR-d built (§12): Send newsletter, Do not contact, the invite, sync, Use in the newsletter |
 | 0.3 | 2026-12-22 | FR-16a: the sign-up wording for platform sign-ups (optional ticks, organisation details only, no named contact) behind `partner_register_signups` |
+| planning | 2026-12-25 | FR-27 to be built now through the growth engine (owner: AI drafting back on, a person approves) |
