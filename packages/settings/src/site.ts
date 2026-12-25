@@ -233,6 +233,11 @@ export const FEATURES = [
   // and family groups), a sub-switch of accounts, on, read the same way. Off, a parent can still
   // link a child they already have and confirm a school's request.
   'parent_learners',
+  // Modules MOD-g4ak (§5.8): nicknames shown to classmates, the class's list of nicknames after
+  // its code is typed on /class/, a sub-switch of accounts, on, read for the platform, kind,
+  // organisation and class. Off, the list is empty and learners sign in with their robot name or
+  // their pictures; nicknames stay, and teachers and parents still see them.
+  'class_names',
   // Modules MOD-g4ai (§5.8): moderation by people (assessment ASM-6c1, ASM-6c2), a sub-switch of
   // formal assessment, on, read for the platform, a kind and the school. Off, no new moderation is
   // started and no new moderator link is made; open moderations and links already given carry on.

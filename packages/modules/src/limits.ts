@@ -132,6 +132,7 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'ai_helper.home_page', module: 'ai_helper', feature: 'helper_home' },
   { id: 'accounts.teacher_learners', module: 'accounts', feature: 'teacher_learners' },
   { id: 'accounts.parent_learners', module: 'accounts', feature: 'parent_learners' },
+  { id: 'accounts.class_names', module: 'accounts', feature: 'class_names' },
   {
     id: 'formal_assessment.moderation',
     module: 'formal_assessment',

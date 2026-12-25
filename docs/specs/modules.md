@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.53 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.55 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -241,6 +241,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 | 0.21 | 2026-12-13 | MOD-g2a built: use against limits in the back office (platform month, busiest class, fullest room), warnings at 80% and 100% |
 | 0.22 | 2026-12-13 | MOD-g3 built: the emergency stop per module (sub-switches with MOD-g4) |
 | 0.23 | 2026-12-13 | MOD-g2b built: the organisation admin's use against its limits and its own class values |
+| 0.55 | 2026-12-25 | MOD-g4ak built: nicknames shown to classmates (§5.8, Classes and accounts), the class's list of nicknames when its code is typed on `/class/` (M5 step 5a), are a sub-switch of accounts (`accounts.class_names`, site switch `class_names`, on; migration 0462), read for the platform, a kind, the organisation and the class; off, `sign_in_roster` gives no names for that class and the page says to sign in with the robot name (AP-c1) or picture name (AP-c2) and picture PIN, or to tap a nickname already signed in on that phone; nicknames stay, and teachers, parents and the learner still see them |
 | 0.24 | 2026-12-14 | MOD-g4a built: Build together's room length read by the rooms service, 15 minutes to 2 hours (migration 0200) |
 | 0.25 | 2026-12-14 | MOD-g4b built: the kit store's orders a day per adult, 1 to 10, platform only (migration 0201) |
 | 0.26 | 2026-12-16 | MOD-g4c built: Junior's Stories is a sub-switch of the Junior module (`junior.stories`, site switch `junior_stories`, on; migration 0252). Off, `/code/junior/stories/` says so and loads nothing, and the Junior page hides its link. |
