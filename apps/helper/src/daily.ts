@@ -94,6 +94,10 @@ export async function runDaily(env: DailyEnv, deps: DailyDeps): Promise<DailyRep
   }
 
   if (!config.enabled) return { ...report, skipped: 'off' };
+  // Modules MOD-g4ae: Common questions are a sub-switch (migration 0453); off, nothing is drafted,
+  // so no AI is paid for. Only a plain false stops it (an older database has no such call).
+  if ((await rpc<boolean | null>(env, deps, 'helper_faq_on', {})) === false)
+    return { ...report, skipped: 'faq_off' };
   if (status.spend_cents >= status.month_budget_cents) return { ...report, skipped: 'budget' };
 
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';

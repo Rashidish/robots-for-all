@@ -216,7 +216,11 @@ export const FEATURES = [
   // Modules MOD-g4ad (§5.8): names on certificates (M5 FR-20 to FR-23), a sub-switch of the
   // certificates module, on, read for the platform, a kind and the learner's school. Off, badge
   // certificates, cards and the named poster print with a blank name line; the stored name stays.
-  'cert_names'
+  'cert_names',
+  // Modules MOD-g4ae (§5.8): the AI helper's Common questions (M6 FR-15 to FR-19), a sub-switch of
+  // the AI helper module, on, read for the platform. Off, lesson pages' helper panel has no
+  // Common questions, the helper service serves none and drafts none; stored answers stay.
+  'helper_faq'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

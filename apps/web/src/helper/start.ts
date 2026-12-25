@@ -7,8 +7,9 @@ export function start(
   target: HTMLElement,
   labels: Record<string, string>,
   lesson: string | null,
-  language: string
+  language: string,
+  faqOn = true
 ): void {
   target.replaceChildren();
-  mount(Helper, { target, props: { labels, lesson, language } });
+  mount(Helper, { target, props: { labels, lesson, language, faqOn } });
 }

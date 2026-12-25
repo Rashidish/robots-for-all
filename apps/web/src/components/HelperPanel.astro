@@ -28,6 +28,7 @@ const labels = {
     data-helper
     data-lesson={lesson ?? ''}
     data-language={pageLang()}
+    data-faq={featureOn('helper_faq') ? 'on' : 'off'}
     data-labels={JSON.stringify(labels)}
   >
     <button type="button" class="button" data-helper-open disabled>
@@ -47,9 +48,10 @@ const labels = {
     const labels = JSON.parse(box.dataset['labels'] ?? '{}') as Record<string, string>;
     const lesson = box.dataset['lesson'] || null;
     const language = box.dataset['language'] ?? 'en';
+    const faqOn = box.dataset['faq'] !== 'off';
     void import('../helper/start')
       .then(({ start }) => {
-        start(box, labels, lesson, language);
+        start(box, labels, lesson, language, faqOn);
         box.querySelector<HTMLElement>('h2')?.focus();
       })
       .catch(() => {
