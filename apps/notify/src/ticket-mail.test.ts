@@ -6,7 +6,7 @@ const w = (key: string) => (en as Record<string, string>)[key] ?? key;
 const due: TicketMailDue = {
   id: '00000000-0000-4000-8000-000000000001',
   reference: 'T-2026-ABC234',
-  token: '0123456789abcdef0123456789abcdef',
+  token: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
   email: 'sam@example.org',
   name: 'Sam\nBuyer',
   event: 'Rhino Run',
@@ -16,7 +16,7 @@ const due: TicketMailDue = {
 describe('ticket emails', () => {
   it("links to the order's own ticket page", () => {
     expect(ticketLink('https://robotsforall.org.za/', due.reference, due.token)).toBe(
-      'https://robotsforall.org.za/competitions/ticket/#T-2026-ABC234.0123456789abcdef0123456789abcdef'
+      'https://robotsforall.org.za/competitions/ticket/#T-2026-ABC234.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
     );
   });
 
