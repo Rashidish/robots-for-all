@@ -13,8 +13,26 @@
 //   POST /live/api/cam     {code}              a phone camera, no sign-in: a single-use code from
 //                          the studio for a token that can only send video (FR-6, LS-5a)
 //   POST /live/api/uncam   {session, camera}   as the host or a co-host: remove a phone camera
+//   POST /live/api/record  {session, on}       as the host, a co-host or the class's staff: the
+//                          record button (FR-24); starts or stops the egress (LS-REC2a)
+//   POST /live/api/media-events                the media server's webhooks, signed with our key:
+//                          a new track while recording starts its egress; an ended egress
+//                          closes its file (LS-REC2a)
 // Waiting learners get no token at all, so they receive nothing until they are admitted.
-import { adminToken, joinToken, type LiveRole } from '../../../packages/live/src/token';
+import {
+  egressCall,
+  egressPlan,
+  roomTracks,
+  verifyWebhook,
+  type MediaParticipant
+} from '../../../packages/live/src/egress';
+import type { RecordingSource } from '../../../packages/live/src/recording';
+import {
+  adminToken,
+  joinToken,
+  recordToken,
+  type LiveRole
+} from '../../../packages/live/src/token';
 
 export interface Env {
   SUPABASE_URL: string;
@@ -24,6 +42,11 @@ export interface Env {
   LIVEKIT_URL: string;
   LIVEKIT_API_KEY: string;
   LIVEKIT_API_SECRET: string;
+  /**
+   * Recording only (LS-REC2a): the service key, for the recording's files and the media server's
+   * webhooks, which come with no person. Unset, nothing is recorded on the media server.
+   */
+  SUPABASE_SERVICE_KEY?: string;
 }
 
 export interface Deps {
@@ -119,7 +142,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   const path = new URL(request.url).pathname;
   if (request.method !== 'POST') return reply(405);
   const paths = ['/live/api/join', '/live/api/remove', '/live/api/end', '/live/api/mic'];
-  const more = ['/live/api/uncohost', '/live/api/cam', '/live/api/uncam'];
+  const more = ['/live/api/uncohost', '/live/api/cam', '/live/api/uncam', '/live/api/record'];
+  if (path === '/live/api/media-events') return mediaEvent(request, env, deps);
   if (![...paths, ...more].includes(path)) return reply(404);
   if (Number(request.headers.get('content-length') ?? 0) > 1024) return reply(413);
   let input: {
@@ -205,6 +229,17 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     return reply(200, { media: results.every(Boolean), changed: row.identities.length });
   }
 
+  if (path === '/live/api/record') {
+    if (typeof input.on !== 'boolean') return reply(400);
+    const r = await rpc<boolean>(env, deps, session, 'live_record', {
+      p_session: id,
+      p_on: input.on
+    });
+    if (!r.ok) return reply(r.status, { message: r.message });
+    const media = input.on ? await recordNow(env, deps, id, null) : await stopFiles(env, deps, id);
+    return reply(200, { recording: input.on, media });
+  }
+
   if (path === '/live/api/uncam') {
     const camera = input.camera;
     if (typeof camera !== 'number' || !Number.isSafeInteger(camera) || camera < 1) {
@@ -266,6 +301,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     p_action: 'end'
   });
   if (!r.ok) return reply(r.status, { message: r.message });
+  // Ending the session stopped its recording in the database; its egresses stop with the room.
+  await stopFiles(env, deps, id);
   const media = await roomService(env, deps, 'DeleteRoom', r.body, {});
   return reply(200, { media });
 }
@@ -298,4 +335,189 @@ async function phoneCamera(code: unknown, env: Env, deps: Deps): Promise<Respons
     viewChoice: cam.view_choice,
     adaptive: cam.adaptive
   });
+}
+
+/** Calls a database function as the service (recording's files and webhooks only). */
+async function rpcService<T>(env: Env, deps: Deps, name: string, args: object): Promise<T | null> {
+  if (!env.SUPABASE_SERVICE_KEY) return null;
+  try {
+    const res = await deps.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_SERVICE_KEY,
+        authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify(args)
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** Calls the media server's API (Twirp) with a one-minute token; null when it couldn't. */
+async function media<T>(
+  env: Env,
+  deps: Deps,
+  service: 'RoomService' | 'Egress',
+  method: string,
+  room: string,
+  body: object
+): Promise<T | null> {
+  try {
+    const opts = {
+      apiKey: env.LIVEKIT_API_KEY,
+      apiSecret: env.LIVEKIT_API_SECRET,
+      room,
+      now: (deps.now ?? Date.now)()
+    };
+    const token = service === 'Egress' ? await recordToken(opts) : await adminToken(opts);
+    const base = env.LIVEKIT_URL.replace(/^ws/, 'http').replace(/\/+$/, '');
+    const res = await deps.fetch(`${base}/twirp/livekit.${service}/${method}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+interface Plan {
+  session_id: string;
+  room: string;
+  recording_id: string;
+  sources: RecordingSource[];
+  tracks: string[];
+  audio_screen: boolean;
+}
+
+/**
+ * Starts the egress of every recorded track not yet being recorded (FR-26): the database names
+ * the sources, `egressPlan` checks the room's tracks again, and each file is recorded. An egress
+ * the database doesn't take (another request got there first) is stopped at once. True when
+ * there was nothing to do or everything started.
+ */
+async function recordNow(
+  env: Env,
+  deps: Deps,
+  session: string | null,
+  room: string | null
+): Promise<boolean> {
+  if (!env.SUPABASE_SERVICE_KEY) return false;
+  const plans = await rpcService<Plan[]>(env, deps, 'live_recording_plan', {
+    p_session: session,
+    p_room: room
+  });
+  if (!plans) return false;
+  const plan = plans[0];
+  if (!plan) return true;
+  const listed = await media<{ participants?: MediaParticipant[] }>(
+    env,
+    deps,
+    'RoomService',
+    'ListParticipants',
+    plan.room,
+    { room: plan.room }
+  );
+  if (!listed) return false;
+  const todo = egressPlan(plan.recording_id, roomTracks(listed.participants ?? []), plan.sources, {
+    tracks: new Set(plan.tracks),
+    audioScreen: plan.audio_screen
+  });
+  let ok = true;
+  for (const r of todo) {
+    const call = egressCall(plan.room, r);
+    const started = await media<{ egress_id?: string; egressId?: string }>(
+      env,
+      deps,
+      'Egress',
+      call.method,
+      plan.room,
+      call.body
+    );
+    const egress = started?.egress_id ?? started?.egressId;
+    if (!egress || !/^EG_[A-Za-z0-9]{1,40}$/.test(egress)) {
+      ok = false;
+      continue;
+    }
+    const kept = await rpcService<boolean>(env, deps, 'live_recording_file_add', {
+      p_recording: plan.recording_id,
+      p_egress: egress,
+      p_version: r.version,
+      p_track: r.version === 'full' ? r.track.sid : null,
+      p_source: r.version === 'full' ? r.track.source : 'audio_screen',
+      p_key: r.key
+    });
+    if (kept !== true) {
+      await media(env, deps, 'Egress', 'StopEgress', plan.room, { egress_id: egress });
+      if (kept === null) ok = false;
+    }
+  }
+  return ok;
+}
+
+/** Stops the egresses of a session's stopped recording. */
+async function stopFiles(env: Env, deps: Deps, session: string): Promise<boolean> {
+  if (!env.SUPABASE_SERVICE_KEY) return false;
+  const egresses = await rpcService<string[]>(env, deps, 'live_recording_files_stop', {
+    p_session: session
+  });
+  if (!egresses) return false;
+  // An egress that already ended (the room closed) refuses to stop; its webhook closes the file.
+  await Promise.all(
+    egresses
+      .filter((e) => typeof e === 'string' && /^EG_[A-Za-z0-9]{1,40}$/.test(e))
+      .map((egress_id) => media(env, deps, 'Egress', 'StopEgress', '', { egress_id }))
+  );
+  return true;
+}
+
+/**
+ * The media server's webhooks (LS-REC2a). Only signed ones are read: a new track or person while
+ * recording starts what isn't recorded yet (the coach shares the screen, a phone camera joins);
+ * an ended egress closes its file. Nothing else is acted on, and nothing is logged.
+ */
+async function mediaEvent(request: Request, env: Env, deps: Deps): Promise<Response> {
+  if (Number(request.headers.get('content-length') ?? 0) > 65536) return reply(413);
+  const body = await request.text();
+  if (body.length > 65536) return reply(413);
+  const signed = await verifyWebhook({
+    body,
+    authorization: request.headers.get('authorization'),
+    apiKey: env.LIVEKIT_API_KEY,
+    apiSecret: env.LIVEKIT_API_SECRET,
+    now: (deps.now ?? Date.now)()
+  });
+  if (!signed) return reply(401);
+  let event: {
+    event?: unknown;
+    room?: { name?: unknown };
+    egressInfo?: { egressId?: unknown; status?: unknown };
+  };
+  try {
+    event = JSON.parse(body) as typeof event;
+  } catch {
+    return reply(400);
+  }
+  if (event.event === 'track_published' || event.event === 'participant_joined') {
+    const room = event.room?.name;
+    if (typeof room !== 'string' || !/^[0-9a-f]{32}$/.test(room)) return reply(200);
+    await recordNow(env, deps, null, room);
+    return reply(200);
+  }
+  if (event.event === 'egress_ended') {
+    const egress = event.egressInfo?.egressId;
+    if (typeof egress !== 'string' || !/^EG_[A-Za-z0-9]{1,40}$/.test(egress)) return reply(200);
+    const status = event.egressInfo?.status;
+    await rpcService(env, deps, 'live_recording_file_ended', {
+      p_egress: egress,
+      p_ok: status === 'EGRESS_COMPLETE' || status === 3
+    });
+  }
+  return reply(200);
 }
