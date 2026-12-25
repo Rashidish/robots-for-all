@@ -34,7 +34,7 @@ To build faster, the queue runs in **four lanes at once**, each in its own Claud
 EV-FO (follow this event remotely), EV-ME (My event and slot reminders), EV-SF (science fair blocks), EV-VA (voice announcements), EV-PAY (hosts' own accounts, invoices and PCI), then the rest of EV-k and l3b when their conditions are met.
 
 **Lane C, back office and running the platform**
-FR-a, FR-b, FR-d and NL-e, NL-f, FR-c (partners and funders register, STEM Brief, Wider world), TB-g (after NL-e), then the resilience items in order: RS-b2b, RS-c, RS-d2b, RS-g3b, RS-g4b, RS-f, RS-h, RS-a; then IN-a3 (the staff inbox, IN-4a). VO-P (voice engines and the pilot) first, as it is short. Then OP-a (outcome packages). Then GE-a and GE-b (growth engine). Then OD-b (open designs finder and register).
+FR-a, FR-b, FR-d and NL-e, NL-f, FR-c (partners and funders register, STEM Brief, Wider world), TB-g (after NL-e), then the resilience items in order: RS-b2b, RS-c, RS-d2b, RS-g3b, RS-g4b, RS-f, RS-h, RS-a; then IN-a3 (the staff inbox, IN-4a). VO-P (voice engines and the pilot) first, as it is short. Then OP-a (outcome packages). Then OB-a (the Outbox), then GE-a and GE-b (growth engine). Then OD-b (open designs finder and register).
 
 **Lane D, learning and the site**
 BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cyber parents, adults and helper), GD-b3b, AI-e2b, PL-a5b, OV-a, VO-d2, EL-j2b, IR-8c2; then EL-i3b and AI-b2b once the planning chat answers. Then LW-RP (below). Then LS-REC (live session recording). Then GE-d (growth engine measures). Then OD-a (open designs library).
@@ -62,10 +62,11 @@ BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers 
   - [ ] **GE-d: speed to value measures and the growth view** (GE-11, GE-12, GE-14; Lane D): time to first lesson and to first impact report per organisation, medians (public only over 10 or more organisations), nudges to the staff inbox, the back-office growth view. Test for acceptance 5.
   - [ ] **GE-e: adult testimonials** (GE-13; Lane A): consent per quote, display choices, withdrawal and 7-day takedown, never children, behind the `testimonials` legal switch (lawyer review §3.18). Test for acceptance 6.
 
+- [ ] **OB-a: the Outbox** (spec `docs/specs/outbox.md` v0.1, OB-1 to OB-7; owner 2026-12-25; Lane C, before GE-a): one back-office list of every platform-drafted email (designer notes and permission requests first, then proposals and event follow-ups), review, edit, send or discard, never sent automatically, sent through `apps/notify` from the owner's chosen address with no tracking, audit log, replies filed against their item, claims check on AI drafts, send roles. Sending switched on once the owner has set up the sending domain. Tests for acceptance 1 to 4.
 - [ ] **OD: open designs library** (spec `docs/specs/open-designs.md` v0.1, owner 2026-12-25): outside cardboard designs rebuilt as full lessons to our rules (our controllers, safety, CAPS), free use only, never sold, always off for paying partners, a monthly finder and a public register.
   - [ ] **OD-a: the library** (OD-1 to OD-14, OD-22; Lane D): `content/open-designs/` in the lesson format with the source block and its build-time licence check; the `open_designs` legal switch and module, refused server-side to paying partners and never in a tier, add-on or package; no store links; credit line on every page; the adapt workflow in the back office (accept, AI draft behind `open_designs_ai`, CAPS picker, review, build test, Can't adapt with a reason); takedown through the withdrawn list; the public `/open-designs/register/`. Tests for acceptance 1, 2, 3, 5 and 6.
   - [ ] **OD-b: the finder and the back-office register** (OD-15 to OD-21; Lane C): the 30-day run behind `open_designs_finder` with a cost cap; official APIs or feeds per source with their terms recorded; licence, duplicate and off-topic checks only, with evidence; up to 20 ranked candidate cards a run; draft maker notes; the recheck of library items; the audited register. Test for acceptance 4 and 6.
-  - [ ] ⏸ **OD-c: the first two lessons** (OD-1, §6): the STEAMLabs kit and the LOFI Robot face modules, adapted, reviewed and build-tested. *(Waits for the owner: courtesy notes to both makers; and the lawyer's sign-off on `open_designs`.)*
+  - [ ] ⏸ **OD-c: the first two lessons** (OD-1, §6): the STEAMLabs kit and the LOFI Robot face modules, adapted, reviewed and build-tested. *(Waits for the lawyer's sign-off on `open_designs`; the courtesy notes go through the Outbox once each lesson is published.)*
 
 ## Tell marketing
 
@@ -1409,6 +1410,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **2026-12-11, foundations FO-a1:** staff are invited the M5 way: the admin makes a one-time link and sends it by email or WhatsApp themselves; we store no invitee email (spec FO-3 says "invited by email"). Foundation admins, editors and checkers need an authenticator app on the main site, which FO-a2 adds (until now only the back office had MFA).
 
 ## Owner actions (not for Claude Code)
+- 2026-12-25: **Outbox sending address and domain:** choose the address platform emails come from (for example designs@robotsforall.org.za) and set up the domain's sender checks (SPF, DKIM, DMARC) with Domains.co.za and the email provider, so the Outbox (OB-a) can send.
 
 *(Things only the owner can do. The planning chat keeps this list current.)*
 

@@ -1,8 +1,8 @@
 # Spec: Open designs library
 
-> **Version:** 0.1 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
 > **Class:** private (the finder and the adapt workflow are back office; the library pages follow the public site's rules).
-> Depends on: lesson format (CLAUDE.md §6), controller profiles (ADR-0030), parts catalogue, template generator, CAPS reference (caps-reference CR-5), the withdrawn list, modules (`modules.md`), outcome packages (`outcome-packages.md`), growth engine claims check (GE-5), the helper service (ADR-0018), CLAUDE.md §7 and §8.
+> Depends on: the Outbox (`outbox.md`), lesson format (CLAUDE.md §6), controller profiles (ADR-0030), parts catalogue, template generator, CAPS reference (caps-reference CR-5), the withdrawn list, modules (`modules.md`), outcome packages (`outcome-packages.md`), growth engine claims check (GE-5), the helper service (ADR-0018), CLAUDE.md §7 and §8.
 
 ## 1. Why
 
@@ -51,7 +51,7 @@ Makers around the world share good cardboard robot designs under open licences. 
 | OD-16 | **Sources:** Printables, Thingiverse, Hackaday.io, Instructables, GitHub and OER Commons, by cardboard robotics keywords; through official APIs or feeds where the site's terms allow, never scraping where they forbid it. The sources and their terms are listed in the back office. |
 | OD-17 | **Checks only:** the licence (OD-3, with the licence text or page saved as evidence), duplicates (already in the library, the queue or the register), and off-topic (not a robot, mechanism or maker project). It never rejects for material, controller, safety or cost. |
 | OD-18 | **Candidate cards**, at most 20 a run, **ranked** by how close each is to cardboard, our controllers and low cost; reviewers start at the top. **About 5 adaptations a month** to start (owner can change it). |
-| OD-19 | **Maker note:** for each accepted candidate, a draft courtesy note (or permission request where needed) for a person to send; replies saved in the register. |
+| OD-19 | **Maker notes through the Outbox** (`outbox.md`): for a CC-licensed design, a courtesy note drafted automatically **after its lesson is published**, saying what we made, with links to the lesson and its register entry, the credit and licence, our promise that it is free and never sold, and how to ask for changes or a takedown (no ask for money, no tracking). For a permission-only design, a permission request **before** any adapting. A person reviews and sends each one; replies are filed in the register. |
 | OD-20 | **Recheck:** each run checks every library item's source is still up and its licence unchanged, and flags changes for a person. |
 
 ### 3.4 The register
@@ -80,10 +80,11 @@ Makers around the world share good cardboard robot designs under open licences. 
 
 ## 6. First items
 
-The STEAMLabs laser-cut cardboard robot kit and the LOFI Robot face modules (both CC BY-NC-SA), after a courtesy note to each maker. Then the CC BY connectors once their licence is confirmed. The verified source list is the Sheet *Cardboard design sources, verified* (2026-12-25).
+The STEAMLabs laser-cut cardboard robot kit and the LOFI Robot face modules (both CC BY-NC-SA); their courtesy notes go through the Outbox once each lesson is published (owner, 2026-12-25). Then the CC BY connectors once their licence is confirmed. The verified source list is the Sheet *Cardboard design sources, verified* (2026-12-25).
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-25 | Maker notes after publishing, drafted into the Outbox and sent by a person (owner) |
 | 0.1 | 2026-12-25 | First draft from the planning chat (owner, 2026-12-25: free use only, never sold, off for paying partners, adapted to our rules and CAPS, full lessons, monthly finder and register) |
