@@ -95,10 +95,9 @@ beforeEach(async () => {
 
 describe('the open designs library (migration 0485)', () => {
   it('is closed while the legal switch is off, then while the module is off', async () => {
-    // Signed-out visitors get the static site, built with the site switch: no call for them.
-    await expect(t.anon(`select public.open_designs_stopped(null) as why`)).rejects.toThrow(
-      /permission denied/
-    );
+    expect(await t.anon(`select public.open_designs_stopped(null) as why`)).toEqual([
+      { why: 'legal' }
+    ]);
     expect(await adultWhy(PARENT, null)).toBe('legal');
     await t.as(OWNER, `select public.record_legal_signoff('open_designs', $1)`, [
       'A lawyer confirmed the open designs licences and credit lines.'
@@ -107,6 +106,9 @@ describe('the open designs library (migration 0485)', () => {
     expect(await adultWhy(PARENT, null)).toBe('platform');
     await t.owner(`update public.module_switches set is_on = true where module = 'open_designs'`);
     expect(await adultWhy(PARENT, null)).toBeNull();
+    expect(await t.anon(`select public.open_designs_stopped(null) as why`)).toEqual([
+      { why: null }
+    ]);
   });
 
   it('starts with both switches off and AI drafting off', async () => {
