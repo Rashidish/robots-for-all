@@ -9875,5 +9875,8 @@
   "od_you_need": "You will need",
   "od_or": "or {thing}",
   "od_safety": "Safety",
-  "od_adult_help": "An adult helps with this one."
+  "od_adult_help": "An adult helps with this one.",
+  "comp_door_host": "Whose desk",
+  "comp_door_host_about": "Each desk sells for one host, chosen the first time it is used: it sells only that host's tickets, and its cash and card money are that host's alone. Use another desk name for another host.",
+  "comp_door_host_kept": "This desk sells for"
 }
