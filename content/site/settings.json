@@ -80,6 +80,7 @@
     "teacher_learners": true,
     "parent_learners": true,
     "school_moderation": true,
-    "submission_photos": true
+    "submission_photos": true,
+    "submission_video": true
   }
 }

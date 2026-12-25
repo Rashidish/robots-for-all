@@ -98,6 +98,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Collect mode, /collect/ (MOD-g4l; off, the page says so, the class Collect link goes and the database refuses new Collect hand-ins; learners still hand in their own work)',
   submission_photos:
     "Photos in learners' own hand-ins (MOD-g4aj; off, a lesson's or school task's hand-in asks for no photos and the database takes none; photos already in stay, and Collect keeps its own)",
+  submission_video:
+    "Short video hand-ins (MOD-g4al; off, the phone is told video isn't allowed and asks for photos, and the database takes no new clip; clips already in stay. The video legal switch, the video settings and parent consent still apply)",
   course_certificates:
     'Teacher course certificates (MOD-g4m; off, the course page says so and the database makes no new certificate code; codes already given still check)',
   competition_views:

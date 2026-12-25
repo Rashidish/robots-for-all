@@ -241,7 +241,12 @@ export const FEATURES = [
   // submissions §3.2), a sub-switch of submissions, on, read for the platform, a kind and the
   // learner's school or club. Off, the hand-in asks for no photos and the database takes none;
   // Collect, remote builds and event hand-ins keep their own photos.
-  'submission_photos'
+  'submission_photos',
+  // Modules MOD-g4al (§5.8): short video hand-ins (submissions §3.3), a sub-switch of submissions,
+  // on, read for the platform, a kind and each school or club of the hand-in, on top of the video
+  // legal switch, the video settings and the parent's consent. Off, the phone is told video isn't
+  // allowed (so it asks for photos) and the database takes no new clip; clips already in stay.
+  'submission_video'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

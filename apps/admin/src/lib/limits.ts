@@ -92,6 +92,8 @@ export const SUB_HELP: Record<string, string> = {
     "Collect mode, a teacher handing in the class's builds from one phone (/collect/, MOD-g4l). Off for the platform, a kind, a school or a class, the database refuses new Collect hand-ins; learners still hand in their own work, and hand-ins already collected stay.",
   'submissions.photos':
     "Photos in a learner's own hand-ins, a lesson's or a school task's (submissions §3.2, MOD-g4aj), read for the platform, a kind and the learner's school or club. Off, the hand-in screen asks for no photos and says so, and the database takes no new photo in those hand-ins; photos already handed in stay, and Collect, remote builds and event hand-ins keep their own photos.",
+  'submissions.video':
+    "Short video hand-ins (submissions §3.3, MOD-g4al), read for the platform, a kind and every school or club of the hand-in, on top of the video legal switch, the Video settings page and the parent's consent. Off, the phone is told video isn't allowed, so the record button goes and photos are asked for instead, and the database takes no new clip; clips already handed in stay.",
   'teacher_courses.sace_points':
     'SACE PD points for teacher courses (teacher PD PD-9, MOD-g4r), read for the platform. Off, the course page takes no new SACE number, the database refuses one and the monthly SACE export gives no rows; numbers already saved stay, and teachers can still remove theirs.',
   'impact_reports.public_page':

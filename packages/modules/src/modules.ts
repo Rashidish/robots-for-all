@@ -183,7 +183,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'teaching',
     kind: 'addon',
     dependsOn: ['accounts'],
-    subFeatures: ['collect', 'submission_photos']
+    subFeatures: ['collect', 'submission_photos', 'submission_video']
   }),
   m({
     id: 'formal_assessment',
