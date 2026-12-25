@@ -1,6 +1,6 @@
 # Outcome packages
 
-> **Version:** 0.4 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · class: private (commercial)
+> **Version:** 0.5 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · class: private (commercial)
 
 ## 1. Why
 Schools, foundations, sponsors and event organisers don't buy features ("the event builder"); they buy outcomes ("our school runs a robotics club and a science fair in Term 1"). We already have the parts in four kinds (owner brainstorm, 2026-12-25):
@@ -58,6 +58,10 @@ The owner's experience in cyber security is what makes this one hard to copy, an
 ## 7. Next
 Once approved: add the packages to the back office as named module packages (modules spec), a one-page *What we offer* for organisations without prices, and lines for RaF Marketing. Pricing waits for the lawyer and the size bands.
 
+## 8. Built
+
+- **OP-a1** (migration 0461, private): module packages have a **role** (tier, add-on or package) and the **services** they come with (help pages, email support, event set-up help, training days, talks, foundation set-up, kit fulfilment, live help). Seeded: the tiers *Starter* (no modules: the defaults for each kind apply), *Programme* and *Events* (working name), and the add-ons *Training days and talks*, *Foundation workspace* and *Live help sessions*. The outcome packages OP-1 to OP-5 are named bundles (for whom, the outcome promised, one tier, add-ons, services, in the launch set, available); OP-5 is not available until the Cyber books are final. Back office *Modules → Outcome packages* (`/modules/outcomes/`): the ladder, the add-ons, the outcome packages, and giving one to an organisation, which sets its tier as its one package and switches the add-ons' modules on as its own settings (named in the reason; taken away when the package changes). The module check is unchanged. Simple club and school events need community competitions, which stay with *who may organise* (CPT-8), so no tier holds them; the same for hosted events.
+
 ## Version history
 
 | Version | Date | Change |
@@ -66,3 +70,4 @@ Once approved: add the packages to the back office as named module packages (mod
 | 0.2 | 2026-12-25 | Owner: partners deliver training days and talks; the cyber package (OP-5) launches in 2027 with OP-1 and OP-3; finishing the books is a launch priority |
 | 0.3 | 2026-12-25 | Owner: two tiers, Starter (free) and Programme; the former top tier's items become add-ons; "Partner" means the trainers |
 | 0.4 | 2026-12-25 | Owner: a third tier that adds full events management (working name Events); simple club events stay in Programme; outside organisers still buy per event without a tier |
+| 0.5 | 2026-12-25 | §8 Built: OP-a1 (Claude Code) |

@@ -1,0 +1,409 @@
+---
+// Configuration → Modules → Outcome packages (docs/specs/outcome-packages.md §3 to §5a, OP-a1;
+// migration 0461): the ladder (Starter, Programme, Events) and the add-ons, which are module
+// packages with a role and services, and the outcome packages OP-1 to OP-5 built from them. Giving
+// one to an organisation sets its tier as its package and its add-ons as its own settings. No
+// prices anywhere (§2.3). Owners only; the database checks every change.
+import Admin from '../../layouts/Admin.astro';
+import { canManagePeople } from '../../lib/roles';
+import {
+  isOutcomeId,
+  isPackageRole,
+  moduleLabel,
+  PACKAGE_ROLES,
+  ROLE_LABELS,
+  serviceLabel,
+  SERVICES
+} from '../../lib/modules';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+interface Pack {
+  id: string;
+  name: string;
+  about: string | null;
+  role: string;
+  services: string[];
+  modules: string[];
+  organisations: number;
+}
+interface Outcome {
+  id: string;
+  name: string;
+  audience: string;
+  outcome: string;
+  tier: string;
+  tier_name: string;
+  addons: string[];
+  own_services: string[];
+  services: string[];
+  modules: string[];
+  launch: boolean;
+  available: boolean;
+  organisations: number;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const editId = Astro.url.searchParams.get('edit') ?? '';
+const roleId = Astro.url.searchParams.get('role') ?? '';
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const reason = String(form.get('reason') ?? '').trim();
+  if (action === 'role') {
+    const role = form.get('role');
+    if (!isPackageRole(role)) error = 'Choose tier, add-on or package.';
+    else {
+      const { error: e } = await supabase.rpc('set_module_package_role', {
+        p_id: String(form.get('id') ?? ''),
+        p_role: role,
+        p_services: form.getAll('services').map(String),
+        p_reason: reason
+      });
+      if (e) error = e.message;
+      else notice = 'Saved.';
+    }
+  } else if (action === 'outcome') {
+    const id = String(form.get('id') ?? '');
+    if (!isOutcomeId(id)) error = 'An outcome package id is op- and a number, like op-6.';
+    else {
+      const { error: e } = await supabase.rpc('save_outcome_package', {
+        p_id: id,
+        p_name: String(form.get('name') ?? ''),
+        p_audience: String(form.get('audience') ?? ''),
+        p_outcome: String(form.get('outcome') ?? ''),
+        p_tier: String(form.get('tier') ?? ''),
+        p_addons: form.getAll('addons').map(String),
+        p_services: form.getAll('services').map(String),
+        p_launch: form.get('launch') === 'yes',
+        p_available: form.get('available') === 'yes',
+        p_reason: reason
+      });
+      if (e) error = e.message;
+      else notice = 'Outcome package saved.';
+    }
+  } else if (action === 'give') {
+    const org = String(form.get('org') ?? '').trim();
+    const op = String(form.get('outcome') ?? '');
+    if (!UUID.test(org)) error = 'Paste the organisation’s id (from One organisation).';
+    else {
+      const { error: e } = await supabase.rpc('set_organisation_outcome_package', {
+        p_org: org,
+        p_outcome: op || null,
+        p_reason: reason
+      });
+      if (e) error = e.message;
+      else
+        notice = op ? 'Outcome package given: its tier and add-ons are set.' : 'Add-ons removed.';
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const packsRead = await supabase.rpc('module_packages_for_back_office');
+const packs = (packsRead.data as Pack[] | null) ?? [];
+const outRead = await supabase.rpc('outcome_packages_for_back_office');
+const outcomes = (outRead.data as Outcome[] | null) ?? [];
+const tiers = packs.filter((p) => p.role === 'tier');
+const addons = packs.filter((p) => p.role === 'addon');
+const editing = outcomes.find((o) => o.id === editId);
+const roleOf = packs.find((p) => p.id === roleId);
+const nameOf = (id: string) => packs.find((p) => p.id === id)?.name ?? id;
+const mods = (ids: string[]) => (ids.length ? ids.map(moduleLabel).join(', ') : '—');
+const svcs = (ids: string[]) => (ids.length ? ids.map(serviceLabel).join(', ') : '—');
+const readError = packsRead.error?.message ?? outRead.error?.message;
+---
+
+<Admin title="Modules: outcome packages">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">All modules</a> · <a href="/modules/organisation/">One organisation</a> ·
+    <a href="/modules/packages/">Packages</a> · <a href="/modules/bulk/">Bulk change</a>
+  </p>
+  <p>
+    Organisations buy outcomes, not features. Each outcome package is one tier of the ladder, any
+    add-ons and the services that come with them. Core learning is free in every tier. Nothing here
+    has a price; prices wait for the licence and the size bands.
+  </p>
+
+  <section>
+    <h2>The ladder</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Tier</th>
+          <th scope="col">Modules</th>
+          <th scope="col">Services</th>
+          <th scope="col">Organisations</th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {tiers.map((p) => (
+          <tr>
+            <th scope="row">
+              {p.name}
+              {p.about && <br />}
+              {p.about}
+            </th>
+            <td>{p.modules.length ? mods(p.modules) : 'The defaults for each kind'}</td>
+            <td>{svcs(p.services)}</td>
+            <td>{p.organisations}</td>
+            <td>
+              <a href={`/modules/outcomes/?role=${p.id}`}>Role and services</a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <h3>Add-ons (to any paid tier)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Add-on</th>
+          <th scope="col">Modules</th>
+          <th scope="col">Services</th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {addons.map((p) => (
+          <tr>
+            <th scope="row">
+              {p.name}
+              {p.about && <br />}
+              {p.about}
+            </th>
+            <td>{mods(p.modules)}</td>
+            <td>{svcs(p.services)}</td>
+            <td>
+              <a href={`/modules/outcomes/?role=${p.id}`}>Role and services</a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>
+      Change a tier’s or an add-on’s modules on <a href="/modules/packages/">Packages</a>.
+    </p>
+  </section>
+
+  {roleOf && (
+    <section>
+      <h2>{roleOf.name}: role and services</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="role" />
+        <input type="hidden" name="id" value={roleOf.id} />
+        <label>
+          Role
+          <select name="role">
+            {PACKAGE_ROLES.map((r) => (
+              <option value={r} selected={r === roleOf.role}>
+                {ROLE_LABELS[r]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <fieldset>
+          <legend>Services</legend>
+          {SERVICES.map((s) => (
+            <label>
+              <input
+                type="checkbox"
+                name="services"
+                value={s}
+                checked={roleOf.services.includes(s)}
+              />{' '}
+              {serviceLabel(s)}
+            </label>
+          ))}
+        </fieldset>
+        <label>
+          Reason
+          <input name="reason" required minlength="10" maxlength="300" />
+        </label>
+        <button type="submit">Save</button>
+      </form>
+    </section>
+  )}
+
+  <section>
+    <h2>Outcome packages</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Package</th>
+          <th scope="col">Outcome promised</th>
+          <th scope="col">Built from</th>
+          <th scope="col">Launch</th>
+          <th scope="col">Organisations</th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {outcomes.map((o) => (
+          <tr>
+            <th scope="row">
+              {o.id.toUpperCase()} {o.name}
+              <br />
+              {o.audience}
+            </th>
+            <td>{o.outcome}</td>
+            <td>
+              {o.tier_name}
+              {o.addons.length > 0 && ` + ${o.addons.map(nameOf).join(', ')}`}
+              <br />
+              Services: {svcs(o.services)}
+            </td>
+            <td>
+              {o.launch ? 'In the launch set' : 'Later'}
+              {!o.available && (
+                <>
+                  <br />
+                  Not available yet
+                </>
+              )}
+            </td>
+            <td>{o.organisations}</td>
+            <td>
+              <a href={`/modules/outcomes/?edit=${o.id}`}>Change</a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>{editing ? `Change ${editing.name}` : 'New outcome package'}</h2>
+    <form method="post">
+      <input type="hidden" name="action" value="outcome" />
+      <label>
+        Id (op- and a number, can't be changed later)
+        <input
+          name="id"
+          required
+          pattern="op-[0-9]{1,2}"
+          value={editing?.id ?? ''}
+          readonly={Boolean(editing)}
+        />
+      </label>
+      <label>
+        Name
+        <input name="name" required minlength="2" maxlength="80" value={editing?.name ?? ''} />
+      </label>
+      <label>
+        For whom
+        <input
+          name="audience"
+          required
+          minlength="2"
+          maxlength="120"
+          value={editing?.audience ?? ''}
+        />
+      </label>
+      <label>
+        Outcome promised
+        <textarea name="outcome" required minlength="10" maxlength="400" rows="3">
+          {editing?.outcome ?? ''}
+        </textarea>
+      </label>
+      <label>
+        Tier
+        <select name="tier" required>
+          {tiers.map((p) => (
+            <option value={p.id} selected={p.id === editing?.tier}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <fieldset>
+        <legend>Add-ons</legend>
+        {addons.map((p) => (
+          <label>
+            <input
+              type="checkbox"
+              name="addons"
+              value={p.id}
+              checked={editing?.addons.includes(p.id) ?? false}
+            />{' '}
+            {p.name}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>Services of its own (the tier’s and add-ons’ come too)</legend>
+        {SERVICES.map((s) => (
+          <label>
+            <input
+              type="checkbox"
+              name="services"
+              value={s}
+              checked={editing?.own_services.includes(s) ?? false}
+            />{' '}
+            {serviceLabel(s)}
+          </label>
+        ))}
+      </fieldset>
+      <label>
+        <input type="checkbox" name="launch" value="yes" checked={editing?.launch ?? false} /> In
+        the launch set
+      </label>
+      <label>
+        <input type="checkbox" name="available" value="yes" checked={editing?.available ?? true} />{' '}
+        Available (can be given to organisations)
+      </label>
+      <label>
+        Reason
+        <input name="reason" required minlength="10" maxlength="300" />
+      </label>
+      <button type="submit">Save the outcome package</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Give an organisation an outcome package</h2>
+    <p>
+      Its tier becomes the organisation’s package, and each add-on’s modules are switched on as its
+      own settings. Choosing none takes the add-ons away and keeps the tier.
+    </p>
+    <form method="post">
+      <input type="hidden" name="action" value="give" />
+      <label>
+        Organisation id
+        <input name="org" required pattern="[0-9a-fA-F\-]{36}" />
+      </label>
+      <label>
+        Outcome package
+        <select name="outcome">
+          <option value="">None (take the add-ons away)</option>
+          {outcomes
+            .filter((o) => o.available)
+            .map((o) => (
+              <option value={o.id}>
+                {o.id.toUpperCase()} {o.name}
+              </option>
+            ))}
+        </select>
+      </label>
+      <label>
+        Reason
+        <input name="reason" required minlength="10" maxlength="300" />
+      </label>
+      <button type="submit">Give the package</button>
+    </form>
+  </section>
+</Admin>

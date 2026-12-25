@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  isOutcomeId,
   isPackageId,
+  isPackageRole,
   MEASURED,
   MODULE_LABELS,
   MODULES,
@@ -10,6 +12,7 @@ import {
   PACKAGEABLE,
   parseOrgIds,
   reportPeriod,
+  SERVICES,
   stoppedByWords
 } from './modules';
 
@@ -55,6 +58,20 @@ describe('packages', () => {
     expect(isPackageId('pilot-2027')).toBe(true);
     expect(isPackageId('Programme')).toBe(false);
     expect(isPackageId('1st')).toBe(false);
+  });
+  it('know their roles, the services in migration 0461 and outcome ids (OP-a1)', () => {
+    expect(isPackageRole('tier')).toBe(true);
+    expect(isPackageRole('gold')).toBe(false);
+    const sql = readFileSync(
+      new URL('../../../../packages/db/migrations/0461_outcome_packages.sql', import.meta.url),
+      'utf8'
+    );
+    const list = /<@ array\[([^\]]+)\]/.exec(sql)?.[1] ?? '';
+    expect([...list.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort()).toEqual(
+      [...SERVICES].sort()
+    );
+    expect(isOutcomeId('op-5')).toBe(true);
+    expect(isOutcomeId('op-five')).toBe(false);
   });
 });
 

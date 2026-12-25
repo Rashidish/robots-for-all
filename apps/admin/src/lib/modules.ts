@@ -148,6 +148,35 @@ export const PACKAGEABLE = MODULES.filter((m) => m.kind === 'addon' && !m.organi
 export const isPackageId = (v: unknown): v is string =>
   typeof v === 'string' && /^[a-z][a-z0-9-]{1,39}$/.test(v);
 
+/** A package's place on the ladder (outcome packages §3, migration 0461). */
+export const PACKAGE_ROLES = ['tier', 'addon', 'package'] as const;
+export type PackageRole = (typeof PACKAGE_ROLES)[number];
+export const ROLE_LABELS: Record<PackageRole, string> = {
+  tier: 'Tier',
+  addon: 'Add-on',
+  package: 'Package'
+};
+export const isPackageRole = (v: unknown): v is PackageRole =>
+  typeof v === 'string' && (PACKAGE_ROLES as readonly string[]).includes(v);
+
+/** Services a package comes with: people's work, not modules (migration 0461's list). */
+export const SERVICE_LABELS: Record<string, string> = {
+  help_pages: 'Help pages and guides',
+  email_support: 'Email support',
+  event_set_up: 'Event set-up help',
+  training_days: 'Teacher training days (partners)',
+  talks: 'Talks (partners)',
+  foundation_set_up: 'Foundation set-up',
+  kit_fulfilment: 'Kit fulfilment',
+  live_help: 'Live help sessions'
+};
+export const SERVICES = Object.keys(SERVICE_LABELS);
+export const serviceLabel = (id: string): string => SERVICE_LABELS[id] ?? id;
+
+/** An outcome package id (migration 0461): op- and a number. */
+export const isOutcomeId = (v: unknown): v is string =>
+  typeof v === 'string' && /^op-[0-9]{1,2}$/.test(v);
+
 /** Modules with a usage count in the module report (migration 0186's module_measured). */
 export const MEASURED = [
   'ai_helper',
