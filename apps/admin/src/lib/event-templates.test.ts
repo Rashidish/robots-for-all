@@ -228,6 +228,13 @@ describe('templates for organisers (EV-30)', () => {
     expect(cats).toHaveLength(13);
     expect(cats[0]?.code).toBe('BIO');
   });
+  it('records the science fair as a showcase with its categories once published (EV-SF-g2a)', () => {
+    const fair = JSON.parse(text('science-fair')) as TemplateFile;
+    const r = organiserRecord({ ...fair, status: 'published', reviewed_by: 'a reviewer' }, false);
+    expect(r?.p_format).toBe('robot_showcase');
+    expect((r?.p_scoring?.['table_plan'] as { categories: unknown[] }).categories).toHaveLength(13);
+    expect(organiserRecord(fair, false)).toBeNull();
+  });
   it('an unpublished version is taken away only if it was recorded', () => {
     expect(organiserRecord(file('draft'), false)).toBeNull();
     expect(organiserRecord(file('draft'), true)).toMatchObject({ p_available: false });

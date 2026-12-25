@@ -8,10 +8,12 @@ import { m } from '../../i18n';
 import { competitionsShown } from '../../site';
 
 const open = competitionsShown();
+// Placeholders such as {subs} are kept for the page to fill in.
+const keepPlaceholders = new Proxy({}, { get: (_, key) => `{${String(key)}}` });
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => key.startsWith('comp_'))
-    .map(([key, message]) => [key, (message as () => string)()])
+    .map(([key, message]) => [key, (message as (i: unknown) => string)(keepPlaceholders)])
 );
 ---
 

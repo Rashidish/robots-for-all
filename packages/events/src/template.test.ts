@@ -65,6 +65,12 @@ describe('content/events templates', () => {
       expect(runsAs({ ...t, format: null })).toBe(format);
     }
     expect(runsAs({ format: null, blocks: [] })).toBeNull();
+    expect(
+      runsAs({
+        format: null,
+        blocks: [{ block: 'exhibition', version: 1, settings: {}, organiser: [] }]
+      })
+    ).toBe('robot_showcase');
   });
 });
 
@@ -175,8 +181,11 @@ describe('the Science fair template (EV-93, EV-SF-g1)', () => {
       of<{ criteria: { weight: number }[] }>('project_rubric').criteria.map((c) => c.weight)
     ).toEqual(PROJECT_RUBRIC.map((c) => c.weight));
   });
-  it("isn't offered to organisers yet: it has no format to run as", () => {
-    expect(runsAs(t)).toBeNull();
+  it('runs as a showcase, its exhibition carrying the marks (EV-SF-g2a)', () => {
+    expect(t.format).toBeNull();
+    expect(runsAs(t)).toBe('robot_showcase');
+    // Offered to organisers only once reviewed and published.
+    expect(t.status).not.toBe('published');
   });
   it('refuses a category code or name twice', () => {
     const t2 = structuredClone(read('science-fair')) as Raw;
