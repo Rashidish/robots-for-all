@@ -23,14 +23,10 @@ import { CONTROLLER } from './controllers';
 import { GUIDE } from './guides';
 import { VIDEO } from './videos';
 import { PATH } from './paths';
-import { LESSON, readItems, readLessons } from './review';
+import { OPEN_DESIGN, readItems, readLessons } from './review';
 
 /** Open designs OD-7: adapted outside designs, in the lesson format in their own folder. */
-export const OPEN_DESIGN = {
-  ...LESSON,
-  path: (id: string) => `content/open-designs/${id}/index.md`,
-  list: { folder: 'content/open-designs', entries: 'dirs' as const }
-};
+export { OPEN_DESIGN };
 
 export const TYPE_LABELS: Record<WithdrawType, string> = {
   lesson: 'Lesson',
