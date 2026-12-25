@@ -1,6 +1,6 @@
 # Outcome packages
 
-> **Version:** 0.3 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · class: private (commercial)
+> **Version:** 0.4 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · class: private (commercial)
 
 ## 1. Why
 Schools, foundations, sponsors and event organisers don't buy features ("the event builder"); they buy outcomes ("our school runs a robotics club and a science fair in Term 1"). We already have the parts in four kinds (owner brainstorm, 2026-12-25):
@@ -19,25 +19,25 @@ An outcome package bundles modules (modules spec, packages of modules) and servi
 4. **Tier names are outcome names**, not Bronze, Silver and Gold (those are science fair medal bands, and they read as ranking children).
 5. Every package is a set of modules and services switched in the back office (modules spec); nothing new is built just for packaging.
 
-## 3. The ladder (owner, 2026-12-25: two tiers)
+## 3. The ladder (owner, 2026-12-25: three tiers; the third adds events management)
 
-| | **Starter** (free) | **Programme** |
-| --- | --- | --- |
-| Education | all lessons and paths | + teacher courses with certificates and SACE points |
-| Tools | classes and progress | + assessment, term reports, events, impact reports |
-| Community | competitions, newsletter | + club and school events, parent engagement |
-| Services | help pages and guides | + email support |
+| | **Starter** (free) | **Programme** | **Events** (working name) |
+| --- | --- | --- | --- |
+| Education | all lessons and paths | + teacher courses with certificates and SACE points | as Programme |
+| Tools | classes and progress | + assessment, term reports, impact reports | + **full events management**: the event builder's shopping list, QR check-in and passes, tickets and door sales, science fair blocks, multi-hall programmes, big screen and voice announcements, co-hosting, Follow and My event |
+| Community | joining competitions, newsletter | + simple club and school events (one starter, registration, results, certificates) and parent engagement | + running competitions and events for other schools and the public, hosted official events |
+| Services | help pages and guides | + email support | + event set-up help |
 
-**Add-ons** to Programme, bought as needed rather than as a higher tier: training days and talks delivered by partners (§5a); the foundation workspace and own lessons (by licence); hosted official events; live help sessions; set-up; voice announcements.
+**Add-ons** to any paid tier: training days and talks delivered by partners (§5a); the foundation workspace and own lessons (by licence); live help sessions; single event services bought per event (outside organisers keep buying from the shopping list, EV-52, without a tier).
 
 ## 4. Outcome packages (first three)
 
 | ID | Package | Outcome promised | Built from |
 |---|---|---|---|
-| OP-1 | **Robotics club in a term** (schools, clubs) | A running club with weekly lessons, a showcase event at the end of term, badges and a short report for the principal. | Learn your way paths, classes, event builder (club event starter), badge wall, term report; Programme ladder. |
+| OP-1 | **Robotics club in a term** (schools, clubs) | A running club with weekly lessons, a showcase event at the end of term, badges and a short report for the principal. | Learn your way paths, classes, a simple club showcase event, badge wall, term report; Programme. |
 | OP-2 | **Teachers ready for Coding and Robotics** (schools, districts) | Named teachers complete a SACE-endorsed course, earn PD points and teach the CAPS lessons with the markbook. | Teacher courses, assessment, CAPS reference, optional training day; Programme with the training-day add-on. |
-| OP-3 | **Funder-ready programme** (foundations, sponsors) | Every centre running lessons and events, with a monthly impact report a funder accepts. | Foundation workspace, programmes, events by licence, impact and performance reports, partners register; Programme with the foundation workspace add-on. |
-| OP-4 | **Science fair season** (schools, districts) | A school science fair with judging and medals, feeding the next round. | Science fair blocks and starter, research project path, certificates; Programme. |
+| OP-3 | **Funder-ready programme** (foundations, sponsors) | Every centre running lessons and events, with a monthly impact report a funder accepts. | Foundation workspace, programmes, events by licence, impact and performance reports, partners register; Events tier with the foundation workspace add-on. |
+| OP-4 | **Science fair season** (schools, districts) | A school science fair with judging and medals, feeding the next round. | Science fair blocks and starter, research project path, certificates; Events tier. |
 
 ## 5. The signature package
 | ID | Package | Outcome promised | Built from |
@@ -51,7 +51,7 @@ The owner's experience in cyber security is what makes this one hard to copy, an
 2. **The cyber package launches.** *A cyber-safe school in one term* (OP-5) is in the 2027 launch set, alongside OP-1 and OP-3: it is what sets us apart. Finishing the *Stop! Think! Ask!* books and their narration becomes a launch priority (Cyber library), so the package can be sold from the first term.
 
 ## 6. Open questions for the owner
-1. ~~Ladder names~~: decided 2026-12-25: two tiers, Starter and Programme; the rest are add-ons ("Partner" now means the trainers who deliver training).
+1. Ladder: Starter and Programme decided; a third tier adds events management (owner, 2026-12-25); **its name is still to choose** (working name *Events*; "Partner" now means the trainers).
 2. ~~Launch set~~: decided 2026-12-25: OP-1, OP-3 and OP-5.
 3. ~~Who delivers training~~: decided 2026-12-25: partners.
 
@@ -65,3 +65,4 @@ Once approved: add the packages to the back office as named module packages (mod
 | 0.1 | 2026-12-25 | First draft from the owner's brainstorm (Education, Tools, Community, Services; sell outcomes, not time) |
 | 0.2 | 2026-12-25 | Owner: partners deliver training days and talks; the cyber package (OP-5) launches in 2027 with OP-1 and OP-3; finishing the books is a launch priority |
 | 0.3 | 2026-12-25 | Owner: two tiers, Starter (free) and Programme; the former top tier's items become add-ons; "Partner" means the trainers |
+| 0.4 | 2026-12-25 | Owner: a third tier that adds full events management (working name Events); simple club events stay in Programme; outside organisers still buy per event without a tier |
