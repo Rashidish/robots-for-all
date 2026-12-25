@@ -23,6 +23,7 @@ import {
   canRunReports,
   canSeeCourses,
   canSeeFunders,
+  canSeeGrowth,
   canSeeLanguages,
   canSeeLessons,
   canSeeVideos,
@@ -97,6 +98,7 @@ const nav = [
   { href: '/funders/queue/', label: 'Funders to check', show: canSeeFunders(roles) },
   { href: '/funders/sources/', label: 'Funder feeds and pages', show: canSeeFunders(roles) },
   { href: '/funders/found/', label: 'Funder links and uploads', show: canSeeFunders(roles) },
+  { href: '/growth/', label: 'Drafts', show: canSeeGrowth(roles) },
   { href: '/modules/', label: 'Modules', show: canManagePeople(roles) },
   { href: '/capacity/', label: 'Capacity', show: canManagePeople(roles) },
   {

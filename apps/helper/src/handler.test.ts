@@ -50,6 +50,7 @@ let asked: AskInput[];
 let reply: (input: AskInput) => AskOutput;
 let failModel: string | null;
 let newsletterTake: Response;
+let draftTake: Response;
 
 const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
@@ -75,6 +76,10 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       return Response.json([take]);
     case 'newsletter_ai_take':
       return newsletterTake.clone();
+    case 'ge_draft_take':
+      return draftTake.clone();
+    case 'ge_draft_save':
+      return Response.json('99999999-9999-4999-8999-999999999999');
     case 'helper_config':
       return Response.json({
         adult_model: 'claude-sonnet-5-5',
@@ -118,6 +123,7 @@ beforeEach(() => {
   asked = [];
   failModel = null;
   newsletterTake = Response.json(null);
+  draftTake = Response.json({ reason: 'off' });
   reply = () => ({
     text: 'Turn the crank slowly and check the straw is straight.',
     refused: false,
@@ -457,5 +463,95 @@ describe('newsletter openings (NL-c2)', () => {
     });
     expect((await json(await post('/helper/newsletter', FACTS))).status).toBe('blocked');
     expect(calls('helper_record')[0]?.body).toMatchObject({ p_blocked: true });
+  });
+});
+
+describe('growth engine drafts (GE-a2)', () => {
+  const INPUTS = {
+    kind: 'proposal',
+    story: { the_ask: 'Fund 20 school clubs', secret_field: 'never' },
+    facts: { 'Our mission': 'Robotics for everyone. Write to info@example.org' },
+    live: { learners_enrolled: 4500, contact_email: 'x@example.org' },
+    packages: [
+      {
+        name: 'Club in a box',
+        audience: 'Clubs',
+        outcome: 'A club running in a term.',
+        available: true
+      }
+    ],
+    call: { funder: 'Acme Trust', title: 'STEM grant 2027', contact: 'CSI manager, lead@acme.org' },
+    contacts: [{ role: 'CSI manager', email: 'lead@acme.org' }]
+  };
+
+  it('makes no AI call while the switch is off (acceptance 1)', async () => {
+    expect(await json(await post('/helper/draft', { kind: 'social' }))).toEqual({ status: 'off' });
+    expect(asked).toEqual([]);
+    expect(calls('ge_draft_save')).toEqual([]);
+  });
+
+  it('drafts from the allow-listed inputs only and saves an AI draft for a person (acceptance 4)', async () => {
+    draftTake = Response.json({
+      reason: null,
+      inputs: INPUTS,
+      organisation: '77777777-7777-4777-8777-777777777777',
+      max_tokens: 900
+    });
+    reply = () => ({
+      text: JSON.stringify({
+        title: 'Proposal to Acme Trust',
+        body: 'We have 4500 learners enrolled.',
+        sources: [{ fact: '4500 learners', source: 'Impact reporting' }, { fact: '' }]
+      }),
+      refused: false,
+      usage: { input: 1000, cacheRead: 0, cacheWrite: 0, output: 800 }
+    });
+    const r = await post('/helper/draft', {
+      kind: 'proposal',
+      call: '88888888-8888-4888-8888-888888888888'
+    });
+    expect(await r.json()).toEqual({ status: 'ok', id: '99999999-9999-4999-8999-999999999999' });
+    const [input] = asked;
+    expect(input?.maxTokens).toBe(900);
+    expect(input?.context).toContain('Fund 20 school clubs');
+    expect(input?.context).toContain('Learners enrolled: 4500');
+    expect(input?.context).toContain('STEM grant 2027');
+    expect(input?.context).not.toMatch(/@|CSI manager|never|lead@/);
+    expect(calls('ge_draft_take')[0]?.body).toEqual({
+      p_kind: 'proposal',
+      p_call: '88888888-8888-4888-8888-888888888888'
+    });
+    expect(calls('ge_draft_save')[0]?.body).toEqual({
+      p_id: null,
+      p_kind: 'proposal',
+      p_title: 'Proposal to Acme Trust',
+      p_body: 'We have 4500 learners enrolled.',
+      p_org: '77777777-7777-4777-8777-777777777777',
+      p_sources: [{ fact: '4500 learners', source: 'Impact reporting' }],
+      p_ai: true
+    });
+    expect(calls('ge_draft_record')).toHaveLength(1);
+  });
+
+  it('passes on caps and refuses learners, other roles and bad requests', async () => {
+    draftTake = Response.json({ reason: 'month_cap' });
+    expect((await json(await post('/helper/draft', { kind: 'letter' }))).status).toBe('month_cap');
+    draftTake = new Response('{"code":"42501"}', { status: 400 });
+    expect((await post('/helper/draft', { kind: 'letter' })).status).toBe(403);
+    expect((await post('/helper/draft', { kind: 'letter' }, CHILD_TOKEN)).status).toBe(403);
+    expect((await post('/helper/draft', { kind: 'poem' })).status).toBe(400);
+    expect((await post('/helper/draft', { kind: 'letter', call: 'x' })).status).toBe(400);
+    expect(asked).toEqual([]);
+  });
+
+  it('saves nothing when the reply is not a draft', async () => {
+    draftTake = Response.json({ reason: null, inputs: INPUTS, organisation: null });
+    reply = () => ({
+      text: 'Sorry, no.',
+      refused: false,
+      usage: { input: 10, cacheRead: 0, cacheWrite: 0, output: 10 }
+    });
+    expect((await json(await post('/helper/draft', { kind: 'social' }))).status).toBe('blocked');
+    expect(calls('ge_draft_save')).toEqual([]);
   });
 });

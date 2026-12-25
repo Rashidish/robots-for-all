@@ -1,0 +1,273 @@
+---
+// Growth → Drafts (growth engine GE-2, GE-4, GE-5; migration 0476): proposals, letters, newsletter
+// issues, social posts and event follow-ups. Each is checked against the approved claims list on
+// every save; an AI draft keeps its label until a person approves it; the final text comes only
+// from an approved draft, and a person copies and sends it. The owner turns the drafting switches
+// on or off and sets the caps here. Draft with AI (GE-a2) asks the helper service, which is refused
+// while that kind's switch is off and uses only the allow-listed inputs; the result is saved as an
+// "AI draft" for a person to check and approve. A funding call comes in as ?call=<id>.
+import { SITE_URL } from 'astro:env/server';
+import Admin from '../../layouts/Admin.astro';
+import {
+  AI_REASONS,
+  DRAFT_KINDS,
+  kindsFor,
+  SWITCHES,
+  switchFor,
+  type DraftKind
+} from '../../lib/growth';
+import { canManagePeople, canSeeGrowth } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeGrowth(roles)) return Astro.redirect('/', 303);
+const isOwner = canManagePeople(roles);
+const kinds = kindsFor(roles);
+
+interface Row {
+  id: string;
+  kind: DraftKind;
+  title: string;
+  organisation: string | null;
+  label: string | null;
+  flags: unknown[];
+  status: 'draft' | 'approved';
+  updated_at: string;
+}
+
+const callParam = Astro.url.searchParams.get('call') ?? '';
+const call = /^[0-9a-f-]{36}$/.test(callParam) ? callParam : null;
+
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'switch' && isOwner) {
+    const { error: e } = await supabase.rpc('ge_switch_set', {
+      p_key: String(form.get('key') ?? ''),
+      p_on: form.get('on') === 'true'
+    });
+    if (e) error = e.message;
+    else notice = 'Switch saved.';
+  } else if (action === 'caps' && isOwner) {
+    const { error: e } = await supabase.rpc('ge_settings_update', {
+      p_month_cents: Math.round(Number(form.get('month_rand') ?? 0) * 100),
+      p_draft_cents: Math.round(Number(form.get('draft_rand') ?? 0) * 100),
+      p_max_tokens: Number(form.get('max_tokens') ?? 0)
+    });
+    if (e) error = e.message;
+    else notice = 'Caps saved.';
+  } else if (action === 'ai') {
+    const token = (await supabase.auth.getSession()).data.session?.access_token;
+    let status = 'unavailable';
+    let id = '';
+    try {
+      const res = await fetch(`${SITE_URL}/helper/draft`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(token ? { authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ kind: String(form.get('kind') ?? ''), call })
+      });
+      const out = (await res.json()) as { status: string; id?: string };
+      status = out.status;
+      id = out.id ?? '';
+    } catch {
+      // The helper service did not answer.
+    }
+    if (status === 'ok' && id) return Astro.redirect(`/growth/draft/?id=${id}`, 303);
+    error = `No AI draft: ${AI_REASONS[status] ?? AI_REASONS['unavailable'] ?? ''}`;
+  } else if (action === 'new') {
+    const { data, error: e } = await supabase.rpc('ge_draft_save', {
+      p_id: null,
+      p_kind: String(form.get('kind') ?? ''),
+      p_title: String(form.get('title') ?? ''),
+      p_body: String(form.get('body') ?? ''),
+      p_org: null,
+      p_sources: [],
+      p_ai: false
+    });
+    if (e) error = e.message;
+    else return Astro.redirect(`/growth/draft/?id=${String(data)}`, 303);
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const [{ data: d, error: listError }, { data: s }, { data: c }] = await Promise.all([
+  supabase.rpc('ge_drafts_list'),
+  supabase.rpc('ge_switches_read'),
+  supabase.rpc('ge_settings_read')
+]);
+const drafts = (d ?? []) as Row[];
+const switches = (s ?? {}) as Record<string, boolean>;
+const caps = c as {
+  month_cap_cents: number;
+  draft_cap_cents: number;
+  max_tokens: number;
+  drafts: number;
+  spend_cents: number;
+} | null;
+const aiKinds = kinds.filter((k) => switches[switchFor(k)]);
+const rand = (cents: number) => `R${(cents / 100).toFixed(2)}`;
+---
+
+<Admin title="Drafts">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || listError) && (
+    <p class="error" role="alert">
+      {error || listError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/growth/story/">The story and the claims list</a>
+  </p>
+  <p>
+    Every draft is checked against the approved claims list when it is saved. A person approves it
+    before the text can be used, and sends or posts it themselves: nothing is sent from here.
+  </p>
+
+  <h2>Drafts</h2>
+  {drafts.length === 0 ? (
+    <p>No drafts yet.</p>
+  ) : (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Draft</th>
+          <th scope="col">Kind</th>
+          <th scope="col">Status</th>
+          <th scope="col">Changed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {drafts.map((r) => (
+          <tr>
+            <td>
+              <a href={`/growth/draft/?id=${r.id}`}>{r.title}</a>
+              {r.organisation && <> · {r.organisation}</>}
+            </td>
+            <td>{DRAFT_KINDS[r.kind]}</td>
+            <td>
+              {r.label && <strong>{r.label} · </strong>}
+              {r.status === 'approved'
+                ? 'Approved'
+                : r.flags.length > 0
+                  ? `${r.flags.length} to fix`
+                  : 'Waiting for approval'}
+            </td>
+            <td>{r.updated_at.slice(0, 10)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+
+  {kinds.length > 0 && (
+    <>
+      <h2>A new draft</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="new" />
+        <label>
+          Kind
+          <select name="kind">
+            {kinds.map((k) => (
+              <option value={k}>{DRAFT_KINDS[k]}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Title
+          <input name="title" required minlength="2" maxlength="160" />
+        </label>
+        <label>
+          Text
+          <textarea name="body" required maxlength="30000" rows="8" />
+        </label>
+        <button type="submit">Save draft</button>
+      </form>
+    </>
+  )}
+
+  <h2>AI drafting</h2>
+  {aiKinds.length > 0 && (
+    <form method="post">
+      <input type="hidden" name="action" value="ai" />
+      <label>
+        Draft with AI
+        <select name="kind">
+          {aiKinds.map((k) => (
+            <option value={k}>{DRAFT_KINDS[k]}</option>
+          ))}
+        </select>
+      </label>
+      {call && <p>For the funding call you came from (proposals and letters).</p>}
+      <button type="submit">Draft with AI</button>
+      <p class="muted">
+        The AI is given only the approved story, the facts library, live impact counts, the outcome
+        packages and the call’s public text: never a contact, a pilot entry or a learner.
+      </p>
+    </form>
+  )}
+  <p>
+    Each switch is off until the owner turns it on. While a switch is off no AI call is made for
+    those drafts.
+  </p>
+  <ul>
+    {Object.entries(SWITCHES).map(([key, label]) => (
+      <li>
+        {label}: <strong>{switches[key] ? 'on' : 'off'}</strong>
+        {isOwner && (
+          <form method="post" class="inline">
+            <input type="hidden" name="action" value="switch" />
+            <input type="hidden" name="key" value={key} />
+            <input type="hidden" name="on" value={switches[key] ? 'false' : 'true'} />
+            <button type="submit">{switches[key] ? 'Turn off' : 'Turn on'}</button>
+          </form>
+        )}
+      </li>
+    ))}
+  </ul>
+  {caps && (
+    <>
+      <p>
+        This month: {caps.drafts} AI drafts, {rand(caps.spend_cents)} of{' '}
+        {rand(caps.month_cap_cents)}.
+      </p>
+      {isOwner && (
+        <form method="post">
+          <input type="hidden" name="action" value="caps" />
+          <label>
+            Monthly cap (rand)
+            <input
+              name="month_rand"
+              type="number"
+              min="0"
+              step="0.01"
+              value={(caps.month_cap_cents / 100).toFixed(2)}
+            />
+          </label>
+          <label>
+            Most one draft may cost (rand)
+            <input
+              name="draft_rand"
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={(caps.draft_cap_cents / 100).toFixed(2)}
+            />
+          </label>
+          <label>
+            Longest reply (tokens)
+            <input name="max_tokens" type="number" min="200" max="4000" value={caps.max_tokens} />
+          </label>
+          <button type="submit">Save caps</button>
+        </form>
+      )}
+    </>
+  )}
+</Admin>

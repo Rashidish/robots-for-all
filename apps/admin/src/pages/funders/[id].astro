@@ -114,6 +114,17 @@ if (Astro.request.method === 'POST') {
       p_org: id,
       p_on: get('on') === 'true'
     });
+  } else if (action === 'proposal_pack') {
+    // Growth engine GE-6: a letter and a proposal for this call, saved as drafts to approve.
+    const pack = await supabase.rpc('ge_proposal_pack', { p_call: get('opportunity') });
+    if (!pack.error) {
+      const ids = pack.data as { proposal: string };
+      return Astro.redirect(`/growth/draft/?id=${ids.proposal}`, 303);
+    }
+    result = { error: pack.error };
+  } else if (action === 'may_name') {
+    // Growth engine GE-5: drafts may name this organisation only with its permission.
+    result = await supabase.rpc('fr_set_may_name', { p_org: id, p_on: get('on') === 'true' });
   } else if (action === 'invite') {
     result = await supabase.rpc('fr_invite_newsletter', { p_contact: get('contact') });
     notice = 'Invitation queued: it goes once, and the subscription starts only when they say yes.';
@@ -191,13 +202,20 @@ const MAIL_STATES: Record<MailState['state'], string> = {
   declined: 'Declined or unsubscribed',
   do_not_contact: 'Do not contact'
 };
-const [{ data, error: readError }, { data: labels }, { data: all }, { data: mailData }] =
-  await Promise.all([
-    supabase.rpc('fr_organisation', { p_id: id }),
-    supabase.rpc('fr_labels'),
-    supabase.rpc('fr_register'),
-    supabase.rpc('fr_newsletter', { p_org: id })
-  ]);
+const [
+  { data, error: readError },
+  { data: labels },
+  { data: all },
+  { data: mailData },
+  { data: mayNameData }
+] = await Promise.all([
+  supabase.rpc('fr_organisation', { p_id: id }),
+  supabase.rpc('fr_labels'),
+  supabase.rpc('fr_register'),
+  supabase.rpc('fr_newsletter', { p_org: id }),
+  supabase.rpc('fr_may_name', { p_org: id })
+]);
+const mayName = mayNameData === true;
 const mail = mailData as MailState | null;
 const invite = (c: string) => mail?.contacts.find((x) => x.id === c)?.invite ?? null;
 const org = data as Org | null;
@@ -487,6 +505,14 @@ const link = (u: string | null) => u ?? '';
                         <span class="muted">{p.pays_for}</span>
                       </>
                     )}
+                    {!p.pending && (
+                      <form method="post">
+                        <input type="hidden" name="action" value="proposal_pack" />
+                        <input type="hidden" name="opportunity" value={p.id} />
+                        <button type="submit">Proposal pack</button>{' '}
+                        <a href={`/growth/?call=${p.id}`}>Draft with AI</a>
+                      </form>
+                    )}
                   </td>
                   <td>
                     {formatRand(p.amount_min)}
@@ -651,6 +677,20 @@ const link = (u: string | null) => u ?? '';
           </p>
         </>
       )}
+
+      <h2>Naming them in what we write</h2>
+      <p>
+        {mayName
+          ? 'They gave permission: drafts may name them.'
+          : 'No permission recorded: a draft that names them is flagged (except one written to them).'}
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="may_name" />
+        <input type="hidden" name="on" value={mayName ? 'false' : 'true'} />
+        <button type="submit">
+          {mayName ? 'Take the permission away' : 'They gave permission to be named'}
+        </button>
+      </form>
 
       <h2>Activity</h2>
       <ul>
