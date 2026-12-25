@@ -45,6 +45,7 @@
     type CodeMessage
   } from '../live/code';
   import type { BlocksView } from '../live/blocks-view';
+  import LiveRecording from './LiveRecording.svelte';
   import LiveReport from './LiveReport.svelte';
   import RegisterWays from './RegisterWays.svelte';
   import { toPython } from '../../../../packages/blocks/src/index';
@@ -581,6 +582,7 @@
         <li>{t('live_data_audio').replace('{n}', String(guess.audioOnly))}</li>
       </ul>
     {/if}
+    <LiveRecording {labels} {token} sessionId={current.id} where="join" />
     <p>
       <button type="button" class="secondary" onclick={soundCheck}>{t('live_sound_check')}</button>
     </p>
@@ -591,8 +593,10 @@
       <p>{t('live_not_open')}</p>
     {/if}
   {:else if phase === 'waiting'}
+    {#if current}<LiveRecording {labels} {token} sessionId={current.id} where="live" />{/if}
     <p class="note">{t('live_waiting')}</p>
   {:else if phase === 'live'}
+    {#if current}<LiveRecording {labels} {token} sessionId={current.id} where="live" />{/if}
     {#if needsTap}
       <button type="button" onclick={() => void room?.startAudio()}>{t('live_tap_sound')}</button>
     {/if}

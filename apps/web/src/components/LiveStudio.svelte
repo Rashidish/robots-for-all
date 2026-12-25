@@ -22,6 +22,7 @@
     type CameraSource
   } from '../live/layout';
   import { whoEnters } from '../competitions/entrant';
+  import LiveRecording from './LiveRecording.svelte';
   import LiveReport from './LiveReport.svelte';
   import {
     CODE_CHANNEL,
@@ -788,6 +789,7 @@
         </p>
       {/if}
       {#if news}<p class="news" role="status">{news}</p>{/if}
+      {#if sessionId}<LiveRecording {labels} {token} {sessionId} where="live" />{/if}
       {#if message}<p class="note">{message}</p>{/if}
     </header>
 
