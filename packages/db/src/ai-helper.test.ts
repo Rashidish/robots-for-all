@@ -372,7 +372,7 @@ describe('the helper as a module (migration 0181, modules MOD-14)', () => {
     expect((await take(TEACHER, null, false)).allowed).toBe(true);
   });
 
-  it('adults asking on lesson pages is a platform sub-switch; children carry on (MOD-g4ak)', async () => {
+  it('adults asking on lesson pages is a platform sub-switch; children carry on (MOD-g4am)', async () => {
     await settings({ enabled: true, children_enabled: true, class_daily_per_learner: 50 });
     await t.owner(
       `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,

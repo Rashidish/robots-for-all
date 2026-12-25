@@ -143,7 +143,7 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   parent_learners:
     "Parents creating accounts for a new child (MOD-g4ah; off, the enrolment link and family groups take no new child; parents still link a child they have and confirm a school's request)",
   helper_lessons:
-    "Adults asking the AI helper on lesson pages (MOD-g4ak; off, the helper refuses an adult's question on a lesson page and says to ask from the account page; children and Common questions carry on)",
+    "Adults asking the AI helper on lesson pages (MOD-g4am; off, the helper refuses an adult's question on a lesson page and says to ask from the account page; children and Common questions carry on)",
   school_moderation:
     'Moderation by people at school and moderator links (MOD-g4ai; off, no new moderation is started and no new moderator link is made; open moderations, links already given and sign-off carry on)',
   competitions:

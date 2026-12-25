@@ -1,4 +1,4 @@
--- Modules MOD-g4ak (docs/specs/modules.md §5.8): adults asking the AI helper on lesson pages
+-- Modules MOD-g4am (docs/specs/modules.md §5.8): adults asking the AI helper on lesson pages
 -- (M6 FR-1) is a sub-switch of the AI helper module in the module register's mirror (migration
 -- 0187), with its site switch helper_lessons, on (packages/modules/src/limits.ts SUB_SWITCHES; a
 -- test keeps the two the same).
@@ -37,7 +37,7 @@ begin
     return query select false, 'home_off'::text, 'adult'::text, null::text, null::text[];
     return;
   end if;
-  -- Asking on lesson pages (MOD-g4ak): off for the platform, adults ask from the home page only.
+  -- Asking on lesson pages (MOD-g4am): off for the platform, adults ask from the home page only.
   if p_adult is not null and p_learner is null and coalesce(p_on_lesson, false)
      and (select s.enabled from public.helper_settings s where s.id = 1)
      and exists (select 1 from public.module_sub_values v

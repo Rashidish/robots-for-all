@@ -237,7 +237,7 @@ export const FEATURES = [
   // formal assessment, on, read for the platform, a kind and the school. Off, no new moderation is
   // started and no new moderator link is made; open moderations and links already given carry on.
   'school_moderation',
-  // Modules MOD-g4ak (§5.8): adults asking the AI helper on lesson pages (M6 FR-1), a sub-switch
+  // Modules MOD-g4am (§5.8): adults asking the AI helper on lesson pages (M6 FR-1), a sub-switch
   // of the AI helper module, on, read for the platform. Off, the helper service refuses an adult's
   // question on a lesson page (they ask from the account page); children and Common questions
   // carry on.
