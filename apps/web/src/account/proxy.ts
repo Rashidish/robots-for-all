@@ -267,6 +267,8 @@ export const RPC = new Set([
   'submit_partner_enquiry',
   // Pilot interest page (PILOT-1, migration 0428): anyone, while its legal switch is on.
   'submit_pilot_interest',
+  // Open designs OD-4, OD-5 (migration 0485): may this person open the library? Anyone asks.
+  'open_designs_stopped',
   // Evaluation passes (AP-b6a, migration 0408): anyone with a pass's private link.
   'open_evaluation_pass',
   'my_group_paths',

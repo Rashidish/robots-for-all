@@ -40,7 +40,8 @@ describe('site settings (back-office spec §6.7)', () => {
       use_counts: false,
       access_tiers: false,
       whatsapp_code: false,
-      ai_lab: false
+      ai_lab: false,
+      open_designs: false
     });
   });
 
