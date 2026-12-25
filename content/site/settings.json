@@ -72,6 +72,7 @@
     "python_write_build": true,
     "sponsor_kits": true,
     "parent_badges": true,
-    "junior_voices": true
+    "junior_voices": true,
+    "project_reactions": true
   }
 }
