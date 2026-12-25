@@ -292,7 +292,7 @@ STEM Brief is an informative monthly briefing on STEM education (research, polic
 1. Does sending an insights-only STEM Brief by email to organisations' **business addresses** (juristic persons and their staff) count as direct marketing under POPIA section 69 and the CPA?
 2. If not, may we send issues directly to register contacts with a one-click unsubscribe, without asking first?
 3. Does the *From Robots For All* note change the answer, and would removing it?
-4. Is the single invitation (NL-49 step 3) acceptable as worded in the register's invite?
+4. Is the single invitation (NL-49 step 3) acceptable as worded? The standard text is in the funders register spec, FR-31a.
 
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 
