@@ -70,6 +70,8 @@
     "family_rooms": true,
     "live_hand": true,
     "python_write_build": true,
-    "sponsor_kits": true
+    "sponsor_kits": true,
+    "parent_badges": true,
+    "junior_voices": true
   }
 }

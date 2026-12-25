@@ -106,7 +106,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'learning',
     kind: 'core',
     feature: 'junior',
-    subFeatures: ['junior_stories']
+    subFeatures: ['junior_stories', 'junior_voices']
   }),
   // AI Lab AI-3 (docs/specs/ai-lab.md): the tab (Core), its sound and camera trainers (Add-ons,
   // each behind its legal switch, lawyer review §3.8).
@@ -384,7 +384,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'families',
     kind: 'addon',
     dependsOn: ['accounts'],
-    subFeatures: ['badge_sharing', 'weekly_question', 'try_at_home']
+    subFeatures: ['badge_sharing', 'weekly_question', 'try_at_home', 'parent_badges']
   }),
   ...(['whatsapp', 'sms', 'email'] as const).map((channel) =>
     m({

@@ -125,6 +125,10 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     "The Python pathway's Write and Build stages (MOD-g4y; off, a stage 3 or 4 lesson's page says so in place of its Open in the editor link; the lesson's words and saved programs stay)",
   sponsor_kits:
     'Sponsor a kit for a no-fee school (MOD-g4z; off, the store hides its sponsor link and the request form, /sponsor/kits/ says so, and the database takes no new request or sponsor; orders already placed carry on; read per school too)',
+  junior_voices:
+    'Recorded voices in Junior stories (MOD-g4ab; off, the stories page has no microphone; cartoon lines already kept on a phone stay and still play)',
+  parent_badges:
+    "Parent badges (MOD-g4aa; off, no new parent badge is awarded and the parent's account shows only badges already earned; nothing is deleted)",
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

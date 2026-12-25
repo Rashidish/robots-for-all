@@ -15,7 +15,8 @@ export function start(
   props: Prop[],
   language: string,
   voice?: PageVoice,
-  tryGate: JuniorGateSetup | null = null
+  tryGate: JuniorGateSetup | null = null,
+  recordOn = true
 ): void {
   target.replaceChildren();
   mount(Stories, {
@@ -28,6 +29,7 @@ export function start(
       props,
       language,
       tryGate,
+      recordOn,
       ...(voice ? { voice } : {})
     }
   });
