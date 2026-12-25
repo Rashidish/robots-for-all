@@ -1,4 +1,4 @@
-// The voice announcements block (migration 0457; event builder EV-94, EV-VA-a): the organiser
+// The voice announcements block (migration 0458; event builder EV-94, EV-VA-a): the organiser
 // mutes the call-outs or chooses the moments while the module is on, audited; anyone who may see
 // the event reads the settings, as the big screen is often signed out.
 import { beforeEach, describe, expect, it } from 'vitest';

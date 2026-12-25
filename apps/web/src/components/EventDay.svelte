@@ -73,7 +73,7 @@
   let dayName = $state('');
   // EV-ME-a: how many teams before theirs count as on deck in learners' My event (EV-83).
   let onDeck = $state(3);
-  // EV-VA-a (EV-94, migration 0457): the big screen's voice call-outs, while the module is on.
+  // EV-VA-a (EV-94, migration 0458): the big screen's voice call-outs, while the module is on.
   let callouts = $state<{ on: boolean; muted: boolean; onDeck: boolean; next: boolean } | null>(
     null
   );

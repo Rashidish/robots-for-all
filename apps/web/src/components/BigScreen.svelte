@@ -166,7 +166,7 @@
       void loadBranding(() => ask<Branding | null>('competition_branding_of'), store(), id).then(
         (b) => (branding = b)
       );
-    // EV-VA-a (migration 0457): the event's call-outs; kept as they were when offline.
+    // EV-VA-a (migration 0458): the event's call-outs; kept as they were when offline.
     if (voice?.on)
       void dbCall<EventVoice | null>('event_voice', { p_comp: id }, who?.token ?? null)
         .then((v) => (eventVoice = v))
