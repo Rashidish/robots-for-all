@@ -512,6 +512,7 @@ async function draft(
     reason: string | null;
     inputs?: unknown;
     organisation?: string | null;
+    parent?: string | null;
     max_tokens?: number;
   } | null;
   if (!taken) return answer('unavailable');
@@ -552,7 +553,8 @@ async function draft(
       p_body: checked.text,
       p_org: taken.organisation ?? null,
       p_sources: drafted.sources,
-      p_ai: true
+      p_ai: true,
+      p_parent: taken.parent ?? null
     })
   });
   if (!saved.ok) return answer('unavailable');
