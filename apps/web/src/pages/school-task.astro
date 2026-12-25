@@ -61,6 +61,8 @@ const props = {
   signInHref: localHref('/class/'),
   accountHref: localHref('/account/'),
   task: true,
+  // MOD-g4aj: with photos in hand-ins switched off, the task's own photos are not asked for.
+  photosOff: !featureOn('submission_photos'),
   editorLinks
 };
 ---

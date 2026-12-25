@@ -27,6 +27,7 @@ const { data } = local;
 const evidence = data.evidence;
 if (!evidence) throw new Error(`${lesson.id} asks for no evidence`);
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const photosOn = featureOn('submission_photos');
 const editor =
   (data.starter_program &&
     starterLink(
@@ -71,8 +72,9 @@ const props = {
     answer_sheet: evidence.answer_sheet,
     // MOD-g4e: with the lab's hand-in switch off, no circuit is asked for.
     circuit: featureOn('lab_hand_in') ? evidence.circuit : 'off',
+    // MOD-g4aj: with photos in hand-ins switched off, none is asked for.
     photos:
-      evidence.photos && evidence.photos.max > 0
+      photosOn && evidence.photos && evidence.photos.max > 0
         ? {
             min: evidence.photos.min,
             max: evidence.photos.max,
@@ -87,6 +89,7 @@ const props = {
           }
         : null
   },
+  photosOff: !photosOn && !!evidence.photos && evidence.photos.max > 0,
   editorHref: localHref(editor),
   // The lesson's lab circuit (EL-d3): where LabEmbed keeps it, and the lesson page it's on.
   ...(data.lab

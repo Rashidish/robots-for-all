@@ -3458,6 +3458,7 @@
   "submit_required": "needed",
   "submit_optional": "if you like",
   "submit_photos": "Photos of your robot",
+  "submit_photos_off": "Photos are switched off for now, so hand in without them.",
   "submit_photos_reminder": "Photograph the robot, not people. Any face is blurred on this phone before the photo is kept.",
   "submit_photo_take": "Take a photo",
   "submit_photo_pick": "Choose a photo",
