@@ -6,6 +6,14 @@ import type { QuoteLine } from './quote';
 export const PROVINCES = ['EC', 'FS', 'GP', 'KZN', 'LP', 'MP', 'NC', 'NW', 'WC'] as const;
 export type PayMethod = 'card' | 'eft' | 'po';
 export type OrderStatus = 'awaiting_payment' | 'paid' | 'cancelled';
+/** Where a paid order is on its way (KS-c1, migration 0463). */
+export type OrderStage =
+  'awaiting_payment' | 'cancelled' | 'to_send' | 'with_partner' | 'on_the_way' | 'delivered';
+/** The words for an order's step: its status until it is paid, then where it is on its way. */
+export const stageKey = (status: OrderStatus, stage: OrderStage | null | undefined): string =>
+  status === 'paid' && stage && stage !== 'awaiting_payment' && stage !== 'cancelled'
+    ? `order_stage_${stage}`
+    : `order_status_${status}`;
 
 export interface ShipTo {
   name: string;
@@ -41,6 +49,10 @@ export interface Order {
   ship_to: Partial<ShipTo> | null;
   paid_at: string | null;
   payment: 'pending' | 'succeeded' | 'failed' | null;
+  /** KS-c1: where it is on its way, and the carrier's tracking number once it is sent. */
+  stage?: OrderStage;
+  carrier?: string | null;
+  tracking_number?: string | null;
   /** KS-d2: the school a sponsor paid for (its address is not shown to the sponsor). */
   sponsored_school?: string | null;
   sponsor_anonymous?: boolean;

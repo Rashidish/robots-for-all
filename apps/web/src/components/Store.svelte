@@ -20,6 +20,7 @@
     type StoreKit,
     writeCart
   } from '../store/cart';
+  import { type OrderStage, type OrderStatus, stageKey } from '../store/order';
 
   interface Props {
     labels: Record<string, string>;
@@ -49,7 +50,14 @@
   let quoteError = $state('');
   let quotes = $state<{ reference: string; created_at: string; total_cents: number }[]>([]);
   let orders = $state<
-    { reference: string; created_at: string; status: string; total_cents: number }[]
+    {
+      reference: string;
+      created_at: string;
+      status: OrderStatus;
+      total_cents: number;
+      stage?: OrderStage;
+      tracking_number?: string | null;
+    }[]
   >([]);
   const totals = $derived(cartTotals(cart, kits));
   const shown = $derived(
@@ -287,7 +295,8 @@
           <li>
             <a href={`${orderHref}#${o.reference}`}>{o.reference}</a>
             · {new Date(o.created_at).toLocaleDateString(`${language}-ZA`)} · {money(o.total_cents)}
-            · {t(`order_status_${o.status}`)}
+            · {t(stageKey(o.status, o.stage))}
+            {#if o.tracking_number}· {o.tracking_number}{/if}
           </li>
         {/each}
       </ul>

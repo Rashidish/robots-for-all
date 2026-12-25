@@ -1260,7 +1260,10 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ### Last: kit store stock and fulfilment
 
 - [ ] ⏸ **Owner chooses the stock model** (owner, 2026-12-03: decided almost last, unless it becomes a blocker; the rest of the kit store doesn't wait for it): a fulfilment partner (recommended: no warehouse) or own stock; KS-c follows that choice.
-- [ ] **KS-c: fulfilment** (KS-5, KS-7): partner hand-off (CSV by email), tracking, refunds and returns.
+- [x] **KS-c: fulfilment** (KS-5, KS-7): split (2026-12-25) into KS-c1 to KS-c2 below.
+  - [x] **KS-c1: hand-off and tracking** (KS-5) (2026-12-25, #835): Shop → Orders (migration 0463) hands every paid order not yet sent to the partner in one batch, with a CSV per batch (kits with the partner's SKU and the delivery address; every download in the audit log); then the carrier and tracking number, and *Delivered*. The adult sees each step (being prepared, with our delivery partner, on the way with the tracking number, delivered) on the order and in Your orders. With own stock (if the owner chooses it) the same CSV is the packing list.
+  - [ ] **KS-c1b: hand-off by email**: the notify Worker emails a new batch's CSV to the partner's address (a `partner_email` store setting; attachments added to the mail builder). Waits for the stock model above: no partner address until one is chosen.
+  - [ ] **KS-c2: refunds and returns** (KS-7): the adult asks for a return or refund on the order, the owner approves, the refund goes through the shop service; the cooling-off and returns wording waits for the lawyer (`docs/legal/lawyer-review.md` §3.2) behind the `kit_store` switch.
 
 ## Done
 

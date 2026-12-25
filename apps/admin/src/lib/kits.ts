@@ -74,3 +74,68 @@ export function centsToRand(cents: number): string {
   const [whole = '0', part = '00'] = r.split('.');
   return `R${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}.${part}`;
 }
+
+/** One kit line of a hand-off to the fulfilment partner (KS-c1, shop_handoff_rows). */
+export interface HandoffRow {
+  reference: string;
+  partner_sku: string | null;
+  kit: string;
+  kit_name: string;
+  qty: number;
+  po_number: string | null;
+  name: string | null;
+  line1: string | null;
+  line2: string | null;
+  town: string | null;
+  province: string | null;
+  postal_code: string | null;
+  phone: string | null;
+}
+
+/** A CSV cell, quoted when needed; a leading = + - @ is escaped so a spreadsheet won't run it. */
+const csvCell = (v: string) => {
+  const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+  return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+};
+
+/** A phone number the way a courier dials it here: +27 82… becomes 082… (and never starts with +). */
+export const localPhone = (p: string | null) => (p ?? '').trim().replace(/^\+27\s*/, '0');
+
+/** The partner's CSV: one row per kit line, with the partner's SKU and where it goes (KS-5). */
+export function handoffCsv(rows: readonly HandoffRow[]): string {
+  const head = [
+    'order',
+    'partner_sku',
+    'kit',
+    'kit_name',
+    'qty',
+    'po_number',
+    'deliver_to',
+    'street',
+    'street_2',
+    'town',
+    'province',
+    'postal_code',
+    'phone'
+  ];
+  const lines = rows.map((r) =>
+    [
+      r.reference,
+      r.partner_sku ?? '',
+      r.kit,
+      r.kit_name,
+      String(r.qty),
+      r.po_number ?? '',
+      r.name ?? '',
+      r.line1 ?? '',
+      r.line2 ?? '',
+      r.town ?? '',
+      r.province ?? '',
+      r.postal_code ?? '',
+      localPhone(r.phone)
+    ]
+      .map(csvCell)
+      .join(',')
+  );
+  return [head.join(','), ...lines].join('\r\n') + '\r\n';
+}

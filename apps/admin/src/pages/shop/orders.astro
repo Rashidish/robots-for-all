@@ -4,7 +4,10 @@
 // webhook; here a shop manager marks an EFT or purchase-order payment received (the amount must be
 // the order's total, with the bank's reference) or cancels an order that won't be paid. The full
 // delivery address shows only for one order found by its reference. Every change is in the audit
-// log. Dispatch, tracking, refunds and returns come with fulfilment (KS-c).
+// log. Fulfilment (KS-c1, migration 0463): *Hand off to the partner* puts every paid order not yet
+// sent into one batch, whose CSV (kits with the partner's SKU and the address) downloads for the
+// partner; then one order's carrier and tracking number, and *Delivered*. Refunds and returns come
+// with KS-c2.
 import Admin from '../../layouts/Admin.astro';
 import { centsToRand, randToCents } from '../../lib/kits';
 import { canManageShop } from '../../lib/roles';
@@ -28,6 +31,37 @@ interface Row {
   payment: 'pending' | 'succeeded' | 'failed' | null;
   payment_by: string | null;
 }
+type Stage =
+  'awaiting_payment' | 'cancelled' | 'to_send' | 'with_partner' | 'on_the_way' | 'delivered';
+interface Fulfilment {
+  stage: Stage;
+  handed_off_at: string | null;
+  carrier: string | null;
+  tracking_number: string | null;
+  shipped_at: string | null;
+  delivered_at: string | null;
+}
+interface Handoffs {
+  waiting: number;
+  no_address: number;
+  partner: string | null;
+  batches: {
+    id: string;
+    created_at: string;
+    partner: string | null;
+    orders: number;
+    shipped: number;
+    delivered: number;
+  }[];
+}
+const STAGE: Record<Stage, string> = {
+  awaiting_payment: 'Waiting for payment',
+  cancelled: 'Cancelled',
+  to_send: 'Paid, waiting to be handed to the partner',
+  with_partner: 'With the partner',
+  on_the_way: 'On the way',
+  delivered: 'Delivered'
+};
 const STATUS: Record<Status, string> = {
   awaiting_payment: 'Waiting for payment',
   paid: 'Paid',
@@ -53,6 +87,22 @@ if (Astro.request.method === 'POST') {
       if (e) error = e.message;
       else notice = `${reference} is marked paid.`;
     }
+  } else if (field('action') === 'handoff') {
+    const { error: e } = await supabase.rpc('shop_handoff_make');
+    if (e) error = e.message;
+    else notice = 'The paid orders are handed off: download the CSV for the partner below.';
+  } else if (field('action') === 'tracking') {
+    const { error: e } = await supabase.rpc('shop_set_tracking', {
+      p_reference: reference,
+      p_carrier: field('carrier'),
+      p_tracking: field('tracking')
+    });
+    if (e) error = e.message;
+    else notice = `${reference}: tracking saved.`;
+  } else if (field('action') === 'delivered') {
+    const { error: e } = await supabase.rpc('shop_mark_delivered', { p_reference: reference });
+    if (e) error = e.message;
+    else notice = `${reference} is marked delivered.`;
   } else if (field('action') === 'cancel') {
     const { error: e } = await supabase.rpc('shop_cancel_order', {
       p_reference: reference,
@@ -72,9 +122,15 @@ const { data, error: listError } = await supabase.rpc('shop_orders_admin', {
 });
 if (listError) error = listError.message;
 const rows = (data as Row[] | null) ?? [];
+const { data: handoffData } = await supabase.rpc('shop_handoffs');
+const handoffs = handoffData as Handoffs | null;
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
 const one = find && rows.length === 1 ? rows[0] : undefined;
+const fulfilment = one
+  ? ((await supabase.rpc('shop_order_fulfilment', { p_reference: one.reference }))
+      .data as Fulfilment | null)
+  : null;
 const address = (a: Record<string, string>) =>
   ['name', 'line1', 'line2', 'town', 'province', 'postal_code', 'phone']
     .map((k) => a[k])
@@ -98,6 +154,38 @@ const address = (a: Record<string, string>) =>
     provider; mark EFT and purchase-order payments here once the money is in the bank.
     <a href="/shop/quotes/">Quotes →</a>
   </p>
+  {handoffs && (
+    <section class="handoff" aria-labelledby="handoff-title">
+      <h2 id="handoff-title">Hand off to the partner</h2>
+      <p>
+        {handoffs.waiting === 1 ? '1 paid order waits' : `${handoffs.waiting} paid orders wait`} to
+        be sent{handoffs.partner ? ` to ${handoffs.partner}` : ''}.
+        {handoffs.no_address > 0 &&
+          ` ${handoffs.no_address} paid without an address (keep time over) can't be sent.`}
+      </p>
+      {handoffs.waiting > 0 && (
+        <form method="post" class="act">
+          <input type="hidden" name="action" value="handoff" />
+          <button type="submit">Hand off {handoffs.waiting} paid orders</button>
+        </form>
+      )}
+      {handoffs.batches.length > 0 && (
+        <ul class="batches">
+          {handoffs.batches.map((b) => (
+            <li>
+              {when(b.created_at)} · {b.orders} orders{b.partner ? ` to ${b.partner}` : ''} ·{' '}
+              {b.shipped} on the way · {b.delivered} delivered ·{' '}
+              <a href={`/shop/handoff/csv/?id=${b.id}`} download>
+                Download the CSV
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p>The CSV holds delivery addresses: send it only to the partner.</p>
+    </section>
+  )}
+
   <form method="get" class="find">
     <label>
       Reference
@@ -140,7 +228,53 @@ const address = (a: Record<string, string>) =>
         <dd>{centsToRand(one.total_cents)}</dd>
         <dt>Delivery address</dt>
         <dd class="address">{one.ship_to ? address(one.ship_to) : 'Cleared (keep time over)'}</dd>
+        {fulfilment && (
+          <>
+            <dt>Delivery</dt>
+            <dd>
+              {STAGE[fulfilment.stage]}
+              {fulfilment.handed_off_at && ` · handed off ${when(fulfilment.handed_off_at)}`}
+              {fulfilment.tracking_number &&
+                ` · ${fulfilment.carrier ?? ''} ${fulfilment.tracking_number}`}
+              {fulfilment.delivered_at && ` · delivered ${when(fulfilment.delivered_at)}`}
+            </dd>
+          </>
+        )}
       </dl>
+      {fulfilment && (fulfilment.stage === 'with_partner' || fulfilment.stage === 'on_the_way') && (
+        <form method="post" class="act">
+          <input type="hidden" name="action" value="tracking" />
+          <input type="hidden" name="reference" value={one.reference} />
+          <label>
+            Carrier
+            <input
+              name="carrier"
+              minlength="2"
+              maxlength="40"
+              required
+              value={fulfilment.carrier ?? ''}
+            />
+          </label>
+          <label>
+            Tracking number
+            <input
+              name="tracking"
+              minlength="4"
+              maxlength="40"
+              required
+              value={fulfilment.tracking_number ?? ''}
+            />
+          </label>
+          <button type="submit">Save tracking</button>
+        </form>
+      )}
+      {fulfilment?.stage === 'on_the_way' && (
+        <form method="post" class="act">
+          <input type="hidden" name="action" value="delivered" />
+          <input type="hidden" name="reference" value={one.reference} />
+          <button type="submit">Mark delivered</button>
+        </form>
+      )}
       {one.status === 'awaiting_payment' && one.pay_method !== 'card' && (
         <form method="post" class="act">
           <input type="hidden" name="action" value="paid" />
@@ -218,6 +352,17 @@ const address = (a: Record<string, string>) =>
     gap: 0.5rem 1rem;
     align-items: end;
     margin-bottom: 1rem;
+  }
+
+  .handoff {
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .batches {
+    padding-left: 1.25rem;
   }
 
   .one {
