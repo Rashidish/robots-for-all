@@ -65,6 +65,11 @@
     shareHref?: string;
     /** A remote build challenge's team hand-in screen (SUB-4d2, /remote-build/#t=<team>). */
     team?: boolean;
+    /**
+     * Photos in a learner's own hand-ins are switched off (MOD-g4aj): a lesson's page already
+     * asks for none and sets this when the lesson had photos; a school task drops its own.
+     */
+    photosOff?: boolean;
   }
   let {
     labels,
@@ -78,7 +83,8 @@
     labKey,
     labHref = '/electronics/lab/',
     shareHref,
-    team = false
+    team = false,
+    photosOff = false
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
@@ -113,7 +119,7 @@
           notes: current.evidence.notes,
           answer_sheet: current.evidence.answer_sheet,
           photos:
-            current.evidence.photos && current.evidence.photos.max > 0
+            !photosOff && current.evidence.photos && current.evidence.photos.max > 0
               ? {
                   min: current.evidence.photos.min,
                   max: current.evidence.photos.max,
@@ -125,6 +131,10 @@
               : null
         }
       : lessonEvidence
+  );
+  /** The photos this hand-in would have asked for, had they not been switched off (MOD-g4aj). */
+  const photosDropped = $derived(
+    photosOff && (task ? (current?.evidence.photos?.max ?? 0) > 0 : !team)
   );
   const stateNow = $derived(current ? taskState(current, Date.now()) : null);
   const closed = $derived(task && (stateNow === 'checked' || stateNow === 'closed'));
@@ -741,6 +751,9 @@
             ? t('submit_need_photos').replace('{n}', String(evidence.photos.min))
             : t('submit_optional')}
         </li>
+      {/if}
+      {#if photosDropped}
+        <li>{t('submit_photos_off')}</li>
       {/if}
       {#if evidence.notes !== 'off'}
         <li>{t('submit_notes')} · {t(`submit_${evidence.notes}`)}</li>

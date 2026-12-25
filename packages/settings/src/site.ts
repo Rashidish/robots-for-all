@@ -236,7 +236,12 @@ export const FEATURES = [
   // Modules MOD-g4ai (§5.8): moderation by people (assessment ASM-6c1, ASM-6c2), a sub-switch of
   // formal assessment, on, read for the platform, a kind and the school. Off, no new moderation is
   // started and no new moderator link is made; open moderations and links already given carry on.
-  'school_moderation'
+  'school_moderation',
+  // Modules MOD-g4aj (§5.8): photos in a learner's own hand-ins (a lesson's or a school task's,
+  // submissions §3.2), a sub-switch of submissions, on, read for the platform, a kind and the
+  // learner's school or club. Off, the hand-in asks for no photos and the database takes none;
+  // Collect, remote builds and event hand-ins keep their own photos.
+  'submission_photos'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

@@ -90,6 +90,8 @@ export const SUB_HELP: Record<string, string> = {
     'Try at home pages for families, /home/<lesson>/ (MOD-g4j). Off, the pages say so, their links go and the server takes no Home builder tick; ticks and parent badges already given stay.',
   'submissions.collect':
     "Collect mode, a teacher handing in the class's builds from one phone (/collect/, MOD-g4l). Off for the platform, a kind, a school or a class, the database refuses new Collect hand-ins; learners still hand in their own work, and hand-ins already collected stay.",
+  'submissions.photos':
+    "Photos in a learner's own hand-ins, a lesson's or a school task's (submissions §3.2, MOD-g4aj), read for the platform, a kind and the learner's school or club. Off, the hand-in screen asks for no photos and says so, and the database takes no new photo in those hand-ins; photos already handed in stay, and Collect, remote builds and event hand-ins keep their own photos.",
   'teacher_courses.sace_points':
     'SACE PD points for teacher courses (teacher PD PD-9, MOD-g4r), read for the platform. Off, the course page takes no new SACE number, the database refuses one and the monthly SACE export gives no rows; numbers already saved stay, and teachers can still remove theirs.',
   'impact_reports.public_page':
