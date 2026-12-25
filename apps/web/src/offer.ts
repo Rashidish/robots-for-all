@@ -8,8 +8,8 @@ import type { IconName } from './brand-icons';
 export type OfferTint = 't-courses' | 't-schools' | 't-sea' | 't-gold' | 't-clubs' | 't-junior';
 
 export interface OfferPackage {
-  /** OP-1 to OP-5, as in the spec. */
-  id: 'op1' | 'op2' | 'op3' | 'op4' | 'op5';
+  /** OP-1 to OP-5 in the spec: club (OP-1), teachers, funder, fair, cyber (OP-5). */
+  id: 'club' | 'teachers' | 'funder' | 'fair' | 'cyber';
   icon: IconName;
   tint: OfferTint;
   /** Shown with a Planned chip until it can be given to organisations. */
@@ -22,9 +22,9 @@ export type OfferTier = (typeof OFFER_TIERS)[number];
 
 /** The outcome packages, the signature package first (§4, §5). */
 export const OFFER_PACKAGES: readonly OfferPackage[] = [
-  { id: 'op5', icon: 'cyber', tint: 't-gold', planned: true },
-  { id: 'op1', icon: 'build', tint: 't-schools', planned: false },
-  { id: 'op2', icon: 'teacher', tint: 't-courses', planned: false },
-  { id: 'op3', icon: 'foundation', tint: 't-clubs', planned: false },
-  { id: 'op4', icon: 'events', tint: 't-sea', planned: false }
+  { id: 'cyber', icon: 'cyber', tint: 't-gold', planned: true },
+  { id: 'club', icon: 'build', tint: 't-schools', planned: false },
+  { id: 'teachers', icon: 'teacher', tint: 't-courses', planned: false },
+  { id: 'funder', icon: 'foundation', tint: 't-clubs', planned: false },
+  { id: 'fair', icon: 'events', tint: 't-sea', planned: false }
 ];
