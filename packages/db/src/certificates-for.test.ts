@@ -128,3 +128,47 @@ describe('certificates as a module (migration 0182, modules MOD-14, MOD-15)', ()
     expect((await forAward(PARENT)).map((r) => r.badge_id)).toEqual(['first-build']);
   });
 });
+
+describe('names on certificates as a sub-switch (migration 0452, modules MOD-g4ad)', () => {
+  it('prints without the name while names are off, for the platform or the school, and keeps it', async () => {
+    await t.service(`select public.set_certificate_name($1, $2, $3, 1, '1.0')`, [
+      learner,
+      PARENT,
+      NAME
+    ]);
+    await t.owner(
+      `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,
+      [cls, learner]
+    );
+    const named = async () => (await forAward(PARENT))[0]?.certificate_name ?? null;
+    expect(await named()).not.toBeNull();
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('certificates.names', 'platform', false, 'Names paused for testing')`
+    );
+    // The certificate still prints, with the blank name line.
+    expect((await forAward(PARENT)).map((r) => r.badge_id)).toEqual(['first-build']);
+    expect(await named()).toBeNull();
+    await t.owner(`delete from public.module_sub_values where sub = 'certificates.names'`);
+    expect([...((await named()) ?? [])]).toEqual([1, 2, 3]);
+    // Off for this school only.
+    const { org } = await one(
+      t.owner<{ org: string }>(`select organisation_id as org from public.classes where id = $1`, [
+        cls
+      ])
+    );
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, organisation_id, is_on, reason)
+       values ('certificates.names', 'organisation', $1, false, 'This school prints without names')`,
+      [org]
+    );
+    expect(await named()).toBeNull();
+    // The stored name is kept.
+    expect(
+      await t.owner<{ kept: boolean }>(
+        `select certificate_name is not null as kept from public.learners where id = $1`,
+        [learner]
+      )
+    ).toEqual([{ kept: true }]);
+  });
+});

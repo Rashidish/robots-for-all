@@ -20,6 +20,7 @@
   } from '../account/children';
   import { AccountError } from '../account/client';
   import { saveFile } from '../account/download';
+  import { badgeSwitchOn } from '../account/badge-switches';
   import { learnAs } from '../learner/learn-as';
   import GenderField from './GenderField.svelte';
   import AgeBandField from './AgeBandField.svelte';
@@ -111,6 +112,9 @@
   // The certificate name (FR-20 to FR-22): typed here, sent only to the certificate service,
   // never read back. We only learn whether one is stored.
   let hasName = $state<Record<string, boolean>>({});
+  // MOD-g4ad: names on certificates are a sub-switch (site switch cert_names); off, prints carry
+  // a blank name line and this says so; the name can still be added, replaced or removed.
+  const namesOn = badgeSwitchOn('cert-names');
   let nameDraft = $state<Record<string, string>>({});
   let nameConsent = $state<Record<string, boolean>>({});
   // Consent control (e), the AI helper (M6 FR-6): off by default; on only with this notice.
@@ -785,6 +789,9 @@
             </strong>
           </summary>
           <p class="muted">{t('children_name_about')}</p>
+          {#if !namesOn}
+            <p class="muted" data-testid="children-name-off">{t('children_name_off')}</p>
+          {/if}
           <form onsubmit={(e) => saveName(e, child)}>
             <label for={`name-${child.id}`}>
               {hasName[child.id] ? t('children_name_replace') : t('children_name_label')}
