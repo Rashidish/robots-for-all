@@ -76,6 +76,10 @@ export const canSeeNarrations = (mine: readonly Role[]): boolean =>
 export const canSeeFunders = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'fundraising') || hasRole(mine, 'owner');
 
+/** Growth engine drafts (GE-a1): owners, fundraising and communications. */
+export const canSeeGrowth = (mine: readonly Role[]): boolean =>
+  canSeeFunders(mine) || hasRole(mine, 'communications');
+
 /** Owners and super admins see the roles screen and the audit log. */
 export const canManagePeople = (mine: readonly Role[]): boolean => hasRole(mine, 'owner');
 
