@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  hostBlock,
   centsFrom,
   dbCall,
   emptyTypeForm,
@@ -183,5 +184,26 @@ describe('refunds, transfers and the payout statement (EV-45, EV-49)', () => {
   it('offers 1 to the seats still held', () => {
     expect(seatChoices(3)).toEqual([1, 2, 3]);
     expect(seatChoices(0)).toEqual([]);
+  });
+});
+
+describe('hostBlock (EV-PAY-c1)', () => {
+  const setup = {
+    charge_block: 'link your payment account first',
+    hosts: [
+      {
+        id: 'lead',
+        name: 'Robot League SA',
+        lead: true,
+        charge_block: 'link your payment account first'
+      },
+      { id: 'co', name: 'Maker Trust', lead: false, charge_block: null }
+    ]
+  };
+  it('a co-host’s own block for its types; the lead host’s otherwise', () => {
+    expect(hostBlock(setup, 'co')).toBeNull();
+    expect(hostBlock(setup, '')).toBe('link your payment account first');
+    expect(hostBlock(setup, 'lead')).toBe('link your payment account first');
+    expect(hostBlock({ charge_block: null }, 'co')).toBeNull();
   });
 });

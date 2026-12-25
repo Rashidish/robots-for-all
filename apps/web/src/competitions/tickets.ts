@@ -25,6 +25,25 @@ export interface TicketType {
   on_sale: boolean;
   /** A Follow ticket: for following the event from home, never entry (EV-FO-b3c). */
   follow?: boolean;
+  /** The co-host it belongs to, null for the lead host (EV-PAY-c1, migration 0472). */
+  host?: string | null;
+}
+
+/** A host a ticket type can belong to, and why it can't charge (null: it can). */
+export interface TicketHost {
+  id: string;
+  name: string;
+  lead: boolean;
+  charge_block: string | null;
+}
+
+/** Why the chosen host can't charge: the lead host's block unless a co-host is chosen. */
+export function hostBlock(
+  setup: Pick<TicketSetup, 'charge_block' | 'hosts'>,
+  host: string
+): string | null {
+  const h = (setup.hosts ?? []).find((x) => x.id === host && !x.lead);
+  return h ? h.charge_block : setup.charge_block;
 }
 
 export interface TicketSetup {
@@ -40,6 +59,8 @@ export interface TicketSetup {
   follow_on?: boolean;
   /** Following needs a Follow ticket (EV-FO-b3c, migration 0388). */
   follow_ticket?: boolean;
+  /** The lead host and each joined co-host (EV-PAY-c1, migration 0472). */
+  hosts?: TicketHost[];
 }
 
 export interface TicketOrder {

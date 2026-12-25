@@ -9798,5 +9798,7 @@
   "account_pay_linked": "Payment account linked.",
   "account_pay_error": "That didn't work:",
   "account_pay_sign_in": "Sign in again to link an account.",
-  "account_pay_no_providers": "No payment provider is open to your organisation yet."
+  "account_pay_no_providers": "No payment provider is open to your organisation yet.",
+  "comp_tkt_host": "Whose tickets",
+  "comp_tkt_host_about": "Each ticket type belongs to one host, chosen now: its money goes only to that host's own payment account. Share money between hosts outside the app."
 }

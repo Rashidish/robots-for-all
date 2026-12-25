@@ -15,6 +15,7 @@
     centsFrom,
     emptyTypeForm,
     formFromType,
+    hostBlock,
     rand,
     type TicketOrder,
     type TicketSetup,
@@ -45,6 +46,15 @@
   let busy = $state(false);
   let give = $state({ type: '', seats: '1', name: '', email: '', sponsored: false });
   let hostFee = $state('');
+  // EV-PAY-c1: on a co-hosted event, whose tickets a new type is ('' is the lead host).
+  let host = $state('');
+  const cohosted = $derived((setup?.hosts ?? []).length > 1);
+  const hostName = (h: string | null) =>
+    (setup?.hosts ?? []).find((x) => (h === null ? x.lead : x.id === h))?.name ?? '';
+  // A type being edited keeps its host, so its own host's block applies.
+  const editBlock = $derived(
+    setup ? hostBlock(setup, setup.types.find((x) => x.id === form.id)?.host ?? '') : null
+  );
 
   async function saveHostFee() {
     const cents = centsFrom(hostFee === '' ? '0' : hostFee);
@@ -106,7 +116,8 @@
       const saved = await client.rpc<string>('save_ticket_type', {
         p_comp: id,
         p_id: form.id,
-        p: typePayload(form)
+        // EV-73: a new type's host, chosen once (the lead host when none is chosen).
+        p: { ...typePayload(form), ...(form.id === null && host ? { host } : {}) }
       });
       if (form.follow !== was)
         await client.rpc('set_follow_ticket', { p_type: saved ?? form.id, p_follow: form.follow });
@@ -218,6 +229,7 @@
         {#each setup.types as x (x.id)}
           <li class="card">
             <strong>{x.name}</strong> · {priceText(x)}
+            {#if cohosted}· {hostName(x.host ?? null)}{/if}
             {#if x.follow}· <em>{t('comp_tkt_follow_type')}</em>{/if}
             <br />
             {t('comp_tkt_left')}: {x.left} / {x.capacity}
@@ -274,11 +286,25 @@
         {t('comp_tkt_name')}
         <input bind:value={form.name} maxlength="60" required />
       </label>
+      {#if cohosted && !editing}
+        <label class="field">
+          {t('comp_tkt_host')}
+          <select bind:value={host}>
+            {#each setup.hosts ?? [] as h (h.id)}
+              <option value={h.lead ? '' : h.id}>{h.name}</option>
+            {/each}
+          </select>
+        </label>
+        <p class="muted">{t('comp_tkt_host_about')}</p>
+        {#if hostBlock(setup, host) && hostBlock(setup, host) !== setup.charge_block}
+          <p class="muted">{t('comp_tkt_free_only')} <em>{hostBlock(setup, host)}</em></p>
+        {/if}
+      {/if}
       <label class="field">
         {t('comp_tkt_kind')}
         <select bind:value={form.kind}>
           <option value="free">{t('comp_tkt_kind_free')}</option>
-          <option value="paid" disabled={setup.charge_block !== null}>
+          <option value="paid" disabled={(editing ? editBlock : hostBlock(setup, host)) !== null}>
             {t('comp_tkt_kind_paid')}
           </option>
           <option value="complimentary">{t('comp_tkt_kind_complimentary')}</option>
