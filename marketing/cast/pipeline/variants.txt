@@ -1,0 +1,22 @@
+male_casualsuit03 navy top=navy bottom=khaki pattern=1
+male_casualsuit03 stone top=stone bottom=charcoal pattern=1
+male_casualsuit06 white top=white bottom=darkdenim
+male_casualsuit06 burgundy top=burgundy bottom=darkdenim
+male_casualsuit06 olive top=olive bottom=keep
+male_casualsuit06 navy top=navy bottom=keep
+female_casualsuit01 burgundy top=burgundy bottom=charcoal
+female_casualsuit01 lilac top=lilac bottom=lightdenim
+female_casualsuit01 white top=white bottom=darkdenim
+female_casualsuit01 plum top=plum bottom=keep
+female_casualsuit01 forest top=forest bottom=keep
+male_casualsuit02 forest top=forest bottom=darkdenim
+male_casualsuit02 grey top=grey bottom=keep
+male_casualsuit04 olive top=olive bottom=keep
+male_casualsuit04 sky top=sky bottom=khaki
+female_casualsuit02 sky top=sky bottom=keep
+female_casualsuit02 mauve top=mauve bottom=keep
+female_casualsuit01 mauve top=mauve bottom=navy
+female_casualsuit01 sky top=sky bottom=keep
+male_casualsuit02 navy top=navy bottom=khaki
+male_casualsuit02 stone top=stone bottom=charcoal
+male_casualsuit04 charcoal top=charcoal bottom=keep
