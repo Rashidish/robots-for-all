@@ -339,6 +339,8 @@ export const MODULES: readonly ModuleDef[] = [
   m({ id: 'event_table_plan', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-SF-f: the judging-hall rule (EV-92, migration 0441).
   m({ id: 'event_hall_rule', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
+  // EV-VA-a: voice announcements on the big screen (EV-94, migration 0459).
+  m({ id: 'event_voice', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-k3b: the volunteer shifts block (migration 0297).
   m({ id: 'event_shifts', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-k3c: the feedback survey block (migration 0298).

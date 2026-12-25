@@ -73,6 +73,10 @@
   let dayName = $state('');
   // EV-ME-a: how many teams before theirs count as on deck in learners' My event (EV-83).
   let onDeck = $state(3);
+  // EV-VA-a (EV-94, migration 0459): the big screen's voice call-outs, while the module is on.
+  let callouts = $state<{ on: boolean; muted: boolean; onDeck: boolean; next: boolean } | null>(
+    null
+  );
   // EV-ME-c1: the day-before notice to the team's adults (minutes before the team's first run).
   let arriveMins = $state(30);
   let inspectMins = $state<number | null>(null);
@@ -108,6 +112,22 @@
           .catch(() => {
             // Not shown yet (event day off): the fields stay as typed.
           });
+      if (fresh.organiser)
+        void client
+          .rpc<{ on: boolean; muted: boolean; moments: string[] } | null>('event_voice', {
+            p_comp: id
+          })
+          .then((v) => {
+            callouts = v?.on
+              ? {
+                  on: true,
+                  muted: v.muted,
+                  onDeck: v.moments.includes('on_deck'),
+                  next: v.moments.includes('next')
+                }
+              : null;
+          })
+          .catch(() => undefined);
       if (fresh.organiser)
         void client
           .rpc<number | null>('event_on_deck_teams', { p_comp: id })
@@ -497,6 +517,42 @@
           </label>
           <button type="submit" disabled={busy}>{t('comp_on_deck_save')}</button>
         </form>
+        {#if callouts}
+          <form
+            data-testid="voice-callouts"
+            aria-labelledby="va-title"
+            onsubmit={(e) => {
+              e.preventDefault();
+              const c = callouts;
+              if (!c) return;
+              void run(
+                () =>
+                  client.rpc('set_event_voice', {
+                    p_comp: id,
+                    p_muted: c.muted,
+                    p_moments: [...(c.onDeck ? ['on_deck'] : []), ...(c.next ? ['next'] : [])]
+                  }),
+                t('comp_va_saved')
+              );
+            }}
+          >
+            <h3 id="va-title">{t('comp_va_title')}</h3>
+            <p>{t('comp_va_about')}</p>
+            <label class="check">
+              <input type="checkbox" bind:checked={callouts.muted} />
+              {t('comp_va_muted')}
+            </label>
+            <label class="check">
+              <input type="checkbox" bind:checked={callouts.next} disabled={callouts.muted} />
+              {t('comp_va_next')}
+            </label>
+            <label class="check">
+              <input type="checkbox" bind:checked={callouts.onDeck} disabled={callouts.muted} />
+              {t('comp_va_on_deck')}
+            </label>
+            <button type="submit" disabled={busy}>{t('comp_va_save')}</button>
+          </form>
+        {/if}
         <form
           data-testid="day-before"
           onsubmit={(e) => {

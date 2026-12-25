@@ -114,6 +114,7 @@
     "machines.md": "public",
     "modules.md": "public",
     "newsletter.md": "public",
+    "outcome-packages.md": "private",
     "paper-use.md": "public",
     "parent-engagement.md": "public",
     "pilot-interest.md": "public",
@@ -368,6 +369,7 @@
       "0456": "public",
       "0457": "public",
       "0458": "public",
+      "0459": "public",
       "0460": "public",
       "0462": "public"
     }
