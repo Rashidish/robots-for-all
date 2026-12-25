@@ -3,11 +3,16 @@ import {
   byDay,
   clock,
   emptySessionForm,
+  emptySlotsForm,
   formFromSession,
   nowAndNext,
   seatsLeft,
   sessionPayload,
   sessionProblems,
+  slotCount,
+  type SlotsForm,
+  slotsPayload,
+  slotsProblems,
   speakerList,
   streamOk,
   ticketChoices,
@@ -142,5 +147,62 @@ describe('Now and next (EV-k2b)', () => {
     expect(v.now.map((s) => s.id)).toEqual(['a', 'b']);
     expect(v.next.map((s) => s.id)).toEqual(['c', 'd']);
     expect(nowAndNext(list, Date.parse(at(13, 30)))).toEqual({ now: [], next: [] });
+  });
+});
+
+describe('slots in one go (EV-93, EV-SF-g2b)', () => {
+  const form = (over: Partial<SlotsForm> = {}): SlotsForm => ({
+    ...emptySlotsForm('Interview', 'Public viewing', '2027-03-06'),
+    starts: '09:00',
+    ends: '10:00',
+    viewingStarts: '12:00',
+    viewingEnds: '14:00',
+    ...over
+  });
+
+  it('opens with 10-minute slots of one seat and the viewing', () => {
+    const f = emptySlotsForm('Interview', 'Public viewing');
+    expect([f.minutes, f.seats, f.gap, f.viewing]).toEqual(['10', '1', '0', true]);
+  });
+
+  it('counts the slots as the database does', () => {
+    expect(slotCount(form())).toBe(6);
+    expect(slotCount(form({ ends: '09:55' }))).toBe(5);
+    expect(slotCount(form({ minutes: '15', gap: '5' }))).toBe(3);
+    expect(slotCount(form({ ends: '09:05' }))).toBe(0);
+    expect(slotCount(form({ starts: '' }))).toBe(0);
+  });
+
+  it('checks the form on the phone first', () => {
+    expect(slotsProblems(form())).toEqual([]);
+    expect(slotsProblems(form({ title: 'X' }))).toContain('comp_prog_slots_problem_title');
+    expect(slotsProblems(form({ minutes: '3' }))).toContain('comp_prog_slots_problem_minutes');
+    expect(slotsProblems(form({ gap: '40' }))).toContain('comp_prog_slots_problem_gap');
+    expect(slotsProblems(form({ ends: '09:05' }))).toEqual(['comp_prog_slots_problem_none']);
+    expect(slotsProblems(form({ ends: '08:00' }))).toEqual(['comp_prog_problem_order']);
+    expect(slotsProblems(form({ starts: '07:00', ends: '18:00', minutes: '5' }))).toEqual([
+      'comp_prog_slots_problem_many'
+    ]);
+    expect(slotsProblems(form({ viewingEnds: '' }))).toEqual(['comp_prog_slots_problem_viewing']);
+    expect(slotsProblems(form({ viewing: false, viewingEnds: '' }))).toEqual([]);
+  });
+
+  it('sends the times in South Africa and the viewing on the same day', () => {
+    expect(slotsPayload(form({ seats: '', room: 'r1' }))).toEqual({
+      title: 'Interview',
+      starts_at: '2027-03-06T09:00:00+02:00',
+      ends_at: '2027-03-06T10:00:00+02:00',
+      minutes: 10,
+      gap: 0,
+      seats: null,
+      room: 'r1',
+      viewing: {
+        title: 'Public viewing',
+        starts_at: '2027-03-06T12:00:00+02:00',
+        ends_at: '2027-03-06T14:00:00+02:00',
+        room: null
+      }
+    });
+    expect(slotsPayload(form({ viewing: false })).viewing).toBeNull();
   });
 });

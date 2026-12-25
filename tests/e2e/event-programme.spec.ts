@@ -208,3 +208,49 @@ test('the big screen shows Now and next from the programme', async ({ page }) =>
     '10:40–11:10 · Robot clinic'
   );
 });
+
+test('the organiser makes interview slots and the public viewing in one go (EV-93)', async ({
+  page
+}) => {
+  await signIn(page);
+  const calls = mock(page, true, (fn) => (fn === 'make_event_slots' ? 7 : null));
+  await page.goto(`/competitions/programme/?c=${ID}`);
+  const form = page.getByRole('form', { name: 'Slots in one go' });
+  await expect(form).toBeVisible();
+  await expect(form.getByLabel('What each slot is (a number is added)')).toHaveValue('Interview');
+  await expect(form.getByLabel('Minutes per slot')).toHaveValue('10');
+  await expect(form.getByLabel('Seats per slot')).toHaveValue('1');
+
+  await form.getByLabel('Day of the slots').fill('2027-03-06');
+  await form.getByLabel('First slot starts').fill('09:00');
+  await form.getByLabel('Last slot ends by').fill('10:00');
+  await expect(form.getByTestId('slots-fit')).toHaveText('Slots that fit: 6');
+  await form.getByRole('combobox', { name: "Slots' room" }).selectOption({ label: 'Main hall' });
+  await form.getByRole('button', { name: 'Make the slots' }).click();
+  await expect(form.getByText('Choose when the viewing starts and ends.')).toBeVisible();
+  expect(calls.some((c) => c.fn === 'make_event_slots')).toBe(false);
+  await check(page);
+
+  await form.getByLabel('Viewing starts').fill('12:00');
+  await form.getByLabel('Viewing ends').fill('14:00');
+  await form.getByRole('button', { name: 'Make the slots' }).click();
+  await expect(page.getByText('Slots made.')).toBeVisible();
+  expect(calls.find((c) => c.fn === 'make_event_slots')?.body).toEqual({
+    p_comp: ID,
+    p: {
+      title: 'Interview',
+      starts_at: '2027-03-06T09:00:00+02:00',
+      ends_at: '2027-03-06T10:00:00+02:00',
+      minutes: 10,
+      gap: 0,
+      seats: 1,
+      room: 'r1',
+      viewing: {
+        title: 'Public viewing',
+        starts_at: '2027-03-06T12:00:00+02:00',
+        ends_at: '2027-03-06T14:00:00+02:00',
+        room: null
+      }
+    }
+  });
+});

@@ -191,3 +191,105 @@ export function nowAndNext(
   const first = later[0]?.starts_at;
   return { now: on, next: first ? later.filter((s) => s.starts_at === first) : [] };
 }
+
+// --- Slots in one go (EV-93, EV-SF-g2b; migration 0456) ------------------------------------------
+
+/** At most this many slots per go (the database checks the same). */
+export const SLOTS_AT_A_TIME = 60;
+
+/** Interview slots (or any run of same-length sessions) and, optionally, the public viewing. */
+export interface SlotsForm {
+  title: string;
+  day: string;
+  starts: string;
+  ends: string;
+  minutes: string;
+  gap: string;
+  seats: string;
+  room: string;
+  viewing: boolean;
+  viewingTitle: string;
+  viewingStarts: string;
+  viewingEnds: string;
+  viewingRoom: string;
+}
+
+/** The form as it opens: 10-minute slots with one seat each (EV-93), titles in the page's words. */
+export const emptySlotsForm = (title: string, viewingTitle: string, day = ''): SlotsForm => ({
+  title,
+  day,
+  starts: '',
+  ends: '',
+  minutes: '10',
+  gap: '0',
+  seats: '1',
+  room: '',
+  viewing: true,
+  viewingTitle,
+  viewingStarts: '',
+  viewingEnds: '',
+  viewingRoom: ''
+});
+
+const minutesOf = (time: string): number => {
+  const [h, m] = time.split(':').map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+};
+
+/** How many slots fit between the times (0 when the form can't say yet); the database counts the same. */
+export function slotCount(f: SlotsForm): number {
+  const len = Number(f.minutes);
+  const gap = f.gap === '' ? 0 : Number(f.gap);
+  if (!TIME.test(f.starts) || !TIME.test(f.ends) || !Number.isInteger(len) || len < 5) return 0;
+  if (!Number.isInteger(gap) || gap < 0) return 0;
+  const span = minutesOf(f.ends) - minutesOf(f.starts);
+  return span < len ? 0 : Math.floor((span + gap) / (len + gap));
+}
+
+/** What is wrong with the slots form, as label keys (empty when it can be sent). */
+export function slotsProblems(f: SlotsForm): string[] {
+  const out: string[] = [];
+  const title = f.title.trim();
+  if (title.length < 2 || title.length > 90) out.push('comp_prog_slots_problem_title');
+  if (!DAY.test(f.day) || !TIME.test(f.starts) || !TIME.test(f.ends))
+    out.push('comp_prog_problem_time');
+  else if (f.ends <= f.starts) out.push('comp_prog_problem_order');
+  const len = Number(f.minutes);
+  if (!Number.isInteger(len) || len < 5 || len > 60) out.push('comp_prog_slots_problem_minutes');
+  const gap = f.gap === '' ? 0 : Number(f.gap);
+  if (!Number.isInteger(gap) || gap < 0 || gap > 30) out.push('comp_prog_slots_problem_gap');
+  if (f.seats !== '' && !(Number.isInteger(Number(f.seats)) && Number(f.seats) >= 1))
+    out.push('comp_prog_problem_capacity');
+  if (out.length === 0) {
+    const n = slotCount(f);
+    if (n === 0) out.push('comp_prog_slots_problem_none');
+    else if (n > SLOTS_AT_A_TIME) out.push('comp_prog_slots_problem_many');
+  }
+  if (f.viewing) {
+    const vt = f.viewingTitle.trim();
+    if (vt.length < 2 || vt.length > 100) out.push('comp_prog_problem_title');
+    if (!TIME.test(f.viewingStarts) || !TIME.test(f.viewingEnds))
+      out.push('comp_prog_slots_problem_viewing');
+    else if (f.viewingEnds <= f.viewingStarts) out.push('comp_prog_problem_order');
+  }
+  return [...new Set(out)];
+}
+
+/** The slots form as make_event_slots' p argument (the viewing on the same day). */
+export const slotsPayload = (f: SlotsForm) => ({
+  title: f.title.trim(),
+  starts_at: saTime(f.day, f.starts),
+  ends_at: saTime(f.day, f.ends),
+  minutes: Number(f.minutes),
+  gap: f.gap === '' ? 0 : Number(f.gap),
+  seats: f.seats === '' ? null : Number(f.seats),
+  room: f.room || null,
+  viewing: f.viewing
+    ? {
+        title: f.viewingTitle.trim(),
+        starts_at: saTime(f.day, f.viewingStarts),
+        ends_at: saTime(f.day, f.viewingEnds),
+        room: f.viewingRoom || null
+      }
+    : null
+});
