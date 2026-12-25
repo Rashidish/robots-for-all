@@ -48,11 +48,12 @@ BT-D first (owner, safety), then the rest of CI-1 (brand pass), EL-h4 (teachers 
   - [ ] **VO-P2: consent records for cloned voices** (VO-14): written consent per cloned voice in the voice register (the owner's, and native-speaker adults'), withdrawable, files from a withdrawn voice taken down. *(Waits for the planning chat, 2026-12-24: see* Legal questions for the planning chat*.)*
   - [ ] **VO-P3: the pilot set and its scores** (VO-16): five safety notes and one Cyber page per language, a score sheet per native speaker, results in the voice register. *(Waits for the owner's voice sample for English; isiZulu, Sesotho and Afrikaans have no engine that passes VO-13 (ADR-0031): the planning chat to choose human recordings, the home-language provider or training a voice.)*
 
-- [ ] ⏸ **OP-a: outcome packages** (spec `docs/specs/outcome-packages.md`, draft; waits for the owner's review of §6): named module packages in the back office and a *What we offer* page without prices.
+- [ ] ⏸ **OP-a: outcome packages** (spec `docs/specs/outcome-packages.md`, draft v0.2; launch set OP-1, OP-3, OP-5 and partners deliver training decided 2026-12-25; waits for the owner's choice of ladder names, §6): named module packages in the back office and a *What we offer* page without prices.
 
 ## Tell marketing
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
+- 2026-12-25: **Cyber package (owner, planned):** *A cyber-safe school in one term* is part of the 2027 launch and what sets Robots For All apart: lessons, micro:bit lookout activities, parent talks, a teacher module and a family badge, built on the owner's *Stop! Think! Ask!* books. Training days and talks are delivered by partners. May say "Cyber safety for the whole school community, built in" (planned). Don't show the books or name partners yet; no prices.
 
 ## CLAUDE.md changes to log
 

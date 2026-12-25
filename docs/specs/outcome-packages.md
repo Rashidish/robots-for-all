@@ -1,6 +1,6 @@
 # Outcome packages
 
-> **Version:** 0.1 (draft, for the owner's review) · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · class: private (commercial)
+> **Version:** 0.2 (draft) · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · class: private (commercial)
 
 ## 1. Why
 Schools, foundations, sponsors and event organisers don't buy features ("the event builder"); they buy outcomes ("our school runs a robotics club and a science fair in Term 1"). We already have the parts in four kinds (owner brainstorm, 2026-12-25):
@@ -42,12 +42,16 @@ An outcome package bundles modules (modules spec, packages of modules) and servi
 | --- | --- | --- | --- |
 | OP-5 | **A cyber-safe school in one term** (schools, foundations, companies sponsoring schools) | Learners, teachers and parents trained against scams and online risks, with a parent talk and a closing family badge. | Cyber library (the owner's *Stop! Think! Ask!* books, once final), lookout micro:bit activities, the teacher course module, the Lookout talk kit, parent weekly questions, Family Lookout Plan badge; an optional talk by the owner or a trained presenter. |
 
-The owner's experience in cyber security is what makes this one hard to copy. The books must be final (Cyber library) before it is sold.
+The owner's experience in cyber security is what makes this one hard to copy, and it launches in 2027 (owner, 2026-12-25). The books must be final (Cyber library) before it is sold, so finishing them is a launch priority.
+
+## 5a. Owner decisions (2026-12-25)
+1. **Partners deliver training.** Teacher training days and talks (Partner ladder, OP-2, OP-5) are delivered by **partners**, not by Robots For All staff. Partners are verified like coaches, trained on our material, and listed in the back office; their sessions follow our child-safety rules (§7 of CLAUDE.md). How partners are paid and what share we keep is set in the partner agreement (later, with the lawyer).
+2. **The cyber package launches.** *A cyber-safe school in one term* (OP-5) is in the 2027 launch set, alongside OP-1 and OP-3: it is what sets us apart. Finishing the *Stop! Think! Ask!* books and their narration becomes a launch priority (Cyber library), so the package can be sold from the first term.
 
 ## 6. Open questions for the owner
 1. Approve the three ladder names (Starter, Programme, Partner) or choose others.
-2. Which packages to launch with in 2027 (suggested: OP-1 and OP-3, then OP-5 once the books are final).
-3. Whether training days and talks are delivered by us, by verified coaches, or by partners (affects services pricing).
+2. ~~Launch set~~: decided 2026-12-25: OP-1, OP-3 and OP-5.
+3. ~~Who delivers training~~: decided 2026-12-25: partners.
 
 ## 7. Next
 Once approved: add the packages to the back office as named module packages (modules spec), a one-page *What we offer* for organisations without prices, and lines for RaF Marketing. Pricing waits for the lawyer and the size bands.
@@ -57,3 +61,4 @@ Once approved: add the packages to the back office as named module packages (mod
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-25 | First draft from the owner's brainstorm (Education, Tools, Community, Services; sell outcomes, not time) |
+| 0.2 | 2026-12-25 | Owner: partners deliver training days and talks; the cyber package (OP-5) launches in 2027 with OP-1 and OP-3; finishing the books is a launch priority |
