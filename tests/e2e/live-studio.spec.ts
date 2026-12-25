@@ -45,6 +45,7 @@ async function fake(page: Page, calls: Calls) {
   let invited = false;
   let phones: { id: number; name: string; expires_at: string; claimed: boolean; identity: null }[] =
     [];
+  let recording = false;
   await page.route('**/db/rest/v1/**', async (route) => {
     const url = new URL(route.request().url());
     const name = url.pathname.replace('/db/rest/v1/', '').replace('rpc/', '');
@@ -119,6 +120,10 @@ async function fake(page: Page, calls: Calls) {
         );
       case 'live_mics':
         return route.fulfill(json(micOn));
+      case 'live_recording_notice':
+        return route.fulfill(
+          json([{ recording, may_record: true, always: false, may_control: true }])
+        );
       case 'live_admit':
         waiting = false;
         return route.fulfill(json(1));
@@ -161,6 +166,7 @@ async function fake(page: Page, calls: Calls) {
     if (url === '/live/api/end') state.ended = true;
     if (url === '/live/api/uncohost') invited = false;
     if (url === '/live/api/uncam') phones = [];
+    if (url === '/live/api/record') recording = body.on === true;
     if (url === '/live/api/join')
       return route.fulfill({
         status: 403,
@@ -332,6 +338,24 @@ test('the coach reports a problem to the safety team (LS-7c1)', async ({ page })
     p_kind: 'behaviour',
     p_body: 'Rude words in the questions'
   });
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
+
+test('the coach records the session: the red sign and its line on screen (FR-24, FR-27)', async ({
+  page
+}) => {
+  const calls: Calls = [];
+  await fake(page, calls);
+  await page.goto(`/live/studio/?s=${S}`);
+  await expect(page.getByRole('heading', { name: 'Gears help' })).toBeVisible();
+  const line = page.getByText('This session is being recorded. Only the coach is recorded.');
+  await expect(line).toHaveCount(0);
+  await page.getByRole('button', { name: 'Start recording' }).click();
+  await expect(line).toBeVisible();
+  expect(calls.find((c) => c.url === '/live/api/record')?.body).toEqual({ session: S, on: true });
+  await page.getByRole('button', { name: 'Stop recording' }).click();
+  await expect(line).toHaveCount(0);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });

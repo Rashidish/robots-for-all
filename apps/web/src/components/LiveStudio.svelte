@@ -23,6 +23,8 @@
   } from '../live/layout';
   import { whoEnters } from '../competitions/entrant';
   import LiveReport from './LiveReport.svelte';
+  import LiveRecording from './LiveRecording.svelte';
+  import { recordingNotice, setRecording, type RecordingNotice } from '../live/recording';
   import {
     CODE_CHANNEL,
     CODE_TOPIC,
@@ -184,9 +186,32 @@
     phase = 'list';
   }
 
+  // The recording sign and button (LS-REC3, FR-24, FR-27).
+  let recNotice = $state<RecordingNotice | null>(null);
+  let recBusy = $state(false);
+
+  async function loadNotice() {
+    if (!token || !sessionId) return;
+    const n = await recordingNotice(fetch, token, sessionId);
+    if (!n.ok) return;
+    const started = n.value?.recording && !recNotice?.recording;
+    recNotice = n.value;
+    if (started) recorder.fresh();
+  }
+
+  async function toggleRecording(on: boolean) {
+    if (!token || !sessionId) return;
+    recBusy = true;
+    const r = await setRecording(fetch, token, sessionId, on);
+    if (!r.ok) news = t('live_recording_failed');
+    await loadNotice();
+    recBusy = false;
+  }
+
   async function refresh() {
     if (!token || !sessionId) return;
     recorder.poke();
+    void loadNotice();
     const [s, p, h, q, m, c] = await Promise.all([
       studioState(fetch, token, sessionId),
       loadPeople(fetch, token, sessionId),
@@ -798,6 +823,12 @@
             .replace('{rate}', String(meter.per30))}
         </p>
       {/if}
+      <LiveRecording
+        {labels}
+        notice={recNotice}
+        busy={recBusy}
+        onToggle={(on) => void toggleRecording(on)}
+      />
       {#if news}<p class="news" role="status">{news}</p>{/if}
       {#if message}<p class="note">{message}</p>{/if}
     </header>

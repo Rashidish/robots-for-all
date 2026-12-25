@@ -16,6 +16,8 @@ export interface CodeRecorder {
   offer(m: RecordedCode): void;
   /** The studio's refresh: tries again once the wait is over, never sooner. */
   poke(): void;
+  /** A recording just started (LS-REC3): send the program now, whatever the wait. */
+  fresh(): void;
 }
 
 export const RECORD_EVERY_MS = 2000;
@@ -81,6 +83,11 @@ export function codeRecorder(
     },
     poke() {
       void flush(false);
+    },
+    fresh() {
+      next = 0;
+      if (latest) pending = true;
+      void flush(true);
     }
   };
 }

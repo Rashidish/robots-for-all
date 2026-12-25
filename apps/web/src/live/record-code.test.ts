@@ -63,4 +63,15 @@ describe('the shared code in a recording (FR-26)', () => {
     await tick();
     expect(sent).toHaveLength(2);
   });
+
+  it('a recording that just started gets the program at once (LS-REC3)', async () => {
+    let recording = false;
+    const { rec, sent } = setup(() => recording);
+    rec.offer(code('a'));
+    await tick();
+    recording = true;
+    rec.fresh();
+    await tick();
+    expect(sent).toHaveLength(2);
+  });
 });
