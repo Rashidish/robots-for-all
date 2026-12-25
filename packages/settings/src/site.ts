@@ -212,7 +212,11 @@ export const FEATURES = [
   // a sub-switch of the community projects module, on, read for the platform. Off, a project's
   // page has no 🙂 button and the database takes no new or changed reaction; reactions and
   // counts already given stay.
-  'project_reactions'
+  'project_reactions',
+  // Modules MOD-g4ad (§5.8): names on certificates (M5 FR-20 to FR-23), a sub-switch of the
+  // certificates module, on, read for the platform, a kind and the learner's school. Off, badge
+  // certificates, cards and the named poster print with a blank name line; the stored name stays.
+  'cert_names'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

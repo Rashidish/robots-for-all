@@ -3,7 +3,8 @@
 // engagement, with the weekly question (MOD-g4i) and Try at home (MOD-g4j). The page carries each
 // as a data attribute; a switch is on unless the page says it is off. Collect mode (MOD-g4l), a
 // sub-switch of submissions, and the SA-SAMS sheet (MOD-g4p), a
-// sub-switch of formal assessment, ride the same way, as do Parent badges (MOD-g4aa).
+// sub-switch of formal assessment, ride the same way, as do Parent badges (MOD-g4aa)
+// and names on certificates (MOD-g4ad).
 
 export type BadgeSwitch =
   | 'badge-wall'
@@ -14,7 +15,8 @@ export type BadgeSwitch =
   | 'try-at-home'
   | 'collect'
   | 'sa-sams'
-  | 'parent-badges';
+  | 'parent-badges'
+  | 'cert-names';
 
 export const badgeSwitchOn = (name: BadgeSwitch): boolean =>
   typeof document === 'undefined' || document.querySelector(`[data-${name}="off"]`) === null;
