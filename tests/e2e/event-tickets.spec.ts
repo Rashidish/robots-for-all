@@ -2,7 +2,8 @@
 // wait for the database's say-so (the reason shows and Paid can't be chosen); a ticket type is
 // checked on the phone before it is saved; an invoice booking is marked paid. The database checks
 // every rule again (packages/db tests). EV-FO-b3c (migration 0388): a free ticket type saved as a
-// Follow ticket, and following the event switched to need one.
+// Follow ticket, and following the event switched to need one. EV-PAY-a (migration 0470): an outside
+// organiser's event has the host's own booking fee instead of who pays ours.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -59,7 +60,7 @@ const order = {
   expired: false
 };
 
-function mock(page: Page, block: string | null, follow = false) {
+function mock(page: Page, block: string | null, follow = false, official = true) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   let paid = false;
   void page.route('**/db/**', async (route: Route) => {
@@ -71,7 +72,8 @@ function mock(page: Page, block: string | null, follow = false) {
       fn === 'event_ticket_setup'
         ? {
             name: 'Rhino Run',
-            official: true,
+            official,
+            host_fee_cents: 0,
             types: block ? [] : [type],
             charge_block: block,
             fee_paid_by: 'buyer',
@@ -165,4 +167,26 @@ test('a Follow ticket is saved and following is switched to need one', async ({ 
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test('an outside organiser adds its own booking fee; ours is never asked for', async ({ page }) => {
+  await signedIn(page);
+  const calls = mock(page, null, false, false);
+  await page.goto(`/competitions/tickets/?c=${ID}`);
+  await expect(page.getByRole('heading', { name: 'Rhino Run' })).toBeVisible();
+  await expect(page.getByLabel('Who pays the booking fee')).toHaveCount(0);
+  await page.getByLabel('Your own booking fee per paid ticket (R)').fill('900');
+  await page.getByRole('button', { name: 'Save the booking fee' }).click();
+  await expect(page.getByRole('alert')).toContainText('R0 to R500');
+  await page.getByLabel('Your own booking fee per paid ticket (R)').fill('7.50');
+  await page.getByRole('button', { name: 'Save the booking fee' }).click();
+  await expect(page.getByRole('status')).toContainText('Saved.');
+  expect(calls.find((c) => c.fn === 'set_host_booking_fee')?.body).toEqual({
+    p_comp: ID,
+    p_cents: 750
+  });
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations).toEqual([]);
 });

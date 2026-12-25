@@ -1,7 +1,8 @@
 ---
-// Competitions → Event tickets (event builder EV-42, EV-46, EV-48; migrations 0284, 0285).
-// Owners set the booking fee per kind of organiser and link an outside organiser's own payment
-// account (the money for their events goes there, never to us); competition managers let one of
+// Competitions → Event tickets (event builder EV-42, EV-46, EV-48, EV-77; migrations 0284, 0285,
+// 0470). Owners set the booking fee on our own events, switch each payment provider on or off (for
+// the platform and per kind of organiser) and link an outside organiser's own payment account (the
+// money for their events goes there, never to us, never split); competition managers let one of
 // our own events charge (our events are free by default). Paid tickets also wait for the legal
 // switches event_payments and event_payments_external (Legal switches page). Every change is in
 // the audit log. Ticket types themselves are set up on the site, on the event's Tickets page.
@@ -22,13 +23,8 @@ const KINDS = [
 
 interface Board {
   fees: { organiser: string; fixed_cents: number; percent_bp: number; updated_at: string }[];
-  accounts: {
-    organisation: string;
-    name: string;
-    provider: string;
-    can_split: boolean;
-    linked_at: string;
-  }[];
+  providers: { id: string; name: string; is_on: boolean; kinds_off: string[] }[];
+  accounts: { organisation: string; name: string; provider: string; linked_at: string }[];
   organisers: { id: string; name: string; kind: string; verified: boolean }[];
   official: { id: string; name: string; status: string; charges_allowed: boolean; types: number }[];
   switches: { event_payments: boolean; event_payments_external: boolean };
@@ -55,9 +51,15 @@ if (Astro.request.method === 'POST') {
   } else if (action === 'account') {
     r = await supabase.rpc('set_organiser_pay_account', {
       p_org: field('organisation'),
-      p_provider: field('provider') || 'test',
+      p_provider: field('provider'),
       p_account: form.get('remove') ? null : field('account'),
-      p_can_split: form.get('can_split') === 'on'
+      p_can_split: false
+    });
+  } else if (action === 'provider') {
+    r = await supabase.rpc('set_payment_provider', {
+      p_id: field('provider'),
+      p_on: form.get('on') === 'on',
+      p_kinds_off: KINDS.map(([k]) => k).filter((k) => form.get(`off_${k}`) === 'on')
     });
   } else if (action === 'charges') {
     r = await supabase.rpc('set_event_charges', {
@@ -98,13 +100,54 @@ const site = 'https://robotsforall.org.za';
         clubs', families' and class events always stay free.
       </p>
 
-      <h2>Booking fees</h2>
+      <h2>Payment providers</h2>
       <p>
-        Per paid ticket: a fixed amount, a percentage of the ticket price, or both. No fee is set
-        until you set one. On an outside organiser's event the fee comes off as a split payment
-        where their provider can split, otherwise it is invoiced to them monthly.
+        Each host takes its own money in its own account at one of these providers; we never split a
+        payment. While a provider is off (for everyone, or for a kind of organiser), hosts with an
+        account there sell free tickets only and no checkout starts with it.
       </p>
-      {KINDS.map(([kind, name]) => (
+      {b.providers.map((p) => (
+        <form method="post" class="settings">
+          <fieldset>
+            <legend>{p.name}</legend>
+            <input type="hidden" name="action" value="provider" />
+            <input type="hidden" name="provider" value={p.id} />
+            <p>
+              Now: {p.is_on ? 'on' : 'off'}
+              {p.is_on &&
+                p.kinds_off.length > 0 &&
+                ` (off for ${KINDS.filter(([k]) => p.kinds_off.includes(k))
+                  .map(([, n]) => n.toLowerCase())
+                  .join(', ')})`}
+            </p>
+            {owner ? (
+              <>
+                <label>
+                  <input type="checkbox" name="on" checked={p.is_on} /> On
+                </label>
+                {KINDS.map(([k, n]) => (
+                  <label>
+                    <input type="checkbox" name={`off_${k}`} checked={p.kinds_off.includes(k)} />{' '}
+                    Off for {n.toLowerCase()}
+                  </label>
+                ))}
+                <button type="submit">Save</button>
+              </>
+            ) : (
+              <p>Only the owner switches payment providers.</p>
+            )}
+          </fieldset>
+        </form>
+      ))}
+
+      <h2>Booking fees on our own events</h2>
+      <p>
+        Per paid ticket on our own events: a fixed amount, a percentage of the ticket price, or
+        both. No fee is set until you set one. On an outside organiser's event we never take a
+        booking fee from the buyer: our service fees go on the host's invoice, and a host may add
+        its own booking fee, which is the host's money.
+      </p>
+      {KINDS.filter(([kind]) => kind === 'official').map(([kind, name]) => (
         <form method="post" class="settings">
           <fieldset>
             <legend>{name}</legend>
@@ -150,9 +193,10 @@ const site = 'https://robotsforall.org.za';
 
       <h2>Organisers' payment accounts</h2>
       <p>
-        An event organiser or foundation sells paid tickets only with its own account at our payment
-        provider linked here: the money goes straight to that account and never to Robots For All.
-        Write the provider's account reference as the provider gives it.
+        An event organiser or foundation sells paid tickets only with its own account at one of the
+        providers above linked here: the whole payment goes straight to that account, never to
+        Robots For All and never split. Write the provider's account reference as the provider gives
+        it.
       </p>
       {b.accounts.length === 0 ? (
         <p>No accounts linked yet.</p>
@@ -160,8 +204,8 @@ const site = 'https://robotsforall.org.za';
         <ul>
           {b.accounts.map((a) => (
             <li>
-              <strong>{a.name}</strong>: {a.provider},{' '}
-              {a.can_split ? 'split payments' : 'fee invoiced monthly'} · linked{' '}
+              <strong>{a.name}</strong>:{' '}
+              {b.providers.find((p) => p.id === a.provider)?.name ?? a.provider} · linked{' '}
               {a.linked_at.slice(0, 10)}
             </li>
           ))}
@@ -188,15 +232,15 @@ const site = 'https://robotsforall.org.za';
               </label>
               <label>
                 Provider
-                <input name="provider" value="test" pattern="[a-z0-9_]{2,30}" required />
+                <select name="provider" required>
+                  {b.providers.map((p) => (
+                    <option value={p.id}>{p.name}</option>
+                  ))}
+                </select>
               </label>
               <label>
                 Account reference
                 <input name="account" maxlength="200" />
-              </label>
-              <label>
-                <input type="checkbox" name="can_split" /> The provider takes our fee off as a split
-                payment
               </label>
               <button type="submit">Link the account</button>{' '}
               <button type="submit" name="remove" value="1">

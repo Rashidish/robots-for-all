@@ -211,7 +211,7 @@ interface TicketOrder {
   total_cents: number;
   fee_cents: number;
   fee_by: string;
-  payee: { provider: string; account: string; can_split: boolean } | null;
+  payee: { provider: string; account: string } | null;
 }
 
 /** The buyer's details from the request, checked; null when something is missing or wrong. */
@@ -242,14 +242,8 @@ async function ticketCheckout(
     reference: o.reference,
     amountCents: o.total_cents,
     returnUrl: `/competitions/ticket/#${o.reference}`,
-    ...(o.payee
-      ? {
-          payee: {
-            account: o.payee.account,
-            splitFeeCents: o.fee_by === 'split' ? o.fee_cents : 0
-          }
-        }
-      : {})
+    // EV-72, EV-46: the whole payment lands in the host's own account; we never split it.
+    ...(o.payee ? { payee: { account: o.payee.account } } : {})
   });
   const started = await rpc<number>(env, deps, 'ticket_payment_start', {
     p_reference: o.reference,
@@ -425,7 +419,7 @@ async function salesCheckout(request: Request, env: Env, deps: Deps) {
     reference,
     amountCents: o.total_cents,
     returnUrl: backTo(reference),
-    ...(o.payee ? { payee: { account: o.payee.account, splitFeeCents: 0 } } : {})
+    ...(o.payee ? { payee: { account: o.payee.account } } : {})
   });
   const started = await rpc<number>(env, deps, 'sale_payment_start', {
     p_reference: reference,
