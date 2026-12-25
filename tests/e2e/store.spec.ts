@@ -297,6 +297,20 @@ test('an EFT order shows the bank details, cancels, and prints as an invoice onc
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Invoice O-2026-ABC234' })).toBeVisible();
   await expect(page.getByText('Paid on')).toBeVisible();
+
+  // KS-c1: once handed to the partner and sent, the step and the tracking number show.
+  current = {
+    ...current,
+    stage: 'on_the_way',
+    carrier: 'The Courier Guy',
+    tracking_number: 'TCG 123456'
+  };
+  await page.reload();
+  await expect(page.getByText('On the way', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('order-tracking')).toHaveText(
+    'Tracking number (The Courier Guy): TCG 123456'
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('button', { name: 'Print or save the invoice' })).toBeHidden();
 });

@@ -6,7 +6,7 @@
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
   import { rand } from '../store/cart';
-  import { cardCheckout, nextStep, type Order, orderFromHash } from '../store/order';
+  import { cardCheckout, nextStep, type Order, orderFromHash, stageKey } from '../store/order';
 
   interface Props {
     labels: Record<string, string>;
@@ -86,7 +86,12 @@
   <p><a href={storeHref}>{t('quote_back')}</a></p>
 {:else}
   <h1>{order.status === 'paid' ? t('order_invoice') : t('order_title')} {order.reference}</h1>
-  <p class={`status status-${order.status}`}>{t(`order_status_${order.status}`)}</p>
+  <p class={`status status-${order.status}`}>{t(stageKey(order.status, order.stage))}</p>
+  {#if order.tracking_number}
+    <p data-testid="order-tracking">
+      {t('order_tracking', { carrier: order.carrier ?? '', number: order.tracking_number })}
+    </p>
+  {/if}
   {#if order.sponsored_school}
     <p>{t('order_sponsored_for', { school: order.sponsored_school })}</p>
   {/if}

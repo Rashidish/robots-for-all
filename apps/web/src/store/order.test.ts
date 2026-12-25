@@ -3,6 +3,7 @@ import {
   addressProblems,
   cardCheckout,
   cleanAddress,
+  stageKey,
   emptyAddress,
   goodPoNumber,
   nextStep,
@@ -79,5 +80,15 @@ describe('card checkout', () => {
     await expect(cardCheckout(bad, 'tok', 'O-2026-ABC234')).rejects.toThrow();
     const down = (async () => new Response(null, { status: 503 })) as typeof fetch;
     await expect(cardCheckout(down, 'tok', 'O-2026-ABC234')).rejects.toThrow('503');
+  });
+});
+
+describe('where an order is on its way (KS-c1)', () => {
+  it('shows the status until paid, then the delivery step', () => {
+    expect(stageKey('awaiting_payment', 'awaiting_payment')).toBe('order_status_awaiting_payment');
+    expect(stageKey('paid', undefined)).toBe('order_status_paid');
+    expect(stageKey('paid', 'to_send')).toBe('order_stage_to_send');
+    expect(stageKey('paid', 'on_the_way')).toBe('order_stage_on_the_way');
+    expect(stageKey('cancelled', 'cancelled')).toBe('order_status_cancelled');
   });
 });

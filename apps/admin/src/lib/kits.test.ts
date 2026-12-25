@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { centsToRand, kitCostRange, kitPartsText, parseKitParts, randToCents } from './kits';
+import {
+  centsToRand,
+  handoffCsv,
+  kitCostRange,
+  kitPartsText,
+  localPhone,
+  parseKitParts,
+  randToCents
+} from './kits';
 
 const known = new Set(['hobby-motor', 'aa-battery', 'straw']);
 
@@ -52,5 +60,38 @@ describe('kit parts (KS-1)', () => {
     expect(randToCents('')).toBeNull();
     expect(centsToRand(129950)).toBe('R1 299.50');
     expect(centsToRand(100)).toBe('R1.00');
+  });
+});
+
+describe("the partner's hand-off CSV (KS-c1)", () => {
+  const row = {
+    reference: 'O-2026-7KQ4MZ',
+    partner_sku: 'CK-RHINO',
+    kit: 'rhino-kit',
+    kit_name: 'Rhino kit, small',
+    qty: 2,
+    po_number: null,
+    name: '=HYPERLINK("x")',
+    line1: '12 School Road',
+    line2: null,
+    town: 'Durban',
+    province: 'KZN',
+    postal_code: '4001',
+    phone: '+27 82 123 4567'
+  };
+  it('writes one row per kit line with a header, quoting and escaping formulas', () => {
+    const csv = handoffCsv([row]);
+    const [head, line] = csv.split('\r\n');
+    expect(head).toBe(
+      'order,partner_sku,kit,kit_name,qty,po_number,deliver_to,street,street_2,town,province,postal_code,phone'
+    );
+    expect(line).toBe(
+      'O-2026-7KQ4MZ,CK-RHINO,rhino-kit,"Rhino kit, small",2,,"\'=HYPERLINK(""x"")",12 School Road,,Durban,KZN,4001,082 123 4567'
+    );
+  });
+  it('writes phone numbers the way a courier dials them', () => {
+    expect(localPhone('+2782 123 4567')).toBe('082 123 4567');
+    expect(localPhone('082 123 4567')).toBe('082 123 4567');
+    expect(localPhone(null)).toBe('');
   });
 });
