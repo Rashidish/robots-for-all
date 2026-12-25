@@ -20,6 +20,7 @@
   import OrgLimits from './OrgLimits.svelte';
   import OrgModules from './OrgModules.svelte';
   import PartnerRegister from './PartnerRegister.svelte';
+  import PayAccount from './PayAccount.svelte';
   import { registerOpen, setRegister, tickText } from '../partners/register';
   import {
     auditKey,
@@ -470,6 +471,7 @@
           <OrgModules {client} {labels} orgId={chosen} />
           <OrgLimits {client} {labels} orgId={chosen} />
           <PartnerRegister {client} {labels} orgId={chosen} name={current.name} />
+          <PayAccount {client} {labels} orgId={chosen} />
         {/if}
       {/key}
 

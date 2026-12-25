@@ -13,7 +13,7 @@ const labels = Object.fromEntries(
   Object.entries(m)
     .filter(
       ([key]) =>
-        /^(foundation|module|who_area|account_partner_register)_/.test(key) ||
+        /^(foundation|module|who_area|account_partner_register|account_pay)_/.test(key) ||
         key === 'account_error'
     )
     .map(([key, message]) => [

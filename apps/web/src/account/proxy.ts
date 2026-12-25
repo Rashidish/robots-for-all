@@ -601,6 +601,9 @@ export const RPC = new Set([
   'set_event_follow_access',
   'set_ticket_fee_payer',
   'set_host_booking_fee',
+  // A host's own payment account (event builder EV-PAY-b; migration 0471): never its keys.
+  'my_pay_account',
+  'unlink_my_pay_account',
   'event_ticket_orders',
   // Door sales and cash-up (event builder EV-43, EV-44; migration 0286).
   'door_sales_setup',
