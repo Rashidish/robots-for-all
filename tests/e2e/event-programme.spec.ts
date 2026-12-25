@@ -2,6 +2,8 @@
 // anyone who can see the event reads the agenda by day; the organiser adds a session and a room
 // and sets the stream link. The database checks every change (packages/db event-programme tests).
 // EV-k2b (migration 0295): a ticket holder books a seat, and the big screen shows Now and next.
+// EV-SF-g2b (EV-93, migration 0455): the organiser makes interview slots and the public viewing in
+// one go.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -64,7 +66,9 @@ function mock(page: Page, canEdit: boolean, extra: (fn: string) => unknown = () 
           }
         : fn === 'save_event_session' || fn === 'save_event_room'
           ? 'new-id'
-          : extra(fn);
+          : fn === 'make_event_session_run'
+            ? 6
+            : extra(fn);
     await route.fulfill({ json: reply });
   });
   return calls;
@@ -143,6 +147,46 @@ test('the organiser adds a session and a room and sets the stream link', async (
   await expect(page.getByText('Stream link saved.')).toBeVisible();
   expect(calls.find((c) => c.fn === 'set_event_stream')?.body).toMatchObject({
     p_url: 'https://live.example.org/x'
+  });
+});
+
+test('the organiser makes interview slots and the public viewing in one go', async ({ page }) => {
+  await signIn(page);
+  const calls = mock(page, true);
+  await page.goto(`/competitions/programme/?c=${ID}`);
+  const form = page.getByRole('form', { name: 'Interview slots and the public viewing' });
+  await expect(form).toBeVisible();
+  await expect(form.getByLabel('Minutes per slot')).toHaveValue('10');
+  await form.getByLabel('Day of the slots').fill('2027-03-06');
+  await form.getByLabel('First slot starts').fill('08:00');
+  await form.getByLabel('Last slot ends by').fill('08:05');
+  await form.getByRole('button', { name: 'Make the slots' }).click();
+  await expect(form.getByText('No slot fits between those times.')).toBeVisible();
+  await form.getByLabel('Last slot ends by').fill('09:00');
+  await expect(form.getByText('Slots that fit: 6')).toBeVisible();
+  await form.getByRole('combobox', { name: "Slots' room" }).selectOption({ label: 'Main hall' });
+  await form.getByLabel('Viewing starts').fill('13:00');
+  await form.getByLabel('Viewing ends').fill('15:00');
+  await check(page);
+  await form.getByRole('button', { name: 'Make the slots' }).click();
+  await expect(page.getByText('Slots made.')).toBeVisible();
+  expect(calls.find((c) => c.fn === 'make_event_session_run')?.body).toMatchObject({
+    p_comp: ID,
+    p: {
+      title: 'Interview',
+      from: '2027-03-06T08:00:00+02:00',
+      to: '2027-03-06T09:00:00+02:00',
+      minutes: 10,
+      gap: 0,
+      room: 'r1',
+      capacity: 1,
+      viewing: {
+        title: 'Public viewing',
+        starts_at: '2027-03-06T13:00:00+02:00',
+        ends_at: '2027-03-06T15:00:00+02:00',
+        room: null
+      }
+    }
   });
 });
 

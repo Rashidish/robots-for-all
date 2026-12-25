@@ -4,12 +4,15 @@
   // link to its live stream (opens the stream's own site, never embedded). The event's organiser
   // also adds rooms and sessions and sets the stream link here; the database checks every change.
   // EV-k2b (migration 0295): an adult with tickets books a seat per ticket in a session with seats.
+  // EV-SF-g2b (EV-93, migration 0455): the organiser makes interview slots (10 minutes to start)
+  // and the public viewing in one go.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
     byDay,
     clock,
     emptySessionForm,
+    emptySlotsForm,
     formFromSession,
     type MyBookings,
     noBookings,
@@ -19,6 +22,10 @@
     type SessionForm,
     sessionPayload,
     sessionProblems,
+    slotCount,
+    type SlotsForm,
+    slotsPayload,
+    slotsProblems,
     streamOk,
     ticketChoices
   } from '../competitions/programme';
@@ -38,6 +45,11 @@
   let busy = $state(false);
   let form = $state<SessionForm>(emptySessionForm());
   let problems = $state<string[]>([]);
+  const newSlots = (day = '') =>
+    emptySlotsForm(t('comp_prog_slots_default'), t('comp_prog_viewing_default'), day);
+  let slots = $state<SlotsForm>(newSlots());
+  let slotProblems = $state<string[]>([]);
+  const slotsFit = $derived(slotCount(slots));
   let room = $state({ name: '', capacity: '' });
   let stream = $state('');
   let mine = $state<MyBookings>(noBookings());
@@ -100,6 +112,17 @@
       t('comp_prog_saved')
     );
     if (ok) form = emptySessionForm(form.day);
+  }
+
+  async function makeSlots(e: SubmitEvent) {
+    e.preventDefault();
+    slotProblems = slotsProblems(slots);
+    if (slotProblems.length) return;
+    const ok = await run(
+      () => client.rpc('make_event_session_run', { p_comp: id, p: slotsPayload(slots) }),
+      t('comp_prog_slots_made')
+    );
+    if (ok) slots = newSlots(slots.day);
   }
 
   async function addRoom(e: SubmitEvent) {
@@ -289,6 +312,88 @@
         </div>
       </form>
 
+      <form class="card" onsubmit={makeSlots} aria-labelledby="prog-slots-title">
+        <h3 id="prog-slots-title">{t('comp_prog_slots_title')}</h3>
+        <p class="muted">{t('comp_prog_slots_intro')}</p>
+        {#if slotProblems.length}
+          <div role="alert">
+            <ul class="error">
+              {#each slotProblems as p (p)}<li>{t(p)}</li>{/each}
+            </ul>
+          </div>
+        {/if}
+        <label class="field">
+          {t('comp_prog_slots_label')}
+          <input bind:value={slots.title} maxlength="90" required />
+        </label>
+        <label class="field">
+          {t('comp_prog_slots_day')}
+          <input type="date" bind:value={slots.day} required />
+        </label>
+        <div class="row">
+          <label class="field">
+            {t('comp_prog_slots_from')}
+            <input type="time" bind:value={slots.from} required />
+          </label>
+          <label class="field">
+            {t('comp_prog_slots_to')}
+            <input type="time" bind:value={slots.to} required />
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            {t('comp_prog_slots_minutes')}
+            <input type="number" min="5" max="120" inputmode="numeric" bind:value={slots.minutes} />
+          </label>
+          <label class="field">
+            {t('comp_prog_slots_gap')}
+            <input type="number" min="0" max="60" inputmode="numeric" bind:value={slots.gap} />
+          </label>
+        </div>
+        <label class="field">
+          {t('comp_prog_slots_room')}
+          <select bind:value={slots.room}>
+            <option value="">{t('comp_prog_no_room')}</option>
+            {#each prog.rooms as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
+          </select>
+        </label>
+        <label class="field">
+          {t('comp_prog_slots_capacity')}
+          <input type="number" min="1" inputmode="numeric" bind:value={slots.capacity} />
+        </label>
+        <p class="muted" aria-live="polite">{t('comp_prog_slots_fit')} {slotsFit}</p>
+        <label class="check">
+          <input type="checkbox" bind:checked={slots.viewing} />
+          {t('comp_prog_slots_viewing')}
+        </label>
+        {#if slots.viewing}
+          <label class="field">
+            {t('comp_prog_view_title')}
+            <input bind:value={slots.viewTitle} maxlength="100" required />
+          </label>
+          <div class="row">
+            <label class="field">
+              {t('comp_prog_view_starts')}
+              <input type="time" bind:value={slots.viewFrom} required />
+            </label>
+            <label class="field">
+              {t('comp_prog_view_ends')}
+              <input type="time" bind:value={slots.viewTo} required />
+            </label>
+          </div>
+          <label class="field">
+            {t('comp_prog_view_room')}
+            <select bind:value={slots.viewRoom}>
+              <option value="">{t('comp_prog_no_room')}</option>
+              {#each prog.rooms as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
+            </select>
+          </label>
+        {/if}
+        <div class="actions">
+          <button type="submit" disabled={busy}>{t('comp_prog_slots_make')}</button>
+        </div>
+      </form>
+
       <section class="card" aria-labelledby="prog-rooms-title">
         <h3 id="prog-rooms-title">{t('comp_prog_rooms')}</h3>
         {#if prog.rooms.length}
@@ -377,6 +482,16 @@
   select,
   textarea {
     width: 100%;
+  }
+  .check {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 44px;
+  }
+  .check input {
+    width: 1.5rem;
+    min-height: 1.5rem;
   }
   .rooms li {
     display: flex;

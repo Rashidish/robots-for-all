@@ -3,11 +3,15 @@ import {
   byDay,
   clock,
   emptySessionForm,
+  emptySlotsForm,
   formFromSession,
   nowAndNext,
   seatsLeft,
   sessionPayload,
   sessionProblems,
+  slotCount,
+  slotsPayload,
+  slotsProblems,
   speakerList,
   streamOk,
   ticketChoices,
@@ -142,5 +146,37 @@ describe('Now and next (EV-k2b)', () => {
     expect(v.now.map((s) => s.id)).toEqual(['a', 'b']);
     expect(v.next.map((s) => s.id)).toEqual(['c', 'd']);
     expect(nowAndNext(list, Date.parse(at(13, 30)))).toEqual({ now: [], next: [] });
+  });
+});
+
+describe('slots in one go (EV-93)', () => {
+  const form = () => ({ ...emptySlotsForm('Interview', 'Public viewing', '2027-03-06') });
+  it('starts with 10-minute slots and a public viewing', () => {
+    const f = form();
+    expect(f.minutes).toBe('10');
+    expect(f.viewing).toBe(true);
+    expect(slotCount(f)).toBe(24);
+    expect(slotsProblems(f)).toEqual([]);
+  });
+  it('counts slots with a gap as the database does', () => {
+    expect(slotCount({ ...form(), from: '08:00', to: '09:00', gap: '5' })).toBe(4);
+    expect(slotCount({ ...form(), from: '08:00', to: '09:05' })).toBe(6);
+    expect(slotCount({ ...form(), from: '08:00', to: '08:05' })).toBe(0);
+  });
+  it('names what is wrong', () => {
+    expect(slotsProblems({ ...form(), minutes: '3' })).toContain('comp_prog_slots_problem_minutes');
+    expect(slotsProblems({ ...form(), to: '08:05' })).toContain('comp_prog_slots_problem_none');
+    expect(slotsProblems({ ...form(), from: '00:00', to: '23:00' })).toContain(
+      'comp_prog_slots_problem_many'
+    );
+    expect(slotsProblems({ ...form(), viewTo: '12:00' })).toContain('comp_prog_problem_order');
+    expect(slotsProblems({ ...form(), viewing: false, viewTitle: '' })).toEqual([]);
+  });
+  it('sends South African times and leaves the viewing out when not ticked', () => {
+    const p = slotsPayload({ ...form(), room: 'r1' });
+    expect(p.from).toBe('2027-03-06T08:00:00+02:00');
+    expect(p.capacity).toBe(1);
+    expect(p.viewing?.starts_at).toBe('2027-03-06T13:00:00+02:00');
+    expect(slotsPayload({ ...form(), viewing: false }).viewing).toBeNull();
   });
 });
