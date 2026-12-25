@@ -9858,5 +9858,8 @@
   "od_register_permission": "Used with the maker's written permission",
   "od_register_checked": "Licence checked",
   "od_register_changes": "What we changed",
-  "od_register_why": "Why we took it down"
+  "od_register_why": "Why we took it down",
+  "comp_door_host": "Whose desk",
+  "comp_door_host_about": "Each desk sells for one host, chosen the first time it is used: it sells only that host's tickets, and its cash and card money are that host's alone. Use another desk name for another host.",
+  "comp_door_host_kept": "This desk sells for"
 }

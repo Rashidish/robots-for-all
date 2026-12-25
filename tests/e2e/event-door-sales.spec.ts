@@ -58,7 +58,7 @@ const figures = {
   expected_cash_cents: 26000
 };
 
-function mock(page: Page) {
+function mock(page: Page, door: unknown = setup) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   const state = { offline: false };
   void page.route('**/db/**', async (route: Route) => {
@@ -69,7 +69,7 @@ function mock(page: Page) {
     calls.push({ fn, body });
     let reply: unknown = null;
     if (fn === 'my_volunteer_roles') reply = [];
-    else if (fn === 'door_sales_setup') reply = setup;
+    else if (fn === 'door_sales_setup') reply = door;
     else if (fn === 'record_door_sales')
       reply = (body.p_sales as { client_id: string; seats: number }[]).map((s, i) => ({
         client_id: s.client_id,
@@ -180,4 +180,45 @@ test('a door sale is refunded at the desk (EV-45)', async ({ page }) => {
     p_desk: 'Gate 1',
     p_note: null
   });
+});
+
+// EV-PAY-c2 (migration 0475): on a co-hosted event a new desk is made for the host chosen on the
+// phone and offers only that host's tickets; a desk already made keeps its host.
+test('a co-host’s desk sells only the co-host’s tickets', async ({ page }) => {
+  const CO = '66666666-6666-4666-8666-666666666666';
+  const PARTNER = '77777777-7777-4777-8777-777777777777';
+  const [walkIn] = setup.types;
+  await signedIn(page);
+  const { calls } = mock(page, {
+    ...setup,
+    types: [
+      { ...walkIn, host: null, charge_block: null },
+      { ...walkIn, id: PARTNER, name: 'Partner walk-in', host: CO, charge_block: null }
+    ],
+    hosts: [
+      { id: '44444444-4444-4444-8444-444444444444', name: 'Robot League SA', lead: true },
+      { id: CO, name: 'Maker Trust', lead: false }
+    ],
+    desks: [{ desk: 'Gate 1', host: null }]
+  });
+  await page.goto(`/competitions/door/?c=${ID}`);
+  await expect(page.getByRole('heading', { name: 'Rhino Run' })).toBeVisible();
+  await page.getByLabel('Your desk (its name on the cash-up)').fill('Gate 1');
+  await expect(page.getByTestId('door-host')).toContainText('Robot League SA');
+  await page.getByLabel('Your desk (its name on the cash-up)').fill('Partner desk');
+  await page.getByLabel('Whose desk').selectOption({ label: 'Maker Trust' });
+  const choose = page.getByRole('combobox', { name: 'Choose', exact: true });
+  await expect(choose.locator('option')).toHaveCount(1);
+  await expect(choose.locator('option')).toContainText('Partner walk-in');
+  await page.getByRole('button', { name: 'Record the sale' }).click();
+  await expect(page.getByRole('status')).toContainText('Sold');
+  const sent = calls.find((c) => c.fn === 'record_door_sales');
+  expect(sent?.body).toMatchObject({
+    p_sales: [{ type: PARTNER, desk: 'Partner desk', host: CO }]
+  });
+  // Now made: the desk keeps its host.
+  await expect(page.getByTestId('door-host')).toContainText('Maker Trust');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
