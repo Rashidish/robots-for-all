@@ -38,6 +38,7 @@ interface Draft {
   parent: string | null;
   pictures: { issue_id: string; slot: string; month: string | null; alt: string | null }[];
   posts: { id: string; title: string; status: 'draft' | 'approved' }[] | null;
+  competition: string | null;
 }
 interface Picture {
   issue_id: string;
@@ -160,6 +161,7 @@ const chosen = new Set((draft?.pictures ?? []).map((p) => `${p.issue_id}|${p.slo
           ? `Approved ${draft.approved_at?.slice(0, 10) ?? ''}`
           : 'Not approved yet'}
       </p>
+      {draft.competition && <p>For the event {draft.competition}</p>}
       {draft.parent_id && (
         <p>
           Cut from <a href={`/growth/draft/?id=${draft.parent_id}`}>{draft.parent}</a>

@@ -513,6 +513,7 @@ async function draft(
     inputs?: unknown;
     organisation?: string | null;
     parent?: string | null;
+    competition?: string | null;
     max_tokens?: number;
   } | null;
   if (!taken) return answer('unavailable');
@@ -559,5 +560,17 @@ async function draft(
   });
   if (!saved.ok) return answer('unavailable');
   const id = JSON.parse(await saved.text()) as string;
+  if (taken.competition) {
+    // GE-b2: an event follow-up is linked to its event, as the writer.
+    await deps.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/ge_draft_event`, {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        authorization: `Bearer ${who.token}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({ p_id: id, p_competition: taken.competition })
+    });
+  }
   return reply(200, { status: 'ok', id });
 }

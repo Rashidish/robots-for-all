@@ -6,7 +6,8 @@
 // on or off and sets the caps here. Draft with AI (GE-a2) asks the helper service, which is refused
 // while that kind's switch is off and uses only the allow-listed inputs; the result is saved as an
 // "AI draft" for a person to check and approve. A funding call comes in as ?call=<id>. GE-b1:
-// this month's issue drafted from the month's facts (migration 0480).
+// this month's issue drafted from the month's facts (migration 0480). GE-b2: follow-ups for a
+// closed event (migration 0481).
 import { SITE_URL } from 'astro:env/server';
 import Admin from '../../layouts/Admin.astro';
 import {
@@ -87,6 +88,34 @@ if (Astro.request.method === 'POST') {
     });
     if (e) error = e.message;
     else return Astro.redirect(`/growth/draft/?id=${String(data)}`, 303);
+  } else if (action === 'followup') {
+    // GE-b2: a thank-you and a news item for a closed event (not AI).
+    const { error: e } = await supabase.rpc('ge_event_followup', {
+      p_competition: String(form.get('event') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Follow-ups drafted: check and approve each one.';
+  } else if (action === 'followup_ai') {
+    const token = (await supabase.auth.getSession()).data.session?.access_token;
+    let status = 'unavailable';
+    let id = '';
+    try {
+      const res = await fetch(`${SITE_URL}/helper/draft`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(token ? { authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ kind: 'event_followup', call: String(form.get('event') ?? '') })
+      });
+      const out = (await res.json()) as { status: string; id?: string };
+      status = out.status;
+      id = out.id ?? '';
+    } catch {
+      // The helper service did not answer.
+    }
+    if (status === 'ok' && id) return Astro.redirect(`/growth/draft/?id=${id}`, 303);
+    error = `No AI draft: ${AI_REASONS[status] ?? AI_REASONS['unavailable'] ?? ''}`;
   } else if (action === 'new') {
     const { data, error: e } = await supabase.rpc('ge_draft_save', {
       p_id: null,
@@ -103,11 +132,15 @@ if (Astro.request.method === 'POST') {
   if (error) Astro.response.status = 400;
 }
 
-const [{ data: d, error: listError }, { data: s }, { data: c }] = await Promise.all([
+const [{ data: d, error: listError }, { data: s }, { data: c }, { data: ev }] = await Promise.all([
   supabase.rpc('ge_drafts_list'),
   supabase.rpc('ge_switches_read'),
-  supabase.rpc('ge_settings_read')
+  supabase.rpc('ge_settings_read'),
+  kinds.includes('event_followup')
+    ? supabase.rpc('ge_events_closed')
+    : Promise.resolve({ data: [] })
 ]);
+const events = (ev ?? []) as { id: string; name: string; closed: string; drafts: number }[];
 const drafts = (d ?? []) as Row[];
 const switches = (s ?? {}) as Record<string, boolean>;
 const caps = c as {
@@ -192,6 +225,41 @@ const rand = (cents: number) => `R${(cents / 100).toFixed(2)}`;
           from it on its page.
         </p>
       </form>
+    </>
+  )}
+
+  {kinds.includes('event_followup') && (
+    <>
+      <h2>Event follow-ups</h2>
+      {events.length === 0 ? (
+        <p>No event has closed with public, confirmed results in the last 90 days.</p>
+      ) : (
+        <ul>
+          {events.map((e) => (
+            <li>
+              {e.name}, closed {e.closed.slice(0, 10)}
+              {e.drafts > 0 && <> · {e.drafts} drafts</>}
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="followup" />
+                <input type="hidden" name="event" value={e.id} />
+                <button type="submit">Draft the thank-you and news item</button>
+              </form>
+              {switches['newsletter_ai'] && (
+                <form method="post" class="inline">
+                  <input type="hidden" name="action" value="followup_ai" />
+                  <input type="hidden" name="event" value={e.id} />
+                  <button type="submit">Draft with AI</button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p class="muted">
+        For the organiser and partners (adults only), and a news item for the newsletter. Places as
+        the results show them: a team’s name or a learner’s nickname, never a school. A person
+        approves and sends each one.
+      </p>
     </>
   )}
 
