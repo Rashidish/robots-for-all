@@ -783,6 +783,12 @@ export const RPC = new Set([
   'save_hall_closures',
   'hall_scans',
   'my_pass_halls',
+  // EV-SF-g2c: projects from different schools (migration 0460).
+  'make_team_partner_code',
+  'team_partner_event',
+  'join_team_partner',
+  'leave_team_partner',
+  'my_team_partners',
   'set_refund_rule',
   'organiser_refund',
   'mark_ticket_refund_done',
