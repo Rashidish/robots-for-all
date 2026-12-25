@@ -1,4 +1,4 @@
-// Growth engine GE-a2 (migration 0475): before any AI draft the database checks the writer's role,
+// Growth engine GE-a2 (migration 0477): before any AI draft the database checks the writer's role,
 // the drafting switch (acceptance 1), the monthly cap and the platform's helper budget, and gives
 // back only the allow-listed inputs: never a contact's email or role, a pilot entry or a learner
 // (acceptance 4). The helper service records the cost.
