@@ -1,13 +1,20 @@
 {
   "id": "science-fair",
-  "title": "Science fair or expo",
-  "about": "Teams show their projects; judges score them with a rubric and the big screen shows the results.",
+  "title": "Expo-ready school science fair",
+  "about": "Projects in 13 categories, one or two learners each: display safety check and documents at project approval, a weighted rubric with interviews, medal bands, a table plan, judging-hall times, a public viewing, certificates and the next round.",
   "items": [
     "registration",
     "consents",
     "check_in",
     "inspection",
-    "rubric",
+    "exhibition",
+    "project_rubric",
+    "document_checklist",
+    "table_plan",
+    "hall_rule",
+    "programme",
+    "medal_bands",
+    "next_round",
     "awards",
     "certificates",
     "big_screen"

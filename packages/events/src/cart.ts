@@ -25,6 +25,17 @@ function newest(id: string): Block | undefined {
 
 const needsOf = (id: string): readonly string[] => newest(id)?.requires ?? SERVICE_NEEDS[id] ?? [];
 
+/**
+ * The scoring blocks among these items, a block that refines another one present (the project
+ * rubric with the exhibition, EV-SF-g1) counted with it as one.
+ */
+export function scoringIn(ids: readonly string[]): string[] {
+  return ids.filter((id) => {
+    const b = newest(id);
+    return b?.role === 'scoring' && !(b.refines !== undefined && ids.includes(b.refines));
+  });
+}
+
 export interface CartCheck {
   /** Everything in the cart, the organiser's choices first, then what was added for them. */
   items: string[];
@@ -56,7 +67,7 @@ export function checkCart(chosen: readonly string[]): CartCheck {
     for (const x of newest(id)?.excludes ?? [])
       if (items.includes(x) && !clashes.some(([a, b]) => a === x && b === id))
         clashes.push([id, x]);
-  const scoring = items.filter((id) => newest(id)?.role === 'scoring');
+  const scoring = scoringIn(items);
   const childData = items.filter((id) => CHILD_DATA_BLOCKS.includes(id));
   return { items, added, clashes, scoring, childData };
 }

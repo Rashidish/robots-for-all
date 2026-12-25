@@ -1,0 +1,352 @@
+{
+  "id": "science-fair",
+  "version": 1,
+  "title": "Expo-ready school science fair",
+  "about": "A research-project expo: projects in 13 categories, one or two learners each, the display safety check and documents at project approval, a weighted rubric with 10-minute interviews, medal bands, a table plan, judging-hall times, a public viewing and certificates.",
+  "format": null,
+  "status": "in_review",
+  "origin": "built_in",
+  "reviewed_by": null,
+  "blocks": [
+    {
+      "block": "registration",
+      "version": 2,
+      "settings": {
+        "platform_teams": true,
+        "guest_teams": false,
+        "team_min": 1,
+        "team_max": 2,
+        "fields": ["team_name", "school"],
+        "coach_min_age": 18,
+        "deadline_days": 14,
+        "max_teams": 200,
+        "approval": true
+      },
+      "organiser": ["deadline_days", "max_teams"]
+    },
+    {
+      "block": "consents",
+      "version": 1,
+      "settings": {
+        "kinds": ["take_part", "media_organiser"],
+        "wording_version": 1,
+        "parent_for_children": true
+      },
+      "organiser": []
+    },
+    {
+      "block": "check_in",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    },
+    {
+      "block": "inspection",
+      "version": 2,
+      "settings": {
+        "items": [
+          {
+            "id": "no_living_things",
+            "label": "No living things on the display",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "no_chemicals",
+            "label": "No chemicals on the display",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "no_sharp_tools",
+            "label": "No sharp tools or blades",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "no_flammables",
+            "label": "Nothing that can catch fire easily",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "no_water",
+            "label": "No open water or liquids",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "sealed_food",
+            "label": "Any food sealed",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "mains_unplugged",
+            "label": "Nothing left plugged into the wall",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "no_brand_names",
+            "label": "No brand names on the display",
+            "kind": "yes_no",
+            "fails": false
+          }
+        ],
+        "attempts": 2
+      },
+      "organiser": ["items", "attempts"]
+    },
+    {
+      "block": "exhibition",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    },
+    {
+      "block": "project_rubric",
+      "version": 1,
+      "settings": {
+        "criteria": [
+          {
+            "name": "introduction",
+            "max_points": 10,
+            "weight": 10
+          },
+          {
+            "name": "method",
+            "max_points": 10,
+            "weight": 20
+          },
+          {
+            "name": "results",
+            "max_points": 10,
+            "weight": 25
+          },
+          {
+            "name": "conclusion",
+            "max_points": 10,
+            "weight": 15
+          },
+          {
+            "name": "originality",
+            "max_points": 10,
+            "weight": 15
+          },
+          {
+            "name": "communication",
+            "max_points": 10,
+            "weight": 15
+          }
+        ],
+        "mode": "average"
+      },
+      "organiser": ["criteria", "mode"]
+    },
+    {
+      "block": "document_checklist",
+      "version": 1,
+      "settings": {
+        "documents": [
+          {
+            "kind": "journal",
+            "where_needed": false
+          },
+          {
+            "kind": "research_plan",
+            "where_needed": false
+          },
+          {
+            "kind": "report",
+            "where_needed": false
+          },
+          {
+            "kind": "abstract",
+            "where_needed": false
+          },
+          {
+            "kind": "plagiarism",
+            "where_needed": false
+          },
+          {
+            "kind": "permission",
+            "where_needed": true
+          },
+          {
+            "kind": "ethics",
+            "where_needed": true
+          }
+        ]
+      },
+      "organiser": ["documents"]
+    },
+    {
+      "block": "table_plan",
+      "version": 1,
+      "settings": {
+        "categories": [
+          {
+            "code": "BIO",
+            "name": "Biology",
+            "subs": ["Plants", "Animals", "Micro-organisms"]
+          },
+          {
+            "code": "CHE",
+            "name": "Chemistry",
+            "subs": ["Materials", "Reactions", "Kitchen chemistry"]
+          },
+          {
+            "code": "PHY",
+            "name": "Physics",
+            "subs": ["Forces and motion", "Light and sound", "Electricity"]
+          },
+          {
+            "code": "ENV",
+            "name": "Earth and environment",
+            "subs": ["Water", "Weather and climate", "Waste and recycling"]
+          },
+          {
+            "code": "NRG",
+            "name": "Energy",
+            "subs": ["Solar and wind", "Saving energy", "Storing energy"]
+          },
+          {
+            "code": "AGR",
+            "name": "Agriculture and food",
+            "subs": ["Growing food", "Soil", "Food science"]
+          },
+          {
+            "code": "HLT",
+            "name": "Health",
+            "subs": ["Hygiene", "Nutrition", "Fitness"]
+          },
+          {
+            "code": "ENG",
+            "name": "Engineering",
+            "subs": ["Structures", "Machines and mechanisms", "Design for people"]
+          },
+          {
+            "code": "ROB",
+            "name": "Robotics and electronics",
+            "subs": ["Robots", "Sensors", "Circuits"]
+          },
+          {
+            "code": "CSC",
+            "name": "Computer science",
+            "subs": ["Apps and games", "Data", "Artificial intelligence"]
+          },
+          {
+            "code": "MAT",
+            "name": "Mathematics",
+            "subs": ["Patterns and number", "Shape and space", "Statistics"]
+          },
+          {
+            "code": "SPC",
+            "name": "Space and astronomy",
+            "subs": ["The night sky", "Rockets", "The solar system"]
+          },
+          {
+            "code": "SOC",
+            "name": "Social sciences",
+            "subs": ["People and behaviour", "Communities", "History"]
+          }
+        ],
+        "halls": [
+          {
+            "name": "Main hall",
+            "rows": [
+              {
+                "label": "A",
+                "tables": 20
+              },
+              {
+                "label": "B",
+                "tables": 20
+              }
+            ]
+          }
+        ]
+      },
+      "organiser": ["categories", "halls"]
+    },
+    {
+      "block": "hall_rule",
+      "version": 1,
+      "settings": {
+        "times": [
+          {
+            "from": 480,
+            "to": 720
+          }
+        ]
+      },
+      "organiser": ["times"]
+    },
+    {
+      "block": "programme",
+      "version": 1,
+      "settings": {
+        "now_and_next": true
+      },
+      "organiser": ["now_and_next"]
+    },
+    {
+      "block": "medal_bands",
+      "version": 1,
+      "settings": {
+        "bands": [
+          {
+            "kind": "gold",
+            "min": 80
+          },
+          {
+            "kind": "silver",
+            "min": 70
+          },
+          {
+            "kind": "bronze",
+            "min": 60
+          },
+          {
+            "kind": "commended",
+            "min": 50
+          }
+        ],
+        "bands_only": false
+      },
+      "organiser": ["bands", "bands_only"]
+    },
+    {
+      "block": "next_round",
+      "version": 1,
+      "settings": {
+        "by": "band",
+        "band": "silver",
+        "n": 3
+      },
+      "organiser": ["by", "band", "n"]
+    },
+    {
+      "block": "awards",
+      "version": 2,
+      "settings": {
+        "place_names": ["First", "Second", "Third"],
+        "kinds": ["judges", "own"],
+        "limit_per_team": 0
+      },
+      "organiser": ["place_names", "kinds"]
+    },
+    {
+      "block": "certificates",
+      "version": 2,
+      "settings": {
+        "design": "ours",
+        "taking_part": true,
+        "places": true,
+        "awards": true
+      },
+      "organiser": ["design"]
+    }
+  ]
+}

@@ -122,7 +122,11 @@ export function checkTemplate(raw: unknown, folder?: string): string[] {
   ).map((r) => r.id);
   for (const c of drawn)
     if (!cats.includes(c)) problems.push(`field_draw: ${c} is not one of the categories`);
-  const scoring = t.blocks.filter((b) => findBlock(b.block, b.version)?.role === 'scoring');
+  // A block that refines another present (the project rubric with the exhibition) counts with it.
+  const scoring = t.blocks.filter((b) => {
+    const def = findBlock(b.block, b.version);
+    return def?.role === 'scoring' && !(def.refines !== undefined && ids.includes(def.refines));
+  });
   if (scoring.length !== 1)
     problems.push(`needs exactly one scoring block (has ${scoring.length})`);
   return problems;

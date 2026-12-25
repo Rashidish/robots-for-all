@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cartReady, checkCart, checkStarter } from './cart';
+import { cartReady, checkCart, checkStarter, scoringIn } from './cart';
 
 const STARTERS = join(import.meta.dirname, '../../../content/events/starters');
 
@@ -70,5 +70,44 @@ describe('starters (EV-53)', () => {
       })
     ).toContain("items: match_play can't be with timed_run");
     expect(checkStarter({ ...base, status: 'published', items: [] })[0]).toMatch(/reviewed_by/);
+  });
+});
+
+describe('the Science fair starter (EV-93, EV-SF-g1)', () => {
+  const raw = JSON.parse(readFileSync(join(STARTERS, 'science-fair', 'starter.json'), 'utf8')) as {
+    title: string;
+    items: string[];
+  };
+
+  it('carries every science fair block and is ready to order', () => {
+    expect(raw.title).toBe('Expo-ready school science fair');
+    for (const id of [
+      'exhibition',
+      'project_rubric',
+      'medal_bands',
+      'document_checklist',
+      'next_round',
+      'table_plan',
+      'hall_rule',
+      'inspection',
+      'programme',
+      'certificates'
+    ])
+      expect(raw.items).toContain(id);
+    // The robot showcase rubric is gone: the exhibition and its project rubric score.
+    expect(raw.items).not.toContain('rubric');
+    const c = checkCart(raw.items);
+    expect(c.added).toEqual([]);
+    expect(c.scoring).toEqual(['exhibition']);
+    expect(cartReady(c)).toBe(true);
+  });
+
+  it('counts the project rubric with the exhibition as one scoring block', () => {
+    expect(scoringIn(['exhibition', 'project_rubric'])).toEqual(['exhibition']);
+    // Without the exhibition it scores on its own (and the cart adds the exhibition it needs).
+    expect(scoringIn(['project_rubric'])).toEqual(['project_rubric']);
+    expect(checkCart(['project_rubric']).scoring).toEqual(['exhibition']);
+    // Another scoring block beside them is still a second one.
+    expect(cartReady(checkCart(['exhibition', 'project_rubric', 'timed_run']))).toBe(false);
   });
 });

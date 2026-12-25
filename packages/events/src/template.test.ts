@@ -8,7 +8,11 @@ import {
   LIBRARY,
   REPORT_FILLS,
   runsAs,
-  Template
+  Template,
+  PROJECT_CATEGORIES,
+  DEFAULT_MEDAL_BANDS,
+  DEFAULT_DOCUMENTS,
+  PROJECT_RUBRIC
 } from './template';
 
 const ROOT = join(import.meta.dirname, '../../../content/events');
@@ -129,5 +133,57 @@ describe('checkTemplate', () => {
     expect(q).toContain("id timed-run doesn't match its folder elsewhere");
     expect(q).toContain('format robot_match belongs to template robot-matches');
     expect(q).toContain("blocks.0 (registration): organiser setting colour isn't a setting");
+  });
+});
+
+describe('the Science fair template (EV-93, EV-SF-g1)', () => {
+  const t = Template.parse(read('science-fair'));
+  const of = <T>(id: string) => t.blocks.find((b) => b.block === id)?.settings as T;
+
+  it('is the expo-ready school science fair, still in review', () => {
+    expect(t.title).toBe('Expo-ready school science fair');
+    expect(t.status).toBe('in_review');
+    expect(t.reviewed_by).toBeNull();
+  });
+  it('has one or two learners per project and 13 categories with sub-categories', () => {
+    const reg = of<{ team_min: number; team_max: number; guest_teams: boolean }>('registration');
+    expect([reg.team_min, reg.team_max, reg.guest_teams]).toEqual([1, 2, false]);
+    const plan = of<{ categories: { code: string; subs: string[] }[] }>('table_plan');
+    expect(plan.categories).toEqual(PROJECT_CATEGORIES);
+    expect(plan.categories).toHaveLength(13);
+    for (const c of plan.categories) expect(c.subs.length).toBeGreaterThan(0);
+  });
+  it('checks the display at project approval', () => {
+    const items = of<{ items: { id: string; fails: boolean }[] }>('inspection').items;
+    expect(items.map((i) => i.id)).toEqual([
+      'no_living_things',
+      'no_chemicals',
+      'no_sharp_tools',
+      'no_flammables',
+      'no_water',
+      'sealed_food',
+      'mains_unplugged',
+      'no_brand_names'
+    ]);
+    // Brand names are a note to fix, not a failed display.
+    expect(items.filter((i) => !i.fails).map((i) => i.id)).toEqual(['no_brand_names']);
+  });
+  it('starts from the reviewed defaults of each science fair block', () => {
+    expect(of<{ bands: unknown }>('medal_bands').bands).toEqual(DEFAULT_MEDAL_BANDS);
+    expect(of<{ documents: unknown }>('document_checklist').documents).toEqual(DEFAULT_DOCUMENTS);
+    expect(
+      of<{ criteria: { weight: number }[] }>('project_rubric').criteria.map((c) => c.weight)
+    ).toEqual(PROJECT_RUBRIC.map((c) => c.weight));
+  });
+  it("isn't offered to organisers yet: it has no format to run as", () => {
+    expect(runsAs(t)).toBeNull();
+  });
+  it('refuses a category code or name twice', () => {
+    const t2 = structuredClone(read('science-fair')) as Raw;
+    const plan = t2.blocks.find((b) => b.block === 'table_plan');
+    if (!plan) throw new Error('no table plan');
+    const cats = plan.settings.categories as { code: string; name: string }[];
+    cats.push({ ...(cats[0] as { code: string; name: string }), name: 'Biology again' });
+    expect(checkTemplate(t2, 'science-fair').join()).toMatch(/each category code once/);
   });
 });
