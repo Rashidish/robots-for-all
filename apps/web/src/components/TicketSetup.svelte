@@ -6,10 +6,13 @@
   // given to someone. Paid tickets wait for the legal switches and, for an outside organiser, their
   // own linked payment account: the database says why when they can't be sold yet. EV-FO-b3c
   // (migration 0388): a ticket type can be a Follow ticket (following from home, never entry), and
-  // the organiser chooses whether following the event is free or needs one.
+  // the organiser chooses whether following the event is free or needs one. EV-PAY-a (migration
+  // 0470): on an outside organiser's event we take no booking fee from the buyer; the host may add
+  // its own, which is the host's money; who pays the fee is chosen on our own events only.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
+    centsFrom,
     emptyTypeForm,
     formFromType,
     rand,
@@ -41,6 +44,19 @@
   let message = $state('');
   let busy = $state(false);
   let give = $state({ type: '', seats: '1', name: '', email: '', sponsored: false });
+  let hostFee = $state('');
+
+  async function saveHostFee() {
+    const cents = centsFrom(hostFee === '' ? '0' : hostFee);
+    if (cents === null || cents < 0 || cents > 50000) {
+      error = t('comp_tkt_host_fee_bad');
+      return;
+    }
+    await run(
+      () => client.rpc('set_host_booking_fee', { p_comp: id, p_cents: cents }),
+      t('comp_tkt_saved')
+    );
+  }
 
   const giveable = $derived(
     (setup?.types ?? []).filter(
@@ -51,6 +67,7 @@
   async function load() {
     try {
       setup = await client.rpc<TicketSetup>('event_ticket_setup', { p_comp: id });
+      hostFee = setup.host_fee_cents ? (setup.host_fee_cents / 100).toFixed(2) : '';
       orders = (await client.rpc<TicketOrder[]>('event_ticket_orders', { p_comp: id })) ?? [];
       error = '';
     } catch (err) {
@@ -152,6 +169,27 @@
       <p class="notice" data-testid="charge-block">
         {t('comp_tkt_free_only')} <em>{setup.charge_block}</em>
       </p>
+    {:else if !setup.official}
+      <form
+        class="field"
+        onsubmit={(e) => {
+          e.preventDefault();
+          void saveHostFee();
+        }}
+      >
+        <label>
+          {t('comp_tkt_host_fee')}
+          <input
+            name="host_fee"
+            inputmode="decimal"
+            bind:value={hostFee}
+            disabled={busy}
+            data-testid="host-fee"
+          />
+        </label>
+        <p class="muted">{t('comp_tkt_host_fee_note')}</p>
+        <button type="submit" disabled={busy}>{t('comp_tkt_host_fee_save')}</button>
+      </form>
     {:else}
       <label class="field">
         {t('comp_tkt_fee_payer')}

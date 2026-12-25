@@ -127,7 +127,9 @@ describe('event modules (EV-50)', () => {
   });
 
   it('adds no booking fee while event_booking_fee is off', async () => {
-    await t.as(ROOT, `select public.set_ticket_fee('organiser', 300, 500)`);
+    // Our booking fee is taken on our own events only (EV-46, migration 0470).
+    await t.as(ROOT, `select public.set_ticket_fee('official', 300, 500)`);
+    await t.owner(`update public.competitions set official = true where id = $1`, [comp]);
     const fee = async () =>
       (await one(t.owner<{ f: number }>(`select public.ticket_fee($1, 10000) as f`, [comp]))).f;
     expect(await fee()).toBe(800);

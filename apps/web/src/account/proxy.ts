@@ -600,6 +600,7 @@ export const RPC = new Set([
   'set_follow_ticket',
   'set_event_follow_access',
   'set_ticket_fee_payer',
+  'set_host_booking_fee',
   'event_ticket_orders',
   // Door sales and cash-up (event builder EV-43, EV-44; migration 0286).
   'door_sales_setup',

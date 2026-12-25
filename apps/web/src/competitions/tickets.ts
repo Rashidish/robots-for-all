@@ -33,6 +33,8 @@ export interface TicketSetup {
   types: TicketType[];
   charge_block: string | null;
   fee_paid_by: 'buyer' | 'organiser';
+  /** The host's own booking fee per paid ticket, outside events only (EV-46, migration 0470). */
+  host_fee_cents?: number;
   waiting: number;
   /** Following is on for the event (module event_follow, EV-71). */
   follow_on?: boolean;

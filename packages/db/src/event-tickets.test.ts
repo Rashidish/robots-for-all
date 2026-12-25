@@ -30,7 +30,7 @@ interface Order {
   total_cents: number;
   fee_cents: number;
   fee_by: string;
-  payee: { account: string; can_split: boolean } | null;
+  payee: { provider: string; account: string } | null;
 }
 const order = async (p: Record<string, unknown>) =>
   (
@@ -409,15 +409,41 @@ describe('event tickets', () => {
     await sw('event_payments_external');
     expect(await block()).toMatch(/link your payment account/);
     await expect(
-      t.as(LEAD, `select public.set_organiser_pay_account($1, 'test', 'acct_league1', true)`, [
+      t.as(LEAD, `select public.set_organiser_pay_account($1, 'test', 'acct_league1', false)`, [
         org.id
       ])
     ).rejects.toThrow(/owner/);
-    await t.as(ROOT, `select public.set_organiser_pay_account($1, 'test', 'acct_league1', true)`, [
+    // EV-PAY-a (migration 0470): never a split payment, and only a known provider.
+    await expect(
+      t.as(ROOT, `select public.set_organiser_pay_account($1, 'test', 'acct_league1', true)`, [
+        org.id
+      ])
+    ).rejects.toThrow(/never split/);
+    await expect(
+      t.as(ROOT, `select public.set_organiser_pay_account($1, 'nopay', 'acct_league1', false)`, [
+        org.id
+      ])
+    ).rejects.toThrow(/PayFast or Paystack/);
+    await t.as(ROOT, `select public.set_organiser_pay_account($1, 'test', 'acct_league1', false)`, [
       org.id
     ]);
     expect(await block()).toBeNull();
+    // Our booking fee for organisers is never taken from the buyer; the host's own fee is.
+    await t.owner(
+      `insert into public.organisation_staff (organisation_id, user_id, role) values ($1, $2, 'admin')`,
+      [org.id, LEAD]
+    );
     await t.as(ROOT, `select public.set_ticket_fee('organiser', 0, 500)`);
+    await expect(
+      t.as(LEAD, `select public.set_ticket_fee_payer($1, 'organiser')`, [ext.id])
+    ).rejects.toThrow(/buyer pays/);
+    await expect(
+      t.as(STRANGER, `select public.set_host_booking_fee($1, 300)`, [ext.id])
+    ).rejects.toThrow(/organiser/);
+    await expect(
+      t.as(LEAD, `select public.set_host_booking_fee($1, 50001)`, [ext.id])
+    ).rejects.toThrow(/R0 to R500/);
+    await t.as(LEAD, `select public.set_host_booking_fee($1, 300)`, [ext.id]);
     const type = await one(
       t.owner<{ id: string }>(
         `insert into public.ticket_types (competition_id, name, kind, price_cents, capacity)
@@ -426,8 +452,44 @@ describe('event tickets', () => {
       )
     );
     const o = await order({ type: type.id, seats: 1, method: 'card' });
-    expect(o).toMatchObject({ total_cents: 6300, fee_cents: 300, fee_by: 'split' });
-    expect(o.payee).toMatchObject({ account: 'acct_league1', can_split: true });
+    expect(o).toMatchObject({ total_cents: 6300, fee_cents: 300, fee_by: 'host' });
+    expect(o.payee).toEqual({ provider: 'test', account: 'acct_league1' });
+    // The host's own fee is the host's on the payout statement.
+    const lines = await one(
+      t.as<{ v: { fee_by: string; net_cents: number }[] }>(
+        LEAD,
+        `select public.event_payout_lines($1) as v`,
+        [ext.id]
+      )
+    );
+    expect(lines.v).toEqual([]);
+    // A provider switched off for organisers: free tickets only, and no checkout starts.
+    await expect(
+      t.as(LEAD, `select public.set_payment_provider('test', false, '{}')`)
+    ).rejects.toThrow(/owner/);
+    await t.as(ROOT, `select public.set_payment_provider('test', true, '{organiser}')`);
+    expect(await block()).toMatch(/provider is switched off/);
+    await expect(
+      t.service(`select public.ticket_payment_start($1, $2, 'test', 'test_ref_off')`, [
+        o.reference,
+        o.token
+      ])
+    ).rejects.toThrow(/not open|switched off/);
+    await t.as(ROOT, `select public.set_payment_provider('test', true, '{}')`);
+    expect(await block()).toBeNull();
+    await t.service(`select public.ticket_payment_start($1, $2, 'test', 'test_ref_on')`, [
+      o.reference,
+      o.token
+    ]);
+    await t.service(`select public.ticket_payment_result('test', 'test_ref_on', true, 6300)`);
+    const paid = await one(
+      t.as<{ v: { fee_by: string; gross_cents: number; net_cents: number }[] }>(
+        LEAD,
+        `select public.event_payout_lines($1) as v`,
+        [ext.id]
+      )
+    );
+    expect(paid.v).toMatchObject([{ fee_by: 'host', gross_cents: 6300, net_cents: 6300 }]);
     // A club's event stays free.
     const school = await one(
       t.owner<{ id: string }>(
@@ -447,6 +509,9 @@ describe('event tickets', () => {
     );
     expect(bo.v.fees).toHaveLength(1);
     expect(bo.v.accounts).toHaveLength(1);
+    expect((bo.v as unknown as { providers: { id: string }[] }).providers.map((p) => p.id)).toEqual(
+      ['payfast', 'paystack', 'test']
+    );
     // Migration 0285: the event organisers and foundations, and our own events.
     expect((bo.v as unknown as { organisers: { name: string }[] }).organisers).toMatchObject([
       { name: 'Robot League SA' }

@@ -300,7 +300,7 @@ describe('event tickets', () => {
     expect(calls).toHaveLength(0);
     const other = db({
       ticket_order_create: {
-        body: { ...ticketOrder, payee: { provider: 'other', account: 'acct_1', can_split: true } }
+        body: { ...ticketOrder, payee: { provider: 'other', account: 'acct_1' } }
       }
     });
     expect(
