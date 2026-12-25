@@ -62,6 +62,7 @@ let records: Record<string, unknown>[];
 let calls: string[];
 let asked: AskInput[];
 let jobDue: boolean;
+let faqOn: boolean;
 let mail: { to: string; subject: string; text: string }[];
 let reply: string;
 
@@ -90,6 +91,8 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       return Response.json([status]);
     case 'helper_faq_state':
       return Response.json(state);
+    case 'helper_faq_on':
+      return Response.json(faqOn);
     case 'job_due':
       return Response.json(jobDue);
     case 'helper_faq_store':
@@ -129,6 +132,7 @@ beforeEach(() => {
   calls = [];
   asked = [];
   jobDue = true;
+  faqOn = true;
   mail = [];
   reply = JSON.stringify([
     { q: 'Why does the jaw stick?', a: 'Check the straw is straight.' },
@@ -221,6 +225,14 @@ describe('the daily job', () => {
     jobDue = true;
     status = { ...status, spend_cents: 50000 };
     expect((await run()).notice).toBe('100');
+  });
+
+  it('drafts nothing while Common questions are switched off (MOD-g4ae)', async () => {
+    faqOn = false;
+    const r = await run();
+    expect(r).toMatchObject({ cleaned: 4, drafted: 0, skipped: 'faq_off' });
+    expect(asked).toEqual([]);
+    expect(stored).toEqual([]);
   });
 
   it('drafts at most 10 a day', async () => {

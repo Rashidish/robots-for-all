@@ -208,6 +208,36 @@ describe('Common questions (migration 0028)', () => {
     );
     expect(await read()).toHaveLength(2);
   });
+
+  it('serve and store none while switched off, and keep what is stored (MOD-g4ae)', async () => {
+    const store = (hash: string) =>
+      t.service(
+        `select public.helper_faq_store('p1-crank-01', 'en', $1::jsonb, 'claude-haiku-5-5', 'faq-v1', $2)`,
+        [items, hash]
+      );
+    await store('abcd1234');
+    await t.service(`select public.helper_faq_down('p1-crank-01', 'en', 1, $1)`, [TEACHER]);
+    const read = () => t.service(`select * from public.helper_faq_for('p1-crank-01', 'en')`);
+    const on = async () =>
+      (await one(t.service<{ on: boolean }>(`select public.helper_faq_on() as on`))).on;
+    expect(await on()).toBe(true);
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('ai_helper.common_questions', 'platform', false, 'Common questions paused for testing')`
+    );
+    expect(await on()).toBe(false);
+    expect(await read()).toEqual([]);
+    await expect(store('abcd5678')).rejects.toThrow(/switched off/);
+    await t.owner(`delete from public.module_sub_values where sub = 'ai_helper.common_questions'`);
+    // On again: the same answers, and the 👎 vote was not cleared by the refused store.
+    expect(await read()).toHaveLength(2);
+    expect(
+      await t.owner<{ n: number }>(`select count(*)::int as n from public.helper_faq_votes`)
+    ).toEqual([{ n: 1 }]);
+    await expect(t.as(TEACHER, `select public.helper_faq_on()`)).rejects.toThrow(
+      /permission denied/
+    );
+  });
 });
 
 describe('back office: helper settings and usage (migration 0028)', () => {

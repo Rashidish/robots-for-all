@@ -200,7 +200,13 @@ export const MODULES: readonly ModuleDef[] = [
     subFeatures: ['course_certificates', 'sace_points']
   }),
   // AI
-  m({ id: 'ai_helper', group: 'ai', kind: 'addon', feature: 'ai_helper' }),
+  m({
+    id: 'ai_helper',
+    group: 'ai',
+    kind: 'addon',
+    feature: 'ai_helper',
+    subFeatures: ['helper_faq']
+  }),
   m({ id: 'ai_helper_children', group: 'ai', kind: 'addon', dependsOn: ['ai_helper', 'accounts'] }),
   m({ id: 'ai_moderator', group: 'ai', kind: 'addon', dependsOn: ['formal_assessment'] }),
   m({
