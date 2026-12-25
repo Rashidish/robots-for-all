@@ -124,6 +124,8 @@ const ANON_FUNCTIONS = [
   'newsletter_subscribe',
   'newsletter_subscribe_whatsapp',
   'newsletter_unsubscribe',
+  // OD-a1: why the open designs library is closed here (switches, paying partners; 0485).
+  'open_designs_stopped',
   // AP-b6a: an evaluation pass's private link; nothing for a wrong secret (migration 0408).
   'open_evaluation_pass',
   'open_kit_requests',
@@ -315,7 +317,8 @@ describe('the data rules for every table and function (RS-17)', () => {
       'children_voice_notice',
       'children_voice_on',
       'face_blur_on',
-      'module_stopped_by'
+      'module_stopped_by',
+      'open_designs_stopped'
     ]);
     const empty = (v: unknown) =>
       v === null ||
