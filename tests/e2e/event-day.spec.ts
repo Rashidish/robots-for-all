@@ -347,6 +347,63 @@ test('the big screen calls teams to their table once Sound is on', async ({ page
   expect((await said()).some((x) => x.includes('Owls'))).toBe(false);
 });
 
+// Event builder EV-95 (EV-VA-b1): the organiser's Play now reaches the big screen at its next
+// look and is said once, before the teams are called; one tapped before Sound went on isn't.
+test('the big screen reads a programme announcement once it is played', async ({ page }) => {
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    (window as unknown as { said: string[] }).said = said;
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speaking: false,
+        pending: false,
+        speak: (u: { text: string }) => said.push(u.text),
+        cancel: () => {}
+      }
+    });
+  });
+  let tapped: string | null = null;
+  const early = new Date(Date.now() - 20_000).toISOString();
+  await page.route('**/db/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (fn === 'competition_display')
+      return reply({
+        name: 'Robot Race',
+        format: 'robot_timed',
+        tables: 1,
+        cycle_seconds: 600,
+        confirmed: false,
+        slots: []
+      });
+    if (fn === 'event_voice')
+      return reply({
+        on: true,
+        can_edit: false,
+        muted: false,
+        moments: ['next'],
+        announcements: [
+          { id: 'a1', body: 'Lunch is ready.', at: null, tapped_at: early },
+          { id: 'a2', body: 'Judging closes in 10 minutes.', at: null, tapped_at: tapped }
+        ]
+      });
+    if (fn === 'competition_leaderboard') return reply([]);
+    return reply(null);
+  });
+  await page.clock.install();
+  await page.goto(`/competitions/screen/?c=${ID}&table=1`);
+  await page.getByTestId('screen-sound').click();
+  await page.clock.runFor(2_000);
+  tapped = new Date(await page.evaluate(() => Date.now())).toISOString();
+  // The screen looks again every 20 seconds.
+  await page.clock.runFor(21_000);
+  const said = () => page.evaluate(() => (window as unknown as { said: string[] }).said);
+  await expect.poll(said).toEqual(['Judging closes in 10 minutes.']);
+  await page.clock.runFor(21_000);
+  expect(await said()).toEqual(['Judging closes in 10 minutes.']);
+});
+
 // Event builder EV-13 to EV-16: the template's own checklist (a measurement and a note that
 // doesn't stop the robot), the practice and round plans, and the badges page.
 test('event day from a template: its checklist, plans and badges', async ({ page }) => {
