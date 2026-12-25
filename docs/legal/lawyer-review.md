@@ -268,6 +268,8 @@ Only the coach is recorded (cameras, screen, code, voice); learners' voices, cam
 5. The software contract clause and the discount for licensing recorded lessons.
 6. Whether a learner's question read out by the coach needs any further step (planned: coaches told not to read out names).
 
+*Built behind `live_recording` (off): LS-REC1, migration 0465 (rules, the record button, copies per use, retention defaults as suggested in 3 above, which the owner changes once the lawyer confirms them).*
+
 ### 3.18 Testimonials and AI-drafted marketing (growth engine GE-3 to GE-5, GE-13; owner 2026-12-25)
 
 Adults only (teachers, principals, coaches, parents, funders) give a quote with written consent; never children. Behind `testimonials`. AI drafts proposals, newsletters and posts; a person approves each, and a claims check blocks planned features described as available. **For the lawyer:**

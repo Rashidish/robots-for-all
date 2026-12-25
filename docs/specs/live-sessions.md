@@ -169,6 +169,8 @@ The results set the platform defaults and the numbers in §5.
 | FR-31 | **Parents are told** in the session consent that sessions may be recorded **as a safeguard** and to reuse the coach's lessons, and that their child's voice, camera and name are never recorded. |
 | FR-32 | **Low data and cost:** recordings stored compressed; replay offers an *audio and screen only* version; replays served from our domain; storage use shown in the capacity view. Everything in §4b is behind the `live_recording` legal switch (off until the lawyer signs off). |
 
+*Built so far (LS-REC1, 2026-12-25):* the database (migration 0465) and the track rule (`packages/live/src/recording.ts`). The media server's egress, the buttons and notices on the pages, the back-office pages and the agreement and consent wording follow (LS-REC2 to LS-REC5 in `docs/next.md`).
+
 ## 5. Non-functional requirements
 
 - **Learner data use** (to measure in the spike; working targets for a 30-minute session):
@@ -429,3 +431,4 @@ One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 | 0.9 | 2026-12-16 | LS-2a built: the session database (migration 0236) behind the `live_sessions` legal switch, off until the lawyer signs off coach verification |
 | 0.8 | 2026-12-10 | Step 1 built: `packages/live`, `npm run live-spike`, ADR-0022 proposed (self-hosted LiveKit); the owner approves the server and its cost before LS-2 |
 | 0.26 | 2026-12-25 | Owner: recording (§4b, FR-24 to FR-32): record buttons for coaches and teachers, back-office allow and always-record, only the coach recorded, always-visible text notice, three users with retention set by Robots For All, consent through the coach agreement and software contract (discount for licensing lessons), parents told it's a safeguard; behind `live_recording` |
+| 0.27 | 2026-12-25 | LS-REC1 built: the recording database (migration 0465) behind the `live_recording` legal switch: rules per platform, kind of session, organisation or session (allow, always record, reuse), the record button's function, always record from the coach's join, the notice for everyone in or joining the session, only the host and the host's phone cameras as sources (`packages/live` `recordedTracks` checks again), a copy per use with its own reader and audited openings, retention per use (defaults from lawyer review §3.17) and the daily purge |
