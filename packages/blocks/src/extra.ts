@@ -162,6 +162,24 @@ const PEN: readonly Option[] = [
   ['%{BKY_BLOCK_PEN_DOWN}', 'down'],
   ['%{BKY_BLOCK_PEN_UP}', 'up']
 ];
+/**
+ * The robot's fixed phrases (VO-S), by number: the same list, in the same order, as
+ * ROBOT_PHRASES in packages/robots (a test keeps them together). New phrases go at the end.
+ */
+export const SAY_PHRASES = [
+  'hello',
+  'here_i_go',
+  'too_close',
+  'watch_out',
+  'i_see_a_line',
+  'turning',
+  'oops',
+  'done'
+] as const;
+const SAY: readonly Option[] = SAY_PHRASES.map((id) => [
+  `%{BKY_BLOCK_SAY_${id.toUpperCase()}}`,
+  id
+]);
 const DRIVE_STOP_MOTORS: readonly Option[] = [...DRIVE_MOTORS, ['%{BKY_BLOCK_DRIVE_BOTH}', 'both']];
 const DRIVE_DIRECTIONS: readonly Option[] = [
   ['%{BKY_BLOCK_MOTOR_FORWARD}', 'forward'],
@@ -1155,6 +1173,18 @@ export const EXTRA_SPECS: readonly NodeSpec[] = [
     py: (node, c) => {
       c.use('rfa_robot');
       return [`${c.pad}rfa_robot.pen(${node['pen'] === 'up' ? 'False' : 'True'})`];
+    }
+  },
+  {
+    type: 'x_say',
+    role: 'stmt',
+    category: 'motordriver',
+    tip: 'BLOCK_SAY_TIP',
+    fields: [{ kind: 'enum', key: 'phrase', field: 'PHRASE', options: SAY }],
+    py: (node, c) => {
+      c.use('rfa_robot');
+      const at = Math.max(0, (SAY_PHRASES as readonly unknown[]).indexOf(node['phrase']));
+      return [`${c.pad}rfa_robot.say(${at})`];
     }
   },
   // ---- AI Lab (AI-4): shown only when a program has a trained model and ai_lab is on.
