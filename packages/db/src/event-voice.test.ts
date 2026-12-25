@@ -15,6 +15,7 @@ interface Voice {
   can_edit: boolean;
   muted: boolean;
   moments: string[];
+  announcements?: { id: string; body: string; at: string | null; tapped_at: string | null }[];
 }
 const voiceAs = async (who: string | null) => {
   const sql = `select public.event_voice($1) as v`;
@@ -58,7 +59,8 @@ describe('voice announcements (EV-94)', () => {
       on: true,
       can_edit: false,
       muted: false,
-      moments: ['on_deck', 'next']
+      moments: ['on_deck', 'next'],
+      announcements: []
     });
     await expect(set(true, [], STRANGER)).rejects.toThrow(/only the organiser/);
     await expect(set(false, ['on_deck', 'loud'])).rejects.toThrow(/on_deck and next/);
@@ -81,5 +83,67 @@ describe('voice announcements (EV-94)', () => {
     await expect(set(true, [])).rejects.toThrow(/switched off/);
     await t.owner(`update public.competitions set visibility = 'entrants' where id = $1`, [comp]);
     expect(await voiceAs(STRANGER)).toBeNull();
+  });
+});
+
+describe('programme announcements (EV-95)', () => {
+  const save = (body: string, at: string | null = null, id: string | null = null, who = LEAD) =>
+    t
+      .as<{ id: string }>(
+        who,
+        `select public.save_event_voice_announcement($1, $2, $3, $4::timestamptz) as id`,
+        [comp, id, body, at]
+      )
+      .then((r) => r[0]?.id ?? '');
+  const play = (id: string, who = LEAD) =>
+    t.as(who, `select public.play_event_voice_announcement($1, $2)`, [comp, id]);
+
+  it('the organiser saves, plays and removes them; anyone who may see the event reads them', async () => {
+    const later = await save('Prize giving starts at 14:00.', '2027-03-06T12:00:00Z');
+    const now = await save('  Judging   closes in 10 minutes. ');
+    await expect(save('Hello', null, null, STRANGER)).rejects.toThrow(/only the organiser/);
+    await expect(save('')).rejects.toThrow(/1 to 200/);
+    await expect(save('x'.repeat(201))).rejects.toThrow(/1 to 200/);
+    await expect(save('See robots.co.za for more')).rejects.toThrow(/no links/);
+    await expect(save('Pay 4111 1111 1111 1111 now')).rejects.toThrow(/card numbers/);
+    const list = (await voiceAs(null))?.announcements ?? [];
+    expect(list.map((a) => a.body)).toEqual([
+      'Prize giving starts at 14:00.',
+      'Judging closes in 10 minutes.'
+    ]);
+    expect(list[0]?.id).toBe(later);
+    expect(list[1]?.tapped_at).toBeNull();
+    await save('Prize giving starts at 14:30.', '2027-03-06T12:30:00Z', later);
+    expect((await voiceAs(null))?.announcements?.[0]?.body).toBe('Prize giving starts at 14:30.');
+    await play(now);
+    expect((await voiceAs(null))?.announcements?.[1]?.tapped_at).not.toBeNull();
+    await expect(play(later)).rejects.toThrow(/wait a few seconds/);
+    await expect(play(now, STRANGER)).rejects.toThrow(/only the organiser/);
+    await t.as(LEAD, `select public.delete_event_voice_announcement($1, $2)`, [comp, later]);
+    expect((await voiceAs(null))?.announcements).toHaveLength(1);
+    const audit = await t.owner<{ action: string }>(
+      `select action from public.audit_log where action like 'events.voice_announcement%'`
+    );
+    expect(audit.map((a) => a.action).sort()).toEqual([
+      'events.voice_announcement_played',
+      'events.voice_announcement_removed',
+      'events.voice_announcement_saved',
+      'events.voice_announcement_saved',
+      'events.voice_announcement_saved'
+    ]);
+  });
+
+  it('is refused while muted or with the module off, and keeps to 30 per event', async () => {
+    const id = await save('Lunch until 13:00.');
+    await set(true, ['next']);
+    await expect(play(id)).rejects.toThrow(/muted/);
+    for (let i = 1; i < 30; i++) await save(`Announcement ${i}.`);
+    await expect(save('One too many.')).rejects.toThrow(/as many announcements/);
+    await t.owner(
+      `update public.module_kind_defaults set is_on = false
+        where module = 'event_voice' and kind = 'club'`
+    );
+    await expect(save('Off.', null, id)).rejects.toThrow(/switched off/);
+    expect((await voiceAs(null))?.announcements).toEqual([]);
   });
 });

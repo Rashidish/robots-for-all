@@ -15,6 +15,7 @@
   import EventAttendance from './EventAttendance.svelte';
   import ShareEvent from './ShareEvent.svelte';
   import { type Branding, loadBranding, shows } from '../competitions/branding';
+  import { READY_ANNOUNCEMENTS, type VoiceAnnouncement } from '../competitions/callouts';
   import TemplateChecklist from './TemplateChecklist.svelte';
   import {
     counts,
@@ -77,6 +78,11 @@
   let callouts = $state<{ on: boolean; muted: boolean; onDeck: boolean; next: boolean } | null>(
     null
   );
+  // EV-VA-b1 (EV-95, migration 0464): programme announcements read aloud on the big screen.
+  let announcements = $state<VoiceAnnouncement[]>([]);
+  let annBody = $state('');
+  let annAt = $state('');
+  let annPick = $state('');
   // EV-ME-c1: the day-before notice to the team's adults (minutes before the team's first run).
   let arriveMins = $state(30);
   let inspectMins = $state<number | null>(null);
@@ -114,10 +120,16 @@
           });
       if (fresh.organiser)
         void client
-          .rpc<{ on: boolean; muted: boolean; moments: string[] } | null>('event_voice', {
+          .rpc<{
+            on: boolean;
+            muted: boolean;
+            moments: string[];
+            announcements?: VoiceAnnouncement[];
+          } | null>('event_voice', {
             p_comp: id
           })
           .then((v) => {
+            announcements = v?.on ? (v.announcements ?? []) : [];
             callouts = v?.on
               ? {
                   on: true,
@@ -552,6 +564,105 @@
             </label>
             <button type="submit" disabled={busy}>{t('comp_va_save')}</button>
           </form>
+          <section data-testid="voice-announcements" aria-labelledby="vann-title">
+            <h3 id="vann-title">{t('comp_vann_title')}</h3>
+            <p>{t('comp_vann_about')}</p>
+            {#if announcements.length}
+              <ul class="vann">
+                {#each announcements as a (a.id)}
+                  <li>
+                    <span>{a.body}</span>
+                    <small>
+                      {a.at
+                        ? t('comp_vann_at').replace('{time}', new Date(a.at).toLocaleString())
+                        : t('comp_vann_tap_only')}
+                    </small>
+                    <button
+                      type="button"
+                      disabled={busy || callouts.muted}
+                      onclick={() =>
+                        void run(
+                          () =>
+                            client.rpc('play_event_voice_announcement', {
+                              p_comp: id,
+                              p_id: a.id
+                            }),
+                          t('comp_vann_played')
+                        )}
+                    >
+                      {t('comp_vann_play')}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onclick={() =>
+                        void run(
+                          () =>
+                            client.rpc('delete_event_voice_announcement', {
+                              p_comp: id,
+                              p_id: a.id
+                            }),
+                          t('comp_vann_removed')
+                        )}
+                    >
+                      {t('comp_vann_remove')}
+                    </button>
+                  </li>
+                {/each}
+              </ul>
+            {:else}
+              <p>{t('comp_vann_none')}</p>
+            {/if}
+            <form
+              data-testid="voice-announcement-new"
+              onsubmit={(e) => {
+                e.preventDefault();
+                const body = annBody.trim();
+                if (!body) return;
+                const at = annAt ? new Date(annAt).toISOString() : null;
+                void run(
+                  () =>
+                    client.rpc('save_event_voice_announcement', {
+                      p_comp: id,
+                      p_id: null,
+                      p_body: body,
+                      p_at: at
+                    }),
+                  t('comp_vann_saved')
+                ).then(() => {
+                  if (!error) {
+                    annBody = '';
+                    annAt = '';
+                    annPick = '';
+                  }
+                });
+              }}
+            >
+              <label>
+                {t('comp_vann_pick')}
+                <select
+                  bind:value={annPick}
+                  onchange={() => {
+                    if (annPick) annBody = t(annPick);
+                  }}
+                >
+                  <option value="">{t('comp_vann_pick_none')}</option>
+                  {#each READY_ANNOUNCEMENTS as k (k)}
+                    <option value={k}>{t(k)}</option>
+                  {/each}
+                </select>
+              </label>
+              <label>
+                {t('comp_vann_words')}
+                <input bind:value={annBody} maxlength="200" required />
+              </label>
+              <label>
+                {t('comp_vann_when')}
+                <input type="datetime-local" bind:value={annAt} />
+              </label>
+              <button type="submit" disabled={busy}>{t('comp_vann_add')}</button>
+            </form>
+          </section>
         {/if}
         <form
           data-testid="day-before"
@@ -713,6 +824,21 @@
     display: grid;
     gap: 0.25rem;
     margin-block: var(--space-2);
+  }
+  .vann {
+    padding: 0;
+    list-style: none;
+  }
+  .vann li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .vann span {
+    flex: 1 1 100%;
   }
   .check {
     display: flex;
