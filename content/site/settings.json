@@ -74,6 +74,7 @@
     "parent_badges": true,
     "junior_voices": true,
     "project_reactions": true,
-    "cert_names": true
+    "cert_names": true,
+    "helper_faq": true
   }
 }

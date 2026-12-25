@@ -118,6 +118,8 @@ export const SUB_HELP: Record<string, string> = {
     "Reactions on community projects (project library PL-6; §5.8 calls them comments, and the library has no comments; MOD-g4ac), read for the platform, since a project's readers come from every organisation. Off, the page has no 🙂 button and the database takes no new or changed reaction; reactions and counts already given stay and still show, and points from them stay.",
   'certificates.names':
     "Names on certificates (M5 FR-20 to FR-23, MOD-g4ad), read for the platform, a kind and the learner's school or club. Off, badge certificates, badge cards and the named badge wall poster print with the blank name line they have without the name consent; stored names, consents and codes stay, and the next print once it is on again carries the name. The teacher's Show names, the record and SA-SAMS sheets and named event results are not part of it.",
+  'ai_helper.common_questions':
+    "The AI helper's Common questions on lesson pages (M6 FR-15 to FR-19, MOD-g4ae), read for the platform, since each lesson's list is one public list. Off, the helper panel shows none, the helper service serves an empty list (its edge copy goes within 5 minutes) and the daily job drafts none, so no AI is paid for them; stored answers and their 👎 votes stay and show again once it is on. Asking the helper carries on.",
   'kit_store.sponsor':
     'Sponsor a kit (kit store KS-6, MOD-g4z), read for the platform, a kind and the school the request is for. Off, the school asks for no new kits, the public list of requests is empty and no sponsor order is made; requests already made stay (the school can still withdraw one), orders already placed are paid and delivered, and the school still confirms a delivery.',
   'junior.voices':

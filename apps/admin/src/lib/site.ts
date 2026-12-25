@@ -133,6 +133,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     "Reactions on community projects (MOD-g4ac; off, a project's page has no 🙂 button and the database takes no new or changed reaction; reactions and counts already given stay)",
   cert_names:
     "Names on certificates (MOD-g4ad; off, badge certificates, badge cards and the named poster print with a blank name line; the parent's account says so and stored names stay)",
+  helper_faq:
+    "The AI helper's Common questions (MOD-g4ae; off, the helper panel on lesson pages has no Common questions, the helper serves and drafts none; stored answers and their votes stay)",
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

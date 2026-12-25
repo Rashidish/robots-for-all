@@ -18,8 +18,10 @@
     labels: Record<string, string>;
     lesson: string | null;
     language: string;
+    /** Modules MOD-g4ae: Common questions (site switch helper_faq); off, the list isn't shown. */
+    faqOn?: boolean;
   }
-  let { labels, lesson, language }: Props = $props();
+  let { labels, lesson, language, faqOn = true }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   // Signed out, the ways in (AP-a2c1), before the page's language like the site's other links.
   const local = (path: string) => (language === 'en' ? path : `/${language}${path}`);
@@ -54,7 +56,7 @@
     browserAsker()
       .then((a) => (asker = a))
       .catch(() => (asker = null));
-    if (lesson) {
+    if (lesson && faqOn) {
       client
         .faq(lesson, language)
         .then((items) => (faq = items))
@@ -111,7 +113,7 @@
 <section class="helper" aria-labelledby="helper-title">
   <h2 id="helper-title">{t('helper_title')}</h2>
 
-  {#if lesson}
+  {#if lesson && faqOn}
     <h3>{t('helper_faq_title')}</h3>
     {#if !faqLoaded}
       <p class="muted">{t('helper_loading')}</p>

@@ -127,7 +127,8 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
     module: 'community_projects',
     feature: 'project_reactions'
   },
-  { id: 'certificates.names', module: 'certificates', feature: 'cert_names' }
+  { id: 'certificates.names', module: 'certificates', feature: 'cert_names' },
+  { id: 'ai_helper.common_questions', module: 'ai_helper', feature: 'helper_faq' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */
