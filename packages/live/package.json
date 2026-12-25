@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/policy.ts",
-    "./token": "./src/token.ts"
+    "./token": "./src/token.ts",
+    "./recording": "./src/recording.ts"
   }
 }

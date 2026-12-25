@@ -253,6 +253,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
   await count(env, deps, 'forget_old_pilot_interest');
   // Build together voice reports past a year (migration 0258).
   await count(env, deps, 'forget_old_voice_reports');
+  // Live session recordings' copies past their time (LS-REC1, migration 0465; 0 while off).
+  await count(env, deps, 'live_recordings_purge');
   // Live sessions' logs past 12 months, kept while a report is open (migration 0241).
   report.liveSessions = await count(env, deps, 'live_purge');
   // Formal records past their 5 years and the archive window (migration 0134; 0 while off).

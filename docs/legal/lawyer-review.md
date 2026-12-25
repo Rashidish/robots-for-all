@@ -268,6 +268,8 @@ Only the coach is recorded (cameras, screen, code, voice); learners' voices, cam
 5. The software contract clause and the discount for licensing recorded lessons.
 6. Whether a learner's question read out by the coach needs any further step (planned: coaches told not to read out names).
 
+*Built behind `live_recording` (off): LS-REC1, migration 0465 (rules, the record button, copies per use, retention defaults as suggested in 3 above, which the owner changes once the lawyer confirms them).*
+
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 
 Robots For All provides the event software only. Every host, including each co-host, links its own merchant account at a South African payment provider; ticket, door and link payments land directly in that host's account at PayFast or Paystack (the host chooses); we never split a payment or take a fee from it, and invoice the host for our services as agreed (owner, 2026-12-21). Buyers pay on the provider's own checkout page by redirect, so no card data reaches us (PCI DSS v4.0.1, SAQ A). Behind `event_payments` and `event_payments_external`.
