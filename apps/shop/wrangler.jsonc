@@ -3,7 +3,7 @@
 // the database says the adult may pay, and records the result from the provider's signed webhook.
 // Deployed by .github/workflows/deploy.yml from main only, once the owner has set it up
 // (docs/deploy.md §14). Secrets (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY,
-// PAY_PROVIDER, TEST_WEBHOOK_SECRET or the provider's keys) are set with `wrangler secret put`,
+// PAY_PROVIDER, TEST_WEBHOOK_SECRET or the provider's keys, HOST_KEYS_KEY for hosts' own keys) are set with `wrangler secret put`,
 // never written here. Logs are off.
 {
   "name": "robots-for-all-shop",

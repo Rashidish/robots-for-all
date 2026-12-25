@@ -11,10 +11,13 @@
 //   POST /shop/tickets/waitlist: join a sold-out ticket type's waiting list.
 //   POST /shop/services/checkout {"reference"} with the organiser's session: pay an event's
 //        services by card (event builder EV-47).
+//   POST /shop/accounts/link {"organisation","provider",…keys} with an admin's session: the host
+//        links its own payment account (event builder EV-PAY-b); the keys are kept encrypted.
 //   GET/POST /shop/test-pay: the test adapter's payment page (PAY_PROVIDER=test only; never live).
 // Daily (scheduled): delivery addresses whose keep time is up are cleared.
 // Hourly (scheduled): card refunds of event tickets waiting in the database go to the provider
 //   (event builder EV-45); each answer is recorded, done or failed.
+import { hostKey, KEY_VERSION, readHostKeys, sealKeys } from './host-keys';
 import { hmac, type Provider, same, TEST_SIGNATURE, testProvider } from './providers';
 
 export interface RateLimiter {
@@ -30,6 +33,11 @@ export interface Env {
   /** Signs the test adapter's pages and webhooks (test only). */
   TEST_WEBHOOK_SECRET?: string;
   BY_ADDRESS?: RateLimiter;
+  /**
+   * Encrypts hosts' own provider keys (event builder EV-PAY-b): 32 random bytes in base64. Without
+   * it, hosts can't link their accounts here.
+   */
+  HOST_KEYS_KEY?: string;
   /**
    * Set only on the drafts preview's copy (robots-for-all-shop-drafts, docs/deploy.md §14a): sent
    * to the database as the drafts marker (migrations 0292, 0293), so it sells sample events'
@@ -442,6 +450,37 @@ const backTo = (reference: string) =>
         ? `/competitions/sales/#${reference}`
         : `/store/order/#${reference}`;
 
+/**
+ * A host links its own payment account (event builder EV-PAY-b, EV-72, EV-77): an admin of a
+ * verified event organiser or foundation sends the provider's keys here, never to the database.
+ * They are checked, encrypted and stored; the database checks who may link and which provider.
+ */
+async function linkAccount(request: Request, env: Env, deps: Deps) {
+  const key = await hostKey(env.HOST_KEYS_KEY);
+  if (!key) return reply(503, { error: 'linking accounts is not set up' });
+  const who = await adult(request, env, deps);
+  if (!who) return reply(401, { error: 'sign in' });
+  const v = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!v || typeof v !== 'object') return reply(400, { error: 'bad request' });
+  const org = typeof v.organisation === 'string' ? v.organisation : '';
+  if (!UUID.test(org)) return reply(400, { error: 'bad organisation' });
+  // The test provider only where it is the one configured (the drafts preview, tests).
+  const keys = readHostKeys(v, provider(env, deps)?.name === 'test');
+  if ('error' in keys) return reply(400, { error: keys.error });
+  const sealed = await sealKeys(key, org, keys.provider, keys.secrets);
+  const saved = await rpc<null>(env, deps, 'shop_link_host_account', {
+    p_user: who.id,
+    p_org: org,
+    p_provider: keys.provider,
+    p_account: keys.account,
+    p_ciphertext: sealed.ciphertext,
+    p_iv: sealed.iv,
+    p_key_version: KEY_VERSION
+  });
+  if (!saved.ok) return reply(saved.status, { error: saved.message });
+  return reply(200, { linked: true, provider: keys.provider });
+}
+
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** The test adapter's payment page: plain HTML, no scripts, two buttons. */
@@ -520,6 +559,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     return servicesCheckout(request, env, deps);
   if (path === '/shop/sales/checkout' && request.method === 'POST')
     return salesCheckout(request, env, deps);
+  if (path === '/shop/accounts/link' && request.method === 'POST')
+    return linkAccount(request, env, deps);
   const hook = /^\/shop\/webhook\/([a-z]{2,20})$/.exec(path);
   if (hook && request.method === 'POST') return webhook(request, env, deps, hook[1] ?? '');
   if (path === '/shop/test-pay' && (request.method === 'GET' || request.method === 'POST'))

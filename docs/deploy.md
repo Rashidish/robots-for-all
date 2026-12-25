@@ -591,6 +591,10 @@ after the owner has chosen a payment provider (until then, only on a test copy):
    ```
    plus the chosen provider's keys. `PAY_PROVIDER=test` (with `TEST_WEBHOOK_SECRET`, a long random secret,
    for example `openssl rand -hex 32`) is for test copies only: its page marks orders paid without money.
+   For hosts to link their own payment accounts (event builder EV-PAY-b), also
+   `npx wrangler secret put HOST_KEYS_KEY`: 32 random bytes in base64 (`openssl rand -base64 32`). It
+   encrypts hosts' provider keys; keep a copy in the password manager, because losing it means every
+   host links its account again. Without it, linking is refused.
 2. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
    `SHOP_DEPLOY` = `true`. The deploy fails if the live site shows the test payment page.
 3. **Switch the store on** only after the lawyer's sign-off is recorded for the `kit_store` legal switch,
