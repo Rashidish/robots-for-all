@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.27 (draft) · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail
+> **Version:** 1.29 (draft) · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -495,3 +495,5 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.25 | 2026-12-21 | §9.11: the queue check (QUEUE-1, `scripts/queue.test.ts`): CI fails when an unticked item leaves `docs/next.md` without being ticked or named as removed |
 | 1.26 | 2026-12-22 | Logged from the planning chat (#739): §3 "Build together" line, children's voice only with their own parent's yes for each session (parents accountable, listening muted); §7 "Build together voice" line, no teacher role. BT-D built (migrations 0375–0377) |
 | 1.27 | 2026-12-24 | Commands: `voice-make --engine` names an engine from `scripts/voice-make/engines.ts` (code and weights allow commercial use; Kokoro, Chatterbox) and `--sample` a consented adult's voice (voice VO-P1, ADR-0031) |
+| 1.28 | 2026-12-25 | Logged from the planning chat: §3 front office "Open designs library" line; §6 repo layout `content/open-designs` (spec `docs/specs/open-designs.md`). OD-a1 built: the source block and licence check, the `open_designs` switches and module (migration 0485) |
+| 1.29 | 2026-12-25 | Logged from the planning chat: §8 back office "AI drafting for proposals and content" (spec `docs/specs/growth-engine.md`) |

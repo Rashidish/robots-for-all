@@ -54,6 +54,7 @@ export const MODULE_LABELS: Record<string, string> = {
   competitions: 'Competitions and events (the master switch)',
   community_competitions: 'Community competitions',
   official_competitions: 'Official Robots For All competitions',
+  open_designs: 'Open designs library (free use only, never sold)',
   simulator_challenges: 'Simulator challenges',
   real_robot_events: 'Real-robot events',
   match_play: 'Match play',
@@ -142,7 +143,10 @@ export function needsSecondConfirm(rows: { on_before: boolean; on_after: boolean
 }
 
 /** Modules a package can hold (MOD-18, §6): add-ons outside CPT-8's organiser switches. */
-export const PACKAGEABLE = MODULES.filter((m) => m.kind === 'addon' && !m.organiserDefaults);
+// Open designs OD-5: a never-sold module is never offered for a package (the database refuses it too).
+export const PACKAGEABLE = MODULES.filter(
+  (m) => m.kind === 'addon' && !m.organiserDefaults && !m.neverSold
+);
 
 /** A package id: lower case, starting with a letter (migration 0185). */
 export const isPackageId = (v: unknown): v is string =>
