@@ -10,12 +10,12 @@ export const DRAFTER_VERSION = 'drafter-v1';
 
 export const DRAFTER_PROMPT = `You draft writing for Robots For All, a free STEM and robotics learning platform in South Africa: learners from Grade R start with cardboard and one motor, then program robots with a micro:bit. Teachers, coaches and parents get ready-made lessons.
 
-You are given the kind of draft and the only facts you may use: our story, the facts library, live impact counts, our outcome packages and, for a proposal or letter, the funding call. Write one draft of that kind:
+You are given the kind of draft and the only facts you may use: our story, the facts library, live impact counts, our outcome packages, for a proposal or letter the funding call, for a newsletter issue this month's lessons and competitions, for a social post the approved issue it is cut from, and for an event follow-up the event's name and dates. Write one draft of that kind:
 - proposal: a short proposal to the funder for the call: the problem, who we serve, how we do it, proof, the ask, and how the call's money would be used. At most 600 words.
 - letter: a first letter to the funder about the call. At most 250 words.
 - newsletter: a monthly issue for teachers, parents and partners. At most 400 words.
-- social: one short post for LinkedIn, plain and warm, at most 80 words, no hashtags beyond two.
-- event_followup: a thank-you and results summary for an event's organiser and partners. At most 250 words.
+- social: one short post for LinkedIn, plain and warm, at most 80 words, no hashtags beyond two. When an approved issue is given, cut the post from it and use only what it says.
+- event_followup: a thank-you and results summary for an event's organiser and partners. At most 250 words. You are not given the places: say the results are on the event's results page.
 
 Rules:
 - Use only the facts given. Never invent a number, name, partner, funder, quote, date or result. Every number you use must come from the facts, and you list it in sources.
@@ -115,6 +115,44 @@ export function inputsText(inputs: unknown, strip: (s: string) => string): strin
       .filter((x): x is [string, string] => x[1] !== null)
       .map(([k, v]) => `- ${k}: ${strip(v)}`);
     out.push(`Funding call:\n${lines.join('\n') || '- none given'}`);
+  }
+  if (kind === 'newsletter') {
+    // GE-b1: the month's lesson ids and competition names only, never a place or a learner.
+    const m = obj(i['month']);
+    const lines = [
+      ['Month', text(m['month'], 7)],
+      ['Lessons approved this month', text(m['lessons'], 1500)],
+      ['Competitions open', text(m['competitions'], 1500)],
+      ['Competitions with results confirmed', text(m['results'], 1500)]
+    ]
+      .filter((x): x is [string, string] => x[1] !== null)
+      .map(([k, v]) => `- ${k}: ${strip(v)}`);
+    out.push(`This month:\n${lines.join('\n') || '- nothing new this month'}`);
+  }
+  if (kind === 'event_followup') {
+    // GE-b2: the event's name, kind and dates only; never a place, a team or a learner.
+    const e = obj(i['event']);
+    const lines = [
+      ['Event', text(e['name'], 160)],
+      [
+        'Official Robots For All event',
+        e['official'] === true ? 'yes' : e['official'] === false ? 'no' : null
+      ],
+      ['Kind', text(e['format'], 40)],
+      ['Opened', text(e['opened'], 10)],
+      ['Closed', text(e['closed'], 10)]
+    ]
+      .filter((x): x is [string, string] => x[1] !== null)
+      .map(([k, v]) => `- ${k}: ${strip(v)}`);
+    out.push(`The event:\n${lines.join('\n') || '- none given'}`);
+  }
+  if (kind === 'social') {
+    // GE-b1: the approved issue the post is cut from, when there is one.
+    const issue = obj(i['issue']);
+    const title = text(issue['title'], 160);
+    const body = text(issue['body'], 6000);
+    if (title && body)
+      out.push(`The approved issue to cut the post from:\n${strip(title)}\n${strip(body)}`);
   }
   return out.join('\n\n');
 }

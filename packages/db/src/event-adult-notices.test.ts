@@ -187,7 +187,9 @@ describe("Notices to the team's adults (EV-82)", () => {
     await score(other, 2);
     await score(other, 3);
     await queue(new Date().toISOString());
-    got = await slotMessages();
+    // The runs are planned minutes from now, so a run after midnight South African time also
+    // brings the day-before notice (from 16:00 the day before; its own test below): left out here.
+    got = (await slotMessages()).filter((m) => m.note.n !== 'day_before');
     expect(got.map((m) => m.note.n).sort()).toEqual(['next', 'next', 'on_deck', 'on_deck']);
     // Never queued for WhatsApp, SMS or email.
     const { ch } = await one(

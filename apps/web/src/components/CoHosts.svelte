@@ -2,9 +2,11 @@
   // Event builder EV-62 (EV-l2a; migration 0305): co-hosted events on /competitions/cohosts/.
   // With ?c=<id>: the lead host makes one-time co-host codes, removes co-hosts and chooses whose
   // branding leads; each host sees only its own teams. Without: join an event with a code, and the
-  // events your organisations co-host. The database checks every step.
+  // events your organisations co-host. The database checks every step. EV-PAY-c3 (migration 0479):
+  // a co-host's organiser sees its own ticket dashboard and payout statement here.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import TicketMoney from './TicketMoney.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -177,6 +179,7 @@
               >
                 {t('comp_host_leave')}
               </button>
+              <a href={`../services/?c=${id}&host=${h.organisation}`}>{t('comp_host_services')}</a>
             {/if}
           </li>
         {/each}
@@ -233,6 +236,19 @@
       {/if}
     </section>
   {/each}
+
+  {#if !hosts.can_edit}
+    {#each hosts.mine as o (o)}
+      <section class="card" aria-label={t('comp_host_sales')} data-testid="host-sales">
+        <h2>
+          {t('comp_host_sales')}
+          {hosts.cohosts.find((h) => h.organisation === o)?.name ?? ''}
+        </h2>
+        <p class="muted">{t('comp_host_sales_intro')}</p>
+        <TicketMoney {id} host={o} {labels} />
+      </section>
+    {/each}
+  {/if}
 {:else if !id}
   <section class="card" aria-labelledby="host-join">
     <h2 id="host-join">{t('comp_host_join')}</h2>

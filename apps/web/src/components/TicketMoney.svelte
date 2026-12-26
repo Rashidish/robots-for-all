@@ -4,6 +4,10 @@
   // money in by how it was paid, refunds paid and still to pay, booking fees, door sales and
   // arrivals) with EFT and cash refunds marked paid back; and the payout statement as a CSV file
   // and a printable page. The dashboard and statement load only when asked: each look is audited.
+  // EV-PAY-c3 (migration 0479): on a co-hosted event each host sees only its own sales; the lead
+  // host's dashboard adds each co-host's totals, never their buyers. With `host` (a co-host's
+  // organisation, on the co-hosts page) it shows that co-host's own dashboard and statement, and
+  // refunds only its orders; the refund rule stays the lead host's.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { toCsv } from '../competitions/exports';
@@ -18,8 +22,15 @@
   interface Props {
     id: string;
     labels: Record<string, string>;
+    host?: string;
   }
-  let { id, labels }: Props = $props();
+  let { id, labels, host }: Props = $props();
+  // Ids stay unique when several hosts' books are on one page.
+  const sfx = host ? `-${host}` : '';
+  const getBoard = () =>
+    host
+      ? client.rpc<TicketDashboard>('cohost_ticket_dashboard', { p_comp: id, p_org: host })
+      : client.rpc<TicketDashboard>('event_ticket_dashboard', { p_comp: id });
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
   const RULES: RefundRule[] = ['none', 'until_days', 'before_start'];
@@ -65,7 +76,7 @@
 
   const showBoard = () =>
     run(async () => {
-      board = await client.rpc<TicketDashboard>('event_ticket_dashboard', { p_comp: id });
+      board = await getBoard();
     }, '');
 
   const refund = (e: SubmitEvent) => {
@@ -80,8 +91,7 @@
       refRef = '';
       refNote = '';
       refSeats = '1';
-      if (board)
-        board = await client.rpc<TicketDashboard>('event_ticket_dashboard', { p_comp: id });
+      if (board) board = await getBoard();
       message = `${t('comp_tkt_refund_made')} ${rand(cents)}`;
     }, '');
   };
@@ -89,11 +99,14 @@
   const markDone = (refundId: string) =>
     run(async () => {
       await client.rpc('mark_ticket_refund_done', { p_refund: refundId, p_note: null });
-      board = await client.rpc<TicketDashboard>('event_ticket_dashboard', { p_comp: id });
+      board = await getBoard();
     }, t('comp_tkt_refund_marked'));
 
   async function loadLines() {
-    lines = (await client.rpc<PayoutLine[]>('event_payout_lines', { p_comp: id })) ?? [];
+    lines =
+      (await (host
+        ? client.rpc<PayoutLine[]>('cohost_payout_lines', { p_comp: id, p_org: host })
+        : client.rpc<PayoutLine[]>('event_payout_lines', { p_comp: id }))) ?? [];
     return lines;
   }
 
@@ -116,6 +129,7 @@
     }, '');
 
   onMount(async () => {
+    if (host) return;
     try {
       const r = await client.rpc<{ rule: RefundRule; days: number | null }>('event_refund_rule', {
         p_comp: id
@@ -132,29 +146,31 @@
 </script>
 
 <div class="screen-only">
-  <section aria-labelledby="tkt-refunds-title">
-    <h3 id="tkt-refunds-title">{t('comp_tkt_refund_title')}</h3>
+  <section aria-labelledby={`tkt-refunds-title${sfx}`}>
+    <h3 id={`tkt-refunds-title${sfx}`}>{t('comp_tkt_refund_title')}</h3>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if message}<p role="status">{message}</p>{/if}
-    <form onsubmit={saveRule} aria-labelledby="tkt-refunds-title">
-      <fieldset>
-        <legend>{t('comp_tkt_refund_rule')}</legend>
-        {#each RULES as r (r)}
-          <label class="check">
-            <input type="radio" bind:group={ruleNow} value={r} />
-            {t(`comp_tkt_refund_rule_pick_${r}`)}
+    {#if !host}
+      <form onsubmit={saveRule} aria-labelledby={`tkt-refunds-title${sfx}`}>
+        <fieldset>
+          <legend>{t('comp_tkt_refund_rule')}</legend>
+          {#each RULES as r (r)}
+            <label class="check">
+              <input type="radio" bind:group={ruleNow} value={r} />
+              {t(`comp_tkt_refund_rule_pick_${r}`)}
+            </label>
+          {/each}
+        </fieldset>
+        {#if ruleNow === 'until_days'}
+          <label class="field">
+            {t('comp_tkt_refund_days')}
+            <input bind:value={daysNow} type="number" min="1" max="90" inputmode="numeric" />
           </label>
-        {/each}
-      </fieldset>
-      {#if ruleNow === 'until_days'}
-        <label class="field">
-          {t('comp_tkt_refund_days')}
-          <input bind:value={daysNow} type="number" min="1" max="90" inputmode="numeric" />
-        </label>
-      {/if}
-      <p class="muted">{t('comp_tkt_refund_rule_cancelled')}</p>
-      <button type="submit" disabled={busy}>{t('comp_tkt_refund_rule_save')}</button>
-    </form>
+        {/if}
+        <p class="muted">{t('comp_tkt_refund_rule_cancelled')}</p>
+        <button type="submit" disabled={busy}>{t('comp_tkt_refund_rule_save')}</button>
+      </form>
+    {/if}
 
     <form onsubmit={refund} aria-label={t('comp_tkt_refund_order')}>
       <h4>{t('comp_tkt_refund_order')}</h4>
@@ -174,8 +190,8 @@
     </form>
   </section>
 
-  <section aria-labelledby="tkt-board-title">
-    <h3 id="tkt-board-title">{t('comp_tkt_board_title')}</h3>
+  <section aria-labelledby={`tkt-board-title${sfx}`}>
+    <h3 id={`tkt-board-title${sfx}`}>{t('comp_tkt_board_title')}</h3>
     <div class="actions">
       <button type="button" disabled={busy} onclick={showBoard}>{t('comp_tkt_board_show')}</button>
       <button type="button" disabled={busy} onclick={download}>{t('comp_tkt_payout_csv')}</button>
@@ -184,6 +200,11 @@
       </button>
     </div>
     {#if board}
+      {#if board.host && (host || (board.cohosts ?? []).length > 0)}
+        <p data-testid="ticket-dashboard-host">
+          {t('comp_tkt_board_for')} <strong>{board.host}</strong>
+        </p>
+      {/if}
       <div class="table-wrap" data-testid="ticket-dashboard">
         <table>
           <caption>{t('comp_tkt_types')}</caption>
@@ -252,6 +273,44 @@
           {/each}
         </ul>
       {/if}
+      {#if board.cohosts && board.cohosts.length > 0}
+        <h4>{t('comp_tkt_board_cohosts')}</h4>
+        <p class="muted">{t('comp_tkt_board_cohosts_intro')}</p>
+        <div
+          class="table-wrap"
+          data-testid="ticket-cohost-totals"
+          role="region"
+          aria-label={t('comp_tkt_board_cohosts')}
+          tabindex="0"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{t('comp_tkt_board_cohost')}</th>
+                <th scope="col">{t('comp_tkt_seats')}</th>
+                <th scope="col">{t('comp_tkt_board_money_in')}</th>
+                <th scope="col">{t('comp_tkt_board_refunds_done')}</th>
+                <th scope="col">{t('comp_tkt_board_refunds_pending')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each board.cohosts as c (c.organisation)}
+                <tr>
+                  <th scope="row">
+                    {c.name}{#if !c.joined}<br /><span class="muted">
+                        {t('comp_tkt_board_left')}
+                      </span>{/if}
+                  </th>
+                  <td>{c.seats}</td>
+                  <td>{rand(c.money_in)}</td>
+                  <td>{rand(c.refunded)}</td>
+                  <td>{rand(c.refunds_pending)}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      {/if}
     {/if}
   </section>
 </div>
@@ -259,7 +318,11 @@
 {#if lines}
   <div class="print-only" data-testid="payout-statement">
     <h2>{t('comp_tkt_payout_title')}</h2>
-    <p>{board?.name ?? ''} · {new Date().toLocaleDateString('en-ZA')}</p>
+    <p>
+      {[board?.name ?? '', host ? (board?.host ?? '') : '', new Date().toLocaleDateString('en-ZA')]
+        .filter(Boolean)
+        .join(' · ')}
+    </p>
     <table>
       <thead>
         <tr>

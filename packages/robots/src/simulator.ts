@@ -3,6 +3,8 @@
 // (simulator patch 0005). Sensor reads return the latest answer the world pushed in, at once.
 // The same file is used whichever board the learner picked, so the screen behaves the same for
 // every profile.
+import { phraseAt } from './phrases';
+
 export const SIMULATOR_RFA_ROBOT_PY = `# rfa_robot.py - Robots For All robot calls: the on-screen robot (ADR-0008).
 import _rfa_sim
 
@@ -26,6 +28,10 @@ def whisker(side):
 
 def pen(down):
     _rfa_sim.call("pen", 1 if down else 0)
+
+
+def say(phrase):
+    _rfa_sim.call("say", int(phrase))
 `;
 
 /** A robot call from the on-screen micro:bit, as the simulator reports it. */
@@ -48,4 +54,14 @@ export function parseRobotCall(data: unknown): RobotCall | null {
   }
   if (call === 'stop' || call === 'pen') return { call, value: value ? 1 : 0 };
   return null;
+}
+
+/**
+ * A "say" call from the on-screen micro:bit (VO-S): the phrase's place in ROBOT_PHRASES, or null.
+ * It is no robot call: the world doesn't move for it, and competition reruns never see it.
+ */
+export function parseSayCall(data: unknown): number | null {
+  if (data === null || typeof data !== 'object') return null;
+  const { call, value } = data as Record<string, unknown>;
+  return call === 'say' && typeof value === 'number' && phraseAt(value) ? value : null;
 }
