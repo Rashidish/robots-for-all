@@ -8353,6 +8353,7 @@
   "comp_door_cash_saved": "Recorded.",
   "comp_door_cash_problem": "Give your desk and an amount in rand.",
   "comp_door_cash_why": "Say why the money went in or out.",
+  "comp_card_number_refused": "Never type a card number here. Card payments go only through the payment page or the card machine.",
   "comp_door_fig_tickets": "Tickets",
   "comp_door_expected": "Cash that should be in the box",
   "comp_door_cashed_up": "Cashed up at",

@@ -11,6 +11,7 @@
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { toCsv } from '../competitions/exports';
+  import { hasCardNumber } from '../security/card-number';
   import {
     type PayoutLine,
     payoutRows,
@@ -81,6 +82,10 @@
 
   const refund = (e: SubmitEvent) => {
     e.preventDefault();
+    if (hasCardNumber(refNote)) {
+      error = t('comp_card_number_refused');
+      return;
+    }
     if (!window.confirm(t('comp_tkt_refund_sure'))) return;
     return run(async () => {
       const cents = await client.rpc<number>('organiser_refund', {

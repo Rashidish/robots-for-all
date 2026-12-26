@@ -229,3 +229,56 @@ describe('security headers', () => {
     });
   });
 });
+
+// Event builder EV-75 (EV-PAY-e1): card payments are only ever on the provider's own page, by
+// redirect (SAQ A). Every policy in the file, not only the site-wide one, keeps scripts to our
+// own site and never lets another site show our pages or be shown inside them.
+describe('no third-party scripts on any page (EV-75)', () => {
+  const policies = headersFile
+    .split('\n')
+    .filter((l) => l.trim().startsWith('Content-Security-Policy:'))
+    .map(
+      (l) =>
+        Object.fromEntries(
+          l
+            .trim()
+            .slice('Content-Security-Policy:'.length)
+            .split(';')
+            .map((d) => d.trim().split(/\s+/))
+            .map(([name, ...values]) => [name, values])
+        ) as Record<string, string[]>
+    );
+
+  it('finds every policy', () => {
+    expect(policies.length).toBeGreaterThan(10);
+  });
+
+  it('runs scripts from our own site only, never inline or from another site', () => {
+    for (const p of policies) {
+      expect(p['script-src']?.[0]).toBe("'self'");
+      for (const v of p['script-src'] ?? []) expect(["'self'", "'wasm-unsafe-eval'"]).toContain(v);
+    }
+  });
+
+  it('never frames another site or lets one frame us, and sends forms to us only', () => {
+    for (const p of policies) {
+      expect(p['frame-src'] ?? p['child-src']).toBeUndefined();
+      expect(p['default-src']).toEqual(["'self'"]);
+      expect([["'none'"], ["'self'"]]).toContainEqual(p['frame-ancestors']);
+      expect(p['form-action']).toEqual(["'self'"]);
+    }
+  });
+
+  it('reaches no other site than our own', () => {
+    for (const p of policies) {
+      for (const values of Object.values(p)) {
+        for (const v of values) {
+          if (/^https?:/.test(v))
+            expect(v).toMatch(/^https:\/\/[a-z0-9-]+\.robotsforall\.org\.za$/);
+          expect(v).not.toBe('*');
+          expect(v).not.toMatch(/unsafe-inline|'unsafe-eval'/);
+        }
+      }
+    }
+  });
+});

@@ -32,6 +32,7 @@
   import { keep, kept } from '../competitions/eventday';
   import { passCode } from '../competitions/passes';
   import { qrImage } from '../competitions/qr';
+  import { hasCardNumber } from '../security/card-number';
   import { centsFrom, rand, type TicketType } from '../competitions/tickets';
   import RoleGate from './RoleGate.svelte';
 
@@ -182,6 +183,11 @@
     message = '';
     last = null;
     codes = [];
+    // EV-75: the slip's reference, the buyer's name and email never hold a card number.
+    if (hasCardNumber(note) || hasCardNumber(name) || hasCardNumber(email)) {
+      error = t('comp_card_number_refused');
+      return;
+    }
     saveDesk(store(), desk);
     busy = true;
     try {
@@ -283,6 +289,10 @@
       error = t('comp_door_cash_why');
       return;
     }
+    if (hasCardNumber(cashNote)) {
+      error = t('comp_card_number_refused');
+      return;
+    }
     saveDesk(store(), desk);
     queueCash(store(), id, {
       client_id: newId(),
@@ -310,9 +320,13 @@
   async function doorRefund(e: SubmitEvent) {
     e.preventDefault();
     if (!desk.trim() || !refundRef.trim()) return;
-    if (!window.confirm(t('comp_door_refund_sure'))) return;
     error = '';
     message = '';
+    if (hasCardNumber(refundNote)) {
+      error = t('comp_card_number_refused');
+      return;
+    }
+    if (!window.confirm(t('comp_door_refund_sure'))) return;
     try {
       const cents = await client.rpc<number>('door_refund', {
         p_id: id,
@@ -349,6 +363,10 @@
     const cents = centsFrom(counted);
     if (cents === null || !cashup) return;
     error = '';
+    if (hasCardNumber(explanation)) {
+      error = t('comp_card_number_refused');
+      return;
+    }
     try {
       const d = await client.rpc<number>('close_door_cashup', {
         p_id: id,
