@@ -1021,3 +1021,51 @@ test.describe('drive it with code (machines TI-16)', () => {
     await expect(page.getByRole('region', { name: 'Machine your motor turns' })).toBeVisible();
   });
 });
+
+test.describe('simulator and block voices (VO-S)', () => {
+  test.beforeEach(async ({ page }) => {
+    // The phone's voice, recorded instead of spoken.
+    await page.addInitScript(() => {
+      const said: string[] = [];
+      (window as unknown as { said: string[] }).said = said;
+      Object.defineProperty(window, 'speechSynthesis', {
+        configurable: true,
+        value: {
+          speaking: false,
+          pending: false,
+          speak: (u: SpeechSynthesisUtterance) => said.push(u.text),
+          cancel: () => undefined,
+          getVoices: () => []
+        }
+      });
+    });
+  });
+  const said = (page: Page) => page.evaluate(() => (window as unknown as { said: string[] }).said);
+
+  test('the say block is heard from the on-screen robot and shown under its outputs', async ({
+    page
+  }) => {
+    const file = JSON.stringify({
+      format: 'robot-for-all-program',
+      version: 1,
+      name: 'Robot talks',
+      program: {
+        version: 1,
+        handlers: [{ type: 'on_start', body: [{ type: 'x_say', phrase: 'too_close' }] }]
+      }
+    });
+    await page.goto(`/code/#open=${Buffer.from(file).toString('base64url')}`);
+    await expect(page.locator('.blocklySvg').first()).toBeVisible();
+    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await expect(page.locator('.simulator .says')).toHaveText('🔊 Too close!', {
+      timeout: 15_000
+    });
+    expect(await said(page)).toContain('Too close!');
+    // Say blocks: a tapped block says its words.
+    await page.getByLabel("Say blocks out loud when I tap them (phone's voice)").check();
+    await page.locator('.blocklyWorkspace .blocklyDraggable').last().click();
+    await expect.poll(async () => (await said(page)).at(-1)).toMatch(/say Too close!/);
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(360);
+  });
+});

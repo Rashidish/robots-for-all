@@ -672,6 +672,17 @@ session ends. Do these once, after the media server is set up (ADR-0022, `script
    `LIVE_DEPLOY` = `true`. The deploy checks the live service refuses a join without a sign-in.
 3. Live sessions stay off until the lawyer signs off and the `live_sessions` legal switch is turned on in
    the back office (LS-7). Logs are off.
+4. **Recording** (live sessions §4b, LS-REC2a), only once the `live_recording` legal switch may go on:
+   - set `npx wrangler secret put SUPABASE_SERVICE_KEY` on the live service (it reads and writes the
+     recording's files only, through `live_recording_plan`, `live_recording_file_add`,
+     `live_recording_files_stop` and `live_recording_file_ended`);
+   - run the media server's **egress** next to it with its file storage set to our own bucket (an R2
+     bucket for recordings, private, never public), so the session service sends only a path under
+     `live-recordings/<recording id>/` and never a storage key;
+   - in the media server's settings, send **webhooks** to `https://robotsforall.org.za/live/api/media-events`
+     with the same API key (they are signed with it; unsigned ones are refused).
+   Without the service key the record button still records in the database, but nothing reaches the media
+   server.
 
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.
