@@ -6,6 +6,7 @@
   // collected. Nothing can be paid until the payments legal switch is on (the database checks).
   import { onDestroy, onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import { hasCardNumber } from '../security/card-numbers';
   import { rand } from '../competitions/tickets';
   import {
     basketCents,
@@ -149,6 +150,11 @@
 
   async function saveDonations(e: SubmitEvent) {
     e.preventDefault();
+    // No card numbers in free text (EV-PAY-e1); the database refuses them too.
+    if (hasCardNumber(giveNote)) {
+      error = t('card_number_refused');
+      return;
+    }
     await run(
       () =>
         client.rpc('set_event_donations', { p_comp: id, p_on: giveOn, p_note: giveNote.trim() }),

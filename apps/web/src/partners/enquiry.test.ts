@@ -41,6 +41,8 @@ describe('partner enquiries (foundation page §3)', () => {
     expect(complete({ ...good, centres: 0 })).toBe(false);
     expect(complete({ ...good, contact: 'a@b' })).toBe(false);
     expect(await sendEnquiry({ ...good, organisation: ' ' }, post)).toBe('bad');
+    // No card numbers in free text (EV-PAY-e1).
+    expect(await sendEnquiry({ ...good, message: 'Bill 4111 1111 1111 1111' }, post)).toBe('card');
     expect(post).not.toHaveBeenCalled();
   });
 
@@ -58,6 +60,9 @@ describe('partner enquiries (foundation page §3)', () => {
       'bad'
     );
     expect(await sendEnquiry(good, reply(502, {}))).toBe('failed');
+    expect(
+      await sendEnquiry(good, reply(400, { message: 'no card numbers: card details are only…' }))
+    ).toBe('card');
     const offline = vi.fn(async () => {
       throw new Error('offline');
     });
