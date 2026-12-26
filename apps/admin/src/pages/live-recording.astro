@@ -1,0 +1,335 @@
+---
+// People → Live recording (live sessions spec §4b, FR-25, FR-28, FR-29; LS-REC4a). The owner
+// sets where sessions may or must be recorded and how long each use keeps its copies;
+// safeguarding (support, moderators, the DPO) and Robots For All (owners, content editors) see
+// their own copies and open one, every opening audited with its reason; the owner sees the
+// openings. The database checks all of it (migrations 0474, 0478, 0494), behind the
+// `live_recording` legal switch. Replay and storage in the capacity view come with LS-REC4b.
+import Admin from '../layouts/Admin.astro';
+import {
+  AUDIENCE_WORDS,
+  SCOPE_WORDS,
+  STATUS_WORDS,
+  USES,
+  USE_WORDS,
+  canSeeRecordingPage,
+  canSetRecording,
+  daysFromForm,
+  describeRule,
+  minutesOf,
+  retentionWords,
+  ruleFromForm,
+  sortRules,
+  usesFor,
+  whyOk,
+  type OpeningRow,
+  type RecordingRow,
+  type RecordingSettings,
+  type RecordingUse
+} from '../lib/live-recording';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeRecordingPage(roles)) return Astro.redirect('/', 303);
+const isOwner = canSetRecording(roles);
+const myUses = usesFor(roles);
+
+let notice = '';
+let error = '';
+let opened: Record<string, unknown> | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'rule' && isOwner) {
+    const rule = ruleFromForm(form);
+    if ('error' in rule) error = rule.error;
+    else {
+      const { error: e } = await supabase.rpc('live_recording_rule_set', rule);
+      if (e) error = e.message;
+      else notice = 'Rule saved.';
+    }
+  } else if (action === 'clear' && isOwner) {
+    const { error: e } = await supabase.rpc('live_recording_rule_clear', {
+      p_id: Number(form.get('rule'))
+    });
+    if (e) error = e.message;
+    else notice = 'Rule removed; the next one down applies.';
+  } else if (action === 'retention' && isOwner) {
+    const days = daysFromForm(String(form.get('use') ?? ''), String(form.get('days') ?? ''));
+    if ('error' in days) error = days.error;
+    else {
+      const { error: e } = await supabase.rpc('live_recording_retention_set', {
+        p_use: days.use,
+        p_days: days.days
+      });
+      if (e) error = e.message;
+      else notice = 'Retention saved. Copies already made keep their time.';
+    }
+  } else if (action === 'open') {
+    const use = String(form.get('use') ?? '') as RecordingUse;
+    const why = String(form.get('why') ?? '');
+    if (!myUses.includes(use)) error = 'You can’t open copies for this use.';
+    else if (!whyOk(use, why)) error = 'Say why, in 3 to 500 characters.';
+    else {
+      const { data, error: e } = await supabase.rpc('live_recording_open', {
+        p_recording: String(form.get('recording') ?? ''),
+        p_use: use,
+        p_why: why.trim()
+      });
+      if (e) error = e.message;
+      else opened = data as Record<string, unknown>;
+    }
+  } else error = 'Unknown action.';
+  if (error) Astro.response.status = 400;
+}
+
+let settings: RecordingSettings | null = null;
+let openings: OpeningRow[] = [];
+if (isOwner) {
+  const { data, error: e } = await supabase.rpc('live_recording_settings');
+  if (e) error ||= e.message;
+  settings = (data as RecordingSettings | null) ?? null;
+  const { data: a } = await supabase
+    .from('audit_log')
+    .select('at, user_id, action, target, after')
+    .eq('action', 'live.recording_opened')
+    .order('at', { ascending: false })
+    .limit(50);
+  openings = (a ?? []) as OpeningRow[];
+}
+const lists: { use: RecordingUse; rows: RecordingRow[] }[] = [];
+for (const use of myUses) {
+  const { data } = await supabase.rpc('live_recordings_list', { p_use: use });
+  lists.push({ use, rows: (data ?? []) as RecordingRow[] });
+}
+const when = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+---
+
+<Admin title="Live recording">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  <p>
+    Only the coach is recorded: the coach's cameras, screen, shared code and voice. Learners'
+    voices, cameras and names are never recorded. Every session that is recorded shows a red sign
+    and a fixed line of text on every screen.
+  </p>
+  {settings && !settings.switch_on && (
+    <p class="notice">
+      The <code>live_recording</code> legal switch is off: nothing is recorded and no copy opens
+      until the owner records the lawyer's sign-off under{' '}
+      <a href="/legal-switches/">Legal switches</a>.
+    </p>
+  )}
+
+  {opened && (
+    <section aria-labelledby="opened-title">
+      <h2 id="opened-title">Opened: {String(opened.title ?? 'recording')}</h2>
+      <p>
+        {when(opened.started_at as string)} to {when(opened.stopped_at as string)};{' '}
+        {STATUS_WORDS[opened.status as RecordingRow['status']] ?? String(opened.status)}; kept until{' '}
+        {opened.delete_after ? when(opened.delete_after as string) : 'we take it down'}. This
+        opening is in the audit log.
+      </p>
+    </section>
+  )}
+
+  {isOwner && settings && (
+    <section aria-labelledby="rules-title">
+      <h2 id="rules-title">Where sessions are recorded</h2>
+      <p>
+        The most specific rule wins: one session, then one organisation, then a kind of session,
+        then every session. No rule means a session isn't recorded. <em>Always record</em> starts
+        when the coach joins and nobody in the session can stop it.
+      </p>
+      {settings.rules.length > 0 ? (
+        <ul>
+          {sortRules(settings.rules).map((r) => (
+            <li>
+              {describeRule(r)} (set {when(r.set_at)})
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="clear" />
+                <input type="hidden" name="rule" value={String(r.id)} />
+                <button type="submit">Remove</button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No rules: no session is recorded.</p>
+      )}
+      <form method="post">
+        <input type="hidden" name="action" value="rule" />
+        <fieldset>
+          <legend>Add or change a rule</legend>
+          <label>
+            For
+            <select name="scope" required>
+              {Object.entries(SCOPE_WORDS).map(([v, w]) => (
+                <option value={v}>{w}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Kind of session (for a kind)
+            <select name="audience">
+              <option value="">–</option>
+              {Object.entries(AUDIENCE_WORDS).map(([v, w]) => (
+                <option value={v}>{w}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Organisation id (for one organisation)
+            <input name="organisation" maxlength="36" pattern="[0-9a-fA-F\-]{36}" />
+          </label>
+          <label>
+            Session id (for one session)
+            <input name="session" maxlength="36" pattern="[0-9a-fA-F\-]{36}" />
+          </label>
+          <label>
+            Recording
+            <select name="allow">
+              <option value="yes">Allowed</option>
+              <option value="no">Not allowed</option>
+            </select>
+          </label>
+          <label>
+            <input type="checkbox" name="always" /> Always record
+          </label>
+          <label>
+            <input type="checkbox" name="reuse" /> Robots For All may reuse (the organisation's
+            software contract allows it)
+          </label>
+          <button type="submit">Save the rule</button>
+        </fieldset>
+      </form>
+    </section>
+  )}
+
+  {isOwner && settings && (
+    <section aria-labelledby="retention-title">
+      <h2 id="retention-title">How long copies are kept</h2>
+      <p>
+        Each use keeps its own copy. A copy is deleted when its time ends; a safeguarding copy is
+        kept while a report on its session is open, and is never reused. The defaults are for the
+        lawyer to confirm (lawyer review §3.17).
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Use</th>
+            <th scope="col">Kept for</th>
+            <th scope="col">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {USES.map((use) => (
+            <tr>
+              <td>{USE_WORDS[use]}</td>
+              <td>{retentionWords(settings?.retention[use])}</td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="action" value="retention" />
+                  <input type="hidden" name="use" value={use} />
+                  <label>
+                    Days{use !== 'safeguarding' && ' (empty: until we take it down)'}
+                    <input
+                      name="days"
+                      inputmode="numeric"
+                      pattern="[0-9]{1,4}"
+                      value={settings?.retention[use] ?? ''}
+                      required={use === 'safeguarding'}
+                    />
+                  </label>
+                  <button type="submit">Save</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )}
+
+  {lists.map(({ use, rows }) => (
+    <section aria-labelledby={`list-${use}`}>
+      <h2 id={`list-${use}`}>{USE_WORDS[use]}</h2>
+      {rows.length > 0 ? (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Session</th>
+              <th scope="col">Recorded</th>
+              <th scope="col">State</th>
+              <th scope="col">Kept until</th>
+              <th scope="col">Open</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td>
+                  {r.title}
+                  {r.always && ' (always recorded)'}
+                </td>
+                <td>
+                  {when(r.started_at)}
+                  {minutesOf(r) !== null && `, ${minutesOf(r)} min`}
+                </td>
+                <td>{STATUS_WORDS[r.status]}</td>
+                <td>{r.delete_after ? when(r.delete_after) : 'Until we take it down'}</td>
+                <td>
+                  <form method="post">
+                    <input type="hidden" name="action" value="open" />
+                    <input type="hidden" name="use" value={use} />
+                    <input type="hidden" name="recording" value={r.id} />
+                    <label>
+                      Why
+                      <input
+                        type="text"
+                        name="why"
+                        minlength={use === 'safeguarding' ? 3 : 0}
+                        maxlength="500"
+                        required={use === 'safeguarding'}
+                      />
+                    </label>
+                    <button type="submit">Open</button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p>No recordings.</p>
+      )}
+    </section>
+  ))}
+
+  {isOwner && (
+    <section aria-labelledby="openings-title">
+      <h2 id="openings-title">Who opened a recording</h2>
+      {openings.length > 0 ? (
+        <ul>
+          {openings.map((o) => (
+            <li>
+              {when(o.at)}: {o.user_id ?? '?'} opened {o.target ?? '?'} for {o.after?.use ?? '?'}
+              {o.after?.why && `: ${o.after.why}`}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Nobody has opened a recording.</p>
+      )}
+    </section>
+  )}
+</Admin>
