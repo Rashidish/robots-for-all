@@ -44,6 +44,7 @@ export const AI_REASONS: Record<string, string> = {
   budget: 'The AI helper has reached this month’s budget.',
   refused: 'The AI would not write this one.',
   blocked: 'The AI’s reply was not a usable draft or failed the safety checks.',
+  three_posts: 'This issue already has three posts.',
   not_allowed: 'Your role can’t draft this kind.',
   unavailable: 'The AI helper did not answer. Try again later.'
 };
@@ -84,7 +85,7 @@ export function parseSources(text: string): { sources: Source[]; bad: string[] }
     const at = line.indexOf('|');
     const fact = at < 0 ? '' : line.slice(0, at).trim();
     const source = at < 0 ? '' : line.slice(at + 1).trim();
-    if (fact && source) sources.push({ fact: fact.slice(0, 300), source: source.slice(0, 300) });
+    if (fact && source) sources.push({ fact: fact.slice(0, 2000), source: source.slice(0, 300) });
     else bad.push(line);
   }
   return { sources, bad };
