@@ -1,4 +1,4 @@
-// The open designs finder (migration 0503; open designs OD-15 to OD-18, acceptance 4 and 6): runs
+// The open designs finder (migration 0505; open designs OD-15 to OD-18, acceptance 4 and 6): runs
 // only while the legal switch open_designs_finder is on, once every 30 days (an owner sooner),
 // saves only a licence we may adapt, never a duplicate, at most 20 a run; sources keep their terms.
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -39,7 +39,7 @@ beforeEach(async () => {
   );
 });
 
-describe('the open designs finder (migration 0503)', () => {
+describe('the open designs finder (migration 0505)', () => {
   it('starts and saves nothing while open_designs_finder is off (acceptance 6)', async () => {
     await expect(start()).rejects.toThrow(/switched off/);
     await switchFinder(true);

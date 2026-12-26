@@ -38,7 +38,7 @@ export interface Find {
   maker_contact: string | null;
   replies: string | null;
   found_at: string;
-  /** Set when the finder saved it (OD-b1, migration 0503): its run and rank, 0 to 100. */
+  /** Set when the finder saved it (OD-b1, migration 0505): its run and rank, 0 to 100. */
   run_id?: string | null;
   rank?: number | null;
 }

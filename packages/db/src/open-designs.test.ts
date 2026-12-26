@@ -118,7 +118,7 @@ describe('the open designs library (migration 0485)', () => {
     expect(rows).toEqual([
       { key: 'open_designs', is_on: false },
       { key: 'open_designs_ai', is_on: false },
-      // The finder (migration 0503, OD-b1).
+      // The finder (migration 0505, OD-b1).
       { key: 'open_designs_finder', is_on: false }
     ]);
   });

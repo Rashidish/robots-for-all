@@ -1,4 +1,4 @@
-// Open designs OD-b1 (docs/specs/open-designs.md OD-15 to OD-18; migration 0503): the finder.
+// Open designs OD-b1 (docs/specs/open-designs.md OD-15 to OD-18; migration 0505): the finder.
 // It reads the listed sources' feeds (OD-16: each with the site's terms recorded, robots rules
 // kept, our own name, never a login), and checks only three things (OD-17):
 //   * the licence: the design page must link one licence we may adapt (CC BY, BY-SA, BY-NC or
