@@ -232,7 +232,7 @@ export const ENFORCED: Record<
   },
   'competitions.entries_per_entrant': {
     levels: ['platform', 'kind', 'organisation'],
-    file: 'packages/db/migrations/0513_competition_entries_limit.sql',
+    file: 'packages/db/migrations/0514_competition_entries_limit.sql',
     find: /public\.module_limit_value\('competitions\.entries_per_entrant', p_org\)/
   },
   'build_together.people_per_room': {
