@@ -1,6 +1,6 @@
 # Spec: Live help sessions (virtual classroom)
 
-> **Version:** 0.26 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
+> **Version:** 0.28 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
 > Milestone: *Later* (after M6 AI helper). Depends on: M3 (block editor, program JSON), M5 (accounts, classes, roles, learner sign-in), back office (coach verification, reports). Proposes ADR-0022 (video stack). Keep the version line current; log changes at the bottom.
 
 ---
@@ -169,7 +169,7 @@ The results set the platform defaults and the numbers in §5.
 | FR-31 | **Parents are told** in the session consent that sessions may be recorded **as a safeguard** and to reuse the coach's lessons, and that their child's voice, camera and name are never recorded. |
 | FR-32 | **Low data and cost:** recordings stored compressed; replay offers an *audio and screen only* version; replays served from our domain; storage use shown in the capacity view. Everything in §4b is behind the `live_recording` legal switch (off until the lawyer signs off). |
 
-*Built so far (LS-REC1, 2026-12-25):* the database (migration 0474) and the track rule (`packages/live/src/recording.ts`). The media server's egress, the buttons and notices on the pages, the back-office pages and the agreement and consent wording follow (LS-REC2 to LS-REC5 in `docs/next.md`).
+*Built so far (LS-REC1, LS-REC2a, 2026-12-25):* the database (migrations 0474 and 0478), the track rule (`packages/live/src/recording.ts`) and the egress (`packages/live/src/egress.ts`, `apps/live` `/live/api/record` and `/live/api/media-events`): one file per recorded track and a small audio-and-screen file, under `live-recordings/<recording id>/`, started by the record button, always record and the media server's signed webhooks, closed when the egress ends; a deleted recording's keys are queued for the storage. The code view, learner questions as *"A learner asked…"* and deleting from storage come in LS-REC2b. The buttons and notices on the pages, the back-office pages and the agreement and consent wording follow (LS-REC3 to LS-REC5 in `docs/next.md`).
 
 ## 5. Non-functional requirements
 
@@ -432,3 +432,4 @@ One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 | 0.8 | 2026-12-10 | Step 1 built: `packages/live`, `npm run live-spike`, ADR-0022 proposed (self-hosted LiveKit); the owner approves the server and its cost before LS-2 |
 | 0.26 | 2026-12-25 | Owner: recording (§4b, FR-24 to FR-32): record buttons for coaches and teachers, back-office allow and always-record, only the coach recorded, always-visible text notice, three users with retention set by Robots For All, consent through the coach agreement and software contract (discount for licensing lessons), parents told it's a safeguard; behind `live_recording` |
 | 0.27 | 2026-12-25 | LS-REC1 built: the recording database (migration 0474) behind the `live_recording` legal switch: rules per platform, kind of session, organisation or session (allow, always record, reuse), the record button's function, always record from the coach's join, the notice for everyone in or joining the session, only the host and the host's phone cameras as sources (`packages/live` `recordedTracks` checks again), a copy per use with its own reader and audited openings, retention per use (defaults from lawyer review §3.17) and the daily purge |
+| 0.28 | 2026-12-25 | LS-REC2a built: the egress of the coach's tracks (migration 0478; `packages/live` `egress.ts`; `/live/api/record` and the signed webhooks at `/live/api/media-events`), one file per track plus an audio-and-screen file, files closed when their egress ends, keys queued for deletion with their recording |
