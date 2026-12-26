@@ -1,4 +1,4 @@
-// Growth engine GE-e (GE-13, acceptance 6; migration 0500): adult testimonials with consent per
+// Growth engine GE-e (GE-13, acceptance 6; migration 0501): adult testimonials with consent per
 // quote, behind the testimonials legal switch; withdrawn ones lose their words at once, leave the
 // list drafts may use and every draft that used them; a draft may cite one only where the giver
 // agreed, and never while the switch is off.

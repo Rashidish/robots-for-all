@@ -94,7 +94,7 @@ export function parseSources(text: string): { sources: Source[]; bad: string[] }
 export const sourcesText = (sources: readonly Source[]): string =>
   sources.map((s) => `${s.fact} | ${s.source}`).join('\n');
 
-/** Testimonials (GE-13, migration 0500): who may give one (adults only) and where it may go. */
+/** Testimonials (GE-13, migration 0501): who may give one (adults only) and where it may go. */
 export const TESTIMONIAL_ROLES: readonly (readonly [string, string])[] = [
   ['teacher', 'Teacher'],
   ['principal', 'Principal'],
