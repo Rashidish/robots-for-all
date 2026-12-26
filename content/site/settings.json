@@ -80,11 +80,11 @@
     "helper_home": true,
     "teacher_learners": true,
     "parent_learners": true,
+    "class_names": true,
     "school_moderation": true,
     "submission_photos": true,
     "newsletter_email": true,
     "newsletter_whatsapp": true,
-    "class_names": true,
     "submission_video": true,
     "helper_lessons": true
   }
