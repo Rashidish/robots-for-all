@@ -1,0 +1,117 @@
+# Spec: Nuggets, the Mpho and Bona coding adventure, and the wall of fame
+
+> **Version:** 0.1 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-26, planning chat)
+> Builds on: the block editor and Python view (M3), the simulator and robot worlds (M4, `content/worlds`), program checks (Python pathway PY-b2), the AI helper (M6, five questions per lesson), Junior (`docs/specs/junior.md`), competitions (`docs/specs/competitions.md`), Build together, the community project library (review rules), badges, impact reporting, newsletter, modules.
+
+## 1. Purpose
+
+Owner (2026-12-26): learners need a game-like way to practise coding, like a coding adventure, with enough levels and depth for everyone (learners alone, classes, clubs, adults) and a wall of fame where everyone can race to the top. It must give good impact data and stories for newsletters.
+
+Two parts:
+
+1. **Nuggets**: short challenges (2–5 minutes) with one goal and an automatic check, used across the platform (simulator, electronics lab, Machines *Try it*, Cyber, AI Lab, Python, Junior, teacher courses) and for every audience, not only learners.
+2. **The Mpho and Bona coding adventure**: the first use of Nuggets. **Mpho** is a cardboard rhino that learners code; **Bona** is his oxpecker friend who rides on his back and gives tips. Chapters are set in South African places (the waterhole, the night patrol, the reserve).
+
+## 2. User journeys
+
+- **Learner on their own (Grade 3+, no class or club):** opens *Adventure* → the chapter map → plays level 1 → earns stars → sees their place on the national board for their grade band.
+- **Learner in a class:** the same, plus the class board; the teacher sees where the class is stuck.
+- **Grade 7+ learner:** types Python from the start (blocks available to opt in), meets fix-it levels and harder maps.
+- **Club or older learner, adult:** the Advanced chapter (pathfinding, algorithms, AI Lab, real robots); adults get done ticks and their own boards, and may skip to Python at level 1.
+- **Teacher or coach:** builds a level or Nugget for the class (reviewed before others can play it), sees the *Where my class is stuck* view, runs team levels in Build together.
+- **Parent:** sees the child's stars and badges; can turn off the child's nickname on public boards; says yes or no if a newsletter story wants to name the child's nickname.
+- **Funder or newsletter reader:** sees counts (how many played, how many reached three stars) and, with each parent's yes, a story about a top nickname.
+
+## 3. Requirements
+
+### 3.1 Nuggets
+
+| ID | Requirement |
+|---|---|
+| NG-1 | **A Nugget** is a file in `content/nuggets/<id>/nugget.json`, checked at build: the tool it opens (simulator world, lab circuit, Machines topic, Cyber topic, AI Lab trainer, Python editor, Junior mission, course module), one goal, the check (reusing existing checks: `program_checks`, world goals, lab checks, quiz answers), a fixed Bona tip, grade band or audience, and CAPS codes where they fit. Words live in `content/i18n`. |
+| NG-2 | **Offline:** a Nugget works offline after first load; results sync when the connection returns (M5 offline sync). |
+| NG-3 | **Rewards:** children earn 1–3 stars (works; short; works on any map or changed input). Adults get a done tick and the same three goals shown as ticks. |
+| NG-4 | **Bona's tip** is fixed text in each Nugget. **Ask Bona** opens the AI helper only where it is already allowed (adults; children on lesson pages with a parent's consent) and counts against the five questions per lesson. Nothing else from the helper is shown. |
+| NG-5 | **Never blocked:** no Nugget, star or bonus step ever stops a learner moving on. "Build it" and "Run on micro:bit" steps are bonuses with their own badge, never gates. |
+| NG-6 | **Where my class is stuck:** the teacher's and coach's console shows, per Nugget, how many tried, how many finished, the median tries, and the most common failing check, counts only for groups under 10 shown as "fewer than 10". |
+| NG-7 | **Nugget builder** (teachers and coaches, Lane C/D): make a Nugget from a template (pick the tool, set the goal and check, write the tip); it is playable by the maker's own class at once and needs our review (the project library review rules) before anyone else sees it. |
+| NG-8 | **Teacher course Nuggets** count towards SACE PD points only once SACE confirms; until then they show as practice (teacher PD spec). |
+
+### 3.2 The adventure
+
+| ID | Requirement |
+|---|---|
+| NG-10 | **Chapter map:** each chapter is a path of about 15 levels with stars; done, current and locked levels; a *Build it* bonus stop at the end. Chapters live in `content/nuggets/chapters/<id>.json` (ordered Nugget ids, grade band, setting, badge). |
+| NG-11 | **Four chapters at launch (about 60 levels):** Grades 3–4 (move, turn, repeat), Grades 5–6 (loops, `if` with sensors, simple variables; Python view read-only under the blocks), Grades 7–9 (the night patrol: typed Python, functions, lists, `while`, `if/elif/else`, events, fix-it levels), Advanced (clubs, older learners, adults). **One new chapter each school term** after launch. |
+| NG-12 | **Grade 7+:** typed Python first; *Show blocks* available without losing stars; stars for working, short and works-on-any-map; at least one **fix-it level** per chapter (start from broken code, Investigate in PRIMM); a boss level that must pass on three maps. |
+| NG-13 | **Bona translates errors:** Python and block errors become a plain-English tip from a reviewed list (e.g. a missing colon after `def`), with the line number. No AI call is needed for this. |
+| NG-14 | **Advanced chapter:** pathfinding on a map Mpho hasn't seen (breadth-first search), sorting and how efficient each method is, an AI Lab tie-in (train a small model on the device, e.g. torch or moonlight, and use it in code; behind the AI Lab switches), and the same program on the micro:bit or ESP32 version of Mpho (controller profiles; bonus). |
+| NG-15 | **Same calls everywhere:** levels use the robot calls of ADR-0008 (`robot.forward()` etc.), so a level's program runs on a real micro:bit as MicroPython (*Run on micro:bit*, bonus). |
+| NG-16 | **Replay:** each level keeps its three goals, an optional timed mode, and a **weekly Nugget**, the same for everyone in the country. |
+| NG-17 | **Team levels:** levels marked for two play in Build together (driver and navigator), with its existing voice and consent rules. |
+| NG-18 | **Community levels:** learners and adults may make levels in *Design your own level*; they go through the community project library's review (AI judge and publish rules) before others can play them. |
+| NG-19 | **Junior chapter (later):** Mpho and Bona with picture blocks only, no Python, for Grades R–2, linked to the Junior story *Rhino finds the water*. |
+| NG-20 | **Art:** Mpho and Bona come from RaF Marketing, in `docs/brand.md` style; placeholders until then. Pictures carry no words. Our own look; nothing copied from other coding games. |
+| NG-21 | **Mobile:** every screen works at 360 px with touch; the grid and code fit without sideways scrolling; first load within the lesson budget (CLAUDE.md §9.6). |
+
+### 3.3 Wall of fame
+
+| ID | Requirement |
+|---|---|
+| NG-30 | **National boards by grade band** (the main boards): Grades 3–4, 5–6, 7–9 and Advanced, seen by everyone in that band whether in a school, a club or alone. **Adults have their own boards**; children and adults are never on the same board and a child never sees an adult's nickname. |
+| NG-31 | **Class and club boards** as extras for those who belong to one; the teacher or coach chooses who sees them (as competitions do). |
+| NG-32 | **Time views:** this week (the weekly Nugget), this term, all time. |
+| NG-33 | **Ways onto the wall:** most stars, shortest solutions, most improved this term, best community level (reviewed). |
+| NG-34 | **Team board:** classes and clubs by average stars per member (groups of 10 or more only). |
+| NG-35 | **What a board shows:** place, nickname, grade band, the measure; and "your place". Each board shows the top 10 plus your place, never a long list of the bottom. No names, photos, schools, towns or ages beside a child. |
+| NG-36 | **Checked nicknames:** a child's nickname is picked from a word list (e.g. *Swift Rhino 42*) or passes the automatic safety check (`packages/safety`) so it can't be a real name, a school, a place or a phone number. |
+| NG-37 | **Parents decide:** children appear on national boards by default; a parent can switch that off at any time (the child then still plays and sees their own place, shown to no one else). |
+| NG-38 | **Small boards:** a board with fewer than 10 people shows no ranks, only "taking part". |
+| NG-39 | **Switches:** the wall is its own module (`nuggets_wall`) with an on/off switch in the back office; national boards with children's nicknames sit behind the legal switch `nuggets_national_wall` (off until the lawyer signs off, lawyer review §3.21). Class and club boards work without it. The server checks both. |
+
+### 3.4 Impact and stories
+
+| ID | Requirement |
+|---|---|
+| NG-40 | **Impact counts** (impact reporting, groups of 10 or more): learners who played per chapter and grade band, levels finished, share reaching three stars, most improved, weekly Nugget players; by province only where groups allow. |
+| NG-41 | **Newsletter stories** may name a nickname (e.g. "Swift Rhino 42 topped Grade 5–6 nationally") only after that child's parent says yes **for that story**; an adult's nickname with the adult's own yes. Otherwise stories use counts only. |
+
+### 3.5 Switches and modules
+
+| ID | Requirement |
+|---|---|
+| NG-50 | Modules: `nuggets` (Nuggets in tools), `adventure` (the chapters), `nuggets_wall`, `nuggets_builder`; each with a site switch. Core learning stays free (CLAUDE.md §2.6): the adventure is never sold; the first 5 levels are playable without registering. |
+
+## 4. Acceptance criteria
+
+1. A learner with no class plays a level offline, earns stars, and sees their place on the national board for their band once online (when the switches are on).
+2. A Grade 7 level accepts typed Python, translates a missing colon into Bona's tip, and passes only when the check passes on all its maps.
+3. No star, bonus or *Build it* step ever stops the next level from opening (test).
+4. A child never appears on an adult board, nor an adult on a child's board (test).
+5. With `nuggets_national_wall` off, the server refuses national board reads that include children's nicknames (test).
+6. A parent's switch-off removes the child from every public board at the next read (test).
+7. A nickname that is a real-looking name, school or phone number is refused (test with the safety set).
+8. Boards with fewer than 10 people show no ranks (test).
+9. The teacher's *stuck* view shows counts only, with "fewer than 10" for small groups.
+10. Every screen passes at 360 px with axe and Lighthouse 90+.
+
+## 5. Threat notes
+
+- **Children's data:** nicknames only; checked; parents can hide them; national boards behind a legal switch; no location, school or age beside a child.
+- **Cheating:** scores come from the check run on the device and rerun on the server for national boards (packages/rerun, as competitions); impossible scores are held for review.
+- **Bullying:** top 10 and your place only; no bottom lists; no comments on boards.
+- **Unsafe levels:** builder and community levels reviewed before others play them.
+- **AI:** Ask Bona is the existing helper with its caps and consent; error tips are a fixed reviewed list.
+
+## 6. Work plan
+
+- **NG-a:** Nugget file format, checks at build, player shell (offline), stars and ticks, Bona's tip (NG-1 to NG-5).
+- **NG-b:** chapter map and the Grades 3–4 chapter with placeholder art (NG-10, NG-11 part, NG-20, NG-21).
+- **NG-c:** Grades 5–6 and 7–9 chapters, typed Python, fix-it levels, error tips (NG-11, NG-12, NG-13, NG-15).
+- **NG-d:** *Where my class is stuck* (NG-6) and the impact counts (NG-40).
+- **NG-e:** wall of fame: class and club boards, nickname checks, parent switch, small-board rule, modules and switches (NG-31 to NG-39 without national boards).
+- **NG-f:** ⏸ national boards with children (NG-30) after the lawyer's sign-off on §3.21; server rerun of scores.
+- **NG-g:** Advanced chapter, replay modes, weekly Nugget, team levels (NG-14, NG-16, NG-17).
+- **NG-h:** Nugget builder and community levels (NG-7, NG-18).
+- **NG-i:** Nuggets in the other tools (lab, Machines, Cyber, AI Lab, courses) (NG-1, NG-8).
+- **NG-j:** Junior chapter (NG-19), after the Junior tab.
