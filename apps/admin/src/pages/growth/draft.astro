@@ -2,8 +2,12 @@
 // Growth → one draft (growth engine GE-4, GE-5; migration 0476): edit the text and its sources,
 // see what the claims check flagged, approve it (refused while anything is flagged) and, once
 // approved, take the final text to copy and send yourself. Editing takes it back to a draft.
+// GE-b1 (migration 0480): an approved issue cuts three social posts (or one with AI while
+// social_ai is on); a social post picks pictures only from the approved library.
+import { SITE_URL } from 'astro:env/server';
 import Admin from '../../layouts/Admin.astro';
 import {
+  AI_REASONS,
   DRAFT_KINDS,
   parseSources,
   sourcesText,
@@ -29,6 +33,18 @@ interface Draft {
   flags: { kind: string; text: string }[];
   status: 'draft' | 'approved';
   approved_at: string | null;
+  month: string | null;
+  parent_id: string | null;
+  parent: string | null;
+  pictures: { issue_id: string; slot: string; month: string | null; alt: string | null }[];
+  posts: { id: string; title: string; status: 'draft' | 'approved' }[] | null;
+  competition: string | null;
+}
+interface Picture {
+  issue_id: string;
+  slot: string;
+  month: string;
+  alt: string;
 }
 
 let error = '';
@@ -61,6 +77,45 @@ if (Astro.request.method === 'POST') {
     const { data, error: e } = await supabase.rpc('ge_draft_final', { p_id: id });
     if (e) error = e.message;
     else final = String(data);
+  } else if (action === 'cuts') {
+    const { error: e } = await supabase.rpc('ge_social_cuts', { p_issue: id });
+    if (e) error = e.message;
+    else notice = 'Posts cut from the issue: check and approve each one.';
+  } else if (action === 'ai_post') {
+    const token = (await supabase.auth.getSession()).data.session?.access_token;
+    let status = 'unavailable';
+    let post = '';
+    try {
+      const res = await fetch(`${SITE_URL}/helper/draft`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(token ? { authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ kind: 'social', call: id })
+      });
+      const out = (await res.json()) as { status: string; id?: string };
+      status = out.status;
+      post = out.id ?? '';
+    } catch {
+      // The helper service did not answer.
+    }
+    if (status === 'ok' && post) return Astro.redirect(`/growth/draft/?id=${post}`, 303);
+    error = `No AI draft: ${AI_REASONS[status] ?? AI_REASONS['unavailable'] ?? ''}`;
+  } else if (action === 'pictures') {
+    const chosen = form
+      .getAll('picture')
+      .map(String)
+      .map((v) => {
+        const [issue_id, slot] = v.split('|');
+        return { issue_id, slot };
+      });
+    const { error: e } = await supabase.rpc('ge_draft_pictures', {
+      p_id: id,
+      p_pictures: chosen
+    });
+    if (e) error = e.message;
+    else notice = 'Pictures saved. Approve the post again.';
   } else if (action === 'remove') {
     const { error: e } = await supabase.rpc('ge_draft_remove', { p_id: id });
     if (e) error = e.message;
@@ -71,6 +126,15 @@ if (Astro.request.method === 'POST') {
 
 const { data, error: readError } = await supabase.rpc('ge_draft', { p_id: id });
 const draft = data as Draft | null;
+const [{ data: lib }, { data: sw }] = await Promise.all([
+  draft?.kind === 'social'
+    ? supabase.rpc('ge_picture_library')
+    : Promise.resolve({ data: [] as Picture[] }),
+  draft?.kind === 'newsletter' ? supabase.rpc('ge_switches_read') : Promise.resolve({ data: {} })
+]);
+const library = (lib ?? []) as Picture[];
+const socialAi = Boolean((sw as Record<string, boolean> | null)?.['social_ai']);
+const chosen = new Set((draft?.pictures ?? []).map((p) => `${p.issue_id}|${p.slot}`));
 ---
 
 <Admin title={draft ? draft.title : 'Draft'}>
@@ -97,6 +161,12 @@ const draft = data as Draft | null;
           ? `Approved ${draft.approved_at?.slice(0, 10) ?? ''}`
           : 'Not approved yet'}
       </p>
+      {draft.competition && <p>For the event {draft.competition}</p>}
+      {draft.parent_id && (
+        <p>
+          Cut from <a href={`/growth/draft/?id=${draft.parent_id}`}>{draft.parent}</a>
+        </p>
+      )}
       {draft.flags.length > 0 && (
         <section aria-labelledby="flags">
           <h2 id="flags">The claims check flagged</h2>
@@ -145,6 +215,74 @@ const draft = data as Draft | null;
           Final text: copy it and send or post it yourself
           <textarea readonly rows="14">{final}</textarea>
         </label>
+      )}
+      {draft.kind === 'newsletter' && (
+        <section aria-labelledby="posts">
+          <h2 id="posts">Social posts from this issue</h2>
+          {(draft.posts ?? []).length > 0 && (
+            <ul>
+              {(draft.posts ?? []).map((p) => (
+                <li>
+                  <a href={`/growth/draft/?id=${p.id}`}>{p.title}</a> ·{' '}
+                  {p.status === 'approved' ? 'Approved' : 'Not approved yet'}
+                </li>
+              ))}
+            </ul>
+          )}
+          {draft.status !== 'approved' ? (
+            <p>Approve the issue first; posts are cut from the approved text.</p>
+          ) : (draft.posts ?? []).length >= 3 ? (
+            <p>This issue has its three posts.</p>
+          ) : (
+            <>
+              <form method="post">
+                <input type="hidden" name="action" value="cuts" />
+                <button type="submit">Cut three posts from the issue</button>
+              </form>
+              {socialAi && (
+                <form method="post">
+                  <input type="hidden" name="action" value="ai_post" />
+                  <button type="submit">Draft a post with AI</button>
+                </form>
+              )}
+            </>
+          )}
+          <p class="muted">
+            Text only, for LinkedIn first. A person copies and posts each one: nothing is posted
+            from here, and no tracking links are added.
+          </p>
+        </section>
+      )}
+      {draft.kind === 'social' && (
+        <section aria-labelledby="pictures">
+          <h2 id="pictures">Pictures</h2>
+          {library.length === 0 ? (
+            <p>No pictures in the approved library yet.</p>
+          ) : (
+            <form method="post">
+              <input type="hidden" name="action" value="pictures" />
+              <fieldset>
+                <legend>Pictures from published issues, without a face (four at most)</legend>
+                {library.map((p) => (
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="picture"
+                      value={`${p.issue_id}|${p.slot}`}
+                      checked={chosen.has(`${p.issue_id}|${p.slot}`)}
+                    />
+                    {p.month} {p.slot}: {p.alt}
+                  </label>
+                ))}
+              </fieldset>
+              <button type="submit">Save pictures</button>
+            </form>
+          )}
+          <p class="muted">
+            No learner’s face is used: no release is recorded. Download the picture from its issue
+            and add it when you post.
+          </p>
+        </section>
       )}
       <form method="post">
         <input type="hidden" name="action" value="remove" />

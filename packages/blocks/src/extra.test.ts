@@ -106,6 +106,7 @@ describe('MakeCode-level blocks', () => {
             node({ type: 'x_drive_stop', motor: 'B' }),
             node({ type: 'x_drive_stop', motor: 'both' }),
             node({ type: 'x_pen', pen: 'down' }),
+            node({ type: 'x_say', phrase: 'too_close' }),
             node({
               type: 'if',
               cond: { type: 'x_whisker', side: 'left' },
@@ -130,6 +131,7 @@ describe('MakeCode-level blocks', () => {
         'rfa_robot.motor("right", 0)',
         'rfa_robot.stop()',
         'rfa_robot.pen(True)',
+        'rfa_robot.say(2)',
         'if rfa_robot.whisker("left"):',
         '    rfa_robot.pen(False)',
         'if rfa_robot.line("right"):'

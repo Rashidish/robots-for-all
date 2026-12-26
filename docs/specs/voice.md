@@ -1,6 +1,6 @@
 # Voice: read-aloud across the platform
 
-> **Version:** 0.18 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-14, planning chat)
+> **Version:** 0.19 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-14, planning chat)
 
 ## 1. Purpose
 
@@ -99,3 +99,4 @@ A provider keeping or training on our text (published text only; terms recorded,
 | 0.1 | 2026-12-14 | First draft from the planning chat (owner, 2026-12-14) |
 | 0.17 | 2026-12-24 | Planning, owner 2026-12-24: §3a VO-13 to VO-18, open engines not the VoiceStudio app (commercial-use weights only), cloned voices (owner for English, native-speaker adults for home languages, written consent), human recordings first for key content, the voice pilot, event voice by phrase clips and night-before batches, organisation voices |
 | 0.18 | 2026-12-24 | VO-P1 built: engines in voice-make by name with code and weights licences (ADR-0031, proposed), Chatterbox added for English and cloned voices, refused engines named; migration 0430. Finding: no open engine with commercially licensed weights speaks isiZulu, Sesotho or Afrikaans |
+| 0.19 | 2026-12-25 | VO-S built (use case 7): **simulator and block voices**. The code editor has *Say blocks out loud when I tap them (phone's voice)*, kept on the phone: a tapped block, in the program or the toolbox, says its words. A robot block, **say**, plays one of the robot's **fixed phrases** by number (`packages/robots/src/phrases.ts`: hello, here_i_go, too_close, watch_out, i_see_a_line, turning, oops, done; words `block_say_<id>`), heard from the on-screen robot and shown under its outputs; a phrase that comes while the phone is still talking is skipped. The phone's voice says them until reviewed recordings of these words exist (the list is what VO-c1 phrase clips will cover). Both are silent where the person's organisation switched the voice module off (VO-11). The real robot's `rfa_robot.say` does nothing yet; a phrase moves nothing in the world and is never recorded, so competition reruns are unchanged. |

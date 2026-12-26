@@ -7,9 +7,11 @@
   // Motors and the pen come from robot calls (ADR-0008, simulator patch 0005), never from pins.
   import {
     parseRobotCall,
+    parseSayCall,
     SENSOR_NAMES,
     type SensorName
   } from '../../../../packages/robots/src/simulator';
+  import { phraseAt, phraseKey } from '../../../../packages/robots/src/phrases';
   import RobotWorld from './RobotWorld.svelte';
   import DrivenMachine from './DrivenMachine.svelte';
   import SimSensors from './SimSensors.svelte';
@@ -79,6 +81,8 @@
     machine?: Machine | null;
     /** The display and pins P0–P2 while running, at most 4 times a second, for a live session (LS-6b). */
     onboard?: (display: string, pins: [number, number, number]) => void;
+    /** Says a program's robot phrase out loud (VO-S); left out where voice is off for the person. */
+    speak?: (words: string) => void;
   }
   let {
     src,
@@ -92,8 +96,11 @@
     onstop,
     onresult,
     machine = null,
-    onboard
+    onboard,
+    speak
   }: Props = $props();
+  /** The robot's last phrase (VO-S), shown under the outputs and read to screen readers. */
+  let says = $state('');
   /** Why Run did nothing: a mistake found before running. */
   let blocked = $state<string | null>(null);
   /** Run from a tap: checked first, then both micro:bits start (SR-4). */
@@ -239,6 +246,7 @@
    * inside the tap, and hand it to the simulator.
    */
   export function flash(fromTap = false): void {
+    says = '';
     wanted = true;
     const current = files();
     if (!current) return;
@@ -467,6 +475,14 @@
         break;
       }
       case 'robot_call': {
+        // A phrase (VO-S) moves nothing in the world and is never recorded for a competition.
+        const phrase = phraseAt(parseSayCall(data) ?? -1);
+        if (phrase) {
+          says = t(phraseKey(phrase));
+          announce = `${t('sim_robot_says')} ${says}`;
+          speak?.(says);
+          break;
+        }
         const call = parseRobotCall(data);
         if (!call) break;
         robotWorld?.call(call);
@@ -658,6 +674,12 @@
       <p>
         <span class="tag">{t('sim_pen')}</span>
         <strong class="pen">{t(robot.pen ? 'block_pen_down' : 'block_pen_up')}</strong>
+      </p>
+    {/if}
+    {#if says}
+      <p>
+        <span class="tag">{t('sim_robot_says')}</span>
+        <strong class="says">🔊 {says}</strong>
       </p>
     {/if}
     {#if pixels.length}

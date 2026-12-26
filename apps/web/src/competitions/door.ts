@@ -17,6 +17,8 @@ export interface DoorSale {
   note?: string;
   /** Recorded while the phone had no signal: kept even if the seats ran out meanwhile. */
   offline?: boolean;
+  /** The co-host the desk sells for; left out, the lead host (EV-PAY-c2, migration 0475). */
+  host?: string;
 }
 
 export interface CashEntry {
@@ -26,7 +28,44 @@ export interface CashEntry {
   amount_cents: number;
   note?: string;
   at: string;
+  /** The co-host the desk sells for; left out, the lead host (EV-PAY-c2). */
+  host?: string;
 }
+
+/** A host a door desk can sell for (EV-PAY-c2, migration 0475). */
+export interface DoorHost {
+  id: string;
+  name: string;
+  lead: boolean;
+}
+
+/** A desk made on this event, and its host (null: the lead host). */
+export interface DoorDesk {
+  desk: string;
+  host: string | null;
+}
+
+/**
+ * The host a desk sells for: a desk already made keeps its own; a new desk takes the chosen one
+ * ('' or the lead host's id is the lead host). Returns null for the lead host.
+ */
+export function deskHost(
+  hosts: readonly DoorHost[],
+  desks: readonly DoorDesk[],
+  desk: string,
+  chosen: string
+): string | null {
+  const made = desks.find((d) => d.desk === desk.trim());
+  if (made) return made.host;
+  const h = hosts.find((x) => x.id === chosen && !x.lead);
+  return h ? h.id : null;
+}
+
+/** The ticket types a desk of this host sells (each type belongs to one host, EV-PAY-c1). */
+export const typesForHost = <T extends { host?: string | null }>(
+  types: readonly T[],
+  host: string | null
+): T[] => types.filter((x) => (x.host ?? null) === host);
 
 /** One answer from record_door_sales: the order, or why it was refused. */
 export interface SaleResult {
@@ -64,6 +103,8 @@ export interface CashupFigures {
 export interface Cashup {
   desk: string;
   day: string;
+  /** The desk's host's name (EV-PAY-c2, migration 0475). */
+  host?: string | null;
   seller?: string;
   figures: CashupFigures;
   cashup: {
