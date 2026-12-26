@@ -93,3 +93,74 @@ export function parseSources(text: string): { sources: Source[]; bad: string[] }
 
 export const sourcesText = (sources: readonly Source[]): string =>
   sources.map((s) => `${s.fact} | ${s.source}`).join('\n');
+
+/** Testimonials (GE-13, migration 0500): who may give one (adults only) and where it may go. */
+export const TESTIMONIAL_ROLES: readonly (readonly [string, string])[] = [
+  ['teacher', 'Teacher'],
+  ['principal', 'Principal'],
+  ['coach', 'Coach'],
+  ['parent', 'Parent'],
+  ['funder', 'Funder']
+];
+export const TESTIMONIAL_USES: readonly (readonly [string, string])[] = [
+  ['website', 'Website'],
+  ['proposals', 'Proposals and letters'],
+  ['newsletters', 'Newsletters and event follow-ups'],
+  ['social', 'Social media']
+];
+
+/** The source line a draft uses for a testimonial: one line, "quote — credit | testimonial:id". */
+export const testimonialSourceLine = (quote: string, credit: string, source: string): string =>
+  `${quote.replace(/\s*[|\r\n]+\s*/g, ' ').trim()} — ${credit.replace(/[|\r\n]+/g, ' ')} | ${source}`;
+
+export interface TestimonialArgs {
+  p_name: string;
+  p_role: string;
+  p_organisation: string | null;
+  p_quote: string;
+  p_show_name: boolean;
+  p_show_role: boolean;
+  p_show_organisation: boolean;
+  p_uses: string[];
+  p_consent_version: string;
+  p_consent_on: string;
+  p_consent_how: string;
+  p_no_child: boolean;
+}
+
+/** Reads the Record a testimonial form; the database checks it again. */
+export function readTestimonial(form: FormData): { args: TestimonialArgs } | { error: string } {
+  const text = (k: string) => String(form.get(k) ?? '').trim();
+  const role = text('role');
+  if (!TESTIMONIAL_ROLES.some(([k]) => k === role)) return { error: 'Choose their role.' };
+  const uses = form
+    .getAll('uses')
+    .map(String)
+    .filter((u) => TESTIMONIAL_USES.some(([k]) => k === u));
+  if (uses.length === 0) return { error: 'Tick where they agreed it may be used.' };
+  if (form.get('no_child') === null)
+    return { error: 'Testimonials never quote, name or picture a child: tick to confirm.' };
+  const organisation = text('organisation') || null;
+  if (form.get('show_organisation') !== null && !organisation)
+    return { error: 'Type the organisation to show it.' };
+  const consentOn = text('consent_on');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(consentOn)) return { error: 'Give the date consent was given.' };
+  return {
+    args: {
+      p_name: text('name'),
+      p_role: role,
+      p_organisation: organisation,
+      p_quote: text('quote'),
+      p_show_name: form.get('show_name') !== null,
+      p_show_role: form.get('show_role') !== null,
+      p_show_organisation: form.get('show_organisation') !== null,
+      p_uses: uses,
+      p_consent_version: text('consent_version') || '1.0',
+      p_consent_on: consentOn,
+      p_consent_how: ['email', 'form', 'paper'].includes(text('consent_how'))
+        ? text('consent_how')
+        : 'email',
+      p_no_child: true
+    }
+  };
+}

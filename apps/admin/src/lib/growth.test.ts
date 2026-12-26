@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { isDraftKind, kindsFor, parseSources, sourcesText, switchFor } from './growth';
+import {
+  isDraftKind,
+  kindsFor,
+  parseSources,
+  readTestimonial,
+  sourcesText,
+  switchFor,
+  testimonialSourceLine
+} from './growth';
 
 describe('growth engine drafts (GE-a1)', () => {
   it('reads sources one per line, fact | source, and lists the lines it could not read', () => {
@@ -24,5 +32,48 @@ describe('growth engine drafts (GE-a1)', () => {
     expect(switchFor('letter')).toBe('funders_ai');
     expect(switchFor('event_followup')).toBe('newsletter_ai');
     expect(switchFor('social')).toBe('social_ai');
+  });
+});
+
+describe('testimonials (GE-13)', () => {
+  const form = (entries: [string, string][]) => {
+    const f = new FormData();
+    for (const [k, v] of entries) f.append(k, v);
+    return f;
+  };
+  const good: [string, string][] = [
+    ['name', 'Nomsa'],
+    ['role', 'teacher'],
+    ['quote', 'Our learners loved the crank robot.'],
+    ['show_role', 'on'],
+    ['uses', 'proposals'],
+    ['uses', 'billboards'],
+    ['consent_on', '2026-12-20'],
+    ['consent_how', 'email'],
+    ['no_child', 'on']
+  ];
+
+  it('reads the form, keeping only the uses we offer, and needs the no-child tick', () => {
+    const read = readTestimonial(form(good));
+    expect('args' in read && read.args).toMatchObject({
+      p_role: 'teacher',
+      p_uses: ['proposals'],
+      p_show_name: false,
+      p_show_role: true,
+      p_no_child: true
+    });
+    expect(readTestimonial(form(good.filter(([k]) => k !== 'no_child')))).toEqual({
+      error: expect.stringMatching(/child/)
+    });
+    expect(
+      readTestimonial(form([...good.filter(([k]) => k !== 'role'), ['role', 'learner']]))
+    ).toEqual({ error: 'Choose their role.' });
+  });
+
+  it('gives a draft one source line that the sources box reads back', () => {
+    const line = testimonialSourceLine('A | B\nC', 'Teacher', 'testimonial:abc');
+    expect(parseSources(line).sources).toEqual([
+      { fact: 'A B C — Teacher', source: 'testimonial:abc' }
+    ]);
   });
 });

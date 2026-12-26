@@ -1,0 +1,244 @@
+---
+// Growth → Testimonials (growth engine GE-13, acceptance 6; migration 0500): quotes from adults
+// (teachers, principals, coaches, parents, funders), each with written consent, shown as the giver
+// chose and used only where they agreed. Never children. New ones are taken only while the
+// testimonials legal switch is on (lawyer review §3.18). A draft uses one by adding its source line
+// to the draft's sources. Withdraw works at any time: the words and name are wiped at once and
+// taken out of every draft that used them; anything already published must come down within 7
+// days, recorded here. Quotes are shown as plain text.
+import Admin from '../../layouts/Admin.astro';
+import { canSeeGrowth } from '../../lib/roles';
+import {
+  TESTIMONIAL_ROLES,
+  TESTIMONIAL_USES,
+  readTestimonial,
+  testimonialSourceLine
+} from '../../lib/growth';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeGrowth(roles)) return Astro.redirect('/', 303);
+
+const UUID = /^[0-9a-f-]{36}$/;
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const id = String(form.get('id') ?? '');
+  if (action === 'add') {
+    const read = readTestimonial(form);
+    if ('error' in read) error = read.error;
+    else {
+      const { error: e } = await supabase.rpc('ge_testimonial_add', read.args);
+      if (e) error = e.message;
+      else notice = 'Testimonial recorded.';
+    }
+  } else if (!UUID.test(id)) error = 'Choose a testimonial.';
+  else if (action === 'withdraw') {
+    const { data, error: e } = await supabase.rpc('ge_testimonial_withdraw', { p_id: id });
+    if (e) error = e.message;
+    else
+      notice = `Withdrawn: the words are gone, and ${String(data ?? 0)} draft(s) had it taken out. Take it down from anything already published within 7 days.`;
+  } else if (action === 'taken_down') {
+    const { error: e } = await supabase.rpc('ge_testimonial_taken_down', { p_id: id });
+    if (e) error = e.message;
+    else notice = 'Recorded as taken down everywhere.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+interface Active {
+  id: string;
+  quote: string;
+  credit: string;
+  uses: string[];
+  consent_version: string;
+  consent_on: string;
+  consent_how: string;
+  source: string;
+}
+interface Withdrawn {
+  id: string;
+  role: string;
+  withdrawn_at: string;
+  takedown_by: string;
+  taken_down_at: string | null;
+  overdue: boolean;
+}
+const { data, error: readError } = await supabase.rpc('ge_testimonials_list');
+const list = data as { open: boolean; active: Active[]; withdrawn: Withdrawn[] } | null;
+const useLabel = (u: string) => TESTIMONIAL_USES.find(([k]) => k === u)?.[1] ?? u;
+const when = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<Admin title="Testimonials">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/growth/">Drafts</a> · <a href="/growth/view/">Growth view</a>
+  </p>
+  <p>
+    Quotes from adults only: teachers, principals, coaches, parents and funders.{' '}
+    <strong>Never children</strong>: no child's words, name, photo or voice. Each quote needs the
+    giver's written consent, and is shown and used only as they chose. To use one in a draft, add
+    its source line to the draft's sources. A draft that uses one where the giver didn't agree, or
+    while the legal switch is off, can't be approved.
+  </p>
+
+  {list && (
+    <>
+      <h2>Record a testimonial</h2>
+      {list.open ? (
+        <form method="post" class="stack">
+          <input type="hidden" name="action" value="add" />
+          <label>
+            Their name
+            <input name="name" required minlength="2" maxlength="80" />
+          </label>
+          <label>
+            Their role
+            <select name="role" required>
+              {TESTIMONIAL_ROLES.map(([k, label]) => (
+                <option value={k}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Organisation (optional)
+            <input name="organisation" maxlength="120" />
+          </label>
+          <label>
+            The quote, exactly as they agreed it
+            <textarea name="quote" required minlength="10" maxlength="600" rows="3" />
+          </label>
+          <fieldset>
+            <legend>Shown with the quote, as they chose</legend>
+            <label>
+              <input type="checkbox" name="show_name" /> Name
+            </label>
+            <label>
+              <input type="checkbox" name="show_role" checked /> Role
+            </label>
+            <label>
+              <input type="checkbox" name="show_organisation" /> Organisation
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Where they agreed it may be used</legend>
+            {TESTIMONIAL_USES.map(([k, label]) => (
+              <label>
+                <input type="checkbox" name="uses" value={k} /> {label}
+              </label>
+            ))}
+          </fieldset>
+          <label>
+            Consent given on
+            <input type="date" name="consent_on" required max={today} />
+          </label>
+          <label>
+            Consent given by
+            <select name="consent_how" required>
+              <option value="email">Email</option>
+              <option value="form">Form</option>
+              <option value="paper">Paper</option>
+            </select>
+          </label>
+          <label>
+            Consent wording version
+            <input name="consent_version" required pattern="[0-9]+\.[0-9]+" value="1.0" />
+          </label>
+          <label>
+            <input type="checkbox" name="no_child" required /> No child is quoted, named or pictured
+            in this testimonial.
+          </label>
+          <button type="submit">Record</button>
+        </form>
+      ) : (
+        <p>
+          New testimonials wait for the <a href="/legal-switches/">legal switch</a>
+          <code>testimonials</code> (lawyer review §3.18). Withdrawing one works at any time.
+        </p>
+      )}
+
+      <h2>In use</h2>
+      {list.active.length === 0 ? (
+        <p>None.</p>
+      ) : (
+        <ul class="stack">
+          {list.active.map((x) => (
+            <li>
+              <blockquote>
+                <p>{x.quote}</p>
+                <footer>{x.credit}</footer>
+              </blockquote>
+              <p>
+                May be used in: {x.uses.map(useLabel).join(', ')}. Consent {x.consent_how}, version{' '}
+                {x.consent_version}, given {x.consent_on}.
+              </p>
+              <p>
+                Source line for a draft:{' '}
+                <code>{testimonialSourceLine(x.quote, x.credit, x.source)}</code>
+              </p>
+              <form method="post">
+                <input type="hidden" name="id" value={x.id} />
+                <button type="submit" name="action" value="withdraw">
+                  Withdraw
+                </button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Withdrawn</h2>
+      {list.withdrawn.length === 0 ? (
+        <p>None.</p>
+      ) : (
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Withdrawn</th>
+                <th scope="col">Take down by</th>
+                <th scope="col">Taken down everywhere</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.withdrawn.map((x) => (
+                <tr>
+                  <td>{when(x.withdrawn_at)}</td>
+                  <td>
+                    {x.takedown_by}
+                    {x.overdue && <strong> (overdue)</strong>}
+                  </td>
+                  <td>
+                    {x.taken_down_at ? (
+                      when(x.taken_down_at)
+                    ) : (
+                      <form method="post">
+                        <input type="hidden" name="id" value={x.id} />
+                        <button type="submit" name="action" value="taken_down">
+                          Record taken down
+                        </button>
+                      </form>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  )}
+</Admin>
