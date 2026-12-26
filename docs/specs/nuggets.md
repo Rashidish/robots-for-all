@@ -3,7 +3,7 @@
 > **Version:** 0.1 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-26, planning chat)
 > Builds on: the block editor and Python view (M3), the simulator and robot worlds (M4, `content/worlds`), program checks (Python pathway PY-b2), the AI helper (M6, five questions per lesson), Junior (`docs/specs/junior.md`), competitions (`docs/specs/competitions.md`), Build together, the community project library (review rules), badges, impact reporting, newsletter, modules.
 
-> **Built:** NG-a (2026-12-26): `content/nuggets/<id>/nugget.json` (simulator Nuggets first: world, other maps, checks, block budget, band, CAPS), checked at build (`apps/web/src/nuggets`); `/nuggets/` and `/nuggets/<id>/`; the three goals in the code editor, kept on the phone; the `nuggets` site switch and module (migration 0509), off until the first Nuggets are reviewed. Results stay on the phone until NG-d and NG-e send them.
+> **Built:** NG-a (2026-12-26): `content/nuggets/<id>/nugget.json` (simulator Nuggets first: world, other maps, checks, block budget, band, CAPS), checked at build (`apps/web/src/nuggets`); `/nuggets/` and `/nuggets/<id>/`; the three goals in the code editor, kept on the phone; the `nuggets` site switch and module (migration 0510), off until the first Nuggets are reviewed. Results stay on the phone until NG-d and NG-e send them.
 
 ## 1. Purpose
 
