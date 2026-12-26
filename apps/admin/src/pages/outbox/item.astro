@@ -1,0 +1,207 @@
+---
+// Outbox → one email (docs/specs/outbox.md OB-2 to OB-4, OB-6; OB-a1, migration 0490): check it,
+// edit it, discard it or send it. Send asks once to confirm: the person types the recipient's
+// address back, and only then is it queued for the messaging service. The checks (tracking, open
+// designs in a proposal, the claims check on an AI draft) must pass first. Replies to a sent email
+// (OB-5; OB-a2a) are shown as its thread, as plain text.
+import Admin from '../../layouts/Admin.astro';
+import { aboutText, DRAFTED_BY, OUTBOX_STATUS, type OutboxStatus } from '../../lib/outbox';
+import { canSeeOutbox } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeOutbox(roles)) return Astro.redirect('/', 303);
+const id = Astro.url.searchParams.get('id') ?? '';
+if (!/^[0-9a-f-]{36}$/.test(id)) return Astro.redirect('/outbox/', 303);
+
+interface Item {
+  id: string;
+  kind_label: string;
+  recipient: string;
+  recipient_name: string;
+  subject: string;
+  body: string;
+  about_type: string;
+  about_label: string;
+  drafted_by: keyof typeof DRAFTED_BY;
+  label: string | null;
+  draft_id: string | null;
+  flags: { kind: string; text: string }[];
+  status: OutboxStatus;
+  created_at: string;
+  queued_at: string | null;
+  sent_at: string | null;
+  discarded_at: string | null;
+  can_send: boolean;
+  sent_by: string | null;
+  thread: { id: string; from: string; subject: string; body: string; received_at: string }[];
+}
+
+let error = '';
+let notice = '';
+let confirming = false;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'save') {
+    const { error: e } = await supabase.rpc('ob_item_save', {
+      p_id: id,
+      p_recipient: String(form.get('recipient') ?? ''),
+      p_recipient_name: String(form.get('recipient_name') ?? ''),
+      p_subject: String(form.get('subject') ?? ''),
+      p_body: String(form.get('body') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Saved and checked.';
+  } else if (action === 'confirm') {
+    confirming = true;
+  } else if (action === 'send') {
+    const { error: e } = await supabase.rpc('ob_send', {
+      p_id: id,
+      p_confirm: String(form.get('confirm') ?? '')
+    });
+    if (e) {
+      error = e.message;
+      confirming = true;
+    } else notice = 'Sent to the messaging service: it goes within five minutes.';
+  } else if (action === 'discard') {
+    const { error: e } = await supabase.rpc('ob_discard', { p_id: id });
+    if (e) error = e.message;
+    else notice = 'Discarded. It is deleted after 30 days.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('ob_item', { p_id: id });
+const item = data as Item | null;
+const editable = item?.status === 'draft' && item.can_send;
+---
+
+<Admin title={item ? item.subject : 'Email'}>
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/outbox/">Outbox</a>
+  </p>
+  {item && (
+    <>
+      <p>
+        {item.kind_label} ·{' '}
+        {item.label ? <strong>{item.label}</strong> : DRAFTED_BY[item.drafted_by]} ·{' '}
+        {OUTBOX_STATUS[item.status]}
+        {item.sent_at && <> {item.sent_at.slice(0, 16).replace('T', ' ')}</>}
+        {item.sent_by && <> by {item.sent_by}</>}
+      </p>
+      {aboutText(item.about_type, item.about_label) && (
+        <p>About: {aboutText(item.about_type, item.about_label)}</p>
+      )}
+      {item.draft_id && (
+        <p>
+          From the draft <a href={`/growth/draft/?id=${item.draft_id}`}>in Drafts</a>
+        </p>
+      )}
+      {item.flags.length > 0 && (
+        <section aria-labelledby="flags">
+          <h2 id="flags">The checks flagged</h2>
+          <ul>
+            {item.flags.map((f) => (
+              <li>{f.text}</li>
+            ))}
+          </ul>
+          <p>Edit the text and save; it can be sent once nothing is flagged.</p>
+        </section>
+      )}
+      {editable ? (
+        <form method="post">
+          <input type="hidden" name="action" value="save" />
+          <label>
+            To (an adult's business or public address)
+            <input
+              name="recipient"
+              type="email"
+              value={item.recipient}
+              required
+              maxlength="120"
+              autocomplete="off"
+            />
+          </label>
+          <label>
+            Their name
+            <input name="recipient_name" value={item.recipient_name} maxlength="120" />
+          </label>
+          <label>
+            Subject
+            <input name="subject" value={item.subject} required maxlength="200" />
+          </label>
+          <label>
+            Text (plain text: no images or tracked links)
+            <textarea name="body" required maxlength="30000" rows="16">{item.body}</textarea>
+          </label>
+          <button type="submit">Save and check</button>
+        </form>
+      ) : (
+        <>
+          <p>
+            To:{' '}
+            {item.recipient_name ? `${item.recipient_name} <${item.recipient}>` : item.recipient}
+          </p>
+          <pre class="mail">{item.body}</pre>
+        </>
+      )}
+      {editable && !confirming && (
+        <form method="post">
+          <input type="hidden" name="action" value="confirm" />
+          <button type="submit" disabled={item.flags.length > 0}>
+            Send…
+          </button>
+        </form>
+      )}
+      {editable && confirming && (
+        <form method="post" aria-labelledby="confirm-heading">
+          <h2 id="confirm-heading">Send this email?</h2>
+          <p>
+            It goes to {item.recipient} as it is above, from the address set for this kind. It can't
+            be taken back.
+          </p>
+          <input type="hidden" name="action" value="send" />
+          <label>
+            Type the recipient's address to confirm
+            <input name="confirm" type="email" required autocomplete="off" />
+          </label>
+          <button type="submit">Send</button>
+          <a href={`/outbox/item/?id=${item.id}`}>Cancel</a>
+        </form>
+      )}
+      {editable && (
+        <form method="post">
+          <input type="hidden" name="action" value="discard" />
+          <button type="submit">Discard</button>
+        </form>
+      )}
+      {item.thread.length > 0 && (
+        <section aria-labelledby="thread">
+          <h2 id="thread">Replies</h2>
+          {item.thread.map((m) => (
+            <article>
+              <h3>
+                {m.subject} · from {m.from} · {m.received_at.slice(0, 16).replace('T', ' ')}
+              </h3>
+              <pre class="mail">{m.body}</pre>
+            </article>
+          ))}
+          <p class="muted">Answer from your own mailbox; links in replies are not opened here.</p>
+        </section>
+      )}
+      {item.status === 'draft' && !item.can_send && (
+        <p>Your role can read this email but not send it: the owner chooses who sends each kind.</p>
+      )}
+    </>
+  )}
+</Admin>
