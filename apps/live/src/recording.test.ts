@@ -2,7 +2,7 @@
 // start and stop the egress of the coach's tracks only.
 import { createHash, createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { type Env, handle } from './handler';
+import { type Env, egressBytes, handle } from './handler';
 
 const base: Env = {
   SUPABASE_URL: 'https://db.example',
@@ -211,7 +211,14 @@ describe("the media server's webhooks (LS-REC2a)", () => {
   it('an ended egress closes its file', async () => {
     const { deps, calls } = fake({ live_recording_file_ended: true });
     await handle(
-      hook({ event: 'egress_ended', egressInfo: { egressId: 'EG_3', status: 'EGRESS_COMPLETE' } }),
+      hook({
+        event: 'egress_ended',
+        egressInfo: {
+          egressId: 'EG_3',
+          status: 'EGRESS_COMPLETE',
+          fileResults: [{ size: '52000000' }]
+        }
+      }),
       env,
       deps
     );
@@ -221,8 +228,18 @@ describe("the media server's webhooks (LS-REC2a)", () => {
       deps
     );
     expect(calls.map((c) => c.body)).toEqual([
-      { p_egress: 'EG_3', p_ok: true },
-      { p_egress: 'EG_4', p_ok: false }
+      { p_egress: 'EG_3', p_ok: true, p_bytes: 52000000 },
+      { p_egress: 'EG_4', p_ok: false, p_bytes: null }
     ]);
+  });
+
+  it("reads the file's size from the media server's answer, or none (LS-REC4b2a)", () => {
+    expect(egressBytes({ fileResults: [{ size: '9000000' }] })).toBe(9000000);
+    expect(egressBytes({ file: { size: 1234 } })).toBe(1234);
+    expect(egressBytes({ fileResults: [] })).toBeNull();
+    expect(egressBytes({ file: { size: '-1' } })).toBeNull();
+    expect(egressBytes({ file: { size: '12abc' } })).toBeNull();
+    expect(egressBytes({ file: { size: 2e12 } })).toBeNull();
+    expect(egressBytes(undefined)).toBeNull();
   });
 });

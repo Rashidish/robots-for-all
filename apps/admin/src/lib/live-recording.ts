@@ -211,3 +211,112 @@ export interface OpeningRow {
   target: string | null;
   after: { use?: string; why?: string | null } | null;
 }
+
+// --- Replay (LS-REC4b2a; FR-28, FR-32) ---------------------------------------------------------
+// Opening a copy also asks the session service (`/live/api/replay` on the site, as the signed-in
+// person, so the database checks the use again and audits the play) for the recording's finished
+// files. Each file's link is played through this back office (`/live-recording/replay/<link>`), so
+// the page's strict policy (media from 'self' only) stays as it is and nothing else is fetched.
+
+export interface ReplayFile {
+  version: 'full' | 'audio_screen';
+  source: string;
+  url: string;
+  bytes: number | null;
+}
+
+export interface TimelineEntry {
+  at_ms: number;
+  kind: 'code' | 'hide' | 'question' | 'question_shown' | 'hand';
+  body: string | null;
+  program: { name?: unknown } | null;
+}
+
+/** The last part of a replay link the session service signed (body.signature, base64url). */
+export const REPLAY_LINK = /^[A-Za-z0-9_-]{10,500}\.[A-Za-z0-9_-]{20,100}$/;
+
+/** A file from the session service, played through this back office, or null if it isn't one. */
+export function replayFile(raw: unknown): ReplayFile | null {
+  const f = raw as Partial<Record<keyof ReplayFile, unknown>> | null;
+  if (!f || (f.version !== 'full' && f.version !== 'audio_screen')) return null;
+  if (typeof f.url !== 'string' || !f.url.startsWith('/live/api/replay/')) return null;
+  const link = f.url.slice('/live/api/replay/'.length);
+  if (!REPLAY_LINK.test(link)) return null;
+  const bytes = typeof f.bytes === 'number' && Number.isSafeInteger(f.bytes) && f.bytes >= 0;
+  return {
+    version: f.version,
+    source: typeof f.source === 'string' ? f.source.slice(0, 40) : '',
+    url: `/live-recording/replay/${link}/`,
+    bytes: bytes ? (f.bytes as number) : null
+  };
+}
+
+/** The session service's answer as files (audio and screen first, FR-32) and a timeline. */
+export function replayFrom(raw: unknown): { files: ReplayFile[]; timeline: TimelineEntry[] } {
+  const r = raw as { files?: unknown; timeline?: unknown } | null;
+  const files = (Array.isArray(r?.files) ? r.files : [])
+    .map(replayFile)
+    .filter((f): f is ReplayFile => f !== null)
+    .sort((a, b) => Number(b.version === 'audio_screen') - Number(a.version === 'audio_screen'));
+  const timeline = (Array.isArray(r?.timeline) ? r.timeline : []).filter(
+    (e): e is TimelineEntry =>
+      typeof (e as TimelineEntry | null)?.at_ms === 'number' &&
+      ['code', 'hide', 'question', 'question_shown', 'hand'].includes((e as TimelineEntry).kind)
+  );
+  return { files, timeline };
+}
+
+export const SOURCE_WORDS: Record<string, string> = {
+  audio_screen: 'Audio and screen (small, plays first)',
+  camera: "The coach's camera",
+  microphone: "The coach's voice",
+  screen_share: "The coach's screen",
+  screen_share_audio: "The screen's sound"
+};
+
+/** A file's size in words (decimal megabytes, as phone data is counted). */
+export function sizeWords(bytes: number | null): string {
+  if (bytes === null) return 'size not known';
+  if (bytes < 1_000_000) return `${Math.max(1, Math.round(bytes / 1000))} KB`;
+  if (bytes < 1_000_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
+}
+
+/** A sound-only file plays in an audio player; the rest in a video player. */
+export const isAudioOnly = (f: ReplayFile): boolean =>
+  f.source === 'microphone' || f.source === 'screen_share_audio';
+
+/** "m:ss" or "h:mm:ss" from the start of the recording. */
+export function clock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+/** One timeline line in words: never who asked (the database keeps no one's name, FR-26). */
+export function timelineWords(e: TimelineEntry): string {
+  switch (e.kind) {
+    case 'code': {
+      const name = typeof e.program?.name === 'string' ? e.program.name.slice(0, 80) : null;
+      return name ? `Code shared: ${name}` : 'Code shared';
+    }
+    case 'hide':
+      return 'Code hidden';
+    case 'question':
+      return 'A learner asked…';
+    case 'question_shown':
+      return `Question shown: ${(e.body ?? '').slice(0, 300)}`;
+    default:
+      return 'A hand went up';
+  }
+}
+
+/** Headers passed on from a replay file (nothing that names the session service's own origin). */
+export const REPLAY_HEADERS = [
+  'content-type',
+  'content-length',
+  'content-range',
+  'accept-ranges'
+] as const;

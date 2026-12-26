@@ -525,7 +525,12 @@ async function mediaEvent(request: Request, env: Env, deps: Deps): Promise<Respo
   let event: {
     event?: unknown;
     room?: { name?: unknown };
-    egressInfo?: { egressId?: unknown; status?: unknown };
+    egressInfo?: {
+      egressId?: unknown;
+      status?: unknown;
+      file?: { size?: unknown };
+      fileResults?: { size?: unknown }[];
+    };
   };
   try {
     event = JSON.parse(body) as typeof event;
@@ -544,10 +549,29 @@ async function mediaEvent(request: Request, env: Env, deps: Deps): Promise<Respo
     const status = event.egressInfo?.status;
     await rpcService(env, deps, 'live_recording_file_ended', {
       p_egress: egress,
-      p_ok: status === 'EGRESS_COMPLETE' || status === 3
+      p_ok: status === 'EGRESS_COMPLETE' || status === 3,
+      // LS-REC4b2a: the file's size for the capacity view (the database checks it again).
+      p_bytes: egressBytes(event.egressInfo)
     });
   }
   return reply(200);
+}
+
+/**
+ * The size of an ended egress's file, as the media server gives it (a string or a number, in
+ * `fileResults` or the older `file`), or null when it gives none that makes sense.
+ */
+export function egressBytes(
+  info:
+    | {
+        file?: { size?: unknown };
+        fileResults?: { size?: unknown }[];
+      }
+    | undefined
+): number | null {
+  const raw = Array.isArray(info?.fileResults) ? info.fileResults[0]?.size : info?.file?.size;
+  const n = typeof raw === 'string' && /^\d{1,13}$/.test(raw) ? Number(raw) : raw;
+  return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= 1e12 ? n : null;
 }
 
 const RECORDING_KEY = /^live-recordings\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{1,60}\.(webm|ogg|mp4)$/;
@@ -592,6 +616,8 @@ interface PlayFile {
   version: 'full' | 'audio_screen';
   source: RecordingSource | 'audio_screen';
   key: string;
+  /** The file's size when the media server gave one (LS-REC4b2a, migration 0512). */
+  bytes?: number | string | null;
 }
 
 /**
@@ -633,7 +659,13 @@ async function replayList(request: Request, env: Env, deps: Deps): Promise<Respo
   for (const f of files.body) {
     try {
       const link = await signReplay({ key: f.key, secret: env.LIVEKIT_API_SECRET, now });
-      out.push({ version: f.version, source: f.source, url: `/live/api/replay/${link}` });
+      const bytes = f.bytes == null ? null : Number(f.bytes);
+      out.push({
+        version: f.version,
+        source: f.source,
+        url: `/live/api/replay/${link}`,
+        bytes: bytes !== null && Number.isSafeInteger(bytes) && bytes >= 0 ? bytes : null
+      });
     } catch {
       // Not a recording file's key: never offered.
     }

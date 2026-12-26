@@ -181,6 +181,7 @@ describe('telemetry (RS-g1)', () => {
       'security.new_admin_role',
       'services.ai_spend',
       'services.live_learners',
+      'services.live_recordings_bytes',
       'services.message_spend',
       'services.queue_length',
       'supabase.auth_events',

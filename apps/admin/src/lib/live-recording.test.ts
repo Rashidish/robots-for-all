@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  REPLAY_LINK,
   canSeeRecordingPage,
+  clock,
   canSetRecording,
   daysFromForm,
   describeRule,
   minutesOf,
+  replayFrom,
   retentionWords,
+  sizeWords,
+  timelineWords,
   ruleFromForm,
   sortRules,
   usesFor,
@@ -129,5 +134,52 @@ describe('the lists (FR-28)', () => {
     expect(
       minutesOf({ started_at: '2026-12-26T10:00:00Z', stopped_at: '2026-12-26T10:00:10Z' })
     ).toBe(1);
+  });
+});
+
+describe('replay in the back office (LS-REC4b2a)', () => {
+  const LINK = 'eyJrIjoibGl2ZS1yZWNvcmRpbmdzIn0.' + 'a'.repeat(43);
+  it('plays only the session service’s own links, through this back office, audio and screen first', () => {
+    const r = replayFrom({
+      files: [
+        { version: 'full', source: 'camera', url: `/live/api/replay/${LINK}`, bytes: 52000000 },
+        {
+          version: 'audio_screen',
+          source: 'audio_screen',
+          url: `/live/api/replay/${LINK}`,
+          bytes: null
+        },
+        { version: 'full', source: 'camera', url: 'https://elsewhere.example/x.webm' },
+        { version: 'full', source: 'camera', url: '/live/api/replay/../../db/' },
+        { version: 'other', source: 'camera', url: `/live/api/replay/${LINK}` }
+      ],
+      timeline: [{ at_ms: 90500, kind: 'question', body: null, program: null }, { kind: 'x' }]
+    });
+    expect(r.files.map((f) => [f.version, f.url, f.bytes])).toEqual([
+      ['audio_screen', `/live-recording/replay/${LINK}/`, null],
+      ['full', `/live-recording/replay/${LINK}/`, 52000000]
+    ]);
+    expect(r.timeline).toHaveLength(1);
+    expect(replayFrom(null)).toEqual({ files: [], timeline: [] });
+    expect(REPLAY_LINK.test('../x.y')).toBe(false);
+    expect(REPLAY_LINK.test(LINK)).toBe(true);
+  });
+
+  it('says sizes, times and what happened without naming anyone', () => {
+    expect(sizeWords(null)).toBe('size not known');
+    expect(sizeWords(400)).toBe('1 KB');
+    expect(sizeWords(9_000_000)).toBe('9.0 MB');
+    expect(sizeWords(2_500_000_000)).toBe('2.50 GB');
+    expect(clock(90500)).toBe('1:30');
+    expect(clock(3_725_000)).toBe('1:02:05');
+    expect(timelineWords({ at_ms: 0, kind: 'question', body: 'secret', program: null })).toBe(
+      'A learner asked…'
+    );
+    expect(timelineWords({ at_ms: 0, kind: 'code', body: null, program: { name: 'Gears' } })).toBe(
+      'Code shared: Gears'
+    );
+    expect(
+      timelineWords({ at_ms: 0, kind: 'question_shown', body: 'How fast?', program: null })
+    ).toBe('Question shown: How fast?');
   });
 });

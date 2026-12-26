@@ -64,18 +64,19 @@ describe('the replay list', () => {
     const { fetch, calls } = fake({
       status: 200,
       body: [
-        { file_id: 2, version: 'audio_screen', source: 'audio_screen', key: KEY },
-        { file_id: 1, version: 'full', source: 'camera', key: CAM },
+        { file_id: 2, version: 'audio_screen', source: 'audio_screen', key: KEY, bytes: '9000000' },
+        { file_id: 1, version: 'full', source: 'camera', key: CAM, bytes: null },
         { file_id: 3, version: 'full', source: 'camera', key: 'elsewhere/x.webm' }
       ]
     });
     const res = await handle(ask({ recording: REC, use: 'organisation' }), env, { fetch });
     expect(res.status).toBe(200);
     const out = (await res.json()) as {
-      files: { version: string; source: string; url: string }[];
+      files: { version: string; source: string; url: string; bytes: number | null }[];
       timeline: unknown[];
     };
     expect(out.files.map((f) => f.version)).toEqual(['audio_screen', 'full']);
+    expect(out.files.map((f) => f.bytes)).toEqual([9000000, null]);
     expect(out.files.every((f) => f.url.startsWith('/live/api/replay/'))).toBe(true);
     expect(JSON.stringify(out)).not.toContain('live-recordings/');
     expect(out.timeline).toHaveLength(1);
