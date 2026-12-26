@@ -1,5 +1,5 @@
 // No card numbers in free text (event builder EV-75, EV-PAY-e1). The same rule as the database's
-// has_card_number (migration 0502), which refuses them whatever the page does: a run of 13 to 19
+// has_card_number (migration 0503), which refuses them whatever the page does: a run of 13 to 19
 // digits, with single spaces or dashes between them, that passes the Luhn check.
 
 const RUN = /[0-9](?:[ -]?[0-9])*/g;
