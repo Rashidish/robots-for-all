@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.60 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.61 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -293,6 +293,14 @@ STEM Brief is an informative monthly briefing on STEM education (research, polic
 2. If not, may we send issues directly to register contacts with a one-click unsubscribe, without asking first?
 3. Does the *From Robots For All* note change the answer, and would removing it?
 4. Is the single invitation (NL-49 step 3) acceptable as worded? The standard text is in the funders register spec, FR-31a.
+
+### 3.21 Wall of fame: national boards with children's nicknames (nuggets NG-30 to NG-41; owner 2026-12-26)
+
+Coding adventure leaderboards by grade band, seen nationally by everyone in that band, children and adults on separate boards. Nicknames only, picked from a word list or passed through the safety check; no names, photos, schools, towns or ages; top 10 plus your own place; boards under 10 people show no ranks. Children appear by default; a parent can switch it off at any time. Behind `nuggets_national_wall` (class and club boards work without it). **For the lawyer:**
+1. Is a checked nickname with a grade band and score personal information of a child under POPIA, and what legal basis covers showing it nationally (the parent's consent at registration, or a separate yes)?
+2. Is on by default with the parent's switch-off acceptable, or must it be off until a parent turns it on?
+3. The wording for parents (notice at registration and on the switch).
+4. Newsletter stories naming a child's nickname with the parent's yes for each story (NG-41): wording and what the yes covers.
 
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 

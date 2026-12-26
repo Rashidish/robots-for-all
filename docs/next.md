@@ -102,10 +102,15 @@ BT-D first (owner, safety), SL-1 (supporting line, short), then the rest of CI-1
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
 
+- **Nuggets and the Mpho and Bona coding adventure** (owner, 2026-12-26; spec `docs/specs/nuggets.md`): Mpho is the cardboard rhino learners code; Bona is his oxpecker friend who gives tips. Please confirm both as final and design Bona to match Mpho's style (no words in pictures). Launch: four chapters (about 60 levels) for Grades 3–4, 5–6, 7–9 and Advanced, a new chapter each term.
+- **Wall of fame** (owner, 2026-12-26): national boards by grade band where everyone (nicknames only) can race to the top, children and adults on separate boards. Stories naming a child's nickname need the parent's yes for that story; until the lawyer signs off, use counts only (e.g. how many played, how many reached three stars).
+
 ## CLAUDE.md changes to log
 
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
+
+- §3 front office "Nuggets and the coding adventure" line (spec `docs/specs/nuggets.md`); §6 repo layout `content/nuggets` (Nuggets, chapters).
 
 
 
@@ -1487,3 +1492,16 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ### Design reference (owner, 2026-12-07)
 
 - [ ] ⏸ **New home layouts**: the learner home and back-office home layouts and icons in `docs/design/reference/` are kept for reference only. Don't build them until the planning chat sends a spec.
+
+### Nuggets and the coding adventure (spec `docs/specs/nuggets.md` v0.1, approved in principle 2026-12-26)
+
+- [ ] **NG-a: Nugget format and player** (NG-1 to NG-5; Lane D): `content/nuggets/<id>/nugget.json` checked at build, offline player, stars for children and ticks for adults, Bona's fixed tip, Ask Bona through the existing helper rules, never a gate.
+- [ ] **NG-b: chapter map and the Grades 3–4 chapter** (NG-10, NG-11, NG-20, NG-21; Lane D): about 15 levels, placeholder art until RaF Marketing's Mpho and Bona arrive.
+- [ ] **NG-c: Grades 5–6 and 7–9 chapters** (NG-11 to NG-13, NG-15; Lane D): typed Python, fix-it levels, error tips from a reviewed list.
+- [ ] **NG-d: where my class is stuck and impact counts** (NG-6, NG-40; Lane C).
+- [ ] **NG-e: wall of fame, class and club boards** (NG-31 to NG-39 without national boards; Lane D): checked nicknames, the parent's switch, small-board rule, `nuggets_wall` module and switch.
+- [ ] ⏸ **NG-f: national boards with children** (NG-30; waits for the lawyer's sign-off on `nuggets_national_wall`, lawyer review §3.21): server rerun of scores.
+- [ ] **NG-g: Advanced chapter, replay, weekly Nugget, team levels** (NG-14, NG-16, NG-17; Lane D).
+- [ ] **NG-h: Nugget builder and community levels** (NG-7, NG-18; Lane C).
+- [ ] **NG-i: Nuggets in the other tools** (NG-1, NG-8; Lane D).
+- [ ] **NG-j: Junior chapter** (NG-19; after the Junior tab).

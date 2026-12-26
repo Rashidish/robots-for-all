@@ -104,6 +104,7 @@
     "growth-engine.md": "private",
     "open-designs.md": "private",
     "outbox.md": "private",
+    "nuggets.md": "public",
     "guides.md": "public",
     "home-redesign.md": "public",
     "impact-reporting.md": "public",

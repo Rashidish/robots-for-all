@@ -60,6 +60,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - **Submission kit** (spec `docs/specs/submissions.md`): one way to hand in work (code, photos, notes, answer-sheet codes), with Collect mode
 - **Formal assessment** for schools (spec `docs/specs/assessment.md`): programme, tasks, markbook, record sheet and SA-SAMS sheet, moderation with AI as an optional first moderator
 - 2D robot and sensor simulator
+- **Nuggets** (spec `docs/specs/nuggets.md`): 2–5 minute challenges with one goal and an automatic check, in every tool and for every audience; first use, the **Mpho and Bona coding adventure** (chapters for Grades 3–4, 5–6, 7–9 and Advanced, blocks to typed Python, building a bonus never a gate) and a **wall of fame** by grade band (nicknames only, children and adults apart; national boards with children behind the `nuggets_national_wall` legal switch)
 - Teacher, coach and parent portal: classes, progress, badges
 - **Teacher courses**: free, self-paced, SACE-endorsed professional development (four courses: Coding and Robotics with CAPS for the Foundation, Intermediate and Senior Phases, and AI and robotics with CAPS), with certificates and PD points reported to SACE (spec `docs/specs/teacher-pd.md`)
 - AI helper for teachers, coaches, parents and adult learners, and for children on lesson pages with a parent's consent (advice and troubleshooting, ring-fenced to STEM education)
@@ -176,6 +177,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/cyber       Cyber topics (same engine; sections How it works, Red flags, Do this instead, If it already happened; no stand-ins); narration/<lang>.json + one audio file per page: reviewed Read to me recordings
 /content/voice       Voice recordings of short fixed words: phrases/<lang>.json (reviewed clips of exact words) + one audio file per clip (voice VO-c1)
 /content/ai          AI Lab topics (same format as Cyber) and trainer settings (AI Lab spec)
+/content/nuggets     Nuggets: <id>/nugget.json (tool, goal, check, Bona's tip) and chapters/<id>.json for the coding adventure, checked at build; words in content/i18n (nuggets spec)
 /content/paths       Learning paths: <id>/path.json (level, interests, kit, ordered lesson ids, badge), checked at build; words in content/i18n (learn your way LW-14)
 /content/guides      How-to guides for the tools: <tool>/<id>.json (steps naming controls by `data-guide` id, checked at build); words in content/i18n (guides spec)
 /content/courses     Teacher courses: <id>/course.json (SACE profile, module list), questions.json, sources.md; modules/<id>/index.md, each module once, shared by every course that lists it
