@@ -276,7 +276,13 @@
       {#if board.cohosts && board.cohosts.length > 0}
         <h4>{t('comp_tkt_board_cohosts')}</h4>
         <p class="muted">{t('comp_tkt_board_cohosts_intro')}</p>
-        <div class="table-wrap" data-testid="ticket-cohost-totals">
+        <div
+          class="table-wrap"
+          data-testid="ticket-cohost-totals"
+          role="region"
+          aria-label={t('comp_tkt_board_cohosts')}
+          tabindex="0"
+        >
           <table>
             <thead>
               <tr>
