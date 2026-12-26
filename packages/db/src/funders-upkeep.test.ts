@@ -80,10 +80,12 @@ describe('funders upkeep', () => {
     const late = await kept('Late Fund');
     await call(late, { deadline: day(45) });
     expect((await upkeep(40))[0]?.r.reminders).toBe(1); // first seen at 5 days: 14 only
-    const steps = await t.owner<{ days: number }>(
-      `select days from public.fr_reminders order by made_at, days`
+    // Grouped per call, not by made_at: two runs a moment apart can share a timestamp on a slow machine.
+    const steps = await t.owner<{ days: number[] }>(
+      `select array_agg(days order by days desc) days from public.fr_reminders
+        group by opportunity_id order by count(*) desc`
     );
-    expect(steps.map((s) => s.days)).toEqual([30, 14, 3, 14]);
+    expect(steps.map((s) => s.days)).toEqual([[30, 14, 3], [14]]);
     // A closed call gets none.
     const shut = await kept('Shut Fund');
     await call(shut, { deadline: day(50), status: 'closed' });
