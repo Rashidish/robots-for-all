@@ -1,15 +1,17 @@
 // Every request: Cloudflare Access check, sign-in and MFA state, roles, then the guard decides
 // (src/lib/guard.ts). Security headers on every response. See ADR-0009, ADR-0010, ADR-0011.
 import { defineMiddleware } from 'astro:middleware';
-import { ACCESS_AUD, ACCESS_TEAM } from 'astro:env/server';
+import { ACCESS_AUD, ACCESS_TEAM, SITE_URL } from 'astro:env/server';
 import { ACCESS_HEADER, verifyAccess } from './lib/access';
-import { decide, SECURITY_HEADERS } from './lib/guard';
+import { decide, securityHeaders } from './lib/guard';
 import { isRole, type Role } from './lib/roles';
 import { serverClient } from './lib/supabase';
 
+const HEADERS = securityHeaders(SITE_URL);
+
 function secured(res: Response): Response {
   const out = new Response(res.body, res);
-  for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+  for (const [k, v] of Object.entries(HEADERS)) {
     // The local dev server injects inline scripts and styles for hot reload; production has none.
     if (import.meta.env.DEV && k === 'Content-Security-Policy') continue;
     out.headers.set(k, v);

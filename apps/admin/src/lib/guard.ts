@@ -33,11 +33,30 @@ export function decide(pathname: string, f: Facts): Decision {
   return { kind: 'allow' };
 }
 
-/** Security headers on every admin response (ADR-0009): strict CSP, never indexed or cached. */
-export const SECURITY_HEADERS: Record<string, string> = {
-  'Content-Security-Policy':
+/**
+ * Security headers on every admin response (ADR-0009): strict CSP, never indexed or cached.
+ * Media may also come from the public site's own origin (live recording replays, LS-REC4b2a:
+ * short-lived links signed by the session service); nothing else is allowed from there.
+ */
+export function securityHeaders(siteOrigin?: string): Record<string, string> {
+  let media = "'self'";
+  if (siteOrigin) {
+    const u = new URL(siteOrigin);
+    if (u.protocol === 'https:' || u.hostname === 'localhost') media += ` ${u.origin}`;
+  }
+  return { ...SECURITY_HEADERS, 'Content-Security-Policy': csp(media) };
+}
+
+function csp(media: string): string {
+  return (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
-    "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+    `media-src ${media}; ` +
+    "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+  );
+}
+
+export const SECURITY_HEADERS: Record<string, string> = {
+  'Content-Security-Policy': csp("'self'"),
   'X-Robots-Tag': 'noindex, nofollow',
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',

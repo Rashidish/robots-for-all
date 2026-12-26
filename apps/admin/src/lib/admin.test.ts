@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { teamName, verifyAccess } from './access';
-import { decide, type Facts, SECURITY_HEADERS } from './guard';
+import { decide, type Facts, SECURITY_HEADERS, securityHeaders } from './guard';
 import {
   canEditSeasons,
   canManagePeople,
@@ -142,6 +142,16 @@ describe('which page a person may open', () => {
     expect(csp).toContain("script-src 'self'");
     expect(csp).not.toContain('unsafe-inline');
     expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("media-src 'self';");
+  });
+
+  it("media may come from the site's own origin only (live recording replays)", () => {
+    const csp = securityHeaders('https://robotsforall.org.za/')['Content-Security-Policy'] ?? '';
+    expect(csp).toContain("media-src 'self' https://robotsforall.org.za;");
+    expect(csp).toContain("script-src 'self';");
+    expect(securityHeaders('http://evil.example')['Content-Security-Policy']).toContain(
+      "media-src 'self';"
+    );
   });
 });
 

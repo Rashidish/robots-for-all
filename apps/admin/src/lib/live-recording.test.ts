@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   canSeeRecordingPage,
+  clock,
+  isAudioOnly,
+  mediaOrigin,
+  parseReplay,
+  replayError,
+  timelineWords,
   canSetRecording,
   daysFromForm,
   describeRule,
@@ -129,5 +135,58 @@ describe('the lists (FR-28)', () => {
     expect(
       minutesOf({ started_at: '2026-12-26T10:00:00Z', stopped_at: '2026-12-26T10:00:10Z' })
     ).toBe(1);
+  });
+});
+
+describe('replay in the back office (LS-REC4b2a, FR-28, FR-32)', () => {
+  const SITE = 'https://robotsforall.org.za';
+  const link = `/live/api/replay/${'a'.repeat(40)}.${'b'.repeat(43)}`;
+
+  it('keeps only replay links on the site, absolute, audio and screen first', () => {
+    const r = parseReplay(
+      {
+        files: [
+          { version: 'full', source: 'camera', url: link },
+          { version: 'audio_screen', source: 'audio_screen', url: link },
+          { version: 'full', source: 'camera', url: 'https://elsewhere.example/x.webm' },
+          { version: 'full', source: 'camera', url: '/live/api/record' },
+          { version: 'full', source: 'learner', url: link },
+          { version: 'odd', source: 'camera', url: link }
+        ],
+        timeline: [
+          { at_ms: 5000, kind: 'hand', body: null, program: null },
+          { at_ms: 1000, kind: 'question_shown', body: 'Why does it spin?', program: null },
+          { at_ms: 'soon', kind: 'hand' },
+          { at_ms: 2, kind: 'shout' }
+        ]
+      },
+      `${SITE}/`
+    );
+    expect(r.files.map((f) => [f.version, f.url])).toEqual([
+      ['audio_screen', `${SITE}${link}`],
+      ['full', `${SITE}${link}`]
+    ]);
+    expect(r.timeline.map((e) => [clock(e.at_ms), timelineWords(e)])).toEqual([
+      ['0:01', 'A learner asked: Why does it spin?'],
+      ['0:05', 'A hand went up']
+    ]);
+    expect(parseReplay(null, SITE)).toEqual({ files: [], timeline: [] });
+    expect(mediaOrigin('https://drafts.example.dev/path')).toBe('https://drafts.example.dev');
+  });
+
+  it('words for the timeline, never a name; and for refusals', () => {
+    const at = 3_725_000;
+    expect(clock(at)).toBe('1:02:05');
+    expect(
+      timelineWords({ at_ms: 0, kind: 'code', body: null, program: { name: 'Spin fan' } })
+    ).toBe('Code shared: Spin fan');
+    expect(timelineWords({ at_ms: 0, kind: 'question', body: 'hidden words', program: null })).toBe(
+      'A learner asked a question'
+    );
+    expect(isAudioOnly({ version: 'full', source: 'microphone', url: '' })).toBe(true);
+    expect(isAudioOnly({ version: 'audio_screen', source: 'audio_screen', url: '' })).toBe(false);
+    expect(replayError(0, null)).toMatch(/did not answer/);
+    expect(replayError(403, 'live sessions: no such recording for you')).toMatch(/no such/);
+    expect(replayError(503, undefined)).toMatch(/not set up/);
   });
 });

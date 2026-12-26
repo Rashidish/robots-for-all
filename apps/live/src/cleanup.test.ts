@@ -14,7 +14,7 @@ const base: Env = {
 };
 const env: Env = { ...base, SUPABASE_SERVICE_KEY: 'service' };
 
-function fake(queue: unknown[]) {
+function fake(queue: unknown[], unsized: string[] = []) {
   const calls: { name: string; auth: string; body: Record<string, unknown> }[] = [];
   const fetch: typeof globalThis.fetch = (async (url: string, init: RequestInit) => {
     const name = String(url).split('/rpc/')[1] ?? '';
@@ -23,20 +23,25 @@ function fake(queue: unknown[]) {
       auth: new Headers(init.headers).get('authorization') ?? '',
       body: JSON.parse(String(init.body)) as Record<string, unknown>
     });
-    const body = name === 'live_recording_storage_take' ? queue.splice(0) : null;
+    const body =
+      name === 'live_recording_storage_take'
+        ? queue.splice(0)
+        : name === 'live_recording_files_unsized'
+          ? unsized
+          : null;
     return new Response(JSON.stringify(body), { status: 200 });
   }) as typeof globalThis.fetch;
   return { fetch, calls };
 }
 
-function bucket(fail = false) {
+function bucket(fail = false, sizes: Record<string, number> = {}) {
   const deleted: string[][] = [];
   const b: Bucket = {
     delete: async (keys) => {
       if (fail) throw new Error('bucket down');
       deleted.push(Array.isArray(keys) ? keys : [keys]);
     },
-    head: async () => null,
+    head: async (key) => (key in sizes ? { size: sizes[key] ?? 0 } : null),
     get: async () => null
   };
   return { b, deleted };
@@ -49,7 +54,8 @@ describe('the recording clean-up (FR-29)', () => {
     expect(await cleanUp({ ...env, RECORDINGS: b }, { fetch })).toBe(2);
     expect(calls.map((c) => c.name)).toEqual([
       'live_recordings_purge',
-      'live_recording_storage_take'
+      'live_recording_storage_take',
+      'live_recording_files_unsized'
     ]);
     expect(calls.every((c) => c.auth === 'Bearer service')).toBe(true);
     // Only recording keys are deleted, never anything else in the bucket.
@@ -60,7 +66,7 @@ describe('the recording clean-up (FR-29)', () => {
     const { fetch, calls } = fake([...KEYS]);
     const { b } = bucket(true);
     expect(await cleanUp({ ...env, RECORDINGS: b }, { fetch })).toBe(0);
-    expect(calls.at(-1)).toMatchObject({
+    expect(calls.find((c) => c.name === 'live_recording_storage_requeue')).toMatchObject({
       name: 'live_recording_storage_requeue',
       body: { p_keys: KEYS }
     });
@@ -73,5 +79,17 @@ describe('the recording clean-up (FR-29)', () => {
     const noBucket = fake([...KEYS]);
     expect(await cleanUp(env, { fetch: noBucket.fetch })).toBe(0);
     expect(noBucket.calls.map((c) => c.name)).toEqual(['live_recordings_purge']);
+  });
+
+  it('asks the bucket for sizes the media server did not give (FR-32)', async () => {
+    const [a = '', b = ''] = KEYS;
+    const { fetch, calls } = fake([], [a, b, 'other/not-ours.webm']);
+    const { b: bk } = bucket(false, { [a]: 1234, 'other/not-ours.webm': 9 });
+    await cleanUp({ ...env, RECORDINGS: bk }, { fetch });
+    expect(calls.at(-1)).toEqual({
+      name: 'live_recording_files_sized',
+      auth: 'Bearer service',
+      body: { p_sizes: [{ key: a, bytes: 1234 }] }
+    });
   });
 });

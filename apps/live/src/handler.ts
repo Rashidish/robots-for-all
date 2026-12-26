@@ -525,7 +525,12 @@ async function mediaEvent(request: Request, env: Env, deps: Deps): Promise<Respo
   let event: {
     event?: unknown;
     room?: { name?: unknown };
-    egressInfo?: { egressId?: unknown; status?: unknown };
+    egressInfo?: {
+      egressId?: unknown;
+      status?: unknown;
+      file?: { size?: unknown };
+      fileResults?: { size?: unknown }[];
+    };
   };
   try {
     event = JSON.parse(body) as typeof event;
@@ -544,10 +549,25 @@ async function mediaEvent(request: Request, env: Env, deps: Deps): Promise<Respo
     const status = event.egressInfo?.status;
     await rpcService(env, deps, 'live_recording_file_ended', {
       p_egress: egress,
-      p_ok: status === 'EGRESS_COMPLETE' || status === 3
+      p_ok: status === 'EGRESS_COMPLETE' || status === 3,
+      p_bytes: egressBytes(event.egressInfo)
     });
   }
   return reply(200);
+}
+
+/** The file's size from an ended egress (int64 comes as a string in JSON), or null. */
+export function egressBytes(
+  info:
+    | {
+        file?: { size?: unknown };
+        fileResults?: { size?: unknown }[];
+      }
+    | undefined
+): number | null {
+  const raw = Array.isArray(info?.fileResults) ? info.fileResults[0]?.size : info?.file?.size;
+  const n = typeof raw === 'string' && /^\d{1,15}$/.test(raw) ? Number(raw) : raw;
+  return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
 }
 
 const RECORDING_KEY = /^live-recordings\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{1,60}\.(webm|ogg|mp4)$/;
@@ -582,7 +602,36 @@ export async function cleanUp(env: Env, deps: Deps): Promise<number> {
     }
     if (taken.length < 500) break;
   }
+  await sizeFiles(env, deps);
   return removed;
+}
+
+/**
+ * Sizes the media server didn't give (LS-REC4b2a, FR-32): asked of the bucket, so the capacity
+ * view's recording storage is the real total.
+ */
+async function sizeFiles(env: Env, deps: Deps): Promise<void> {
+  const bucket = env.RECORDINGS;
+  if (!bucket) return;
+  const rows = await rpcService<(string | { live_recording_files_unsized: string })[]>(
+    env,
+    deps,
+    'live_recording_files_unsized',
+    { p_limit: 200 }
+  );
+  const keys = (rows ?? [])
+    .map((r) => (typeof r === 'string' ? r : r.live_recording_files_unsized))
+    .filter((k) => typeof k === 'string' && RECORDING_KEY.test(k));
+  const sizes: { key: string; bytes: number }[] = [];
+  for (const key of keys) {
+    try {
+      const head = await bucket.head(key);
+      if (head) sizes.push({ key, bytes: head.size });
+    } catch {
+      // Asked again next hour.
+    }
+  }
+  if (sizes.length) await rpcService(env, deps, 'live_recording_files_sized', { p_sizes: sizes });
 }
 
 const USES = new Set(['safeguarding', 'organisation', 'platform']);

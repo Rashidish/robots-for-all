@@ -319,3 +319,19 @@ blockquote {
   border-left: 3px solid var(--rule);
   white-space: pre-line;
 }
+
+/* Live recording replays (LS-REC4b2a): media fits the screen; times line up. */
+.replays {
+  list-style: none;
+  padding: 0;
+}
+.replays video,
+.replays audio {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+}
+.timeline .at {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

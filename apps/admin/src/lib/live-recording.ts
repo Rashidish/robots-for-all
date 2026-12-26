@@ -211,3 +211,127 @@ export interface OpeningRow {
   target: string | null;
   after: { use?: string; why?: string | null } | null;
 }
+
+// --- Replay (LS-REC4b2a, FR-28, FR-32) -------------------------------------------------------
+// The session service (/live/api/replay on the site) asks the database as the person, writes the
+// play to the audit log and gives short-lived links on our own domain; the back office only shows
+// them. The audio-and-screen file comes first (low data).
+
+export interface ReplayFile {
+  version: 'full' | 'audio_screen';
+  source: string;
+  url: string;
+}
+
+export interface TimelineEntry {
+  at_ms: number;
+  kind: 'code' | 'hide' | 'question' | 'question_shown' | 'hand';
+  body: string | null;
+  program: { name?: unknown } | null;
+}
+
+export interface Replay {
+  files: ReplayFile[];
+  timeline: TimelineEntry[];
+}
+
+const REPLAY_PATH = /^\/live\/api\/replay\/[A-Za-z0-9._~-]{10,2000}$/;
+const SOURCES = new Set([
+  'camera',
+  'microphone',
+  'screen_share',
+  'screen_share_audio',
+  'audio_screen'
+]);
+const KINDS = new Set(['code', 'hide', 'question', 'question_shown', 'hand']);
+
+/**
+ * The session service's answer, checked: only replay links on the site's own path, absolute on
+ * the site's origin (the back office is on its own host); anything else is dropped.
+ */
+export function parseReplay(body: unknown, siteUrl: string): Replay {
+  const origin = new URL(siteUrl).origin;
+  const r = (body ?? {}) as { files?: unknown; timeline?: unknown };
+  const files: ReplayFile[] = [];
+  for (const f of Array.isArray(r.files) ? r.files : []) {
+    const x = f as Partial<ReplayFile>;
+    if (
+      (x.version === 'full' || x.version === 'audio_screen') &&
+      typeof x.source === 'string' &&
+      SOURCES.has(x.source) &&
+      typeof x.url === 'string' &&
+      REPLAY_PATH.test(x.url)
+    ) {
+      files.push({ version: x.version, source: x.source, url: `${origin}${x.url}` });
+    }
+  }
+  files.sort((a, b) => Number(b.version === 'audio_screen') - Number(a.version === 'audio_screen'));
+  const timeline: TimelineEntry[] = [];
+  for (const e of Array.isArray(r.timeline) ? r.timeline : []) {
+    const x = e as Partial<TimelineEntry>;
+    if (typeof x.at_ms !== 'number' || !Number.isFinite(x.at_ms) || !KINDS.has(String(x.kind)))
+      continue;
+    timeline.push({
+      at_ms: Math.max(0, x.at_ms),
+      kind: x.kind as TimelineEntry['kind'],
+      body: typeof x.body === 'string' ? x.body.slice(0, 500) : null,
+      program: x.program && typeof x.program === 'object' ? x.program : null
+    });
+  }
+  timeline.sort((a, b) => a.at_ms - b.at_ms);
+  return { files, timeline };
+}
+
+/** The media origin the back office's Content-Security-Policy allows for replays. */
+export function mediaOrigin(siteUrl: string): string {
+  return new URL(siteUrl).origin;
+}
+
+export const SOURCE_WORDS: Record<string, string> = {
+  audio_screen: 'Audio and screen (small file)',
+  camera: 'Coach’s camera',
+  microphone: 'Coach’s voice',
+  screen_share: 'Coach’s screen',
+  screen_share_audio: 'Sound from the coach’s screen'
+};
+
+/** Plays as audio only (no picture) or as video. */
+export function isAudioOnly(f: ReplayFile): boolean {
+  return f.source === 'microphone' || f.source === 'screen_share_audio';
+}
+
+/** "m:ss" or "h:mm:ss" from the start of the recording. */
+export function clock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+/** A timeline entry in words; never who asked (the database keeps no one's name, FR-26). */
+export function timelineWords(e: TimelineEntry): string {
+  switch (e.kind) {
+    case 'code': {
+      const name = typeof e.program?.name === 'string' ? e.program.name.slice(0, 80) : '';
+      return name ? `Code shared: ${name}` : 'Code shared';
+    }
+    case 'hide':
+      return 'Code hidden';
+    case 'question':
+      return 'A learner asked a question';
+    case 'question_shown':
+      return e.body ? `A learner asked: ${e.body}` : 'A learner asked a question (shown)';
+    default:
+      return 'A hand went up';
+  }
+}
+
+/** Words for the session service's refusal. */
+export function replayError(status: number, message: unknown): string {
+  if (status === 0) return 'The session service did not answer. Try again.';
+  if (typeof message === 'string' && message.length > 0 && message.length < 200) return message;
+  if (status === 401) return 'Your sign-in has ended. Sign in again.';
+  if (status === 503) return 'Replays are not set up on the session service yet.';
+  return `The session service refused the replay (${status}).`;
+}

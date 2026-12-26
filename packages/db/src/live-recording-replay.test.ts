@@ -209,3 +209,67 @@ describe('replay (FR-28, FR-32)', () => {
     expect(await plays()).toEqual([]);
   });
 });
+
+describe('recording storage (FR-32, LS-REC4b2a, migration 0506)', () => {
+  const figure = async () =>
+    Number(
+      (
+        await one(
+          t.service<{ value: string }>(
+            `select value from public.telemetry_db_figures()
+              where metric = 'services.live_recording_bytes'`
+          )
+        )
+      ).value
+    );
+  const sizes = () =>
+    t.owner<{ key: string; bytes: string | null }>(
+      `select key, bytes::text from public.live_recording_files order by id`
+    );
+
+  it('sizes from the media server, then from the bucket; the figure is the total', async () => {
+    const { s, rec } = await recording();
+    expect(await figure()).toBe(0);
+    await add(rec, 'EG_1', 'TR_cam', 'TR_cam.webm');
+    await add(rec, 'EG_2', null, 'audio-and-screen.mp4', 'audio_screen');
+    await add(rec, 'EG_3', 'TR_mic', 'TR_mic.webm');
+    await t.as(TEACHER, `select public.live_record($1, false)`, [s]);
+    await t.service(`select public.live_recording_file_ended('EG_1', true, 5000000)`);
+    await t.service(`select public.live_recording_file_ended('EG_2', true, -4)`);
+    await t.service(`select public.live_recording_file_ended('EG_3', false)`);
+    expect((await sizes()).map((f) => f.bytes)).toEqual(['5000000', null, null]);
+    // Only the finished, good file without a size is asked about.
+    const unsized = await t.service<{ live_recording_files_unsized: string }>(
+      `select public.live_recording_files_unsized(100)`
+    );
+    expect(unsized.map((u) => u.live_recording_files_unsized)).toEqual([
+      KEY(rec, 'audio-and-screen.mp4')
+    ]);
+    const done = await one(
+      t.service<{ n: number }>(`select public.live_recording_files_sized($1::jsonb) as n`, [
+        JSON.stringify([
+          { key: KEY(rec, 'audio-and-screen.mp4'), bytes: 700000 },
+          { key: KEY(rec, 'TR_cam.webm'), bytes: 1 },
+          { key: 'live-recordings/elsewhere.webm', bytes: 9 },
+          { key: KEY(rec, 'TR_mic.webm'), bytes: 'lots' }
+        ])
+      ])
+    );
+    expect(done.n).toBe(1);
+    expect((await sizes()).map((f) => f.bytes)).toEqual(['5000000', '700000', null]);
+    expect(await figure()).toBe(5700000);
+    // A deleted recording's files leave the total with it.
+    await t.owner(`delete from public.live_recordings where id = $1`, [rec]);
+    expect(await figure()).toBe(0);
+  });
+
+  it('only the session service writes sizes', async () => {
+    await expect(
+      t.as(ROOT, `select public.live_recording_files_sized('[]'::jsonb)`)
+    ).rejects.toThrow();
+    await expect(t.as(ROOT, `select public.live_recording_files_unsized(10)`)).rejects.toThrow();
+    await expect(
+      t.as(ROOT, `select public.live_recording_file_ended('EG_1', true, 10)`)
+    ).rejects.toThrow();
+  });
+});
