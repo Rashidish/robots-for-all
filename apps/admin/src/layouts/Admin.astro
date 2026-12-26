@@ -24,6 +24,7 @@ import {
   canSeeCourses,
   canSeeFunders,
   canSeeGrowth,
+  canSeeOutbox,
   canSeeLanguages,
   canAdaptOpenDesigns,
   canSeeLessons,
@@ -102,6 +103,7 @@ const nav = [
   { href: '/funders/found/', label: 'Funder links and uploads', show: canSeeFunders(roles) },
   { href: '/growth/', label: 'Drafts', show: canSeeGrowth(roles) },
   { href: '/growth/view/', label: 'Growth view', show: canSeeGrowth(roles) },
+  { href: '/outbox/', label: 'Outbox', show: canSeeOutbox(roles) },
   { href: '/modules/', label: 'Modules', show: canManagePeople(roles) },
   { href: '/capacity/', label: 'Capacity', show: canManagePeople(roles) },
   {

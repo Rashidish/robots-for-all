@@ -92,8 +92,14 @@ function decodeBody(part: Part): string {
   }
 }
 
-/** The mail's readable body: its first HTML part, else its first plain-text part; never attachments. */
-export function mailBody(raw: string): { type: 'html' | 'text'; body: string } | null {
+/**
+ * The mail's readable body: its first HTML part, else its first plain-text part (or the other way
+ * round with `prefer: 'text'`, as the Outbox reads replies); never attachments.
+ */
+export function mailBody(
+  raw: string,
+  prefer: 'html' | 'text' = 'html'
+): { type: 'html' | 'text'; body: string } | null {
   const found: { html?: string; text?: string } = {};
   const walk = (part: Part, depth: number) => {
     const type = (part.headers.get('content-type') ?? 'text/plain').toLowerCase();
@@ -115,12 +121,17 @@ export function mailBody(raw: string): { type: 'html' | 'text'; body: string } |
       found.text = decodeBody(part);
   };
   walk(splitPart(raw), 0);
+  if (prefer === 'text' && found.text?.trim())
+    return { type: 'text', body: found.text.slice(0, MAX_BODY_CHARS) };
   if (found.html?.trim()) return { type: 'html', body: found.html.slice(0, MAX_BODY_CHARS) };
   if (found.text?.trim()) return { type: 'text', body: found.text.slice(0, MAX_BODY_CHARS) };
   return null;
 }
 
-async function readRaw(stream: ReadableStream<Uint8Array>, cap: number): Promise<string | null> {
+export async function readRaw(
+  stream: ReadableStream<Uint8Array>,
+  cap: number
+): Promise<string | null> {
   const reader = stream.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
