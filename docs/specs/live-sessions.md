@@ -1,6 +1,6 @@
 # Spec: Live help sessions (virtual classroom)
 
-> **Version:** 0.30 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
+> **Version:** 0.31 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
 > Milestone: *Later* (after M6 AI helper). Depends on: M3 (block editor, program JSON), M5 (accounts, classes, roles, learner sign-in), back office (coach verification, reports). Proposes ADR-0022 (video stack). Keep the version line current; log changes at the bottom.
 
 ---
@@ -435,3 +435,4 @@ One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 | 0.28 | 2026-12-25 | LS-REC2a built: the egress of the coach's tracks (migration 0478; `packages/live` `egress.ts`; `/live/api/record` and the signed webhooks at `/live/api/media-events`), one file per track plus an audio-and-screen file, files closed when their egress ends, keys queued for deletion with their recording |
 | 0.29 | 2026-12-25 | LS-REC2b built: the recording's timeline (migration 0494): the shared code from the studio, questions and hands as "A learner asked…" (words only once shown), `live_recording_timeline` for replays; the live service's hourly clean-up of recordings past their time and their files in the recordings bucket |
 | 0.30 | 2026-12-26 | LS-REC3 built: the recording sign and its fixed line on every screen of a session and before joining, announced to screen readers, and the record button in the studio and on the page of a co-host or the class's staff (FR-24, FR-27) |
+| 0.31 | 2026-12-26 | LS-REC4a built: back office *People → Live recording*: the owner's rules (every session, a kind, an organisation or one session; allow, always record, reuse) and retention per use; safeguarding (support, moderators, the DPO) and Robots For All (owners, content editors) list their copies and open one with a reason (audited); the owner sees every opening. Replay, the organisation's own list and storage in the capacity view are LS-REC4b (FR-25, FR-28, FR-29) |
