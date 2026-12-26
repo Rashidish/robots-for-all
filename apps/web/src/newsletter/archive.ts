@@ -13,10 +13,16 @@ export interface ArchiveIssue {
   /** NL-16: the STEM Brief (partners and funders edition), when the issue has one. */
   brief?: { title: string; blocks: NewsBlock[]; pdf?: string | null } | null;
 }
+/** NL-47, NL-48: the STEM Brief cover's fixed lines, set by an owner, never by an issue. */
+export interface Cover {
+  supporting?: string | null;
+  line?: string | null;
+}
 export interface Archive {
   month: string;
   issues: ArchiveIssue[];
   months: string[];
+  cover?: Cover | null;
 }
 
 const MONTH = /^[0-9]{4}-(0[1-9]|1[0-2])$/;

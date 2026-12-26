@@ -245,7 +245,15 @@ export const FEATURES = [
   // submissions §3.2), a sub-switch of submissions, on, read for the platform, a kind and the
   // learner's school or club. Off, the hand-in asks for no photos and the database takes none;
   // Collect, remote builds and event hand-ins keep their own photos.
-  'submission_photos'
+  'submission_photos',
+  // Modules MOD-g4an (§5.8): the newsletter by email (newsletter NL-a2a, NL-b2), a sub-switch of
+  // the newsletter module, on, read for the platform. Off, /newsletter/ offers no email sign-up,
+  // the database takes no new email subscriber and the notify service sends no confirmation,
+  // issue or alert by email; subscribers stay, and News in the app carries on.
+  'newsletter_email',
+  // Modules MOD-g4ao (§5.8): the newsletter on WhatsApp (NL-a2b, NL-d3), a sub-switch of the
+  // newsletter module, on, read for the platform, the same way for WhatsApp.
+  'newsletter_whatsapp'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

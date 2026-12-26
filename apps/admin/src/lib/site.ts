@@ -148,6 +148,10 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     "Parents creating accounts for a new child (MOD-g4ah; off, the enrolment link and family groups take no new child; parents still link a child they have and confirm a school's request)",
   school_moderation:
     'Moderation by people at school and moderator links (MOD-g4ai; off, no new moderation is started and no new moderator link is made; open moderations, links already given and sign-off carry on)',
+  newsletter_email:
+    'The newsletter by email (MOD-g4an; off, /newsletter/ offers no email sign-up, the database takes no new email subscriber and no confirmation, issue or alert goes by email; subscribers stay and News in the app carries on)',
+  newsletter_whatsapp:
+    'The newsletter on WhatsApp (MOD-g4ao; off, /newsletter/ offers no WhatsApp sign-up, the database takes no new WhatsApp subscriber and no confirmation, issue or alert goes on WhatsApp; subscribers stay and STOP still works)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

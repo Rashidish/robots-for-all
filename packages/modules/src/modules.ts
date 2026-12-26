@@ -425,7 +425,7 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     feature: 'newsletter',
     legal: 'newsletter_subscriptions',
-    subFeatures: ['newsletter_child']
+    subFeatures: ['newsletter_child', 'newsletter_email', 'newsletter_whatsapp']
   }),
   // Parts and kits
   m({ id: 'price_list', group: 'parts', kind: 'addon' }),

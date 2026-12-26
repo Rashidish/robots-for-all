@@ -392,13 +392,16 @@
       "0480": "private",
       "0481": "private",
       "0482": "public",
+      "0483": "public",
       "0484": "public",
       "0485": "private",
       "0486": "private",
       "0487": "private",
       "0488": "private",
       "0489": "private",
-      "0490": "private"
+      "0490": "private",
+      "0491": "public",
+      "0492": "private"
     }
   }
 }
