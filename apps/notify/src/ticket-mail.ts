@@ -1,4 +1,4 @@
-// Ticket emails (event builder EV-41; migration 0480): once a ticket order is paid, the buyer gets
+// Ticket emails (event builder EV-41; migration 0484): once a ticket order is paid, the buyer gets
 // the order's own link by email, once, as plain text. The link is the ticket: its page shows each
 // seat's QR pass and *Add to the app*. No amounts and no receipt wording (EV-78 waits for the
 // lawyer); the words are in content/i18n.

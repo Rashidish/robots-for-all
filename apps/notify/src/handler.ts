@@ -597,7 +597,7 @@ export async function sendSlotMail(env: Env, deps: Deps): Promise<number> {
 }
 
 /**
- * Ticket emails (EV-41, migration 0480): each paid order's own link goes to the email address
+ * Ticket emails (EV-41, migration 0484): each paid order's own link goes to the email address
  * the buyer gave, once. One that can't be read is marked sent and skipped. Returns how many were
  * sent.
  */

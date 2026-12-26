@@ -1,4 +1,4 @@
-// Ticket emails (migration 0480; event builder EV-41): each paid order's own link is due to the
+// Ticket emails (migration 0484; event builder EV-41): each paid order's own link is due to the
 // buyer's email once; orders still waiting for payment, cancelled and sponsors' orders are not.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';
