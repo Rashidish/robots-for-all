@@ -94,7 +94,7 @@ export function parseSources(text: string): { sources: Source[]; bad: string[] }
 export const sourcesText = (sources: readonly Source[]): string =>
   sources.map((s) => `${s.fact} | ${s.source}`).join('\n');
 
-/** Testimonials (GE-13; migration 0506): where a quote may be used, as the person consented. */
+/** Testimonials (GE-13; migration 0507): where a quote may be used, as the person consented. */
 export const TESTIMONIAL_USES = {
   website: 'Our website',
   proposals: 'Proposals and letters',
