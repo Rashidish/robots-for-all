@@ -1,4 +1,4 @@
-// Newsletter NL-i2a (migration 0493; NL-49 (2), growth engine GE-7): publishing an issue with a
+// Newsletter NL-i2a (migration 0499; NL-49 (2), growth engine GE-7): publishing an issue with a
 // STEM Brief drafts one LinkedIn post (the cover line, one insight, the open address), text only
 // and not AI, for a person to approve and copy. Once per issue; never in the way of publishing.
 import { beforeEach, describe, expect, it } from 'vitest';
