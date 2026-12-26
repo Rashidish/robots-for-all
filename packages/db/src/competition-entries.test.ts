@@ -354,4 +354,50 @@ describe('maze numbers (CP-6)', () => {
       t.as(TEACHER, `select public.set_competition_attempts($1, 4)`, [comp])
     ).rejects.toThrow(/don't organise/);
   });
+
+  it('entries per entrant follow the limit for the organiser (MOD-g4at)', async () => {
+    const limit = (level: string, value: number, kind: string | null, o: string | null) =>
+      t.as(
+        ROOT,
+        `select public.set_module_limit('competitions.entries_per_entrant', $1, $2, $3, null,
+           null, $4, 'Testing entries per entrant')`,
+        [level, kind, o, value]
+      );
+    const attempts = async (id: string) =>
+      (
+        await one(
+          t.owner<{ n: number }>(
+            `select max_attempts as n from public.competitions where id = $1`,
+            [id]
+          )
+        )
+      ).n;
+    // Nothing set: today's 1 to 20, a new competition at 5.
+    const before = await save(LEAD);
+    expect(await attempts(before)).toBe(5);
+    await t.as(LEAD, `select public.set_competition_attempts($1, 20)`, [before]);
+    await expect(limit('platform', 21, null, null)).rejects.toThrow(/between 1 and 20/);
+
+    // Tightened for one school: its organiser can't go above it, a new competition starts at it.
+    await limit('organisation', 3, null, school);
+    const comp = await save(LEAD);
+    expect(await attempts(comp)).toBe(3);
+    await expect(
+      t.as(LEAD, `select public.set_competition_attempts($1, 4)`, [comp])
+    ).rejects.toThrow(/at most 3 entries here/);
+    await t.as(LEAD, `select public.set_competition_attempts($1, 2)`, [comp]);
+    expect(await attempts(comp)).toBe(2);
+    // A competition already set keeps its number; the other school isn't reached.
+    expect(await attempts(before)).toBe(20);
+    const other = await save(OTHER_LEAD, { org: otherSchool });
+    expect(await attempts(other)).toBe(5);
+    await t.as(OTHER_LEAD, `select public.set_competition_attempts($1, 12)`, [other]);
+
+    // For a kind: every school, and the organisation's own value can't widen it.
+    await limit('kind', 8, 'school', null);
+    await expect(
+      t.as(OTHER_LEAD, `select public.set_competition_attempts($1, 9)`, [other])
+    ).rejects.toThrow(/at most 8 entries here/);
+    await expect(limit('organisation', 10, null, otherSchool)).rejects.toThrow(/level above/);
+  });
 });

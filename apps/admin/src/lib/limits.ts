@@ -34,6 +34,8 @@ export const LIMIT_HELP: Record<string, string> = {
     'Messages one parent gets in a week on a paid channel; more go to the in-app inbox only.',
   'kit_store.orders_per_person_day':
     'Kit store orders one adult may place in a day (1 to 10, a guard against misuse).',
+  'competitions.entries_per_entrant':
+    'The most entries an organiser may give each entrant in one competition (1 to 20; MOD-g4at). A new competition starts at 5 or this, whichever is fewer; competitions already set keep their number.',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
   'build_together.room_minutes':
@@ -227,6 +229,11 @@ export const ENFORCED: Record<
     levels: ['platform'],
     file: 'packages/db/migrations/0201_kit_store_orders_limit.sql',
     find: /public\.module_limit_value\('kit_store\.orders_per_person_day'\)/
+  },
+  'competitions.entries_per_entrant': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0513_competition_entries_limit.sql',
+    find: /public\.module_limit_value\('competitions\.entries_per_entrant', p_org\)/
   },
   'build_together.people_per_room': {
     levels: ['platform', 'kind', 'organisation', 'unit'],
