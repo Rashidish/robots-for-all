@@ -6,6 +6,7 @@
 // video from us.
 import { arenas, type Display, type Slot, tableNow } from './eventday';
 import { nowAndNext, type NowNextSession } from './programme';
+import { hasCardNumber } from '../security/card-number';
 
 /** How often the Follow page asks for news (seconds): half as often as the big screen. */
 export const FOLLOW_POLL_SECONDS = 30;
@@ -53,7 +54,7 @@ export function announcementProblem(text: string): 'empty' | 'long' | 'link' | '
     /(https?:\/\/|www\.|[a-z0-9-]+\.(com|org|net|za|io|co|me|ly|tv|app|link)(\/|\s|$))/i.test(body)
   )
     return 'link';
-  if (/[0-9]{13,19}/.test(body.replace(/[ -]/g, ''))) return 'card';
+  if (hasCardNumber(body)) return 'card';
   return null;
 }
 
