@@ -61,6 +61,7 @@
   import simulatorBuild from '../../simulator.json';
   import '../code/toolbox.css';
   import { addVersion, writeDraft } from '../submit/versions';
+  import { blockWords, phoneVoice } from '../code/say';
   import { FILE_EXTENSION, fileName, fromFile, toFile } from '../code/files';
   import { CODE_CHANNEL, STUDIO_HELLO_MS } from '../live/code';
   import {
@@ -452,6 +453,31 @@
 
   // "Talk to my other tab" (SR-9): radio between two editor tabs on this device, off by
   // default and remembered on this phone only. BroadcastChannel never leaves the device.
+  // Voice use case 7 (VO-S): with "Say blocks" on, a tapped block says its words, and a program's
+  // "say" block is heard from the on-screen robot; both use the phone's voice (VO-9) and stay
+  // silent where the person's organisation switched voice off (VO-11).
+  const SAY_KEY = 'rfa-say-blocks';
+  let voiceOff = $state(true);
+  let sayBlocks = $state(false);
+  const voice = phoneVoice(
+    typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en'
+  );
+  const robotSpeak = $derived(voiceOff ? undefined : (words: string) => voice.say(words, true));
+  function setSayBlocks(on: boolean) {
+    sayBlocks = on;
+    if (!on) voice.stop();
+    try {
+      if (on) localStorage.setItem(SAY_KEY, '1');
+      else localStorage.removeItem(SAY_KEY);
+    } catch {
+      // Not remembered; it still works for this visit.
+    }
+  }
+  function sayBlock(ws: Blockly.Workspace, id: string | undefined) {
+    if (!sayBlocks || voiceOff || !id) return;
+    const block = ws.getBlockById(id);
+    if (block) voice.say(blockWords(block.toString()));
+  }
   const TABS_KEY = 'rfa-radio-tabs';
   let talkTabs = $state(false);
   let tabs: ReturnType<typeof joinTabs> | null = null;
@@ -722,6 +748,7 @@
   async function start(): Promise<() => void> {
     try {
       if (localStorage.getItem(TABS_KEY) === '1') setTalkTabs(true);
+      if (localStorage.getItem(SAY_KEY) === '1') sayBlocks = true;
     } catch {
       // Storage blocked: the setting starts off.
     }
@@ -814,7 +841,18 @@
       history.replaceState(null, '', window.location.pathname);
       openTogether(room);
     }
+    void import('../voice/module')
+      .then((m) => m.voiceOffForMe(localStorage, sessionStorage, fetch, (off) => (voiceOff = off)))
+      .catch(() => (voiceOff = false));
+    // A tapped block in the program, or in the toolbox, says its words (VO-S).
+    const flyout = (ws.getFlyout() ?? ws.getToolbox()?.getFlyout())?.getWorkspace();
+    flyout?.addChangeListener((event: Blockly.Events.Abstract) => {
+      if (event.type === Blockly.Events.CLICK)
+        sayBlock(flyout, (event as Blockly.Events.Click).blockId);
+    });
     ws.addChangeListener((event: Blockly.Events.Abstract) => {
+      if (event.type === Blockly.Events.SELECTED)
+        sayBlock(ws, (event as Blockly.Events.Selected).newElementId);
       if (event.isUiEvent) return;
       refresh();
       scheduleLiveShare();
@@ -1559,6 +1597,7 @@
           onresult={recordRun}
           machine={drivenMachine}
           onboard={liveShare ? shareBoard : undefined}
+          speak={robotSpeak}
         />
       </div>
     {:else}
@@ -1594,6 +1633,7 @@
         onradio={(d) => relay(2, d)}
         onrun={() => sim?.flash(true)}
         onstop={() => sim?.stop()}
+        speak={robotSpeak}
       />
       <button type="button" class="plain" onclick={removeSecond}>{t('code_second_remove')}</button>
     {:else}
@@ -1611,6 +1651,16 @@
       />
       {t('code_radio_tabs')}
     </label>
+    {#if !voiceOff && voice.available}
+      <label class="talk-tabs">
+        <input
+          type="checkbox"
+          checked={sayBlocks}
+          onchange={(e) => setSayBlocks(e.currentTarget.checked)}
+        />
+        {t('code_say_blocks')}
+      </label>
+    {/if}
     {#if two}
       <fieldset class="target">
         <legend>{t('code_which_microbit')}</legend>
