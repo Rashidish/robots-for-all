@@ -80,6 +80,9 @@ export const canSeeFunders = (mine: readonly Role[]): boolean =>
 export const canSeeGrowth = (mine: readonly Role[]): boolean =>
   canSeeFunders(mine) || hasRole(mine, 'communications');
 
+/** The Outbox (OB-a1): owners, fundraising and communications read it; send roles are per kind. */
+export const canSeeOutbox = (mine: readonly Role[]): boolean => canSeeGrowth(mine);
+
 /** Owners and super admins see the roles screen and the audit log. */
 export const canManagePeople = (mine: readonly Role[]): boolean => hasRole(mine, 'owner');
 

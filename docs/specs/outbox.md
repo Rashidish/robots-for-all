@@ -1,6 +1,6 @@
 # Spec: Outbox (platform-drafted emails, sent only by a person)
 
-> **Version:** 0.2 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
 > **Class:** private (back office only).
 > Depends on: the messaging service `apps/notify` (ADR-0021), the audit log, open designs (`open-designs.md` OD-19), growth engine (`growth-engine.md` GE-4, GE-6, GE-8), CLAUDE.md §7 and §8.
 
@@ -40,9 +40,18 @@ Mis-sent or harmful email: a person sends each one, with a confirmation; the aud
 4. A reply is filed against its item and alerts the staff inbox (test).
 5. An email that answers nothing is filed as Unmatched and alerts the staff inbox (test).
 
+## 6. Built
+
+**OB-a1 (2026-12-26, migration 0490, private):** the Outbox in the back office (*Outbox*, `/outbox/`), with the kinds designer note, permission request, proposal and event follow-up; filters by kind and status, drafts first and oldest first. A person edits, discards or sends; Send asks for the recipient's address to be typed back, and `ob_send` is the only way an email is queued (no rule, schedule or switch queues one). The notify Worker sends only queued emails (`sendOutboxMail`), from the address the owner set for the kind (on robotsforall.org.za; the envelope sender stays the mailbox login), plain text, with its own `Reply-To` once the owner sets the reply domain. Tracking (HTML, images, tracking parameters, redirecting links, link shorteners) is refused in the database before Send and again in the Worker. Never to a parent's or guardian's address on the platform; a discarded email is deleted after 30 days. AI drafts pass the growth engine's claims check before Send; proposals and follow-ups are flagged if they mention open designs. The owner sets, per kind, the sending address, the sender's name, the daily limit and the send roles (owners always; fundraising or communications by choice), and switches sending on once SPF, DKIM and DMARC are set up (*Outbox → Sending addresses and roles*). An approved proposal, letter or event follow-up in *Drafts* goes to the Outbox with *Put in the Outbox*. Designer notes and permission requests come with the open designs finder (OD-b), through `ob_item_add`.
+
+**OB-a2a (2026-12-26, same migration):** replies (OB-5) and unmatched mail (OB-5b). A sent email's `Reply-To` is `outbox+<its token>@<reply domain>`; Email Routing hands it to the notify Worker's email handler, which refuses it unread when it is over 1 MB or DKIM and SPF didn't pass for its sender, and files its plain text (HTML made plain; attachments never read) against the email, shown as the email's thread with a reply count in the list. Mail to the outbox address that answers no sent email is *Unmatched* (*Outbox → Unmatched mail*): a person with a send role attaches it to a sent email or archives it; archived unmatched mail is deleted after 90 days, and at most 100 unmatched mails are kept a day.
+
+**Still to come (OB-a2b):** the reply and unmatched alerts in the staff inbox (OB-5a, OB-5b), waiting for the planning chat: the staff inbox (inventory IN-4a) is for organisation staff on the site, while the send roles are back-office admins.
+
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-26 | §6 Built: OB-a1 and OB-a2a (Claude Code) |
 | 0.2 | 2026-12-25 | Reply alerts in the staff inbox; unmatched mail filed for a person (owner) |
 | 0.1 | 2026-12-25 | First draft from the planning chat (owner, 2026-12-25) |
