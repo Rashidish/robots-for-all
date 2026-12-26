@@ -355,6 +355,10 @@ interface ServicesView {
   status: string;
   method: string;
   total_cents: number;
+  /** Our invoice for an order by invoice (EV-79, migration 0489), if any. */
+  invoice?: string | null;
+  /** May it be paid by card now: an order by card, or one by invoice whose invoice is open. */
+  card_ok?: boolean;
 }
 
 /** The organiser pays an event's services by card: the provider's page for an order waiting. */
@@ -374,8 +378,12 @@ async function servicesCheckout(request: Request, env: Env, deps: Deps) {
   if (!view.ok) return reply(view.status, { error: view.message });
   const o = view.body;
   if (!o) return reply(404, { error: 'order not found' });
-  if (o.status !== 'awaiting_payment' || o.method !== 'card')
-    return reply(409, { error: 'this order is not waiting for a card payment' });
+  // An order by card, or (EV-PAY-d3) one by invoice paid through our payment link while its
+  // invoice is open; the database checks again when the checkout starts.
+  const payable =
+    o.status === 'awaiting_payment' &&
+    (o.method === 'card' || (o.method === 'invoice' && o.card_ok === true));
+  if (!payable) return reply(409, { error: 'this order is not waiting for a card payment' });
   const page = await pay.createCheckout({
     reference,
     amountCents: o.total_cents,

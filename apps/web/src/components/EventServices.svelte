@@ -417,6 +417,19 @@
               {/if}
             </p>
           {/if}
+          {#if order.invoice?.status === 'open'}
+            <p>
+              {t('comp_svc_invoice_card')}
+              <button
+                type="button"
+                data-testid="invoice-card"
+                disabled={busy}
+                onclick={() => payByCard(order.reference)}
+              >
+                {t('comp_svc_pay_now')}
+              </button>
+            </p>
+          {/if}
         {:else if order.method === 'monthly'}
           <p>{t('comp_svc_monthly_note')}</p>
         {:else if order.method === 'card'}
