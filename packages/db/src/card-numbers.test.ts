@@ -1,4 +1,4 @@
-// No card numbers in free text (migration 0509; event builder EV-75, EV-PAY-e1): the one check
+// No card numbers in free text (migration 0510; event builder EV-75, EV-PAY-e1): the one check
 // for card-like numbers, typed notes and messages refused, mail kept with the number masked.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';

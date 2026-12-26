@@ -1,6 +1,6 @@
 // No card numbers in free text (event builder EV-75, EV-PAY-e1): card details are only ever typed
 // on the payment provider's own page, so forms with free text say so before sending. The same
-// rule as the database's has_card_number (migration 0509), which refuses the row in any case:
+// rule as the database's has_card_number (migration 0510), which refuses the row in any case:
 // groups of digits joined by single spaces or dashes whose first groups make 13 to 19 digits
 // passing the Luhn check (and not one digit repeated).
 
