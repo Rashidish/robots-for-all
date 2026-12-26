@@ -1,7 +1,7 @@
 // The live sessions service (live sessions spec §10.2, ADR-0022): join tokens for the media server
 // and removing people from it. Deployed by .github/workflows/deploy.yml from main only, once the
 // owner has set it up (docs/deploy.md §14). Secrets (SUPABASE_URL, SUPABASE_ANON_KEY,
-// LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET) are set with `wrangler secret put`, never
+// LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, and for recording SUPABASE_SERVICE_KEY) are set with `wrangler secret put`, never
 // written here. Logs are off.
 {
   "name": "robots-for-all-live",
