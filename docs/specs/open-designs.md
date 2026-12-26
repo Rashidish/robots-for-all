@@ -91,6 +91,7 @@ The STEAMLabs laser-cut cardboard robot kit and the LOFI Robot face modules (bot
 | Version | Date | Change |
 |---|---|---|
 | 0.8 | 2026-12-26 | OD-b1 built: the finder's sources with their terms, the caps, *Run the finder* behind `open_designs_finder` once every 30 days, the licence, duplicate and off-topic checks, at most 20 ranked candidates (migration 0505) |
+| 0.9 | 2026-12-26 | OD-b2a built: the recheck of library designs in each finder run, flagged for a person, and the courtesy note to a CC design's maker drafted into the Outbox once its lesson is published (migration 0506) |
 | 0.7 | 2026-12-25 | OD-a3b built: review kind `open_design` (migration 0495): the lesson checklist plus licence checked, credit right and our rules kept; build test as for lessons; Open designs: review in the back office; the CAPS picker opens open designs too (OD-11) |
 | 0.6 | 2026-12-25 | OD-a3c built: AI drafting of an accepted find behind `open_designs_ai`, with a monthly cap (migration 0488) |
 | 0.5 | 2026-12-25 | OD-a3a built: the register and adapt workflow in the back office (migration 0487); the rest of OD-a split into OD-a3b (review) and OD-a3c (AI drafting) |
