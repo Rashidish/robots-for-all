@@ -1,7 +1,14 @@
 // The shop service (kit store KS-b1, ADR-0027): checkouts only for the adult's own card order,
 // webhooks only with a good signature, the test page only in test mode.
 import { describe, expect, it } from 'vitest';
-import { clearAddresses, type Env, handle, provider, refundTickets } from './handler';
+import {
+  clearAddresses,
+  type Env,
+  handle,
+  issueHostSalesInvoices,
+  provider,
+  refundTickets
+} from './handler';
 import { hmac, TEST_SIGNATURE } from './providers';
 
 const SECRET = 's'.repeat(40);
@@ -352,6 +359,13 @@ describe('daily clean-up', () => {
     const out = await clearAddresses(env(), deps);
     expect(out).toEqual({ ok: true, body: 3 });
     expect(calls[0]?.fn).toBe('shop_clear_old_addresses');
+  });
+
+  it('asks the database for last month’s sales invoices (EV-PAY-d2)', async () => {
+    const { calls, deps } = db({ shop_issue_host_sales_invoices: { body: 2 } });
+    const out = await issueHostSalesInvoices(env(), deps);
+    expect(out).toEqual({ ok: true, body: 2 });
+    expect(calls[0]).toMatchObject({ fn: 'shop_issue_host_sales_invoices', args: {} });
   });
 });
 

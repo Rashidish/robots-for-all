@@ -5,6 +5,8 @@
 // paid when the EFT is in and record each reminder sent. While a host has an overdue invoice it
 // can't start a new paid event; its existing events keep running. Every invoice, payment, reminder
 // and change of terms is in the audit log. Foundations' monthly invoices stay on Event services.
+// EV-PAY-d2 (migration 0491): the monthly invoices of our sales-based fees (issued daily by the
+// shop service for the month before, or here), the owner's credit limits and deposits.
 import Admin from '../../layouts/Admin.astro';
 import { centsToRand } from '../../lib/kits';
 import { canSeeEventTickets, hasRole } from '../../lib/roles';
@@ -15,10 +17,13 @@ const owner = hasRole(roles, 'owner');
 
 interface Invoice {
   number: string;
+  kind: 'prepay' | 'sales' | 'deposit';
+  period: string | null;
+  lines: { event: string; seats: number; refunded_seats: number; fee_cents: number }[];
   organisation: string | null;
   organisation_id: string | null;
-  event: string;
-  order: string;
+  event: string | null;
+  order: string | null;
   total_cents: number;
   issued_on: string;
   due_on: string;
@@ -32,6 +37,13 @@ interface Invoice {
 interface Board {
   invoices: Invoice[];
   terms: { organisation_id: string; organisation: string; days: number }[];
+  limits: {
+    organisation_id: string;
+    organisation: string;
+    limit_cents: number;
+    open_cents: number;
+  }[];
+  events: { id: string; name: string; organisation: string; status: string; places: number }[];
   default_days: number;
 }
 
@@ -46,6 +58,33 @@ if (Astro.request.method === 'POST') {
     r = await supabase.rpc('mark_host_invoice_paid', { p_number: field('number') });
   } else if (action === 'reminder') {
     r = await supabase.rpc('record_host_invoice_reminder', { p_number: field('number') });
+  } else if (action === 'monthly') {
+    if (!/^\d{4}-\d{2}$/.test(field('month'))) error = 'Choose a month.';
+    else {
+      const res = await supabase.rpc('issue_host_sales_invoices', {
+        p_month: `${field('month')}-01`
+      });
+      r = res;
+      if (!res.error) notice = `${String(res.data)} invoice(s) issued.`;
+    }
+  } else if (action === 'limit') {
+    const remove = form.get('remove') !== null;
+    const rand = Number(field('rand'));
+    if (!field('org')) error = 'Choose an organisation.';
+    else if (!remove && (!/^\d{1,7}$/.test(field('rand')) || rand > 1_000_000))
+      error = 'Write the credit limit in whole rand, up to R1 000 000.';
+    else
+      r = await supabase.rpc('set_host_credit_limit', {
+        p_org: field('org'),
+        p_cents: remove ? null : rand * 100
+      });
+  } else if (action === 'deposit') {
+    const rand = Number(field('rand'));
+    if (!field('event')) error = 'Choose an event.';
+    else if (!/^\d{1,7}$/.test(field('rand')) || rand > 1_000_000)
+      error = 'Write the deposit in whole rand (0 removes an unpaid one).';
+    else
+      r = await supabase.rpc('set_event_deposit', { p_comp: field('event'), p_cents: rand * 100 });
   } else if (action === 'terms') {
     const remove = form.get('remove') !== null;
     const days = Number(field('days'));
@@ -59,7 +98,7 @@ if (Astro.request.method === 'POST') {
       });
   }
   if (r.error) error = r.error.message;
-  else if (!error) notice = 'Saved.';
+  else if (!error && !notice) notice = 'Saved.';
   if (error) Astro.response.status = 400;
 }
 
@@ -74,6 +113,20 @@ const orgs = owner
   : [];
 const open = b?.invoices.filter((i) => i.status === 'open') ?? [];
 const closed = b?.invoices.filter((i) => i.status !== 'open') ?? [];
+const what = (i: Invoice) =>
+  i.kind === 'sales'
+    ? `sales-based fees for ${i.period?.slice(0, 7)} (${i.lines
+        .map((l) => `${l.event}: ${l.seats} sold, ${l.refunded_seats} refunded`)
+        .join('; ')})`
+    : i.kind === 'deposit'
+      ? `deposit for ${i.event}`
+      : `${i.event} (${i.order})`;
+const lastMonth = (() => {
+  const d = new Date();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() - 1);
+  return d.toISOString().slice(0, 7);
+})();
 ---
 
 <Admin title="Host invoices">
@@ -105,8 +158,8 @@ const closed = b?.invoices.filter((i) => i.status !== 'open') ?? [];
         <ul>
           {open.map((i) => (
             <li>
-              <strong>{i.number}</strong>: {i.organisation ?? 'no organisation'} · {i.event} (
-              {i.order}) · {centsToRand(i.total_cents)} · issued {i.issued_on} · due {i.due_on}
+              <strong>{i.number}</strong>: {i.organisation ?? 'no organisation'} · {what(i)} ·{' '}
+              {centsToRand(i.total_cents)} · issued {i.issued_on} · due {i.due_on}
               {i.overdue && <strong class="error"> · overdue</strong>}
               {i.reminders > 0 && (
                 <>
@@ -130,6 +183,22 @@ const closed = b?.invoices.filter((i) => i.status !== 'open') ?? [];
         </ul>
       )}
 
+      <h2>Sales-based fees, monthly</h2>
+      <p>
+        Our fee on each paid ticket sold through a host's own checkout, at the rates per kind of
+        organiser on <a href="/competitions/tickets/">Event tickets</a>, less the fee on tickets
+        refunded through the provider. The shop service issues last month's invoices every night,
+        one per host that owes a fee, never twice; you can issue an ended month here.
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="monthly" />
+        <label>
+          Month
+          <input type="month" name="month" value={lastMonth} max={lastMonth} required />
+        </label>
+        <button type="submit">Issue that month's invoices</button>
+      </form>
+
       <h2>Paid and void</h2>
       {closed.length === 0 ? (
         <p>None yet.</p>
@@ -137,11 +206,11 @@ const closed = b?.invoices.filter((i) => i.status !== 'open') ?? [];
         <ul>
           {closed.map((i) => (
             <li>
-              <strong>{i.number}</strong>: {i.organisation ?? 'no organisation'} · {i.event} ·{' '}
+              <strong>{i.number}</strong>: {i.organisation ?? 'no organisation'} · {what(i)} ·{' '}
               {centsToRand(i.total_cents)} · issued {i.issued_on} ·{' '}
               {i.status === 'paid'
                 ? `paid ${i.paid_at?.slice(0, 10)} by ${i.paid_via === 'card' ? 'card' : 'EFT'}`
-                : 'void (order cancelled or changed)'}
+                : 'void (cancelled or changed)'}
             </li>
           ))}
         </ul>
@@ -182,6 +251,72 @@ const closed = b?.invoices.filter((i) => i.status !== 'open') ?? [];
         </form>
       )}
       <p>New terms apply to invoices issued from now on.</p>
+
+      <h2>Credit limits</h2>
+      <p>
+        A services order by invoice that would take a host's open invoices over its limit is
+        refused, and while they are over it the host can't start a new paid event. No limit unless
+        one is set.
+      </p>
+      {b.limits.length > 0 && (
+        <ul>
+          {b.limits.map((l) => (
+            <li>
+              {l.organisation}: {centsToRand(l.limit_cents)} (open {centsToRand(l.open_cents)})
+              {l.open_cents > l.limit_cents && <strong class="error"> · over the limit</strong>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {owner && (
+        <form method="post">
+          <input type="hidden" name="action" value="limit" />
+          <label>
+            Organisation
+            <select name="org" required>
+              <option value="">Choose…</option>
+              {orgs.map((o) => (
+                <option value={o.id}>{o.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Limit in rand
+            <input name="rand" inputmode="numeric" size="8" />
+          </label>
+          <button type="submit">Save limit</button>
+          <button type="submit" name="remove" value="1">
+            No limit
+          </button>
+        </form>
+      )}
+
+      <h2>Deposits for large events</h2>
+      <p>
+        Ask an outside organiser's lead host for a deposit; it is invoiced like the rest and the
+        event opens only once it is paid. Crediting or returning it follows the organiser agreement.
+      </p>
+      {owner && (
+        <form method="post">
+          <input type="hidden" name="action" value="deposit" />
+          <label>
+            Event
+            <select name="event" required>
+              <option value="">Choose…</option>
+              {b.events.map((e) => (
+                <option value={e.id}>
+                  {e.name} ({e.organisation}, {e.places} ticket places, {e.status})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Deposit in rand
+            <input name="rand" inputmode="numeric" size="8" required />
+          </label>
+          <button type="submit">Ask for the deposit</button>
+        </form>
+      )}
     </>
   )}
 </Admin>

@@ -14,7 +14,8 @@
 //   POST /shop/accounts/link {"organisation","provider",…keys} with an admin's session: the host
 //        links its own payment account (event builder EV-PAY-b); the keys are kept encrypted.
 //   GET/POST /shop/test-pay: the test adapter's payment page (PAY_PROVIDER=test only; never live).
-// Daily (scheduled): delivery addresses whose keep time is up are cleared.
+// Daily (scheduled): delivery addresses whose keep time is up are cleared, and last month's
+// invoices of our sales-based fees on hosts' tickets are issued (EV-PAY-d2).
 // Hourly (scheduled): card refunds of event tickets waiting in the database go to the provider
 //   (event builder EV-45); each answer is recorded, done or failed.
 import { hostKey, KEY_VERSION, readHostKeys, sealKeys } from './host-keys';
@@ -571,6 +572,14 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
 /** Daily: clears delivery addresses whose keep time is up. */
 export async function clearAddresses(env: Env, deps: Deps) {
   return rpc<number>(env, deps, 'shop_clear_old_addresses', {});
+}
+
+/**
+ * Daily: last month's invoices of our sales-based fees, one per host that owes one and has none
+ * yet (event builder EV-PAY-d2, EV-79; migration 0491). The database works them out.
+ */
+export async function issueHostSalesInvoices(env: Env, deps: Deps) {
+  return rpc<number>(env, deps, 'shop_issue_host_sales_invoices', {});
 }
 
 interface RefundDue {

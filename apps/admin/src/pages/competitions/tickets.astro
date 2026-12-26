@@ -140,14 +140,16 @@ const site = 'https://robotsforall.org.za';
         </form>
       ))}
 
-      <h2>Booking fees on our own events</h2>
+      <h2>Booking fees on our own events, and our fee on hosts' sales</h2>
       <p>
-        Per paid ticket on our own events: a fixed amount, a percentage of the ticket price, or
-        both. No fee is set until you set one. On an outside organiser's event we never take a
-        booking fee from the buyer: our service fees go on the host's invoice, and a host may add
-        its own booking fee, which is the host's money.
+        Per paid ticket: a fixed amount, a percentage of the ticket price, or both. No fee is set
+        until you set one. On our own events it is the buyer's booking fee. On an outside
+        organiser's event we never take a booking fee from the buyer: the event organisers' rate is
+        our service fee on each ticket sold through the host's own checkout, on the host's monthly
+        invoice (<a href="/competitions/invoices/">Host invoices</a>); a host may add its own
+        booking fee, which is the host's money. Foundations stay on their licence's invoice.
       </p>
-      {KINDS.filter(([kind]) => kind === 'official').map(([kind, name]) => (
+      {KINDS.filter(([kind]) => kind !== 'foundation').map(([kind, name]) => (
         <form method="post" class="settings">
           <fieldset>
             <legend>{name}</legend>

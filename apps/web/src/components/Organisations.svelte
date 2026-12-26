@@ -27,6 +27,7 @@
   import OrgModules from './OrgModules.svelte';
   import ClassModules from './ClassModules.svelte';
   import PartnerRegister from './PartnerRegister.svelte';
+  import HostInvoices from './HostInvoices.svelte';
   import PayAccount from './PayAccount.svelte';
   import { registerOpen, setRegister, tickText } from '../partners/register';
   import { badgeSwitchOn } from '../account/badge-switches';
@@ -885,6 +886,7 @@
           {#if org.kind === 'organiser'}
             <PartnerRegister {client} {labels} orgId={org.id} name={org.name} />
             <PayAccount {client} {labels} orgId={org.id} />
+            <HostInvoices {client} {labels} orgId={org.id} />
           {/if}
         {/if}
         {#if formal && org.kind === 'school'}
