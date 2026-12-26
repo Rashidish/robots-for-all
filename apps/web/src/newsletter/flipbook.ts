@@ -78,9 +78,17 @@ export function flipPages(
 export const flipbookHref = (month: string, special: number, lang: string) =>
   `${lang === 'en' ? '' : `/${lang}`}/newsletter/${month}/flipbook/${special ? `?issue=${String(special)}` : ''}`;
 
-/** Whether the archive page was opened as a flipbook. */
+/**
+ * The STEM Brief's open address (NL-49): /stem-brief/<month>/ (?issue= for a special), the one
+ * link shared on LinkedIn and in invitations; it opens the flipbook without sign-in.
+ */
+export const stemBriefHref = (month: string, special: number, lang: string) =>
+  `${lang === 'en' ? '' : `/${lang}`}/stem-brief/${month}/${special ? `?issue=${String(special)}` : ''}`;
+
+/** Whether the archive page was opened as a flipbook (its address or the STEM Brief's). */
 export const isFlipbook = (pathname: string, search: string) =>
   /\/newsletter\/[0-9]{4}-[0-9]{2}\/flipbook\/?$/.test(pathname) ||
+  /\/stem-brief\/[0-9]{4}-[0-9]{2}\/?$/.test(pathname) ||
   new URLSearchParams(search).get('view') === 'flipbook';
 
 /** The issue a flipbook address asks for (0, the monthly issue, unless ?issue=1…6). */

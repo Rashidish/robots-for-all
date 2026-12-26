@@ -27,9 +27,14 @@ export interface Archive {
 
 const MONTH = /^[0-9]{4}-(0[1-9]|1[0-2])$/;
 
-/** The month a page is for: /newsletter/2026-12/ or its /flipbook/ (any language), or ?m=. */
+/**
+ * The month a page is for: /newsletter/2026-12/ or its /flipbook/, or the STEM Brief's open
+ * address /stem-brief/2026-12/ (NL-49; any language), or ?m=.
+ */
 export function monthFrom(pathname: string, search: string): string | null {
-  const fromPath = /\/newsletter\/([0-9]{4}-[0-9]{2})(\/flipbook)?\/?$/.exec(pathname)?.[1];
+  const fromPath =
+    /\/newsletter\/([0-9]{4}-[0-9]{2})(\/flipbook)?\/?$/.exec(pathname)?.[1] ??
+    /\/stem-brief\/([0-9]{4}-[0-9]{2})\/?$/.exec(pathname)?.[1];
   const month = fromPath ?? new URLSearchParams(search).get('m') ?? '';
   return MONTH.test(month) ? month : null;
 }

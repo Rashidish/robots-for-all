@@ -1,6 +1,7 @@
 ---
 // Newsletter NL-d1 (spec NL-9): the public archive. Cloudflare Pages serves /newsletter/<yyyy-mm>/
 // from this page (public/_redirects), and the island reads the month from the address (or ?m=).
+// NL-49: /stem-brief/<yyyy-mm>/ is the same page opened as the STEM Brief's flipbook.
 // Anyone can read it, signed in or not. Built only while the "newsletter" site feature is on (or
 // on the drafts preview). Kept for offline once opened, like every page; the month's issues are
 // kept on the phone by the island.
@@ -74,6 +75,8 @@ const counting = featureOn('counting');
     const lang = target.dataset['lang'] ?? 'en';
     const flipbook =
       /\/newsletter\/[0-9]{4}-[0-9]{2}\/flipbook\/?$/.test(location.pathname) ||
+      // NL-49: the STEM Brief's open address opens the flipbook too.
+      /\/stem-brief\/[0-9]{4}-[0-9]{2}\/?$/.test(location.pathname) ||
       new URLSearchParams(location.search).get('view') === 'flipbook';
     if (flipbook) {
       const labels = JSON.parse(target.dataset['flipLabels'] ?? '{}') as Record<string, string>;
