@@ -156,6 +156,35 @@ export async function readItems<T extends Item>(gh: GitHub, kind: ContentKind<T>
 
 export const readLessons = (gh: GitHub) => readItems(gh, LESSON);
 
+/** What a reviewer checks for an open design (open designs OD-12): a lesson's ticks and three more. */
+export const OPEN_DESIGN_CHECKLIST: { key: string; label: string }[] = [
+  ...CHECKLIST,
+  {
+    key: 'licence_checked',
+    label:
+      'Licence checked: the original still shows the licence (or the maker’s permission) the source block names, and the evidence says where'
+  },
+  {
+    key: 'credit_right',
+    label: 'Credit right: title, maker, link and what we changed are true, and nothing is sold'
+  },
+  {
+    key: 'rules_kept',
+    label:
+      'Our rules kept: one of our boards with robot calls, battery only and small servos, our A4 templates, catalogue parts'
+  }
+];
+
+/** Open designs (OD-12): our lesson format in their own folder, reviewed and build-tested like lessons. */
+export const OPEN_DESIGN: ContentKind<LessonSummary> = {
+  ...LESSON,
+  type: 'open_design',
+  noun: 'open design',
+  path: (id) => `content/open-designs/${id}/index.md`,
+  list: { folder: 'content/open-designs', entries: 'dirs' },
+  checklist: OPEN_DESIGN_CHECKLIST
+};
+
 /** The open back-office pull request for each item of a kind, by id. */
 export function pullsFor(
   type:
@@ -179,7 +208,8 @@ export function pullsFor(
     | 'guide'
     | 'video'
     | 'video_language'
-    | 'path',
+    | 'path'
+    | 'open_design',
   pulls: Pull[]
 ): Map<string, Pull> {
   const map = new Map<string, Pull>();

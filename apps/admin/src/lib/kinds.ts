@@ -44,7 +44,8 @@ export interface ContentKind<T extends Item> {
     | 'guide'
     | 'video'
     | 'video_language'
-    | 'path';
+    | 'path'
+    | 'open_design';
   noun: string;
   path(id: string): string;
   /**
