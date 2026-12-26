@@ -105,5 +105,10 @@ def pen(down):
     if _PEN is not None:
         _PEN.set_analog_period(20)
         _PEN.write_analog(${PEN_DOWN_DUTY} if down else ${PEN_UP_DUTY})
+
+
+def say(phrase):
+    # The robot's phrases are heard on the on-screen robot; the real robot has no voice yet.
+    pass
 `;
 }
