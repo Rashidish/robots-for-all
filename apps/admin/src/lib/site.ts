@@ -110,6 +110,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Where to buy links on lesson, recipe and class kit pages (MOD-g4o; off, no shop link is shown; prices and stand-ins stay)',
   class_kits:
     'The class kit page, /kit/ (MOD-g4o; off, the page says so and the Make a class kit links go)',
+  price_list:
+    "Prices from the parts catalogue on lesson, recipe, class kit, Try it print and lab wiring pages (MOD-g4aq; off, parts and stand-ins are listed with no price or total; the lesson's own cost estimate and the For You cost filter stay)",
   sa_sams:
     'The SA-SAMS capture sheet in the markbook (MOD-g4p; off, its button goes and the database gives no rows for it; the record sheet stays)',
   newsletter_child:
@@ -150,6 +152,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     "Parents creating accounts for a new child (MOD-g4ah; off, the enrolment link and family groups take no new child; parents still link a child they have and confirm a school's request)",
   class_names:
     'Nicknames shown to classmates on the class-code sign-in, /class/ (MOD-g4ak; off, typing a class code lists no names and learners sign in with their robot name or pictures; nicknames stay and teachers and parents still see them)',
+  project_ai_publish:
+    "The AI judge publishing community projects by itself (MOD-g4ap; after the owner's kill switch; off, the judge is handed no share and publishes nothing, shares wait and My projects says checks are paused)",
   helper_lessons:
     "Adults asking the AI helper on lesson pages (MOD-g4am; off, the helper refuses an adult's question on a lesson page and says to ask from the account page; children and Common questions carry on)",
   school_moderation:

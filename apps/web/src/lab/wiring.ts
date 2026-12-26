@@ -17,17 +17,22 @@ export const LAB_SHOP_PARTS = [
   'jumper-wire'
 ] as const;
 
-/** A catalogue part's name and price range in rand (low, high), from the page. */
-export type Shop = Record<string, { name: string; zar: [number, number] }>;
+/**
+ * A catalogue part's name and price range in rand (low, high), from the page; no range while the
+ * price list is off (modules MOD-g4aq).
+ */
+export type Shop = Record<string, { name: string; zar?: [number, number] }>;
 
 export interface WiringSheet {
   wires: Array<{ n: number; from: string; to: string }>;
   parts: Array<{ id: string; kind: PartKind; holes: string[] }>;
   /** Catalogue parts to buy, with their count and the range for that many. */
-  shopping: Array<{ part: string; name: string; qty: number; zar: [number, number] }>;
+  shopping: Array<{ part: string; name: string; qty: number; zar?: [number, number] }>;
   /** Parts not in the catalogue yet: kind and count. */
   unpriced: Array<{ kind: PartKind; qty: number }>;
   total: [number, number];
+  /** Any part has a price (false while the price list is off): show prices and the total. */
+  priced: boolean;
 }
 
 /** The holder for a pack of this many cells, when the catalogue has one. */
@@ -58,16 +63,16 @@ export function wiringSheet(circuit: Circuit, shop: Shop): WiringSheet {
   const shopping = [...counts]
     .filter(([part]) => shop[part])
     .map(([part, qty]) => {
-      const item = shop[part] ?? { name: part, zar: [0, 0] as [number, number] };
+      const item = shop[part] ?? { name: part };
       return {
         part,
         name: item.name,
         qty,
-        zar: [item.zar[0] * qty, item.zar[1] * qty] as [number, number]
+        ...(item.zar ? { zar: [item.zar[0] * qty, item.zar[1] * qty] as [number, number] } : {})
       };
     });
   const total = shopping.reduce<[number, number]>(
-    (sum, s) => [sum[0] + s.zar[0], sum[1] + s.zar[1]],
+    (sum, s) => (s.zar ? [sum[0] + s.zar[0], sum[1] + s.zar[1]] : sum),
     [0, 0]
   );
   return {
@@ -75,7 +80,8 @@ export function wiringSheet(circuit: Circuit, shop: Shop): WiringSheet {
     parts: circuit.parts.map((p) => ({ id: p.id, kind: p.kind, holes: Object.values(p.at) })),
     shopping,
     unpriced: [...unpriced].map(([kind, qty]) => ({ kind, qty })),
-    total
+    total,
+    priced: shopping.some((s) => s.zar)
   };
 }
 

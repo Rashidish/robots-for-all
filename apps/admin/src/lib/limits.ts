@@ -112,6 +112,8 @@ export const SUB_HELP: Record<string, string> = {
     'The newsletter on WhatsApp (newsletter NL-a2b, NL-d3, MOD-g4ao), read for the platform. Off, /newsletter/ offers no WhatsApp sign-up, the database takes no new WhatsApp subscriber, and the notify service sends no confirmation, issue or alert on WhatsApp; subscribers stay and STOP still ends a subscription at once.',
   'community_projects.sharing':
     'Sharing to the community project library (project library PL-1, MOD-g4t), read for the platform, a kind and the organisation the share is credited to. Off, My projects has no Share button and the database takes no new share or re-share; projects already shared stay, the judge carries on, and makers can still withdraw or appeal.',
+  'community_projects.ai_publish':
+    "The AI judge publishing community projects by itself (project library §4b, MOD-g4ap), read for the platform, a kind and the organisation the share is credited to. The owner's kill switch (Content → Community projects, on only after a passing calibration) comes first; this can only keep the judge away from more shares. Off, the judge is handed no share from there, and an answer that comes back after it was switched off publishes nothing; the shares wait as Being checked, My projects says checks are paused, and the kill switch is not touched. Nothing is deleted; on again, the judge carries on.",
   'build_together.pictures':
     'Picture messages in Build together rooms (BT-9, MOD-g4u), read for the platform, a kind, the organisation and the class. Off, the rooms service drops them and the phone hides them.',
   'build_together.swap':
