@@ -21,6 +21,8 @@ export interface MenuItem {
    * Null or missing for everyone else.
    */
   licence?: 'included' | 'per_event' | 'none' | null;
+  /** On a co-hosted event (EV-74): another host has switched this item on and pays for it. */
+  taken?: boolean;
 }
 
 export interface MenuPackage {
@@ -54,6 +56,8 @@ export interface ServicesMenu {
   items: MenuItem[];
   packages: MenuPackage[];
   order: ServicesOrder | null;
+  /** A co-host ordering for itself (EV-74): its organisation; missing for the lead host. */
+  host?: { organisation: string; name: string; joined: boolean };
 }
 
 /** A starter as the page gives it (EV-53): the cart it begins with. */

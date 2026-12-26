@@ -103,6 +103,10 @@ export const canSeeVideos = (mine: readonly Role[]): boolean =>
 export const canUploadVideoWords = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'content_editor') || hasRole(mine, 'translator');
 
+/** The open designs register and adapt workflow (OD-21): content editors and owners. */
+export const canAdaptOpenDesigns = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'content_editor') || hasRole(mine, 'owner');
+
 /** Lessons → Start from a project (project library PL-10): content editors and owners. */
 export const canStartLessonFromProject = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'content_editor') || hasRole(mine, 'owner');

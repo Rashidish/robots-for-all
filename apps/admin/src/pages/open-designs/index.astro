@@ -1,0 +1,337 @@
+---
+// Content → Open designs (open designs spec OD-13, OD-21; OD-a3a): the register of finds and the
+// adapt workflow. Add a find with its licence evidence; accept it, or say why it can't be adapted;
+// start its lesson as a pull request (content/open-designs/<id>/index.md, status draft, the source
+// block filled in), which then goes through the normal review and build test. Published and
+// withdrawn come from the repository. The public register (/open-designs/register/) shows only
+// published and withdrawn designs; candidates and can't-adapt finds stay here.
+import Admin from '../../layouts/Admin.astro';
+import { GitHubError } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import { summarise } from '../../lib/lessons';
+import {
+  designBranch,
+  designIdProblem,
+  type Find,
+  isReason,
+  LICENCES,
+  lessonFromFind,
+  REASONS,
+  type Shown,
+  shownStatus,
+  STATUS_LABELS,
+  suggestDesignId,
+  waitingDesigns
+} from '../../lib/open-designs';
+import { canAdaptOpenDesigns } from '../../lib/roles';
+import { OPEN_DESIGN, readWithdrawn } from '../../lib/withdraw';
+
+const { supabase, roles } = Astro.locals;
+if (!canAdaptOpenDesigns(roles)) return Astro.redirect('/', 303);
+
+const gh = githubFromEnv();
+const post = Astro.request.method === 'POST';
+const form = post ? await Astro.request.formData() : null;
+const field = (k: string) => String(form?.get(k) ?? '').trim();
+let error = '';
+let notice: { text: string; url?: string } | null = null;
+
+/** The database's words for a refusal, or a plain fallback. */
+const why = (e: { message?: string } | null, fallback: string) => e?.message ?? fallback;
+
+const published = new Set<string>();
+const withdrawn = new Set<string>();
+let taken = new Set<string>();
+if (gh) {
+  try {
+    const [designs, lessons, open, list] = await Promise.all([
+      gh.listDirs(OPEN_DESIGN.list.folder),
+      gh.listDirs('content/lessons'),
+      gh.openAdminPulls(),
+      readWithdrawn(gh)
+    ]);
+    for (const id of designs) {
+      const item = summarise(id, (await gh.readFile(OPEN_DESIGN.path(id))).text);
+      if (item.status === 'published') published.add(id);
+    }
+    for (const w of list.list.items) if (w.type === 'open_design') withdrawn.add(w.id);
+    taken = new Set([...designs, ...lessons, ...waitingDesigns(open.map((p) => p.head.ref))]);
+  } catch {
+    error = 'Could not read the open designs from GitHub. Try again in a minute.';
+  }
+}
+
+if (post) {
+  const action = field('action');
+  const id = field('find');
+  if (action === 'add') {
+    const { error: e } = await supabase.rpc('od_find_add', {
+      p_title: field('title'),
+      p_maker: field('maker'),
+      p_url: field('url'),
+      p_licence: field('licence'),
+      p_permission: field('permission'),
+      p_evidence: field('evidence'),
+      p_checked_on: field('checked_on'),
+      p_contact: field('contact')
+    });
+    if (e) error = why(e, 'The find was not saved.');
+    else notice = { text: `Added “${field('title')}” as a candidate.` };
+  } else if (['accepted', 'candidate', 'cant_adapt'].includes(action)) {
+    const reason = field('reason');
+    const { error: e } = await supabase.rpc('od_find_move', {
+      p_id: id,
+      p_status: action,
+      p_reason: action === 'cant_adapt' && isReason(reason) ? reason : null,
+      p_note: action === 'cant_adapt' ? field('note') : null,
+      p_lesson: null,
+      p_changes: null
+    });
+    if (e) error = why(e, 'Nothing was changed.');
+    else notice = { text: `Saved: ${STATUS_LABELS[action as Shown]}.` };
+  } else if (action === 'notes') {
+    const { error: e } = await supabase.rpc('od_find_notes', {
+      p_id: id,
+      p_contact: field('contact'),
+      p_replies: field('replies')
+    });
+    if (e) error = why(e, 'The notes were not saved.');
+    else notice = { text: 'Notes saved.' };
+  } else if (action === 'start' && gh && !error) {
+    const lesson = field('lesson');
+    const changes = field('changes');
+    const { data } = await supabase.rpc('od_finds');
+    const find = ((data ?? []) as Find[]).find((f) => f.id === id);
+    const problem = designIdProblem(lesson, taken);
+    if (!find || find.status !== 'accepted') error = 'Only an accepted find can start a lesson.';
+    else if (problem) error = problem;
+    else if (changes.length < 10 || changes.length > 400)
+      error = 'Say what we changed (10 to 400 characters): it shows on every page.';
+    else {
+      try {
+        const title = `Open design ${lesson}: “${find.title}” by ${find.maker}`;
+        const url = await gh.proposeChanges({
+          branch: designBranch(lesson, new Date()),
+          files: [
+            {
+              path: OPEN_DESIGN.path(lesson),
+              text: lessonFromFind(find, lesson, changes)
+            }
+          ],
+          message: `${title} (back office)`,
+          title,
+          body:
+            `Started in the back office from the open designs register (open designs OD-a3a). ` +
+            `The original: ${find.url} (${find.licence ?? 'the maker’s written permission'}).\n\n` +
+            `The draft is \`status: draft\`. Before review, replace every “To write” line: ` +
+            `rebuild it on one of our boards with robot calls, redraw the parts on our A4 ` +
+            `template, name the parts from the catalogue, check it against our safety rules ` +
+            `and choose its CAPS codes. Keep the source block. The normal review and build ` +
+            `test apply.`
+        });
+        const { error: e } = await supabase.rpc('od_find_move', {
+          p_id: id,
+          p_status: 'adapted',
+          p_reason: null,
+          p_note: null,
+          p_lesson: lesson,
+          p_changes: changes
+        });
+        if (e)
+          error = `The pull request is open (${url}) but the register was not updated: ${e.message}`;
+        else notice = { text: `Lesson ${lesson} started.`, url };
+        taken.add(lesson);
+      } catch (err) {
+        error =
+          err instanceof GitHubError && err.status === 422
+            ? 'GitHub already has a branch or file for this id. Choose another id.'
+            : 'GitHub did not accept the draft. Nothing was changed; try again in a minute.';
+      }
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data: rows, error: readError } = await supabase.rpc('od_finds');
+const finds = (rows ?? []) as Find[];
+const groups: Shown[] = [
+  'candidate',
+  'accepted',
+  'adapted',
+  'published',
+  'withdrawn',
+  'cant_adapt'
+];
+const byShown = new Map<Shown, Find[]>(groups.map((g) => [g, []]));
+for (const f of finds) byShown.get(shownStatus(f, published, withdrawn))?.push(f);
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<Admin title="Open designs">
+  {notice && (
+    <p class="notice" role="status">
+      {notice.text} {notice.url && <a href={notice.url}>Open the pull request</a>}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    Outside cardboard designs under open licences, rebuilt as full lessons to our rules: our boards,
+    our safety rules, our A4 templates and CAPS. Free use only, never sold. The public register at
+    <a href="https://robotsforall.org.za/open-designs/register/">/open-designs/register/</a> shows
+    published and withdrawn designs; candidates and can’t-adapt finds stay here. Withdraw a live
+    design from <a href="/withdrawn/">Withdrawn</a>.
+  </p>
+
+  <section aria-labelledby="add">
+    <h2 id="add">Add a find</h2>
+    <form method="post">
+      <input type="hidden" name="action" value="add" />
+      <label for="title">Title of the original</label>
+      <input id="title" name="title" minlength="2" maxlength="120" required />
+      <label for="maker">Maker</label>
+      <input id="maker" name="maker" minlength="2" maxlength="120" required />
+      <label for="url">Link to the original (https)</label>
+      <input id="url" name="url" type="url" pattern="https://.+" maxlength="500" required />
+      <label for="licence">Licence</label>
+      <select id="licence" name="licence">
+        <option value="">None: the maker gave written permission</option>
+        {LICENCES.map((l) => (
+          <option value={l}>{l}</option>
+        ))}
+      </select>
+      <label for="permission">
+        The maker’s written permission (where to find it), if no licence
+      </label>
+      <input id="permission" name="permission" maxlength="200" />
+      <label for="evidence">
+        Where the licence is stated (the page, the file, an archived copy)
+      </label>
+      <input id="evidence" name="evidence" minlength="10" maxlength="300" required />
+      <label for="checked_on">Date checked</label>
+      <input id="checked_on" name="checked_on" type="date" max={today} value={today} required />
+      <label for="contact">The maker’s public contact (optional)</label>
+      <input id="contact" name="contact" maxlength="300" />
+      <div class="actions">
+        <button type="submit">Add as a candidate</button>
+      </div>
+    </form>
+  </section>
+
+  {groups.map((g) => (
+    <section aria-labelledby={`g-${g}`}>
+      <h2 id={`g-${g}`}>
+        {STATUS_LABELS[g]} ({String(byShown.get(g)?.length ?? 0)})
+      </h2>
+      {(byShown.get(g) ?? []).map((f) => (
+        <details>
+          <summary>
+            {f.title} · {f.maker} · {f.licence ?? 'permission'}
+            {f.lesson_id && ` · ${f.lesson_id}`}
+          </summary>
+          <p>
+            <a href={f.url} rel="noopener nofollow">
+              The original
+            </a>{' '}
+            · checked {f.checked_on.slice(0, 10)} · evidence: {f.licence_evidence}
+            {f.permission && ` · permission: ${f.permission}`}
+          </p>
+          {f.reason && (
+            <p>
+              Can’t adapt: {REASONS[f.reason]}. {f.reason_note}
+            </p>
+          )}
+          {f.changes && <p>What we changed: {f.changes}</p>}
+          {f.status === 'candidate' && (
+            <form method="post">
+              <input type="hidden" name="find" value={f.id} />
+              <input type="hidden" name="action" value="accepted" />
+              <div class="actions">
+                <button type="submit">Accept for adapting</button>
+              </div>
+            </form>
+          )}
+          {(f.status === 'candidate' || f.status === 'accepted') && (
+            <form method="post">
+              <input type="hidden" name="find" value={f.id} />
+              <input type="hidden" name="action" value="cant_adapt" />
+              <label for={`reason-${f.id}`}>Can’t adapt because</label>
+              <select id={`reason-${f.id}`} name="reason" required>
+                {Object.entries(REASONS).map(([k, v]) => (
+                  <option value={k}>{v}</option>
+                ))}
+              </select>
+              <label for={`note-${f.id}`}>Why, in a sentence (shown here, not in public)</label>
+              <input id={`note-${f.id}`} name="note" minlength="2" maxlength="500" required />
+              <div class="actions">
+                <button type="submit">Can’t adapt</button>
+              </div>
+            </form>
+          )}
+          {(f.status === 'accepted' || f.status === 'cant_adapt') && (
+            <form method="post">
+              <input type="hidden" name="find" value={f.id} />
+              <input type="hidden" name="action" value="candidate" />
+              <div class="actions">
+                <button type="submit">Back to candidate</button>
+              </div>
+            </form>
+          )}
+          {f.status === 'accepted' && (
+            <form method="post">
+              <input type="hidden" name="find" value={f.id} />
+              <input type="hidden" name="action" value="start" />
+              <label for={`lesson-${f.id}`}>New lesson id</label>
+              <input
+                id={`lesson-${f.id}`}
+                name="lesson"
+                value={suggestDesignId(f, 1, taken)}
+                pattern="p[1-3]-[a-z]+-[0-9]{2}"
+                required
+              />
+              <label for={`changes-${f.id}`}>
+                What we change to fit our rules (shown on every page and in the register)
+              </label>
+              <textarea
+                id={`changes-${f.id}`}
+                name="changes"
+                minlength="10"
+                maxlength="400"
+                required
+              ></textarea>
+              <div class="actions">
+                <button type="submit" disabled={!gh}>
+                  Start the lesson
+                </button>
+              </div>
+            </form>
+          )}
+          <form method="post">
+            <input type="hidden" name="find" value={f.id} />
+            <input type="hidden" name="action" value="notes" />
+            <label for={`contact-${f.id}`}>The maker’s public contact</label>
+            <input
+              id={`contact-${f.id}`}
+              name="contact"
+              maxlength="300"
+              value={f.maker_contact ?? ''}
+            />
+            <label for={`replies-${f.id}`}>Replies from the maker</label>
+            <textarea
+              id={`replies-${f.id}`}
+              name="replies"
+              maxlength="4000"
+            >{f.replies ?? ''}</textarea>
+            <div class="actions">
+              <button type="submit">Save notes</button>
+            </div>
+          </form>
+        </details>
+      ))}
+    </section>
+  ))}
+</Admin>
