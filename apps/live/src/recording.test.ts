@@ -225,4 +225,29 @@ describe("the media server's webhooks (LS-REC2a)", () => {
       { p_egress: 'EG_4', p_ok: false }
     ]);
   });
+
+  it('keeps the size an ended egress reports (LS-REC4b2a, FR-32)', async () => {
+    const { deps, calls } = fake({
+      live_recording_file_ended: true,
+      live_recording_file_size: true
+    });
+    const ended = (egressInfo: object) =>
+      handle(hook({ event: 'egress_ended', egressInfo }), env, deps);
+    await ended({ egressId: 'EG_5', status: 'EGRESS_COMPLETE', file: { size: '7340032' } });
+    await ended({
+      egressId: 'EG_6',
+      status: 'EGRESS_COMPLETE',
+      fileResults: [{ size: 1000 }, { size: '24' }]
+    });
+    // No size, a failed egress or a size that isn't a number: the clean-up measures it later.
+    await ended({ egressId: 'EG_7', status: 'EGRESS_COMPLETE' });
+    await ended({ egressId: 'EG_8', status: 'EGRESS_FAILED', file: { size: '10' } });
+    await ended({ egressId: 'EG_9', status: 'EGRESS_COMPLETE', file: { size: '-1' } });
+    const sizes = calls.filter((c) => c.url.endsWith('/live_recording_file_size'));
+    expect(sizes.map((c) => c.body)).toEqual([
+      { p_egress: 'EG_5', p_bytes: 7340032 },
+      { p_egress: 'EG_6', p_bytes: 1024 }
+    ]);
+    expect(sizes.every((c) => c.auth === 'Bearer service')).toBe(true);
+  });
 });

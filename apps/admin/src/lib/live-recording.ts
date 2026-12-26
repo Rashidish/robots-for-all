@@ -211,3 +211,84 @@ export interface OpeningRow {
   target: string | null;
   after: { use?: string; why?: string | null } | null;
 }
+
+// Replay in the back office (LS-REC4b2a, FR-28, FR-32): the session service (`/live/api/replay`
+// on the site) asks the database as the signed-in person, writes the audit log and signs each
+// finished file into a 3-hour link; the back office plays the files through its own address
+// (`/live-recording/replay/<link>`), so its Content-Security-Policy stays `'self'`.
+
+export interface ReplayFile {
+  version: 'full' | 'audio_screen';
+  source: string;
+  url: string;
+}
+
+export interface TimelineEntry {
+  at_ms: number;
+  kind: 'code' | 'hide' | 'question' | 'question_shown' | 'hand';
+  body: string | null;
+  program: { name?: unknown } | null;
+}
+
+/** A replay link's last part: the signed body and its signature (packages/live/src/replay.ts). */
+export const REPLAY_LINK = /^[A-Za-z0-9_-]{16,2048}\.[A-Za-z0-9_-]{43}$/;
+
+/** The back office's address for a file the session service signed, or null for anything else. */
+export function replayPath(url: string): string | null {
+  const link = /^\/live\/api\/replay\/([^/?#]+)$/.exec(url)?.[1];
+  return link && REPLAY_LINK.test(link) ? `/live-recording/replay/${link}` : null;
+}
+
+export const SOURCE_WORDS: Record<string, string> = {
+  audio_screen: 'Voice and screen (less data)',
+  camera: 'Coach’s camera',
+  microphone: 'Coach’s voice',
+  screen_share: 'Coach’s screen',
+  screen_share_audio: 'Screen sound'
+};
+
+/** What a file is called on the page. */
+export const fileWords = (f: ReplayFile): string =>
+  SOURCE_WORDS[f.version === 'audio_screen' ? 'audio_screen' : f.source] ?? f.source;
+
+/** A file with sound only is played in an audio element. */
+export const isAudioOnly = (f: ReplayFile): boolean =>
+  f.version === 'full' && (f.source === 'microphone' || f.source === 'screen_share_audio');
+
+/** A time in the recording as m:ss or h:mm:ss. */
+export function clock(ms: number): string {
+  const s = Math.max(0, Math.floor((Number.isFinite(ms) ? ms : 0) / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
+/** One timeline line: never a learner's name (the database keeps none). */
+export function timelineWords(e: TimelineEntry): string {
+  switch (e.kind) {
+    case 'code': {
+      const name = typeof e.program?.name === 'string' ? e.program.name.slice(0, 80) : '';
+      return name ? `Code shared: ${name}` : 'Code shared';
+    }
+    case 'hide':
+      return 'Code hidden';
+    case 'question':
+      return 'A learner asked…';
+    case 'question_shown':
+      return `A learner asked: ${(e.body ?? '').slice(0, 500)}`;
+    case 'hand':
+      return 'A hand went up';
+    default:
+      return '';
+  }
+}
+
+/** A media fragment that opens a file at a moment (no script needed). */
+export const atMoment = (path: string, ms: number): string =>
+  `${path}#t=${Math.max(0, Math.floor((Number.isFinite(ms) ? ms : 0) / 1000))}`;
+
+/** The audit lines the owner sees: openings and plays. */
+export const AUDIT_ACTIONS = ['live.recording_opened', 'live.recording_played'] as const;
+export const auditVerb = (action: string): string =>
+  action === 'live.recording_played' ? 'played' : 'opened';

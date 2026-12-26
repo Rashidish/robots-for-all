@@ -525,7 +525,7 @@ async function mediaEvent(request: Request, env: Env, deps: Deps): Promise<Respo
   let event: {
     event?: unknown;
     room?: { name?: unknown };
-    egressInfo?: { egressId?: unknown; status?: unknown };
+    egressInfo?: EgressInfo;
   };
   try {
     event = JSON.parse(body) as typeof event;
@@ -542,12 +542,79 @@ async function mediaEvent(request: Request, env: Env, deps: Deps): Promise<Respo
     const egress = event.egressInfo?.egressId;
     if (typeof egress !== 'string' || !/^EG_[A-Za-z0-9]{1,40}$/.test(egress)) return reply(200);
     const status = event.egressInfo?.status;
-    await rpcService(env, deps, 'live_recording_file_ended', {
-      p_egress: egress,
-      p_ok: status === 'EGRESS_COMPLETE' || status === 3
-    });
+    const ok = status === 'EGRESS_COMPLETE' || status === 3;
+    await rpcService(env, deps, 'live_recording_file_ended', { p_egress: egress, p_ok: ok });
+    // LS-REC4b2a (FR-32): the file's size, when the webhook says it; else the clean-up measures it.
+    const bytes = ok ? egressBytes(event.egressInfo) : null;
+    if (bytes !== null) {
+      await rpcService(env, deps, 'live_recording_file_size', { p_egress: egress, p_bytes: bytes });
+    }
   }
   return reply(200);
+}
+
+interface EgressInfo {
+  egressId?: unknown;
+  status?: unknown;
+  /** Track egress: one file. */
+  file?: { size?: unknown };
+  /** Track composite egress: its file outputs. */
+  fileResults?: { size?: unknown }[];
+}
+
+/** A whole number of bytes from the media server (int64 comes as a string), or null. */
+function sizeOf(v: unknown): number | null {
+  const n = typeof v === 'string' && /^\d{1,15}$/.test(v) ? Number(v) : v;
+  return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
+/** An ended egress's file size, from its file results or its single file; null when not given. */
+export function egressBytes(info: EgressInfo | undefined): number | null {
+  if (!info) return null;
+  const results = Array.isArray(info.fileResults) ? info.fileResults : [];
+  if (results.length > 0) {
+    let total = 0;
+    for (const r of results) {
+      const n = sizeOf(r?.size);
+      if (n === null) return null;
+      total += n;
+    }
+    return total > 0 ? total : null;
+  }
+  const n = sizeOf(info.file?.size);
+  return n !== null && n > 0 ? n : null;
+}
+
+/**
+ * The hourly size pass (LS-REC4b2a, FR-32): finished files the webhook gave no size for are
+ * measured in the recordings bucket, so the capacity view's recording storage is right. Returns
+ * how many files were measured.
+ */
+export async function measureFiles(env: Env, deps: Deps): Promise<number> {
+  if (!env.SUPABASE_SERVICE_KEY || !env.RECORDINGS) return 0;
+  const files = await rpcService<{ egress_id: string; key: string }[]>(
+    env,
+    deps,
+    'live_recording_files_unsized',
+    { p_limit: 200 }
+  );
+  let measured = 0;
+  for (const f of files ?? []) {
+    if (!/^EG_[A-Za-z0-9]{1,40}$/.test(f.egress_id) || !RECORDING_KEY.test(f.key)) continue;
+    let size: number | null;
+    try {
+      size = (await env.RECORDINGS.head(f.key))?.size ?? null;
+    } catch {
+      break;
+    }
+    // A file the bucket doesn't have counts as 0 bytes kept.
+    await rpcService(env, deps, 'live_recording_file_size', {
+      p_egress: f.egress_id,
+      p_bytes: size ?? 0
+    });
+    measured += 1;
+  }
+  return measured;
 }
 
 const RECORDING_KEY = /^live-recordings\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{1,60}\.(webm|ogg|mp4)$/;

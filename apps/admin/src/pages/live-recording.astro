@@ -4,13 +4,24 @@
 // safeguarding (support, moderators, the DPO) and Robots For All (owners, content editors) see
 // their own copies and open one, every opening audited with its reason; the owner sees the
 // openings. The database checks all of it (migrations 0474, 0478, 0494), behind the
-// `live_recording` legal switch. Replay and storage in the capacity view come with LS-REC4b.
+// `live_recording` legal switch. Replay (LS-REC4b2a): the session service on the site signs the
+// finished files for someone allowed to play the copy and audits it; the files play through
+// /live-recording/replay/, the small audio-and-screen file first, with the timeline.
+import { SITE_URL } from 'astro:env/server';
 import Admin from '../layouts/Admin.astro';
 import {
+  AUDIT_ACTIONS,
   AUDIENCE_WORDS,
   SCOPE_WORDS,
   STATUS_WORDS,
   USES,
+  atMoment,
+  auditVerb,
+  clock,
+  fileWords,
+  isAudioOnly,
+  replayPath,
+  timelineWords,
   USE_WORDS,
   canSeeRecordingPage,
   canSetRecording,
@@ -25,7 +36,9 @@ import {
   type OpeningRow,
   type RecordingRow,
   type RecordingSettings,
-  type RecordingUse
+  type RecordingUse,
+  type ReplayFile,
+  type TimelineEntry
 } from '../lib/live-recording';
 
 const { supabase, roles } = Astro.locals;
@@ -36,6 +49,7 @@ const myUses = usesFor(roles);
 let notice = '';
 let error = '';
 let opened: Record<string, unknown> | null = null;
+let replay: { files: (ReplayFile & { path: string })[]; timeline: TimelineEntry[] } | null = null;
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -79,6 +93,43 @@ if (Astro.request.method === 'POST') {
       if (e) error = e.message;
       else opened = data as Record<string, unknown>;
     }
+  } else if (action === 'replay') {
+    const use = String(form.get('use') ?? '') as RecordingUse;
+    const why = String(form.get('why') ?? '');
+    if (!myUses.includes(use)) error = 'You can’t play copies for this use.';
+    else if (!whyOk(use, why)) error = 'Say why, in 3 to 500 characters.';
+    else {
+      const token = (await supabase.auth.getSession()).data.session?.access_token;
+      try {
+        const res = await fetch(`${SITE_URL}/live/api/replay`, {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            ...(token ? { authorization: `Bearer ${token}` } : {})
+          },
+          body: JSON.stringify({
+            recording: String(form.get('recording') ?? ''),
+            use,
+            why: why.trim() || null
+          })
+        });
+        const out = (await res.json().catch(() => null)) as {
+          files?: ReplayFile[];
+          timeline?: TimelineEntry[];
+          message?: string;
+        } | null;
+        if (!res.ok) error = out?.message ?? 'The recording can’t be played.';
+        else {
+          const files = (out?.files ?? []).flatMap((f) => {
+            const path = replayPath(f.url);
+            return path ? [{ ...f, path }] : [];
+          });
+          replay = { files, timeline: out?.timeline ?? [] };
+        }
+      } catch {
+        error = 'The session service did not answer.';
+      }
+    }
   } else error = 'Unknown action.';
   if (error) Astro.response.status = 400;
 }
@@ -92,7 +143,7 @@ if (isOwner) {
   const { data: a } = await supabase
     .from('audit_log')
     .select('at, user_id, action, target, after')
-    .eq('action', 'live.recording_opened')
+    .in('action', [...AUDIT_ACTIONS])
     .order('at', { ascending: false })
     .limit(50);
   openings = (a ?? []) as OpeningRow[];
@@ -139,6 +190,45 @@ const when = (iso: string | null | undefined) =>
         {opened.delete_after ? when(opened.delete_after as string) : 'we take it down'}. This
         opening is in the audit log.
       </p>
+    </section>
+  )}
+
+  {replay && (
+    <section aria-labelledby="replay-title">
+      <h2 id="replay-title">Replay</h2>
+      <p>This play is in the audit log. The links end after 3 hours.</p>
+      {replay.files.length === 0 ? (
+        <p>There is nothing to play yet: no file has finished.</p>
+      ) : (
+        replay.files.map((f, i) => (
+          <figure>
+            <figcaption>{fileWords(f)}</figcaption>
+            {isAudioOnly(f) ? (
+              <audio controls preload="metadata" src={f.path} />
+            ) : (
+              <video controls preload={i === 0 ? 'metadata' : 'none'} src={f.path} />
+            )}
+          </figure>
+        ))
+      )}
+      {replay.files[0] && (
+        <>
+          <h3>What happened</h3>
+          {replay.timeline.length > 0 ? (
+            <ol>
+              {replay.timeline.map((e) => (
+                <li>
+                  <a href={atMoment(replay?.files[0]?.path ?? '', e.at_ms)}>{clock(e.at_ms)}</a>{' '}
+                  {timelineWords(e)}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p>Nothing was shared or asked.</p>
+          )}
+          <p>The recording has no captions yet; the timeline is its only text.</p>
+        </>
+      )}
     </section>
   )}
 
@@ -289,7 +379,6 @@ const when = (iso: string | null | undefined) =>
                 <td>{r.delete_after ? when(r.delete_after) : 'Until we take it down'}</td>
                 <td>
                   <form method="post">
-                    <input type="hidden" name="action" value="open" />
                     <input type="hidden" name="use" value={use} />
                     <input type="hidden" name="recording" value={r.id} />
                     <label>
@@ -302,7 +391,12 @@ const when = (iso: string | null | undefined) =>
                         required={use === 'safeguarding'}
                       />
                     </label>
-                    <button type="submit">Open</button>
+                    <button type="submit" name="action" value="open">
+                      Open
+                    </button>
+                    <button type="submit" name="action" value="replay">
+                      Replay
+                    </button>
                   </form>
                 </td>
               </tr>
@@ -317,18 +411,19 @@ const when = (iso: string | null | undefined) =>
 
   {isOwner && (
     <section aria-labelledby="openings-title">
-      <h2 id="openings-title">Who opened a recording</h2>
+      <h2 id="openings-title">Who opened or played a recording</h2>
       {openings.length > 0 ? (
         <ul>
           {openings.map((o) => (
             <li>
-              {when(o.at)}: {o.user_id ?? '?'} opened {o.target ?? '?'} for {o.after?.use ?? '?'}
+              {when(o.at)}: {o.user_id ?? '?'} {auditVerb(o.action)} {o.target ?? '?'} for{' '}
+              {o.after?.use ?? '?'}
               {o.after?.why && `: ${o.after.why}`}
             </li>
           ))}
         </ul>
       ) : (
-        <p>Nobody has opened a recording.</p>
+        <p>Nobody has opened or played a recording.</p>
       )}
     </section>
   )}

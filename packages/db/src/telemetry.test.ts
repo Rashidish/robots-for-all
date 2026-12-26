@@ -183,6 +183,7 @@ describe('telemetry (RS-g1)', () => {
       'services.live_learners',
       'services.message_spend',
       'services.queue_length',
+      'services.recording_storage',
       'supabase.auth_events',
       'supabase.connections',
       'supabase.db_size'

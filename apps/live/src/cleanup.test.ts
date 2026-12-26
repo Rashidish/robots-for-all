@@ -1,7 +1,7 @@
 // LS-REC2b (live sessions FR-29): the hourly clean-up deletes recordings past their time and
 // removes their files from the recordings bucket; a refused delete goes back on the queue.
 import { describe, expect, it } from 'vitest';
-import { type Bucket, cleanUp, type Env } from './handler';
+import { type Bucket, cleanUp, type Env, measureFiles } from './handler';
 
 const REC = '99999999-2222-4333-8444-555555555555';
 const KEYS = [`live-recordings/${REC}/TR_cam.webm`, `live-recordings/${REC}/audio-and-screen.mp4`];
@@ -73,5 +73,57 @@ describe('the recording clean-up (FR-29)', () => {
     const noBucket = fake([...KEYS]);
     expect(await cleanUp(env, { fetch: noBucket.fetch })).toBe(0);
     expect(noBucket.calls.map((c) => c.name)).toEqual(['live_recordings_purge']);
+  });
+});
+
+describe('measuring recording files (LS-REC4b2a, FR-32)', () => {
+  function sizing(unsized: unknown[]) {
+    const calls: { name: string; auth: string; body: Record<string, unknown> }[] = [];
+    const fetch: typeof globalThis.fetch = (async (url: string, init: RequestInit) => {
+      const name = String(url).split('/rpc/')[1] ?? '';
+      calls.push({
+        name,
+        auth: new Headers(init.headers).get('authorization') ?? '',
+        body: JSON.parse(String(init.body)) as Record<string, unknown>
+      });
+      return new Response(JSON.stringify(name === 'live_recording_files_unsized' ? unsized : true));
+    }) as typeof globalThis.fetch;
+    return { fetch, calls };
+  }
+  const sized = (sizes: Record<string, number>, fail = false): Bucket => ({
+    delete: async () => undefined,
+    head: async (key) => {
+      if (fail) throw new Error('bucket down');
+      return key in sizes ? { size: sizes[key] ?? 0 } : null;
+    },
+    get: async () => null
+  });
+
+  it('asks the bucket for the size of finished files without one, with the service key', async () => {
+    const { fetch, calls } = sizing([
+      { egress_id: 'EG_1', key: KEYS[0] },
+      { egress_id: 'EG_2', key: KEYS[1] },
+      { egress_id: 'EG_3', key: 'other/not-ours.webm' }
+    ]);
+    const b = sized({ [KEYS[0] ?? '']: 5_000_000 });
+    expect(await measureFiles({ ...env, RECORDINGS: b }, { fetch })).toBe(2);
+    expect(calls.every((c) => c.auth === 'Bearer service')).toBe(true);
+    expect(calls.filter((c) => c.name === 'live_recording_file_size').map((c) => c.body)).toEqual([
+      { p_egress: 'EG_1', p_bytes: 5_000_000 },
+      // A file the bucket doesn't have keeps nothing.
+      { p_egress: 'EG_2', p_bytes: 0 }
+    ]);
+  });
+
+  it('stops when the bucket fails, and does nothing without the service key or the bucket', async () => {
+    const down = sizing([{ egress_id: 'EG_1', key: KEYS[0] }]);
+    expect(await measureFiles({ ...env, RECORDINGS: sized({}, true) }, { fetch: down.fetch })).toBe(
+      0
+    );
+    expect(down.calls.map((c) => c.name)).toEqual(['live_recording_files_unsized']);
+    const none = sizing([{ egress_id: 'EG_1', key: KEYS[0] }]);
+    expect(await measureFiles({ ...base, RECORDINGS: sized({}) }, { fetch: none.fetch })).toBe(0);
+    expect(await measureFiles(env, { fetch: none.fetch })).toBe(0);
+    expect(none.calls).toEqual([]);
   });
 });

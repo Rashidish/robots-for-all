@@ -234,6 +234,66 @@ describe('files (FR-32)', () => {
     ).toBe('failed');
   });
 
+  it('keeps each finished file’s size and adds them up for the capacity view (LS-REC4b2a)', async () => {
+    const { s, rec } = await recording();
+    await add(rec, 'EG_1', 'TR_cam', 'TR_cam.webm');
+    await add(rec, 'EG_2', null, 'audio-and-screen.mp4', 'audio_screen');
+    const size = (egress: string, bytes: number) =>
+      one(
+        t.service<{ ok: boolean }>(`select public.live_recording_file_size($1, $2) as ok`, [
+          egress,
+          bytes
+        ])
+      );
+    const storage = async () =>
+      Number(
+        (
+          await one(
+            t.service<{ value: string }>(
+              `select value from public.telemetry_db_figures()
+                where metric = 'services.recording_storage'`
+            )
+          )
+        ).value
+      );
+    expect(await storage()).toBe(0);
+    // A file still being written has no size yet.
+    expect((await size('EG_1', 1000)).ok).toBe(false);
+    await t.as(TEACHER, `select public.live_record($1, false)`, [s]);
+    await t.service(`select public.live_recording_file_ended('EG_1', true)`);
+    await t.service(`select public.live_recording_file_ended('EG_2', true)`);
+    // Finished files without a size are for the bucket to measure.
+    const unsized = await t.service<{ egress_id: string; key: string }>(
+      `select * from public.live_recording_files_unsized(10)`
+    );
+    expect(unsized.map((u) => u.key).sort()).toEqual([
+      KEY(rec, 'TR_cam.webm'),
+      KEY(rec, 'audio-and-screen.mp4')
+    ]);
+    expect((await size('EG_1', 5_000_000)).ok).toBe(true);
+    expect((await size('EG_2', 1_200_000)).ok).toBe(true);
+    expect((await size('EG_x9', 1)).ok).toBe(false);
+    await expect(size('EG_1', -1)).rejects.toThrow(/0 bytes or more/);
+    expect(await t.service(`select * from public.live_recording_files_unsized(10)`)).toEqual([]);
+    expect(await storage()).toBe(6_200_000);
+    // Nobody signed in sets a size or reads the keys.
+    await expect(
+      t.as(TEACHER, `select public.live_recording_file_size('EG_1', 1)`)
+    ).rejects.toThrow();
+    await expect(
+      t.as(TEACHER, `select * from public.live_recording_files_unsized(10)`)
+    ).rejects.toThrow();
+    await expect(
+      asLearner(thandi, `select * from public.live_recording_files_unsized(10)`)
+    ).rejects.toThrow();
+    // A deleted recording's files leave the figure.
+    await t.owner(
+      `update public.live_recording_copies set delete_after = now() - interval '1 day'`
+    );
+    await t.service(`select public.live_recordings_purge()`);
+    expect(await storage()).toBe(0);
+  });
+
   it("a deleted recording's files are queued for the storage to delete", async () => {
     const { s, rec } = await recording();
     await add(rec, 'EG_1', 'TR_cam', 'TR_cam.webm');

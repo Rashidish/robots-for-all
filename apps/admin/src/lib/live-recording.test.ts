@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atMoment,
+  auditVerb,
   canSeeRecordingPage,
+  clock,
+  fileWords,
+  isAudioOnly,
+  replayPath,
+  timelineWords,
   canSetRecording,
   daysFromForm,
   describeRule,
@@ -129,5 +136,50 @@ describe('the lists (FR-28)', () => {
     expect(
       minutesOf({ started_at: '2026-12-26T10:00:00Z', stopped_at: '2026-12-26T10:00:10Z' })
     ).toBe(1);
+  });
+});
+
+describe('replay in the back office (LS-REC4b2a, FR-28, FR-32)', () => {
+  const link = `${'a'.repeat(40)}.${'B'.repeat(43)}`;
+
+  it('plays only links the session service signed, through the back office', () => {
+    expect(replayPath(`/live/api/replay/${link}`)).toBe(`/live-recording/replay/${link}`);
+    expect(replayPath(`https://elsewhere.example/live/api/replay/${link}`)).toBeNull();
+    expect(replayPath(`/live/api/replay/${link}/../x`)).toBeNull();
+    expect(replayPath(`/live/api/replay/not-a-link`)).toBeNull();
+    expect(replayPath(`/live/api/replay/${link}?x=1`)).toBeNull();
+  });
+
+  it('names each version, audio and screen first, and plays sound in an audio element', () => {
+    const small = { version: 'audio_screen' as const, source: 'audio_screen', url: '' };
+    const voice = { version: 'full' as const, source: 'microphone', url: '' };
+    const cam = { version: 'full' as const, source: 'camera', url: '' };
+    expect(fileWords(small)).toBe('Voice and screen (less data)');
+    expect(fileWords(voice)).toBe('Coach’s voice');
+    expect(isAudioOnly(voice)).toBe(true);
+    expect(isAudioOnly(cam)).toBe(false);
+    expect(isAudioOnly(small)).toBe(false);
+  });
+
+  it('the timeline: times, words without names, and a link to the moment', () => {
+    expect(clock(0)).toBe('0:00');
+    expect(clock(65_400)).toBe('1:05');
+    expect(clock(3_725_000)).toBe('1:02:05');
+    expect(clock(Number.NaN)).toBe('0:00');
+    expect(timelineWords({ at_ms: 1, kind: 'code', body: null, program: { name: 'Gears' } })).toBe(
+      'Code shared: Gears'
+    );
+    expect(timelineWords({ at_ms: 1, kind: 'question', body: 'secret', program: null })).toBe(
+      'A learner asked…'
+    );
+    expect(
+      timelineWords({ at_ms: 1, kind: 'question_shown', body: 'Why gears?', program: null })
+    ).toBe('A learner asked: Why gears?');
+    expect(timelineWords({ at_ms: 1, kind: 'hand', body: null, program: null })).toBe(
+      'A hand went up'
+    );
+    expect(atMoment('/live-recording/replay/x', 65_900)).toBe('/live-recording/replay/x#t=65');
+    expect(auditVerb('live.recording_played')).toBe('played');
+    expect(auditVerb('live.recording_opened')).toBe('opened');
   });
 });
