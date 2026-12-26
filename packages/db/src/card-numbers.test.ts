@@ -1,4 +1,4 @@
-// No card numbers in free text (migration 0503; event builder EV-75, EV-PAY-e1): has_card_number
+// No card numbers in free text (migration 0504; event builder EV-75, EV-PAY-e1): has_card_number
 // finds 13 to 19 digits that pass the Luhn check, and the trigger refuses them in the event's
 // free-text fields, the Talk to us form and the rest, on insert and on update.
 import { beforeEach, describe, expect, it } from 'vitest';
