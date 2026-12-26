@@ -1,6 +1,6 @@
 # Spec: Growth engine (speed to market, speed to value)
 
-> **Version:** 0.3 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
+> **Version:** 0.4 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
 > **Class:** private (back office only; never in the public half, CLAUDE.md §9.12).
 > Depends on: partners and funders register (`funders-register.md`, FR-24, FR-27), newsletter (`newsletter.md`), pilot interest (`pilot-interest.md`), outcome packages (`outcome-packages.md`), impact reporting (`impact-reporting.md`), events (`event-builder.md`), the helper service (ADR-0018), the staff inbox (inventory IN-4a), CLAUDE.md §7 and §8.
 
@@ -49,8 +49,8 @@ Audience for 2027: Gauteng schools first, and foundations and CSI funders. Linke
 | ID | Requirement |
 |---|---|
 | GE-10 | **Pilot tracker:** each pilot interest entry moves through stages: new, contacted, setting up, live, first impact report, testimonial. Stage changes are audited; entries keep the 12-month rule (PI-4). Counts by stage and kind. |
-| GE-11 | **Time to first lesson:** per organisation, from the day it is set up to the first lesson started by one of its classes. **Time to first impact report:** to the first impact report sent to it. Shown per organisation in the back office; medians in internal reports; public only as a median over at least 10 organisations. |
-| GE-12 | **Nudges:** an organisation past 1 day without a first lesson, or past 30 days without a report, goes to the staff inbox (IN-4a) for a person to help. No automatic messages to the organisation. |
+| GE-11 | **Time to first lesson:** per organisation, from the day it is set up to the first lesson started by one of its classes. **Time to first impact report:** to the first impact report sent to it. Shown per organisation in the back office; medians in internal reports; public only as a median over at least 10 organisations. **Owner, 2026-12-26:** the first lesson is the earliest answer-sheet record by a learner in one of its classes (after joining it), "taught on paper" mark in one of its classes, or signed-in "I taught this" count by one of its staff (anonymous counts can't be tied to an organisation); a report is sent when a person records it (by hand, or from a printed report for a scope) or a foundation's monthly report mail goes out. |
+| GE-12 | **Nudges:** an organisation past 1 day without a first lesson, or past 30 days without a report, goes to ~~the staff inbox (IN-4a)~~ **our own team in the growth view** (owner, 2026-12-26) for a person to help, who marks it helped. No automatic messages to the organisation. |
 
 ### 3.5 Proof
 
@@ -72,7 +72,7 @@ Audience for 2027: Gauteng schools first, and foundations and CSI funders. Linke
 2. No draft can be sent, posted or exported as final without a person's approval (test).
 3. A draft that calls a planned feature available is flagged and can't be approved until edited (test).
 4. The prompt inputs never include contact names, emails or learner data (test).
-5. The two speed measures are worked out for a test organisation, and the nudge reaches the staff inbox (test).
+5. The two speed measures are worked out for a test organisation, and the nudge reaches our own team in the growth view, never the organisation (test; owner, 2026-12-26).
 6. A withdrawn testimonial disappears from the facts library and from unapproved drafts (test).
 
 ## 6. Timeline
@@ -86,6 +86,7 @@ January 2027: GE-a and GE-c (drafting, proposals, pilot tracker). February 2027,
 - **GE-a3** (2026-12-25; in migration 0477): *Proposal pack* on each funding call in the register makes a letter and a proposal to the funder as drafts (not AI): the approved story, the live impact counts, the funder outcome package (OP-3 and the packages for foundations and sponsors, a package not yet available marked planned), a budget from the facts library's `kit…` and `budget…` facts, and the call's amounts; every fact with its source, and both through the claims check. *Draft with AI* next to it opens *Drafts* for that call (with `funders_ai` on).
 - **GE-b1** (2026-12-25; migration 0480, private): *This month's issue* on *Drafts* writes a newsletter issue draft from the month's facts (lessons approved that month, competitions open, results confirmed with places 1 to 3 by nickname or team only, never a school), the approved story and the live counts, each with its source (not AI; with `newsletter_ai` on, *Draft with AI* writes one from the month's lesson ids and competition names, no places). An approved issue's page cuts three social posts from it (`ge_social_cuts`: paragraphs after the title, a short one kept with the next, at most 600 characters, LinkedIn first), or *Draft a post with AI* (with `social_ai` on) from the approved issue's text; at most three posts per issue, each a draft a person approves, copies and posts (no posting API, no tracking links). A post picks pictures only from the approved library (`ge_picture_library`: pictures of published issues of The Build without a face; a face is refused because no learner's release is recorded), checked again at approval.
 - **GE-b2** (2026-12-25; migration 0481, private): *Event follow-ups* on *Drafts* lists events closed in the last 90 days with public, confirmed results (official or a public leaderboard, not hidden); *Draft the thank-you and news item* writes a thank-you and results summary for the organiser and partners (adults only) and a news item for the newsletter, both drafts linked to the event, with places 1 to 3 per bracket as the results show them (a team's name or a learner's nickname; never a school, an organisation or an adult's name) and their sources (not AI). With `newsletter_ai` on, *Draft with AI* writes a follow-up from the event's name, kind and dates only (no places reach the prompt) and links it to the event (`ge_draft_event`).
+- **GE-d** (2026-12-26; migration 0493, private): *Growth view* in the back office (owner, fundraising and communications roles): at a glance, pilot interest by kind (by stage once GE-c adds stages), open funding calls, drafts waiting for approval, newsletter issues sent and this month's AI drafting spend against the cap; **speed to value** for every school, club and foundation (set up, first lesson, first report, days to each), medians with the number measured, public only over 10 or more (`ge_speed_public` returns no median until then); **Needs a person**: organisations late for a first lesson (1 day) or a first report (30 days), for our team, each with *Helped* (audited, `growth.nudge_helped`); *Report sent* by hand per organisation, and *Record as sent to the organisations in this scope* on Reports → print (the reports role may record, `growth.report_sent`). Families and event organisers are not measured.
 
 ## Version history
 
@@ -95,3 +96,4 @@ January 2027: GE-a and GE-c (drafting, proposals, pilot tracker). February 2027,
 | 0.1 | 2026-12-25 | First draft from the planning chat (owner, 2026-12-25: AI drafting back on with a person approving; two speed measures; story one-pager) |
 | 0.2 | 2026-12-25 | §7 Built: GE-a1 (story, switches, drafts and approval, the claims check) GE-a2 (the drafting path through the helper service) and GE-a3 (proposal packs) |
 | 0.3 | 2026-12-25 | §7 Built: GE-b1 (the monthly issue draft, social cuts, pictures from the approved library) and GE-b2 (event follow-ups) |
+| 0.4 | 2026-12-26 | Owner answers for GE-d: what counts as a first lesson and a report sent (GE-11); nudges go to our own team in the growth view, not the staff inbox (GE-12, acceptance 5). §7 Built: GE-d |
