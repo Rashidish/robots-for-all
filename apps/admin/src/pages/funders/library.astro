@@ -6,6 +6,7 @@
 // Simple fields only, no AI (FR-27); a person copies the text and sends it (FR-19).
 import Admin from '../../layouts/Admin.astro';
 import { LIVE_FIELDS, RECORD_FIELDS, TEMPLATE_KINDS } from '../../lib/funders';
+import { TESTIMONIAL_USES, quoteBlock, type TestimonialUse } from '../../lib/growth';
 import { canSeeFunders } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -51,8 +52,19 @@ if (Astro.request.method === 'POST') {
   } else if (action) notice = 'Saved.';
 }
 
-const { data, error: readError } = await supabase.rpc('fr_library');
+const [{ data, error: readError }, { data: quotes }] = await Promise.all([
+  supabase.rpc('fr_library'),
+  // Testimonials that may be used now (GE-13): empty while the legal switch is off.
+  supabase.rpc('ge_testimonials_usable', { p_use: null })
+]);
 const lib = data as Library | null;
+const testimonials = (quotes ?? []) as {
+  id: string;
+  quote: string;
+  attribution: string;
+  uses: TestimonialUse[];
+  source: string;
+}[];
 const show = (v: number | string | null | undefined) =>
   v === null || v === undefined
     ? 'too few to show'
@@ -132,6 +144,25 @@ const show = (v: number | string | null | undefined) =>
         </label>
         <button type="submit">Save fact</button>
       </form>
+
+      <h2>Testimonials</h2>
+      <p>
+        Quotes from adults that may be used now, each only where its consent allows. Copy the quote
+        with its source line into a draft. A withdrawn quote leaves this list and every draft at
+        once (<a href="/growth/testimonials/">Testimonials</a>).
+      </p>
+      {testimonials.length === 0 && <p>None to use.</p>}
+      <ul>
+        {testimonials.map((q) => (
+          <li>
+            <pre>{quoteBlock(q.quote, q.attribution)}</pre>
+            <small>
+              May be used on: {q.uses.map((u) => TESTIMONIAL_USES[u]).join(', ')}. Source line:{' '}
+              <code>{`${q.quote} | ${q.source}`}</code>
+            </small>
+          </li>
+        ))}
+      </ul>
 
       <h2>Fields from the record</h2>
       <dl>
