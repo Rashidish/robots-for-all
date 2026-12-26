@@ -20,6 +20,10 @@ test('a visitor sends the pilot form once it is open', async ({ page }) => {
 
   await page.goto('/pilot/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Be a 2027 pilot');
+  // SL-1: the supporting line at the top of the page, in the banner under the heading.
+  await expect(page.locator('.pilot-banner .supporting-line')).toHaveText(
+    'Engineers start with cardboard'
+  );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 
   await page.getByLabel('Your name').fill('Thandi');
