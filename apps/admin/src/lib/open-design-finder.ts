@@ -139,11 +139,20 @@ export interface FinderSource {
   url: string;
   keywords: string[];
 }
+/** A design in the library (from the repository), rechecked each run (OD-20). */
+export interface LibraryDesign {
+  id: string;
+  url: string;
+  /** The licence its source block names; null for a design used with written permission. */
+  licence: string | null;
+}
 export interface FinderPlan {
   run: string;
   sources: FinderSource[];
   /** Normalised links of the library's designs (from the repository). */
   library: string[];
+  /** The library's designs to recheck (OD-20); their reads don't count against the page cap. */
+  recheck?: LibraryDesign[];
   pagesPerRun: number;
 }
 export type Rpc = (fn: string, args: Record<string, unknown>) => Promise<unknown>;
@@ -157,6 +166,32 @@ export interface FinderResult {
   offTopic: number;
   capReached: boolean;
   problems: { label: string; status: string }[];
+  /** Library designs rechecked, and those flagged for a person (OD-20). */
+  rechecked: number;
+  flagged: number;
+}
+
+export type RecheckResult =
+  'ok' | 'gone' | 'blocked' | 'no_licence' | 'licence_changed' | 'unreadable';
+
+/**
+ * What a library design's source page says now (OD-20): still up, and the licence its source block
+ * names. A design used with written permission only needs to be up (its page may show no licence).
+ */
+export function recheckPage(
+  status: number,
+  html: string,
+  expected: string | null,
+  today: string
+): { result: RecheckResult; found: string | null } {
+  if (status === 404 || status === 410) return { result: 'gone', found: null };
+  if (status >= 400 || !html) return { result: 'unreadable', found: null };
+  const lic = licenceFromPage(html, today);
+  const found = 'licence' in lic ? lic.licence : null;
+  if (expected === null) return { result: 'ok', found };
+  if ('refused' in lic)
+    return { result: lic.refused === 'none' ? 'no_licence' : 'licence_changed', found };
+  return { result: lic.licence === expected ? 'ok' : 'licence_changed', found };
 }
 
 interface Item {
@@ -182,7 +217,9 @@ export async function runFinder(
     duplicates: 0,
     offTopic: 0,
     capReached: false,
-    problems: []
+    problems: [],
+    rechecked: 0,
+    flagged: 0
   };
   const robots = new Map<string, string>();
   const allowed = async (u: URL) => {
@@ -203,6 +240,32 @@ export async function runFinder(
   };
   const seen = new Set(plan.library);
   const items: Item[] = [];
+
+  // The recheck (OD-20): every library design's source, still up and its licence unchanged.
+  for (const d of plan.recheck ?? []) {
+    const u = safeUrl(d.url);
+    let check: { result: RecheckResult; found: string | null };
+    try {
+      if (!u) check = { result: 'unreadable', found: null };
+      else if (!(await allowed(u))) check = { result: 'blocked', found: null };
+      else {
+        const page = await politeGet(fetcher, u.href);
+        check = recheckPage(page.status, page.body, d.licence, today);
+      }
+    } catch {
+      check = { result: 'unreadable', found: null };
+    }
+    result.rechecked++;
+    if (check.result !== 'ok') result.flagged++;
+    await rpc('od_recheck_save', {
+      p_run: plan.run,
+      p_design: d.id,
+      p_url: d.url,
+      p_expected: d.licence,
+      p_result: check.result,
+      p_found: check.found
+    });
+  }
 
   for (const s of plan.sources) {
     const u = safeUrl(s.url);

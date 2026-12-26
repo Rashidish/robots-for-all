@@ -7,6 +7,8 @@
 // published and withdrawn designs; candidates and can't-adapt finds stay here. While the legal
 // switch open_designs_ai is on, an accepted find can be drafted by the AI first (OD-14, OD-a3c):
 // the helper service writes it, and the lesson starts from it marked AI-generated and in review.
+// Once a CC design's lesson is published, the courtesy note to its maker is drafted into the
+// Outbox on its own, once (OD-19, OD-b2a, migration 0506); a person checks and sends it there.
 import Admin from '../../layouts/Admin.astro';
 import { GitHubError } from '../../lib/github';
 import { githubFromEnv } from '../../lib/github-env';
@@ -73,6 +75,9 @@ if (gh) {
   }
 }
 
+/** The published, not withdrawn, lesson ids: the courtesy notes go only for these (OD-19). */
+const live = [...published].filter((p) => !withdrawn.has(p));
+
 if (post) {
   const action = field('action');
   const id = field('find');
@@ -109,6 +114,10 @@ if (post) {
     });
     if (e) error = why(e, 'The notes were not saved.');
     else notice = { text: 'Notes saved.' };
+  } else if (action === 'note') {
+    const { error: e } = await supabase.rpc('od_note_draft', { p_find: id, p_published: live });
+    if (e) error = why(e, 'The courtesy note was not drafted.');
+    else notice = { text: 'Courtesy note drafted in the Outbox: check it and send it there.' };
   } else if (action === 'ask') {
     const grades = field('grades')
       .split(/[^0-9]+/)
@@ -186,6 +195,9 @@ if (post) {
   if (error) Astro.response.status = 400;
 }
 
+// The courtesy notes due on their own, once each (OD-19), after any change above.
+if (gh && live.length > 0) await supabase.rpc('od_notes_due', { p_published: live });
+
 const { data: rows, error: readError } = await supabase.rpc('od_finds');
 const { data: statusRows } = await supabase.rpc('od_drafting_status');
 const drafting = (Array.isArray(statusRows) ? statusRows[0] : statusRows) as
@@ -210,6 +222,22 @@ const draftNote = (d: DraftRow) =>
       ? `none (${FAILURES[d.failure ?? 'error'] ?? 'it could not be made'})`
       : 'on its way';
 const finds = (rows ?? []) as Find[];
+interface NoteRow {
+  find_id: string;
+  item_id: string;
+  status: 'draft' | 'queued' | 'sent' | 'discarded';
+  sent_at: string | null;
+  replies: number;
+}
+const { data: noteRows } = await supabase.rpc('od_notes');
+const notes = new Map(((noteRows ?? []) as NoteRow[]).map((n) => [n.find_id, n]));
+const NOTE_WORDS: Record<NoteRow['status'], string> = {
+  draft: 'drafted, waiting in the Outbox',
+  queued: 'sending',
+  sent: 'sent',
+  discarded: 'discarded'
+};
+const hasEmail = (c: string | null) => /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(c ?? '');
 const groups: Shown[] = [
   'candidate',
   'accepted',
@@ -416,6 +444,35 @@ const today = new Date().toISOString().slice(0, 10);
               </div>
             </form>
           )}
+          {g === 'published' && f.licence && (
+            <p>
+              Courtesy note to the maker:{' '}
+              {notes.get(f.id) ? (
+                <>
+                  {NOTE_WORDS[(notes.get(f.id) as NoteRow).status]}
+                  {(notes.get(f.id) as NoteRow).replies > 0 &&
+                    `, ${String((notes.get(f.id) as NoteRow).replies)} repl${(notes.get(f.id) as NoteRow).replies === 1 ? 'y' : 'ies'}`}{' '}
+                  (<a href={`/outbox/item/?id=${(notes.get(f.id) as NoteRow).item_id}`}>Outbox</a>)
+                </>
+              ) : hasEmail(f.maker_contact) ? (
+                'not drafted'
+              ) : (
+                'add the maker’s public email below and it is drafted on its own'
+              )}
+            </p>
+          )}
+          {g === 'published' &&
+            f.licence &&
+            hasEmail(f.maker_contact) &&
+            (!notes.get(f.id) || notes.get(f.id)?.status === 'discarded') && (
+              <form method="post">
+                <input type="hidden" name="find" value={f.id} />
+                <input type="hidden" name="action" value="note" />
+                <div class="actions">
+                  <button type="submit">Draft the courtesy note</button>
+                </div>
+              </form>
+            )}
           <form method="post">
             <input type="hidden" name="find" value={f.id} />
             <input type="hidden" name="action" value="notes" />

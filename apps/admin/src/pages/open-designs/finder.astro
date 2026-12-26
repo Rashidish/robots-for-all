@@ -3,13 +3,15 @@
 // sources the finder reads, each with the site's terms (OD-16); the owner's caps (OD-15); *Run the
 // finder* once every 30 days (an owner may run it sooner), behind the legal switch
 // open_designs_finder. It checks only the licence, duplicates and off-topic (OD-17) and saves at
-// most 20 ranked candidates into the register (OD-18). No AI calls.
+// most 20 ranked candidates into the register (OD-18). Each run also rechecks every library
+// design's source (OD-20, OD-b2a, migration 0506) and flags changes for a person. No AI calls.
 import Admin from '../../layouts/Admin.astro';
 import { todaySA } from '../../lib/funders';
 import { githubFromEnv } from '../../lib/github-env';
 import {
   type FinderPlan,
   type FinderResult,
+  type LibraryDesign,
   normaliseUrl,
   runFinder
 } from '../../lib/open-design-finder';
@@ -40,6 +42,25 @@ interface RunRow {
   off_topic: number;
   cap_reached: boolean;
 }
+interface RecheckRow {
+  id: string;
+  design_id: string;
+  url: string;
+  licence_expected: string | null;
+  result: 'ok' | 'gone' | 'blocked' | 'no_licence' | 'licence_changed' | 'unreadable';
+  licence_found: string | null;
+  checked_at: string;
+  seen_at: string | null;
+  seen_note: string | null;
+}
+const RECHECK_WORDS: Record<RecheckRow['result'], string> = {
+  ok: 'up, licence unchanged',
+  gone: 'the source page is gone',
+  blocked: 'robots rules now ask us not to read it',
+  no_licence: 'the page no longer shows a licence',
+  licence_changed: 'the licence changed',
+  unreadable: 'could not be read'
+};
 interface Caps {
   sources_per_run: number;
   pages_per_run: number;
@@ -56,19 +77,22 @@ let error = '';
 let notice = '';
 let result: FinderResult | null = null;
 
-/** The source links of the library's designs, so the finder never brings one back. */
-async function libraryLinks(): Promise<string[]> {
+/**
+ * The library's designs with their source link and licence (from the repository): the finder never
+ * brings one back, and rechecks each one (OD-20).
+ */
+async function libraryDesigns(): Promise<LibraryDesign[]> {
   const gh = githubFromEnv();
   if (!gh) return [];
-  const links: string[] = [];
+  const designs: LibraryDesign[] = [];
   for (const id of await gh.listDirs(OPEN_DESIGN.list.folder)) {
     const text = (await gh.readFile(OPEN_DESIGN.path(id))).text;
     const block = /\nsource:\n((?:[ \t]+.*\n?)+)/.exec(text)?.[1] ?? '';
     const url = /^\s+url:\s*["']?([^"'\s]+)/m.exec(block)?.[1];
-    const n = url ? normaliseUrl(url) : null;
-    if (n) links.push(n);
+    const licence = /^\s+licence:\s*["']?([^"'\n]*?)["']?\s*$/m.exec(block)?.[1]?.trim();
+    if (url) designs.push({ id, url, licence: licence && licence !== 'null' ? licence : null });
   }
-  return links;
+  return designs;
 }
 
 if (post) {
@@ -95,6 +119,13 @@ if (post) {
     });
     if (e) error = e.message;
     else notice = 'Caps saved.';
+  } else if (action === 'seen') {
+    const { error: e } = await supabase.rpc('od_recheck_seen', {
+      p_id: field('id'),
+      p_note: field('note')
+    });
+    if (e) error = e.message;
+    else notice = 'Marked as seen.';
   } else if (action === 'run') {
     const { data: run, error: e } = await supabase.rpc('od_finder_start');
     if (e) error = e.message;
@@ -105,10 +136,10 @@ if (post) {
         return r.data;
       };
       try {
-        const [{ data: caps }, { data: sources }, library] = await Promise.all([
+        const [{ data: caps }, { data: sources }, designs] = await Promise.all([
           supabase.rpc('od_finder_caps'),
           supabase.rpc('od_sources'),
-          libraryLinks()
+          libraryDesigns()
         ]);
         const c = caps as Caps | null;
         const plan: FinderPlan = {
@@ -116,11 +147,12 @@ if (post) {
           sources: ((sources ?? []) as SourceRow[])
             .filter((s) => s.is_on)
             .slice(0, c?.sources_per_run ?? 10),
-          library,
+          library: designs.flatMap((d) => normaliseUrl(d.url) ?? []),
+          recheck: designs,
           pagesPerRun: c?.pages_per_run ?? 60
         };
         result = await runFinder(plan, rpc, fetch, todaySA());
-        notice = `The finder saved ${String(result.saved)} candidate${result.saved === 1 ? '' : 's'}.`;
+        notice = `The finder saved ${String(result.saved)} candidate${result.saved === 1 ? '' : 's'} and rechecked ${String(result.rechecked)} library design${result.rechecked === 1 ? '' : 's'} (${String(result.flagged)} flagged).`;
       } catch (err) {
         error = `The run stopped: ${err instanceof Error ? err.message : 'no answer'}.`;
       }
@@ -133,6 +165,9 @@ const { data: switchOn } = await supabase.rpc('legal_switch_on', { p_key: 'open_
 const { data: sourceRows, error: readError } = await supabase.rpc('od_sources');
 const { data: runRows } = await supabase.rpc('od_finder_runs');
 const { data: capRow } = await supabase.rpc('od_finder_caps');
+const { data: recheckRows } = await supabase.rpc('od_rechecks');
+const rechecks = (recheckRows ?? []) as RecheckRow[];
+const flagged = rechecks.filter((r) => r.result !== 'ok' && !r.seen_at);
 const sources = (sourceRows ?? []) as SourceRow[];
 const runs = (runRows ?? []) as RunRow[];
 const caps = (capRow ?? { sources_per_run: 10, pages_per_run: 60 }) as Caps;
@@ -187,6 +222,9 @@ const day = (s: string | null) => (s ? s.slice(0, 10) : 'never');
         <li>Duplicates: {String(result.duplicates)}</li>
         <li>Off-topic: {String(result.offTopic)}</li>
         {result.capReached && <li>The page cap was reached.</li>}
+        <li>
+          Library designs rechecked: {String(result.rechecked)} ({String(result.flagged)} flagged)
+        </li>
         {result.problems.map((p) => (
           <li>
             {p.label}: {p.status}
@@ -194,6 +232,40 @@ const day = (s: string | null) => (s ? s.slice(0, 10) : 'never');
         ))}
       </ul>
     )}
+  </section>
+
+  <section aria-labelledby="recheck-h">
+    <h2 id="recheck-h">Recheck of the library ({String(flagged.length)} flagged)</h2>
+    <p>
+      Each run reads every library design’s source again: still up, and the licence its source block
+      names unchanged. A change is flagged here for a person: check the original, then withdraw the
+      lesson, fix its source block or note why it is fine. Marking it seen is in the audit log.
+    </p>
+    {rechecks.length === 0 && <p>No recheck yet.</p>}
+    <ul>
+      {rechecks.map((r) => (
+        <li>
+          <a href={r.url} rel="noopener nofollow">
+            {r.design_id}
+          </a>
+          , {day(r.checked_at)}: {RECHECK_WORDS[r.result]}
+          {r.result === 'licence_changed' &&
+            ` (was ${r.licence_expected ?? 'none'}, now ${r.licence_found ?? 'none we may adapt'})`}
+          {r.seen_at && ` · seen ${day(r.seen_at)}: ${r.seen_note ?? ''}`}
+          {r.result !== 'ok' && !r.seen_at && (
+            <form method="post">
+              <input type="hidden" name="action" value="seen" />
+              <input type="hidden" name="id" value={r.id} />
+              <label for={`seen-${r.id}`}>What you did (2 to 300 characters)</label>
+              <input id={`seen-${r.id}`} name="note" minlength="2" maxlength="300" required />
+              <div class="actions">
+                <button type="submit">Mark as seen</button>
+              </div>
+            </form>
+          )}
+        </li>
+      ))}
+    </ul>
   </section>
 
   {owner && (

@@ -6,6 +6,7 @@ import {
   normaliseUrl,
   onTopic,
   rank,
+  recheckPage,
   runFinder
 } from './open-design-finder';
 
@@ -153,5 +154,68 @@ describe('a finder run (acceptance 4)', () => {
     );
     expect(r.problems).toEqual([{ label: 'X', status: 'robots rules ask us not to read it' }]);
     expect(calls).not.toContain('od_finder_save');
+  });
+});
+
+describe('the recheck of library designs (OD-20)', () => {
+  it('says ok only while the page is up with the same licence', () => {
+    expect(recheckPage(200, cc('by-nc-sa'), 'CC BY-NC-SA 4.0', TODAY)).toEqual({
+      result: 'ok',
+      found: 'CC BY-NC-SA 4.0'
+    });
+    expect(recheckPage(200, cc('by'), 'CC BY-NC-SA 4.0', TODAY)).toEqual({
+      result: 'licence_changed',
+      found: 'CC BY 4.0'
+    });
+    expect(recheckPage(200, cc('by-nd'), 'CC BY 4.0', TODAY).result).toBe('licence_changed');
+    expect(recheckPage(200, '<p>All rights reserved</p>', 'CC BY 4.0', TODAY).result).toBe(
+      'no_licence'
+    );
+    expect(recheckPage(404, '', 'CC BY 4.0', TODAY).result).toBe('gone');
+    expect(recheckPage(410, '', 'CC BY 4.0', TODAY).result).toBe('gone');
+    expect(recheckPage(503, '', 'CC BY 4.0', TODAY).result).toBe('unreadable');
+    // Written permission: the page only has to be up.
+    expect(recheckPage(200, '<p>A robot</p>', null, TODAY).result).toBe('ok');
+  });
+
+  it('rechecks every library design in the run, keeping robots rules', async () => {
+    const calls: { fn: string; args: Record<string, unknown> }[] = [];
+    const rpc = (fn: string, args: Record<string, unknown>) => {
+      calls.push({ fn, args });
+      return Promise.resolve(fn === 'od_finder_known' ? [] : 'saved');
+    };
+    const pages: Record<string, Response> = {
+      'https://a.example.org/robots.txt': new Response('', { status: 200 }),
+      'https://a.example.org/arm': new Response(cc('by-sa'), { status: 200 }),
+      'https://a.example.org/cam': new Response('', { status: 404 }),
+      'https://b.example.org/robots.txt': new Response('User-agent: *\nDisallow: /', {
+        status: 200
+      })
+    };
+    const fetcher = (url: string) =>
+      Promise.resolve(pages[url] ?? new Response('', { status: 500 }));
+    const r = await runFinder(
+      {
+        run: 'run-1',
+        sources: [],
+        library: [],
+        recheck: [
+          { id: 'p1-arm-01', url: 'https://a.example.org/arm', licence: 'CC BY-SA 4.0' },
+          { id: 'p1-cam-01', url: 'https://a.example.org/cam', licence: 'CC BY 4.0' },
+          { id: 'p1-gear-01', url: 'https://b.example.org/gear', licence: 'CC BY 4.0' }
+        ],
+        pagesPerRun: 1
+      },
+      rpc,
+      fetcher,
+      TODAY
+    );
+    const saved = calls.filter((c) => c.fn === 'od_recheck_save').map((c) => c.args);
+    expect(saved.map((s) => [s['p_design'], s['p_result']])).toEqual([
+      ['p1-arm-01', 'ok'],
+      ['p1-cam-01', 'gone'],
+      ['p1-gear-01', 'blocked']
+    ]);
+    expect(r).toMatchObject({ rechecked: 3, flagged: 2, pages: 0, capReached: false });
   });
 });
