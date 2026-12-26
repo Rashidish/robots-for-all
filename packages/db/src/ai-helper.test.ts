@@ -371,4 +371,40 @@ describe('the helper as a module (migration 0181, modules MOD-14)', () => {
     await t.owner(`delete from public.module_sub_values where sub = 'ai_helper.home_page'`);
     expect((await take(TEACHER, null, false)).allowed).toBe(true);
   });
+
+  it('adults asking on lesson pages is a platform sub-switch; children carry on (MOD-g4am)', async () => {
+    await settings({ enabled: true, children_enabled: true, class_daily_per_learner: 50 });
+    await t.owner(
+      `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,
+      [cls, kid]
+    );
+    await t.as(PARENT, `select public.set_helper_consent($1, true, '1.1')`, [kid]);
+    expect((await take(TEACHER, null, true)).allowed).toBe(true);
+    const [before] = await t.owner<{ asked: number }>(
+      `select coalesce(sum(asked), 0)::int as asked from public.helper_usage where subject = $1`,
+      [TEACHER]
+    );
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('ai_helper.lesson_pages', 'platform', false, 'Lesson page questions paused for testing')`
+    );
+    expect(await take(TEACHER, null, true)).toMatchObject({
+      allowed: false,
+      reason: 'lessons_off',
+      audience: 'adult'
+    });
+    expect(await take(PARENT, null, true)).toMatchObject({ reason: 'lessons_off' });
+    // Nothing counted for the refused question.
+    const [after] = await t.owner<{ asked: number }>(
+      `select coalesce(sum(asked), 0)::int as asked from public.helper_usage where subject = $1`,
+      [TEACHER]
+    );
+    expect(after?.asked).toBe(before?.asked);
+    // The home page carries on for adults, and children still ask on lesson pages.
+    expect((await take(TEACHER, null, false)).allowed).toBe(true);
+    expect((await take(null, kid, true)).allowed).toBe(true);
+    // Back on, adults ask on lesson pages again.
+    await t.owner(`delete from public.module_sub_values where sub = 'ai_helper.lesson_pages'`);
+    expect((await take(TEACHER, null, true)).allowed).toBe(true);
+  });
 });

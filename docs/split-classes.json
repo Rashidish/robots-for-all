@@ -404,7 +404,10 @@
       "0492": "private",
       "0493": "private",
       "0494": "public",
-      "0495": "private"
+      "0495": "private",
+      "0496": "public",
+      "0497": "public",
+      "0498": "public"
     }
   }
 }

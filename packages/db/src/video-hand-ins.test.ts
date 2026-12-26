@@ -256,6 +256,58 @@ describe('video hand-ins (SUB-6a)', () => {
     expect((await rules())?.allowed).toBe(false);
   });
 
+  it('is a sub-switch of submissions for the platform, a kind and the school (MOD-g4al)', async () => {
+    await switchOn();
+    await consent();
+    await handIn(learner, ID, 2);
+    const [{ ticket } = { ticket: '' }] = await video(learner);
+    await t.service(`select public.finish_video_upload($1, $2)`, [ticket, `sub/${ID}/${ticket}`]);
+    const [org] = await t.owner<{ id: string }>(
+      `select organisation_id as id from public.classes where enrol_token = $1`,
+      [classToken]
+    );
+    const allowed = async () => ({
+      before: (
+        await asLearner<{ allowed: boolean }>(learner, `select * from public.my_video_rules()`)
+      )[0]?.allowed,
+      here: (
+        await asLearner<{ allowed: boolean }>(learner, `select * from public.video_rules($1)`, [ID])
+      )[0]?.allowed
+    });
+    expect(await allowed()).toEqual({ before: true, here: true });
+    const off = async (level: string, extra: string, values: unknown[]) => {
+      await t.owner(
+        `insert into public.module_sub_values (sub, level, ${extra} is_on, reason)
+         values ('submissions.video', $1, ${values.map((_, i) => `$${i + 2},`).join(' ')}
+           false, 'Paused for testing')`,
+        [level, ...values]
+      );
+      expect(await allowed()).toEqual({ before: false, here: false });
+      await expect(video(learner)).rejects.toThrow(/not on/);
+      await t.owner(`delete from public.module_sub_values where sub = 'submissions.video'`);
+    };
+    await off('platform', '', []);
+    await off('kind', 'org_kind,', ['school']);
+    await off('organisation', 'organisation_id,', [org?.id]);
+    // Another school's switch doesn't touch this learner.
+    const [otherOrg] = await t.owner<{ id: string }>(
+      `select c.organisation_id as id from public.class_learners cl
+         join public.classes c on c.id = cl.class_id where cl.learner_id = $1`,
+      [other]
+    );
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, organisation_id, is_on, reason)
+       values ('submissions.video', 'organisation', $1, false, 'Paused for testing')`,
+      [otherOrg?.id]
+    );
+    expect(await allowed()).toEqual({ before: true, here: true });
+    expect(await video(learner)).toHaveLength(1);
+    // The clip already handed in stays.
+    expect(
+      await t.owner(`select 1 from public.submission_items where type = 'video'`)
+    ).toHaveLength(1);
+  });
+
   it('lets a task ask for one short video, with sound allowed or locked off (SUB-6b2c)', async () => {
     const ok = async (e: unknown) =>
       (
