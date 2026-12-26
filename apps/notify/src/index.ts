@@ -14,6 +14,7 @@ import {
   sendDormancyWhatsApp,
   queueSlotNotes,
   sendSlotMail,
+  sendTicketMail,
   sendFoundationExitWhatsApp,
   sendDue,
   sendEnquiryMail,
@@ -59,6 +60,7 @@ export default {
         queueSlotNotes(env, deps)
           .catch(() => 0)
           .then(() => sendSlotMail(env, deps)),
+        sendTicketMail(env, deps),
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
         sendEnquiryMail(env, deps),

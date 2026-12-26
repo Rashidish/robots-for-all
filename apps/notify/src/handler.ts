@@ -51,6 +51,7 @@ import { type FoundationExitDue, foundationExitBody } from './foundation-exit';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
 import { type RoomReportDue, roomReportEmail } from './room-report';
 import { type SlotMailDue, slotEmail } from './slot-mail';
+import { type TicketMailDue, ticketEmail } from './ticket-mail';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import { type DigestDue, digestEmail } from './funders-digest';
 import {
@@ -588,6 +589,30 @@ export async function sendSlotMail(env: Env, deps: Deps): Promise<number> {
       if (!mail) {
         await mark(d);
         return { ok: false, final: true, error: 'unreadable note' };
+      }
+      return send({ to: d.email, ...mail });
+    },
+    mark
+  );
+}
+
+/**
+ * Ticket emails (EV-41, migration 0484): each paid order's own link goes to the email address
+ * the buyer gave, once. One that can't be read is marked sent and skipped. Returns how many were
+ * sent.
+ */
+export async function sendTicketMail(env: Env, deps: Deps): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const due = await rpc<TicketMailDue[]>(env, deps, 'ticket_mail_due', { p_limit: MAIL_PER_RUN });
+  const send = deps.email ?? (() => sendEmail(env));
+  const mark = (d: TicketMailDue) => rpc(env, deps, 'ticket_mail_sent', { p_id: d.id });
+  return drainMail(
+    due,
+    async (d) => {
+      const mail = ticketEmail(d, site, (key) => words('en', key));
+      if (!mail) {
+        await mark(d);
+        return { ok: false, final: true, error: 'unreadable order' };
       }
       return send({ to: d.email, ...mail });
     },
