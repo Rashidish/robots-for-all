@@ -445,7 +445,18 @@ describe('event services (EV-47)', () => {
     expect(calls.map((c) => c.fn)).not.toContain('shop_payment_result');
   });
 
-  it('refuses without a sign-in, a bad reference, someone else’s or an invoice order', async () => {
+  it('pays an open invoice by card through our payment link (EV-PAY-d3)', async () => {
+    const inv = { ...view, method: 'invoice', invoice: 'INV-2026-ABC234', card_ok: true };
+    const { calls, deps } = db({
+      event_services_pay_view: { body: inv },
+      event_services_payment_start: { body: 8100 }
+    });
+    const res = await handle(post('/shop/services/checkout', { reference: SREF }), env(), deps);
+    expect(res.status).toBe(200);
+    expect(calls[1]).toMatchObject({ fn: 'event_services_payment_start' });
+  });
+
+  it('refuses without a sign-in, a bad reference, someone else’s or a closed invoice', async () => {
     const none = db({ event_services_pay_view: { body: null } });
     const call = (body: unknown, deps = none.deps, auth = true) =>
       handle(post('/shop/services/checkout', body, auth), env(), deps);
@@ -454,6 +465,10 @@ describe('event services (EV-47)', () => {
     expect((await call({ reference: SREF })).status).toBe(404);
     const invoice = db({ event_services_pay_view: { body: { ...view, method: 'invoice' } } });
     expect((await call({ reference: SREF }, invoice.deps)).status).toBe(409);
+    const closed = db({
+      event_services_pay_view: { body: { ...view, method: 'invoice', card_ok: false } }
+    });
+    expect((await call({ reference: SREF }, closed.deps)).status).toBe(409);
     const changed = db({
       event_services_pay_view: { body: view },
       event_services_payment_start: { body: 9000 }
