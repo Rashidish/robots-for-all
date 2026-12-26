@@ -681,8 +681,14 @@ session ends. Do these once, after the media server is set up (ADR-0022, `script
      `live-recordings/<recording id>/` and never a storage key;
    - in the media server's settings, send **webhooks** to `https://robotsforall.org.za/live/api/media-events`
      with the same API key (they are signed with it; unsigned ones are refused).
+   - make that bucket in Cloudflare (R2 → **Create bucket** `robots-for-all-live-recordings`, no public
+     access, no custom domain): the live service is bound to it (`RECORDINGS` in
+     `apps/live/wrangler.jsonc`) only to **delete** files; every hour (Cron Trigger, LS-REC2b) it deletes
+     recordings past their time (`live_recordings_purge`) and removes their files from the bucket. A
+     delete the bucket refuses is tried again the next hour.
    Without the service key the record button still records in the database, but nothing reaches the media
-   server.
+   server. The shared code and learner questions ("A learner asked…") are kept in the database with the
+   recording (migration 0494), not in the bucket.
 
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.

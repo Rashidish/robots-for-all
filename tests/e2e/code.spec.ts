@@ -1063,7 +1063,11 @@ test.describe('simulator and block voices (VO-S)', () => {
     expect(await said(page)).toContain('Too close!');
     // Say blocks: a tapped block says its words.
     await page.getByLabel("Say blocks out loud when I tap them (phone's voice)").check();
-    await page.locator('.blocklyWorkspace .blocklyDraggable').last().click();
+    // Tap the block's "say" label, not its middle, which is the phrase's dropdown.
+    await page
+      .locator('.blocklyWorkspace .blocklyDraggable')
+      .last()
+      .click({ position: { x: 12, y: 12 } });
     await expect.poll(async () => (await said(page)).at(-1)).toMatch(/say Too close!/);
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width).toBeLessThanOrEqual(360);

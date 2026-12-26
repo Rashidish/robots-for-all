@@ -473,10 +473,16 @@
       // Not remembered; it still works for this visit.
     }
   }
+  // One tap can both select a block and click it: say it once.
+  let lastSaid = { id: '', at: 0 };
   function sayBlock(ws: Blockly.Workspace, id: string | undefined) {
     if (!sayBlocks || voiceOff || !id) return;
+    const now = Date.now();
+    if (lastSaid.id === id && now - lastSaid.at < 500) return;
     const block = ws.getBlockById(id);
-    if (block) voice.say(blockWords(block.toString()));
+    if (!block) return;
+    lastSaid = { id, at: now };
+    voice.say(blockWords(block.toString()));
   }
   const TABS_KEY = 'rfa-radio-tabs';
   let talkTabs = $state(false);
@@ -853,6 +859,12 @@
     ws.addChangeListener((event: Blockly.Events.Abstract) => {
       if (event.type === Blockly.Events.SELECTED)
         sayBlock(ws, (event as Blockly.Events.Selected).newElementId);
+      // A tap on a block that is already selected says it again.
+      if (
+        event.type === Blockly.Events.CLICK &&
+        (event as Blockly.Events.Click).targetType === 'block'
+      )
+        sayBlock(ws, (event as Blockly.Events.Click).blockId);
       if (event.isUiEvent) return;
       refresh();
       scheduleLiveShare();

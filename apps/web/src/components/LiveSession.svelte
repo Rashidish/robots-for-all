@@ -46,6 +46,13 @@
   } from '../live/code';
   import type { BlocksView } from '../live/blocks-view';
   import LiveReport from './LiveReport.svelte';
+  import LiveRecording from './LiveRecording.svelte';
+  import {
+    NOTICE_POLL_MS,
+    recordingNotice,
+    setRecording,
+    type RecordingNotice
+  } from '../live/recording';
   import RegisterWays from './RegisterWays.svelte';
   import { toPython } from '../../../../packages/blocks/src/index';
 
@@ -108,6 +115,31 @@
     blocks?.dispose();
     blocks = null;
   }
+  // The recording sign (LS-REC3, FR-27): before joining, while waiting and in the session; the
+  // record button for a co-host or the class's staff where the back office allows it (FR-24).
+  let recNotice = $state<RecordingNotice | null>(null);
+  let recBusy = $state(false);
+  async function loadNotice(session: string) {
+    if (!token) return;
+    const n = await recordingNotice(fetch, token, session);
+    if (n.ok) recNotice = n.value;
+  }
+  async function toggleRecording(on: boolean) {
+    if (!token || !current) return;
+    recBusy = true;
+    const r = await setRecording(fetch, token, current.id, on);
+    if (!r.ok) news = t('live_recording_failed');
+    await loadNotice(current.id);
+    recBusy = false;
+  }
+  $effect(() => {
+    const session = current?.id;
+    const open = phase === 'join' || phase === 'waiting' || phase === 'live';
+    if (!session || !open) return;
+    untrack(() => void loadNotice(session));
+    const every = setInterval(() => void loadNotice(session), NOTICE_POLL_MS);
+    return () => clearInterval(every);
+  });
   $effect(() => {
     const program = code?.program;
     if (!program) {
@@ -581,6 +613,7 @@
         <li>{t('live_data_audio').replace('{n}', String(guess.audioOnly))}</li>
       </ul>
     {/if}
+    <LiveRecording {labels} notice={recNotice} beforeJoining />
     <p>
       <button type="button" class="secondary" onclick={soundCheck}>{t('live_sound_check')}</button>
     </p>
@@ -591,8 +624,15 @@
       <p>{t('live_not_open')}</p>
     {/if}
   {:else if phase === 'waiting'}
+    <LiveRecording {labels} notice={recNotice} beforeJoining />
     <p class="note">{t('live_waiting')}</p>
   {:else if phase === 'live'}
+    <LiveRecording
+      {labels}
+      notice={recNotice}
+      busy={recBusy}
+      onToggle={isLearner ? undefined : (on: boolean) => void toggleRecording(on)}
+    />
     {#if needsTap}
       <button type="button" onclick={() => void room?.startAudio()}>{t('live_tap_sound')}</button>
     {/if}
