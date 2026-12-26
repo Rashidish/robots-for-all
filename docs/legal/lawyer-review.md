@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.59 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.60 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -286,6 +286,14 @@ Outside designs under CC licences (including NonCommercial and ShareAlike) adapt
 3. Whether a person's own free account inside a paying school may see the library (owner: yes, never inside the school's workspace).
 4. The terms of each finder source (OD-16) and the 7-day takedown (OD-7).
 
+### 3.20 STEM Brief as a news-style briefing (newsletter NL-49; owner 2026-12-26)
+
+STEM Brief is an informative monthly briefing on STEM education (research, policy, funding calls, events), published openly on our site; it asks nothing of readers and has a two-line *From Robots For All* note. The owner sees it as news, like a news bureau. Today: published openly, posted on LinkedIn, one invitation per register contact, email only after double opt-in. **For the lawyer:**
+1. Does sending an insights-only STEM Brief by email to organisations' **business addresses** (juristic persons and their staff) count as direct marketing under POPIA section 69 and the CPA?
+2. If not, may we send issues directly to register contacts with a one-click unsubscribe, without asking first?
+3. Does the *From Robots For All* note change the answer, and would removing it?
+4. Is the single invitation (NL-49 step 3) acceptable as worded? The standard text is in the funders register spec, FR-31a.
+
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 
 Robots For All provides the event software only. Every host, including each co-host, links its own merchant account at a South African payment provider; ticket, door and link payments land directly in that host's account at PayFast or Paystack (the host chooses); we never split a payment or take a fee from it, and invoice the host for our services as agreed (owner, 2026-12-21). Buyers pay on the provider's own checkout page by redirect, so no card data reaches us (PCI DSS v4.0.1, SAQ A). Behind `event_payments` and `event_payments_external`.
@@ -383,3 +391,4 @@ Questions for the lawyer:
 | 0.57 | 2026-12-25 | §3.17: live session recording |
 | 0.58 | 2026-12-25 | §3.18: testimonials and AI-drafted marketing |
 | 0.59 | 2026-12-25 | §3.19: open designs library |
+| 0.60 | 2026-12-26 | §3.20: STEM Brief as a news-style briefing (direct mailing question) |
