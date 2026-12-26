@@ -258,7 +258,7 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     feature: 'projects',
     dependsOn: ['accounts'],
-    subFeatures: ['project_remix', 'project_sharing', 'project_reactions']
+    subFeatures: ['project_remix', 'project_sharing', 'project_reactions', 'project_ai_publish']
   }),
   // Behind the live_sessions legal switch (LS-2a, migration 0236) and site feature (LS-3b, 0237).
   m({
@@ -434,8 +434,9 @@ export const MODULES: readonly ModuleDef[] = [
     subFeatures: ['newsletter_child', 'newsletter_email', 'newsletter_whatsapp']
   }),
   // Parts and kits
-  m({ id: 'price_list', group: 'parts', kind: 'addon' }),
-  // Modules MOD-g4o (§5.8): Where to buy and class kits are their modules' site switches.
+  // Modules MOD-g4o and MOD-g4aq (§5.8): the price list, Where to buy and class kits are their
+  // modules' site switches.
+  m({ id: 'price_list', group: 'parts', kind: 'addon', feature: 'price_list' }),
   m({ id: 'where_to_buy', group: 'parts', kind: 'addon', feature: 'where_to_buy' }),
   m({ id: 'class_kits', group: 'parts', kind: 'addon', feature: 'class_kits' }),
   m({
