@@ -41,6 +41,9 @@ export interface Find {
   /** Set when the finder saved it (OD-b1, migration 0509): its run and rank, 0 to 100. */
   run_id?: string | null;
   rank?: number | null;
+  /** Maker notes in the Outbox (OD-b2, migration 0510; OD-19). */
+  note_item_id?: string | null;
+  permission_item_id?: string | null;
 }
 
 export type Shown = Find['status'] | 'published' | 'withdrawn';

@@ -9,6 +9,8 @@
 // It never rejects for material, controller, safety or cost: that is the adapt phase (OD-13).
 // Candidates are ranked by how close they are to cardboard, our controllers and low cost, and at
 // most 20 are saved a run (OD-18). Simple rules only: no AI calls (acceptance 6).
+// OD-b2 (OD-20, migration 0510): each run also rechecks every library item's source and flags, for
+// a person, one that is gone, no longer shows a licence we may adapt, or shows another licence.
 import {
   type Fetch,
   pageText,
@@ -145,6 +147,51 @@ export interface FinderPlan {
   /** Normalised links of the library's designs (from the repository). */
   library: string[];
   pagesPerRun: number;
+  /** The library's designs to recheck (OD-20): lesson id, source link and licence (null: permission). */
+  designs?: LibraryDesign[];
+}
+export interface LibraryDesign {
+  lesson: string;
+  url: string;
+  licence: string | null;
+}
+export type RecheckProblem = 'gone' | 'no_licence' | 'licence_changed';
+
+/**
+ * What a library item's source page says now (OD-20): null when nothing changed. A design used by
+ * the maker's written permission is only checked for being up.
+ */
+export function recheckProblem(
+  d: LibraryDesign,
+  page: { status: number; body: string } | null,
+  today: string
+): { problem: RecheckProblem; now: string | null; detail: string } | null {
+  if (!page || page.status >= 400 || !page.body)
+    return {
+      problem: 'gone',
+      now: null,
+      detail: page ? `The page answered ${String(page.status)}.` : 'The page did not answer.'
+    };
+  if (d.licence === null) return null;
+  const lic = licenceFromPage(page.body, today);
+  if ('refused' in lic)
+    return {
+      problem: 'no_licence',
+      now: null,
+      detail:
+        lic.refused === 'unclear'
+          ? 'The page now shows more than one licence, or says all rights reserved.'
+          : lic.refused === 'not_allowed'
+            ? 'The page now links a licence we may not adapt.'
+            : 'The page no longer links a licence.'
+    };
+  if (lic.licence !== d.licence)
+    return {
+      problem: 'licence_changed',
+      now: lic.licence,
+      detail: `The page now links ${lic.licence}.`
+    };
+  return null;
 }
 export type Rpc = (fn: string, args: Record<string, unknown>) => Promise<unknown>;
 export interface FinderResult {
@@ -157,6 +204,9 @@ export interface FinderResult {
   offTopic: number;
   capReached: boolean;
   problems: { label: string; status: string }[];
+  /** Library items rechecked and flagged for a person (OD-20). */
+  rechecked: number;
+  flagged: number;
 }
 
 interface Item {
@@ -182,7 +232,9 @@ export async function runFinder(
     duplicates: 0,
     offTopic: 0,
     capReached: false,
-    problems: []
+    problems: [],
+    rechecked: 0,
+    flagged: 0
   };
   const robots = new Map<string, string>();
   const allowed = async (u: URL) => {
@@ -299,6 +351,33 @@ export async function runFinder(
       result.noLicence++;
     }
   }
+
+  // The recheck (OD-20): every library item, after the search; not counted in the page cap.
+  for (const d of plan.designs ?? []) {
+    const u = safeUrl(d.url);
+    if (!u) continue;
+    let page: { status: number; body: string } | null;
+    try {
+      if (!(await allowed(u))) continue; // robots rules ask us not to: nothing to say
+      page = await politeGet(fetcher, u.href);
+    } catch {
+      page = null;
+    }
+    result.rechecked++;
+    const p = recheckProblem(d, page, today);
+    if (!p) continue;
+    result.flagged++;
+    await rpc('od_recheck_flag', {
+      p_run: plan.run,
+      p_lesson: d.lesson,
+      p_url: d.url,
+      p_problem: p.problem,
+      p_licence_was: d.licence,
+      p_licence_now: p.now,
+      p_detail: p.detail
+    });
+  }
+  if (plan.designs) await rpc('od_recheck_done', { p_run: plan.run, p_checked: result.rechecked });
 
   await rpc('od_finder_finish', {
     p_run: plan.run,

@@ -7,6 +7,10 @@
 // published and withdrawn designs; candidates and can't-adapt finds stay here. While the legal
 // switch open_designs_ai is on, an accepted find can be drafted by the AI first (OD-14, OD-a3c):
 // the helper service writes it, and the lesson starts from it marked AI-generated and in review.
+// Maker notes (OD-19; OD-b2, migration 0510): once a CC design's lesson is published, its courtesy
+// note is drafted into the Outbox when this page opens; a design without a CC licence gets a
+// permission request, drafted by a person before adapting. A person sends each one from the Outbox,
+// where the maker's replies are filed.
 import Admin from '../../layouts/Admin.astro';
 import { GitHubError } from '../../lib/github';
 import { githubFromEnv } from '../../lib/github-env';
@@ -28,6 +32,27 @@ import {
 } from '../../lib/open-designs';
 import { canAdaptOpenDesigns } from '../../lib/roles';
 import { OPEN_DESIGN, readWithdrawn } from '../../lib/withdraw';
+
+interface MailRow {
+  find_id: string;
+  kind: 'designer_note' | 'permission_request';
+  item_id: string;
+  status: 'draft' | 'queued' | 'sent' | 'discarded';
+  replies: number;
+}
+const MAIL_KINDS: Record<MailRow['kind'], string> = {
+  designer_note: 'Courtesy note',
+  permission_request: 'Permission request'
+};
+const MAIL_STATUS: Record<MailRow['status'], string> = {
+  draft: 'a draft in the Outbox',
+  queued: 'being sent',
+  sent: 'sent',
+  discarded: 'discarded'
+};
+/** The e-mail address in a maker's public contact, as the database reads it. */
+const makerEmail = (c: string | null) =>
+  /[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/.exec(c ?? '')?.[0] ?? null;
 
 interface DraftRow {
   id: string;
@@ -109,6 +134,14 @@ if (post) {
     });
     if (e) error = why(e, 'The notes were not saved.');
     else notice = { text: 'Notes saved.' };
+  } else if (action === 'permission') {
+    const { error: e } = await supabase.rpc('od_permission_draft', { p_id: id });
+    if (e) error = why(e, 'The permission request was not drafted.');
+    else
+      notice = {
+        text: 'Permission request drafted: read it and send it from the Outbox.',
+        url: '/outbox/'
+      };
   } else if (action === 'ask') {
     const grades = field('grades')
       .split(/[^0-9]+/)
@@ -186,6 +219,16 @@ if (post) {
   if (error) Astro.response.status = 400;
 }
 
+// Courtesy notes for designs published since the last visit (OD-19); never sent from here.
+let notesDrafted = 0;
+if (published.size > 0) {
+  const { data: n } = await supabase.rpc('od_notes_draft', { p_published: [...published] });
+  notesDrafted = typeof n === 'number' ? n : 0;
+}
+const { data: mailRows } = await supabase.rpc('od_find_mail');
+const mailByFind = new Map<string, MailRow[]>();
+for (const m of (mailRows ?? []) as MailRow[])
+  mailByFind.set(m.find_id, [...(mailByFind.get(m.find_id) ?? []), m]);
 const { data: rows, error: readError } = await supabase.rpc('od_finds');
 const { data: statusRows } = await supabase.rpc('od_drafting_status');
 const drafting = (Array.isArray(statusRows) ? statusRows[0] : statusRows) as
@@ -228,7 +271,19 @@ const today = new Date().toISOString().slice(0, 10);
 <Admin title="Open designs">
   {notice && (
     <p class="notice" role="status">
-      {notice.text} {notice.url && <a href={notice.url}>Open the pull request</a>}
+      {notice.text}{' '}
+      {notice.url && (
+        <a href={notice.url}>
+          {notice.url === '/outbox/' ? 'Open the Outbox' : 'Open the pull request'}
+        </a>
+      )}
+    </p>
+  )}
+  {notesDrafted > 0 && (
+    <p class="notice" role="status">
+      {String(notesDrafted)} courtesy note{notesDrafted === 1 ? '' : 's'} to makers drafted for
+      newly published designs: read and send {notesDrafted === 1 ? 'it' : 'them'} from the{' '}
+      <a href="/outbox/">Outbox</a>.
     </p>
   )}
   {(error || readError) && (
@@ -313,6 +368,41 @@ const today = new Date().toISOString().slice(0, 10);
             </p>
           )}
           {f.changes && <p>What we changed: {f.changes}</p>}
+          {(mailByFind.get(f.id) ?? []).map((m) => (
+            <p>
+              {MAIL_KINDS[m.kind]}: {MAIL_STATUS[m.status]}
+              {m.replies > 0 &&
+                `, ${String(m.replies)} repl${m.replies === 1 ? 'y' : 'ies'}`} ·{' '}
+              <a href={`/outbox/item?id=${m.item_id}`}>Open in the Outbox</a>
+            </p>
+          ))}
+          {f.licence &&
+            !f.note_item_id &&
+            shownStatus(f, published, withdrawn) === 'published' &&
+            !makerEmail(f.maker_contact) && (
+              <p>
+                Courtesy note: add the maker’s public e-mail address to the contact below and it is
+                drafted into the Outbox.
+              </p>
+            )}
+          {!f.licence &&
+            !f.permission_item_id &&
+            (f.status === 'candidate' || f.status === 'accepted') && (
+              <form method="post">
+                <input type="hidden" name="find" value={f.id} />
+                <input type="hidden" name="action" value="permission" />
+                <p>
+                  No CC licence: ask the maker’s permission before adapting. The request is drafted
+                  into the Outbox for a person to send
+                  {!makerEmail(f.maker_contact) && ' (add the maker’s e-mail address first)'}.
+                </p>
+                <div class="actions">
+                  <button type="submit" disabled={!makerEmail(f.maker_contact)}>
+                    Draft the permission request
+                  </button>
+                </div>
+              </form>
+            )}
           {f.status === 'candidate' && (
             <form method="post">
               <input type="hidden" name="find" value={f.id} />

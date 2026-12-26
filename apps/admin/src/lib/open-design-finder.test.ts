@@ -6,6 +6,7 @@ import {
   normaliseUrl,
   onTopic,
   rank,
+  recheckProblem,
   runFinder
 } from './open-design-finder';
 
@@ -153,5 +154,81 @@ describe('a finder run (acceptance 4)', () => {
     );
     expect(r.problems).toEqual([{ label: 'X', status: 'robots rules ask us not to read it' }]);
     expect(calls).not.toContain('od_finder_save');
+  });
+});
+
+describe('the recheck (OD-20)', () => {
+  const d = { lesson: 'p1-arm-01', url: 'https://designs.example.org/arm', licence: 'CC BY 4.0' };
+  const ok = (body: string) => ({ status: 200, body });
+
+  it('says nothing when the page still links the same licence', () => {
+    expect(recheckProblem(d, ok(cc('by')), TODAY)).toBeNull();
+  });
+
+  it('flags a page that is gone, has no licence or shows another one', () => {
+    expect(recheckProblem(d, { status: 404, body: '' }, TODAY)?.problem).toBe('gone');
+    expect(recheckProblem(d, null, TODAY)?.problem).toBe('gone');
+    expect(recheckProblem(d, ok('<p>Robot</p>'), TODAY)?.problem).toBe('no_licence');
+    expect(recheckProblem(d, ok(cc('by-nd')), TODAY)?.problem).toBe('no_licence');
+    expect(recheckProblem(d, ok(cc('by-nc')), TODAY)).toMatchObject({
+      problem: 'licence_changed',
+      now: 'CC BY-NC 4.0'
+    });
+  });
+
+  it('checks a permission design only for being up', () => {
+    const p = { ...d, licence: null };
+    expect(recheckProblem(p, ok('<p>All rights reserved</p>'), TODAY)).toBeNull();
+    expect(recheckProblem(p, { status: 410, body: '' }, TODAY)?.problem).toBe('gone');
+  });
+
+  it('rechecks every library item in a run and flags changes for a person', async () => {
+    const pages: Record<string, string> = {
+      'https://designs.example.org/robots.txt': '',
+      'https://designs.example.org/feed.xml': '<rss><channel></channel></rss>',
+      'https://designs.example.org/same': cc('by-sa'),
+      'https://designs.example.org/changed': cc('by-nc')
+    };
+    const fetcher = (url: string) =>
+      Promise.resolve(
+        url in pages ? new Response(pages[url], { status: 200 }) : new Response('', { status: 404 })
+      );
+    const calls: { fn: string; args: Record<string, unknown> }[] = [];
+    const rpc = (fn: string, args: Record<string, unknown>) => {
+      calls.push({ fn, args });
+      return Promise.resolve(fn === 'od_finder_known' ? [] : null);
+    };
+    const r = await runFinder(
+      {
+        run: 'run-2',
+        sources: [],
+        library: [],
+        pagesPerRun: 0,
+        designs: [
+          {
+            lesson: 'p1-same-01',
+            url: 'https://designs.example.org/same',
+            licence: 'CC BY-SA 4.0'
+          },
+          {
+            lesson: 'p1-changed-01',
+            url: 'https://designs.example.org/changed',
+            licence: 'CC BY 4.0'
+          },
+          { lesson: 'p1-gone-01', url: 'https://designs.example.org/gone', licence: 'CC BY 4.0' }
+        ]
+      },
+      rpc,
+      fetcher,
+      TODAY
+    );
+    expect(r).toMatchObject({ rechecked: 3, flagged: 2 });
+    const flags = calls.filter((c) => c.fn === 'od_recheck_flag').map((c) => c.args);
+    expect(flags.map((f) => [f['p_lesson'], f['p_problem']])).toEqual([
+      ['p1-changed-01', 'licence_changed'],
+      ['p1-gone-01', 'gone']
+    ]);
+    expect(calls.find((c) => c.fn === 'od_recheck_done')?.args).toMatchObject({ p_checked: 3 });
+    expect(calls.at(-1)?.fn).toBe('od_finder_finish');
   });
 });
