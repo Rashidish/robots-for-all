@@ -1,6 +1,6 @@
 // Replay links for live session recordings (live sessions spec §4b, FR-28, FR-32; LS-REC4b1).
 // The database says who may play a recording and which files it has (`live_recording_play`,
-// migration 0502, audited); the session service then signs each file's key into a link on
+// migration 0503, audited); the session service then signs each file's key into a link on
 // /live/api/replay/<link>, so a <video> or <audio> element can play it from our own domain with
 // no sign-in header. A link names one file, ends after a few hours and can't be changed: it is
 // signed with HMAC-SHA256 under the media server's secret, with its own prefix so it can never be
