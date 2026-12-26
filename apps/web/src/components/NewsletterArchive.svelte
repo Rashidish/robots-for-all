@@ -5,7 +5,7 @@
   import { safeHref, sponsorLast } from '../news/news';
   import SponsorBlock from './SponsorBlock.svelte';
   import { type Archive, archiveHref, loadArchive, monthFrom } from '../newsletter/archive';
-  import { flipbookHref } from '../newsletter/flipbook';
+  import { flipbookHref, stemBriefHref } from '../newsletter/flipbook';
 
   interface Props {
     labels: Record<string, string>;
@@ -95,6 +95,13 @@
         <a href={`${archiveHref(month, lang)}?view=booklet&issue=${String(issue.special)}`}>
           {t('newsletter_archive_booklet')}
         </a>
+        {#if issue.brief?.title}
+          ·
+          <!-- NL-49: the STEM Brief's open address, the link to share. -->
+          <a href={stemBriefHref(month, issue.special, lang)}>
+            {t('newsletter_archive_stem_brief')}
+          </a>
+        {/if}
       </p>
     </article>
   {/each}

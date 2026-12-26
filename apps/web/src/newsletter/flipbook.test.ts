@@ -8,7 +8,8 @@ import {
   flipbookHref,
   isFlipbook,
   issueFrom,
-  pdfHref
+  pdfHref,
+  stemBriefHref
 } from './flipbook';
 import { monthFrom } from './archive';
 import type { NewsBlock } from '../news/news';
@@ -116,6 +117,13 @@ describe('the STEM Brief flipbook (NL-20 to NL-26)', () => {
     expect(isFlipbook('/zu/newsletter/2026-12/flipbook/', '')).toBe(true);
     expect(isFlipbook('/newsletter-issue/', '?m=2026-12&view=flipbook')).toBe(true);
     expect(isFlipbook('/newsletter/2026-12/', '')).toBe(false);
+    // NL-49: the STEM Brief's open address opens the flipbook.
+    expect(stemBriefHref('2026-12', 0, 'en')).toBe('/stem-brief/2026-12/');
+    expect(stemBriefHref('2026-12', 2, 'zu')).toBe('/zu/stem-brief/2026-12/?issue=2');
+    expect(isFlipbook('/stem-brief/2026-12/', '')).toBe(true);
+    expect(isFlipbook('/zu/stem-brief/2026-12', '')).toBe(true);
+    expect(monthFrom('/stem-brief/2026-12/', '')).toBe('2026-12');
+    expect(monthFrom('/stem-brief/2026-13/', '')).toBeNull();
     expect(monthFrom('/newsletter/2026-12/flipbook/', '')).toBe('2026-12');
     expect(issueFrom('?issue=3')).toBe(3);
     expect(issueFrom('?issue=9')).toBe(0);

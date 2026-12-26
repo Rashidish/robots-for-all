@@ -6,6 +6,9 @@
 # NL-f: each issue's STEM Brief flipbook is the same page, which reads /flipbook/ itself.
 /newsletter/:month/flipbook/ /newsletter-issue/ 200
 /:lang/newsletter/:month/flipbook/ /:lang/newsletter-issue/ 200
+# NL-47b (NL-49): each STEM Brief published openly at /stem-brief/<month>/, the flipbook again.
+/stem-brief/:month/ /newsletter-issue/ 200
+/:lang/stem-brief/:month/ /:lang/newsletter-issue/ 200
 # The Build TB-10: each issue's flipbook is one page that reads the month itself.
 /build/:month/learners/ /build-issue/ 200
 /:lang/build/:month/learners/ /:lang/build-issue/ 200
