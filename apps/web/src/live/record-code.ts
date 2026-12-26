@@ -1,6 +1,6 @@
 // The shared code in a recording (live sessions spec §4b, FR-26; LS-REC2b). The track egress
 // can't record the data channel, so while the coach shows code the studio also hands the program
-// to the database (`live_recording_code`, migration 0482), which keeps it only while a recording
+// to the database (`live_recording_code`, migration 0491), which keeps it only while a recording
 // is open. At most one call every 2 seconds, the latest program winning; when nothing is being
 // recorded the studio waits 30 seconds before asking again (on the next change or the studio's
 // own refresh), so a session that isn't recorded costs almost nothing.
