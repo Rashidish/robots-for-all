@@ -8,6 +8,7 @@ import { aiTopicSchema, aiTopicTranslationSchema } from './aitopics/schema';
 import { electronicsSchema, electronicsTranslationSchema } from './electronics/schema';
 import { machineSchema, machineTranslationSchema } from './machines/schema';
 import { moduleSchema } from './courses/schema';
+import { openDesignSchema } from './opendesigns/schema';
 
 const lessons = defineCollection({
   loader: glob({
@@ -17,6 +18,17 @@ const lessons = defineCollection({
     generateId: ({ entry }) => entry.split('/')[0] ?? entry
   }),
   schema: lessonSchema
+});
+
+// Open designs (open designs OD-1 to OD-3): outside designs adapted as lessons in their own
+// folder, each with a source block; a missing source or a licence we can't use fails the build.
+const openDesigns = defineCollection({
+  loader: glob({
+    base: '../../content/open-designs',
+    pattern: '*/index.md',
+    generateId: ({ entry }) => entry.split('/')[0] ?? entry
+  }),
+  schema: openDesignSchema
 });
 
 // Teacher course modules (teacher PD spec §6): content/courses/modules/<id>/index.md, each written
@@ -140,6 +152,7 @@ const aiTranslations = defineCollection({
 
 export const collections = {
   lessons,
+  openDesigns,
   translations,
   machines,
   machineTranslations,

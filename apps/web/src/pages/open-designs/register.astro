@@ -1,0 +1,93 @@
+---
+// The public register of open designs (open designs OD-22): every published and withdrawn design
+// with its maker, original link, licence, date checked and what we changed; withdrawn ones say
+// why. Always on, even where the library is off; no candidates or rejected finds. Static, no
+// JavaScript. The rows come from src/opendesigns/register.ts; words are od_register_… keys.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { withdrawn } from '../../withdrawn';
+import { clashingIds, registerRows } from '../../opendesigns/register';
+
+const designs = (await getCollection('openDesigns')).map((e) => ({ ...e.data, id: e.id }));
+const clash = clashingIds(
+  designs.map((d) => d.id),
+  (await getCollection('lessons')).map((l) => l.id)
+);
+if (clash.length > 0)
+  throw new Error(
+    `Open designs use ids of our own lessons: ${clash.join(', ')} (open designs OD-1)`
+  );
+const rows = registerRows(designs, withdrawn);
+---
+
+<BaseLayout title={m.od_register_title()} description={m.od_register_intro()}>
+  <h1>{m.od_register_title()}</h1>
+  <p>{m.od_register_intro()}</p>
+  <p>{m.od_register_takedown()}</p>
+
+  {rows.length === 0 ? (
+    <p class="empty">{m.od_register_empty()}</p>
+  ) : (
+    <ul class="register">
+      {rows.map((r) => (
+        <li>
+          <h2>{r.lesson}</h2>
+          <p>
+            {r.withdrawn ? (
+              <strong>{m.od_register_withdrawn({ date: r.withdrawn.since })}</strong>
+            ) : (
+              <strong>{m.od_register_live()}</strong>
+            )}
+          </p>
+          <dl>
+            <dt>{m.od_register_original()}</dt>
+            <dd>
+              <a href={r.url} rel="noopener nofollow">
+                {r.original}
+              </a>
+            </dd>
+            <dt>{m.od_register_maker()}</dt>
+            <dd>{r.maker}</dd>
+            <dt>{m.od_register_licence()}</dt>
+            <dd>{r.licence ?? m.od_register_permission()}</dd>
+            <dt>{m.od_register_checked()}</dt>
+            <dd>{r.checkedOn}</dd>
+            <dt>{m.od_register_changes()}</dt>
+            <dd>{r.changes}</dd>
+            {r.withdrawn && (
+              <>
+                <dt>{m.od_register_why()}</dt>
+                <dd>{r.withdrawn.reason}</dd>
+              </>
+            )}
+          </dl>
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>
+
+<style>
+  .register {
+    list-style: none;
+    padding: 0;
+  }
+  .register li {
+    border-top: 1px solid var(--color-border);
+    padding-block: 0.75rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: minmax(6rem, auto) 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+</style>
