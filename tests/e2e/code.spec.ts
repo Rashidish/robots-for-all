@@ -429,10 +429,17 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     // can come before the program runs, so press again until a code arrives (a new code each time).
     await expect(async () => {
       await board(page, 1).locator('#ButtonA').click();
-      await expect.poll(() => lit(page, 2), { timeout: 5_000 }).toBeGreaterThan(0);
-    }).toPass({ timeout: 30_000 });
-    // Let the phone finish scrolling the number before its button is pressed.
-    await expect.poll(() => lit(page, 2), { timeout: 30_000 }).toBe(0);
+      await expect.poll(() => lit(page, 2), { timeout: 10_000 }).toBeGreaterThan(0);
+    }).toPass({ timeout: 40_000 });
+    // Let the phone finish scrolling before its button is pressed. A retried press makes a second
+    // code that scrolls straight after the first, and a scrolling number goes dark between its
+    // digits, so wait until the phone stays dark for 3 seconds: it then holds the newest code.
+    await expect(async () => {
+      for (let i = 0; i < 15; i += 1) {
+        expect(await lit(page, 2)).toBe(0);
+        await page.waitForTimeout(200);
+      }
+    }).toPass({ timeout: 40_000 });
     // The phone sends it back: ✔ (5 lights) the first time, ✗ (9 lights) the second.
     await board(page, 2).locator('#ButtonA').click();
     await expect.poll(() => lit(page, 1), { timeout: 30_000 }).toBe(5);
