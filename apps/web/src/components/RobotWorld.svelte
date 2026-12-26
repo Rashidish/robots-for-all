@@ -63,7 +63,7 @@
     /** Sends the world's sensor answers into the on-screen micro:bit. */
     push: (pushes: Pushes) => void;
     /** How a run ended: true when the challenge was done (lesson checks, PY-5). */
-    onfinish?: (done: boolean) => void;
+    onfinish?: (done: boolean, world: string) => void;
   }
   let { worlds, seasons, specs, labels, visible, push, onfinish }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
@@ -333,7 +333,7 @@
     saveReport(safeStorage(), report);
     keepRun();
     status = report.status === 'done' ? 'done' : 'failed';
-    onfinish?.(status === 'done');
+    onfinish?.(status === 'done', world?.id ?? worldId);
     reason = report.reason ?? null;
     score = report.score ?? null;
     announce = message();

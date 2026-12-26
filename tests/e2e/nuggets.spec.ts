@@ -1,0 +1,106 @@
+// Nuggets NG-a (docs/specs/nuggets.md NG-1 to NG-5) on a 360 px phone: the list and a Nugget's page
+// (goal, Bona's tip, the three goals), the stars kept on this phone, nothing ever locked, the
+// Nugget opened in the code editor with its three goals, and the pages working with no signal.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, waitForServiceWorker } from './fixtures';
+
+const NUGGET = '/nuggets/fix-the-turn/';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rfa-board-care-done', '1'));
+});
+
+async function fits(page: import('@playwright/test').Page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  const axe = await new AxeBuilder({ page }).include('main').analyze();
+  expect(axe.violations).toEqual([]);
+}
+
+test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => {
+  await page.goto('/nuggets/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nuggets');
+  await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
+  const links = page.getByTestId('nuggets-list').getByRole('link');
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    await expect(link).toBeEnabled();
+    await expect(link).not.toHaveAttribute('aria-disabled', 'true');
+  }
+  await fits(page);
+});
+
+test('a Nugget: its goal, Bona’s tip and three goals, with the stars from this phone', async ({
+  page
+}) => {
+  await page.goto(NUGGET);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fix the turn');
+  await expect(page.getByTestId('nugget-goal')).toContainText('turns the wrong way');
+  await expect(page.getByRole('heading', { name: "Bona's tip" })).toBeVisible();
+  await expect(page.getByTestId('nugget-goals').getByRole('listitem')).toHaveCount(3);
+  await fits(page);
+  await page.screenshot({ path: 'test-results/nugget-360.png' });
+
+  // Two goals reached on this phone: two stars, and those two goals ticked.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'rfa-nuggets',
+      JSON.stringify({
+        'fix-the-turn': {
+          tries: 2,
+          works: true,
+          short: true,
+          maps: ['follow-the-line'],
+          best: 17
+        }
+      })
+    )
+  );
+  await page.reload();
+  await expect(page.locator('[data-stars]')).toContainText('2 of 3 stars');
+  await expect(page.locator('[data-goal="works"]')).toHaveAttribute('data-done', 'true');
+  await expect(page.locator('[data-goal="everyMap"]')).toHaveAttribute('data-done', 'false');
+  // No Ask Bona on a child's Nugget page: it is not a lesson page (NG-4).
+  await expect(page.locator('.helper-panel')).toHaveCount(0);
+});
+
+test('Start opens the code editor with the Nugget’s three goals and its maps', async ({ page }) => {
+  await page.goto(NUGGET);
+  await page.getByTestId('nugget-start').click();
+  await expect(page).toHaveURL(/\/code\//);
+  const panel = page.getByTestId('nugget-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Nugget: three goals' })).toBeVisible();
+  await expect(panel.locator('[data-goal]')).toHaveCount(3);
+  await expect(panel.getByText("It's short: 18 blocks or fewer")).toBeVisible();
+  await expect(panel.getByTestId('nugget-stars')).toContainText('0 of 3 stars');
+  await expect(panel.getByTestId('nugget-map')).toHaveCount(3);
+  await expect(panel.getByRole('link', { name: 'Back to the Nugget' })).toHaveAttribute(
+    'href',
+    NUGGET
+  );
+});
+
+test('an adults’ Nugget shows done ticks, not stars (NG-3)', async ({ page }) => {
+  await page.goto('/nuggets/twisty-line/');
+  await expect(page.locator('[data-stars]')).toHaveCount(0);
+  await page.getByTestId('nugget-start').click();
+  await expect(page.getByTestId('nugget-panel')).toBeVisible();
+  await expect(page.getByTestId('nugget-stars')).toHaveCount(0);
+});
+
+test('the Nugget pages work with no signal after the first visit (NG-2)', async ({
+  page,
+  context
+}) => {
+  await page.goto('/nuggets/');
+  await waitForServiceWorker(page);
+  await page.goto(NUGGET);
+  await page.goto('/nuggets/');
+  await context.setOffline(true);
+  await page.goto(NUGGET);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fix the turn');
+  await page.goto('/nuggets/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nuggets');
+});

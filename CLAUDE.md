@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.29 (draft) · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail
+> **Version:** 1.30 (draft) · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -499,3 +499,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.27 | 2026-12-24 | Commands: `voice-make --engine` names an engine from `scripts/voice-make/engines.ts` (code and weights allow commercial use; Kokoro, Chatterbox) and `--sample` a consented adult's voice (voice VO-P1, ADR-0031) |
 | 1.28 | 2026-12-25 | Logged from the planning chat: §3 front office "Open designs library" line; §6 repo layout `content/open-designs` (spec `docs/specs/open-designs.md`). OD-a1 built: the source block and licence check, the `open_designs` switches and module (migration 0485) |
 | 1.29 | 2026-12-25 | Logged from the planning chat: §8 back office "AI drafting for proposals and content" (spec `docs/specs/growth-engine.md`) |
+| 1.30 | 2026-12-26 | Logged from the planning chat: §3 front office "Nuggets" line; §6 repo layout `content/nuggets` (spec `docs/specs/nuggets.md`). NG-a built: the Nugget format checked at build, the `/nuggets/` pages, the three goals in the code editor, the `nuggets` switch and module (migration 0509) |

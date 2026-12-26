@@ -18,3 +18,5 @@ export const moduleShown = (id: string): boolean =>
 export const competitionsShown = (): boolean => moduleShown('competitions') || __RFA_SHOW_DRAFTS__;
 /** AI Lab (AI-1, AI-3): its tab, tile and links follow its switch; the drafts preview shows them. */
 export const aiLabShown = (): boolean => moduleShown('ai_lab') || __RFA_SHOW_DRAFTS__;
+/** Nuggets (NG-50): their pages and the editor's three goals follow the switch; drafts show them. */
+export const nuggetsShown = (): boolean => moduleShown('nuggets') || __RFA_SHOW_DRAFTS__;

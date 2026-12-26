@@ -41,6 +41,7 @@ describe('site settings (back-office spec §6.7)', () => {
       access_tiers: false,
       whatsapp_code: false,
       ai_lab: false,
+      nuggets: false,
       open_designs: false
     });
   });

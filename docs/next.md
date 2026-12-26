@@ -110,7 +110,6 @@ BT-D first (owner, safety), SL-1 (supporting line, short), then the rest of CI-1
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
-- §3 front office "Nuggets and the coding adventure" line (spec `docs/specs/nuggets.md`); §6 repo layout `content/nuggets` (Nuggets, chapters).
 
 
 
@@ -1499,7 +1498,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 ### Nuggets and the coding adventure (spec `docs/specs/nuggets.md` v0.1, approved in principle 2026-12-26)
 
-- [ ] **NG-a: Nugget format and player** (NG-1 to NG-5; Lane D): `content/nuggets/<id>/nugget.json` checked at build, offline player, stars for children and ticks for adults, Bona's fixed tip, Ask Bona through the existing helper rules, never a gate.
+- [x] **NG-a: Nugget format and player** (NG-1 to NG-5; Lane D): `content/nuggets/<id>/nugget.json` checked at build, offline player, stars for children and ticks for adults, Bona's fixed tip, Ask Bona through the existing helper rules, never a gate. (2026-12-26, #NGPR)
 - [ ] **NG-b: chapter map and the Grades 3–4 chapter** (NG-10, NG-11, NG-20, NG-21; Lane D): about 15 levels, placeholder art until RaF Marketing's Mpho and Bona arrive.
 - [ ] **NG-c: Grades 5–6 and 7–9 chapters** (NG-11 to NG-13, NG-15; Lane D): typed Python, fix-it levels, error tips from a reviewed list.
 - [ ] **NG-d: where my class is stuck and impact counts** (NG-6, NG-40; Lane C).

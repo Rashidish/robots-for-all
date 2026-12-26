@@ -1,0 +1,42 @@
+// The stars on the Nugget pages (NG-3): read from this phone (NG-2) and shown next to each Nugget.
+// Nothing is locked: every Nugget opens whatever its stars (NG-5).
+import { goalsReached, readResults, starsOf } from './progress';
+
+function store(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+const results = readResults(store());
+for (const el of document.querySelectorAll<HTMLElement>('[data-nugget]')) {
+  const id = el.dataset['nugget'] ?? '';
+  const goals = {
+    world: el.dataset['world'] ?? '',
+    maps: (el.dataset['maps'] ?? '').split(' ').filter(Boolean)
+  };
+  const result = results[id];
+  if (!result) continue;
+  const reached = goalsReached(result, goals);
+  const stars = el.querySelector<HTMLElement>('[data-stars]');
+  if (stars) {
+    const n = starsOf(result, goals);
+    const words = stars.dataset['words'] ?? '{n}';
+    // Adults and teachers: a done tick once it works; children: 1–3 stars (NG-3).
+    if (stars.dataset['ticks'] === 'true') stars.textContent = reached.works ? `✓ ${words}` : '';
+    else
+      stars.textContent =
+        n > 0 ? `${'★'.repeat(n)}${'☆'.repeat(3 - n)} ${words.replace('{n}', String(n))}` : '';
+    stars.dataset['count'] = String(n);
+  }
+  for (const goal of el.querySelectorAll<HTMLElement>('[data-goal]')) {
+    const done = reached[goal.dataset['goal'] as keyof typeof reached] === true;
+    goal.dataset['done'] = String(done);
+    const mark = goal.querySelector<HTMLElement>('[data-mark]');
+    if (mark) mark.textContent = done ? '✓' : '○';
+    const said = goal.querySelector<HTMLElement>('[data-said]');
+    if (said) said.textContent = (done ? said.dataset['done'] : said.dataset['notYet']) ?? '';
+  }
+}

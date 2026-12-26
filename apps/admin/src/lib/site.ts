@@ -77,6 +77,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'AI Lab: the /ai/ tab, its home tile, lessons and blocks (AI-3; off until its trainers are in)',
   open_designs:
     'Open designs library: /open-designs/ pages, free use only and never for paying partners (OD-4, OD-5; off until the lawyer signs off; the server checks the open_designs legal switch too)',
+  nuggets:
+    'Nuggets: /nuggets/, short challenges with one goal, and their three goals in the code editor (NG-50; off until the first Nuggets are reviewed)',
   junior: 'The Junior tab for Grades R–2: /junior/, its home tile and Junior lessons (AI-3, JT-1)',
   junior_stories: 'Junior Stories: characters act out a story on a scene (MOD-g4c)',
   use_counts:
