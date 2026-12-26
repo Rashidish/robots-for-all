@@ -7,6 +7,8 @@
   // clashes and a second scoring block must be resolved, and blocks that touch children's data
   // show their fixed rules. EV-56: a preview of event day (steps, each role's screens and a dry
   // run with made-up teams); EV-59: the cart saved as one of the organisation's own templates.
+  // EV-74 (migration 0482): with &host=<organisation>, a co-host's organiser orders the services
+  // it adds, on its own bill; an item another host has switched on is shown as taken.
   import { onDestroy, onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { rand } from '../competitions/tickets';
@@ -55,6 +57,8 @@
   const client = browserClient();
 
   let id = $state('');
+  /** A co-host ordering for itself (EV-74); empty for the lead host. */
+  let host = $state('');
   let menu = $state<ServicesMenu | null>(null);
   let chosen = $state<string[]>([]);
   let pkg = $state('');
@@ -87,12 +91,17 @@
 
   const count = (v: string) => Math.max(0, Math.min(100000, Math.floor(Number(v) || 0)));
   const cart = $derived(checkCart(chosen));
+  // EV-74: what another host has switched on is on the event already, so it is never ordered
+  // again (a block it needs, say, is added by the cart and dropped here).
+  const ordered = $derived(
+    cart.items.filter((x) => !(menu?.items.some((i) => i.id === x && i.taken) ?? false))
+  );
   const blocked = $derived(
-    cart.items.filter((x) => menu?.items.some((i) => i.id === x && !i.allowed) ?? false)
+    ordered.filter((x) => menu?.items.some((i) => i.id === x && !i.allowed) ?? false)
   );
   const ready = $derived(cartReady(cart) && blocked.length === 0);
   const q = $derived(
-    menu ? currentQuote(menu, cart.items, pkg || null, count(participants), count(tickets)) : null
+    menu ? currentQuote(menu, ordered, pkg || null, count(participants), count(tickets)) : null
   );
   const name = (x: string) => t(itemKey(x));
   const day = $derived(preview(cart.items));
@@ -231,7 +240,9 @@
 
   async function load() {
     try {
-      menu = await client.rpc<ServicesMenu>('event_services_menu', { p_comp: id });
+      menu = host
+        ? await client.rpc<ServicesMenu>('cohost_services_menu', { p_comp: id, p_org: host })
+        : await client.rpc<ServicesMenu>('event_services_menu', { p_comp: id });
       const o = menu.order;
       if (o) {
         chosen = o.lines.map((l) => l.id);
@@ -274,7 +285,7 @@
 
   async function place(e: SubmitEvent) {
     e.preventDefault();
-    if (cart.items.length === 0) {
+    if (ordered.length === 0) {
       error = t('comp_svc_choose_one');
       return;
     }
@@ -283,18 +294,19 @@
     error = '';
     message = '';
     try {
+      const args = {
+        p_comp: id,
+        p: {
+          items: ordered,
+          package: pkg || null,
+          participants: count(participants),
+          tickets: count(tickets)
+        },
+        p_method: method
+      };
       const placed = await client.rpc<{ reference: string; status: string; method: string }>(
-        'place_event_services_order',
-        {
-          p_comp: id,
-          p: {
-            items: cart.items,
-            package: pkg || null,
-            participants: count(participants),
-            tickets: count(tickets)
-          },
-          p_method: method
-        }
+        host ? 'place_cohost_services_order' : 'place_event_services_order',
+        host ? { ...args, p_org: host } : args
       );
       changing = false;
       message = t('comp_svc_ordered');
@@ -312,7 +324,8 @@
     busy = true;
     error = '';
     try {
-      await client.rpc('cancel_event_services_order', { p_comp: id });
+      if (host) await client.rpc('cancel_cohost_services_order', { p_comp: id, p_org: host });
+      else await client.rpc('cancel_event_services_order', { p_comp: id });
       message = t('comp_svc_cancelled');
       await load();
     } catch (err) {
@@ -326,24 +339,30 @@
     const ref = referenceFromHash(window.location.hash);
     if (!ref) return;
     try {
-      const comp = await client.rpc<string | null>('event_services_order_event', {
-        p_reference: ref
-      });
-      if (comp) id = comp;
+      const place = await client.rpc<{ competition: string; host: string | null } | null>(
+        'event_services_order_place',
+        { p_reference: ref }
+      );
+      if (place) {
+        id = place.competition;
+        host = place.host ?? '';
+      }
     } catch {
       // Signed out or offline: the message below says so once the menu fails to load.
     }
   }
 
   onMount(async () => {
-    id = new URLSearchParams(window.location.search).get('c') ?? '';
+    const params = new URLSearchParams(window.location.search);
+    id = params.get('c') ?? '';
+    host = params.get('host') ?? '';
     if (!id) await fromHash();
     if (!id) {
       error = t('comp_tkt_not_organiser');
       return;
     }
     await load();
-    if (menu) await loadMine();
+    if (menu && !host) await loadMine();
     window.addEventListener('hashchange', load);
   });
   onDestroy(() => {
@@ -358,6 +377,11 @@
   <p class="notice" role="status">{message}</p>
 {/if}
 {#if menu && q}
+  {#if menu.host}
+    <p data-testid="services-host">
+      {t('comp_svc_host_intro')} <strong>{menu.host.name}</strong>
+    </p>
+  {/if}
   {#if !menu.priced}
     <p>{t('comp_svc_not_priced')}</p>
   {/if}
@@ -406,7 +430,7 @@
   {/if}
 
   {#if showForm}
-    {#if starters.length}
+    {#if starters.length && !host}
       <h2 id="svc-starter">{t('comp_svc_starter')}</h2>
       <div class="row">
         <label>
@@ -444,13 +468,15 @@
                   {t(itemKey(i.id))}
                 </label>
                 <span class="muted">
-                  · {!i.allowed
-                    ? t('comp_svc_not_included')
-                    : inPackage(i.id)
-                      ? t('comp_svc_in_package')
-                      : i.licence === 'included'
-                        ? t('comp_svc_in_licence')
-                        : priceText(i)}
+                  · {i.taken
+                    ? t('comp_svc_taken')
+                    : !i.allowed
+                      ? t('comp_svc_not_included')
+                      : inPackage(i.id)
+                        ? t('comp_svc_in_package')
+                        : i.licence === 'included'
+                          ? t('comp_svc_in_licence')
+                          : priceText(i)}
                 </span>
               </li>
             {/each}

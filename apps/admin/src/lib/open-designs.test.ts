@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { openDesignSchema } from '../../../web/src/opendesigns/schema';
+import {
+  designBranch,
+  designIdProblem,
+  type Find,
+  isReason,
+  LICENCES,
+  lessonFromFind,
+  shownStatus,
+  suggestDesignId,
+  waitingDesigns
+} from './open-designs';
+
+const find: Find = {
+  id: 'f1',
+  title: 'Cardboard arm: "pick and place"',
+  maker: 'A Maker',
+  url: 'https://example.org/arm',
+  licence: 'CC BY-NC-SA 4.0',
+  permission: null,
+  licence_evidence: 'Licence shown at the foot of the design page.',
+  checked_on: '2026-12-20',
+  status: 'accepted',
+  reason: null,
+  reason_note: null,
+  lesson_id: null,
+  changes: null,
+  maker_contact: null,
+  replies: null,
+  found_at: '2026-12-20T10:00:00Z'
+};
+
+const frontOf = (text: string) => {
+  const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
+  if (!m?.[1]) throw new Error('no front matter');
+  return { front: parse(m[1]) as Record<string, unknown>, body: m[2] ?? '' };
+};
+
+describe('open designs register (OD-a3a)', () => {
+  it('starts a lesson the site’s build check takes, with the source block and status draft', () => {
+    const text = lessonFromFind(find, 'p2-arm-01', 'Our micro:bit instead of an Arduino.');
+    const { front, body } = frontOf(text);
+    const r = openDesignSchema.safeParse(front);
+    expect(r.success ? null : r.error.issues).toBeNull();
+    expect(front['status']).toBe('draft');
+    expect(front['phase']).toBe(2);
+    expect(front['source']).toMatchObject({
+      title: 'Cardboard arm: "pick and place"',
+      licence: 'CC BY-NC-SA 4.0',
+      permission: null,
+      checked_on: '2026-12-20',
+      changes: 'Our micro:bit instead of an Arduino.'
+    });
+    for (const h of ['Predict', 'Run', 'Investigate', 'Modify', 'Make', 'Teacher notes'])
+      expect(body).toContain(`## ${h}`);
+  });
+
+  it('keeps a permission-only find’s permission and no licence', () => {
+    const text = lessonFromFind(
+      { ...find, licence: null, permission: 'Email from the maker, 2026-12-20' },
+      'p1-arm-01',
+      'Redrawn on our A4 template.'
+    );
+    const { front } = frontOf(text);
+    expect(openDesignSchema.safeParse(front).success).toBe(true);
+    expect(front['source']).toMatchObject({ licence: 'permission' });
+  });
+
+  it('every licence offered is one the build check takes', () => {
+    for (const licence of LICENCES) {
+      const { front } = frontOf(
+        lessonFromFind({ ...find, licence }, 'p1-arm-01', 'Redrawn on our A4 template.')
+      );
+      const r = openDesignSchema.safeParse(front);
+      expect(r.success ? null : r.error.issues, licence).toBeNull();
+    }
+  });
+
+  it('checks ids and suggests a free one', () => {
+    expect(designIdProblem('arm', new Set())).toMatch(/look like/);
+    expect(designIdProblem('j-arm-01', new Set())).toMatch(/look like/);
+    expect(designIdProblem('p1-arm-01', new Set(['p1-arm-01']))).toMatch(/already/);
+    expect(designIdProblem('p1-arm-01', new Set())).toBeNull();
+    expect(suggestDesignId(find, 2, new Set(['p2-arm-01']))).toBe('p2-arm-02');
+  });
+
+  it('shows published and withdrawn from the repository', () => {
+    const adapted = { ...find, status: 'adapted' as const, lesson_id: 'p1-arm-01' };
+    expect(shownStatus(adapted, new Set(), new Set())).toBe('adapted');
+    expect(shownStatus(adapted, new Set(['p1-arm-01']), new Set())).toBe('published');
+    expect(shownStatus(adapted, new Set(['p1-arm-01']), new Set(['p1-arm-01']))).toBe('withdrawn');
+    expect(shownStatus(find, new Set(['p1-arm-01']), new Set())).toBe('accepted');
+  });
+
+  it('finds ids waiting in open pull requests', () => {
+    const b = designBranch('p1-arm-01', new Date('2026-12-25T10:11:12Z'));
+    expect(b).toBe('admin/open-design-p1-arm-01-20261225-101112');
+    expect(waitingDesigns([b, 'admin/other'])).toEqual(new Set(['p1-arm-01']));
+    expect(isReason('safety')).toBe(true);
+    expect(isReason('toString')).toBe(false);
+  });
+});
