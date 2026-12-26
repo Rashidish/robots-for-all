@@ -179,6 +179,7 @@
               >
                 {t('comp_host_leave')}
               </button>
+              <a href={`../services/?c=${id}&host=${h.organisation}`}>{t('comp_host_services')}</a>
             {/if}
           </li>
         {/each}
