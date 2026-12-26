@@ -59,6 +59,21 @@ describe('Print wiring (EL-9)', () => {
     ]);
     expect(sheet.unpriced).toEqual([{ kind: 'battery', qty: 1 }]);
   });
+
+  it('lists the parts with no price or total while the price list is off (MOD-g4aq)', () => {
+    const names: Shop = Object.fromEntries(
+      Object.entries(shop).map(([id, s]) => [id, { name: s.name }])
+    );
+    const sheet = wiringSheet(led, names);
+    expect(sheet.priced).toBe(false);
+    expect(sheet.shopping.map((s) => [s.part, s.qty, s.zar])).toEqual([
+      ['aa-battery', 3, undefined],
+      ['battery-holder-three-aa', 1, undefined],
+      ['jumper-wire', 2, undefined]
+    ]);
+    expect(sheet.total).toEqual([0, 0]);
+    expect(wiringSheet(led, shop).priced).toBe(true);
+  });
 });
 
 function memory() {

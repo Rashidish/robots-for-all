@@ -6,16 +6,18 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCatalogue } from '../../../parts/load';
 import { localHref, m } from '../../../i18n';
 import { PRINT_PARTS } from '../../../tryit/print';
+import { moduleShown } from '../../../site';
 
 const catalogue = await getCatalogue();
 const names = m as unknown as Record<string, ((i?: Record<string, string>) => string) | undefined>;
-// The catalogue's names and prices for what a printed machine may need.
+// The catalogue's names and prices for what a printed machine may need; no prices while the price
+// list is off (modules MOD-g4aq).
+const prices = moduleShown('price_list');
 const shop = Object.fromEntries(
   PRINT_PARTS.flatMap((id) => {
     const part = catalogue.get(id);
-    return part
-      ? [[id, { name: names[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id, zar: part.zar }]]
-      : [];
+    const name = names[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id;
+    return part ? [[id, prices ? { name, zar: part.zar } : { name }]] : [];
   })
 );
 // Words with their placeholders kept, for the page's script to fill in.
@@ -90,7 +92,7 @@ const labels = Object.fromEntries(
   const labels = JSON.parse(box?.dataset['labels'] ?? '{}') as Record<string, string>;
   const shop = JSON.parse(box?.dataset['shop'] ?? '{}') as Record<
     string,
-    { name: string; zar: [number, number] }
+    { name: string; zar?: [number, number] }
   >;
   const fill = (key: string, vars: Record<string, string> = {}) => {
     let text = labels[key] ?? key;
@@ -140,15 +142,17 @@ const labels = Object.fromEntries(
       for (const need of needs) {
         const item = shop[need.part];
         const li = document.createElement('li');
-        li.textContent = `${need.qty} × ${item?.name ?? need.part}${item ? ` (${randRange(item.zar)})` : ''}`;
+        li.textContent = `${need.qty} × ${item?.name ?? need.part}${item?.zar ? ` (${randRange(item.zar)})` : ''}`;
         list?.querySelector('ul')?.append(li);
-        if (item && need.part !== 'cardboard-thick') {
+        if (item?.zar && need.part !== 'cardboard-thick') {
           lo += item.zar[0] * need.qty;
           hi += item.zar[1] * need.qty;
         }
       }
-      const total = list?.querySelector('.print-total');
-      if (total)
+      const total = list?.querySelector<HTMLElement>('.print-total');
+      // No total while the price list is off (no part has a price then).
+      if (total && !Object.values(shop).some((s) => s.zar)) total.hidden = true;
+      else if (total)
         total.textContent = (box.dataset['total'] ?? '').replace(
           '{n}',
           randRange([Math.round(lo), Math.round(hi)])

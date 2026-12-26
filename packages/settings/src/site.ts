@@ -164,6 +164,10 @@ export const FEATURES = [
   // Modules MOD-g4o (§5.8): the class kit page /kit/ (robot-parts-next §2.3), the class_kits
   // module's platform switch, on. Off, the page says so and the links to it go.
   'class_kits',
+  // Modules MOD-g4aq (§5.8): the parts catalogue's rand ranges and totals on lesson, recipe, class
+  // kit, Try it print and lab wiring pages (robot-parts-next §2.2), the price_list module's
+  // platform switch, on. Off, the parts and their stand-ins are listed with no price or total.
+  'price_list',
   // Modules MOD-g4p (§5.8): the SA-SAMS capture sheet (assessment §4.6), a sub-switch of the
   // formal assessment module, on. Off, the markbook hides it and the database gives no rows for
   // it; the record sheet stays.
@@ -268,7 +272,13 @@ export const FEATURES = [
   // of the AI helper module, on, read for the platform. Off, the helper service refuses an adult's
   // question on a lesson page (they ask from the account page); children and Common questions
   // carry on.
-  'helper_lessons'
+  'helper_lessons',
+  // Modules MOD-g4ap (§5.8): the AI judge publishing community projects by itself (project library
+  // §4b), a sub-switch of community projects, on, read for the platform, a kind and the
+  // organisation a share is credited to, after the owner's kill switch. Off, the judge is handed
+  // no share from there and an answer arriving after it was switched off publishes nothing; the
+  // shares wait, and My projects says checks are paused.
+  'project_ai_publish'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

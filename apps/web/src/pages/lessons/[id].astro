@@ -163,8 +163,10 @@ const needs = lessonNeeds(
   partName
 );
 const sums = totals(needs);
+// The price list is a module with its own site switch (modules MOD-g4aq): off, no prices or totals.
+const prices = moduleShown('price_list');
 const lineCost = (n: NeedLine) =>
-  n.part
+  prices && n.part
     ? randRange([n.part.zar[0] * n.qty, n.part.zar[1] * n.qty].map(Math.round) as [number, number])
     : null;
 // "Do Microcontroller basics first" (electronics spec EL-10), when that lesson is in this build.
@@ -430,7 +432,7 @@ import VideoGuide from '../../components/VideoGuide.astro';
         </li>
       ))}
     </ul>
-    {sums.real[1] > 0 && (
+    {prices && sums.real[1] > 0 && (
       <p class="totals">
         <strong>
           {m.lesson_parts_totals({

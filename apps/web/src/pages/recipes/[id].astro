@@ -85,8 +85,10 @@ const needs: NeedLine[] = parts.flatMap((p) => {
   return p.local ? [{ item: p.local.data.title, qty: p.qty }] : [];
 });
 const sums = totals(needs);
+// The price list is a module with its own site switch (modules MOD-g4aq): off, no prices or totals.
+const prices = moduleShown('price_list');
 const lineCost = (n: NeedLine) =>
-  n.part
+  prices && n.part
     ? randRange([n.part.zar[0] * n.qty, n.part.zar[1] * n.qty].map(Math.round) as [number, number])
     : null;
 // Kit store KS-a2: the kit link, while the store is on (or on the drafts preview).
@@ -170,7 +172,7 @@ const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
         </li>
       ))}
     </ul>
-    {sums.real[1] > 0 && (
+    {prices && sums.real[1] > 0 && (
       <p class="totals">
         <strong>{m.recipe_kit_total({ real: randRange(sums.real) })}</strong>
         {sums.unpriced > 0 && <span class="muted"> {m.lesson_parts_unpriced()}</span>}

@@ -3,15 +3,19 @@
 import { m } from '../i18n';
 import { LAB_SHOP_PARTS, type Shop } from '../lab/wiring';
 import { getCatalogue } from './load';
+import { moduleShown } from '../site';
 
 export async function labShop(): Promise<Shop> {
   const catalogue = await getCatalogue();
   const names = m as unknown as Record<string, (() => string) | undefined>;
   const shop: Shop = {};
+  // No prices while the price list is off (modules MOD-g4aq): the parts are still listed.
+  const prices = moduleShown('price_list');
   for (const id of LAB_SHOP_PARTS) {
     const part = catalogue.get(id);
     if (!part) continue;
-    shop[id] = { name: names[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id, zar: part.zar };
+    const name = names[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id;
+    shop[id] = prices ? { name, zar: part.zar } : { name };
   }
   return shop;
 }

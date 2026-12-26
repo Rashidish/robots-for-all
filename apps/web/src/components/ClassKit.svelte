@@ -22,8 +22,10 @@
     })[];
     /** Accounts are on: offer the signed-in teacher's class sizes. */
     accounts: boolean;
+    /** The price list is on (modules MOD-g4aq): off, no prices or totals. */
+    prices?: boolean;
   }
-  let { labels, lessons, parts, accounts }: Props = $props();
+  let { labels, lessons, parts, accounts, prices = true }: Props = $props();
   const t = (key: string, vars: Record<string, string | number> = {}) =>
     Object.entries(vars).reduce(
       (s, [k, v]) => s.replaceAll(`{${k}}`, String(v)),
@@ -179,7 +181,7 @@
           {#if line.substitute}
             <span class="muted"> · {t('lesson_substitute', { substitute: line.substitute })}</span>
           {/if}
-          <span class="price"> · {rand(line.cost)}</span>
+          {#if prices}<span class="price"> · {rand(line.cost)}</span>{/if}
           {#if buyOf(line.part.id).length}
             <details class="buy no-print">
               <summary>{t('buy_title')}</summary>
@@ -200,7 +202,7 @@
         </li>
       {/each}
     </ul>
-    {#if kit.real[1] > 0}
+    {#if prices && kit.real[1] > 0}
       <p class="totals">
         <strong>
           {t('lesson_parts_totals', { stand_ins: rand(kit.standIns), real: rand(kit.real) })}
@@ -236,7 +238,7 @@
         {/each}
       </ul>
     {/if}
-    <p class="muted small">{t('kit_rule')} {t('lesson_parts_unpriced')}</p>
+    <p class="muted small">{t('kit_rule')}{prices ? ` ${t('lesson_parts_unpriced')}` : ''}</p>
     <p class="no-print">
       <button type="button" class="button" onclick={() => window.print()}>{t('kit_print')}</button>
     </p>

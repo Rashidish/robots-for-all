@@ -340,6 +340,33 @@ describe('the AI judge (PL-19, PL-20, PL-22)', () => {
     ).toEqual([{ auto_publish: false, waiting: 1 }]);
   });
 
+  it('hands the judge nothing and publishes nothing while auto-publishing is off; shares wait (MOD-g4ap)', async () => {
+    const off = () =>
+      t.owner(
+        `insert into public.module_sub_values (sub, level, is_on, reason)
+         values ('community_projects.ai_publish', 'platform', false, 'Judge paused for testing')`
+      );
+    const on = () =>
+      t.owner(`delete from public.module_sub_values where sub = 'community_projects.ai_publish'`);
+    await autoOn();
+    await shareAsAdult(P1);
+    await off();
+    expect(await take()).toEqual([]);
+    await on();
+    const [run] = await take();
+    // Switched off after the share was taken: the answer publishes nothing and the share waits.
+    await off();
+    expect(await record(run?.run_id ?? '', CLEAN, 4)).toBe('judging');
+    expect(await status(P1)).toMatchObject({ status: 'judging' });
+    // The owner's kill switch is not touched.
+    expect(
+      await t.as(ROOT, `select auto_publish, waiting from public.library_settings_read()`)
+    ).toEqual([{ auto_publish: true, waiting: 1 }]);
+    await on();
+    const [again] = await take();
+    expect(await record(again?.run_id ?? '', CLEAN, 4)).toBe('published');
+  });
+
   it('records the service’s own gate reasons before any AI answer', async () => {
     await autoOn();
     await shareAsAdult();

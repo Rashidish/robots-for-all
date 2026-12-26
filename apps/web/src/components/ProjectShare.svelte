@@ -45,8 +45,19 @@
     remixing?: boolean;
     /** MOD-g4t: sharing to the library (site switch project_sharing); the server checks too. */
     sharing?: boolean;
+    /** MOD-g4ap: the AI judge publishing by itself (site switch project_ai_publish). */
+    judging?: boolean;
   }
-  let { labels, lang, lessons, parts, hints, remixing = true, sharing = true }: Props = $props();
+  let {
+    labels,
+    lang,
+    lessons,
+    parts,
+    hints,
+    remixing = true,
+    sharing = true,
+    judging = true
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
@@ -644,6 +655,9 @@
     <article class="project">
       <h3>{p.title}</h3>
       <p class={`status status-${p.status}`}>{t(`project_status_${p.status}`)}</p>
+      {#if p.status === 'judging' && !judging}
+        <p class="muted" data-testid="project-judge-paused">{t('project_judge_paused')}</p>
+      {/if}
       {#if p.reasons.length && p.status !== 'published'}
         <ul class="reasons">
           {#each p.reasons as r (r)}

@@ -80,17 +80,21 @@
       <h2>{t('lab_sheet_buy')}</h2>
       <ul>
         {#each sheet.shopping as s (s.part)}
-          <li>{s.qty} × {s.name}: {rand(s.zar)}</li>
+          <li>
+            {s.qty} × {s.name}{#if s.zar}: {rand(s.zar)}{/if}
+          </li>
         {/each}
         {#each sheet.unpriced as u (u.kind)}
-          <li>{u.qty} × {partName(u.kind)}: {t('lab_sheet_no_price')}</li>
+          <li>
+            {u.qty} × {partName(u.kind)}{#if sheet.priced}: {t('lab_sheet_no_price')}{/if}
+          </li>
         {/each}
         <li>{t('lab_sheet_breadboard')}</li>
       </ul>
-      {#if sheet.shopping.length}
+      {#if sheet.priced}
         <p><strong>{t('lab_sheet_total')}: {rand(sheet.total)}</strong></p>
+        <p>{t('lab_sheet_prices')}</p>
       {/if}
-      <p>{t('lab_sheet_prices')}</p>
       <p>{t('lab_real_safety')}</p>
     </div>
   </div>

@@ -64,7 +64,9 @@ const data = {
   labels,
   lessons: kitLessons,
   parts,
-  accounts: featureOn('accounts') || __RFA_SHOW_DRAFTS__
+  accounts: featureOn('accounts') || __RFA_SHOW_DRAFTS__,
+  // The price list is a module with its own site switch (modules MOD-g4aq): off, no prices.
+  prices: moduleShown('price_list')
 };
 ---
 

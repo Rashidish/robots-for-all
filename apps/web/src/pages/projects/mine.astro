@@ -70,6 +70,7 @@ const hints = {
       data-hints={JSON.stringify(hints)}
       data-remix={featureOn('project_remix') || __RFA_SHOW_DRAFTS__ ? 'on' : 'off'}
       data-sharing={featureOn('project_sharing') || __RFA_SHOW_DRAFTS__ ? 'on' : 'off'}
+      data-judge={featureOn('project_ai_publish') || __RFA_SHOW_DRAFTS__ ? 'on' : 'off'}
     >
       <p>{m.project_loading()}</p>
     </div>
@@ -94,7 +95,8 @@ const hints = {
             parts: json('parts'),
             hints: json('hints'),
             remixing: target.dataset['remix'] !== 'off',
-            sharing: target.dataset['sharing'] !== 'off'
+            sharing: target.dataset['sharing'] !== 'off',
+            judging: target.dataset['judge'] !== 'off'
           }
         });
       }

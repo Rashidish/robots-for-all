@@ -79,6 +79,12 @@ describe('the check (MOD-2), in the order of spec §2', () => {
     ).toBe(false);
   });
 
+  it('switches the price list off with its own site switch (MOD-g4aq)', () => {
+    const ctx = { platform: sitePlatform({ ...allOn, price_list: false }) };
+    expect(moduleOn('price_list', ctx)).toBe(false);
+    expect(moduleOn('where_to_buy', ctx)).toBe(true);
+  });
+
   it("uses the organisation's own setting, else its kind's default", () => {
     const kindOff = (d: ModuleDef, k: string) => !(d.id === 'seasons' && k === 'school');
     expect(moduleStoppedBy('seasons', { orgKind: 'school', kindDefault: kindOff })).toEqual({
