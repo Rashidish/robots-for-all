@@ -205,6 +205,19 @@ test('the organiser sets the refund rule and sees the dashboard', async ({ page 
                   door_seats: 3,
                   passes: 41,
                   arrived: 30,
+                  // EV-PAY-c3: a co-host's totals, never its buyers.
+                  cohosts: [
+                    {
+                      organisation: '66666666-6666-4666-8666-666666666666',
+                      name: 'Maker Trust',
+                      joined: true,
+                      seats: 12,
+                      money_in: 36000,
+                      refunded: 0,
+                      refunds_pending: 3000
+                    }
+                  ],
+                  host: 'Rhino League',
                   refunds: [
                     {
                       id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -239,6 +252,9 @@ test('the organiser sets the refund rule and sees the dashboard', async ({ page 
   await page.getByRole('button', { name: 'Show the dashboard' }).click();
   await expect(page.getByTestId('ticket-dashboard')).toContainText('40');
   await expect(page.getByTestId('ticket-arrived')).toContainText('30 / 41');
+  await expect(page.getByTestId('ticket-cohost-totals')).toContainText('Maker Trust');
+  await expect(page.getByTestId('ticket-cohost-totals')).toContainText('R 360');
+  await expect(page.getByTestId('ticket-dashboard-host')).toContainText('Rhino League');
   await check(page);
   const refunds = page.getByTestId('ticket-refunds-organiser');
   await refunds.getByRole('button', { name: 'Mark as paid back' }).click();
