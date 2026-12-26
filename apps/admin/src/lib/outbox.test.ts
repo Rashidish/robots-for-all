@@ -20,5 +20,6 @@ describe('the Outbox (OB-a1)', () => {
     expect(isOutboxStatus('queued')).toBe(true);
     expect(isOutboxStatus('toString')).toBe(false);
     expect(isOutboxKind('designer_note')).toBe(true);
+    expect(isOutboxKind('stem_brief_invite')).toBe(true);
   });
 });

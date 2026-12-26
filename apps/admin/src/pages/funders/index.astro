@@ -28,18 +28,27 @@ let notice = '';
 let error = '';
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
-  const { data, error: e } = await supabase.rpc('fr_add_card', {
-    p_name: String(form.get('name') ?? ''),
-    p_website: website(String(form.get('website') ?? '')) || null,
-    p_fact: String(form.get('fact') ?? ''),
-    p_source_url: website(String(form.get('source') ?? ''))
-  });
-  if (e) {
-    error = e.message;
-    Astro.response.status = 400;
+  if (form.get('action') === 'invite_all') {
+    // FR-31a: one STEM Brief invitation drafted into the Outbox per kept card that never had one.
+    const { data: n, error: e } = await supabase.rpc('fr_invite_draft_all');
+    if (e) {
+      error = e.message;
+      Astro.response.status = 400;
+    } else notice = `${Number(n ?? 0)} invitations drafted in the Outbox, for a person to send.`;
   } else {
-    notice = 'Added to the cards to check (or joined to the organisation already listed).';
-    if (typeof data === 'string') return Astro.redirect(`/funders/${data}/`, 303);
+    const { data, error: e } = await supabase.rpc('fr_add_card', {
+      p_name: String(form.get('name') ?? ''),
+      p_website: website(String(form.get('website') ?? '')) || null,
+      p_fact: String(form.get('fact') ?? ''),
+      p_source_url: website(String(form.get('source') ?? ''))
+    });
+    if (e) {
+      error = e.message;
+      Astro.response.status = 400;
+    } else {
+      notice = 'Added to the cards to check (or joined to the organisation already listed).';
+      if (typeof data === 'string') return Astro.redirect(`/funders/${data}/`, 303);
+    }
   }
 }
 
@@ -206,6 +215,17 @@ const query = (p: Record<string, string>) =>
       </table>
     </div>
   )}
+
+  <h2>STEM Brief invitations</h2>
+  <p class="muted">
+    While the newsletter_invite legal switch is on, each kept card with a business email gets one
+    standard invitation drafted in the <a href="/outbox/">Outbox</a>, never sent until a person
+    sends it. Cards kept before the switch went on are drafted here.
+  </p>
+  <form method="post">
+    <input type="hidden" name="action" value="invite_all" />
+    <button type="submit">Draft the invitations</button>
+  </form>
 
   <h2>Add one to check</h2>
   <p class="muted">

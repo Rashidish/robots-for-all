@@ -118,18 +118,19 @@ describe('the STEM Brief mailing list from the register (FR-d)', () => {
     await t.as(FUND, `select public.fr_invite_newsletter($1)`, [a.contact]);
     await t.as(FUND, `select public.fr_invite_newsletter($1)`, [b.contact]);
     await expect(t.as(FUND, `select public.fr_invite_newsletter($1)`, [a.contact])).rejects.toThrow(
-      /invited already/
+      /waiting in the Outbox/
     );
-    expect(await state(a.org)).toBe('invited');
-    // Invitations go out as invitations, not as plain confirmations.
+    // FR-31a (migration 0502): the button drafts the invitation into the Outbox; nothing is sent
+    // on its own (stem-brief-invite.test.ts covers the Outbox side).
     expect(await t.service(`select * from public.newsletter_confirm_due()`)).toEqual([]);
-    const inv = await t.service<{
-      id: string;
-      email: string;
-      token: string;
-      unsubscribe_token: string;
-    }>(`select * from public.newsletter_invite_due() order by email`);
-    expect(inv.map((i) => i.email)).toEqual(['grants@hope.example.org', 'info@bright.example.org']);
+    expect(await t.service(`select * from public.newsletter_invite_due()`)).toEqual([]);
+    const inv = await t.owner<{ token: string; unsubscribe_token: string }>(
+      `select n.confirm_token token, n.unsubscribe_token
+         from public.newsletter_subscribers n where n.organisation_id = any($1::uuid[])
+        order by n.email`,
+      [[a.org, b.org]]
+    );
+    expect(inv).toHaveLength(2);
     // Hope confirms: subscribed, and the likelihood score counts it.
     const before = await t
       .as<{ r: { likelihood: number } }>(
