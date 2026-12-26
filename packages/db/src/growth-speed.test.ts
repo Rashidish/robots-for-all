@@ -1,4 +1,4 @@
-// Growth engine GE-d (migration 0492): speed to value. Days from an organisation being set up to
+// Growth engine GE-d (migration 0493): speed to value. Days from an organisation being set up to
 // its first lesson (an answer sheet, a "taught on paper" mark or a signed-in taught count) and to
 // the first impact report sent to it; nudges for our own team when one is late (never a message to
 // the organisation); medians public only over 10 or more; and the growth view's counts.
