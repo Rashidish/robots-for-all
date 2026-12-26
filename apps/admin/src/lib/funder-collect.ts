@@ -338,10 +338,13 @@ export interface RunResult {
   problems: { label: string; status: string }[];
 }
 
-type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
+export type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
 /** Reads a URL politely: our name, no cookies or login, a timeout and a size cap. */
-async function politeGet(fetcher: Fetch, url: string): Promise<{ status: number; body: string }> {
+export async function politeGet(
+  fetcher: Fetch,
+  url: string
+): Promise<{ status: number; body: string }> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
