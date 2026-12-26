@@ -276,3 +276,66 @@ describe('the overdue rule (EV-79)', () => {
     await paidType(fresh);
   });
 });
+
+describe('paying an invoice through our payment link (EV-PAY-d3)', () => {
+  const view = async (ref: string, who = LEAD) =>
+    (
+      await one(
+        t.service<{ v: { card_ok: boolean; invoice: string | null } | null }>(
+          `select public.event_services_pay_view($1, $2) as v`,
+          [ref, who]
+        )
+      )
+    ).v;
+  const start = (ref: string, who = LEAD, pref = 'chk_0001') =>
+    t.service<{ n: number }>(
+      `select public.event_services_payment_start($1, $2, 'test', $3) as n`,
+      [ref, who, pref]
+    );
+  const result = async (pref: string, cents: number) =>
+    (
+      await one(
+        t.service<{ s: string }>(
+          `select public.event_services_payment_result('test', $1, true, $2) as s`,
+          [pref, cents]
+        )
+      )
+    ).s;
+
+  it('an open invoice is paid by card, its order with it, and marked paid by card', async () => {
+    const o = await place('invoice');
+    expect(await view(o.reference)).toMatchObject({ card_ok: true, invoice: o.invoice?.number });
+    // Only the adult who ordered or an admin of the host organisation.
+    expect(await view(o.reference, CO)).toBeNull();
+    await expect(start(o.reference, CO)).rejects.toThrow(/no such order/);
+
+    const [s] = await start(o.reference);
+    expect(s?.n).toBe(o.total_cents);
+    await expect(result('chk_0001', o.total_cents - 1)).rejects.toThrow(/does not match/);
+    expect(await result('chk_0001', o.total_cents)).toBe('paid');
+
+    expect((await menu()).order).toMatchObject({ status: 'paid', invoice: { status: 'paid' } });
+    expect((await board()).invoices[0]).toMatchObject({ paid_via: 'card', status: 'paid' });
+    expect(await audits('events.invoice_card_started')).toBe(1);
+    expect(await audits('events.invoice_paid')).toBe(1);
+    // Paid: no second card payment.
+    expect(await view(o.reference)).toMatchObject({ card_ok: false });
+    await expect(start(o.reference, LEAD, 'chk_0002')).rejects.toThrow(/not waiting/);
+  });
+
+  it('a void invoice can’t be paid by card; EFT still marks paid by EFT', async () => {
+    const first = await place('invoice');
+    const second = await place('invoice');
+    expect(await view(first.reference)).toMatchObject({ card_ok: false });
+    await expect(start(first.reference)).rejects.toThrow(/not waiting/);
+
+    // A card checkout started but never finished, then the money came in by EFT.
+    await start(second.reference, LEAD, 'chk_0003');
+    await t.as(MANAGER, `select public.mark_host_invoice_paid($1)`, [second.invoice?.number]);
+    expect(
+      (await board()).invoices.find((i) => i.number === second.invoice?.number)?.paid_via
+    ).toBe('eft');
+    // The card result arriving afterwards changes nothing.
+    expect(await result('chk_0003', second.total_cents)).toBe('paid');
+  });
+});
