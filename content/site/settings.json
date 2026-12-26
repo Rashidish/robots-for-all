@@ -89,6 +89,7 @@
     "submission_video": true,
     "helper_lessons": true,
     "project_ai_publish": true,
-    "big_screen": true
+    "big_screen": true,
+    "event_branding": true
   }
 }

@@ -95,6 +95,14 @@ describe('the check (MOD-2), in the order of spec §2', () => {
     });
   });
 
+  it("makes outside organisations' event branding a sub-switch of competitions (MOD-g4as)", () => {
+    expect(moduleDef('competitions')?.subFeatures).toContain('event_branding');
+    expect(SUB_BY_ID.get('competitions.branding')).toMatchObject({
+      module: 'competitions',
+      feature: 'event_branding'
+    });
+  });
+
   it("uses the organisation's own setting, else its kind's default", () => {
     const kindOff = (d: ModuleDef, k: string) => !(d.id === 'seasons' && k === 'school');
     expect(moduleStoppedBy('seasons', { orgKind: 'school', kindDefault: kindOff })).toEqual({

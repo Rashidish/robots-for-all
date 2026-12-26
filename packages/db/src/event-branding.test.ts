@@ -223,3 +223,65 @@ describe('how certificates print (EV-25, migration 0111)', () => {
     ).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('the branding sub-switch (MOD-g4as, migration 0508)', () => {
+  const off = (level: 'platform' | 'organisation') =>
+    t.owner(
+      `insert into public.module_sub_values (sub, level, organisation_id, is_on, reason)
+       select 'competitions.branding', $1,
+              case when $1 = 'organisation' then c.organisation_id end, false,
+              'Testing the branding switch'
+         from public.competitions c where c.id = $2`,
+      [level, comp]
+    );
+
+  it('shows the event as ours while off, keeps the pack, and shows it again once on', async () => {
+    await set(LEAD, '#00594f');
+    await off('platform');
+    expect(await pack(TEACHER)).toBeNull();
+    expect(await pack(LEAD)).toBeNull();
+    await expect(set(LEAD, '#00594f')).rejects.toThrow(/switched off/);
+    await t.owner(`delete from public.module_sub_values where sub = 'competitions.branding'`);
+    expect(await pack(LEAD)).toMatchObject({ outside_name: 'Robotics for Good', can_edit: true });
+  });
+
+  it("is read for the event's organiser", async () => {
+    await set(LEAD, '#00594f');
+    await off('organisation');
+    expect(await pack(TEACHER)).toBeNull();
+    await expect(set(LEAD, null)).rejects.toThrow(/switched off/);
+  });
+
+  it('prints certificates in our design while off', async () => {
+    await set(LEAD, '#00594f');
+    await t.owner(
+      `update public.event_templates set scoring = scoring || '{"certificates":{"design":"branding"}}'
+        where id = 'mission-day'`
+    );
+    const { id: learner } = await one(
+      t.owner<{ id: string }>(
+        `insert into public.learners (nickname, avatar, grade) values ('Bee', 'robot', 5)
+         returning id`
+      )
+    );
+    const { id: award } = await one(
+      t.owner<{ id: string }>(
+        `insert into public.competition_awards (competition_id, learner_id, place, bracket)
+         values ($1, $2, 1, '4-6') returning id`,
+        [comp, learner]
+      )
+    );
+    const design = async () =>
+      (
+        await one(
+          t.service<{ d: { design: string; branding: unknown } }>(
+            `select public.competition_certificate_design($1) as d`,
+            [award]
+          )
+        )
+      ).d;
+    expect((await design()).design).toBe('branding');
+    await off('platform');
+    expect(await design()).toMatchObject({ design: 'ours', branding: null });
+  });
+});

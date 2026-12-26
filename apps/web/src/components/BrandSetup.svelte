@@ -12,6 +12,10 @@
     readableOnWhite
   } from '../competitions/branding';
   import EventBrand from './EventBrand.svelte';
+  import { featureOn } from '../site';
+  // Modules MOD-g4as: the panel goes while outside organisations' branding is switched off (the
+  // database refuses it too, and gives no pack).
+  const brandingOn = featureOn('event_branding') || __RFA_SHOW_DRAFTS__;
 
   interface Props {
     id: string;
@@ -32,6 +36,7 @@
   let message = $state('');
 
   async function load() {
+    if (!brandingOn) return;
     pack = await client
       .rpc<Branding | null>('competition_branding_of', { p_id: id })
       .catch(() => null);
@@ -95,7 +100,7 @@
   }
 </script>
 
-{#if pack?.can_edit}
+{#if brandingOn && pack?.can_edit}
   <details>
     <summary>{t('comp_brand_title')}</summary>
     <p class="muted">{t('comp_brand_about')}</p>
