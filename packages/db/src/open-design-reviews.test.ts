@@ -1,4 +1,4 @@
-// Open designs OD-a3b (migration 0489): an open design is reviewed and build-tested like our
+// Open designs OD-a3b (migration 0495): an open design is reviewed and build-tested like our
 // lessons, with the licence, credit and our rules ticked too; its id is a lesson id.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';
@@ -58,7 +58,7 @@ beforeEach(async () => {
   );
 });
 
-describe('Open design reviews (migration 0489)', () => {
+describe('Open design reviews (migration 0495)', () => {
   it('needs the lesson ticks and the licence, credit and rules ticks to approve', async () => {
     await review(EDITOR, 'sent_for_review');
     await expect(review(REVIEWER, 'approved', LESSON_TICKS)).rejects.toThrow(/licence_checked/);

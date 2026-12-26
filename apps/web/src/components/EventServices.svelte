@@ -408,6 +408,15 @@
       {:else}
         {#if order.method === 'invoice'}
           <p>{t('comp_svc_invoice_note')}</p>
+          {#if order.invoice}
+            <p>
+              {t('comp_svc_invoice_number')}: <strong>{order.invoice.number}</strong> ·
+              {t('comp_svc_invoice_due')}: {order.invoice.due_on}
+              {#if order.invoice.overdue}
+                · <strong>{t('comp_svc_invoice_overdue')}</strong>
+              {/if}
+            </p>
+          {/if}
         {:else if order.method === 'monthly'}
           <p>{t('comp_svc_monthly_note')}</p>
         {:else if order.method === 'card'}

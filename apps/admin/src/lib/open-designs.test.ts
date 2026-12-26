@@ -143,7 +143,7 @@ describe('open designs register (OD-a3a)', () => {
 });
 
 describe('open design reviews (OD-a3b)', () => {
-  it('ticks a lesson’s checklist plus the licence, credit and rules (as migration 0489)', async () => {
+  it('ticks a lesson’s checklist plus the licence, credit and rules (as migration 0495)', async () => {
     const { CHECKLIST, OPEN_DESIGN, OPEN_DESIGN_CHECKLIST, pullsFor } = await import('./review');
     expect(OPEN_DESIGN_CHECKLIST.map((c) => c.key)).toEqual([
       ...CHECKLIST.map((c) => c.key),

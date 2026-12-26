@@ -77,6 +77,7 @@ const nav = [
   { href: '/competitions/sponsors/', label: 'Sponsors', show: canRunOfficialCompetitions(roles) },
   { href: '/competitions/tickets/', label: 'Event tickets', show: canSeeEventTickets(roles) },
   { href: '/competitions/services/', label: 'Event services', show: canSeeEventTickets(roles) },
+  { href: '/competitions/invoices/', label: 'Host invoices', show: canSeeEventTickets(roles) },
   { href: '/competitions/sample/', label: 'Sample event', show: hasRole(roles, 'super_admin') },
   { href: '/events/', label: 'Event templates', show: canBuildEventTemplates(roles) },
   {

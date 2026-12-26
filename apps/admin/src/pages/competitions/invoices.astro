@@ -1,0 +1,187 @@
+---
+// Competitions → Host invoices (event builder EV-PAY-d1, EV-79; migration 0489). Every event
+// services order a host places by invoice gets an invoice, due after the host's payment terms
+// (14 days unless the owner sets others here). Competition managers and the owner mark an invoice
+// paid when the EFT is in and record each reminder sent. While a host has an overdue invoice it
+// can't start a new paid event; its existing events keep running. Every invoice, payment, reminder
+// and change of terms is in the audit log. Foundations' monthly invoices stay on Event services.
+import Admin from '../../layouts/Admin.astro';
+import { centsToRand } from '../../lib/kits';
+import { canSeeEventTickets, hasRole } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeEventTickets(roles)) return Astro.redirect('/', 303);
+const owner = hasRole(roles, 'owner');
+
+interface Invoice {
+  number: string;
+  organisation: string | null;
+  organisation_id: string | null;
+  event: string;
+  order: string;
+  total_cents: number;
+  issued_on: string;
+  due_on: string;
+  status: 'open' | 'paid' | 'void';
+  overdue: boolean;
+  paid_via: 'eft' | 'card' | null;
+  paid_at: string | null;
+  reminders: number;
+  reminded_at: string | null;
+}
+interface Board {
+  invoices: Invoice[];
+  terms: { organisation_id: string; organisation: string; days: number }[];
+  default_days: number;
+}
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  const action = field('action');
+  let r: { error: { message: string } | null } = { error: null };
+  if (action === 'paid') {
+    r = await supabase.rpc('mark_host_invoice_paid', { p_number: field('number') });
+  } else if (action === 'reminder') {
+    r = await supabase.rpc('record_host_invoice_reminder', { p_number: field('number') });
+  } else if (action === 'terms') {
+    const remove = form.get('remove') !== null;
+    const days = Number(field('days'));
+    if (!field('org')) error = 'Choose an organisation.';
+    else if (!remove && (!/^\d{1,2}$/.test(field('days')) || days > 90))
+      error = 'Write the payment terms as 0 to 90 days.';
+    else
+      r = await supabase.rpc('set_host_payment_terms', {
+        p_org: field('org'),
+        p_days: remove ? null : days
+      });
+  }
+  if (r.error) error = r.error.message;
+  else if (!error) notice = 'Saved.';
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('host_invoices_back_office');
+const b = data as Board | null;
+const orgs = owner
+  ? ((
+      (await supabase.rpc('event_service_prices_back_office')).data as {
+        organisations: { id: string; name: string }[];
+      } | null
+    )?.organisations ?? [])
+  : [];
+const open = b?.invoices.filter((i) => i.status === 'open') ?? [];
+const closed = b?.invoices.filter((i) => i.status !== 'open') ?? [];
+---
+
+<Admin title="Host invoices">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  {b && (
+    <>
+      <p>
+        Our service fees go on the host's invoice, never into its ticket money. Every event services
+        order by invoice gets one, due {b.default_days} days after it is issued unless the host has
+        other terms below. Fixed services are prepaid: the event opens only once its services are
+        paid. While a host has an overdue invoice it can't start a new paid event; its existing
+        events keep running and refunds still work. Foundations' monthly invoices are on
+        <a href="/competitions/services/">Event services</a>.
+      </p>
+
+      <h2>Open invoices</h2>
+      {open.length === 0 ? (
+        <p>No open invoices.</p>
+      ) : (
+        <ul>
+          {open.map((i) => (
+            <li>
+              <strong>{i.number}</strong>: {i.organisation ?? 'no organisation'} · {i.event} (
+              {i.order}) · {centsToRand(i.total_cents)} · issued {i.issued_on} · due {i.due_on}
+              {i.overdue && <strong class="error"> · overdue</strong>}
+              {i.reminders > 0 && (
+                <>
+                  {' '}
+                  · {i.reminders} reminder{i.reminders === 1 ? '' : 's'}, last{' '}
+                  {i.reminded_at?.slice(0, 10)}
+                </>
+              )}
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="paid" />
+                <input type="hidden" name="number" value={i.number} />
+                <button type="submit">Money received</button>
+              </form>
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="reminder" />
+                <input type="hidden" name="number" value={i.number} />
+                <button type="submit">Reminder sent</button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Paid and void</h2>
+      {closed.length === 0 ? (
+        <p>None yet.</p>
+      ) : (
+        <ul>
+          {closed.map((i) => (
+            <li>
+              <strong>{i.number}</strong>: {i.organisation ?? 'no organisation'} · {i.event} ·{' '}
+              {centsToRand(i.total_cents)} · issued {i.issued_on} ·{' '}
+              {i.status === 'paid'
+                ? `paid ${i.paid_at?.slice(0, 10)} by ${i.paid_via === 'card' ? 'card' : 'EFT'}`
+                : 'void (order cancelled or changed)'}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Payment terms</h2>
+      {b.terms.length === 0 ? (
+        <p>Every host is on {b.default_days} days.</p>
+      ) : (
+        <ul>
+          {b.terms.map((t) => (
+            <li>
+              {t.organisation}: {t.days} days
+            </li>
+          ))}
+        </ul>
+      )}
+      {owner && (
+        <form method="post">
+          <input type="hidden" name="action" value="terms" />
+          <label>
+            Organisation
+            <select name="org" required>
+              <option value="">Choose…</option>
+              {orgs.map((o) => (
+                <option value={o.id}>{o.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Days to pay
+            <input name="days" inputmode="numeric" size="3" />
+          </label>
+          <button type="submit">Save terms</button>
+          <button type="submit" name="remove" value="1">
+            Back to {b.default_days} days
+          </button>
+        </form>
+      )}
+      <p>New terms apply to invoices issued from now on.</p>
+    </>
+  )}
+</Admin>
