@@ -228,4 +228,21 @@ describe('security headers', () => {
       }
     });
   });
+
+  // Event builder EV-75 (PCI DSS v4.0.1, SAQ A): buyers pay only on the provider's own page by
+  // redirect, so the event, ticket and shop pages keep the strict site-wide policy: no
+  // third-party scripts, no frames, forms only to our own site and payments turned off.
+  it('keeps event, ticket and store pages on the strict policy (EV-75)', () => {
+    const paths = headersFile
+      .split('\n')
+      .filter((l) => /^\S/.test(l) && !l.startsWith('#'))
+      .map((l) => l.trim());
+    for (const path of paths) {
+      expect(path).not.toMatch(/competitions|ticket|store|shop|kit/);
+    }
+    expect(csp['script-src']).toEqual(["'self'"]);
+    expect(csp['frame-src'] ?? csp['default-src']).toEqual(["'self'"]);
+    expect(csp['form-action']).toEqual(["'self'"]);
+    expect(all['permissions-policy']).toContain('payment=()');
+  });
 });
