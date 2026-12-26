@@ -156,6 +156,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     "The AI judge publishing community projects by itself (MOD-g4ap; after the owner's kill switch; off, the judge is handed no share and publishes nothing, shares wait and My projects says checks are paused)",
   big_screen:
     'The competition big screen, /competitions/screen/ (MOD-g4ar; off, the page says so and loads nothing, and the event day and staff pass links to it go; the event day, judging and results carry on)',
+  event_branding:
+    "The branding of outside organisations on their events (MOD-g4as; off, events show as ours, the organiser's Branding panel goes and certificates print in our design; a foundation's own branding carries on and nothing is deleted)",
   helper_lessons:
     "Adults asking the AI helper on lesson pages (MOD-g4am; off, the helper refuses an adult's question on a lesson page and says to ask from the account page; children and Common questions carry on)",
   school_moderation:

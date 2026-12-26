@@ -278,7 +278,7 @@ export const MODULES: readonly ModuleDef[] = [
     feature: 'competitions',
     dependsOn: ['accounts'],
     competitionSwitch: 'competitions',
-    subFeatures: ['competition_views', 'big_screen']
+    subFeatures: ['competition_views', 'big_screen', 'event_branding']
   }),
   ...(
     [
