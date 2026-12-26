@@ -1,6 +1,6 @@
 # Spec: Open designs library
 
-> **Version:** 0.2 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
+> **Version:** 0.8 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
 > **Class:** private (the finder and the adapt workflow are back office; the library pages follow the public site's rules).
 > Depends on: the Outbox (`outbox.md`), lesson format (CLAUDE.md §6), controller profiles (ADR-0030), parts catalogue, template generator, CAPS reference (caps-reference CR-5), the withdrawn list, modules (`modules.md`), outcome packages (`outcome-packages.md`), growth engine claims check (GE-5), the helper service (ADR-0018), CLAUDE.md §7 and §8.
 
@@ -54,6 +54,8 @@ Makers around the world share good cardboard robot designs under open licences. 
 | OD-19 | **Maker notes through the Outbox** (`outbox.md`): for a CC-licensed design, a courtesy note drafted automatically **after its lesson is published**, saying what we made, with links to the lesson and its register entry, the credit and licence, our promise that it is free and never sold, and how to ask for changes or a takedown (no ask for money, no tracking). For a permission-only design, a permission request **before** any adapting. A person reviews and sends each one; replies are filed in the register. |
 | OD-20 | **Recheck:** each run checks every library item's source is still up and its licence unchanged, and flags changes for a person. |
 
+*As built (OD-b1, 2026-12-26, migration 0503, private):* back office *Open designs: finder* (`/open-designs/finder/`, content editors and owners). Sources are feeds (RSS or Atom) added by a person with the site's terms page and what the terms allow (required); robots rules are kept, our own name is sent and nothing behind a login is read. *Run the finder* works only while the legal switch `open_designs_finder` (off; lawyer review §3.19) is on, once every 30 days (an owner may run it sooner); the owner sets the cost cap (sources and design pages read a run). The licence check reads the design page: it must link exactly one Creative Commons licence we may adapt, and the link is saved as evidence; NoDerivatives, CC0, no licence, "all rights reserved" or two licences are not saved. Duplicates are checked against the library's source links, the register (any status) and the run itself, with links compared without `www.`, query or trailing slash. Off-topic: no robot, mechanism or maker word (and none of the source's own keywords, if it has any). Candidates are ranked 0 to 100 (cardboard, our boards, low cost) and at most 20 are saved a run, shown first by rank on *Open designs*. No AI calls. Still to come: the run on its own every 30 days (waits for the owner's choice of a service identity, as funders register §12a), the recheck (OD-20) and the maker notes (OD-19).
+
 ### 3.4 The register
 
 | ID | Requirement |
@@ -86,6 +88,7 @@ The STEAMLabs laser-cut cardboard robot kit and the LOFI Robot face modules (bot
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8 | 2026-12-26 | OD-b1 built: the finder's sources with their terms, the caps, *Run the finder* behind `open_designs_finder` once every 30 days, the licence, duplicate and off-topic checks, at most 20 ranked candidates (migration 0503) |
 | 0.7 | 2026-12-25 | OD-a3b built: review kind `open_design` (migration 0495): the lesson checklist plus licence checked, credit right and our rules kept; build test as for lessons; Open designs: review in the back office; the CAPS picker opens open designs too (OD-11) |
 | 0.6 | 2026-12-25 | OD-a3c built: AI drafting of an accepted find behind `open_designs_ai`, with a monthly cap (migration 0488) |
 | 0.5 | 2026-12-25 | OD-a3a built: the register and adapt workflow in the back office (migration 0487); the rest of OD-a split into OD-a3b (review) and OD-a3c (AI drafting) |

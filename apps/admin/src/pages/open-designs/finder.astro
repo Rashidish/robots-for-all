@@ -1,0 +1,326 @@
+---
+// Content → Open designs: finder (open designs spec OD-15 to OD-18; OD-b1, migration 0503). The
+// sources the finder reads, each with the site's terms (OD-16); the owner's caps (OD-15); *Run the
+// finder* once every 30 days (an owner may run it sooner), behind the legal switch
+// open_designs_finder. It checks only the licence, duplicates and off-topic (OD-17) and saves at
+// most 20 ranked candidates into the register (OD-18). No AI calls.
+import Admin from '../../layouts/Admin.astro';
+import { todaySA } from '../../lib/funders';
+import { githubFromEnv } from '../../lib/github-env';
+import {
+  type FinderPlan,
+  type FinderResult,
+  normaliseUrl,
+  runFinder
+} from '../../lib/open-design-finder';
+import { canAdaptOpenDesigns, hasRole } from '../../lib/roles';
+import { OPEN_DESIGN } from '../../lib/withdraw';
+
+interface SourceRow {
+  id: string;
+  label: string;
+  url: string;
+  terms_url: string;
+  terms_note: string;
+  keywords: string[];
+  is_on: boolean;
+  last_read_at: string | null;
+  last_status: string | null;
+}
+interface RunRow {
+  id: string;
+  started_at: string;
+  finished_at: string | null;
+  sources_read: number;
+  items_seen: number;
+  pages_read: number;
+  saved: number;
+  no_licence: number;
+  duplicates: number;
+  off_topic: number;
+  cap_reached: boolean;
+}
+interface Caps {
+  sources_per_run: number;
+  pages_per_run: number;
+}
+
+const { supabase, roles } = Astro.locals;
+if (!canAdaptOpenDesigns(roles)) return Astro.redirect('/', 303);
+const owner = hasRole(roles, 'owner');
+
+const post = Astro.request.method === 'POST';
+const form = post ? await Astro.request.formData() : null;
+const field = (k: string) => String(form?.get(k) ?? '').trim();
+let error = '';
+let notice = '';
+let result: FinderResult | null = null;
+
+/** The source links of the library's designs, so the finder never brings one back. */
+async function libraryLinks(): Promise<string[]> {
+  const gh = githubFromEnv();
+  if (!gh) return [];
+  const links: string[] = [];
+  for (const id of await gh.listDirs(OPEN_DESIGN.list.folder)) {
+    const text = (await gh.readFile(OPEN_DESIGN.path(id))).text;
+    const block = /\nsource:\n((?:[ \t]+.*\n?)+)/.exec(text)?.[1] ?? '';
+    const url = /^\s+url:\s*["']?([^"'\s]+)/m.exec(block)?.[1];
+    const n = url ? normaliseUrl(url) : null;
+    if (n) links.push(n);
+  }
+  return links;
+}
+
+if (post) {
+  const action = field('action');
+  if (action === 'source') {
+    const { error: e } = await supabase.rpc('od_source_save', {
+      p_id: field('id') || null,
+      p_label: field('label'),
+      p_url: field('url'),
+      p_terms_url: field('terms_url'),
+      p_terms_note: field('terms_note'),
+      p_keywords: field('keywords')
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean),
+      p_on: form?.get('is_on') === 'on'
+    });
+    if (e) error = e.message;
+    else notice = `Source “${field('label')}” saved.`;
+  } else if (action === 'caps' && owner) {
+    const { error: e } = await supabase.rpc('od_finder_set_caps', {
+      p_sources: Number(field('sources')),
+      p_pages: Number(field('pages'))
+    });
+    if (e) error = e.message;
+    else notice = 'Caps saved.';
+  } else if (action === 'run') {
+    const { data: run, error: e } = await supabase.rpc('od_finder_start');
+    if (e) error = e.message;
+    else {
+      const rpc = async (fn: string, args: Record<string, unknown>) => {
+        const r = await supabase.rpc(fn, args);
+        if (r.error) throw new Error(r.error.message);
+        return r.data;
+      };
+      try {
+        const [{ data: caps }, { data: sources }, library] = await Promise.all([
+          supabase.rpc('od_finder_caps'),
+          supabase.rpc('od_sources'),
+          libraryLinks()
+        ]);
+        const c = caps as Caps | null;
+        const plan: FinderPlan = {
+          run: run as string,
+          sources: ((sources ?? []) as SourceRow[])
+            .filter((s) => s.is_on)
+            .slice(0, c?.sources_per_run ?? 10),
+          library,
+          pagesPerRun: c?.pages_per_run ?? 60
+        };
+        result = await runFinder(plan, rpc, fetch, todaySA());
+        notice = `The finder saved ${String(result.saved)} candidate${result.saved === 1 ? '' : 's'}.`;
+      } catch (err) {
+        error = `The run stopped: ${err instanceof Error ? err.message : 'no answer'}.`;
+      }
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data: switchOn } = await supabase.rpc('legal_switch_on', { p_key: 'open_designs_finder' });
+const { data: sourceRows, error: readError } = await supabase.rpc('od_sources');
+const { data: runRows } = await supabase.rpc('od_finder_runs');
+const { data: capRow } = await supabase.rpc('od_finder_caps');
+const sources = (sourceRows ?? []) as SourceRow[];
+const runs = (runRows ?? []) as RunRow[];
+const caps = (capRow ?? { sources_per_run: 10, pages_per_run: 60 }) as Caps;
+const day = (s: string | null) => (s ? s.slice(0, 10) : 'never');
+---
+
+<Admin title="Open designs: finder">
+  {notice && (
+    <p class="notice" role="status">
+      {notice} {result && <a href="/open-designs/">See the candidates</a>}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    The finder reads the sources below for cardboard robot designs. It checks only the licence (one
+    we may adapt, linked on the design page, saved as evidence), duplicates and off-topic. It never
+    rejects for material, controller, safety or cost: that is the adapt phase on
+    <a href="/open-designs/">Open designs</a>. At most 20 candidates a run, ranked by how close each
+    is to cardboard, our boards and low cost. No AI is used.
+  </p>
+  <p>
+    {switchOn === true
+      ? 'The finder is on (the legal switch open_designs_finder).'
+      : 'The finder is off: the legal switch open_designs_finder waits for the lawyer (lawyer review §3.19). Sources can be listed meanwhile.'}
+  </p>
+
+  <section aria-labelledby="run">
+    <h2 id="run">Run the finder</h2>
+    <p>
+      Once every 30 days{owner ? '; as an owner you may run it sooner' : ''}. Up to{' '}
+      {String(caps.sources_per_run)} sources and {String(caps.pages_per_run)} design pages a run.
+    </p>
+    <form method="post">
+      <input type="hidden" name="action" value="run" />
+      <div class="actions">
+        <button type="submit" disabled={switchOn !== true}>
+          Run the finder
+        </button>
+      </div>
+    </form>
+    {result && (
+      <ul>
+        <li>Sources read: {String(result.sources)}</li>
+        <li>Items seen: {String(result.items)}</li>
+        <li>Design pages read: {String(result.pages)}</li>
+        <li>Saved as candidates: {String(result.saved)}</li>
+        <li>No licence we may adapt: {String(result.noLicence)}</li>
+        <li>Duplicates: {String(result.duplicates)}</li>
+        <li>Off-topic: {String(result.offTopic)}</li>
+        {result.capReached && <li>The page cap was reached.</li>}
+        {result.problems.map((p) => (
+          <li>
+            {p.label}: {p.status}
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  {owner && (
+    <section aria-labelledby="caps">
+      <h2 id="caps">Caps (owner)</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="caps" />
+        <label for="sources">Sources a run (1 to 30)</label>
+        <input
+          id="sources"
+          name="sources"
+          type="number"
+          min="1"
+          max="30"
+          value={String(caps.sources_per_run)}
+          required
+        />
+        <label for="pages">Design pages read a run (1 to 200)</label>
+        <input
+          id="pages"
+          name="pages"
+          type="number"
+          min="1"
+          max="200"
+          value={String(caps.pages_per_run)}
+          required
+        />
+        <div class="actions">
+          <button type="submit">Save the caps</button>
+        </div>
+      </form>
+    </section>
+  )}
+
+  <section aria-labelledby="sources-h">
+    <h2 id="sources-h">Sources ({String(sources.length)})</h2>
+    <p>
+      Only a feed the site offers (RSS or Atom), and only where its terms allow reading it; record
+      the terms page and what they say. Robots rules are kept and nothing behind a login is read.
+    </p>
+    {sources.map((s) => (
+      <details>
+        <summary>
+          {s.label} · {s.is_on ? 'on' : 'off'} · last read {day(s.last_read_at)}
+          {s.last_status && ` (${s.last_status})`}
+        </summary>
+        <p>
+          Terms:{' '}
+          <a href={s.terms_url} rel="noopener nofollow">
+            {s.terms_url}
+          </a>
+          : {s.terms_note}
+        </p>
+        <form method="post">
+          <input type="hidden" name="action" value="source" />
+          <input type="hidden" name="id" value={s.id} />
+          <label for={`label-${s.id}`}>Name</label>
+          <input id={`label-${s.id}`} name="label" value={s.label} required />
+          <label for={`url-${s.id}`}>Feed (https)</label>
+          <input id={`url-${s.id}`} name="url" type="url" value={s.url} required />
+          <label for={`terms-${s.id}`}>The site’s terms page (https)</label>
+          <input id={`terms-${s.id}`} name="terms_url" type="url" value={s.terms_url} required />
+          <label for={`note-${s.id}`}>What the terms allow</label>
+          <input
+            id={`note-${s.id}`}
+            name="terms_note"
+            minlength="10"
+            maxlength="300"
+            value={s.terms_note}
+            required
+          />
+          <label for={`kw-${s.id}`}>Keywords, comma separated (an item needs one)</label>
+          <input id={`kw-${s.id}`} name="keywords" value={s.keywords.join(', ')} />
+          <label>
+            <input type="checkbox" name="is_on" checked={s.is_on} /> Read in runs
+          </label>
+          <div class="actions">
+            <button type="submit">Save</button>
+          </div>
+        </form>
+      </details>
+    ))}
+    <h3>Add a source</h3>
+    <p>
+      The spec names Printables, Thingiverse, Hackaday.io, Instructables, GitHub and OER Commons.
+      Add one only once its terms are checked.
+    </p>
+    <form method="post">
+      <input type="hidden" name="action" value="source" />
+      <label for="label">Name</label>
+      <input id="label" name="label" minlength="2" maxlength="80" required />
+      <label for="url">Feed (https)</label>
+      <input id="url" name="url" type="url" pattern="https://.+" maxlength="500" required />
+      <label for="terms_url">The site’s terms page (https)</label>
+      <input
+        id="terms_url"
+        name="terms_url"
+        type="url"
+        pattern="https://.+"
+        maxlength="500"
+        required
+      />
+      <label for="terms_note">What the terms allow (10 to 300 characters)</label>
+      <input id="terms_note" name="terms_note" minlength="10" maxlength="300" required />
+      <label for="keywords">Keywords, comma separated (optional; an item needs one)</label>
+      <input id="keywords" name="keywords" />
+      <label>
+        <input type="checkbox" name="is_on" checked /> Read in runs
+      </label>
+      <div class="actions">
+        <button type="submit">Add the source</button>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="runs-h">
+    <h2 id="runs-h">Runs</h2>
+    {runs.length === 0 && <p>No runs yet.</p>}
+    <ul>
+      {runs.map((r) => (
+        <li>
+          {day(r.started_at)}: {r.finished_at ? '' : 'not finished; '}
+          {String(r.saved)} saved, {String(r.no_licence)} without a licence we may adapt,{' '}
+          {String(r.duplicates)} duplicates, {String(r.off_topic)} off-topic, {String(r.pages_read)}{' '}
+          pages read{r.cap_reached ? ', cap reached' : ''}
+        </li>
+      ))}
+    </ul>
+  </section>
+</Admin>
