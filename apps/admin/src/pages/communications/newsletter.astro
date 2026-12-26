@@ -12,6 +12,8 @@
 // person edits it (migration 0139). The owner switches the sponsor slot (off at first).
 // The Build TB-k3: single alerts (a deadline, a closing entry) go by email to subscribers who
 // ticked Alerts, at most two a month; someone else approves each one (migration 0334).
+// NL-47, NL-48: the STEM Brief cover's fixed lines (the supporting line under the masthead and the
+// cover line) belong to the template, not to an issue; only an owner changes them (migration 0491).
 import Admin from '../../layouts/Admin.astro';
 import languageList from '../../../../../content/i18n/languages.json';
 import { canCommunicate, hasRole } from '../../lib/roles';
@@ -377,6 +379,17 @@ if (Astro.request.method === 'POST') {
         form.get('on') === 'yes'
           ? 'Sponsor slot on: adult editions may carry one sponsor line.'
           : 'Sponsor slot off: sponsor lines were taken out of every issue.';
+  } else if (action === 'cover') {
+    const coverLang = languages.includes(String(form.get('cover_lang')))
+      ? String(form.get('cover_lang'))
+      : 'en';
+    const { error: e } = await supabase.rpc('stem_brief_cover_set', {
+      p_lang: coverLang,
+      p_supporting: String(form.get('supporting') ?? ''),
+      p_cover: String(form.get('cover_line') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = `STEM Brief cover lines saved (${coverLang}). Every issue's cover shows them.`;
   } else if (action === 'alert_save') {
     alertTyped = {
       id: String(form.get('alert_id') ?? ''),
@@ -501,6 +514,13 @@ const alertPreview = (a: { title: string; body: string; link: string | null; dea
   alertEmail(a, site, 'your-token', alertWords);
 const { data: settingsData } = await supabase.rpc('newsletter_settings_read');
 const sponsorOn = ((settingsData ?? []) as { sponsor_slot: boolean }[])[0]?.sponsor_slot === true;
+const { data: coverData } = await supabase.rpc('stem_brief_cover_read');
+const coverRow = (
+  (coverData ?? []) as {
+    supporting_line: Record<string, string>;
+    cover_line: Record<string, string>;
+  }[]
+)[0];
 const now = new Date();
 const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 const fields = typed ?? {
@@ -904,6 +924,65 @@ const state = (r: IssueRow) =>
       </form>
     ) : (
       <p class="hint">Only the owner switches it.</p>
+    )}
+  </section>
+
+  <section aria-labelledby="cover-title">
+    <h2 id="cover-title">STEM Brief cover</h2>
+    <p>
+      Every STEM Brief cover shows the masthead, the month, the cover line and the supporting line
+      under the masthead, and nothing else (no teasers). Both lines are part of the template: no
+      issue or draft, AI or not, can change or remove them.
+    </p>
+    <dl>
+      {languages.map((code) => (
+        <>
+          <dt>{code}</dt>
+          <dd>
+            {coverRow?.cover_line[code] ?? coverRow?.cover_line.en ?? ''} ·{' '}
+            {coverRow?.supporting_line[code] ?? coverRow?.supporting_line.en ?? ''}
+            {code !== 'en' && !coverRow?.cover_line[code] && ' (English shown)'}
+          </dd>
+        </>
+      ))}
+    </dl>
+    {isOwner ? (
+      <form method="post">
+        <p>
+          <label for="cover_lang">Language</label>
+          <select id="cover_lang" name="cover_lang">
+            {languages.map((code) => (
+              <option value={code}>{code}</option>
+            ))}
+          </select>
+        </p>
+        <p>
+          <label for="cover_line">Cover line (up to 90 characters)</label>
+          <input
+            id="cover_line"
+            name="cover_line"
+            maxlength="90"
+            value={coverRow?.cover_line.en ?? ''}
+          />
+        </p>
+        <p>
+          <label for="supporting">Supporting line (up to 60 characters)</label>
+          <input
+            id="supporting"
+            name="supporting"
+            maxlength="60"
+            value={coverRow?.supporting_line.en ?? ''}
+          />
+        </p>
+        <p class="hint">
+          English is always kept. Leave a line empty in another language to show the English one.
+        </p>
+        <button type="submit" name="action" value="cover">
+          Save the cover lines
+        </button>
+      </form>
+    ) : (
+      <p class="hint">Only an owner changes the cover lines.</p>
     )}
   </section>
 </Admin>

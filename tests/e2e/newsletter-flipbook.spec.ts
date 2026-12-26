@@ -54,8 +54,16 @@ test('the STEM Brief opens as a flipbook without sign-in', async ({ page }) => {
   );
   await page.goto('/newsletter-issue/?m=2026-12&view=flipbook');
 
-  await expect(page.getByRole('heading', { name: 'STEM Brief: December 2026' })).toBeVisible();
-  await expect(page.locator('.where')).toHaveText('Page 1 of 5');
+  // NL-47, NL-48: the cover is the cover line and the supporting line, no teasers (the archive
+  // brought no cover here, as from an older copy on the phone, so the template's own words show).
+  await expect(
+    page.getByRole('heading', { name: 'STEM is poorly delivered. This can be addressed.' })
+  ).toBeVisible();
+  await expect(page.locator('[data-cover-slot="supporting"]')).toHaveText(
+    'Engineers start with cardboard'
+  );
+  await expect(page.getByRole('button', { name: 'New lessons' })).toHaveCount(0);
+  await expect(page.locator('.where')).toHaveText('Page 1 of 6');
   await expect.poll(() => counted).toEqual([{ p_month: '2026-12', p_special: 0, p_what: 'open' }]);
   const bar = page.getByRole('navigation', { name: 'Reading bar' });
   await expect(bar.getByRole('link', { name: 'Explore Robots For All' })).toHaveAttribute(
@@ -73,6 +81,11 @@ test('the STEM Brief opens as a flipbook without sign-in', async ({ page }) => {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 
+  // A tap anywhere on the cover opens the contents on page 2.
+  await page.locator('[data-cover-slot="supporting"]').click();
+  await expect(page.getByRole('heading', { name: 'STEM Brief: December 2026' })).toBeFocused();
+  await expect(page.locator('.where')).toHaveText('Page 2 of 6');
+
   // The contents jump to a section; its items link into the app.
   await page.getByRole('button', { name: 'New lessons' }).click();
   await expect(page.getByRole('heading', { name: 'New lessons' })).toBeFocused();
@@ -87,7 +100,7 @@ test('the STEM Brief opens as a flipbook without sign-in', async ({ page }) => {
     'https://example.org/festival'
   );
   await page.getByRole('button', { name: 'Previous page' }).click();
-  await expect(page.locator('.where')).toHaveText('Page 3 of 5');
+  await expect(page.locator('.where')).toHaveText('Page 4 of 6');
   await page.keyboard.press('End');
   await expect(page.getByRole('heading', { name: 'Where next?' })).toBeVisible();
   for (const [name, href] of [
@@ -114,4 +127,25 @@ test('the STEM Brief opens as a flipbook without sign-in', async ({ page }) => {
   await pdf.click();
   await expect.poll(() => counted.length).toBe(2);
   expect(counted[1]).toEqual({ p_month: '2026-12', p_special: 0, p_what: 'download' });
+});
+
+test('the STEM Brief cover shows the lines an owner set (NL-47)', async ({ page }) => {
+  await page.route('**/db/rest/v1/rpc/newsletter_archive', (route) =>
+    route.fulfill({
+      json: {
+        ...ARCHIVE,
+        cover: { supporting: 'Engineers start with cardboard', line: 'An owner’s cover line.' }
+      }
+    })
+  );
+  await page.route('**/db/rest/v1/rpc/newsletter_flipbook_count', (route) =>
+    route.fulfill({ json: true })
+  );
+  await page.goto('/newsletter-issue/?m=2026-12&view=flipbook');
+  await expect(page.getByRole('heading', { name: 'An owner’s cover line.' })).toBeVisible();
+  await expect(page.locator('[data-cover-slot="supporting"]')).toHaveText(
+    'Engineers start with cardboard'
+  );
+  await page.getByRole('button', { name: 'Open the issue' }).click();
+  await expect(page.locator('.where')).toHaveText('Page 2 of 6');
 });

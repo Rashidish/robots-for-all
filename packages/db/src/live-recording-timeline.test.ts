@@ -1,4 +1,4 @@
-// Live session recording timeline (LS-REC2b, migration 0491; live sessions spec §4b, FR-26):
+// Live session recording timeline (LS-REC2b, migration 0494; live sessions spec §4b, FR-26):
 // the shared code, and learner questions and hands as "A learner asked…", never who asked.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';

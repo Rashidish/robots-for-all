@@ -688,7 +688,7 @@ session ends. Do these once, after the media server is set up (ADR-0022, `script
      delete the bucket refuses is tried again the next hour.
    Without the service key the record button still records in the database, but nothing reaches the media
    server. The shared code and learner questions ("A learner asked…") are kept in the database with the
-   recording (migration 0491), not in the bucket.
+   recording (migration 0494), not in the bucket.
 
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.
