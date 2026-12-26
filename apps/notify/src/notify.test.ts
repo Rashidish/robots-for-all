@@ -137,6 +137,8 @@ const incoming = (message: Record<string, unknown>) => ({
   entry: [{ changes: [{ value: { messages: [{ from: '27821234567', ...message }] } }] }]
 });
 
+/** What newsletter_channel_on answers in the newsletter tests (MOD-g4an, MOD-g4ao). */
+let channel = 'true';
 describe('sending (PE-8 to PE-12)', () => {
   it('sends the weekly question as an approved template with three reply buttons', async () => {
     const { calls, deps } = fake([[due('whatsapp')]]);
@@ -581,6 +583,7 @@ describe('newsletter confirmation emails (NL-a2a)', () => {
   it('marks an email sent only once it went', async () => {
     const calls: { fn: string; body: unknown }[] = [];
     const fetch = (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/rpc/newsletter_channel_on')) return new Response(channel);
       const fn = String(url).split('/rpc/')[1] ?? '';
       calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) });
       return new Response(fn === 'newsletter_confirm_due' ? JSON.stringify([row]) : '', {
@@ -629,6 +632,7 @@ describe('newsletter on WhatsApp (NL-a2b)', () => {
   it('sends nothing until the template is set up; marks a sent one', async () => {
     const calls: { url: string; body: unknown }[] = [];
     const fetch = (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/rpc/newsletter_channel_on')) return new Response(channel);
       calls.push({ url: String(url), body: JSON.parse(String(init?.body ?? '{}')) });
       const fn = String(url).split('/rpc/')[1] ?? '';
       if (fn === 'newsletter_whatsapp_due') return new Response(JSON.stringify([row]));
@@ -693,6 +697,7 @@ describe('the newsletter by email (NL-b2)', () => {
   it('sends tests, then the batch; a bounce is recorded, "not set up" waits', async () => {
     const calls: { fn: string; body: unknown }[] = [];
     const fetch = (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/rpc/newsletter_channel_on')) return new Response(channel);
       const fn = String(url).split('/rpc/')[1] ?? '';
       calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) });
       if (fn === 'newsletter_tests_due') return new Response('[]');
@@ -716,6 +721,52 @@ describe('the newsletter by email (NL-b2)', () => {
       { p_issue: 'i1', p_subscriber: 's1', p_ok: false },
       { p_issue: 'i1', p_subscriber: 's2', p_ok: true }
     ]);
+  });
+});
+
+describe('the newsletter channels switched off (MOD-g4an, MOD-g4ao)', () => {
+  it('sends tests to staff but nothing to subscribers by email, and nothing on WhatsApp', async () => {
+    const calls: string[] = [];
+    const fetch = (async (url: string) => {
+      const fn = String(url).split('/rpc/')[1] ?? String(url);
+      calls.push(fn);
+      if (fn === 'newsletter_channel_on') return new Response('false');
+      if (fn === 'newsletter_tests_due')
+        return new Response(
+          JSON.stringify([
+            {
+              id: 't1',
+              email: 'me@example.org',
+              language: 'en',
+              month: '2026-12',
+              edition: { title: 'December news', blocks: [] }
+            }
+          ])
+        );
+      return new Response('[]');
+    }) as typeof globalThis.fetch;
+    const email = () => Promise.resolve({ ok: true as const, providerId: null });
+    channel = 'false';
+    try {
+      expect(await sendNewsletterIssues(env, { fetch, email })).toBe(1);
+      expect(calls).toEqual([
+        'newsletter_tests_due',
+        'newsletter_test_sent',
+        'newsletter_channel_on'
+      ]);
+      calls.length = 0;
+      expect(await sendNewsletterConfirmations(env, { fetch, email })).toBe(0);
+      const wa = {
+        ...env,
+        WHATSAPP_TOKEN: 'x',
+        WHATSAPP_PHONE_ID: '1',
+        WHATSAPP_NEWSLETTER_ISSUE_TEMPLATE: 'rfa_newsletter_issue'
+      };
+      expect(await sendNewsletterIssuesWhatsApp(wa, { fetch })).toBe(0);
+      expect(calls).toEqual(['newsletter_channel_on', 'newsletter_channel_on']);
+    } finally {
+      channel = 'true';
+    }
   });
 });
 
@@ -747,6 +798,7 @@ describe('single alerts by email (The Build TB-k3)', () => {
   it('records each send; a refusal that may pass ends the run', async () => {
     const calls: { fn: string; body: unknown }[] = [];
     const fetch = (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/rpc/newsletter_channel_on')) return new Response(channel);
       const fn = String(url).split('/rpc/')[1] ?? '';
       calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) });
       if (fn === 'newsletter_alert_send_due')
@@ -797,6 +849,7 @@ describe('newsletter issues on WhatsApp (NL-d3)', () => {
     const calls: { url: string; body: unknown }[] = [];
     let reply = () => new Response(JSON.stringify({ messages: [{ id: 'wamid.1' }] }));
     const fetch = (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/rpc/newsletter_channel_on')) return new Response(channel);
       calls.push({ url: String(url), body: JSON.parse(String(init?.body ?? '{}')) });
       if (String(url).endsWith('newsletter_whatsapp_send_due'))
         return new Response(JSON.stringify([row]));
@@ -878,6 +931,7 @@ describe('the STEM Brief to the register and invitations (FR-d)', () => {
   const calls: { fn: string; body: unknown }[] = [];
   const reply = (rows: Record<string, unknown[]>) =>
     (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/rpc/newsletter_channel_on')) return new Response(channel);
       const fn = String(url).split('/rpc/')[1] ?? '';
       calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) });
       return new Response(JSON.stringify(rows[fn] ?? ''), { status: 200 });
@@ -976,6 +1030,7 @@ describe('the short WhatsApp version and WhatsApp alerts (NL-15)', () => {
       deadline: '2026-12-30'
     };
     const fetch = (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/rpc/newsletter_channel_on')) return new Response(channel);
       calls.push({ url: String(url), body: JSON.parse(String(init?.body ?? '{}')) });
       if (String(url).endsWith('newsletter_alert_whatsapp_due'))
         return new Response(JSON.stringify([row]));

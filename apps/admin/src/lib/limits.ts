@@ -104,6 +104,10 @@ export const SUB_HELP: Record<string, string> = {
     'The SA-SAMS capture sheet printed from the markbook (assessment §4.6, MOD-g4p). Off for the platform, a kind or a school, its button goes and the database gives the certificate service no rows for it; the record sheet, admission numbers and marks stay.',
   'newsletter.child_edition':
     "The newsletter's child edition, read by learners on News (newsletter NL-0, MOD-g4q), read for the platform. Off, a learner's News says so and the database gives learners no issues; the adult edition and issues already written stay.",
+  'newsletter.email':
+    'The newsletter by email (newsletter NL-a2a, NL-b2, MOD-g4an), read for the platform. Off, /newsletter/ offers no email sign-up, the database takes no new email subscriber, and the notify service sends no confirmation, issue, alert or STEM Brief by email; subscribers stay (they can still unsubscribe), test sends to staff carry on, and News in the app is not touched.',
+  'newsletter.whatsapp':
+    'The newsletter on WhatsApp (newsletter NL-a2b, NL-d3, MOD-g4ao), read for the platform. Off, /newsletter/ offers no WhatsApp sign-up, the database takes no new WhatsApp subscriber, and the notify service sends no confirmation, issue or alert on WhatsApp; subscribers stay and STOP still ends a subscription at once.',
   'community_projects.sharing':
     'Sharing to the community project library (project library PL-1, MOD-g4t), read for the platform, a kind and the organisation the share is credited to. Off, My projects has no Share button and the database takes no new share or re-share; projects already shared stay, the judge carries on, and makers can still withdraw or appeal.',
   'build_together.pictures':
