@@ -408,7 +408,9 @@
       "0496": "public",
       "0497": "public",
       "0498": "public",
-      "0499": "private"
+      "0499": "private",
+      "0500": "public",
+      "0501": "private"
     }
   }
 }

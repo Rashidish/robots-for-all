@@ -1,6 +1,6 @@
 # Pilot interest page
 
-> **Version:** 0.2 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · planning chat draft, owner approved 2026-12-24
+> **Version:** 0.3 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · planning chat draft, owner approved 2026-12-24
 
 ## 1. Why
 Our films and posts end with nowhere to go. Adults who want to pilot Robots For All in 2027 (schools, clubs, foundations, event organisers) need one short page to say so.
@@ -32,10 +32,12 @@ Spam and abuse of a public form: rate limit per IP area, honeypot, length limits
 - **Back office:** *Pilot interest* (owners): each entry with *Mark contacted* (starts the 12 months again) and *Delete* (on request or spam), shown as plain text; audit entries `pilot.contacted` and `pilot.deleted` carry no details.
 - **Keeping:** the certificate service's daily job calls `forget_old_pilot_interest` (12 months after the last contact). The privacy page has a line for it.
 - **Counts:** `pilot_interest` in the nightly stats and the report builder, by kind, what they'd pilot and province.
+- **Pilot tracker** (growth engine GE-c, migration 0500): an optional *How did you hear about us?* on the form (counts only), and a stage on each entry in *Pilot interest* (new to testimonial), audited, a change counting as a contact; counts by stage and kind (`pilot_stage`) and by how they heard (`pilot_heard`); the growth view shows pilots by stage (migration 0501).
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-26 | §5: the pilot tracker (growth engine GE-c): How you heard about us, stages, counts |
 | 0.2 | 2026-12-24 | PILOT-1 built (§5): legal switch `pilot_interest`, migration 0428, back-office *Pilot interest*, area rate limit, counts |
 | 0.1 | 2026-12-24 | First draft (owner 2026-12-24, from RaF Marketing's call-to-action question) |

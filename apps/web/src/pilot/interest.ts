@@ -6,6 +6,8 @@
 export const PROVINCES = ['EC', 'FS', 'GP', 'KZN', 'LP', 'MP', 'NC', 'NW', 'WC'] as const;
 export const KINDS = ['school', 'club', 'foundation', 'event_organiser', 'other'] as const;
 export const PILOTS = ['lessons', 'events', 'both'] as const;
+/** How you heard about us (growth engine GE-9): optional, counts only, no tracking links. */
+export const HEARD = ['talk', 'event', 'linkedin', 'newsletter', 'friend', 'other'] as const;
 
 /** The version of the notice and consent tick shown with the form. */
 export const CONSENT_VERSION = '1.0';
@@ -20,6 +22,8 @@ export interface Interest {
   /** One of PROVINCES, or 'outside' with a country. */
   province: string;
   country: string;
+  /** Optional: one of HEARD, or '' when not chosen. */
+  heard?: string;
   /** The honeypot: hidden from people, so only a bot fills it. */
   website: string;
 }
@@ -41,7 +45,8 @@ export function complete(e: Interest): boolean {
     (KINDS as readonly string[]).includes(e.kind) &&
     (PILOTS as readonly string[]).includes(e.pilot) &&
     (outside || (PROVINCES as readonly string[]).includes(e.province)) &&
-    (!outside || len(e.country, 2, 60))
+    (!outside || len(e.country, 2, 60)) &&
+    (!e.heard || (HEARD as readonly string[]).includes(e.heard))
   );
 }
 
@@ -64,7 +69,8 @@ export async function sendInterest(e: Interest, post: typeof fetch = fetch): Pro
         p_province: e.province,
         p_country: e.province === 'outside' ? e.country.trim() : null,
         p_consent_version: CONSENT_VERSION,
-        p_website: e.website
+        p_website: e.website,
+        p_heard: e.heard || null
       })
     });
   } catch {
