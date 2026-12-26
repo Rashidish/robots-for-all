@@ -1,0 +1,104 @@
+---
+// Outbox → Unmatched mail (docs/specs/outbox.md OB-5b; OB-a2a, migration 0490): mail to the outbox
+// address that answers no sent email. A person with a send role attaches it to the email it is
+// about, or archives it; archived unmatched mail is deleted after 90 days. Shown as plain text;
+// links in it are never opened here.
+import Admin from '../../layouts/Admin.astro';
+import { canSeeOutbox } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeOutbox(roles)) return Astro.redirect('/', 303);
+
+interface Mail {
+  id: string;
+  from: string;
+  subject: string;
+  body: string;
+  received_at: string;
+}
+interface Sent {
+  id: string;
+  subject: string;
+  recipient: string;
+  can_send: boolean;
+}
+
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const message = String(form.get('message') ?? '');
+  if (action === 'attach') {
+    const { error: e } = await supabase.rpc('ob_message_attach', {
+      p_message: message,
+      p_item: String(form.get('item') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Attached to the email.';
+  } else if (action === 'archive') {
+    const { error: e } = await supabase.rpc('ob_message_archive', { p_message: message });
+    if (e) error = e.message;
+    else notice = 'Archived. It is deleted after 90 days.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const [{ data, error: readError }, { data: sentData }] = await Promise.all([
+  supabase.rpc('ob_unmatched'),
+  supabase.rpc('ob_list', { p_kind: null, p_status: 'sent' })
+]);
+const mails = (data ?? []) as Mail[];
+const sent = ((sentData ?? []) as Sent[]).filter((s) => s.can_send);
+---
+
+<Admin title="Unmatched mail">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/outbox/">Outbox</a>
+  </p>
+  <p>Mail to the outbox address that answers no email we sent. Attach it or archive it.</p>
+  {mails.length === 0 ? (
+    <p>Nothing waiting.</p>
+  ) : (
+    mails.map((m) => (
+      <article>
+        <h2>
+          {m.subject} · from {m.from} · {m.received_at.slice(0, 16).replace('T', ' ')}
+        </h2>
+        <pre class="mail">{m.body}</pre>
+        {sent.length > 0 && (
+          <form method="post">
+            <input type="hidden" name="action" value="attach" />
+            <input type="hidden" name="message" value={m.id} />
+            <label>
+              The email it answers
+              <select name="item" required>
+                {sent.map((s) => (
+                  <option value={s.id}>
+                    {s.subject} (to {s.recipient})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit">Attach</button>
+          </form>
+        )}
+        <form method="post">
+          <input type="hidden" name="action" value="archive" />
+          <input type="hidden" name="message" value={m.id} />
+          <button type="submit">Archive</button>
+        </form>
+      </article>
+    ))
+  )}
+</Admin>

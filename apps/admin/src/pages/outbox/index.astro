@@ -1,0 +1,135 @@
+---
+// Outbox (docs/specs/outbox.md OB-1, OB-2; OB-a1, migration 0490): every email the platform drafted
+// to an adult, with its kind, recipient, subject, what it is about, who or what drafted it and its
+// status. Drafts first, oldest first; filters by kind and status. Nothing is sent from this list:
+// a person opens an email, checks it and presses Send.
+import Admin from '../../layouts/Admin.astro';
+import {
+  aboutText,
+  DRAFTED_BY,
+  isOutboxKind,
+  isOutboxStatus,
+  OUTBOX_KINDS,
+  OUTBOX_STATUS,
+  type OutboxStatus
+} from '../../lib/outbox';
+import { canManagePeople, canSeeOutbox } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeOutbox(roles)) return Astro.redirect('/', 303);
+const isOwner = canManagePeople(roles);
+
+interface Row {
+  id: string;
+  kind: string;
+  kind_label: string;
+  recipient: string;
+  subject: string;
+  about_type: string;
+  about_label: string;
+  drafted_by: keyof typeof DRAFTED_BY;
+  flags: unknown[];
+  status: OutboxStatus;
+  created_at: string;
+  sent_at: string | null;
+  replies: number;
+}
+
+const kindParam = Astro.url.searchParams.get('kind');
+const statusParam = Astro.url.searchParams.get('status');
+const kind = isOutboxKind(kindParam) ? kindParam : null;
+const status = isOutboxStatus(statusParam) ? statusParam : null;
+
+const [{ data, error }, { data: settings }] = await Promise.all([
+  supabase.rpc('ob_list', { p_kind: kind, p_status: status }),
+  supabase.rpc('ob_settings_read')
+]);
+const rows = (data ?? []) as Row[];
+const sendingOn = Boolean((settings as { sending_on?: boolean } | null)?.sending_on);
+---
+
+<Admin title="Outbox">
+  {error && (
+    <p class="error" role="alert">
+      {error.message}
+    </p>
+  )}
+  <p>
+    Emails the platform drafted to adults: designer notes, permission requests, proposals and event
+    follow-ups. Nothing is sent on its own. A person checks each one, edits it if needed, and
+    presses Send.
+  </p>
+  <p>
+    {sendingOn
+      ? 'Sending is on.'
+      : 'Sending is off until the owner has set up the sending domain: drafts wait here.'}
+    {isOwner && (
+      <>
+        {' '}
+        <a href="/outbox/settings/">Sending addresses and roles</a>
+      </>
+    )}{' '}
+    <a href="/outbox/unmatched/">Unmatched mail</a>
+  </p>
+  <form method="get" class="filters">
+    <label>
+      Kind
+      <select name="kind">
+        <option value="">All kinds</option>
+        {Object.entries(OUTBOX_KINDS).map(([k, label]) => (
+          <option value={k} selected={k === kind}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Status
+      <select name="status">
+        <option value="">All</option>
+        {Object.entries(OUTBOX_STATUS).map(([k, label]) => (
+          <option value={k} selected={k === status}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+    <button type="submit">Show</button>
+  </form>
+  {rows.length === 0 ? (
+    <p>Nothing here.</p>
+  ) : (
+    <table>
+      <caption>Emails, drafts first, oldest first</caption>
+      <thead>
+        <tr>
+          <th scope="col">Subject</th>
+          <th scope="col">Kind</th>
+          <th scope="col">To</th>
+          <th scope="col">About</th>
+          <th scope="col">Drafted by</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <td>
+              <a href={`/outbox/item/?id=${r.id}`}>{r.subject}</a>
+              {r.flags.length > 0 && <> (flagged)</>}
+            </td>
+            <td>{r.kind_label}</td>
+            <td>{r.recipient}</td>
+            <td>{aboutText(r.about_type, r.about_label)}</td>
+            <td>{DRAFTED_BY[r.drafted_by]}</td>
+            <td>
+              {OUTBOX_STATUS[r.status]}
+              {r.sent_at && <> {r.sent_at.slice(0, 10)}</>}
+              {r.replies > 0 && <> · {r.replies === 1 ? '1 reply' : `${r.replies} replies`}</>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</Admin>

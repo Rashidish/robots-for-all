@@ -33,6 +33,11 @@ export interface Email {
   text: string;
   /** Extra headers, e.g. List-Unsubscribe on every newsletter (NL-3). */
   headers?: Record<string, string>;
+  /**
+   * The From address shown, when it isn't the configured sender (the Outbox's per-kind address,
+   * OB-3). Used only when it is on the sender's own domain; the envelope sender stays the login's.
+   */
+  from?: { address: string; name?: string };
 }
 
 /** A TCP connection as `cloudflare:sockets` gives it (a fake one in tests). */
@@ -141,6 +146,18 @@ function displayName(name: string): string {
 /** Extra headers we allow callers to set (anything else is dropped). */
 const EXTRA_HEADERS = new Set(['list-unsubscribe', 'list-unsubscribe-post', 'reply-to']);
 
+/** The From shown: the email's own when it is a valid address on the sender's domain. */
+export function shownFrom(
+  cfg: Pick<SmtpConfig, 'from' | 'fromName'>,
+  m: Pick<Email, 'from'>
+): { address: string; name: string } {
+  const domain = (cfg.from.split('@')[1] ?? '').toLowerCase();
+  const address = m.from?.address.trim().toLowerCase() ?? '';
+  if (!EMAIL_RE.test(address) || address.split('@')[1] !== domain)
+    return { address: cfg.from, name: cfg.fromName };
+  return { address, name: m.from?.name?.trim() || cfg.fromName };
+}
+
 /** The whole message as sent after DATA, ending with the lone dot. */
 export function buildMessage(
   cfg: Pick<SmtpConfig, 'from' | 'fromName'>,
@@ -149,8 +166,9 @@ export function buildMessage(
   now = new Date()
 ): string {
   const domain = cfg.from.split('@')[1];
+  const shown = shownFrom(cfg, m);
   const lines = [
-    `From: ${displayName(cfg.fromName)} <${cfg.from}>`,
+    `From: ${displayName(shown.name)} <${shown.address}>`,
     `To: <${m.to}>`,
     `Subject: ${headerWord(m.subject)}`,
     `Date: ${now.toUTCString().replace('GMT', '+0000')}`,

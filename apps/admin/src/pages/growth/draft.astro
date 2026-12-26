@@ -14,6 +14,7 @@ import {
   type DraftKind,
   type Source
 } from '../../lib/growth';
+import { emailable } from '../../lib/outbox';
 import { canSeeGrowth } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -116,6 +117,16 @@ if (Astro.request.method === 'POST') {
     });
     if (e) error = e.message;
     else notice = 'Pictures saved. Approve the post again.';
+  } else if (action === 'outbox') {
+    // Outbox (OB-a1, migration 0490): an approved proposal, letter or follow-up becomes an email
+    // in the Outbox, where a person checks it again and sends it.
+    const { data: item, error: e } = await supabase.rpc('ob_from_draft', {
+      p_draft: id,
+      p_recipient: String(form.get('recipient') ?? ''),
+      p_recipient_name: String(form.get('recipient_name') ?? '')
+    });
+    if (e) error = e.message;
+    else return Astro.redirect(`/outbox/item/?id=${String(item)}`, 303);
   } else if (action === 'remove') {
     const { error: e } = await supabase.rpc('ge_draft_remove', { p_id: id });
     if (e) error = e.message;
@@ -215,6 +226,25 @@ const chosen = new Set((draft?.pictures ?? []).map((p) => `${p.issue_id}|${p.slo
           Final text: copy it and send or post it yourself
           <textarea readonly rows="14">{final}</textarea>
         </label>
+      )}
+      {draft.status === 'approved' && emailable(draft.kind) && (
+        <form method="post" aria-labelledby="to-outbox">
+          <h2 id="to-outbox">Email it from the Outbox</h2>
+          <p>
+            It goes to the Outbox as an email, where a person checks it again and presses Send. Only
+            an adult's business or public address.
+          </p>
+          <input type="hidden" name="action" value="outbox" />
+          <label>
+            To
+            <input name="recipient" type="email" required maxlength="120" autocomplete="off" />
+          </label>
+          <label>
+            Their name or role
+            <input name="recipient_name" maxlength="120" />
+          </label>
+          <button type="submit">Put in the Outbox</button>
+        </form>
       )}
       {draft.kind === 'newsletter' && (
         <section aria-labelledby="posts">
