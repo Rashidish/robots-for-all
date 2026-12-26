@@ -1,0 +1,229 @@
+---
+// Content → Open designs → Finder (open designs spec OD-15 to OD-18, OD-20; OD-b1, migration 0499):
+// the finder runs every 30 days behind the legal switch open_designs_finder, with a cost cap per
+// run. Each source (OD-16) is read only through an official API or feed, and only once an owner
+// has recorded its terms here (a link, what they allow, the date checked) and switched it on. A
+// run saves at most 20 candidates, ranked, that pass the licence, duplicate and off-topic checks;
+// they appear at the top of Candidates on the register. Each run also rechecks every adapted
+// design's link and licence and flags changes there for a person.
+import Admin from '../../layouts/Admin.astro';
+import {
+  ACCESS_LABELS,
+  type FinderRun,
+  parseKeywords,
+  runLine,
+  type Source
+} from '../../lib/open-designs';
+import { canAdaptOpenDesigns, hasRole } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canAdaptOpenDesigns(roles)) return Astro.redirect('/', 303);
+const owner = hasRole(roles, 'owner');
+
+const post = Astro.request.method === 'POST';
+const form = post ? await Astro.request.formData() : null;
+const field = (k: string) => String(form?.get(k) ?? '').trim();
+let error = '';
+let notice = '';
+
+if (post && owner) {
+  const action = field('action');
+  if (action === 'source') {
+    const access = field('access') === 'feed' ? 'feed' : 'api';
+    const { error: e } = await supabase.rpc('od_source_set', {
+      p_id: field('source'),
+      p_access: access,
+      p_terms_url: field('terms_url'),
+      p_terms_note: field('terms_note'),
+      p_checked_on: field('checked_on') || null,
+      p_in_use: field('in_use') === 'yes'
+    });
+    if (e) error = e.message;
+    else notice = 'Source saved.';
+  } else if (action === 'settings') {
+    const { error: e } = await supabase.rpc('od_finder_settings', {
+      p_cap_cents: Math.round(Number(field('cap')) * 100),
+      p_target: Number(field('target')),
+      p_keywords: parseKeywords(field('keywords'))
+    });
+    if (e) error = e.message;
+    else notice = 'Finder settings saved.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data: statusRows, error: readError } = await supabase.rpc('od_finder_status');
+const status = (Array.isArray(statusRows) ? statusRows[0] : statusRows) as
+  | {
+      switch_on: boolean;
+      run_cap_cents: number;
+      month_target: number;
+      keywords: string[];
+      last_run: string | null;
+      next_due: string;
+      sources_in_use: number;
+    }
+  | null
+  | undefined;
+const { data: sourceRows } = await supabase.rpc('od_sources');
+const sources = (sourceRows ?? []) as Source[];
+const { data: runRows } = await supabase.rpc('od_finder_runs');
+const runs = (runRows ?? []) as FinderRun[];
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<Admin title="Open designs: finder">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Every 30 days the finder looks for cardboard designs under open licences, through each source’s
+    official API or feed. It checks only the licence, duplicates and off-topic finds; fit for
+    cardboard, our boards, safety and cost is judged when a person adapts a find. At most 20
+    candidates a run, best ranked first, are added to <a href="/open-designs/">the register</a>.
+  </p>
+  {status && (
+    <p>
+      {status.switch_on
+        ? `The finder is on (the legal switch open_designs_finder). ${String(status.sources_in_use)} source(s) in use; next run from ${status.next_due}.`
+        : 'The finder is off (the legal switch open_designs_finder, waiting for the lawyer’s sign-off on each source’s terms). No source is read.'}
+      {status.last_run && ` Last run ${status.last_run.slice(0, 10)}.`}
+    </p>
+  )}
+
+  {status && (
+    <section aria-labelledby="settings">
+      <h2 id="settings">Settings</h2>
+      <p>
+        Cost cap per run R{(status.run_cap_cents / 100).toFixed(2)}; about
+        {String(status.month_target)} adaptations a month; keywords: {status.keywords.join(', ')}.
+      </p>
+      {owner && (
+        <form method="post">
+          <input type="hidden" name="action" value="settings" />
+          <label for="cap">Cost cap per run (rand)</label>
+          <input
+            id="cap"
+            name="cap"
+            type="number"
+            min="0"
+            max="1000"
+            step="0.01"
+            value={(status.run_cap_cents / 100).toFixed(2)}
+            required
+          />
+          <label for="target">Adaptations a month (a target for reviewers)</label>
+          <input
+            id="target"
+            name="target"
+            type="number"
+            min="0"
+            max="50"
+            value={String(status.month_target)}
+            required
+          />
+          <label for="keywords">Keywords, one per line (1 to 20)</label>
+          <textarea id="keywords" name="keywords" required>{status.keywords.join('\n')}</textarea>
+          <div class="actions">
+            <button type="submit">Save the settings</button>
+          </div>
+        </form>
+      )}
+    </section>
+  )}
+
+  <section aria-labelledby="sources">
+    <h2 id="sources">Sources and their terms</h2>
+    <p>
+      A source is read only once its terms are recorded and it is switched on. Never a site whose
+      terms forbid it.
+    </p>
+    {sources.map((s) => (
+      <details>
+        <summary>
+          {s.name} · {ACCESS_LABELS[s.access]} · {s.in_use ? 'in use' : 'not in use'}
+          {s.terms_checked_on && ` · terms checked ${s.terms_checked_on}`}
+        </summary>
+        <p>
+          <a href={s.home_url} rel="noopener nofollow">
+            {s.home_url}
+          </a>
+          {s.terms_url && (
+            <>
+              {' '}
+              ·{' '}
+              <a href={s.terms_url} rel="noopener nofollow">
+                Terms
+              </a>
+            </>
+          )}
+        </p>
+        {s.terms_note && <p>What the terms allow: {s.terms_note}</p>}
+        {owner && (
+          <form method="post">
+            <input type="hidden" name="action" value="source" />
+            <input type="hidden" name="source" value={s.id} />
+            <label for={`access-${s.id}`}>How we read it</label>
+            <select id={`access-${s.id}`} name="access">
+              <option value="api" selected={s.access === 'api'}>
+                {ACCESS_LABELS.api}
+              </option>
+              <option value="feed" selected={s.access === 'feed'}>
+                {ACCESS_LABELS.feed}
+              </option>
+            </select>
+            <label for={`terms-url-${s.id}`}>Link to the terms (https)</label>
+            <input
+              id={`terms-url-${s.id}`}
+              name="terms_url"
+              type="url"
+              pattern="https://.+"
+              maxlength="500"
+              value={s.terms_url ?? ''}
+            />
+            <label for={`terms-note-${s.id}`}>What the terms allow, in a sentence or two</label>
+            <textarea
+              id={`terms-note-${s.id}`}
+              name="terms_note"
+              maxlength="500"
+            >{s.terms_note ?? ''}</textarea>
+            <label for={`checked-${s.id}`}>Date the terms were checked</label>
+            <input
+              id={`checked-${s.id}`}
+              name="checked_on"
+              type="date"
+              max={today}
+              value={s.terms_checked_on ?? ''}
+            />
+            <label>
+              <input type="checkbox" name="in_use" value="yes" checked={s.in_use} /> Use this source
+            </label>
+            <div class="actions">
+              <button type="submit">Save {s.name}</button>
+            </div>
+          </form>
+        )}
+      </details>
+    ))}
+  </section>
+
+  <section aria-labelledby="runs">
+    <h2 id="runs">Runs</h2>
+    {runs.length === 0 ? (
+      <p>No runs yet.</p>
+    ) : (
+      <ul>
+        {runs.map((r) => (
+          <li>{runLine(r)}</li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Admin>

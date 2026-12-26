@@ -38,6 +38,14 @@ export interface Find {
   maker_contact: string | null;
   replies: string | null;
   found_at: string;
+  /** Set when the finder saved it (OD-b1): its source, run, summary and rank (0 to 10). */
+  source_id?: string | null;
+  run_id?: string | null;
+  summary?: string | null;
+  rank?: number | null;
+  /** The recheck's flag (OD-20), until a person clears it. */
+  recheck?: 'gone' | 'licence_changed' | null;
+  recheck_seen?: string | null;
 }
 
 export type Shown = Find['status'] | 'published' | 'withdrawn';
@@ -242,4 +250,80 @@ export function designBranch(id: string, now: Date): string {
 export function waitingDesigns(branches: readonly string[]): Set<string> {
   const re = /^admin\/open-design-(.+)-\d{8}-\d{6}$/;
   return new Set(branches.flatMap((b) => re.exec(b)?.[1] ?? []));
+}
+
+// The finder (open designs OD-15 to OD-18, OD-20; OD-b1, migration 0499).
+
+export interface Source {
+  id: string;
+  name: string;
+  home_url: string;
+  access: 'api' | 'feed';
+  terms_url: string | null;
+  terms_note: string | null;
+  terms_checked_on: string | null;
+  in_use: boolean;
+}
+
+export interface FinderRun {
+  id: string;
+  started_at: string;
+  finished_at: string | null;
+  status: 'running' | 'done' | 'failed' | 'switched_off';
+  cap_cents: number;
+  cost_cents: number;
+  over_cap: boolean;
+  seen: number;
+  saved: number;
+  skipped_licence: number;
+  skipped_duplicate: number;
+  skipped_off_topic: number;
+  skipped_over_limit: number;
+  rechecked: number;
+  flagged: number;
+  failure: 'source' | 'cap' | 'error' | null;
+}
+
+export const ACCESS_LABELS: Record<Source['access'], string> = {
+  api: 'Official API',
+  feed: 'Official feed'
+};
+
+const rand = (cents: number) => `R${(cents / 100).toFixed(2)}`;
+
+/** One line about a run, for the back office. */
+export function runLine(r: FinderRun): string {
+  const when = r.started_at.slice(0, 10);
+  if (r.status === 'running') return `${when}: running (cap ${rand(r.cap_cents)}).`;
+  if (r.status === 'switched_off') return `${when}: stopped, the finder was switched off.`;
+  const skipped =
+    `skipped ${String(r.skipped_licence)} for the licence, ${String(r.skipped_duplicate)} ` +
+    `already known, ${String(r.skipped_off_topic)} off-topic` +
+    (r.skipped_over_limit ? `, ${String(r.skipped_over_limit)} past the 20 best` : '');
+  const cost = `${rand(r.cost_cents)} of ${rand(r.cap_cents)}${r.over_cap ? ' (over the cap)' : ''}`;
+  const recheck = `rechecked ${String(r.rechecked)}, ${String(r.flagged)} flagged`;
+  const failed = r.status === 'failed' ? ` Failed (${r.failure ?? 'error'}).` : '';
+  return `${when}: ${String(r.seen)} seen, ${String(r.saved)} saved; ${skipped}; ${recheck}; ${cost}.${failed}`;
+}
+
+export const RECHECK_LABELS: Record<NonNullable<Find['recheck']>, string> = {
+  gone: 'The original is no longer there',
+  licence_changed: 'The licence has changed'
+};
+
+/** Candidates the finder saved come first, best ranked first; a person's finds keep their order. */
+export function rankCandidates(finds: readonly Find[]): Find[] {
+  return [...finds].sort((a, b) => (b.rank ?? -1) - (a.rank ?? -1));
+}
+
+/** Keywords typed one per line or with commas, trimmed, without repeats. */
+export function parseKeywords(text: string): string[] {
+  return [
+    ...new Set(
+      text
+        .split(/[\n,]+/)
+        .map((k) => k.trim())
+        .filter((k) => k.length >= 3)
+    )
+  ];
 }

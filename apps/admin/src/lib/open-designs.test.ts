@@ -3,11 +3,15 @@ import { parse } from 'yaml';
 import { openDesignSchema } from '../../../web/src/opendesigns/schema';
 import {
   designBranch,
+  type FinderRun,
   designIdProblem,
   type Find,
   isReason,
   LICENCES,
   lessonFromFind,
+  parseKeywords,
+  rankCandidates,
+  runLine,
   shownStatus,
   suggestDesignId,
   waitingDesigns
@@ -156,5 +160,51 @@ describe('open design reviews (OD-a3b)', () => {
     const pull = { head: { ref: 'admin/open_design-p1-arm-01-20261225-101112' } };
     expect(pullsFor('open_design', [pull as never]).has('p1-arm-01')).toBe(true);
     expect(pullsFor('lesson', [pull as never]).size).toBe(0);
+  });
+});
+
+describe('the finder in the back office (OD-b1)', () => {
+  const run: FinderRun = {
+    id: 'r1',
+    started_at: '2026-12-26T10:00:00Z',
+    finished_at: '2026-12-26T10:20:00Z',
+    status: 'done',
+    cap_cents: 500,
+    cost_cents: 650,
+    over_cap: true,
+    seen: 40,
+    saved: 20,
+    skipped_licence: 9,
+    skipped_duplicate: 3,
+    skipped_off_topic: 5,
+    skipped_over_limit: 3,
+    rechecked: 2,
+    flagged: 1,
+    failure: null
+  };
+
+  it('sums up a run in one line', () => {
+    expect(runLine(run)).toBe(
+      '2026-12-26: 40 seen, 20 saved; skipped 9 for the licence, 3 already known, 5 off-topic, ' +
+        '3 past the 20 best; rechecked 2, 1 flagged; R6.50 of R5.00 (over the cap).'
+    );
+    expect(runLine({ ...run, status: 'switched_off' })).toMatch(/switched off/);
+    expect(runLine({ ...run, status: 'failed', failure: 'source' })).toMatch(/Failed \(source\)/);
+  });
+
+  it('puts the finder’s best ranked candidates first, then a person’s finds', () => {
+    const ranked = rankCandidates([
+      { ...find, id: 'person' },
+      { ...find, id: 'low', rank: 2 },
+      { ...find, id: 'high', rank: 9 }
+    ]);
+    expect(ranked.map((f) => f.id)).toEqual(['high', 'low', 'person']);
+  });
+
+  it('reads keywords one per line or with commas', () => {
+    expect(parseKeywords('cardboard robot\npaper robot, cardboard robot,\n x \n')).toEqual([
+      'cardboard robot',
+      'paper robot'
+    ]);
   });
 });

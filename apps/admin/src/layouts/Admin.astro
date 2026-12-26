@@ -56,6 +56,11 @@ const nav = [
   { href: '/electronics/', label: 'Electronics', show: canSeeLessons(roles) },
   { href: '/cyber/', label: 'Cyber', show: canSeeLessons(roles) },
   { href: '/open-designs/', label: 'Open designs', show: canAdaptOpenDesigns(roles) },
+  {
+    href: '/open-designs/finder/',
+    label: 'Open designs: finder',
+    show: canAdaptOpenDesigns(roles)
+  },
   { href: '/open-designs/review/', label: 'Open designs: review', show: canSeeLessons(roles) },
   { href: '/ai-topics/', label: 'Understand AI', show: canSeeLessons(roles) },
   { href: '/badges/', label: 'Badges', show: canSeeLessons(roles) },

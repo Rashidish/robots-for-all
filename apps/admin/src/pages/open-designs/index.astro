@@ -19,6 +19,8 @@ import {
   isReason,
   LICENCES,
   lessonFromFind,
+  rankCandidates,
+  RECHECK_LABELS,
   REASONS,
   type Shown,
   shownStatus,
@@ -109,6 +111,10 @@ if (post) {
     });
     if (e) error = why(e, 'The notes were not saved.');
     else notice = { text: 'Notes saved.' };
+  } else if (action === 'recheck_clear') {
+    const { error: e } = await supabase.rpc('od_recheck_clear', { p_id: id });
+    if (e) error = why(e, 'The flag was not cleared.');
+    else notice = { text: 'Recheck flag cleared.' };
   } else if (action === 'ask') {
     const grades = field('grades')
       .split(/[^0-9]+/)
@@ -220,6 +226,9 @@ const groups: Shown[] = [
 ];
 const byShown = new Map<Shown, Find[]>(groups.map((g) => [g, []]));
 for (const f of finds) byShown.get(shownStatus(f, published, withdrawn))?.push(f);
+// The finder's candidates, best ranked first (OD-18), then a person's finds.
+byShown.set('candidate', rankCandidates(byShown.get('candidate') ?? []));
+const flagged = finds.filter((f) => f.recheck);
 const today = new Date().toISOString().slice(0, 10);
 ---
 
@@ -242,8 +251,32 @@ const today = new Date().toISOString().slice(0, 10);
     published and withdrawn designs; candidates and can’t-adapt finds stay here. Withdraw a live
     design from <a href="/withdrawn/">Withdrawn</a>. Started lessons are reviewed and build-tested
     in
-    <a href="/open-designs/review/">Open designs: review</a>.
+    <a href="/open-designs/review/">Open designs: review</a>. The
+    <a href="/open-designs/finder/">finder</a> adds candidates every 30 days once it is switched on.
   </p>
+  {flagged.length > 0 && (
+    <section aria-labelledby="flags">
+      <h2 id="flags">Recheck flags ({String(flagged.length)})</h2>
+      <ul>
+        {flagged.map((f) => (
+          <li>
+            {f.title} · {f.lesson_id}: {RECHECK_LABELS[f.recheck ?? 'gone']}
+            {f.recheck_seen && ` (now: ${f.recheck_seen})`}.{' '}
+            <a href={f.url} rel="noopener nofollow">
+              The original
+            </a>
+            <form method="post">
+              <input type="hidden" name="find" value={f.id} />
+              <input type="hidden" name="action" value="recheck_clear" />
+              <div class="actions">
+                <button type="submit">I have looked: clear the flag</button>
+              </div>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
   <p>
     {drafting?.switch_on
       ? `AI drafting is on: ${String(drafting.month)} of ${String(drafting.month_cap)} drafts this month (R${(drafting.month_cents / 100).toFixed(2)}).`
@@ -295,7 +328,9 @@ const today = new Date().toISOString().slice(0, 10);
           <summary>
             {f.title} · {f.maker} · {f.licence ?? 'permission'}
             {f.lesson_id && ` · ${f.lesson_id}`}
+            {f.rank != null && ` · finder rank ${String(f.rank)}/10`}
           </summary>
+          {f.summary && <p>{f.summary}</p>}
           <p>
             <a href={f.url} rel="noopener nofollow">
               The original

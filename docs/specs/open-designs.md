@@ -1,6 +1,6 @@
 # Spec: Open designs library
 
-> **Version:** 0.2 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
+> **Version:** 0.7 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-25, planning chat)
 > **Class:** private (the finder and the adapt workflow are back office; the library pages follow the public site's rules).
 > Depends on: the Outbox (`outbox.md`), lesson format (CLAUDE.md §6), controller profiles (ADR-0030), parts catalogue, template generator, CAPS reference (caps-reference CR-5), the withdrawn list, modules (`modules.md`), outcome packages (`outcome-packages.md`), growth engine claims check (GE-5), the helper service (ADR-0018), CLAUDE.md §7 and §8.
 
@@ -86,6 +86,7 @@ The STEAMLabs laser-cut cardboard robot kit and the LOFI Robot face modules (bot
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7 | 2026-12-26 | OD-b1 built: the finder's database side and back office (migration 0499): the `open_designs_finder` legal switch, the six sources off until an owner records their terms, the 30-day run with its cost cap, the licence, duplicate and off-topic checks, at most 20 ranked candidates, the recheck flags, *Open designs: finder*. OD-b split: OD-b2 reads the sources (helper service), OD-b3 drafts the maker notes in the Outbox (OD-19) |
 | 0.7 | 2026-12-25 | OD-a3b built: review kind `open_design` (migration 0495): the lesson checklist plus licence checked, credit right and our rules kept; build test as for lessons; Open designs: review in the back office; the CAPS picker opens open designs too (OD-11) |
 | 0.6 | 2026-12-25 | OD-a3c built: AI drafting of an accepted find behind `open_designs_ai`, with a monthly cap (migration 0488) |
 | 0.5 | 2026-12-25 | OD-a3a built: the register and adapt workflow in the back office (migration 0487); the rest of OD-a split into OD-a3b (review) and OD-a3c (AI drafting) |
