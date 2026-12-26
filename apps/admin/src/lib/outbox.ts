@@ -16,7 +16,8 @@ export const OUTBOX_KINDS = {
   designer_note: 'Designer note',
   permission_request: 'Permission request',
   proposal: 'Proposal',
-  event_followup: 'Event follow-up'
+  event_followup: 'Event follow-up',
+  stem_brief_invite: 'STEM Brief invitation'
 } as const;
 export const isOutboxKind = (v: unknown): v is keyof typeof OUTBOX_KINDS =>
   typeof v === 'string' && Object.hasOwn(OUTBOX_KINDS, v);

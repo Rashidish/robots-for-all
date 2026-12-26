@@ -126,8 +126,10 @@ if (Astro.request.method === 'POST') {
     // Growth engine GE-5: drafts may name this organisation only with its permission.
     result = await supabase.rpc('fr_set_may_name', { p_org: id, p_on: get('on') === 'true' });
   } else if (action === 'invite') {
+    // FR-31a: the standard invitation is drafted into the Outbox, for a person to check and send.
     result = await supabase.rpc('fr_invite_newsletter', { p_contact: get('contact') });
-    notice = 'Invitation queued: it goes once, and the subscription starts only when they say yes.';
+    notice =
+      'Invitation drafted in the Outbox: a person checks and sends it, once; the subscription starts only when they say yes.';
   } else if (action === 'merge') {
     result = await supabase.rpc('fr_merge', { p_keep: id, p_drop: get('drop') });
   }
@@ -192,7 +194,12 @@ interface MailState {
   unsubscribed: boolean;
   register_on: boolean;
   invite_on: boolean;
-  contacts: { id: string; invite: 'invited' | 'declined' | 'subscribed' | null }[];
+  invited_any: boolean;
+  contacts: {
+    id: string;
+    invite: 'drafted' | 'invited' | 'declined' | 'subscribed' | null;
+    invite_item: string | null;
+  }[];
 }
 const MAIL_STATES: Record<MailState['state'], string> = {
   none: 'Not on the STEM Brief list',
@@ -218,6 +225,7 @@ const [
 const mayName = mayNameData === true;
 const mail = mailData as MailState | null;
 const invite = (c: string) => mail?.contacts.find((x) => x.id === c)?.invite ?? null;
+const inviteItem = (c: string) => mail?.contacts.find((x) => x.id === c)?.invite_item ?? '';
 const org = data as Org | null;
 const tags = ((labels as { fit_tags?: { id: string; label: string }[] } | null)?.fit_tags ??
   []) as { id: string; label: string }[];
@@ -612,11 +620,20 @@ const link = (u: string | null) => u ?? '';
               <input type="hidden" name="action" value="remove_contact" />
               <input type="hidden" name="contact" value={c.id} />
               <button type="submit">Remove</button>
-              {invite(c.id) && <span class="muted"> STEM Brief: {invite(c.id)}</span>}
+              {invite(c.id) === 'drafted' ? (
+                <span class="muted">
+                  {' '}
+                  STEM Brief: invitation waiting in the{' '}
+                  <a href={`/outbox/item/?id=${inviteItem(c.id)}`}>Outbox</a>
+                </span>
+              ) : (
+                invite(c.id) && <span class="muted"> STEM Brief: {invite(c.id)}</span>
+              )}
             </form>
             {mail?.invite_on &&
               c.email &&
               !invite(c.id) &&
+              !mail.invited_any &&
               org.card === 'kept' &&
               !mail.do_not_contact &&
               !mail.unsubscribed && (
