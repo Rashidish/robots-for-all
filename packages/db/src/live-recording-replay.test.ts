@@ -1,4 +1,4 @@
-// Live session recording replay (LS-REC4b1, migration 0500; live sessions spec §4b, FR-28,
+// Live session recording replay (LS-REC4b1, migration 0502; live sessions spec §4b, FR-28,
 // FR-32): the finished files of a copy, audio and screen first, for whoever may open it; audited.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';

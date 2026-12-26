@@ -596,7 +596,7 @@ interface PlayFile {
 
 /**
  * The replay list (FR-28, FR-32; LS-REC4b1): the database checks who may play the copy and
- * writes the audit log (`live_recording_play`, migration 0500); each finished file becomes a
+ * writes the audit log (`live_recording_play`, migration 0502); each finished file becomes a
  * replay link signed here. Keys never leave the Worker in the clear except inside a signed link.
  */
 async function replayList(request: Request, env: Env, deps: Deps): Promise<Response> {
