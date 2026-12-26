@@ -8,6 +8,7 @@ import {
   linkFromHash,
   payoutRows,
   seatChoices,
+  sellerContacts,
   transferFromHash,
   transferLink,
   rand,
@@ -205,5 +206,29 @@ describe('hostBlock (EV-PAY-c1)', () => {
     expect(hostBlock(setup, '')).toBe('link your payment account first');
     expect(hostBlock(setup, 'lead')).toBe('link your payment account first');
     expect(hostBlock({ charge_block: null }, 'co')).toBeNull();
+  });
+});
+
+describe('the seller named (EV-PAY-e2)', () => {
+  it('lists the host’s contact details, and none for Robots For All', () => {
+    expect(
+      sellerContacts({
+        robots_for_all: false,
+        name: 'League SA',
+        email: 'sales@league.example',
+        phone: null,
+        address: ' '
+      })
+    ).toEqual(['sales@league.example']);
+    expect(
+      sellerContacts({
+        robots_for_all: false,
+        name: 'Maker Trust',
+        email: 'a@b.example',
+        phone: '011 555 1234',
+        address: '1 Main Rd'
+      })
+    ).toEqual(['a@b.example', '011 555 1234', '1 Main Rd']);
+    expect(sellerContacts({ robots_for_all: true })).toEqual([]);
   });
 });

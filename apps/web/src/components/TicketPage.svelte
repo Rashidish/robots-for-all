@@ -26,6 +26,7 @@
     type TransferLink
   } from '../competitions/tickets';
   import TicketOrderMore from './TicketOrderMore.svelte';
+  import TicketSeller from './TicketSeller.svelte';
   import TransferredTicket from './TransferredTicket.svelte';
 
   interface Props {
@@ -220,7 +221,14 @@
         <p>{t('comp_tkt_reference')}: <code>{order.reference}</code></p>
         {#if order.total_cents > 0}
           <p>{t('comp_tkt_total')}: {rand(order.total_cents)}</p>
+          {#if order.total_cents > order.unit_cents * order.seats}
+            <p data-testid="ticket-fee">
+              {t('comp_tkt_price_each')}: {rand(order.unit_cents)} · {t('comp_tkt_fee_line')}:
+              {rand(order.total_cents - order.unit_cents * order.seats)}
+            </p>
+          {/if}
         {/if}
+        {#if order.seller}<p><TicketSeller seller={order.seller} {labels} /></p>{/if}
         <p data-testid="ticket-status">
           <strong>{t(`comp_tkt_status_${order.status}`)}</strong>
           {#if order.status === 'awaiting_payment' && order.expires_at}

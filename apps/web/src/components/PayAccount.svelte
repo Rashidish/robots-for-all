@@ -3,9 +3,12 @@
   // foundation's settings, its admin links its own payment account at PayFast or Paystack, so the
   // money from its events goes straight to it. The keys go to the shop service only, which keeps
   // them encrypted; this page never shows them again. The admin removes the account at any time.
+  // EV-PAY-e2 (EV-78, migration 0511): the admin also saves the seller details buyers see on its
+  // paid tickets and ticket pages; paid tickets wait for them.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import { KEY_FIELDS, linkPayAccount, type PayAccountState } from '../competitions/pay-account';
+  import { hasCardNumber } from '../security/card-numbers';
 
   interface Props {
     client: AccountClient;
@@ -21,11 +24,20 @@
   let busy = $state(false);
   let notice = $state('');
   let error = $state('');
+  let seller = $state({ name: '', email: '', phone: '', address: '' });
 
   async function load() {
     try {
       state = await client.rpc<PayAccountState>('my_pay_account', { p_org: orgId });
       if (!provider) provider = state.providers[0]?.id ?? '';
+      const s = state.seller;
+      if (s)
+        seller = {
+          name: s.name,
+          email: s.email,
+          phone: s.phone ?? '',
+          address: s.address ?? ''
+        };
     } catch {
       state = null;
     }
@@ -49,6 +61,33 @@
       await load();
     } catch (err) {
       error = `${t('account_pay_error')} ${err instanceof Error ? err.message : ''}`.trim();
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function saveSeller(e: SubmitEvent) {
+    e.preventDefault();
+    busy = true;
+    notice = '';
+    error = '';
+    if (hasCardNumber(`${seller.name} ${seller.address}`)) {
+      error = t('card_number_refused');
+      busy = false;
+      return;
+    }
+    try {
+      await client.rpc('save_seller_details', {
+        p_org: orgId,
+        p_name: seller.name,
+        p_email: seller.email,
+        p_phone: seller.phone,
+        p_address: seller.address
+      });
+      notice = t('account_pay_seller_saved');
+      await load();
+    } catch {
+      error = t('account_pay_error');
     } finally {
       busy = false;
     }
@@ -123,6 +162,34 @@
       </form>
     {:else if state.may_link}
       <p class="muted">{t('account_pay_no_providers')}</p>
+    {/if}
+    {#if state.may_link}
+      <form onsubmit={saveSeller} data-testid="seller-details">
+        <h4>{t('account_pay_seller_title')}</h4>
+        <p class="muted">{t('account_pay_seller_about')}</p>
+        {#if !state.seller}<p class="muted">{t('account_pay_seller_none')}</p>{/if}
+        <label for={`seller-${orgId}-name`}>{t('account_pay_seller_name')}</label>
+        <input
+          id={`seller-${orgId}-name`}
+          required
+          minlength="2"
+          maxlength="120"
+          bind:value={seller.name}
+        />
+        <label for={`seller-${orgId}-email`}>{t('account_pay_seller_email')}</label>
+        <input
+          id={`seller-${orgId}-email`}
+          type="email"
+          required
+          maxlength="200"
+          bind:value={seller.email}
+        />
+        <label for={`seller-${orgId}-phone`}>{t('account_pay_seller_phone')}</label>
+        <input id={`seller-${orgId}-phone`} type="tel" maxlength="20" bind:value={seller.phone} />
+        <label for={`seller-${orgId}-address`}>{t('account_pay_seller_address')}</label>
+        <input id={`seller-${orgId}-address`} maxlength="200" bind:value={seller.address} />
+        <button type="submit" disabled={busy}>{t('account_pay_seller_save')}</button>
+      </form>
     {/if}
     {#if notice}<p role="status">{notice}</p>{/if}
     {#if error}<p role="alert" class="error">{error}</p>{/if}

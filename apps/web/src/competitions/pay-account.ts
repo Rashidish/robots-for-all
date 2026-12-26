@@ -13,6 +13,14 @@ export interface PayAccountState {
     on: boolean;
   } | null;
   providers: { id: string; name: string }[];
+  /** The seller details buyers see (EV-PAY-e2, migration 0511); null until saved. */
+  seller?: {
+    name: string;
+    email: string;
+    phone: string | null;
+    address: string | null;
+    saved_at: string;
+  } | null;
 }
 
 export interface KeyField {

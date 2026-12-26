@@ -27,6 +27,28 @@ export interface TicketType {
   follow?: boolean;
   /** The co-host it belongs to, null for the lead host (EV-PAY-c1, migration 0472). */
   host?: string | null;
+  /** Who sells a paid ticket (EV-PAY-e2, migration 0511). */
+  seller?: TicketSeller;
+}
+
+/**
+ * The seller of a paid ticket (EV-78): the host that takes the money, or Robots For All on our own
+ * events. Robots For All is always the platform.
+ */
+export interface TicketSeller {
+  robots_for_all: boolean;
+  name?: string;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+}
+
+/** The seller's contact details, in the order they are shown; empty for Robots For All. */
+export function sellerContacts(seller: TicketSeller): string[] {
+  if (seller.robots_for_all) return [];
+  return [seller.email, seller.phone, seller.address].filter(
+    (x): x is string => typeof x === 'string' && x.trim() !== ''
+  );
 }
 
 /** A host a ticket type can belong to, and why it can't charge (null: it can). */
@@ -90,6 +112,8 @@ export interface TicketOrder {
   refund_rule?: RefundRule;
   refund_days?: number | null;
   refunds?: TicketRefund[];
+  /** A paid order's seller (EV-PAY-e2, migration 0511); null for free orders. */
+  seller?: TicketSeller | null;
 }
 
 export type RefundRule = 'none' | 'until_days' | 'before_start';

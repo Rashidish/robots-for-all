@@ -13,7 +13,12 @@ const open = competitionsShown();
 const keepPlaceholders = new Proxy({}, { get: (_, key) => `{${String(key)}}` });
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('comp_') || key.startsWith('learner_my_event_'))
+    .filter(
+      ([key]) =>
+        key.startsWith('comp_') ||
+        key === 'card_number_refused' ||
+        key.startsWith('learner_my_event_')
+    )
     .map(([key, message]) => [key, (message as (i: unknown) => string)(keepPlaceholders)])
 );
 // EV-VA-c (EV-96): Read aloud on the cards, when the voice module and its events switch are on.
