@@ -6,10 +6,19 @@
   // (Explore Robots For All, Download PDF, Back to the STEM Brief) can hide and comes back on a
   // tap. Items link to the real app pages; the last page has three doors. Opens and downloads are
   // counted anonymously; the issue is kept on the phone by the archive for reading offline.
+  // NL-47, NL-48: the cover is the masthead, the month, the cover line and the supporting line
+  // (the template's, set by an owner; never an issue's), with no teasers, and the whole cover
+  // opens the next page. The contents come on page 2.
   import { onMount, tick } from 'svelte';
   import { safeHref } from '../news/news';
   import SponsorBlock from './SponsorBlock.svelte';
-  import { type ArchiveIssue, archiveHref, loadArchive, monthFrom } from '../newsletter/archive';
+  import {
+    type ArchiveIssue,
+    type Cover,
+    archiveHref,
+    loadArchive,
+    monthFrom
+  } from '../newsletter/archive';
   import {
     type FlipPage,
     countFlip,
@@ -31,6 +40,7 @@
 
   let month = $state<string | null>(null);
   let issue = $state<ArchiveIssue | null>(null);
+  let cover = $state<Cover | null>(null);
   let status = $state<'loading' | 'ready' | 'missing'>('loading');
   let offline = $state(false);
   let at = $state(0);
@@ -38,7 +48,14 @@
   let said = $state('');
   let stage = $state<HTMLElement>();
 
-  const pages = $derived<FlipPage[]>(issue ? flipPages(issue) : []);
+  const pages = $derived<FlipPage[]>(
+    issue
+      ? flipPages(issue, cover, {
+          line: t('newsletter_flip_cover_line'),
+          supporting: t('newsletter_flip_supporting_line')
+        })
+      : []
+  );
   const page = $derived(pages[at]);
   const pdf = $derived(pdfHref(issue?.pdf));
   const back = $derived(month ? archiveHref(month, lang) : `${prefix}/newsletter/`);
@@ -63,6 +80,7 @@
       return;
     }
     issue = flipEdition(found);
+    cover = got.archive.cover ?? null;
     offline = got.offline;
     status = 'ready';
     if (!offline) void countFlip(fetch, month, special, 'open');
@@ -114,8 +132,10 @@
     }
   }
   function tap(e: MouseEvent) {
-    if (moved || barShown) return;
+    if (moved) return;
     if ((e.target as HTMLElement | null)?.closest('a, button')) return;
+    // NL-48: a tap anywhere on the cover opens the next page.
+    if (page?.kind === 'cover') void turn(1);
     barShown = true;
   }
 
@@ -161,8 +181,21 @@
       onclick={tap}
     >
       {#if page.kind === 'cover'}
-        <p class="brand">{t('newsletter_flip_brand')}</p>
-        {#if issue.special > 0}<p class="muted">{t('news_special')}</p>{/if}
+        <div class="cover">
+          <p class="brand">{t('newsletter_flip_brand')}</p>
+          <p class="supporting-line" data-cover-slot="supporting">{page.supporting}</p>
+          <p class="date-bar">
+            {month}{#if issue.special > 0}
+              · {t('news_special')}{/if}
+          </p>
+          <h2 class="cover-line" tabindex="-1" data-page-heading>{page.line}</h2>
+          <p>
+            <button type="button" class="button" onclick={() => turn(1)}>
+              {t('newsletter_flip_cover_open')}
+            </button>
+          </p>
+        </div>
+      {:else if page.kind === 'contents'}
         <h2 tabindex="-1" data-page-heading>{page.title}</h2>
         {#if page.contents.length}
           <h3>{t('newsletter_flip_contents')}</h3>
@@ -330,7 +363,30 @@
   }
   .brand {
     font-weight: 700;
-    margin-top: 0;
+    font-size: 1.25rem;
+  }
+  .cover {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-block-size: 56vh;
+    cursor: pointer;
+  }
+  .cover p {
+    margin: 0;
+  }
+  .date-bar {
+    border-block: 1px solid var(--color-border);
+    padding-block: var(--space-1, 0.25rem);
+    color: var(--color-muted);
+  }
+  .cover-line {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .supporting-line {
+    font-size: 1.125rem;
   }
   .contents li {
     display: flex;
