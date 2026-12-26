@@ -1,0 +1,270 @@
+---
+// Growth → Testimonials (growth engine GE-13, GE-e; migration 0506; lawyer review §3.18): quotes
+// from adults (teachers, principals, coaches, parents, funders), never children. Each is recorded
+// with its consent: where it may be used, and the name, role and organisation shown as the person
+// chose. Recording waits for the testimonials legal switch. Withdrawing always works: the quote
+// leaves the facts library and every draft at once, and a person confirms the takedown elsewhere
+// within 7 days, which erases it.
+import Admin from '../../layouts/Admin.astro';
+import {
+  CONSENT_WORDING,
+  GIVER_KINDS,
+  TESTIMONIAL_USES,
+  parseUses,
+  quoteBlock,
+  type TestimonialUse
+} from '../../lib/growth';
+import { canSeeGrowth } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeGrowth(roles)) return Astro.redirect('/', 303);
+
+interface Testimonial {
+  id: string;
+  quote: string | null;
+  giver: string | null;
+  giver_kind: keyof typeof GIVER_KINDS;
+  attribution: string;
+  uses: TestimonialUse[];
+  consent_on: string;
+  consent_note: string | null;
+  status: 'active' | 'withdrawn' | 'taken_down';
+  withdrawn_at: string | null;
+  takedown_due: string | null;
+  overdue: boolean;
+  taken_down_at: string | null;
+  source: string;
+}
+
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const get = (k: string) => String(form.get(k) ?? '').trim();
+  const action = get('action');
+  if (action === 'record') {
+    const uses = parseUses(form.getAll('uses'));
+    const { error: e } = await supabase.rpc('ge_testimonial_save', {
+      p: {
+        quote: get('quote'),
+        giver: get('giver'),
+        giver_kind: get('giver_kind'),
+        name_shown: get('name_shown'),
+        role_shown: get('role_shown'),
+        organisation_shown: get('organisation_shown'),
+        uses,
+        consent_wording: get('consent_wording'),
+        consent_note: get('consent_note'),
+        consent_on: get('consent_on'),
+        adult: form.get('adult') === 'yes'
+      }
+    });
+    if (e) error = e.message;
+    else notice = 'Recorded.';
+  } else if (action === 'withdraw') {
+    const { data, error: e } = await supabase.rpc('ge_testimonial_withdraw', {
+      p_id: get('id'),
+      p_note: get('note')
+    });
+    if (e) error = e.message;
+    else
+      notice = `Withdrawn: out of the facts library${
+        Number(data) > 0
+          ? ` and taken out of ${Number(data)} draft(s), which need approving again`
+          : ''
+      }. Take it down everywhere else within 7 days, then confirm below.`;
+  } else if (action === 'taken_down') {
+    const { error: e } = await supabase.rpc('ge_testimonial_taken_down', { p_id: get('id') });
+    if (e) error = e.message;
+    else notice = 'Taken down. The quote and its consent are erased.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const [{ data: listed, error: listError }, { data: on }] = await Promise.all([
+  supabase.rpc('ge_testimonials_list'),
+  supabase.rpc('legal_switch_on', { p_key: 'testimonials' })
+]);
+const all = (listed ?? []) as Testimonial[];
+const due = all.filter((t) => t.status === 'withdrawn');
+const active = all.filter((t) => t.status === 'active');
+const done = all.filter((t) => t.status === 'taken_down');
+const today = new Date().toISOString().slice(0, 10);
+const day = (v: string | null) => v?.slice(0, 10) ?? '';
+---
+
+<Admin title="Testimonials">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || listError) && (
+    <p class="error" role="alert">
+      {error || listError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/growth/">Drafts</a> · <a href="/growth/story/">The story and the claims list</a> ·{' '}
+    <a href="/funders/library/">Facts and templates</a>
+  </p>
+  <p>
+    Quotes from adults only: teachers, principals, coaches, parents and funders.{' '}
+    <strong>Never children</strong>: no learner's words, photo or voice.
+  </p>
+  {!on && (
+    <p class="notice">
+      The <code>testimonials</code> legal switch is off: no quote can be recorded or used until the
+      owner records the lawyer's sign-off on <a href="/legal-switches/">Legal switches</a>.
+      Withdrawals and takedowns still work.
+    </p>
+  )}
+
+  {due.length > 0 && (
+    <section aria-labelledby="t-due">
+      <h2 id="t-due">Withdrawn: take down within 7 days</h2>
+      <ul>
+        {due.map((t) => (
+          <li>
+            <p>
+              “{t.quote}”{' '}
+              <small>
+                ({GIVER_KINDS[t.giver_kind]}, {t.giver})
+              </small>
+            </p>
+            <p>
+              {t.overdue ? (
+                <strong>Overdue: was due {day(t.takedown_due)}.</strong>
+              ) : (
+                <>Due by {day(t.takedown_due)}.</>
+              )}{' '}
+              Take it off the website, the newsletter archive and social media where it was used (
+              {t.uses.map((u) => TESTIMONIAL_USES[u]).join(', ')}).
+            </p>
+            <form method="post" class="inline">
+              <input type="hidden" name="action" value="taken_down" />
+              <input type="hidden" name="id" value={t.id} />
+              <button type="submit">It is taken down everywhere</button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section aria-labelledby="t-active">
+    <h2 id="t-active">In use</h2>
+    {active.length === 0 && <p>No testimonials yet.</p>}
+    <ul>
+      {active.map((t) => (
+        <li>
+          <blockquote>
+            <pre>{quoteBlock(t.quote ?? '', t.attribution)}</pre>
+          </blockquote>
+          <p>
+            <small>
+              {GIVER_KINDS[t.giver_kind]} ({t.giver}); may be used on:{' '}
+              {t.uses.map((u) => TESTIMONIAL_USES[u]).join(', ')}; consent of {t.consent_on} (
+              {t.consent_note}). Source line for a draft: <code>{t.source}</code>
+            </small>
+          </p>
+          <form method="post">
+            <input type="hidden" name="action" value="withdraw" />
+            <input type="hidden" name="id" value={t.id} />
+            <label>
+              How it was withdrawn (optional, no personal details)
+              <input name="note" maxlength="200" />
+            </label>
+            <button type="submit">Withdraw</button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {on && (
+    <section aria-labelledby="t-new">
+      <h2 id="t-new">Record a testimonial</h2>
+      <p>
+        Only with the person's written consent. A changed quote is a new consent: record it again
+        and withdraw the old one.
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="record" />
+        <label>
+          The quote, exactly as given
+          <textarea name="quote" required minlength="10" maxlength="600" rows="3"></textarea>
+        </label>
+        <label>
+          Who gave it, as on the consent (never shown; to find it if they withdraw)
+          <input name="giver" required minlength="2" maxlength="80" />
+        </label>
+        <label>
+          They are a
+          <select name="giver_kind" required>
+            {Object.entries(GIVER_KINDS).map(([k, l]) => (
+              <option value={k}>{l}</option>
+            ))}
+          </select>
+        </label>
+        <fieldset>
+          <legend>Shown with the quote, as they chose (leave out what they didn't choose)</legend>
+          <label>
+            Name
+            <input name="name_shown" maxlength="80" />
+          </label>
+          <label>
+            Role
+            <input name="role_shown" maxlength="80" />
+          </label>
+          <label>
+            Organisation
+            <input name="organisation_shown" maxlength="120" />
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Where it may be used</legend>
+          {Object.entries(TESTIMONIAL_USES).map(([k, l]) => (
+            <label>
+              <input type="checkbox" name="uses" value={k} /> {l}
+            </label>
+          ))}
+        </fieldset>
+        <label>
+          The consent wording they agreed to
+          <textarea name="consent_wording" required minlength="20" maxlength="1000" rows="3">
+            {CONSENT_WORDING}
+          </textarea>
+        </label>
+        <label>
+          How consent was given (for example: signed form, email of the date)
+          <input name="consent_note" required minlength="2" maxlength="300" />
+        </label>
+        <label>
+          The day they gave consent
+          <input type="date" name="consent_on" required max={today} />
+        </label>
+        <label>
+          <input type="checkbox" name="adult" value="yes" required /> These are an adult's own words
+          about their own work with us: no child's words, photo or voice
+        </label>
+        <button type="submit">Record</button>
+      </form>
+    </section>
+  )}
+
+  {done.length > 0 && (
+    <section aria-labelledby="t-done">
+      <h2 id="t-done">Taken down</h2>
+      <p>The quote, the names and the consent are erased; only the dates stay.</p>
+      <ul>
+        {done.map((t) => (
+          <li>
+            {GIVER_KINDS[t.giver_kind]}: recorded with consent of {t.consent_on}, withdrawn{' '}
+            {day(t.withdrawn_at)}, taken down {day(t.taken_down_at)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Admin>

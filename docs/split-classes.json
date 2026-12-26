@@ -415,7 +415,8 @@
       "0502": "private",
       "0503": "public",
       "0504": "public",
-      "0505": "public"
+      "0505": "public",
+      "0506": "private"
     }
   }
 }

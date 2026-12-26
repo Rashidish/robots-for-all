@@ -93,3 +93,41 @@ export function parseSources(text: string): { sources: Source[]; bad: string[] }
 
 export const sourcesText = (sources: readonly Source[]): string =>
   sources.map((s) => `${s.fact} | ${s.source}`).join('\n');
+
+/** Testimonials (GE-13; migration 0506): where a quote may be used, as the person consented. */
+export const TESTIMONIAL_USES = {
+  website: 'Our website',
+  proposals: 'Proposals and letters',
+  newsletter: 'The newsletter',
+  social: 'Social media'
+} as const;
+export type TestimonialUse = keyof typeof TESTIMONIAL_USES;
+
+/** Adults only: never a learner (GE-13). */
+export const GIVER_KINDS = {
+  teacher: 'Teacher',
+  principal: 'Principal',
+  coach: 'Coach',
+  parent: 'Parent',
+  funder: 'Funder'
+} as const;
+
+/** The wording in lawyer review §3.18, until the lawyer's own wording replaces it. */
+export const CONSENT_WORDING =
+  'I agree that Robots For All may use this quote, with my name, role and organisation as I have chosen, on its website, proposals, newsletters and social media. I can withdraw at any time at privacy@robotsforall.org.za and it will be removed within 7 days.';
+
+/** The uses ticked on the form, known ones only, each once. */
+export const parseUses = (values: readonly unknown[]): TestimonialUse[] => [
+  ...new Set(
+    values.filter(
+      (v): v is TestimonialUse => typeof v === 'string' && Object.hasOwn(TESTIMONIAL_USES, v)
+    )
+  )
+];
+
+/**
+ * A quote as it goes into a draft: the quote in marks and, on its own line, the attribution the
+ * person chose. Withdrawing the quote (ge_testimonial_withdraw) takes out exactly this.
+ */
+export const quoteBlock = (quote: string, attribution: string): string =>
+  attribution ? `“${quote}”\n— ${attribution}` : `“${quote}”`;
