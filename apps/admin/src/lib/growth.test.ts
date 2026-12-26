@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { isDraftKind, kindsFor, parseSources, sourcesText, switchFor } from './growth';
+import {
+  isDraftKind,
+  kindsFor,
+  parseSources,
+  parseUses,
+  quoteBlock,
+  sourcesText,
+  switchFor
+} from './growth';
 
 describe('growth engine drafts (GE-a1)', () => {
   it('reads sources one per line, fact | source, and lists the lines it could not read', () => {
@@ -24,5 +32,20 @@ describe('growth engine drafts (GE-a1)', () => {
     expect(switchFor('letter')).toBe('funders_ai');
     expect(switchFor('event_followup')).toBe('newsletter_ai');
     expect(switchFor('social')).toBe('social_ai');
+  });
+});
+
+describe('testimonials (GE-e)', () => {
+  it('keeps only the known uses, each once', () => {
+    expect(parseUses(['social', 'billboards', 'social', 'proposals', 3])).toEqual([
+      'social',
+      'proposals'
+    ]);
+    expect(parseUses([])).toEqual([]);
+  });
+
+  it('puts the quote in marks with the attribution the person chose', () => {
+    expect(quoteBlock('It works.', 'Thandi M., teacher')).toBe('“It works.”\n— Thandi M., teacher');
+    expect(quoteBlock('It works.', '')).toBe('“It works.”');
   });
 });

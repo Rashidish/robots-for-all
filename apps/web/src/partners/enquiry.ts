@@ -39,7 +39,7 @@ export function complete(e: Enquiry): boolean {
 /** Sends the enquiry; the outcome says what to show. */
 export async function sendEnquiry(e: Enquiry, post: typeof fetch = fetch): Promise<Outcome> {
   if (!complete(e)) return 'bad';
-  // No card numbers in free text (EV-PAY-e1); the database refuses them too (migration 0506).
+  // No card numbers in free text (EV-PAY-e1); the database refuses them too (migration 0508).
   if (hasCardNumber(e.message)) return 'card';
   let res: Response;
   try {
