@@ -220,6 +220,8 @@ const groups: Shown[] = [
 ];
 const byShown = new Map<Shown, Find[]>(groups.map((g) => [g, []]));
 for (const f of finds) byShown.get(shownStatus(f, published, withdrawn))?.push(f);
+// The finder's candidates by rank, highest first (OD-18); a person's finds keep their order.
+byShown.get('candidate')?.sort((a, b) => (b.rank ?? -1) - (a.rank ?? -1));
 const today = new Date().toISOString().slice(0, 10);
 ---
 
@@ -242,7 +244,8 @@ const today = new Date().toISOString().slice(0, 10);
     published and withdrawn designs; candidates and can’t-adapt finds stay here. Withdraw a live
     design from <a href="/withdrawn/">Withdrawn</a>. Started lessons are reviewed and build-tested
     in
-    <a href="/open-designs/review/">Open designs: review</a>.
+    <a href="/open-designs/review/">Open designs: review</a>. The monthly finder and its sources are
+    on <a href="/open-designs/finder/">Open designs: finder</a>.
   </p>
   <p>
     {drafting?.switch_on
@@ -295,6 +298,7 @@ const today = new Date().toISOString().slice(0, 10);
           <summary>
             {f.title} · {f.maker} · {f.licence ?? 'permission'}
             {f.lesson_id && ` · ${f.lesson_id}`}
+            {f.run_id && ` · found by the finder, rank ${String(f.rank ?? 0)}`}
           </summary>
           <p>
             <a href={f.url} rel="noopener nofollow">
