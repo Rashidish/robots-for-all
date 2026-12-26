@@ -528,7 +528,8 @@ describe('growth engine drafts (GE-a2)', () => {
       p_body: 'We have 4500 learners enrolled.',
       p_org: '77777777-7777-4777-8777-777777777777',
       p_sources: [{ fact: '4500 learners', source: 'Impact reporting' }],
-      p_ai: true
+      p_ai: true,
+      p_parent: null
     });
     expect(calls('ge_draft_record')).toHaveLength(1);
   });
@@ -542,6 +543,93 @@ describe('growth engine drafts (GE-a2)', () => {
     expect((await post('/helper/draft', { kind: 'poem' })).status).toBe(400);
     expect((await post('/helper/draft', { kind: 'letter', call: 'x' })).status).toBe(400);
     expect(asked).toEqual([]);
+  });
+
+  it('cuts a post from the approved issue and passes the issue on (GE-b1)', async () => {
+    draftTake = Response.json({
+      reason: null,
+      inputs: {
+        kind: 'social',
+        issue: { title: 'The STEM Brief: March 2027', body: 'Clubs built 40 cranes. Mail a@b.org' },
+        month: { lessons: 'never sent for a post' }
+      },
+      organisation: null,
+      parent: '66666666-6666-4666-8666-666666666666'
+    });
+    reply = () => ({
+      text: JSON.stringify({ title: 'Cranes', body: 'Clubs built cranes.', sources: [] }),
+      refused: false,
+      usage: { input: 10, cacheRead: 0, cacheWrite: 0, output: 10 }
+    });
+    const r = await post('/helper/draft', {
+      kind: 'social',
+      call: '66666666-6666-4666-8666-666666666666'
+    });
+    expect((await json(r)).status).toBe('ok');
+    const [input] = asked;
+    expect(input?.context).toContain('Clubs built 40 cranes');
+    expect(input?.context).not.toMatch(/a@b\.org|never sent/);
+    expect(calls('ge_draft_save')[0]?.body).toMatchObject({
+      p_kind: 'social',
+      p_ai: true,
+      p_parent: '66666666-6666-4666-8666-666666666666'
+    });
+    draftTake = Response.json({ reason: 'three_posts' });
+    expect((await json(await post('/helper/draft', { kind: 'social' }))).status).toBe(
+      'three_posts'
+    );
+  });
+
+  it('gives a newsletter the month without any place or name (GE-b1)', async () => {
+    draftTake = Response.json({
+      reason: null,
+      inputs: {
+        kind: 'newsletter',
+        month: { month: '2027-03', lessons: '- p1-crank-01', results: '- Spring Sprint' },
+        issue: { title: 'Not for an issue', body: 'Not for an issue' }
+      },
+      organisation: null
+    });
+    reply = () => ({
+      text: JSON.stringify({ title: 'March', body: 'New this month.', sources: [] }),
+      refused: false,
+      usage: { input: 10, cacheRead: 0, cacheWrite: 0, output: 10 }
+    });
+    expect((await json(await post('/helper/draft', { kind: 'newsletter' }))).status).toBe('ok');
+    const [input] = asked;
+    expect(input?.context).toContain('p1-crank-01');
+    expect(input?.context).toContain('Spring Sprint');
+    expect(input?.context).not.toContain('Not for an issue');
+  });
+
+  it('gives a follow-up its event without places, and links the draft to it (GE-b2)', async () => {
+    draftTake = Response.json({
+      reason: null,
+      inputs: {
+        kind: 'event_followup',
+        event: { name: 'Rhino Run', official: true, closed: '2027-03-14' },
+        month: { results: 'Never for a follow-up' }
+      },
+      organisation: null,
+      competition: '55555555-5555-4555-8555-555555555555'
+    });
+    reply = () => ({
+      text: JSON.stringify({ title: 'Thank you', body: 'Thank you for Rhino Run.', sources: [] }),
+      refused: false,
+      usage: { input: 10, cacheRead: 0, cacheWrite: 0, output: 10 }
+    });
+    const r = await post('/helper/draft', {
+      kind: 'event_followup',
+      call: '55555555-5555-4555-8555-555555555555'
+    });
+    expect((await json(r)).status).toBe('ok');
+    const [input] = asked;
+    expect(input?.context).toContain('Event: Rhino Run');
+    expect(input?.context).not.toContain('Never for a follow-up');
+    expect(calls('ge_draft_event')[0]?.body).toEqual({
+      p_id: '99999999-9999-4999-8999-999999999999',
+      p_competition: '55555555-5555-4555-8555-555555555555'
+    });
   });
 
   it('saves nothing when the reply is not a draft', async () => {
