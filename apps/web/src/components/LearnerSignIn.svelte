@@ -6,7 +6,8 @@
   // repeat them. Nothing to type but the class code; no names, only nicknames. From Grade 3 a
   // learner may type their robot name instead (access AP-12), then the same pictures; a Junior
   // learner taps their picture name (two pictures and four number tiles, AP-c2) instead. Each call
-  // carries the phone's random device id (AP-c3a).
+  // carries the phone's random device id (AP-c3a). With nicknames shown to classmates switched off
+  // (MOD-g4ak), the class code lists no names, so learners use their robot name or pictures.
   import { onMount } from 'svelte';
   import { landingPath } from '../account/landing';
   import { AVATARS } from '../account/enrol';
@@ -24,8 +25,10 @@
 
   interface Props {
     labels: Record<string, string>;
+    /** Nicknames shown to classmates are switched off for the platform (MOD-g4ak). */
+    namesOff?: boolean;
   }
-  let { labels }: Props = $props();
+  let { labels, namesOff = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
 
@@ -143,7 +146,9 @@
     return run(async () => {
       const r = await call<{ learners: typeof roster }>('roster', { class_code: c });
       if (r.status === 429) message = t('learner_slow_down');
-      else if (r.status !== 200 || r.body.learners.length === 0) message = t('learner_code_wrong');
+      else if (r.status !== 200) message = t('learner_code_wrong');
+      // A wrong code, or a class whose names are switched off (MOD-g4ak): the same words for both.
+      else if (r.body.learners.length === 0) message = t('learner_code_no_names');
       else {
         roster = r.body.learners;
         step = 'pick';
@@ -308,19 +313,21 @@
       {t('learner_someone_else')}
     </button>
   {:else if step === 'code'}
-    <form onsubmit={findClass}>
-      <label for="class-code">{t('learner_code')}</label>
-      <input
-        id="class-code"
-        autocomplete="off"
-        autocapitalize="characters"
-        spellcheck="false"
-        maxlength="9"
-        required
-        bind:value={code}
-      />
-      <button class="button" type="submit" disabled={busy}>{t('learner_next')}</button>
-    </form>
+    {#if namesOff}
+      <p>{t('learner_names_off')}</p>
+    {:else}<form onsubmit={findClass}>
+        <label for="class-code">{t('learner_code')}</label>
+        <input
+          id="class-code"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="9"
+          required
+          bind:value={code}
+        />
+        <button class="button" type="submit" disabled={busy}>{t('learner_next')}</button>
+      </form>{/if}
     <button
       type="button"
       class="plain"
@@ -350,17 +357,19 @@
       />
       <button class="button" type="submit" disabled={busy}>{t('learner_next')}</button>
     </form>
-    <button
-      type="button"
-      class="plain"
-      onclick={() => {
-        message = '';
-        byName = '';
-        step = 'code';
-      }}
-    >
-      {t('learner_code_instead')}
-    </button>
+    {#if !namesOff}
+      <button
+        type="button"
+        class="plain"
+        onclick={() => {
+          message = '';
+          byName = '';
+          step = 'code';
+        }}
+      >
+        {t('learner_code_instead')}
+      </button>
+    {/if}
   {:else if step === 'pictures'}
     <h2>{t('learner_pictures_title')}</h2>
     <p class="slots" aria-label={t('learner_pictures_so_far')}>
@@ -395,16 +404,18 @@
       <button type="button" class="plain" onclick={startPictures}>
         {t('learner_start_again')}
       </button>
-      <button
-        type="button"
-        class="plain"
-        onclick={() => {
-          message = '';
-          step = 'code';
-        }}
-      >
-        {t('learner_code_instead')}
-      </button>
+      {#if !namesOff}
+        <button
+          type="button"
+          class="plain"
+          onclick={() => {
+            message = '';
+            step = 'code';
+          }}
+        >
+          {t('learner_code_instead')}
+        </button>
+      {/if}
     </p>
   {:else if step === 'pick'}
     <h2>{t('learner_pick')}</h2>

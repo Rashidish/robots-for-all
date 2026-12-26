@@ -132,6 +132,7 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'ai_helper.home_page', module: 'ai_helper', feature: 'helper_home' },
   { id: 'accounts.teacher_learners', module: 'accounts', feature: 'teacher_learners' },
   { id: 'accounts.parent_learners', module: 'accounts', feature: 'parent_learners' },
+  { id: 'accounts.class_names', module: 'accounts', feature: 'class_names' },
   {
     id: 'formal_assessment.moderation',
     module: 'formal_assessment',
@@ -139,7 +140,9 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   },
   { id: 'submissions.photos', module: 'submissions', feature: 'submission_photos' },
   { id: 'newsletter.email', module: 'newsletter', feature: 'newsletter_email' },
-  { id: 'newsletter.whatsapp', module: 'newsletter', feature: 'newsletter_whatsapp' }
+  { id: 'newsletter.whatsapp', module: 'newsletter', feature: 'newsletter_whatsapp' },
+  { id: 'submissions.video', module: 'submissions', feature: 'submission_video' },
+  { id: 'ai_helper.lesson_pages', module: 'ai_helper', feature: 'helper_lessons' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

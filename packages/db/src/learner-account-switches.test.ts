@@ -134,3 +134,44 @@ describe('new learner accounts as sub-switches of accounts (migration 0457)', ()
     await enrol('Nova');
   });
 });
+
+describe('nicknames shown to classmates as a sub-switch of accounts (migration 0496, MOD-g4ak)', () => {
+  const roster = async () => {
+    const { class_code } = await one(
+      t.owner<{ class_code: string }>(`select class_code from public.classes where id = $1`, [cls])
+    );
+    return t.service<{ nickname: string }>(`select nickname from public.sign_in_roster($1)`, [
+      class_code
+    ]);
+  };
+
+  it('is in the register mirror', async () => {
+    expect(
+      await t.owner(
+        `select module, feature from public.module_subs where id = 'accounts.class_names'`
+      )
+    ).toEqual([{ module: 'accounts', feature: 'class_names' }]);
+  });
+
+  it('off for the platform, the school or the class, the class code lists no names; nicknames stay', async () => {
+    await enrol('Rocket');
+    expect(await roster()).toEqual([{ nickname: 'Rocket' }]);
+    for (const at of [
+      { level: 'platform' },
+      { level: 'kind', kind: 'school' },
+      { level: 'organisation', org },
+      { level: 'unit', org, unit: cls }
+    ]) {
+      await off('accounts.class_names', at);
+      expect(await roster()).toEqual([]);
+      await clear('accounts.class_names');
+    }
+    // Off for family groups as a kind: the school's class still lists its names.
+    await off('accounts.class_names', { level: 'kind', kind: 'family' });
+    expect(await roster()).toEqual([{ nickname: 'Rocket' }]);
+    // The nickname itself is kept.
+    expect(
+      await t.owner(`select count(*)::int as n from public.learners where nickname = 'Rocket'`)
+    ).toEqual([{ n: 1 }]);
+  });
+});
