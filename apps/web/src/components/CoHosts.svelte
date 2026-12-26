@@ -3,9 +3,11 @@
   // With ?c=<id>: the lead host makes one-time co-host codes, removes co-hosts and chooses whose
   // branding leads; each host sees only its own teams. Without: join an event with a code, and the
   // events your organisations co-host. The database checks every step. EV-PAY-c3 (migration 0479):
-  // a co-host's organiser sees its own ticket dashboard and payout statement here.
+  // a co-host's organiser sees its own ticket dashboard and payout statement here. EV-PAY-c4
+  // (migration 0480): and orders the event services it adds, billed to its own organisation.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import CohostServices from './CohostServices.svelte';
   import TicketMoney from './TicketMoney.svelte';
 
   interface Props {
@@ -245,6 +247,13 @@
         </h2>
         <p class="muted">{t('comp_host_sales_intro')}</p>
         <TicketMoney {id} host={o} {labels} />
+      </section>
+      <section class="card" aria-label={t('comp_host_services')}>
+        <h2>
+          {t('comp_host_services')}
+          {hosts.cohosts.find((h) => h.organisation === o)?.name ?? ''}
+        </h2>
+        <CohostServices {id} host={o} {labels} />
       </section>
     {/each}
   {/if}

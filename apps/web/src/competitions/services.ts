@@ -21,6 +21,8 @@ export interface MenuItem {
    * Null or missing for everyone else.
    */
   licence?: 'included' | 'per_event' | 'none' | null;
+  /** On a co-hosted event (EV-PAY-c4): the other host whose order has this item, or null. */
+  taken_by?: string | null;
 }
 
 export interface MenuPackage {
@@ -40,6 +42,8 @@ export interface ServicesOrder {
   method: 'none' | 'invoice' | 'card' | 'monthly';
   status: 'awaiting_payment' | 'paid' | 'cancelled';
   sponsor: string | null;
+  /** The co-host this order bills (EV-PAY-c4); null for the lead host's order. */
+  host?: string | null;
   created_at: string;
   paid_at: string | null;
 }

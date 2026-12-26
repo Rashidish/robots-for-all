@@ -2,6 +2,7 @@
 // code and chooses whose branding leads; a partner's organiser joins with the code; each host sees
 // only its own teams. The database checks every step (packages/db event-cohosts tests). EV-PAY-c3
 // (migration 0479): a co-host's organiser sees its own ticket dashboard and payout statement.
+// EV-PAY-c4 (migration 0480): and orders the services it adds, billed to its own organisation.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -23,6 +24,7 @@ function mock(page: Page, partner = false) {
     }
   ];
   let brand: string | null = null;
+  let svcOrder: Record<string, unknown> | null = null;
   void page.route('**/db/**', async (route: Route) => {
     const fn = (route.request().url().split('/').pop() ?? '').split('?')[0] ?? '';
     const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
@@ -37,6 +39,60 @@ function mock(page: Page, partner = false) {
         code: 'BCDFGHJK'
       });
     if (fn === 'set_brand_lead') brand = (body['p_org'] as string | null) ?? null;
+    if (fn === 'place_cohost_services_order')
+      svcOrder = {
+        reference: 'S-2026-BCDFGH',
+        package: null,
+        lines: [{ id: 'big_screen', cents: 2000, included: false }],
+        participants: 0,
+        tickets: 0,
+        total_cents: 2000,
+        method: 'invoice',
+        status: 'awaiting_payment',
+        sponsor: null,
+        host: PARTNER_ORG,
+        created_at: '2026-12-26T08:00:00Z',
+        paid_at: null
+      };
+    if (fn === 'cohost_services_menu' || fn === 'place_cohost_services_order') {
+      await route.fulfill({
+        json:
+          fn === 'place_cohost_services_order'
+            ? svcOrder
+            : {
+                priced: true,
+                organiser: 'club',
+                host: PARTNER_ORG,
+                host_name: 'Bolt Club',
+                discount_bp: 0,
+                sponsor: null,
+                monthly: false,
+                items: [
+                  {
+                    id: 'timed_run',
+                    kind: 'block',
+                    module: null,
+                    basis: 'per_event',
+                    price_cents: 5000,
+                    allowed: false,
+                    taken_by: 'Hillside Primary'
+                  },
+                  {
+                    id: 'big_screen',
+                    kind: 'service',
+                    module: null,
+                    basis: 'per_event',
+                    price_cents: 2000,
+                    allowed: true,
+                    taken_by: null
+                  }
+                ],
+                packages: [],
+                order: svcOrder
+              }
+      });
+      return;
+    }
     const reply =
       fn === 'my_competitions'
         ? [{ id: ID, organisation_id: LEAD_ORG }]
@@ -182,5 +238,27 @@ test("a co-host's organiser sees only its own ticket sales", async ({ page }) =>
     p_org: PARTNER_ORG
   });
   expect(calls.some((c) => c.fn === 'event_ticket_dashboard')).toBe(false);
+  await check(page);
+});
+
+test("a co-host's organiser orders the services it adds, on its own invoice", async ({ page }) => {
+  await signIn(page);
+  const calls = mock(page, true);
+  await page.goto(`/competitions/cohosts/?c=${ID}`);
+  const svc = page.getByTestId('cohost-services');
+  // The lead host's item is shown as theirs and can't be chosen.
+  await expect(svc).toContainText('Ordered by Hillside Primary');
+  await expect(svc.getByRole('checkbox', { name: /Timed runs/ })).toBeDisabled();
+  await svc.getByRole('checkbox', { name: /Big screen/ }).check();
+  await expect(svc).toContainText(/R\s?20[.,]00/);
+  await svc.getByRole('button', { name: 'Order the services' }).click();
+  await expect(svc.getByRole('status')).toBeVisible();
+  await expect(svc).toContainText('S-2026-BCDFGH');
+  expect(calls.find((c) => c.fn === 'place_cohost_services_order')?.body).toEqual({
+    p_comp: ID,
+    p_org: PARTNER_ORG,
+    p: { items: ['big_screen'], package: null, participants: 0, tickets: 0 },
+    p_method: 'invoice'
+  });
   await check(page);
 });

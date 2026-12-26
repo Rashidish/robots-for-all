@@ -7,6 +7,7 @@
   // clashes and a second scoring block must be resolved, and blocks that touch children's data
   // show their fixed rules. EV-56: a preview of event day (steps, each role's screens and a dry
   // run with made-up teams); EV-59: the cart saved as one of the organisation's own templates.
+  // EV-PAY-c4 (migration 0480): on a co-hosted event an item a co-host ordered shows whose it is.
   import { onDestroy, onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { rand } from '../competitions/tickets';
@@ -329,7 +330,18 @@
       const comp = await client.rpc<string | null>('event_services_order_event', {
         p_reference: ref
       });
-      if (comp) id = comp;
+      if (comp) {
+        id = comp;
+        return;
+      }
+      // A co-host's order (EV-PAY-c4) belongs on the event's co-hosts page.
+      const co = await client.rpc<{ competition: string } | null>('cohost_services_order_event', {
+        p_reference: ref
+      });
+      if (co?.competition)
+        window.location.replace(
+          `/competitions/cohosts/?c=${encodeURIComponent(co.competition)}#${ref}`
+        );
     } catch {
       // Signed out or offline: the message below says so once the menu fails to load.
     }
@@ -444,13 +456,15 @@
                   {t(itemKey(i.id))}
                 </label>
                 <span class="muted">
-                  · {!i.allowed
-                    ? t('comp_svc_not_included')
-                    : inPackage(i.id)
-                      ? t('comp_svc_in_package')
-                      : i.licence === 'included'
-                        ? t('comp_svc_in_licence')
-                        : priceText(i)}
+                  · {i.taken_by
+                    ? `${t('comp_svc_taken_by')} ${i.taken_by}`
+                    : !i.allowed
+                      ? t('comp_svc_not_included')
+                      : inPackage(i.id)
+                        ? t('comp_svc_in_package')
+                        : i.licence === 'included'
+                          ? t('comp_svc_in_licence')
+                          : priceText(i)}
                 </span>
               </li>
             {/each}
