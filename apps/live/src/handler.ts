@@ -18,6 +18,11 @@
 //   POST /live/api/media-events                the media server's webhooks, signed with our key:
 //                          a new track while recording starts its egress; an ended egress
 //                          closes its file (LS-REC2a)
+//   POST /live/api/replay  {recording, use, why} as someone who may open that copy: the
+//                          recording's finished files as replay links, audio and screen first,
+//                          and its timeline (LS-REC4b1; audited by the database)
+//   GET  /live/api/replay/<link>                a replay link: the file from the recordings
+//                          bucket, with byte ranges, for a few hours (LS-REC4b1)
 // Clean-up (scheduled, LS-REC2b): recordings past their time are deleted (migration 0474's purge)
 // and their files removed from the recordings bucket.
 // Waiting learners get no token at all, so they receive nothing until they are admitted.
@@ -29,6 +34,7 @@ import {
   type MediaParticipant
 } from '../../../packages/live/src/egress';
 import type { RecordingSource } from '../../../packages/live/src/recording';
+import { byteRange, readReplay, replayType, signReplay } from '../../../packages/live/src/replay';
 import {
   adminToken,
   joinToken,
@@ -49,13 +55,21 @@ export interface Env {
    * webhooks, which come with no person. Unset, nothing is recorded on the media server.
    */
   SUPABASE_SERVICE_KEY?: string;
-  /** Recording only (LS-REC2b): the recordings bucket the egress writes to, for deleting files. */
+  /**
+   * Recording only: the recordings bucket the egress writes to, for deleting files (LS-REC2b)
+   * and replaying them (LS-REC4b1).
+   */
   RECORDINGS?: Bucket;
 }
 
-/** The part of an R2 bucket the clean-up uses. */
+/** The part of an R2 bucket the clean-up and replay use. */
 export interface Bucket {
   delete(keys: string | string[]): Promise<void>;
+  head(key: string): Promise<{ size: number } | null>;
+  get(
+    key: string,
+    options?: { range?: { offset: number; length: number } }
+  ): Promise<{ body: ReadableStream; size: number } | null>;
 }
 
 export interface Deps {
@@ -149,7 +163,12 @@ interface Joined {
 
 export async function handle(request: Request, env: Env, deps: Deps): Promise<Response> {
   const path = new URL(request.url).pathname;
+  if (path.startsWith('/live/api/replay/')) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') return reply(405);
+    return replayFile(request, path.slice('/live/api/replay/'.length), env, deps);
+  }
   if (request.method !== 'POST') return reply(405);
+  if (path === '/live/api/replay') return replayList(request, env, deps);
   const paths = ['/live/api/join', '/live/api/remove', '/live/api/end', '/live/api/mic'];
   const more = ['/live/api/uncohost', '/live/api/cam', '/live/api/uncam', '/live/api/record'];
   if (path === '/live/api/media-events') return mediaEvent(request, env, deps);
@@ -564,4 +583,103 @@ export async function cleanUp(env: Env, deps: Deps): Promise<number> {
     if (taken.length < 500) break;
   }
   return removed;
+}
+
+const USES = new Set(['safeguarding', 'organisation', 'platform']);
+
+interface PlayFile {
+  file_id: number;
+  version: 'full' | 'audio_screen';
+  source: RecordingSource | 'audio_screen';
+  key: string;
+}
+
+/**
+ * The replay list (FR-28, FR-32; LS-REC4b1): the database checks who may play the copy and
+ * writes the audit log (`live_recording_play`, migration 0503); each finished file becomes a
+ * replay link signed here. Keys never leave the Worker in the clear except inside a signed link.
+ */
+async function replayList(request: Request, env: Env, deps: Deps): Promise<Response> {
+  if (Number(request.headers.get('content-length') ?? 0) > 1024) return reply(413);
+  const session = /^Bearer (\S{20,4096})$/.exec(request.headers.get('authorization') ?? '')?.[1];
+  if (!session) return reply(401, { message: 'Sign in first' });
+  let input: { recording?: unknown; use?: unknown; why?: unknown };
+  try {
+    input = (await request.json()) as typeof input;
+  } catch {
+    return reply(400);
+  }
+  const recording =
+    typeof input.recording === 'string' && UUID.test(input.recording) ? input.recording : null;
+  const use = typeof input.use === 'string' && USES.has(input.use) ? input.use : null;
+  const why = typeof input.why === 'string' ? input.why.slice(0, 500) : null;
+  if (!recording || !use || (input.why != null && typeof input.why !== 'string')) {
+    return reply(400);
+  }
+  if (!env.RECORDINGS) return reply(503, { message: 'Replays are not set up' });
+  const files = await rpc<PlayFile[]>(env, deps, session, 'live_recording_play', {
+    p_recording: recording,
+    p_use: use,
+    p_why: why
+  });
+  if (!files.ok) return reply(files.status, { message: files.message });
+  const timeline = await rpc<unknown[]>(env, deps, session, 'live_recording_timeline', {
+    p_recording: recording,
+    p_use: use
+  });
+  if (!timeline.ok) return reply(timeline.status, { message: timeline.message });
+  const now = (deps.now ?? Date.now)();
+  const out = [];
+  for (const f of files.body) {
+    try {
+      const link = await signReplay({ key: f.key, secret: env.LIVEKIT_API_SECRET, now });
+      out.push({ version: f.version, source: f.source, url: `/live/api/replay/${link}` });
+    } catch {
+      // Not a recording file's key: never offered.
+    }
+  }
+  return reply(200, { files: out, timeline: timeline.body });
+}
+
+/** One replay link's file, from our own domain, with a single byte range (FR-32). */
+async function replayFile(request: Request, link: string, env: Env, deps: Deps): Promise<Response> {
+  const bucket = env.RECORDINGS;
+  if (!bucket) return reply(404);
+  const key = await readReplay({
+    link,
+    secret: env.LIVEKIT_API_SECRET,
+    now: (deps.now ?? Date.now)()
+  });
+  if (!key) return reply(403, { message: 'This replay link has ended' });
+  const head = await bucket.head(key);
+  if (!head) return reply(404);
+  const range = byteRange(request.headers.get('range'), head.size);
+  const headers = new Headers({
+    'content-type': replayType(key),
+    'accept-ranges': 'bytes',
+    'cache-control': 'private, no-store',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+    'content-disposition': 'inline'
+  });
+  if (range === 'bad') {
+    headers.set('content-range', `bytes */${head.size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  if (request.method === 'HEAD') {
+    headers.set('content-length', String(head.size));
+    return new Response(null, { status: 200, headers });
+  }
+  const object = await bucket.get(key, range ? { range } : undefined);
+  if (!object) return reply(404);
+  if (range) {
+    headers.set(
+      'content-range',
+      `bytes ${range.offset}-${range.offset + range.length - 1}/${head.size}`
+    );
+    headers.set('content-length', String(range.length));
+    return new Response(object.body, { status: 206, headers });
+  }
+  headers.set('content-length', String(head.size));
+  return new Response(object.body, { status: 200, headers });
 }

@@ -884,6 +884,9 @@ export const RPC = new Set([
   'live_recording_code',
   // The recording sign and button on every screen of a session (LS-REC3, migration 0474).
   'live_recording_notice',
+  // Session recordings for the organisation's teachers and coaches (LS-REC4b1, migration 0474);
+  // playing goes through /live/api/replay, which audits it.
+  'live_recordings_list',
   'live_session_set',
   'live_mics',
   'live_studio_state',

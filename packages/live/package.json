@@ -8,6 +8,7 @@
     ".": "./src/policy.ts",
     "./token": "./src/token.ts",
     "./recording": "./src/recording.ts",
-    "./egress": "./src/egress.ts"
+    "./egress": "./src/egress.ts",
+    "./replay": "./src/replay.ts"
   }
 }
