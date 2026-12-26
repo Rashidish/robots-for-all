@@ -1,0 +1,229 @@
+---
+// Growth → Growth view (growth engine GE-11, GE-12, GE-14; migration 0493): the counts that show
+// how growth is going, and speed to value for each school, club and foundation: days from being
+// set up to its first lesson and to the first impact report sent to it. An organisation past 1 day
+// without a lesson, or past 30 days without a report, is listed under "Needs a person" for our own
+// team to help; nothing is sent to the organisation from here (owner, 2026-12-26). A person records
+// a report sent by hand, or from Reports → print for a scope.
+import Admin from '../../layouts/Admin.astro';
+import { canSeeGrowth } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeGrowth(roles)) return Astro.redirect('/', 303);
+
+interface Median {
+  organisations: number;
+  median_days: number | null;
+  public_ok: boolean;
+}
+interface Org {
+  id: string;
+  name: string;
+  kind: string;
+  set_up: string;
+  first_lesson: string | null;
+  first_report: string | null;
+  days_to_lesson: number | null;
+  days_to_report: number | null;
+  lesson_late: boolean;
+  report_late: boolean;
+}
+interface Speed {
+  medians: { lesson: Median; report: Median };
+  organisations: Org[];
+  nudges: { id: string; name: string; kind: string; set_up: string; needs: 'lesson' | 'report' }[];
+}
+interface View {
+  pilots: Record<string, number>;
+  open_calls: number;
+  drafts_waiting: number;
+  issues_sent: { this_year: number; all: number };
+  ai_spend: { spend_cents: number; cap_cents: number };
+}
+
+const UUID = /^[0-9a-f-]{36}$/;
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const org = String(form.get('org') ?? '');
+  if (!UUID.test(org)) error = 'Choose an organisation.';
+  else if (action === 'report') {
+    const { error: e } = await supabase.rpc('ge_report_sent', {
+      p_org: org,
+      p_how: 'by_hand',
+      p_on: String(form.get('on') ?? '') || new Date().toISOString().slice(0, 10)
+    });
+    if (e) error = e.message;
+    else notice = 'Report recorded as sent.';
+  } else if (action === 'helped') {
+    const { error: e } = await supabase.rpc('ge_nudge_helped', {
+      p_org: org,
+      p_kind: form.get('kind') === 'report' ? 'report' : 'lesson'
+    });
+    if (e) error = e.message;
+    else notice = 'Marked as helped.';
+  }
+}
+
+const [{ data: speedData, error: speedError }, { data: viewData, error: viewError }] =
+  await Promise.all([supabase.rpc('ge_speed'), supabase.rpc('ge_growth_view')]);
+const speed = speedData as Speed | null;
+const view = viewData as View | null;
+const KINDS: Record<string, string> = {
+  school: 'School',
+  club: 'Club',
+  foundation: 'Foundation',
+  event_organiser: 'Event organiser',
+  other: 'Other'
+};
+const days = (n: number | null) => (n === null ? '–' : n === 1 ? '1 day' : `${n} days`);
+const median = (m: Median | undefined) =>
+  m === undefined || m.median_days === null
+    ? 'none measured yet'
+    : `${days(Math.round(m.median_days))} (over ${m.organisations})`;
+const rand = (cents: number) => `R${(cents / 100).toFixed(2)}`;
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<Admin title="Growth view">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || speedError || viewError) && (
+    <p class="error" role="alert">
+      {error || speedError?.message || viewError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/growth/">Drafts</a> · <a href="/growth/story/">The story and the claims list</a>
+  </p>
+
+  {view && (
+    <>
+      <h2>At a glance</h2>
+      <ul>
+        <li>
+          Pilot interest:{' '}
+          {Object.keys(view.pilots).length === 0
+            ? 'none yet'
+            : Object.entries(view.pilots)
+                .map(([k, n]) => `${KINDS[k] ?? k} ${n}`)
+                .join(', ')}
+        </li>
+        <li>Open funding calls: {view.open_calls}</li>
+        <li>Drafts waiting for approval: {view.drafts_waiting}</li>
+        <li>
+          Newsletter issues sent: {view.issues_sent.this_year} this year, {view.issues_sent.all} in
+          all
+        </li>
+        <li>
+          AI drafting this month: {rand(view.ai_spend.spend_cents)} of{' '}
+          {rand(view.ai_spend.cap_cents)}
+        </li>
+      </ul>
+    </>
+  )}
+
+  {speed && (
+    <>
+      <h2>Speed to value</h2>
+      <p>
+        Time to first lesson (aim: 1 day): {median(speed.medians.lesson)}. Time to first impact
+        report (aim: 30 days): {median(speed.medians.report)}. A median may be shown in public only
+        over 10 or more organisations.
+      </p>
+
+      <h2>Needs a person</h2>
+      <p>
+        Late organisations, for someone on our team to contact and help. Nothing is sent to them
+        from here.
+      </p>
+      {speed.nudges.length === 0 ? (
+        <p>None at the moment.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Organisation</th>
+              <th scope="col">Waiting for</th>
+              <th scope="col">Set up</th>
+              <th scope="col">Done</th>
+            </tr>
+          </thead>
+          <tbody>
+            {speed.nudges.map((n) => (
+              <tr>
+                <td>
+                  {n.name} ({KINDS[n.kind] ?? n.kind})
+                </td>
+                <td>{n.needs === 'lesson' ? 'A first lesson' : 'A first impact report'}</td>
+                <td>{n.set_up}</td>
+                <td>
+                  <form method="post">
+                    <input type="hidden" name="action" value="helped" />
+                    <input type="hidden" name="org" value={n.id} />
+                    <input type="hidden" name="kind" value={n.needs} />
+                    <button type="submit">Helped</button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <h2>Every organisation</h2>
+      {speed.organisations.length === 0 ? (
+        <p>No schools, clubs or foundations yet.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Organisation</th>
+              <th scope="col">Set up</th>
+              <th scope="col">First lesson</th>
+              <th scope="col">First report</th>
+            </tr>
+          </thead>
+          <tbody>
+            {speed.organisations.map((o) => (
+              <tr>
+                <td>
+                  {o.name} ({KINDS[o.kind] ?? o.kind})
+                </td>
+                <td>{o.set_up}</td>
+                <td>
+                  {o.first_lesson
+                    ? `${o.first_lesson} (${days(o.days_to_lesson)})`
+                    : o.lesson_late
+                      ? 'Late'
+                      : 'Not yet'}
+                </td>
+                <td>
+                  {o.first_report ? (
+                    `${o.first_report} (${days(o.days_to_report)})`
+                  ) : (
+                    <form method="post" class="inline">
+                      {o.report_late ? 'Late. ' : 'Not yet. '}
+                      <input type="hidden" name="action" value="report" />
+                      <input type="hidden" name="org" value={o.id} />
+                      <label>
+                        Sent on{' '}
+                        <input type="date" name="on" value={today} min={o.set_up} max={today} />
+                      </label>
+                      <button type="submit">Report sent</button>
+                    </form>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  )}
+</Admin>

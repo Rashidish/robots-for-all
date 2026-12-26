@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.89 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail
+> **Version:** 5.91 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -453,7 +453,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B632 | **An AI draft of an open design** (OD-a3c; once the lawyer signs off `open_designs_ai`): accept a find, describe it (an Arduino and large servos on purpose) and ask for a draft: is it rebuilt on a micro:bit with small servos and battery only, in words for the grades? Start the lesson from it: is the file marked AI-generated and in review, with the right credit? Switch `open_designs_ai` off: does the ask form disappear and a waiting draft close? | |
 | B633 | **Reviewing an open design** (OD-a3b): in Open designs: review, open a started design: does the checklist ask for the licence (against the original page), the credit and our rules as well as a lesson's ticks? Build it from the printed lesson and record the build test: does the published page then show both names, with the credit line? | |
 | B628 | **Simulator and block voices** (VO-S; a Grade 3 learner on a cheap Android phone at 360 px, sound up): on `/code/`, tick *Say blocks out loud when I tap them*. Tap a block in the program, then one in the toolbox: each says its words in the phone's voice, and a new tap stops the last. Add the robot blocks, put **say Too close!** inside *forever* and run in the Robot view: *The robot says: 🔊 Too close!* shows under the outputs and is heard, without piling up. Untick the box: taps are silent. Flash the same program to a real robot: it runs and says nothing. With a screen reader on, the robot's phrase is announced. | Not yet |
-| B633 | **Reviewing an open design** (OD-a3b): in Open designs: review, open a started design: does the checklist ask for the licence (against the original page), the credit and our rules as well as a lesson's ticks? Build it from the printed lesson and record the build test: does the published page then show both names, with the credit line? | |
+| B634 | **Speed to value and the growth view** (GE-d; on a laptop as the owner, with test schools): open Growth → Growth view. Are the counts at a glance right against Pilot interest, the funders register, Drafts and the newsletter? Set up a test school and leave it a day: is it under *Needs a person* for a first lesson, and is nothing sent to the school (no inbox line, no email)? Record an answer sheet from one of its classes: does it leave the list with the right number of days? Record a report sent by hand, and print a report for a scope with *Record as sent*: do the dates and days look right, and does *Helped* clear a nudge? Are the medians shown with how many organisations they cover? | Owner | |
 | B627 | **Ticket emails** (EV-i5; an adult on a cheap Android phone at 360 px, once the mailbox host is set): buy a free ticket for a sample event with your own email, without signing in. Within ten minutes one email arrives: *Your ticket for <event>*, with your name, the number of tickets, the order reference and the link; no price. Tap the link on the phone: the ticket page opens with each seat's QR pass and *Add to the app*. Buy two tickets in one order: one email says 2 tickets. Start a card order and leave it unpaid: no email. Check the email isn't in spam (SPF, DKIM, DMARC from B612). | Not yet |
 | B213 | **Checkout and the invoice** (KS-b2): on a test copy with the store on, sign in as a parent on a cheap phone at 360 px, check out a kit from the cart: is the address form easy to fill with the phone keyboard (postal code and phone get number keys), do the error messages say what to fix, and does a screen reader read them? Pay by card on the test page, then open the order from Your orders and print the invoice on A4: one page, readable, right totals and VAT? Order a quote by EFT and check the bank details and reference; cancel it. |  |
 | B212 | **A test card payment** (KS-b1): on a test copy of the shop service with `PAY_PROVIDER=test`, place a card order as an adult and open its checkout link on a cheap phone: does the test page show the order and amount, and does Pay mark the order paid (Shop → Quotes and the audit log) while Fail leaves it waiting? Then open `robotsforall.org.za/shop/test-pay` on the live site and check it is not there. |  |
@@ -873,8 +873,9 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.85 | 2026-12-25 | B629: the open designs register (OD-a1) |
 | 5.86 | 2026-12-25 | B630: opening an open design (OD-a2) |
 | 5.87 | 2026-12-25 | B631: the open designs register (OD-a3a) |
-| 5.89 | 2026-12-25 | B633: reviewing an open design (OD-a3b) |
 | 5.88 | 2026-12-25 | B632: an AI draft of an open design (OD-a3c) |
+| 5.90 | 2026-12-26 | B634: speed to value and the growth view (GE-d) |
+| 5.91 | 2026-12-26 | B633: reviewing an open design (OD-a3b) |
 | 5.84 | 2026-12-25 | B628: simulator and block voices (VO-S) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
