@@ -128,8 +128,8 @@ function mock(
           }
         : fn === 'place_event_services_order'
           ? placed
-          : fn === 'event_services_order_event'
-            ? ID
+          : fn === 'event_services_order_place'
+            ? { competition: ID, host: null }
             : fn === 'my_event_templates'
               ? mine
               : fn === 'my_shared_templates'
@@ -202,7 +202,7 @@ test('a card order goes to the shop service checkout and comes back by reference
   });
   await page.goto(`/competitions/services/#${REF}`);
   await expect(page.getByText(REF)).toBeVisible();
-  expect(calls[0]).toEqual({ fn: 'event_services_order_event', body: { p_reference: REF } });
+  expect(calls[0]).toEqual({ fn: 'event_services_order_place', body: { p_reference: REF } });
   await page.getByRole('button', { name: 'Pay by card' }).click();
   await expect.poll(() => asked).toEqual({ reference: REF });
   await check(page);
@@ -354,4 +354,63 @@ test("a foundation's organiser puts the services on its monthly invoice", async 
   );
   await expect(page.getByText(/on your foundation's monthly invoice/)).toBeVisible();
   await check(page);
+});
+
+// EV-74 (migration 0482): a co-host's organiser orders the services it adds, on its own bill.
+test("a co-host's organiser orders the services it adds, on its own bill", async ({ page }) => {
+  const HOST = '44444444-4444-4444-8444-444444444444';
+  await signIn(page);
+  const calls: { fn: string; body: Record<string, unknown> }[] = [];
+  let placed: Record<string, unknown> | null = null;
+  await page.route('**/db/**', async (route: Route) => {
+    const fn = route.request().url().split('/').pop() ?? '';
+    const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+    calls.push({ fn, body });
+    if (fn === 'place_cohost_services_order')
+      placed = {
+        reference: REF,
+        package: null,
+        lines: [{ id: 'qr_check_in', cents: 2000, included: false }],
+        participants: 0,
+        tickets: 0,
+        total_cents: 2000,
+        method: String(body['p_method']),
+        status: 'awaiting_payment',
+        sponsor: null,
+        created_at: '2026-12-26T08:00:00Z',
+        paid_at: null
+      };
+    const reply =
+      fn === 'cohost_services_menu'
+        ? {
+            priced: true,
+            organiser: 'organiser',
+            discount_bp: 0,
+            sponsor: null,
+            items: [items[0], { ...items[3], allowed: false, taken: true }, ...items.slice(4)],
+            packages: [],
+            order: placed,
+            host: { organisation: HOST, name: 'Maker Trust', joined: true }
+          }
+        : fn === 'place_cohost_services_order'
+          ? placed
+          : null;
+    await route.fulfill({ json: reply });
+  });
+  await page.goto(`/competitions/services/?c=${ID}&host=${HOST}`);
+  await expect(page.getByTestId('services-host')).toContainText('Maker Trust');
+  await expect(page.getByLabel('Timed runs')).toBeDisabled();
+  await expect(page.getByText('Switched on by another host')).toBeVisible();
+  await page.getByLabel('QR check-in').check();
+  await check(page);
+  await page.getByRole('button', { name: 'Order the services' }).click();
+  await expect(page.getByRole('status')).toContainText('Ordered.');
+  const asked = calls.find((c) => c.fn === 'place_cohost_services_order')?.body;
+  expect(asked).toMatchObject({ p_comp: ID, p_org: HOST, p_method: 'invoice' });
+  // What QR check-in needs is added with it; the other host's timed runs never are.
+  const chosen = (asked?.['p'] as { items: string[] }).items;
+  expect(chosen).toContain('qr_check_in');
+  expect(chosen).not.toContain('timed_run');
+  expect(calls.some((c) => c.fn === 'event_services_menu')).toBe(false);
+  expect(calls.some((c) => c.fn === 'my_event_templates')).toBe(false);
 });
