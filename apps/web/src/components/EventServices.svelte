@@ -103,6 +103,13 @@
   const q = $derived(
     menu ? currentQuote(menu, ordered, pkg || null, count(participants), count(tickets)) : null
   );
+  // EV-79: an order by invoice must fit in the host's credit left; otherwise pay by card.
+  const overLimit = $derived(
+    menu?.invoice_left_cents != null && q !== null && q.to_pay_cents > menu.invoice_left_cents
+  );
+  $effect(() => {
+    if (overLimit && method === 'invoice') method = 'card';
+  });
   const name = (x: string) => t(itemKey(x));
   const day = $derived(preview(cart.items));
   const playable = $derived(previewTemplate(cart.items, samples));
@@ -560,9 +567,18 @@
         <fieldset>
           <legend>{t('comp_svc_pay_how')}</legend>
           <label>
-            <input type="radio" name="svc-method" value="invoice" bind:group={method} />
+            <input
+              type="radio"
+              name="svc-method"
+              value="invoice"
+              bind:group={method}
+              disabled={overLimit}
+            />
             {t('comp_svc_pay_invoice')}
           </label>
+          {#if overLimit}
+            <p>{t('comp_svc_invoice_over_limit')}</p>
+          {/if}
           <label>
             <input type="radio" name="svc-method" value="card" bind:group={method} />
             {t('comp_svc_pay_card')}

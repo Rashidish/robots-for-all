@@ -8431,6 +8431,7 @@
   "comp_svc_invoice_number": "Invoice",
   "comp_svc_invoice_due": "Pay by",
   "comp_svc_invoice_overdue": "Overdue: until it is paid you can’t start selling paid tickets on a new event.",
+  "comp_svc_invoice_over_limit": "This is more than your invoice credit limit: pay by card, or pay what you owe first.",
   "comp_svc_monthly_note": "This order is on your foundation's monthly invoice. You can open the event now; the month's statement comes by email.",
   "comp_svc_pay_now": "Pay by card",
   "comp_svc_cancel": "Cancel the order",

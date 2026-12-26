@@ -61,6 +61,8 @@ export interface ServicesMenu {
   sponsor: string | null;
   /** A foundation's event (EV-65): the order may go on its monthly invoice. */
   monthly?: boolean;
+  /** EV-79: what this host may still put on invoice (null: no credit limit). */
+  invoice_left_cents?: number | null;
   items: MenuItem[];
   packages: MenuPackage[];
   order: ServicesOrder | null;

@@ -6,7 +6,7 @@
 // can't start a new paid event; its existing events keep running. Every invoice, payment, reminder
 // and change of terms is in the audit log. Foundations' monthly invoices stay on Event services.
 import Admin from '../../layouts/Admin.astro';
-import { centsToRand } from '../../lib/kits';
+import { centsToRand, randToCents } from '../../lib/kits';
 import { canSeeEventTickets, hasRole } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -57,6 +57,18 @@ if (Astro.request.method === 'POST') {
         p_org: field('org'),
         p_days: remove ? null : days
       });
+  } else if (action === 'limit') {
+    // EV-PAY-d2a (migration 0491): how much a host may owe on open invoices.
+    const remove = form.get('remove') !== null;
+    const cents = randToCents(field('limit'));
+    if (!field('org')) error = 'Choose an organisation.';
+    else if (!remove && (cents === null || cents > 100_000_000))
+      error = 'Write the credit limit in rand, e.g. 5000.';
+    else
+      r = await supabase.rpc('set_host_credit_limit', {
+        p_org: field('org'),
+        p_cents: remove ? null : cents
+      });
   }
   if (r.error) error = r.error.message;
   else if (!error) notice = 'Saved.';
@@ -72,6 +84,10 @@ const orgs = owner
       } | null
     )?.organisations ?? [])
   : [];
+const limits =
+  ((await supabase.rpc('host_credit_limits_back_office')).data as
+    | { organisation_id: string; organisation: string; limit_cents: number; owed_cents: number }[]
+    | null) ?? [];
 const open = b?.invoices.filter((i) => i.status === 'open') ?? [];
 const closed = b?.invoices.filter((i) => i.status !== 'open') ?? [];
 ---
@@ -182,6 +198,45 @@ const closed = b?.invoices.filter((i) => i.status !== 'open') ?? [];
         </form>
       )}
       <p>New terms apply to invoices issued from now on.</p>
+
+      <h2>Credit limits</h2>
+      <p>
+        How much a host may owe us on open invoices. An order by invoice that would go over it is
+        refused: the host pays by card, or pays what it owes first. No limit set: no check.
+      </p>
+      {limits.length === 0 ? (
+        <p>No credit limits set.</p>
+      ) : (
+        <ul>
+          {limits.map((l) => (
+            <li>
+              {l.organisation}: {centsToRand(l.limit_cents)} · owes {centsToRand(l.owed_cents)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {owner && (
+        <form method="post">
+          <input type="hidden" name="action" value="limit" />
+          <label>
+            Organisation
+            <select name="org" required>
+              <option value="">Choose…</option>
+              {orgs.map((o) => (
+                <option value={o.id}>{o.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Limit in rand
+            <input name="limit" inputmode="decimal" size="8" />
+          </label>
+          <button type="submit">Save limit</button>
+          <button type="submit" name="remove" value="1">
+            No limit
+          </button>
+        </form>
+      )}
     </>
   )}
 </Admin>

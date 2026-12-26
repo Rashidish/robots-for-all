@@ -369,6 +369,17 @@ test("a foundation's organiser puts the services on its monthly invoice", async 
   await check(page);
 });
 
+// EV-79 (migration 0491): over the host's invoice credit limit, the order is paid by card.
+test('an order over the invoice credit limit is paid by card', async ({ page }) => {
+  await signIn(page);
+  mock(page, null, null, [], items, { invoice_left_cents: 3000 });
+  await page.goto(`/competitions/services/?c=${ID}`);
+  await page.getByLabel('Timed runs').check();
+  await expect(page.getByText(/more than your invoice credit limit/)).toBeVisible();
+  await expect(page.getByRole('radio', { name: /invoice/i })).toBeDisabled();
+  await check(page);
+});
+
 // EV-74 (migration 0482): a co-host's organiser orders the services it adds, on its own bill.
 test("a co-host's organiser orders the services it adds, on its own bill", async ({ page }) => {
   const HOST = '44444444-4444-4444-8444-444444444444';
