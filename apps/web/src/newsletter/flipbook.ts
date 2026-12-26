@@ -1,13 +1,16 @@
 // Newsletter NL-f (spec NL-20 to NL-26): the STEM Brief flipbook. A published adult issue from the
-// public archive, laid out as pages: a cover with the contents, one page per section (each
-// headline starts one; a long section carries on over more pages), and a last page with three
-// doors. Opens and PDF downloads are counted anonymously; nothing about the reader or the pages
-// read is sent.
+// public archive, laid out as pages: the cover, the contents, one page per section (each headline
+// starts one; a long section carries on over more pages), and a last page with three doors.
+// NL-47, NL-48: the cover holds only the masthead, the month, the cover line and the supporting
+// line, both from the template (never from an issue, so no draft can remove them); no teasers,
+// and the whole cover opens the next page. Opens and PDF downloads are counted anonymously;
+// nothing about the reader or the pages read is sent.
 import { type NewsBlock, sponsorLast } from '../news/news';
-import type { ArchiveIssue } from './archive';
+import type { ArchiveIssue, Cover } from './archive';
 
 export type FlipPage =
-  | { kind: 'cover'; title: string; contents: { title: string; page: number }[] }
+  | { kind: 'cover'; line: string; supporting: string }
+  | { kind: 'contents'; title: string; contents: { title: string; page: number }[] }
   | { kind: 'section'; heading: string | null; blocks: NewsBlock[]; more: boolean }
   | { kind: 'doors' };
 
@@ -22,8 +25,27 @@ export function flipEdition(issue: ArchiveIssue): ArchiveIssue {
     : issue;
 }
 
-/** The issue as pages: cover, sections, doors. */
-export function flipPages(issue: ArchiveIssue): FlipPage[] {
+/** The template's cover lines when the archive didn't bring them (an older copy on the phone). */
+export interface CoverDefaults {
+  line: string;
+  supporting: string;
+}
+
+/** The cover's two lines: the owner's, else the template's own words. Always both. */
+export function coverLines(cover: Cover | null | undefined, defaults: CoverDefaults) {
+  const pick = (v: string | null | undefined, d: string) => (v?.trim() ? v.trim() : d);
+  return {
+    line: pick(cover?.line, defaults.line),
+    supporting: pick(cover?.supporting, defaults.supporting)
+  };
+}
+
+/** The issue as pages: cover, contents, sections, doors. */
+export function flipPages(
+  issue: ArchiveIssue,
+  cover: Cover | null | undefined,
+  defaults: CoverDefaults
+): FlipPage[] {
   const sections: { heading: string | null; blocks: NewsBlock[] }[] = [];
   for (const block of sponsorLast(issue.blocks)) {
     if (block.type === 'headline') sections.push({ heading: block.text ?? '', blocks: [] });
@@ -36,7 +58,7 @@ export function flipPages(issue: ArchiveIssue): FlipPage[] {
   const body: FlipPage[] = [];
   const contents: { title: string; page: number }[] = [];
   for (const s of sections) {
-    if (s.heading) contents.push({ title: s.heading, page: body.length + 2 });
+    if (s.heading) contents.push({ title: s.heading, page: body.length + 3 });
     const chunks: NewsBlock[][] = [];
     for (let i = 0; i < Math.max(1, s.blocks.length); i += PER_PAGE)
       chunks.push(s.blocks.slice(i, i + PER_PAGE));
@@ -44,7 +66,12 @@ export function flipPages(issue: ArchiveIssue): FlipPage[] {
       body.push({ kind: 'section', heading: s.heading, blocks, more: i > 0 })
     );
   }
-  return [{ kind: 'cover', title: issue.title, contents }, ...body, { kind: 'doors' }];
+  return [
+    { kind: 'cover', ...coverLines(cover, defaults) },
+    { kind: 'contents', title: issue.title, contents },
+    ...body,
+    { kind: 'doors' }
+  ];
 }
 
 /** The flipbook's address for an issue: /newsletter/<month>/flipbook/ (?issue= for a special). */

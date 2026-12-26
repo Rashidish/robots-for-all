@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   PER_PAGE,
   countFlip,
+  coverLines,
   flipEdition,
   flipPages,
   flipbookHref,
@@ -13,43 +14,83 @@ import { monthFrom } from './archive';
 import type { NewsBlock } from '../news/news';
 
 const text = (n: number): NewsBlock => ({ type: 'text', text: `Paragraph ${String(n)}` });
+const DEFAULTS = {
+  line: 'STEM is poorly delivered. This can be addressed.',
+  supporting: 'Engineers start with cardboard'
+};
 
 describe('the STEM Brief flipbook (NL-20 to NL-26)', () => {
-  it('lays an issue out as cover, sections and the three doors', () => {
-    const pages = flipPages({
-      special: 0,
-      title: 'STEM Brief: December 2026',
-      published_at: '',
-      blocks: [
-        text(0),
-        { type: 'sponsor', text: 'Supported by a sponsor' },
-        { type: 'headline', text: 'New lessons' },
-        ...Array.from({ length: PER_PAGE + 1 }, (_, i) => text(i + 1)),
-        { type: 'headline', text: 'Events' },
-        text(9)
-      ]
-    });
+  it('lays an issue out as cover, contents, sections and the three doors', () => {
+    const pages = flipPages(
+      {
+        special: 0,
+        title: 'STEM Brief: December 2026',
+        published_at: '',
+        blocks: [
+          text(0),
+          { type: 'sponsor', text: 'Supported by a sponsor' },
+          { type: 'headline', text: 'New lessons' },
+          ...Array.from({ length: PER_PAGE + 1 }, (_, i) => text(i + 1)),
+          { type: 'headline', text: 'Events' },
+          text(9)
+        ]
+      },
+      null,
+      DEFAULTS
+    );
     expect(pages.map((p) => p.kind)).toEqual([
       'cover',
+      'contents',
       'section',
       'section',
       'section',
       'section',
       'doors'
     ]);
-    // The contents point at the page each section starts on (1 is the cover).
-    expect(pages[0]).toEqual({
-      kind: 'cover',
+    // NL-48: the cover has the cover line and the supporting line only, no teasers.
+    expect(pages[0]).toEqual({ kind: 'cover', ...DEFAULTS });
+    // The contents (page 2) point at the page each section starts on.
+    expect(pages[1]).toEqual({
+      kind: 'contents',
       title: 'STEM Brief: December 2026',
       contents: [
-        { title: 'New lessons', page: 3 },
-        { title: 'Events', page: 5 }
+        { title: 'New lessons', page: 4 },
+        { title: 'Events', page: 6 }
       ]
     });
-    expect(pages[3]).toMatchObject({ heading: 'New lessons', more: true });
+    expect(pages[4]).toMatchObject({ heading: 'New lessons', more: true });
     // The sponsor line comes last, after the content.
-    const last = pages[4];
+    const last = pages[5];
     expect(last?.kind === 'section' && last.blocks.map((b) => b.type)).toEqual(['text', 'sponsor']);
+  });
+
+  it("puts the template's supporting line on every cover, whatever the issue holds (NL-47)", () => {
+    const issues = [
+      { special: 0, title: 'Empty', published_at: '', blocks: [] },
+      {
+        special: 2,
+        title: 'Special',
+        published_at: '',
+        // An issue (or an AI draft of one) can't carry or remove the cover's lines.
+        blocks: [{ type: 'headline', text: 'Engineers start with paper' } as NewsBlock, text(1)]
+      }
+    ];
+    const covers = [
+      null,
+      undefined,
+      {},
+      { supporting: '  ', line: '' },
+      { supporting: 'Engineers start with cardboard', line: DEFAULTS.line }
+    ];
+    for (const issue of issues)
+      for (const cover of covers) {
+        const first = flipPages(issue, cover, DEFAULTS)[0];
+        expect(first).toEqual({ kind: 'cover', ...DEFAULTS });
+      }
+    // An owner's change (from the archive) is what shows.
+    expect(
+      coverLines({ supporting: 'Ingenieurs begin met karton', line: 'x y z' }, DEFAULTS)
+    ).toEqual({ supporting: 'Ingenieurs begin met karton', line: 'x y z' });
   });
 
   it('shows the STEM Brief when the issue has one (NL-16)', () => {
