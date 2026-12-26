@@ -8,9 +8,10 @@ export function start(
   which: 'signin' | 'me',
   labels: Record<string, string>,
   formal = false,
-  home: LearnerHome | null = null
+  home: LearnerHome | null = null,
+  namesOff = false
 ) {
   target.replaceChildren();
-  if (which === 'signin') mount(LearnerSignIn, { target, props: { labels } });
+  if (which === 'signin') mount(LearnerSignIn, { target, props: { labels, namesOff } });
   else mount(Me, { target, props: { labels, formal, home } });
 }

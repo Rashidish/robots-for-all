@@ -139,6 +139,19 @@ test.describe('learner sign-in (M5)', () => {
     await expect(page.getByRole('status')).toContainText('didn’t work');
   });
 
+  test('a class with no names to show points to the robot name and pictures (MOD-g4ak)', async ({
+    page
+  }) => {
+    // A wrong code and a class whose names are switched off get the same answer.
+    await page.route('**/signin/roster', (route) => route.fulfill(json({ learners: [] })));
+    await page.goto('/class/');
+    await page.getByLabel(/Class code/).fill('bcd fgh');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('status')).toContainText('No names came up');
+    await page.getByRole('button', { name: 'Sign in with my robot name' }).click();
+    await expect(page.getByLabel(/robot name/i).first()).toBeVisible();
+  });
+
   test('signs in with a robot name and the pictures; the first time goes to the class code (AP-c1)', async ({
     page
   }) => {

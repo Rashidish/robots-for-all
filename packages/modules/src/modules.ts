@@ -185,7 +185,13 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'teaching',
     kind: 'core',
     feature: 'accounts',
-    subFeatures: ['access_tiers', 'whatsapp_code', 'teacher_learners', 'parent_learners']
+    subFeatures: [
+      'access_tiers',
+      'whatsapp_code',
+      'teacher_learners',
+      'parent_learners',
+      'class_names'
+    ]
   }),
   m({
     id: 'certificates',
@@ -199,7 +205,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'teaching',
     kind: 'addon',
     dependsOn: ['accounts'],
-    subFeatures: ['collect', 'submission_photos']
+    subFeatures: ['collect', 'submission_photos', 'submission_video']
   }),
   m({
     id: 'formal_assessment',
@@ -221,7 +227,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'ai',
     kind: 'addon',
     feature: 'ai_helper',
-    subFeatures: ['helper_faq', 'helper_home']
+    subFeatures: ['helper_faq', 'helper_home', 'helper_lessons']
   }),
   m({ id: 'ai_helper_children', group: 'ai', kind: 'addon', dependsOn: ['ai_helper', 'accounts'] }),
   m({ id: 'ai_moderator', group: 'ai', kind: 'addon', dependsOn: ['formal_assessment'] }),

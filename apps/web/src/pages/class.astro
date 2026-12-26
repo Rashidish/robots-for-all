@@ -6,6 +6,8 @@ import { m } from '../i18n';
 import { featureOn } from '../site';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+// MOD-g4ak: nicknames shown to classmates, off for the platform: the class code lists no names.
+const namesOff = !featureOn('class_names');
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => /^learner_|^enrol_avatar_/.test(key))
@@ -16,7 +18,12 @@ const labels = Object.fromEntries(
 <BaseLayout title={m.learner_class_title()}>
   <h1>{m.learner_class_title()}</h1>
   {open ? (
-    <div id="learner" data-which="signin" data-labels={JSON.stringify(labels)}>
+    <div
+      id="learner"
+      data-which="signin"
+      data-labels={JSON.stringify(labels)}
+      data-names-off={namesOff ? '1' : undefined}
+    >
       <p>{m.learner_loading()}</p>
     </div>
   ) : (
@@ -34,6 +41,9 @@ const labels = Object.fromEntries(
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const which = target.dataset['which'] === 'me' ? 'me' : 'signin';
-    void import('../learner/start').then(({ start }) => start(target, which, labels));
+    const namesOff = target.dataset['namesOff'] === '1';
+    void import('../learner/start').then(({ start }) =>
+      start(target, which, labels, false, null, namesOff)
+    );
   }
 </script>

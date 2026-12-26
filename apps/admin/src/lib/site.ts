@@ -100,6 +100,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Collect mode, /collect/ (MOD-g4l; off, the page says so, the class Collect link goes and the database refuses new Collect hand-ins; learners still hand in their own work)',
   submission_photos:
     "Photos in learners' own hand-ins (MOD-g4aj; off, a lesson's or school task's hand-in asks for no photos and the database takes none; photos already in stay, and Collect keeps its own)",
+  submission_video:
+    "Short video hand-ins (MOD-g4al; off, the phone is told video isn't allowed and asks for photos, and the database takes no new clip; clips already in stay. The video legal switch, the video settings and parent consent still apply)",
   course_certificates:
     'Teacher course certificates (MOD-g4m; off, the course page says so and the database makes no new certificate code; codes already given still check)',
   competition_views:
@@ -146,6 +148,10 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Teachers creating learner accounts (MOD-g4ag; off, the class page has no Add learners form and the database makes no new enrolment request; requests already sent can still be confirmed)',
   parent_learners:
     "Parents creating accounts for a new child (MOD-g4ah; off, the enrolment link and family groups take no new child; parents still link a child they have and confirm a school's request)",
+  class_names:
+    'Nicknames shown to classmates on the class-code sign-in, /class/ (MOD-g4ak; off, typing a class code lists no names and learners sign in with their robot name or pictures; nicknames stay and teachers and parents still see them)',
+  helper_lessons:
+    "Adults asking the AI helper on lesson pages (MOD-g4am; off, the helper refuses an adult's question on a lesson page and says to ask from the account page; children and Common questions carry on)",
   school_moderation:
     'Moderation by people at school and moderator links (MOD-g4ai; off, no new moderation is started and no new moderator link is made; open moderations, links already given and sign-off carry on)',
   competitions:

@@ -237,6 +237,11 @@ export const FEATURES = [
   // and family groups), a sub-switch of accounts, on, read the same way. Off, a parent can still
   // link a child they already have and confirm a school's request.
   'parent_learners',
+  // Modules MOD-g4ak (§5.8): nicknames shown to classmates, the class's list of nicknames after
+  // its code is typed on /class/, a sub-switch of accounts, on, read for the platform, kind,
+  // organisation and class. Off, the list is empty and learners sign in with their robot name or
+  // their pictures; nicknames stay, and teachers and parents still see them.
+  'class_names',
   // Modules MOD-g4ai (§5.8): moderation by people (assessment ASM-6c1, ASM-6c2), a sub-switch of
   // formal assessment, on, read for the platform, a kind and the school. Off, no new moderation is
   // started and no new moderator link is made; open moderations and links already given carry on.
@@ -245,7 +250,17 @@ export const FEATURES = [
   // submissions §3.2), a sub-switch of submissions, on, read for the platform, a kind and the
   // learner's school or club. Off, the hand-in asks for no photos and the database takes none;
   // Collect, remote builds and event hand-ins keep their own photos.
-  'submission_photos'
+  'submission_photos',
+  // Modules MOD-g4al (§5.8): short video hand-ins (submissions §3.3), a sub-switch of submissions,
+  // on, read for the platform, a kind and each school or club of the hand-in, on top of the video
+  // legal switch, the video settings and the parent's consent. Off, the phone is told video isn't
+  // allowed (so it asks for photos) and the database takes no new clip; clips already in stay.
+  'submission_video',
+  // Modules MOD-g4am (§5.8): adults asking the AI helper on lesson pages (M6 FR-1), a sub-switch
+  // of the AI helper module, on, read for the platform. Off, the helper service refuses an adult's
+  // question on a lesson page (they ask from the account page); children and Common questions
+  // carry on.
+  'helper_lessons'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
