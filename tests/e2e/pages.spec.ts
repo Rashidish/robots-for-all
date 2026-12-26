@@ -6,6 +6,10 @@ test.describe('pages on a 360 px phone', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Build a robot from cardboard. Code it on your phone.'
     );
+    // SL-1 (owner via RaF Marketing, 2026-12-25): the supporting line sits under the tagline.
+    const hero = page.locator('.hero');
+    await expect(hero.locator('p').nth(0)).toHaveText('From cardboard to innovation.');
+    await expect(hero.locator('p').nth(1)).toHaveText('Engineers start with cardboard');
     // Home redesign v1.0 (owner, 2026-12-19): I am a… buttons, then What's inside, each tile with
     // an icon square in a small-tag tint; About and the other languages at the foot of the page.
     const who = page.getByRole('region', { name: 'I am a…' });

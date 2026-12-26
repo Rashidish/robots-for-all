@@ -186,6 +186,9 @@ const steps: { n: number; name: string; text: string; tint: Tint | 'brand' }[] =
     <span class="free">{m.landing_free_chip()}</span>
     <h1>{m.landing_title()}</h1>
     <p>{m.landing_tagline()}</p>
+    {/* SL-1 (owner via RaF Marketing, 2026-12-25): the supporting line under the tagline; never in
+        the logo lock-up, team jersey, compliance statements or official documents. */}
+    <p class="supporting-line">{m.supporting_line()}</p>
   </section>
 
   <section class="intro">

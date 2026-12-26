@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.29 · **Date:** 2026-12-21 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.30 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -108,6 +108,7 @@ The reference is `brand/layouts/RFA_app_layouts_v1.1.png` (and its HTML page): t
 - **Mark ("B3 Separated"):** a friendly flat robot, arms raised, breaking out of an open-topped ring (the ring is the round MDF base; its dots are the mounting holes). Robot petrol `#087E8B`; details (ring, hands, feet) deep petrol `#0D6477`; antenna ball and chest panel sunflower gold `#F7C11A`. A clear gap always separates the hands from the ring.
 - **Wordmark:** "Robots For All" in Poppins Bold converted to outlines: "Robots" ink `#1E2A2C`, "For All" petrol `#087E8B`. Never retype it; use the files.
 - **Tagline:** FROM CARDBOARD TO INNOVATION, Poppins Medium capitals, wide letter-spacing, ink 2 `#5A6368` (in the files).
+- **Supporting line** (owner via RaF Marketing, 2026-12-25; SL-1): *Engineers start with cardboard*, under the tagline in the home page hero and at the top of `/pilot/` (i18n key `supporting_line`). Never in the logo lock-up, team jersey, compliance statements or official documents (brand name and tagline only).
 - **Lockups:** horizontal (primary: mark left, wordmark and tagline right), stacked, mark alone (small spaces, avatars, favicons).
 - **Versions:** colour (white or light grey backgrounds); reverse (petrol or ink backgrounds: robot white, details soft teal 2 `#74B9BD`, gold kept); one colour (ink, white or petrol).
 - **App icon:** a petrol tile with the faint white 12 px dot grid and the reverse mark; corner radius 22% of the tile.
@@ -168,6 +169,7 @@ These apply **only inside the newsletters** (The Build, STEM Brief) and motion p
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.19 | 2026-12-16 | Form controls on the palette by default (`base.css`, CI-1c1): ink text, control-grey borders, petrol ticks and radios, white selects and buttons, muted when disabled |
 | 1.29 | 2026-12-21 | Restored the planning chat's own rows 1.23 to 1.25, overwritten when the combined build PR #716 was merged (their text is kept below as written; the rules are in §10 and the home and foundation sections already). Planning 1.23 (2026-12-20): Owner: the new public home page (`docs/design/home-page.md`): pastels, petrol 3 and gold tint as icon squares and step numbers there and on the foundation page; About and the language tiles move from under the banner (1.11) to the footer and Menu. Planning 1.24 (2026-12-20): Owner: editorial serif for the STEM Brief only (headlines, standfirsts, pull quotes; device fonts Georgia/Cambria/Noto Serif; Noto Serif embedded in the PDF). Planning 1.25 (2026-12-20): Owner (The Build design): serif widened to newsletters and motion pieces (Georgia, Cambria, Times New Roman); the night palette; section tabs and magazine rules; the parts masthead as a newsletter-only lockup |
+| 1.30 | 2026-12-26 | The supporting line *Engineers start with cardboard* on the home page hero and `/pilot/` (SL-1) |
 | 1.28 | 2026-12-20 | Two icons for the Junior picture guides (guides GD-6, GD-c5): Point = `pointer` (the pointing finger) and Next = `arrow-big-right` (Claude Code) |
 | 1.27 | 2026-12-20 | §10 Newsletters (RaF Marketing's The Build hand-off v1.0 §6, owner's request): serif headlines, the night palette, section tab, magazine rules and the parts masthead, only inside the newsletters (Claude Code) |
 | 1.26 | 2026-12-20 | Logged from the planning chat (#699, its v1.23): the home and foundation page hand-offs in `docs/design/`; the icon-square tints also on the foundation page, with petrol 3 and ink on petrol allowed there (§2.3). About and the languages already moved to the footer with HP-2 |
