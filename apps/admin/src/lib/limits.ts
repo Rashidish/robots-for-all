@@ -104,6 +104,8 @@ export const SUB_HELP: Record<string, string> = {
     'Anonymous view counts of a competition, its leaderboard and results (MOD-g4k). Off, nothing new is counted; counts already made stay in statistics and impact reporting.',
   'competitions.big_screen':
     'The competition big screen, /competitions/screen/ (competitions CP-17 to CP-19, event builder EV-69, MOD-g4ar), read for the platform since the page is static. Off, the page says so and loads nothing, and the event day and staff pass links to it go; the event day, judging and results carry on, and the follow page has its own switch.',
+  'competitions.branding':
+    "The branding of outside organisations on their events (event builder EV-26, the branding pack; MOD-g4as), read for the platform, a kind and the event's organiser. Off, the event shows as ours: no pack is given or set, the organiser's Branding panel goes and certificates print in our design. A foundation's own branding carries on; stored logos, names and colours stay.",
   'formal_assessment.sa_sams':
     'The SA-SAMS capture sheet printed from the markbook (assessment §4.6, MOD-g4p). Off for the platform, a kind or a school, its button goes and the database gives the certificate service no rows for it; the record sheet, admission numbers and marks stay.',
   'newsletter.child_edition':
