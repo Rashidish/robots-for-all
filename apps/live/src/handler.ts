@@ -18,6 +18,8 @@
 //   POST /live/api/media-events                the media server's webhooks, signed with our key:
 //                          a new track while recording starts its egress; an ended egress
 //                          closes its file (LS-REC2a)
+// Clean-up (scheduled, LS-REC2b): recordings past their time are deleted (migration 0474's purge)
+// and their files removed from the recordings bucket.
 // Waiting learners get no token at all, so they receive nothing until they are admitted.
 import {
   egressCall,
@@ -47,6 +49,13 @@ export interface Env {
    * webhooks, which come with no person. Unset, nothing is recorded on the media server.
    */
   SUPABASE_SERVICE_KEY?: string;
+  /** Recording only (LS-REC2b): the recordings bucket the egress writes to, for deleting files. */
+  RECORDINGS?: Bucket;
+}
+
+/** The part of an R2 bucket the clean-up uses. */
+export interface Bucket {
+  delete(keys: string | string[]): Promise<void>;
 }
 
 export interface Deps {
@@ -520,4 +529,39 @@ async function mediaEvent(request: Request, env: Env, deps: Deps): Promise<Respo
     });
   }
   return reply(200);
+}
+
+const RECORDING_KEY = /^live-recordings\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{1,60}\.(webm|ogg|mp4)$/;
+
+/**
+ * The hourly clean-up (LS-REC2b, FR-29): copies past their time are deleted, then the files of
+ * recordings with no copy left are removed from the bucket. A key the bucket refused goes back
+ * on the queue for the next hour. Returns how many files were removed.
+ */
+export async function cleanUp(env: Env, deps: Deps): Promise<number> {
+  if (!env.SUPABASE_SERVICE_KEY) return 0;
+  await rpcService(env, deps, 'live_recordings_purge', {});
+  if (!env.RECORDINGS) return 0;
+  let removed = 0;
+  for (let round = 0; round < 10; round++) {
+    const taken = await rpcService<(string | { live_recording_storage_take: string })[]>(
+      env,
+      deps,
+      'live_recording_storage_take',
+      { p_limit: 500 }
+    );
+    if (!taken?.length) break;
+    const keys = taken
+      .map((r) => (typeof r === 'string' ? r : r.live_recording_storage_take))
+      .filter((k) => typeof k === 'string' && RECORDING_KEY.test(k));
+    try {
+      if (keys.length) await env.RECORDINGS.delete(keys);
+      removed += keys.length;
+    } catch {
+      await rpcService(env, deps, 'live_recording_storage_requeue', { p_keys: keys });
+      break;
+    }
+    if (taken.length < 500) break;
+  }
+  return removed;
 }

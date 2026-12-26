@@ -4,6 +4,7 @@
 // end, a learner's mic: the session service holds its key). The database checks every call;
 // these helpers only shape the requests and the lists the studio shows.
 import { estimates, settingsFor, type Joined, type Result } from './learner';
+import type { RecordedCode } from './record-code';
 
 type Fetch = typeof fetch;
 
@@ -110,6 +111,16 @@ export const setQuestion = (
     p_question: question,
     p_action: action
   });
+/** The shared code for an open recording (LS-REC2b): true kept, false not recording, null failed. */
+export const recordCode = async (
+  f: Fetch,
+  token: string,
+  session: string,
+  m: RecordedCode
+): Promise<boolean | null> => {
+  const r = await rpc<boolean>(f, token, 'live_recording_code', { p_session: session, p_code: m });
+  return r.ok ? r.value === true : null;
+};
 export const mics = (f: Fetch, token: string, session: string) =>
   rpc<string[]>(f, token, 'live_mics', { p_session: session });
 /** Admit some waiting people, or everyone waiting with null. */
