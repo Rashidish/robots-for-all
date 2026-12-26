@@ -9,9 +9,13 @@ import {
   issueFrom,
   pdfHref
 } from './flipbook';
-import { monthFrom } from './archive';
+import { type ArchiveIssue, monthFrom } from './archive';
 import type { NewsBlock } from '../news/news';
 
+const FALLBACK = {
+  supporting: 'Engineers start with cardboard',
+  line: 'STEM is poorly delivered. This can be addressed.'
+};
 const text = (n: number): NewsBlock => ({ type: 'text', text: `Paragraph ${String(n)}` });
 
 describe('the STEM Brief flipbook (NL-20 to NL-26)', () => {
@@ -44,7 +48,8 @@ describe('the STEM Brief flipbook (NL-20 to NL-26)', () => {
       contents: [
         { title: 'New lessons', page: 3 },
         { title: 'Events', page: 5 }
-      ]
+      ],
+      brief: null
     });
     expect(pages[3]).toMatchObject({ heading: 'New lessons', more: true });
     // The sponsor line comes last, after the content.
@@ -60,13 +65,46 @@ describe('the STEM Brief flipbook (NL-20 to NL-26)', () => {
       blocks: [text(1)],
       pdf: '/newsletter/pdf/a.pdf'
     };
-    expect(flipEdition(issue)).toBe(issue);
-    const brief = flipEdition({ ...issue, brief: { title: 'STEM Brief', blocks: [text(2)] } });
+    expect(flipEdition(issue, FALLBACK)).toEqual({ ...issue, cover: null });
+    const brief = flipEdition(
+      { ...issue, brief: { title: 'STEM Brief', blocks: [text(2)] } },
+      FALLBACK
+    );
     expect([brief.title, brief.blocks, brief.pdf]).toEqual([
       'STEM Brief',
       [text(2)],
       '/newsletter/pdf/a.pdf'
     ]);
+  });
+
+  it('puts the two fixed lines on every STEM Brief cover, and no teasers (NL-47, NL-48)', () => {
+    const owner = { supporting: 'Engineers start with cardboard', line: 'The owner set this.' };
+    const briefs: NonNullable<ArchiveIssue['brief']>[] = [
+      // The owner's lines from the archive.
+      { title: 'STEM Brief: December', blocks: [text(1)], cover: owner },
+      // Kept on the phone before the lines came, or emptied: the fallback, never nothing.
+      { title: 'STEM Brief: November', blocks: [{ type: 'headline', text: 'Ideas' }, text(2)] },
+      { title: 'STEM Brief: October', blocks: [], cover: { supporting: ' ', line: '' } }
+    ];
+    for (const b of briefs) {
+      const issue = flipEdition(
+        { special: 0, title: 'News', published_at: '', blocks: [text(0)], brief: b },
+        FALLBACK
+      );
+      const [cover] = flipPages(issue);
+      expect(cover?.kind).toBe('cover');
+      if (cover?.kind !== 'cover') continue;
+      expect(cover.brief?.supporting).toBe('Engineers start with cardboard');
+      expect(cover.brief?.line.length).toBeGreaterThan(0);
+      expect(cover.contents).toEqual([]);
+    }
+    const [first] = flipPages(
+      flipEdition(
+        { special: 0, title: 'News', published_at: '', blocks: [], brief: briefs[0] ?? null },
+        FALLBACK
+      )
+    );
+    expect(first).toMatchObject({ brief: owner });
   });
 
   it('reads the address and keeps the PDF on our own site', () => {

@@ -10,6 +10,8 @@
 // AI wording" also asks the helper service for a short opening per edition, from lesson titles and
 // competition names only. Saved unchanged, the issue is "AI drafted" and can't be approved until a
 // person edits it (migration 0139). The owner switches the sponsor slot (off at first).
+// NL-47a: the STEM Brief cover's two fixed lines (supporting line, cover line), per language, set
+// only by an owner and never part of an issue (migration 0491).
 // The Build TB-k3: single alerts (a deadline, a closing entry) go by email to subscribers who
 // ticked Alerts, at most two a month; someone else approves each one (migration 0334).
 import Admin from '../../layouts/Admin.astro';
@@ -367,6 +369,14 @@ if (Astro.request.method === 'POST') {
     });
     if (e) error = e.message;
     else notice = 'Withdrawn: off News, back to draft.';
+  } else if (action === 'brief_cover') {
+    const { error: e } = await supabase.rpc('newsletter_brief_cover_save', {
+      p_lang: String(form.get('cover_lang') ?? 'en'),
+      p_supporting: String(form.get('cover_supporting') ?? ''),
+      p_line: String(form.get('cover_line') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'STEM Brief cover lines saved: every STEM Brief cover shows them.';
   } else if (action === 'sponsor') {
     const { error: e } = await supabase.rpc('newsletter_sponsor_switch', {
       p_on: form.get('on') === 'yes'
@@ -500,6 +510,9 @@ const alertWords = {
 const alertPreview = (a: { title: string; body: string; link: string | null; deadline: string }) =>
   alertEmail(a, site, 'your-token', alertWords);
 const { data: settingsData } = await supabase.rpc('newsletter_settings_read');
+const { data: coverData } = await supabase.rpc('newsletter_brief_cover_read');
+const briefCover = (coverData ?? {}) as Record<string, { supporting: string; line: string }>;
+const coverFor = briefCover[lang] ?? briefCover['en'] ?? { supporting: '', line: '' };
 const sponsorOn = ((settingsData ?? []) as { sponsor_slot: boolean }[])[0]?.sponsor_slot === true;
 const now = new Date();
 const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -883,6 +896,42 @@ const state = (r: IssueRow) =>
         </button>
       </fieldset>
     </form>
+  </section>
+
+  <section aria-labelledby="cover-title">
+    <h2 id="cover-title">STEM Brief cover</h2>
+    <p>
+      Every STEM Brief cover carries these two lines (newsletter NL-47, NL-48), whatever an issue or
+      an AI draft holds: the supporting line under the masthead and the cover line, the only text
+      hook. No teasers on the cover. Never part of the logo lock-up.
+    </p>
+    <p>
+      Supporting line ({lang}): <strong>{coverFor.supporting}</strong>
+      <br />
+      Cover line ({lang}): <strong>{coverFor.line}</strong>
+    </p>
+    {isOwner ? (
+      <form method="post">
+        <input type="hidden" name="cover_lang" value={lang} />
+        <p>
+          <label>
+            Supporting line
+            <input name="cover_supporting" required maxlength="60" value={coverFor.supporting} />
+          </label>
+        </p>
+        <p>
+          <label>
+            Cover line
+            <input name="cover_line" required maxlength="120" value={coverFor.line} />
+          </label>
+        </p>
+        <button type="submit" name="action" value="brief_cover">
+          Save the cover lines
+        </button>
+      </form>
+    ) : (
+      <p class="hint">Only an owner changes them.</p>
+    )}
   </section>
 
   <section aria-labelledby="sponsor-title">

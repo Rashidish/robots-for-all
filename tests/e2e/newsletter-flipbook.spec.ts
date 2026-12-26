@@ -115,3 +115,53 @@ test('the STEM Brief opens as a flipbook without sign-in', async ({ page }) => {
   await expect.poll(() => counted.length).toBe(2);
   expect(counted[1]).toEqual({ p_month: '2026-12', p_special: 0, p_what: 'download' });
 });
+
+// NL-47, NL-48: a STEM Brief's cover carries the supporting line under the masthead and the cover
+// line, no teasers; the whole cover opens the first page.
+test('the STEM Brief cover shows its two fixed lines and opens the issue', async ({ page }) => {
+  const issue = ARCHIVE.issues[0];
+  const archive = {
+    ...ARCHIVE,
+    issues: [
+      {
+        ...issue,
+        title: 'December news',
+        brief: {
+          title: 'STEM Brief: December 2026',
+          blocks: issue?.blocks ?? [],
+          cover: {
+            supporting: 'Engineers start with cardboard',
+            line: 'STEM is poorly delivered. This can be addressed.'
+          }
+        }
+      }
+    ]
+  };
+  await page.route('**/db/rest/v1/rpc/newsletter_archive', (route) =>
+    route.fulfill({ json: archive })
+  );
+  await page.route('**/db/rest/v1/rpc/newsletter_flipbook_count', (route) =>
+    route.fulfill({ json: true })
+  );
+  await page.goto('/newsletter-issue/?m=2026-12&view=flipbook');
+  const cover = page.locator('.flipbook .page');
+  await expect(
+    page.getByRole('heading', { name: 'STEM is poorly delivered. This can be addressed.' })
+  ).toBeVisible();
+  await expect(cover.locator('[data-supporting-line]')).toHaveText(
+    'Engineers start with cardboard'
+  );
+  await expect(cover.getByText('December 2026')).toBeVisible();
+  // No teasers: no contents on the cover.
+  await expect(cover.getByRole('button', { name: 'New lessons' })).toHaveCount(0);
+  expect(
+    (await new AxeBuilder({ page }).include('.flipbook').analyze()).violations.map((v) => v.id)
+  ).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  // A tap anywhere on the cover opens the first page.
+  await page.locator('[data-supporting-line]').click();
+  await expect(page.locator('.where')).toHaveText('Page 2 of 5');
+  await page.keyboard.press('Home');
+  await page.getByRole('button', { name: 'Open the issue' }).click();
+  await expect(page.locator('.where')).toHaveText('Page 2 of 5');
+});

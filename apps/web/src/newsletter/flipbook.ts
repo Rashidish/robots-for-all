@@ -1,28 +1,54 @@
 // Newsletter NL-f (spec NL-20 to NL-26): the STEM Brief flipbook. A published adult issue from the
-// public archive, laid out as pages: a cover with the contents, one page per section (each
+// public archive, laid out as pages: a cover (a STEM Brief's with its two fixed lines, NL-47 and
+// NL-48; otherwise with the contents), one page per section (each
 // headline starts one; a long section carries on over more pages), and a last page with three
 // doors. Opens and PDF downloads are counted anonymously; nothing about the reader or the pages
 // read is sent.
 import { type NewsBlock, sponsorLast } from '../news/news';
-import type { ArchiveIssue } from './archive';
+import type { ArchiveIssue, BriefCover } from './archive';
 
 export type FlipPage =
-  | { kind: 'cover'; title: string; contents: { title: string; page: number }[] }
+  | {
+      kind: 'cover';
+      title: string;
+      contents: { title: string; page: number }[];
+      /** The STEM Brief's cover (NL-47, NL-48): its two fixed lines and no teasers. */
+      brief: BriefCover | null;
+    }
   | { kind: 'section'; heading: string | null; blocks: NewsBlock[]; more: boolean }
   | { kind: 'doors' };
 
 /** Blocks on one page at most, so a page fits a 360 px phone without much scrolling. */
 export const PER_PAGE = 4;
 
-/** What the flipbook shows: the STEM Brief when the issue has one (NL-16), else the adult edition. */
-export function flipEdition(issue: ArchiveIssue): ArchiveIssue {
-  const b = issue.brief;
-  return b?.title
-    ? { ...issue, title: b.title, blocks: b.blocks, pdf: b.pdf ?? issue.pdf ?? null }
-    : issue;
+/** The cover lines when an issue kept on the phone came before them (NL-47, NL-48). */
+export interface CoverFallback {
+  supporting: string;
+  line: string;
 }
 
-/** The issue as pages: cover, sections, doors. */
+/**
+ * What the flipbook shows: the STEM Brief when the issue has one (NL-16), else the adult edition.
+ * A STEM Brief always gets its two cover lines: the owner's from the archive, else the fallback.
+ */
+export function flipEdition(issue: ArchiveIssue, fallback: CoverFallback): ArchiveIssue {
+  const b = issue.brief;
+  if (!b?.title) return { ...issue, cover: null };
+  const pick = (given: string | undefined, kept: string) => {
+    const words = typeof given === 'string' ? given.trim() : '';
+    return words === '' ? kept : words;
+  };
+  const cover: BriefCover = {
+    supporting: pick(b.cover?.supporting, fallback.supporting),
+    line: pick(b.cover?.line, fallback.line)
+  };
+  return { ...issue, title: b.title, blocks: b.blocks, pdf: b.pdf ?? issue.pdf ?? null, cover };
+}
+
+/**
+ * The issue as pages: cover, sections, doors. A STEM Brief's cover carries only its fixed lines
+ * (NL-48: no teasers, so no contents); the whole cover opens the first page.
+ */
 export function flipPages(issue: ArchiveIssue): FlipPage[] {
   const sections: { heading: string | null; blocks: NewsBlock[] }[] = [];
   for (const block of sponsorLast(issue.blocks)) {
@@ -44,7 +70,12 @@ export function flipPages(issue: ArchiveIssue): FlipPage[] {
       body.push({ kind: 'section', heading: s.heading, blocks, more: i > 0 })
     );
   }
-  return [{ kind: 'cover', title: issue.title, contents }, ...body, { kind: 'doors' }];
+  const brief = issue.cover ?? null;
+  return [
+    { kind: 'cover', title: issue.title, contents: brief ? [] : contents, brief },
+    ...body,
+    { kind: 'doors' }
+  ];
 }
 
 /** The flipbook's address for an issue: /newsletter/<month>/flipbook/ (?issue= for a special). */

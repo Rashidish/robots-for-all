@@ -62,7 +62,10 @@
       status = 'missing';
       return;
     }
-    issue = flipEdition(found);
+    issue = flipEdition(found, {
+      supporting: t('newsletter_flip_supporting'),
+      line: t('newsletter_flip_cover_line')
+    });
     offline = got.offline;
     status = 'ready';
     if (!offline) void countFlip(fetch, month, special, 'open');
@@ -114,10 +117,31 @@
     }
   }
   function tap(e: MouseEvent) {
-    if (moved || barShown) return;
+    if (moved) return;
     if ((e.target as HTMLElement | null)?.closest('a, button')) return;
+    // NL-48: the whole STEM Brief cover opens the issue's first page.
+    if (page?.kind === 'cover' && page.brief) {
+      barShown = true;
+      void turn(1);
+      return;
+    }
+    if (barShown) return;
     barShown = true;
   }
+
+  /** The date bar: the issue's month in the page's language ("December 2026"). */
+  const monthName = $derived.by(() => {
+    if (!month) return '';
+    try {
+      return new Intl.DateTimeFormat(lang, {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC'
+      }).format(new Date(`${month}-01T00:00:00Z`));
+    } catch {
+      return month;
+    }
+  });
 
   function downloaded() {
     if (month && issue) void countFlip(fetch, month, issue.special, 'download');
@@ -160,7 +184,22 @@
       onpointerup={up}
       onclick={tap}
     >
-      {#if page.kind === 'cover'}
+      {#if page.kind === 'cover' && page.brief}
+        <!-- NL-47, NL-48: masthead, the supporting line under it, the date bar, the cover line.
+             No teasers; the whole cover opens the first page. Never in the logo lock-up. -->
+        <p class="brand">{t('newsletter_flip_brand')}</p>
+        <p class="supporting" data-supporting-line>{page.brief.supporting}</p>
+        <p class="date-bar">
+          {monthName}{#if issue.special > 0}
+            · {t('news_special')}{/if}
+        </p>
+        <h2 class="cover-line" tabindex="-1" data-page-heading>{page.brief.line}</h2>
+        <p>
+          <button type="button" class="button" onclick={() => turn(1)}>
+            {t('newsletter_flip_open')}
+          </button>
+        </p>
+      {:else if page.kind === 'cover'}
         <p class="brand">{t('newsletter_flip_brand')}</p>
         {#if issue.special > 0}<p class="muted">{t('news_special')}</p>{/if}
         <h2 tabindex="-1" data-page-heading>{page.title}</h2>
@@ -331,6 +370,20 @@
   .brand {
     font-weight: 700;
     margin-top: 0;
+  }
+  .supporting {
+    margin-top: -0.5rem;
+    font-style: italic;
+  }
+  .date-bar {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.25rem 0;
+  }
+  .cover-line {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    margin: 2rem 0;
   }
   .contents li {
     display: flex;

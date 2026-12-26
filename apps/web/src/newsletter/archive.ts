@@ -11,7 +11,20 @@ export interface ArchiveIssue {
   /** NL-24: the issue's designed PDF on our own site, if it has one. */
   pdf?: string | null;
   /** NL-16: the STEM Brief (partners and funders edition), when the issue has one. */
-  brief?: { title: string; blocks: NewsBlock[]; pdf?: string | null } | null;
+  brief?: {
+    title: string;
+    blocks: NewsBlock[];
+    pdf?: string | null;
+    /** NL-47, NL-48: the cover's two fixed lines, set by an owner (never by the issue). */
+    cover?: BriefCover | null;
+  } | null;
+  /** Set by flipEdition when the flipbook shows the STEM Brief. */
+  cover?: BriefCover | null;
+}
+/** The STEM Brief cover's supporting line (NL-47) and cover line (NL-48). */
+export interface BriefCover {
+  supporting: string;
+  line: string;
 }
 export interface Archive {
   month: string;
