@@ -283,7 +283,12 @@ export const FEATURES = [
   // CP-17 to CP-19, event builder EV-69), a sub-switch of the competitions module, on, read for the
   // platform since the page is static. Off, the page says so and loads nothing, and the event day
   // and staff pass links to it go; the event day, judging and results carry on.
-  'big_screen'
+  'big_screen',
+  // Modules MOD-g4as (§5.8): the branding of outside organisations on their events (event builder
+  // EV-26, the branding pack), a sub-switch of the competitions module, on, read for the platform,
+  // a kind and the organiser by the database. Off, events show as ours: the pack isn't given or
+  // set, and certificates print in our design; stored branding stays.
+  'event_branding'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
