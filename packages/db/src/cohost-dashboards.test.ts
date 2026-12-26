@@ -1,4 +1,4 @@
-// Per-host dashboards and payout statements on co-hosted events (migration 0478; event builder
+// Per-host dashboards and payout statements on co-hosted events (migration 0479; event builder
 // EV-PAY-c3, EV-73): each host sees only its own sales; the lead host sees each co-host's totals,
 // never their buyers; each host refunds and marks paid back only its own orders.
 import { randomUUID } from 'node:crypto';
