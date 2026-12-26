@@ -1,6 +1,8 @@
 ---
 // Reports → printable view (impact reporting §6): the report with the Robots For All look and a
-// "How we count" page, for the browser's Print → Save as PDF (no PDF library, no scripts).
+// "How we count" page, for the browser's Print → Save as PDF (no PDF library, no scripts). With a
+// scope, a person can record the report as sent to each organisation in it (growth engine GE-11,
+// migration 0491), which ends the wait for its first impact report.
 import Admin from '../../layouts/Admin.astro';
 import {
   type CellsClient,
@@ -21,6 +23,19 @@ const min = Number(data ?? 10);
 const tables =
   problems.length === 0 ? await runReport(supabase as unknown as CellsClient, spec) : [];
 const used = spec.measures.map(measureById).filter((m) => m !== undefined);
+
+let recorded = '';
+if (Astro.request.method === 'POST' && spec.scope) {
+  const { data: n, error: e } = await supabase.rpc('ge_report_sent_scope', {
+    p_scope: spec.scope,
+    p_how: 'printed'
+  });
+  recorded = e
+    ? e.message
+    : Number(n) === 0
+      ? 'Already recorded today for every organisation in this scope.'
+      : `Recorded as sent to ${Number(n)} organisation${Number(n) === 1 ? '' : 's'}.`;
+}
 ---
 
 <Admin title="Robots For All impact report">
@@ -55,6 +70,12 @@ const used = spec.measures.map(measureById).filter((m) => m !== undefined);
         </tbody>
       </table>
     ))}
+    {spec.scope && (
+      <form method="post" class="record">
+        {recorded && <p role="status">{recorded}</p>}
+        <button type="submit">Record as sent to the organisations in this scope</button>
+      </form>
+    )}
     <section class="how">
       <h2>How we count</h2>
       <ul>
@@ -90,7 +111,8 @@ const used = spec.measures.map(measureById).filter((m) => m !== undefined);
   @media print {
     :global(header),
     :global(nav),
-    :global(.skip) {
+    :global(.skip),
+    .record {
       display: none !important;
     }
     .how {
