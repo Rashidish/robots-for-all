@@ -221,6 +221,22 @@ test('a card order goes to the shop service checkout and comes back by reference
   await check(page);
 });
 
+test('an open invoice is paid by card through our payment page (EV-PAY-d3)', async ({ page }) => {
+  await signIn(page);
+  mock(page, { method: 'invoice' });
+  let asked: unknown = null;
+  await page.route('**/shop/services/checkout', async (route) => {
+    asked = route.request().postDataJSON();
+    await route.fulfill({ json: { url: `/competitions/services/#${REF}` } });
+  });
+  await page.goto(`/competitions/services/#${REF}`);
+  await expect(page.getByText('INV-2026-ABC234')).toBeVisible();
+  await expect(page.getByText(/Or pay the invoice now by card/)).toBeVisible();
+  await page.getByTestId('invoice-card').click();
+  await expect.poll(() => asked).toEqual({ reference: REF });
+  await check(page);
+});
+
 test('a starter fills the cart and what a block needs is added with a note', async ({ page }) => {
   await signIn(page);
   mock(page);
