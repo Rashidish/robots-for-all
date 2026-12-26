@@ -115,6 +115,10 @@ export const FEATURES = [
   // tab's (the junior module's; on).
   'ai_lab',
   'junior',
+  // Open designs OD-4 (docs/specs/open-designs.md): the library pages /open-designs/ (the
+  // open_designs module's platform switch on the site; off until the lawyer signs off). The
+  // public register /open-designs/register/ is always on.
+  'open_designs',
   // Impact reporting IR-8a (migration 0345): devices, lesson and tool use and learning actions,
   // counted anonymously from the phone (a sub-switch of the lessons module; off until the lawyer
   // signs off §3.12, like the use_counts legal switch the server checks).

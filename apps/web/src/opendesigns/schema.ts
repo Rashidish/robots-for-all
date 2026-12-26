@@ -43,7 +43,11 @@ export const sourceSchema = z
     /** Where the licence is stated (the page, the file, an archived copy): saved per item (§4). */
     licence_evidence: z.string().min(10).max(300),
     /** When we last checked the licence, YYYY-MM-DD. */
-    checked_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'checked_on is YYYY-MM-DD'),
+    // YAML reads an unquoted 2026-12-25 as a date: both forms are taken, kept as text.
+    checked_on: z.preprocess(
+      (v) => (v instanceof Date && !Number.isNaN(v.getTime()) ? v.toISOString().slice(0, 10) : v),
+      z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'checked_on is YYYY-MM-DD')
+    ),
     /** A reference to the maker's written permission, or null. */
     permission: z.string().min(3).max(200).nullable().default(null),
     /** What we changed to fit our rules (controllers, safety, CAPS), shown on every page. */

@@ -1,0 +1,108 @@
+---
+// The open designs library (open designs OD-1, OD-2, OD-4 to OD-6): /open-designs/ lists outside
+// designs under open licences, adapted to our rules for free use only, and /open-designs/<id>/
+// shows one as a full lesson with its credit line. Built only while the open_designs site switch
+// is on (no pages at all while it is off); even then the phone asks the database first
+// (open_designs_stopped), so the library stays closed to anyone inside a paying organisation and
+// while either switch is off. No prices, store links or kits (OD-6). The public register is
+// /open-designs/register/ (always on).
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OpenDesignCredit from '../../components/OpenDesignCredit.astro';
+import { localHref, m } from '../../i18n';
+import { featureOn } from '../../site';
+import { getOpenDesigns, type OpenDesignEntry } from '../../opendesigns/load';
+
+export async function getStaticPaths() {
+  if (!featureOn('open_designs')) return [];
+  const designs = await getOpenDesigns();
+  return [
+    { params: { design: undefined }, props: { designs, one: null } },
+    ...designs.map((d) => ({ params: { design: d.id }, props: { designs, one: d } }))
+  ];
+}
+
+interface Props {
+  designs: OpenDesignEntry[];
+  one: OpenDesignEntry | null;
+}
+const { designs, one } = Astro.props;
+const Content = one ? (await render(one)).Content : null;
+const title = one ? one.data.title : m.od_title();
+---
+
+<BaseLayout title={title} description={m.od_intro()}>
+  <h1>{title}</h1>
+  {one ? <OpenDesignCredit source={one.data.source} /> : <p>{m.od_intro()}</p>}
+
+  <div id="od-gate">
+    <p data-od-note="checking">{m.od_gate_checking()}</p>
+    <p data-od-note="paying" hidden>
+      {m.od_gate_paying()}
+    </p>
+    <p data-od-note="off" hidden>
+      {m.od_gate_off()}
+    </p>
+    <p data-od-note="offline" hidden>
+      {m.od_gate_offline()}
+    </p>
+    <div data-od-body hidden>
+      {one && Content ? (
+        <>
+          <h2>{m.od_you_need()}</h2>
+          <ul>
+            {one.data.parts.map((p) => (
+              <li>
+                {p.qty} × {p.item}
+                {p.substitute && <> ({m.od_or({ thing: p.substitute })})</>}
+              </li>
+            ))}
+          </ul>
+          <h2>{m.od_safety()}</h2>
+          <ul>
+            {one.data.safety.notes.map((n) => (
+              <li>{n}</li>
+            ))}
+          </ul>
+          {one.data.safety.adult_help && (
+            <p>
+              <strong>{m.od_adult_help()}</strong>
+            </p>
+          )}
+          <Content />
+        </>
+      ) : designs.length === 0 ? (
+        <p>{m.od_empty()}</p>
+      ) : (
+        <ul class="designs">
+          {designs.map((d) => (
+            <li>
+              <h2>
+                <a href={localHref(`/open-designs/${d.id}/`)}>{d.data.title}</a>
+              </h2>
+              <OpenDesignCredit source={d.data.source} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+
+  <p>
+    <a href={localHref(one ? '/open-designs/' : '/open-designs/register/')}>
+      {one ? m.od_back() : m.od_register_link()}
+    </a>
+  </p>
+</BaseLayout>
+
+<script>
+  const gate = document.getElementById('od-gate');
+  if (gate) void import('../../opendesigns/gate-start').then(({ start }) => start(gate));
+</script>
+
+<style>
+  .designs {
+    list-style: none;
+    padding: 0;
+  }
+</style>

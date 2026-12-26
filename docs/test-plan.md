@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.85 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail
+> **Version:** 5.86 · **Date:** 2026-12-25 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -448,6 +448,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B214 | **Marking an EFT payment received** (KS-b3): on a test copy, place an EFT order as a parent; as a shop manager, open Shop → Orders, find it by its reference, try a wrong amount (refused), then mark it paid with the right amount and the bank's reference: does the parent's order page now show Paid and the invoice, and does the audit log name the shop manager? Check the list shows only town and province, and that a card order offers no Mark paid. |  |
 | B626 | **Kits handed to the partner and tracked** (KS-c1): on a test copy, pay two orders as a parent; as a shop manager, open Shop → Orders, tap *Hand off 2 paid orders* and download the CSV: does it open cleanly in a spreadsheet, with one row per kit line, the partner's SKU and the address, and nothing else personal? Add a carrier and tracking number to one order, then mark it delivered: does the parent's order page (and Your orders on the store page, at 360 px) show *With our delivery partner*, then *On the way* with the tracking number, then *Delivered*? Check the audit log has the hand-off, the download and the tracking. | |
 | B629 | **The open designs register** (OD-a1; anyone on a cheap Android phone at 360 px, and a screen reader): open `/open-designs/register/`. With no designs yet, does it say so plainly? Once the first design is published (OD-c), is each one's maker, original link, licence, date checked and what we changed easy to read with no sideways scrolling, and does a withdrawn one say when and why it was taken down? | |
+| B630 | **Opening an open design** (OD-a2; once the lawyer signs off and the first design is published, on a cheap Android phone at 360 px): with both switches on, open `/open-designs/` signed out and as a parent: is the credit line on every page clear, does its link reach the original, and is there no price, shop link or kit anywhere? Sign in as a teacher whose school is on the Programme tier, and as a learner in that school's class: does the page say plainly that open designs are free use only and not part of the package? Switch the phone to flight mode after one visit: does it still open? | |
 | B628 | **Simulator and block voices** (VO-S; a Grade 3 learner on a cheap Android phone at 360 px, sound up): on `/code/`, tick *Say blocks out loud when I tap them*. Tap a block in the program, then one in the toolbox: each says its words in the phone's voice, and a new tap stops the last. Add the robot blocks, put **say Too close!** inside *forever* and run in the Robot view: *The robot says: 🔊 Too close!* shows under the outputs and is heard, without piling up. Untick the box: taps are silent. Flash the same program to a real robot: it runs and says nothing. With a screen reader on, the robot's phrase is announced. | Not yet |
 | B213 | **Checkout and the invoice** (KS-b2): on a test copy with the store on, sign in as a parent on a cheap phone at 360 px, check out a kit from the cart: is the address form easy to fill with the phone keyboard (postal code and phone get number keys), do the error messages say what to fix, and does a screen reader read them? Pay by card on the test page, then open the order from Your orders and print the invoice on A4: one page, readable, right totals and VAT? Order a quote by EFT and check the bank details and reference; cancel it. |  |
 | B212 | **A test card payment** (KS-b1): on a test copy of the shop service with `PAY_PROVIDER=test`, place a card order as an adult and open its checkout link on a cheap phone: does the test page show the order and amount, and does Pay mark the order paid (Shop → Quotes and the audit log) while Fail leaves it waiting? Then open `robotsforall.org.za/shop/test-pay` on the live site and check it is not there. |  |
@@ -863,8 +864,9 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.79 | 2026-12-25 | B621: a project with a learner from another school (EV-SF-g2c) |
 | 5.80 | 2026-12-25 | B624: Read aloud at an event (EV-VA-c) |
 | 5.82 | 2026-12-25 | B626: kits handed to the partner and tracked (KS-c1) |
-| 5.84 | 2026-12-25 | B628: simulator and block voices (VO-S) |
 | 5.85 | 2026-12-25 | B629: the open designs register (OD-a1) |
+| 5.86 | 2026-12-25 | B630: opening an open design (OD-a2) |
+| 5.84 | 2026-12-25 | B628: simulator and block voices (VO-S) |
 | 5.41 | 2026-12-22 | B558: Build together permission first, parents accountable for voice (BT-D); B396\'s teacher steps replaced |
 | 5.42 | 2026-12-22 | B559: follow a team from home (EV-FO-b2) |
 | 5.43 | 2026-12-22 | B560: the Junior picture gate (AP-a2b1) |
