@@ -2529,6 +2529,7 @@
   "comp_problem_organiser": "Choose who runs it.",
   "comp_problem_name": "The name needs 3 to 80 letters.",
   "comp_problem_description": "Keep the description under 600 letters.",
+  "comp_problem_card_number": "Take out the card number. Cards are paid only on the payment page, never typed here.",
   "comp_problem_world": "Choose a robot world or season.",
   "comp_problem_brackets": "Choose at least one group who can enter.",
   "comp_problem_dates": "It must close after it opens.",

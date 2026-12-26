@@ -1,6 +1,8 @@
 // Competitions CPT-1 (docs/specs/competitions.md CP-1, CP-2, §2, §3): the set-up form and the
 // list, shaped for the database (migration 0047), which checks every rule itself.
 
+import { hasCardNumber } from '../security/card-number';
+
 export const FORMATS = [
   'sim_challenge',
   'season_run',
@@ -109,6 +111,7 @@ export function formProblems(f: CompetitionForm, organiserVerified: boolean): st
   const name = f.name.trim();
   if (name.length < 3 || name.length > 80) out.push('comp_problem_name');
   if (f.description.trim().length > 600) out.push('comp_problem_description');
+  if (hasCardNumber(f.description)) out.push('comp_problem_card_number');
   if (needsWorld(f.format) && !f.world) out.push('comp_problem_world');
   if (f.brackets.length === 0) out.push('comp_problem_brackets');
   const opens = Date.parse(f.opens);

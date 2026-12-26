@@ -2,6 +2,7 @@
 // by day, and the organiser's session form checked on the phone before the database checks it
 // again.
 import { PROGRAMME_LIMITS } from '../../../../packages/events/src/blocks';
+import { hasCardNumber } from '../security/card-number';
 
 export interface Room {
   id: string;
@@ -112,6 +113,7 @@ export function sessionProblems(f: SessionForm): string[] {
   const title = f.title.trim();
   if (title.length < 2 || title.length > 100) out.push('comp_prog_problem_title');
   if (f.about.length > 500) out.push('comp_prog_problem_about');
+  if (hasCardNumber(f.about)) out.push('comp_problem_card_number');
   if (!DAY.test(f.day) || !TIME.test(f.starts) || !TIME.test(f.ends))
     out.push('comp_prog_problem_time');
   else if (f.ends <= f.starts) out.push('comp_prog_problem_order');

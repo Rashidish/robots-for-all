@@ -1,6 +1,7 @@
 // Event builder EV-58 (EV-k3g; migration 0302): an event's merchandise and donations on
 // /competitions/sales/?c=<id>. The database prices every order and checks every change; these
 // helpers only shape forms, baskets and what the page shows.
+import { hasCardNumber } from '../security/card-number';
 import { centsFrom } from './tickets';
 
 export interface MerchItem {
@@ -149,6 +150,7 @@ export function itemProblems(f: ItemForm): string[] {
   const name = f.name.trim();
   if (name.length < 2 || name.length > 60) out.push('comp_sale_item_name_bad');
   if (f.about.trim().length > 200) out.push('comp_sale_item_about_bad');
+  if (hasCardNumber(f.about)) out.push('comp_problem_card_number');
   const price = centsFrom(f.price);
   if (price === null || price < 100 || price > 1_000_000) out.push('comp_sale_item_price_bad');
   if (f.stock.trim() && !/^\d+$/.test(f.stock.trim())) out.push('comp_sale_item_stock_bad');

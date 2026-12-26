@@ -69,6 +69,9 @@ describe('event sales helpers', () => {
       on_sale: true
     });
     expect(itemProblems({ ...f, stock: '-1' })).toEqual(['comp_sale_item_stock_bad']);
+    expect(itemProblems({ ...f, about: 'Card 5500-0000-0000-0004' })).toEqual([
+      'comp_problem_card_number'
+    ]);
     expect(itemProblems({ ...f, sizes: 'a,b,c,d,e,f,g,h,i' })).toEqual([
       'comp_sale_item_sizes_bad'
     ]);

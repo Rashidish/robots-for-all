@@ -64,6 +64,9 @@ describe('the programme on the phone (EV-58)', () => {
       speakers: ['Ms Dlamini', 'Team Rhino Rangers']
     });
     expect(sessionProblems({ ...f, ends: '08:00' })).toEqual(['comp_prog_problem_order']);
+    expect(sessionProblems({ ...f, about: 'Pay 4111111111111111' })).toEqual([
+      'comp_problem_card_number'
+    ]);
     expect(sessionProblems({ ...f, title: 'x', starts: '9am' })).toEqual([
       'comp_prog_problem_title',
       'comp_prog_problem_time'

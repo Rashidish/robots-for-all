@@ -34,6 +34,9 @@ describe('the set-up form (CP-1)', () => {
     expect(formProblems({ ...good(), world: '' }, false)).toEqual(['comp_problem_world']);
     expect(formProblems({ ...good(), format: 'robot_timed', world: '' }, false)).toEqual([]);
     expect(formProblems({ ...good(), brackets: [] }, false)).toEqual(['comp_problem_brackets']);
+    expect(
+      formProblems({ ...good(), description: 'Pay 4111 1111 1111 1111 at the door' }, false)
+    ).toEqual(['comp_problem_card_number']);
     expect(formProblems({ ...good(), closes: '2027-02-01T08:00' }, false)).toEqual([
       'comp_problem_dates'
     ]);
