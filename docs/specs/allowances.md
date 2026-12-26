@@ -1,0 +1,88 @@
+# Spec: Allowances: what schools and clubs get free, and what they pay or are sponsored for
+
+> **Version:** 0.1 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-26, planning chat)
+> Builds on: modules, sub-switches and limits (`docs/specs/modules.md` §5.7, MOD-21 to MOD-32), packages (MOD-18, MOD-19), organisations and classes (M5), access tiers (`docs/specs/access-and-profile.md`), foundations, the funders register, impact reporting.
+
+## 1. Purpose
+
+Owner (2026-12-26): *"Robots For All is a business. It will need money to survive; it already has expenses and they will get larger."* Schools and clubs on the free version are limited in how many classes they can run; what they pay for (or a sponsor pays for) is more. Owner's default: **one teacher, one grade, up to 40 learners** per school, free. It must be configurable to a fine level in the back office, with as many options as possible, so the owner can change it as he learns.
+
+**What stays free for everyone, always** (CLAUDE.md §2.6): lessons and the library, templates and sheets, the editor, simulator, labs and libraries, Junior, AI Lab, the Python pathway, the coding adventure and Nuggets, teacher courses, registering, and learners and families on their own. Only the **size** of a school's or club's teaching on the platform is limited.
+
+## 2. User journeys
+
+- **Teacher at a school on the free version:** registers the school (verified, EMIS number), makes one class for one grade, adds up to 40 learners, and teaches with everything in core learning, including progress and badges.
+- **Second teacher at that school:** asks to make a class; sees *"Your school's free class is in use"* with **Upgrade** (the school's admin) or **Ask a sponsor** (a request to our back office for matching with a sponsor).
+- **School admin:** sees the allowance and what's used (*1 of 1 teachers, 1 of 1 grades, 34 of 40 learners*), upgrades to a package, or receives a sponsored package.
+- **Sponsor (CSI or foundation):** sponsors a set of schools (for example all grades at 20 no-fee schools for a year); those schools get the package for the term of the deal; the sponsor gets the impact report for them.
+- **Owner:** in the back office changes any allowance at any level, previews who it affects, saves with a reason.
+
+## 3. Requirements
+
+### 3.1 The allowance
+
+| ID | Requirement |
+|---|---|
+| AL-1 | **Allowances are limits** in the module register (MOD-22) on the *Classes, progress and badges* module, so they use the same checks, levels, bounds, preview, audit and usage screens. The module stays core; only its size is limited. |
+| AL-2 | **The limits:** teachers per organisation; grades (or grade bands for clubs) per organisation; teachers per grade; classes per teacher; learners per class; learners per organisation; which grades may be chosen. Each has floor and ceiling bounds in code. |
+| AL-3 | **Platform default (owner, 2026-12-26):** a school gets **1 teacher, 1 grade, 1 class, 40 learners**; a club gets **1 coach, 1 grade band, 1 class, 40 learners**. Families and personal learners have no allowance (unchanged). Foundations' centres follow their licence (foundations spec). |
+| AL-4 | **Allowances apply per organisation**, which must be verified: a school by its EMIS number, a club by our verification; one EMIS number, one school (refused in the database otherwise). |
+
+### 3.2 Levels (as many options as possible)
+
+| ID | Requirement |
+|---|---|
+| AL-5 | **Levels**, from widest to narrowest: platform; kind of organisation (school, club, foundation centre, event organiser); school type (no-fee or fee-paying, quintile 1 to 5); province; district; package; sponsor deal; one organisation (an exception, with a reason and an end date). |
+| AL-6 | **Which value wins:** the most specific level that is set (an exception over a sponsor deal over a package over district, province, school type, kind and platform), always inside the bounds in code. An organisation's own admin can narrow inside it (for example cap a class at 30), never widen (MOD-24). |
+| AL-7 | **Time:** any value at any level can have a start and end date (a trial term, a sponsored year), and a **grace period** after it ends (default 30 days) before the lower value applies. |
+| AL-8 | **Term moves:** a teacher may change the free class's grade at the start of a term (term dates are a setting); learners keep their progress. |
+
+### 3.3 Reaching the allowance
+
+| ID | Requirement |
+|---|---|
+| AL-9 | **Never a dead end (MOD-26):** nothing is deleted or locked when an allowance is reached or lowered. Learners already in a class keep it, their work and their progress; only **new** teachers, grades, classes or learners wait. |
+| AL-10 | **Plain words** to the teacher and admin, with **Upgrade** (admins) and **Ask a sponsor** (anyone at the organisation; it creates a request in the back office, matched in the funders register). No prices are shown until the owner sets them (MOD-19). |
+| AL-11 | **The server enforces** every allowance (MOD-25): making a class, adding a teacher or adding a learner past the allowance is refused by the database, not only the page. Offline, a class made on the phone waits and syncs only if allowed, with the reason shown. |
+
+### 3.4 Back office
+
+| ID | Requirement |
+|---|---|
+| AL-12 | **Allowances screen:** every allowance at every level, with *use the level above* or a value, a reason, start and end dates; built from the register (MOD-32). |
+| AL-13 | **Preview before saving** (MOD-28): *"This change affects 214 schools; 12 are over the new value"*, with the list; a change that lowers a value for many organisations needs a second confirm. |
+| AL-14 | **Usage report** (counts only, MOD-27): organisations at or over their allowance, by kind, school type, province and grade; requests to upgrade and to be sponsored. These show where to set prices and what to ask sponsors for. |
+| AL-15 | **Sponsor deals:** a deal names the sponsor (from the funders register), the organisations or a rule (for example quintile 1–3 schools in one district, up to 20), the package or values, and the dates; the impact report for those organisations goes to the sponsor (impact reporting, groups of 10 or more). |
+| AL-16 | Every change is in the **audit log** with the old and new value and a reason (MOD-30). |
+
+### 3.5 Switch
+
+| ID | Requirement |
+|---|---|
+| AL-17 | Allowances are behind the platform switch `allowances`, **off** until the owner turns it on; while off, classes behave as today (no limit). Turning it on applies to new classes only; existing classes are kept (AL-9). |
+
+## 4. Acceptance criteria
+
+1. With `allowances` on and the default values, a verified school can make one class of one grade with 40 learners; a second teacher, a second grade or a 41st learner is refused by the server with the plain-words message.
+2. Lowering an allowance deletes and locks nothing (test).
+3. A sponsor deal for a school raises its allowance for the deal's dates, then the grace period, then returns to the level above (test).
+4. The most specific level wins, inside the bounds (test of every level).
+5. An organisation's admin can narrow but not widen (test).
+6. The preview shows the organisations affected before saving.
+7. With `allowances` off, nothing changes (test).
+8. Lessons, tools, Junior, AI Lab, Nuggets and the adventure, teacher courses and solo learners are never affected by any allowance (test).
+
+## 5. Threat notes
+
+- **Workarounds:** one school registering twice (EMIS unique), teachers making personal accounts to run a class (a personal learner can't add other learners; family groups keep their own size limit), many clubs for one school (club verification).
+- **Trust:** what is free is published on the site and never shrinks below the platform default without the owner's decision recorded in the decision log.
+- **Children:** an allowance never removes a learner's work or progress.
+
+## 6. Work plan
+
+- **AL-a:** the allowance limits in the register and database; the server's checks on class, teacher and learner creation; the `allowances` switch (AL-1 to AL-4, AL-9, AL-11, AL-17).
+- **AL-b:** the levels (school type, province, district, package, sponsor, exception) with dates and grace (AL-5 to AL-8).
+- **AL-c:** the messages, *Upgrade* and *Ask a sponsor* requests (AL-10).
+- **AL-d:** the back-office allowances screen, preview and usage report (AL-12 to AL-14, AL-16).
+- **AL-e:** sponsor deals and their impact reports (AL-15).
+- ⏸ **AL-f:** prices on packages (waits for the owner's pricing).
