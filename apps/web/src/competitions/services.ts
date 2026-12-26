@@ -44,6 +44,14 @@ export interface ServicesOrder {
   sponsor: string | null;
   created_at: string;
   paid_at: string | null;
+  /** Our invoice for an order by invoice (EV-79): due after the host's payment terms. */
+  invoice?: {
+    number: string;
+    issued_on: string;
+    due_on: string;
+    status: 'open' | 'paid' | 'void';
+    overdue: boolean;
+  } | null;
 }
 
 export interface ServicesMenu {

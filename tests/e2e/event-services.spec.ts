@@ -112,7 +112,18 @@ function mock(
       status: 'awaiting_payment',
       sponsor: null,
       created_at: '2026-12-19T08:00:00Z',
-      paid_at: null
+      paid_at: null,
+      // EV-79: our invoice for an order by invoice, due after the host's payment terms.
+      invoice:
+        order.method === 'invoice'
+          ? {
+              number: 'INV-2026-ABC234',
+              issued_on: '2026-12-19',
+              due_on: '2027-01-02',
+              status: 'open',
+              overdue: false
+            }
+          : null
     };
     const reply =
       fn === 'event_services_menu'
@@ -185,6 +196,8 @@ test('the organiser chooses services, sees the total and orders by invoice', asy
   });
   await expect(page.getByText(REF)).toBeVisible();
   await expect(page.getByText(/Pay by EFT with the reference/)).toBeVisible();
+  await expect(page.getByText('INV-2026-ABC234')).toBeVisible();
+  await expect(page.getByText(/Pay by: 2027-01-02/)).toBeVisible();
   await check(page);
   await page.getByRole('button', { name: 'Cancel the order' }).click();
   await expect(page.getByRole('status')).toContainText('The order is cancelled.');
