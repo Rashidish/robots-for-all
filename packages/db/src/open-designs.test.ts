@@ -111,13 +111,15 @@ describe('the open designs library (migration 0485)', () => {
     ]);
   });
 
-  it('starts with both switches off and AI drafting off', async () => {
+  it('starts with both switches off, AI drafting and the finder off', async () => {
     const rows = await t.owner<{ key: string; is_on: boolean }>(
       `select key, is_on from public.legal_switches where key like 'open_designs%' order by key`
     );
     expect(rows).toEqual([
       { key: 'open_designs', is_on: false },
-      { key: 'open_designs_ai', is_on: false }
+      { key: 'open_designs_ai', is_on: false },
+      // The finder (migration 0503, OD-b1).
+      { key: 'open_designs_finder', is_on: false }
     ]);
   });
 
