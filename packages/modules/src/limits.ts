@@ -147,7 +147,8 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
     id: 'community_projects.ai_publish',
     module: 'community_projects',
     feature: 'project_ai_publish'
-  }
+  },
+  { id: 'competitions.big_screen', module: 'competitions', feature: 'big_screen' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

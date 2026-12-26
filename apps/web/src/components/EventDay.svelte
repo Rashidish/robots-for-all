@@ -31,6 +31,9 @@
     teamQr,
     venueTime
   } from '../competitions/eventday';
+  import { featureOn } from '../site';
+  // Modules MOD-g4ar: the big screen link goes when its sub-switch is off.
+  const screenOn = featureOn('big_screen') || __RFA_SHOW_DRAFTS__;
 
   interface Props {
     labels: Record<string, string>;
@@ -317,7 +320,7 @@
       {n.absent} · {t('comp_event_not_yet')}: {n.waiting} · {t('comp_event_passed')}: {n.passed}
     </p>
     <p>
-      <a href={`../screen/?c=${day.id}`}>{t('comp_screen_link')}</a> ·
+      {#if screenOn}<a href={`../screen/?c=${day.id}`}>{t('comp_screen_link')}</a> ·{/if}
       <a href={`../judge/?c=${day.id}`}>{t('comp_judge_open')}</a> ·
       <a href="../passes/">{t('comp_pass_link')}</a>
       {#if day.organiser}
