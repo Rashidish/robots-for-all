@@ -688,10 +688,24 @@ export async function sendFundersDigest(env: Env, deps: Deps, now = new Date()):
 }
 
 /**
+ * Whether the newsletter goes out on this channel now (modules MOD-g4an, MOD-g4ao, migration 0483):
+ * the email and WhatsApp sub-switches, read for the platform. Off, nothing is sent on it; the
+ * subscribers and what is queued stay for when it is back on.
+ */
+export async function newsletterChannelOn(
+  env: Env,
+  deps: Deps,
+  channel: 'email' | 'whatsapp'
+): Promise<boolean> {
+  return (await rpc<boolean>(env, deps, 'newsletter_channel_on', { p_channel: channel })) === true;
+}
+
+/**
  * The newsletter's confirmation emails (NL-a2a): one per new subscriber, sent at any hour; one not
  * sent stays queued. Returns how many were sent.
  */
 export async function sendNewsletterConfirmations(env: Env, deps: Deps): Promise<number> {
+  if (!(await newsletterChannelOn(env, deps, 'email'))) return 0;
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   const due = await rpc<NewsletterConfirmDue[]>(env, deps, 'newsletter_confirm_due', {});
   const send = deps.email ?? (() => sendEmail(env));
@@ -707,6 +721,7 @@ export async function sendNewsletterConfirmations(env: Env, deps: Deps): Promise
  * newsletter_invite switch is on (the database gives no rows otherwise). Returns how many went.
  */
 export async function sendNewsletterInvites(env: Env, deps: Deps): Promise<number> {
+  if (!(await newsletterChannelOn(env, deps, 'email'))) return 0;
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   const due = await rpc<InviteDue[]>(env, deps, 'newsletter_invite_due', {});
   const send = deps.email ?? (() => sendEmail(env));
@@ -722,6 +737,7 @@ export async function sendNewsletterInvites(env: Env, deps: Deps): Promise<numbe
  * within the email cap. A refusal for good is recorded; anything else ends the run.
  */
 export async function sendNewsletterRegister(env: Env, deps: Deps): Promise<number> {
+  if (!(await newsletterChannelOn(env, deps, 'email'))) return 0;
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   const send = deps.email ?? (() => sendEmail(env));
   let sent = 0;
@@ -761,6 +777,8 @@ export async function sendNewsletterIssues(env: Env, deps: Deps): Promise<number
     await rpc(env, deps, 'newsletter_test_sent', { p_id: d.id });
     sent++;
   }
+  // Test sends to staff carry on; subscribers get nothing while email is off (MOD-g4an).
+  if (!(await newsletterChannelOn(env, deps, 'email'))) return sent;
   const due = await rpc<IssueDue[]>(env, deps, 'newsletter_send_due', {
     p_limit: NEWSLETTER_BATCH
   });
@@ -783,6 +801,7 @@ export async function sendNewsletterIssues(env: Env, deps: Deps): Promise<number
  * anything else ends the run, and what is left goes on the next one. Returns how many were sent.
  */
 export async function sendNewsletterAlerts(env: Env, deps: Deps): Promise<number> {
+  if (!(await newsletterChannelOn(env, deps, 'email'))) return 0;
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   const send = deps.email ?? (() => sendEmail(env));
   const words = { en, zu };
@@ -811,6 +830,7 @@ export async function sendNewsletterAlerts(env: Env, deps: Deps): Promise<number
 export async function sendNewsletterWhatsApp(env: Env, deps: Deps): Promise<number> {
   const template = env.WHATSAPP_NEWSLETTER_TEMPLATE;
   if (!template || !env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
+  if (!(await newsletterChannelOn(env, deps, 'whatsapp'))) return 0;
   const languages = (env.WHATSAPP_NEWSLETTER_LANGUAGES ?? 'en').split(',').map((l) => l.trim());
   const due = await rpc<NewsletterWhatsAppDue[]>(env, deps, 'newsletter_whatsapp_due', {});
   return drainMail(
@@ -833,6 +853,7 @@ export async function sendNewsletterWhatsApp(env: Env, deps: Deps): Promise<numb
 export async function sendNewsletterAlertsWhatsApp(env: Env, deps: Deps): Promise<number> {
   const template = env.WHATSAPP_NEWSLETTER_ALERT_TEMPLATE;
   if (!template || !env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
+  if (!(await newsletterChannelOn(env, deps, 'whatsapp'))) return 0;
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   const languages = (env.WHATSAPP_NEWSLETTER_LANGUAGES ?? 'en').split(',').map((l) => l.trim());
   const due = await rpc<WhatsAppAlertDue[]>(env, deps, 'newsletter_alert_whatsapp_due', {
@@ -867,6 +888,7 @@ export async function sendNewsletterAlertsWhatsApp(env: Env, deps: Deps): Promis
 export async function sendNewsletterIssuesWhatsApp(env: Env, deps: Deps): Promise<number> {
   const template = env.WHATSAPP_NEWSLETTER_ISSUE_TEMPLATE;
   if (!template || !env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
+  if (!(await newsletterChannelOn(env, deps, 'whatsapp'))) return 0;
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   const languages = (env.WHATSAPP_NEWSLETTER_LANGUAGES ?? 'en').split(',').map((l) => l.trim());
   const due = await rpc<WhatsAppIssueDue[]>(env, deps, 'newsletter_whatsapp_send_due', {

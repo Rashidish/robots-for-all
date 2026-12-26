@@ -5131,6 +5131,7 @@
   "newsletter_sub_channel": "How would you like it?",
   "newsletter_sub_channel_email": "By email",
   "newsletter_sub_channel_whatsapp": "On WhatsApp",
+  "newsletter_sub_channels_off": "Signing up for the newsletter is switched off for now. You can still read the news in the app.",
   "newsletter_sub_phone": "Your WhatsApp number",
   "newsletter_sub_consent_whatsapp": "I agree to get what I ticked above from Robots For All on WhatsApp. I can reply STOP at any time to stop it.",
   "newsletter_sub_sent_whatsapp": "Check WhatsApp: we sent you a message. The newsletter starts only once you tap Yes, subscribe.",

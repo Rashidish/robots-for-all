@@ -10,6 +10,7 @@
   import { AccountError, browserClient } from '../account/client';
   import { learnerHere } from '../store/cart';
   import { goodPhone, readLink, SECTIONS, WORDING_VERSION } from '../newsletter/link';
+  import { featureOn } from '../site';
 
   interface Mine {
     status: 'pending' | 'active';
@@ -33,7 +34,10 @@
   let notice = $state('');
   let noticeBad = $state(false);
   let email = $state('');
-  let channel = $state<'email' | 'whatsapp'>('email');
+  // Modules MOD-g4an and MOD-g4ao: each channel is a sub-switch; only the ones on are offered.
+  const emailOn = featureOn('newsletter_email');
+  const whatsappOn = featureOn('newsletter_whatsapp');
+  let channel = $state<'email' | 'whatsapp'>(emailOn || !whatsappOn ? 'email' : 'whatsapp');
   let phone = $state('');
   let chosen = $state<string[]>([]);
   let lang = $state('en');
@@ -328,19 +332,23 @@
       </button>
     </div>
   </section>
+{:else if !left && !emailOn && !whatsappOn}
+  <p class="note" role="status">{t('newsletter_sub_channels_off')}</p>
 {:else if !left}
   <form onsubmit={subscribe} novalidate>
-    <fieldset>
-      <legend>{t('newsletter_sub_channel')}</legend>
-      <label class="choice">
-        <input type="radio" bind:group={channel} value="email" />
-        {t('newsletter_sub_channel_email')}
-      </label>
-      <label class="choice">
-        <input type="radio" bind:group={channel} value="whatsapp" />
-        {t('newsletter_sub_channel_whatsapp')}
-      </label>
-    </fieldset>
+    {#if emailOn && whatsappOn}
+      <fieldset>
+        <legend>{t('newsletter_sub_channel')}</legend>
+        <label class="choice">
+          <input type="radio" bind:group={channel} value="email" />
+          {t('newsletter_sub_channel_email')}
+        </label>
+        <label class="choice">
+          <input type="radio" bind:group={channel} value="whatsapp" />
+          {t('newsletter_sub_channel_whatsapp')}
+        </label>
+      </fieldset>
+    {/if}
     {#if channel === 'email'}
       <label class="field">
         {t('newsletter_sub_email')}
