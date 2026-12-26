@@ -3,11 +3,13 @@ import { FEATURES, type Feature } from '../../settings/src/site';
 import {
   checkRegister,
   MODULES,
+  moduleDef,
   moduleOn,
   moduleStoppedBy,
   sitePlatform,
   type ModuleDef
 } from './modules';
+import { SUB_BY_ID } from './limits';
 
 const allOn = Object.fromEntries(FEATURES.map((f) => [f, true])) as Record<Feature, boolean>;
 
@@ -83,6 +85,14 @@ describe('the check (MOD-2), in the order of spec §2', () => {
     const ctx = { platform: sitePlatform({ ...allOn, price_list: false }) };
     expect(moduleOn('price_list', ctx)).toBe(false);
     expect(moduleOn('where_to_buy', ctx)).toBe(true);
+  });
+
+  it('makes the big screen a sub-switch of competitions (MOD-g4ar)', () => {
+    expect(moduleDef('competitions')?.subFeatures).toContain('big_screen');
+    expect(SUB_BY_ID.get('competitions.big_screen')).toMatchObject({
+      module: 'competitions',
+      feature: 'big_screen'
+    });
   });
 
   it("uses the organisation's own setting, else its kind's default", () => {

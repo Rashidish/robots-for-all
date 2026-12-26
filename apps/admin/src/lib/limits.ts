@@ -102,6 +102,8 @@ export const SUB_HELP: Record<string, string> = {
     'Teacher course certificates (TPD-2, MOD-g4m), read for the platform. Off, the course page says so and the database makes no new certificate code; progress is kept, and codes already given still check on /verify/.',
   'competitions.view_counts':
     'Anonymous view counts of a competition, its leaderboard and results (MOD-g4k). Off, nothing new is counted; counts already made stay in statistics and impact reporting.',
+  'competitions.big_screen':
+    'The competition big screen, /competitions/screen/ (competitions CP-17 to CP-19, event builder EV-69, MOD-g4ar), read for the platform since the page is static. Off, the page says so and loads nothing, and the event day and staff pass links to it go; the event day, judging and results carry on, and the follow page has its own switch.',
   'formal_assessment.sa_sams':
     'The SA-SAMS capture sheet printed from the markbook (assessment §4.6, MOD-g4p). Off for the platform, a kind or a school, its button goes and the database gives the certificate service no rows for it; the record sheet, admission numbers and marks stay.',
   'newsletter.child_edition':

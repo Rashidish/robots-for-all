@@ -24,6 +24,9 @@
   import { passSpoken, readWords, type EventVoice } from '../competitions/read-aloud';
   import GuideSpeak from './GuideSpeak.svelte';
   import ShareEvent from './ShareEvent.svelte';
+  import { featureOn } from '../site';
+  // Modules MOD-g4ar: the big screen link goes when its sub-switch is off.
+  const screenOn = featureOn('big_screen') || __RFA_SHOW_DRAFTS__;
 
   interface Props {
     labels: Record<string, string>;
@@ -223,8 +226,10 @@
             <p class="links">
               {t('comp_pass_screens')}
               <a href={`../event/?c=${p.competition}`}>{t('comp_event_title')}</a> ·
-              <a href={`../judge/?c=${p.competition}`}>{t('comp_judge_open')}</a> ·
-              <a href={`../screen/?c=${p.competition}`}>{t('comp_screen_link')}</a>
+              <a href={`../judge/?c=${p.competition}`}>{t('comp_judge_open')}</a>
+              {#if screenOn}· <a href={`../screen/?c=${p.competition}`}>
+                  {t('comp_screen_link')}
+                </a>{/if}
               {#if (p.roles ?? []).some((r) => r === 'door_sales' || r === 'organiser')}
                 · <a href={`../door/?c=${p.competition}`}>{t('comp_door_title')}</a>
               {/if}

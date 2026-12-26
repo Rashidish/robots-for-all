@@ -154,6 +154,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Nicknames shown to classmates on the class-code sign-in, /class/ (MOD-g4ak; off, typing a class code lists no names and learners sign in with their robot name or pictures; nicknames stay and teachers and parents still see them)',
   project_ai_publish:
     "The AI judge publishing community projects by itself (MOD-g4ap; after the owner's kill switch; off, the judge is handed no share and publishes nothing, shares wait and My projects says checks are paused)",
+  big_screen:
+    'The competition big screen, /competitions/screen/ (MOD-g4ar; off, the page says so and loads nothing, and the event day and staff pass links to it go; the event day, judging and results carry on)',
   helper_lessons:
     "Adults asking the AI helper on lesson pages (MOD-g4am; off, the helper refuses an adult's question on a lesson page and says to ask from the account page; children and Common questions carry on)",
   school_moderation:

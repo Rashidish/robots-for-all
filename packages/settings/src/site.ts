@@ -278,7 +278,12 @@ export const FEATURES = [
   // organisation a share is credited to, after the owner's kill switch. Off, the judge is handed
   // no share from there and an answer arriving after it was switched off publishes nothing; the
   // shares wait, and My projects says checks are paused.
-  'project_ai_publish'
+  'project_ai_publish',
+  // Modules MOD-g4ar (§5.8): the competition big screen, /competitions/screen/ (competitions
+  // CP-17 to CP-19, event builder EV-69), a sub-switch of the competitions module, on, read for the
+  // platform since the page is static. Off, the page says so and loads nothing, and the event day
+  // and staff pass links to it go; the event day, judging and results carry on.
+  'big_screen'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
