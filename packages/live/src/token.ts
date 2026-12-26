@@ -135,6 +135,26 @@ export async function adminToken(opts: {
   });
 }
 
+/**
+ * A one-minute token for the session service to start or stop a recording's egress (LS-REC2a).
+ * It never joins a room; what is recorded is decided by `egressPlan` (egress.ts).
+ */
+export async function recordToken(opts: {
+  apiKey: string;
+  apiSecret: string;
+  room: string;
+  now?: number;
+}): Promise<string> {
+  const now = Math.floor((opts.now ?? Date.now()) / 1000);
+  return signJwt(opts.apiSecret, {
+    iss: opts.apiKey,
+    sub: 'session-service',
+    nbf: now,
+    exp: now + 60,
+    video: { room: opts.room, roomRecord: true }
+  });
+}
+
 async function signJwt(secret: string, payload: object): Promise<string> {
   const header = { alg: 'HS256', typ: 'JWT' };
   const body = `${b64url(text(JSON.stringify(header)))}.${b64url(text(JSON.stringify(payload)))}`;
