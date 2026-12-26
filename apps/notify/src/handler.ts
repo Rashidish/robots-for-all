@@ -75,6 +75,7 @@ import {
   whatsappIssueBody
 } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
+import { type OutboxDue, outboxEmail, outboxTokenOf, receiveOutboxReply } from './outbox';
 import { type StaffMailDue, staffLowEmail } from './staff';
 import { type VoiceManifest, voiceNoteLink } from './voice';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
@@ -397,6 +398,17 @@ export async function sendDistrictMail(env: Env, deps: Deps, now = new Date()): 
  * the owners.
  */
 export function receiveAlert(message: AlertEmail, env: Env, deps: Deps) {
+  // A reply to an Outbox email (OB-5, migration 0490), or mail to the outbox address (Unmatched).
+  const token = outboxTokenOf(message.to);
+  if (token !== null)
+    return receiveOutboxReply(message, token, (t, from, subject, body) =>
+      rpc(env, deps, 'ob_reply_receive', {
+        p_token: t,
+        p_from: from,
+        p_subject: subject,
+        p_body: body
+      })
+    );
   // A newsletter for one of our mailboxes (FR-b2b, migration 0372), kept for a listed sender.
   const mailbox = mailboxOf(message.to);
   if (mailbox)
@@ -552,6 +564,24 @@ export async function sendStaffMail(env: Env, deps: Deps): Promise<number> {
     due,
     (d) => send({ to: d.email, ...staffLowEmail(d, site, en) }),
     (d) => rpc(env, deps, 'staff_mail_sent', { p_id: d.id })
+  );
+}
+
+/**
+ * The Outbox (OB-3, migration 0490): the emails a person sent from the back office, while sending
+ * is switched on. Each is marked sent only once it went; one whose text carries tracking is never
+ * handed over and stays queued for a person. Returns how many were sent.
+ */
+export async function sendOutboxMail(env: Env, deps: Deps): Promise<number> {
+  const due = await rpc<OutboxDue[]>(env, deps, 'ob_mail_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  return drainMail(
+    due,
+    (d) => {
+      const m = outboxEmail(d);
+      return m ? send(m) : Promise.resolve({ ok: false, final: true, error: 'tracking' });
+    },
+    (d) => rpc(env, deps, 'ob_mail_sent', { p_id: d.id, p_provider_id: null })
   );
 }
 
