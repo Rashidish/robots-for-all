@@ -2,7 +2,7 @@
   // Event builder EV-62 (EV-l2a; migration 0305): co-hosted events on /competitions/cohosts/.
   // With ?c=<id>: the lead host makes one-time co-host codes, removes co-hosts and chooses whose
   // branding leads; each host sees only its own teams. Without: join an event with a code, and the
-  // events your organisations co-host. The database checks every step. EV-PAY-c3 (migration 0478):
+  // events your organisations co-host. The database checks every step. EV-PAY-c3 (migration 0479):
   // a co-host's organiser sees its own ticket dashboard and payout statement here.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';

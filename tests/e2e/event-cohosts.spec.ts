@@ -1,7 +1,7 @@
 // Event builder EV-62 (EV-l2a; migration 0305): co-hosted events. The lead host makes a one-time
 // code and chooses whose branding leads; a partner's organiser joins with the code; each host sees
 // only its own teams. The database checks every step (packages/db event-cohosts tests). EV-PAY-c3
-// (migration 0478): a co-host's organiser sees its own ticket dashboard and payout statement.
+// (migration 0479): a co-host's organiser sees its own ticket dashboard and payout statement.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';

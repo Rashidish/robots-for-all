@@ -4,7 +4,7 @@
   // money in by how it was paid, refunds paid and still to pay, booking fees, door sales and
   // arrivals) with EFT and cash refunds marked paid back; and the payout statement as a CSV file
   // and a printable page. The dashboard and statement load only when asked: each look is audited.
-  // EV-PAY-c3 (migration 0478): on a co-hosted event each host sees only its own sales; the lead
+  // EV-PAY-c3 (migration 0479): on a co-hosted event each host sees only its own sales; the lead
   // host's dashboard adds each co-host's totals, never their buyers. With `host` (a co-host's
   // organisation, on the co-hosts page) it shows that co-host's own dashboard and statement, and
   // refunds only its orders; the refund rule stays the lead host's.
