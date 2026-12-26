@@ -86,6 +86,7 @@ The STEAMLabs laser-cut cardboard robot kit and the LOFI Robot face modules (bot
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6 | 2026-12-25 | OD-a3c built: AI drafting of an accepted find behind `open_designs_ai`, with a monthly cap (migration 0488) |
 | 0.5 | 2026-12-25 | OD-a3a built: the register and adapt workflow in the back office (migration 0487); the rest of OD-a split into OD-a3b (review) and OD-a3c (AI drafting) |
 | 0.4 | 2026-12-25 | OD-a2 built: the library pages behind the `open_designs` site switch, the credit line, the phone's check with the database (migration 0486) |
 | 0.3 | 2026-12-25 | OD-a1 built: the format and licence check, the switches and module (migration 0485), the paying-partner refusal, `open_design` on the withdrawn list, the public register |

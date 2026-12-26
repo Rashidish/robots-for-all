@@ -78,6 +78,45 @@ describe('open designs register (OD-a3a)', () => {
     }
   });
 
+  it('starts from an AI draft: its words, AI-generated and in review (OD-14)', () => {
+    const ai = {
+      front: {
+        title: 'Lifting arm',
+        grades: [5, 6],
+        mechanism: 'lever',
+        history: 'Cranes with long arms lifted stone blocks in ancient Greece.',
+        outcomes: ['Explain how a lever arm lifts', 'Program a servo to lift'],
+        concepts: ['lever', 'servo'],
+        parts: [{ item: 'cardboard A4', qty: 2, substitute: 'cereal-box card' }],
+        safety: { adult_help: true, notes: ['An adult cuts the cardboard.'] },
+        assessment: ['I can explain the arm.', 'I can program it.', 'I can change it.']
+      },
+      body: [
+        '## Predict\n\nWhat will it do?',
+        '## Run\n\nBuild it.',
+        '## Investigate\n\nHow far does it move?',
+        '## Modify\n\nMake it longer.',
+        '## Make\n\nDesign your own.',
+        '## Teacher notes\n\nOne small servo.'
+      ].join('\n\n')
+    };
+    const { front, body } = frontOf(
+      lessonFromFind(find, 'p2-arm-01', 'Our micro:bit instead of an Arduino.', ai)
+    );
+    const r = openDesignSchema.safeParse(front);
+    expect(r.success ? null : r.error.issues).toBeNull();
+    expect(front).toMatchObject({
+      title: 'Lifting arm',
+      grades: [5, 6],
+      mechanism: 'lever',
+      status: 'in_review',
+      ai_generated: true
+    });
+    expect(front['source']).toMatchObject({ title: 'Cardboard arm: "pick and place"' });
+    expect(body).toContain('## Modify\n\nMake it longer.');
+    expect(body).not.toContain('To write');
+  });
+
   it('checks ids and suggests a free one', () => {
     expect(designIdProblem('arm', new Set())).toMatch(/look like/);
     expect(designIdProblem('j-arm-01', new Set())).toMatch(/look like/);
