@@ -138,6 +138,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'learning',
     kind: 'addon',
     legal: 'open_designs',
+    feature: 'open_designs',
     neverSold: true
   }),
   m({ id: 'libraries', group: 'learning', kind: 'core', subFeatures: ['read_to_me', 'narration'] }),

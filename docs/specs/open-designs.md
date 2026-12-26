@@ -86,6 +86,7 @@ The STEAMLabs laser-cut cardboard robot kit and the LOFI Robot face modules (bot
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-25 | OD-a2 built: the library pages behind the `open_designs` site switch, the credit line, the phone's check with the database (migration 0486) |
 | 0.3 | 2026-12-25 | OD-a1 built: the format and licence check, the switches and module (migration 0485), the paying-partner refusal, `open_design` on the withdrawn list, the public register |
 | 0.2 | 2026-12-25 | Maker notes after publishing, drafted into the Outbox and sent by a person (owner) |
 | 0.1 | 2026-12-25 | First draft from the planning chat (owner, 2026-12-25: free use only, never sold, off for paying partners, adapted to our rules and CAPS, full lessons, monthly finder and register) |

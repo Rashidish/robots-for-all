@@ -1,0 +1,28 @@
+---
+// The credit line on every open designs page (open designs OD-2): "Based on title by maker
+// (licence). Adapted by Robots For All: changes." with the link to the original. The lesson keeps
+// the original's licence, never ours.
+import { m } from '../i18n';
+import { credit, type Source } from '../opendesigns/schema';
+
+interface Props {
+  source: Source;
+}
+const c = credit(Astro.props.source);
+---
+
+<p class="od-credit">
+  {m.od_credit_based_on()}{' '}
+  <a href={c.url} rel="noopener nofollow">
+    <cite>{c.title}</cite>
+  </a>{' '}
+  {m.od_credit_by({ maker: c.maker })} {c.licence ? `(${c.licence}).` : m.od_credit_permission()}{' '}
+  {m.od_credit_adapted({ changes: c.changes })}
+</p>
+
+<style>
+  .od-credit {
+    border-left: 4px solid var(--color-border);
+    padding-left: 0.75rem;
+  }
+</style>

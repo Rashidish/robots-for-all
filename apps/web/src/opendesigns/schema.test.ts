@@ -70,6 +70,14 @@ describe('open designs (OD-2, OD-3)', () => {
     expect(r.success).toBe(true);
   });
 
+  it('takes a date checked written without quotes (YAML reads it as a date)', () => {
+    const r = openDesignSchema.safeParse({
+      ...lesson,
+      source: { ...source, checked_on: new Date('2026-12-25T00:00:00Z') }
+    });
+    expect(r.success && r.data.source.checked_on).toBe('2026-12-25');
+  });
+
   it('needs an https link and a date checked', () => {
     for (const bad of [{ url: 'http://example.org/bird' }, { checked_on: '25 Dec 2026' }])
       expect(openDesignSchema.safeParse({ ...lesson, source: { ...source, ...bad } }).success).toBe(
