@@ -4,7 +4,9 @@
 // pilot_interest legal switch is on. Nothing is emailed: the owner replies from here. Each entry
 // is kept 12 months from the last contact (Mark contacted starts the 12 months again), then the
 // daily job deletes it; Delete removes one at once, on request or as spam. Entries are shown as
-// plain text, never as links.
+// plain text, never as links. Growth engine GE-9, GE-10 (migration 0500): each entry has a stage
+// (new to testimonial), changed here and audited, a change counting as a contact; How you heard
+// about us is shown when given; the counts by stage and kind sit above the entries.
 import Admin from '../layouts/Admin.astro';
 import { canManagePeople } from '../lib/roles';
 
@@ -20,11 +22,22 @@ if (Astro.request.method === 'POST') {
   const { error: e } =
     action === 'delete'
       ? await supabase.rpc('delete_pilot_interest', { p_id: id })
-      : await supabase.rpc('set_pilot_interest_contacted', { p_id: id });
+      : action === 'stage'
+        ? await supabase.rpc('set_pilot_interest_stage', {
+            p_id: id,
+            p_stage: String(form.get('stage') ?? '')
+          })
+        : await supabase.rpc('set_pilot_interest_contacted', { p_id: id });
   if (e) {
     error = e.message;
     Astro.response.status = 400;
-  } else notice = action === 'delete' ? 'Deleted.' : 'Contact recorded: kept 12 more months.';
+  } else
+    notice =
+      action === 'delete'
+        ? 'Deleted.'
+        : action === 'stage'
+          ? 'Stage saved: kept 12 more months.'
+          : 'Contact recorded: kept 12 more months.';
 }
 
 interface Entry {
@@ -39,6 +52,8 @@ interface Entry {
   province: string;
   country: string | null;
   last_contact_at: string;
+  heard: string | null;
+  stage: string;
 }
 const KIND: Record<string, string> = {
   school: 'School',
@@ -47,8 +62,28 @@ const KIND: Record<string, string> = {
   event_organiser: 'Event organiser',
   other: 'Other'
 };
+const STAGES: [string, string][] = [
+  ['new', 'New'],
+  ['contacted', 'Contacted'],
+  ['setting_up', 'Setting up'],
+  ['live', 'Live'],
+  ['first_report', 'First impact report'],
+  ['testimonial', 'Testimonial']
+];
+const HEARD: Record<string, string> = {
+  talk: 'A talk',
+  event: 'An event',
+  linkedin: 'LinkedIn',
+  newsletter: 'The newsletter',
+  friend: 'A friend or colleague',
+  other: 'Other'
+};
 const { data, error: readError } = await supabase.rpc('pilot_interest_view');
 const entries = (data as Entry[] | null) ?? [];
+/** Entries by stage (rows) and kind (columns), from the entries themselves. */
+const kinds = Object.keys(KIND);
+const tally = (stage: string, kind?: string) =>
+  entries.filter((e) => e.stage === stage && (kind === undefined || e.kind === kind)).length;
 const when = (iso: string) =>
   new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
 const deletes = (iso: string) => {
@@ -77,6 +112,37 @@ const deletes = (iso: string) => {
     it is spam. Counts by kind and province are in Reports (<em>Pilot interest</em>).
   </p>
 
+  <h2>By stage and kind</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Stage</th>
+          {kinds.map((k) => (
+            <th scope="col">{KIND[k]}</th>
+          ))}
+          <th scope="col">All</th>
+        </tr>
+      </thead>
+      <tbody>
+        {STAGES.map(([stage, label]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {kinds.map((k) => (
+              <td>{tally(stage, k)}</td>
+            ))}
+            <td>{tally(stage)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Changing a stage is recorded in the audit log and counts as a contact. Nightly counts by stage
+    and kind, and by how people heard about us, are in Reports (<em>Pilot stages</em>,
+    <em>Pilot: how they heard</em>).
+  </p>
+
   <h2>Entries</h2>
   {entries.length === 0 ? (
     <p>No entries.</p>
@@ -90,6 +156,8 @@ const deletes = (iso: string) => {
             <th scope="col">Organisation</th>
             <th scope="col">Pilot</th>
             <th scope="col">Where</th>
+            <th scope="col">Heard from</th>
+            <th scope="col">Stage</th>
             <th scope="col">Kept until</th>
             <th scope="col">Actions</th>
           </tr>
@@ -110,6 +178,25 @@ const deletes = (iso: string) => {
               </td>
               <td>{e.pilot}</td>
               <td>{e.province === 'outside' ? e.country : e.province}</td>
+              <td>{e.heard ? (HEARD[e.heard] ?? e.heard) : 'Not said'}</td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="id" value={e.id} />
+                  <label>
+                    <span class="visually-hidden">Stage for {e.name}</span>
+                    <select name="stage">
+                      {STAGES.map(([stage, label]) => (
+                        <option value={stage} selected={stage === e.stage}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="submit" name="action" value="stage">
+                    Save stage
+                  </button>
+                </form>
+              </td>
               <td>{deletes(e.last_contact_at)}</td>
               <td>
                 <form method="post">

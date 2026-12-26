@@ -3,8 +3,9 @@
   // email, kind, what they'd pilot and province or country, saved for the back office only. A
   // notice and the consent tick come first; nothing about a child and no phone number is asked.
   // The database refuses it while the pilot_interest legal switch is off, and this form then says
-  // it isn't taking details yet. The hidden "website" field is a honeypot for bots.
-  import { KINDS, type Outcome, PILOTS, PROVINCES, sendInterest } from '../pilot/interest';
+  // it isn't taking details yet. The hidden "website" field is a honeypot for bots. How you heard
+  // about us is optional and counted only (growth engine GE-9).
+  import { HEARD, KINDS, type Outcome, PILOTS, PROVINCES, sendInterest } from '../pilot/interest';
 
   interface Props {
     labels: Record<string, string>;
@@ -20,6 +21,7 @@
   let pilot = $state('');
   let province = $state('');
   let country = $state('');
+  let heard = $state('');
   let website = $state('');
   let consent = $state(false);
   let sending = $state(false);
@@ -45,6 +47,7 @@
       pilot,
       province,
       country,
+      heard,
       website
     });
     sending = false;
@@ -131,6 +134,15 @@
         />
       </label>
     {/if}
+    <label>
+      {t('pilot_form_heard')}
+      <select bind:value={heard}>
+        <option value="">{t('pilot_form_heard_none')}</option>
+        {#each HEARD as h (h)}
+          <option value={h}>{t(`pilot_form_heard_${h}`)}</option>
+        {/each}
+      </select>
+    </label>
     <!-- The honeypot: hidden from people and screen readers, so only a bot fills it. -->
     <div class="hp" aria-hidden="true">
       <label>

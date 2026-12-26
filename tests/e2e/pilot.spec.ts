@@ -35,6 +35,7 @@ test('a visitor sends the pilot form once it is open', async ({ page }) => {
   await page.getByLabel('Province or country').selectOption('outside');
   await expect(page.getByLabel('Country', { exact: true })).toBeVisible();
   await page.getByLabel('Country', { exact: true }).fill('Kenya');
+  await page.getByLabel(/How did you hear about us/).selectOption('talk');
 
   // Without the tick, nothing is sent.
   await page.getByRole('button', { name: 'Send' }).click();
@@ -54,6 +55,7 @@ test('a visitor sends the pilot form once it is open', async ({ page }) => {
     p_province: 'outside',
     p_country: 'Kenya',
     p_consent_version: '1.0',
-    p_website: ''
+    p_website: '',
+    p_heard: 'talk'
   });
 });

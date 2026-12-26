@@ -35,6 +35,8 @@ interface Speed {
 }
 interface View {
   pilots: Record<string, number>;
+  /** By stage (pilot tracker GE-c, migration 0501). */
+  pilot_stages?: Record<string, number>;
   open_calls: number;
   drafts_waiting: number;
   issues_sent: { this_year: number; all: number };
@@ -71,6 +73,14 @@ const [{ data: speedData, error: speedError }, { data: viewData, error: viewErro
   await Promise.all([supabase.rpc('ge_speed'), supabase.rpc('ge_growth_view')]);
 const speed = speedData as Speed | null;
 const view = viewData as View | null;
+const STAGES: [string, string][] = [
+  ['new', 'new'],
+  ['contacted', 'contacted'],
+  ['setting_up', 'setting up'],
+  ['live', 'live'],
+  ['first_report', 'first impact report'],
+  ['testimonial', 'testimonial']
+];
 const KINDS: Record<string, string> = {
   school: 'School',
   club: 'Club',
@@ -113,6 +123,13 @@ const today = new Date().toISOString().slice(0, 10);
             : Object.entries(view.pilots)
                 .map(([k, n]) => `${KINDS[k] ?? k} ${n}`)
                 .join(', ')}
+        </li>
+        <li>
+          Pilots by stage:{' '}
+          {STAGES.filter(([stage]) => (view.pilot_stages?.[stage] ?? 0) > 0)
+            .map(([stage, label]) => `${label} ${view.pilot_stages?.[stage] ?? 0}`)
+            .join(', ') || 'none yet'}{' '}
+          (<a href="/pilot-interest/">Pilot interest</a>)
         </li>
         <li>Open funding calls: {view.open_calls}</li>
         <li>Drafts waiting for approval: {view.drafts_waiting}</li>

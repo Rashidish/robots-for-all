@@ -15,6 +15,7 @@ interface Send {
   country?: string | null;
   website?: string;
   area?: unknown;
+  heard?: string | null;
 }
 const send = ({
   email = 'thandi@example.org',
@@ -22,19 +23,21 @@ const send = ({
   province = 'KZN',
   country = null,
   website = '',
-  area
+  area,
+  heard = null
 }: Send = {}) =>
   t.anon(
     `select q.* from (select set_config('request.headers', $1, true)) h,
        lateral (select public.submit_pilot_interest($2, 'Sizwe Primary', 'Deputy principal', $3,
-         'school', 'both', $4, $5, '1.0', $6)) q`,
+         'school', 'both', $4, $5, '1.0', $6, $7)) q`,
     [
       JSON.stringify(area === undefined ? {} : { 'x-rfa-area': JSON.stringify(area) }),
       name,
       email,
       province,
       country,
-      website
+      website,
+      heard
     ]
   );
 
@@ -77,10 +80,12 @@ describe('pilot interest', () => {
     expect(await count()).toBe(0);
     const audit = await t.owner<{ action: string; before: unknown; after: unknown }>(
       `select action, before, after from public.audit_log where action like 'pilot.%'
-        order by at`
+        order by at, id`
     );
     expect(audit).toEqual([
       { action: 'pilot.contacted', before: null, after: null },
+      // A new entry moves to contacted (GE-10, migration 0500).
+      { action: 'pilot.stage', before: { stage: 'new' }, after: { stage: 'contacted' } },
       { action: 'pilot.deleted', before: null, after: null }
     ]);
   });
@@ -143,5 +148,75 @@ describe('pilot interest', () => {
     const gone = await t.service<{ n: number }>(`select public.forget_old_pilot_interest() as n`);
     expect(gone[0]?.n).toBe(1);
     expect(await count()).toBe(1);
+  });
+
+  it('keeps How you heard about us, moves stages with an audit, and counts them (GE-9, GE-10)', async () => {
+    await switchOn();
+    await send({ heard: 'linkedin' });
+    await send({ email: 'b@example.org' });
+    await expect(send({ email: 'c@example.org', heard: 'utm_source=x' })).rejects.toThrow();
+    const rows = await t.as<{ id: string; email: string; heard: string | null; stage: string }>(
+      ROOT,
+      `select id, email, heard, stage from public.pilot_interest_view() order by email`
+    );
+    expect(rows.map(({ email, heard, stage }) => ({ email, heard, stage }))).toEqual([
+      { email: 'b@example.org', heard: null, stage: 'new' },
+      { email: 'thandi@example.org', heard: 'linkedin', stage: 'new' }
+    ]);
+    const [b, thandi] = rows;
+    await expect(
+      t.as(TEACHER, `select public.set_pilot_interest_stage($1, 'live')`, [thandi?.id])
+    ).rejects.toThrow(/owner/);
+    await expect(
+      t.as(ROOT, `select public.set_pilot_interest_stage($1, 'won')`, [thandi?.id])
+    ).rejects.toThrow(/stage/);
+    await t.owner(
+      `update public.pilot_interest set last_contact_at = now() - interval '11 months'
+        where id = $1`,
+      [thandi?.id]
+    );
+    await t.as(ROOT, `select public.set_pilot_interest_stage($1, 'setting_up')`, [thandi?.id]);
+    await t.as(ROOT, `select public.set_pilot_interest_stage($1, 'setting_up')`, [thandi?.id]);
+    await t.as(ROOT, `select public.set_pilot_interest_contacted($1)`, [b?.id]);
+    // A stage change is a contact: the 12 months start again.
+    const kept = await t.owner<{ fresh: boolean }>(
+      `select last_contact_at > now() - interval '1 minute' as fresh from public.pilot_interest
+        where id = $1`,
+      [thandi?.id]
+    );
+    expect(kept).toEqual([{ fresh: true }]);
+    const audit = await t.owner<{
+      action: string;
+      target: string;
+      before: unknown;
+      after: unknown;
+    }>(
+      `select action, target, before, after from public.audit_log
+        where action = 'pilot.stage' order by at, id`
+    );
+    expect(audit).toEqual([
+      {
+        action: 'pilot.stage',
+        target: `pilot_interest:${thandi?.id}`,
+        before: { stage: 'new' },
+        after: { stage: 'setting_up' }
+      },
+      {
+        action: 'pilot.stage',
+        target: `pilot_interest:${b?.id}`,
+        before: { stage: 'new' },
+        after: { stage: 'contacted' }
+      }
+    ]);
+    await t.service(`select public.build_stats()`);
+    const cells = await t.owner<{ measure: string; kind: string; item: string; value: number }>(
+      `select measure, kind, item, value::int as value from public.stats_daily
+        where measure in ('pilot_stage', 'pilot_heard') order by measure, item`
+    );
+    expect(cells).toEqual([
+      { measure: 'pilot_heard', kind: 'school', item: 'linkedin', value: 1 },
+      { measure: 'pilot_stage', kind: 'school', item: 'contacted', value: 1 },
+      { measure: 'pilot_stage', kind: 'school', item: 'setting-up', value: 1 }
+    ]);
   });
 });

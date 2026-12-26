@@ -615,6 +615,24 @@ export const MEASURES: readonly Measure[] = [
     splits: ['kind', 'item', 'province'],
     counting: 'sum'
   },
+  // Growth engine GE-10 (migration 0500): the pilot tracker's stages, counts only.
+  {
+    id: 'pilot_stage',
+    label: 'Pilot stages',
+    definition:
+      'Pilot interest entries on the last day of the period, by kind of organisation (Kind) and stage (Lesson: new, contacted, setting-up, live, first-report, testimonial). Entries leave the count when they are deleted.',
+    splits: ['kind', 'item'],
+    counting: 'snapshot'
+  },
+  // Growth engine GE-9 (migration 0500): How you heard about us on the pilot form, counts only.
+  {
+    id: 'pilot_heard',
+    label: 'Pilot: how they heard',
+    definition:
+      'Be a 2027 pilot forms that said how they heard about us, on the day sent, by kind of organisation (Kind) and answer (Lesson: talk, event, linkedin, newsletter, friend, other). The question is optional; no tracking links are used.',
+    splits: ['kind', 'item'],
+    counting: 'sum'
+  },
   // Newsletter NL-10 (migration 0141). Subscribers carry no province, gender or age band: they are
   // counted by channel, section and language only.
   {

@@ -35,8 +35,18 @@ describe('pilot interest (PI-2 to PI-4)', () => {
       p_province: 'KZN',
       p_country: null,
       p_consent_version: '1.0',
-      p_website: ''
+      p_website: '',
+      p_heard: null
     });
+  });
+
+  it('sends How you heard about us only when chosen, from the list (GE-9)', async () => {
+    const post = vi.fn(async () => new Response(null, { status: 204 }));
+    expect(await sendInterest({ ...good, heard: 'linkedin' }, post)).toBe('sent');
+    const [, init] = post.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toMatchObject({ p_heard: 'linkedin' });
+    expect(complete({ ...good, heard: '' })).toBe(true);
+    expect(complete({ ...good, heard: 'utm_source=x' })).toBe(false);
   });
 
   it('checks the fields before sending, a country only from outside South Africa', async () => {

@@ -249,6 +249,7 @@ describe('medians, the growth view and who may see them (GE-11, GE-14)', () => {
         'issues_sent',
         'nudges',
         'open_calls',
+        'pilot_stages',
         'pilots',
         'speed'
       ].sort()
