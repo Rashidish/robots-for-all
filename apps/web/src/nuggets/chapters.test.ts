@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Sim, buildWorld } from '../../../../packages/sim/src/index';
 import {
   chapterProblems,
+  chapterDone,
   chapterSchema,
   chaptersProblems,
   lessonFact,
@@ -310,5 +311,13 @@ describe('the waterhole chapter (Grades 3–4) can be solved (NG-11)', () => {
       const nugget = nuggetSchema.parse(json(`content/nuggets/${id}/nugget.json`));
       expect(reaches(nugget.world, program([]))).toBe(false);
     }
+  });
+});
+
+describe('the chapter badge (NG-10)', () => {
+  it('is earned once every level has at least one star', () => {
+    expect(chapterDone([1, 3, 2])).toBe(true);
+    expect(chapterDone([1, 0, 3])).toBe(false);
+    expect(chapterDone([])).toBe(false);
   });
 });
