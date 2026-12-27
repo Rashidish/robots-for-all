@@ -1,0 +1,21 @@
+{
+  "id": "night-four-corners",
+  "tool": "simulator",
+  "world": "night-box",
+  "maps": ["night-box-wide"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 17,
+  "band": "7-9",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

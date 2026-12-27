@@ -1,0 +1,10 @@
+{
+  "id": "night",
+  "rule": {
+    "kind": "chapter_done",
+    "chapter": "night"
+  },
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

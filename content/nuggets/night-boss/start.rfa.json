@@ -1,0 +1,19 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "The night ranger's round",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": []
+      },
+      {
+        "type": "forever",
+        "body": []
+      }
+    ]
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\n# Mpho's night patrol: type your program here.\n"
+}

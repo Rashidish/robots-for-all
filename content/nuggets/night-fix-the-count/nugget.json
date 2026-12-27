@@ -1,0 +1,21 @@
+{
+  "id": "night-fix-the-count",
+  "tool": "simulator",
+  "world": "night-counter",
+  "maps": ["night-counter-wide"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 13,
+  "band": "7-9",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

@@ -42,7 +42,8 @@ export interface LessonFact {
 
 export interface ChapterKnown {
   file: string;
-  nuggets: ReadonlyMap<string, Pick<Nugget, 'band' | 'status'>>;
+  /** Each Nugget's band and status, and whether its starting program is typed Python. */
+  nuggets: ReadonlyMap<string, Pick<Nugget, 'band' | 'status'> & { python?: boolean }>;
   lessons: ReadonlyMap<string, LessonFact>;
   words: Readonly<Record<string, string>>;
 }
@@ -69,6 +70,11 @@ export function chapterProblems(raw: unknown, known: ChapterKnown): string[] {
         problems.push(`${at}: Nugget "${id}" is for ${n.band}, the chapter for ${c.band}`);
       if (published && n.status !== 'published')
         problems.push(`${at}: a published chapter can only list published Nuggets ("${id}")`);
+      // NG-12: from Grade 7 the adventure is typed Python first (Show blocks is still there).
+      if (c.band === '7-9' && !n.python)
+        problems.push(
+          `${at}: Grades 7–9 levels start in typed Python: give "${id}" a start.rfa.json with a "python" text`
+        );
     }
   }
   if (c.build_it !== null) {

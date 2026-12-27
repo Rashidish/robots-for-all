@@ -1,0 +1,83 @@
+{
+  "id": "night-patrol-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_night_patrol_wide_challenge",
+  "size": {
+    "w": 2200,
+    "h": 1400
+  },
+  "bump": "whiskers",
+  "walls": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 2200,
+      "h": 20
+    },
+    {
+      "x": 0,
+      "y": 1380,
+      "w": 2200,
+      "h": 20
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "w": 20,
+      "h": 1400
+    },
+    {
+      "x": 2180,
+      "y": 0,
+      "w": 20,
+      "h": 1400
+    }
+  ],
+  "areas": [
+    {
+      "id": "near-corner",
+      "x": 1880,
+      "y": 1080,
+      "w": 320,
+      "h": 320,
+      "pattern": "dots"
+    },
+    {
+      "id": "far-corner",
+      "x": 1880,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "pattern": "dots"
+    },
+    {
+      "id": "top-corner",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "pattern": "dots"
+    },
+    {
+      "id": "home-corner",
+      "x": 0,
+      "y": 1080,
+      "w": 320,
+      "h": 320,
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "x": 400,
+    "y": 1280,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["near-corner", "far-corner", "top-corner"],
+    "stopInside": "home-corner"
+  }
+}

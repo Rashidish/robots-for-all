@@ -10,11 +10,11 @@ import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parseProgram, toPython } from '../../../../packages/blocks/src/index';
 import { SIMULATOR_RFA_ROBOT_PY } from '../../../../packages/robots/src/index';
-import { type Firmware, rerunProgram } from '../../../../packages/rerun/src/index';
+import { type Firmware, type RunInput, rerunProgram } from '../../../../packages/rerun/src/index';
 import { buildWorld, replay } from '../../../../packages/sim/src/index';
 import { fromFile } from '../code/files';
 import { chapterSchema } from './chapters';
-import { blockCount } from './progress';
+import { blockCount, pythonLines } from './progress';
 import { nuggetSchema } from './schema';
 
 const root = join(import.meta.dirname, '../../../..');
@@ -169,11 +169,21 @@ const SOLUTIONS: Record<string, ReturnType<typeof program>> = {
 
 /** Runs a block program on the firmware in a world; true when the world's goal is done. */
 async function reaches(worldId: string, blocks: unknown): Promise<boolean> {
+  return reachesWith(worldId, toPython(parseProgram(blocks)));
+}
+
+/** Runs typed MicroPython on the firmware in a world, with the buttons pressed at their times. */
+async function reachesWith(
+  worldId: string,
+  python: string,
+  inputs: readonly RunInput[] = []
+): Promise<boolean> {
   const world = buildWorld(json(`content/worlds/${worldId}.json`));
   const run = await rerunProgram(await firmware(), {
     world,
-    files: { 'main.py': toPython(parseProgram(blocks)), 'rfa_robot.py': SIMULATOR_RFA_ROBOT_PY },
+    files: { 'main.py': python, 'rfa_robot.py': SIMULATOR_RFA_ROBOT_PY },
     seed: 1,
+    inputs,
     oneMotor: false
   });
   if (run.outcome !== 'ran') throw new Error(`${worldId}: not run (${run.why})`);
@@ -213,6 +223,125 @@ describe.skipIf(!built)(
           );
           expect([id, await reaches(n.world, start.program)]).toEqual([id, false]);
         }
+      }
+    }, 300_000);
+  }
+);
+
+// The night patrol (Grades 7–9, NG-c3): typed Python first (NG-12). Each level's reference
+// program is the MicroPython a learner types, run as main.py; a level that waits for button A
+// gets its presses at fixed times, as the on-screen micro:bit records them.
+const NIGHT: Record<string, { python: string; inputs?: RunInput[] }> = {
+  'night-to-the-fence': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\nrfa_robot.motor("left", 100)\nrfa_robot.motor("right", 100)\nwhile not rfa_robot.whisker("left"):\n    sleep(20)\nrfa_robot.stop()\n'
+  },
+  'night-to-the-road': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\nrfa_robot.motor("left", 100)\nrfa_robot.motor("right", 100)\nwhile not rfa_robot.line("left"):\n    sleep(20)\nrfa_robot.stop()\n'
+  },
+  'night-press-to-go': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\ndef forward():\n    rfa_robot.motor("left", 100)\n    rfa_robot.motor("right", 100)\n\ndef wait_for_a():\n    while not button_a.was_pressed():\n        sleep(20)\n\ndef drive_to_road():\n    forward()\n    while not rfa_robot.line("left"):\n        sleep(20)\n    rfa_robot.stop()\n\nwait_for_a()\ndrive_to_road()\nwait_for_a()\nforward()\nsleep(500)\ndrive_to_road()\n',
+    inputs: [
+      [500, 'buttonA', 1],
+      [600, 'buttonA', 0],
+      [16000, 'buttonA', 1],
+      [16100, 'buttonA', 0]
+    ]
+  },
+  'night-turn-function': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\ndef turn_left():\n    rfa_robot.motor("left", -50)\n    rfa_robot.motor("right", 50)\n    sleep(785)\n\nwhile True:\n    if rfa_robot.whisker("left"):\n        turn_left()\n    else:\n        rfa_robot.motor("left", 100)\n        rfa_robot.motor("right", 100)\n    sleep(20)\n'
+  },
+  'night-three-ways': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\nwhile True:\n    if rfa_robot.line("left"):\n        rfa_robot.motor("left", 0)\n        rfa_robot.motor("right", 60)\n    elif rfa_robot.line("right"):\n        rfa_robot.motor("left", 60)\n        rfa_robot.motor("right", 0)\n    else:\n        rfa_robot.motor("left", 60)\n        rfa_robot.motor("right", 60)\n    sleep(20)\n'
+  },
+  'night-fix-the-follower': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\nwhile True:\n    if rfa_robot.line("left"):\n        rfa_robot.motor("left", 0)\n        rfa_robot.motor("right", 60)\n    elif rfa_robot.line("right"):\n        rfa_robot.motor("left", 60)\n        rfa_robot.motor("right", 0)\n    else:\n        rfa_robot.motor("left", 60)\n        rfa_robot.motor("right", 60)\n    sleep(20)\n'
+  },
+  'night-count-posts': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\nposts = 0\nrfa_robot.motor("left", 100)\nrfa_robot.motor("right", 100)\nwhile posts < 3:\n    if rfa_robot.line("left"):\n        posts = posts + 1\n        sleep(300)\n    sleep(20)\nrfa_robot.stop()\n'
+  },
+  'night-camp': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\nwhile True:\n    if rfa_robot.line("left") and rfa_robot.line("right"):\n        rfa_robot.stop()\n    elif rfa_robot.line("left"):\n        rfa_robot.motor("left", 0)\n        rfa_robot.motor("right", 60)\n    elif rfa_robot.line("right"):\n        rfa_robot.motor("left", 60)\n        rfa_robot.motor("right", 0)\n    else:\n        rfa_robot.motor("left", 60)\n        rfa_robot.motor("right", 60)\n    sleep(20)\n'
+  },
+  'night-right-turns': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\ndef turn_right():\n    rfa_robot.motor("left", 50)\n    rfa_robot.motor("right", -50)\n    sleep(785)\n\nwhile True:\n    if rfa_robot.whisker("left") or rfa_robot.whisker("right"):\n        turn_right()\n    else:\n        rfa_robot.motor("left", 100)\n        rfa_robot.motor("right", 100)\n    sleep(20)\n'
+  },
+  'night-fix-the-count': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\nposts = 0\nrfa_robot.motor("left", 100)\nrfa_robot.motor("right", 100)\nwhile posts < 3:\n    if rfa_robot.line("left"):\n        posts = posts + 1\n        sleep(300)\n    sleep(20)\nrfa_robot.stop()\n'
+  },
+  'night-turn-list': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\nturns = ["left", "right", "left"]\nn = 0\nwhile True:\n    if rfa_robot.whisker("left"):\n        if turns[n] == "left":\n            rfa_robot.motor("left", -50)\n            rfa_robot.motor("right", 50)\n        else:\n            rfa_robot.motor("left", 50)\n            rfa_robot.motor("right", -50)\n        sleep(785)\n        n = n + 1\n    else:\n        rfa_robot.motor("left", 100)\n        rfa_robot.motor("right", 100)\n    sleep(20)\n'
+  },
+  'night-four-corners': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\ndef turn_left():\n    rfa_robot.motor("left", -50)\n    rfa_robot.motor("right", 50)\n    sleep(785)\n\ndef forward():\n    rfa_robot.motor("left", 100)\n    rfa_robot.motor("right", 100)\n\nfor corner in range(4):\n    forward()\n    while not rfa_robot.whisker("left"):\n        sleep(20)\n    turn_left()\nrfa_robot.stop()\n'
+  },
+  'night-track-to-fence': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\ndef follow():\n    if rfa_robot.line("left"):\n        rfa_robot.motor("left", 0)\n        rfa_robot.motor("right", 60)\n    elif rfa_robot.line("right"):\n        rfa_robot.motor("left", 60)\n        rfa_robot.motor("right", 0)\n    else:\n        rfa_robot.motor("left", 60)\n        rfa_robot.motor("right", 60)\n\nwhile not rfa_robot.whisker("left"):\n    follow()\n    sleep(20)\nrfa_robot.stop()\n'
+  },
+  'night-fix-the-patrol': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\ndef turn_left():\n    rfa_robot.motor("left", -50)\n    rfa_robot.motor("right", 50)\n    sleep(785)\n\ndef forward():\n    rfa_robot.motor("left", 100)\n    rfa_robot.motor("right", 100)\n\nfor corner in range(4):\n    forward()\n    while not rfa_robot.whisker("left"):\n        sleep(20)\n    turn_left()\nrfa_robot.stop()\n'
+  },
+  'night-boss': {
+    python:
+      'from microbit import *\nimport rfa_robot\n\ndef drive(left, right):\n    rfa_robot.motor("left", left)\n    rfa_robot.motor("right", right)\n\nposts = 0\nwhile posts < 3:\n    if rfa_robot.line("left") and rfa_robot.line("right"):\n        posts = posts + 1\n        drive(60, 60)\n        sleep(400)\n    elif rfa_robot.line("left"):\n        drive(0, 60)\n    elif rfa_robot.line("right"):\n        drive(60, 0)\n    else:\n        drive(60, 60)\n    sleep(20)\nrfa_robot.stop()\n'
+  }
+};
+
+describe.skipIf(!built)(
+  'the night patrol (Grades 7–9) can be solved in typed Python on the firmware (NG-11, NG-12)',
+  () => {
+    const chapter = chapterSchema.parse(json('content/nuggets/chapters/night.json'));
+    const nugget = (id: string) => nuggetSchema.parse(json(`content/nuggets/${id}/nugget.json`));
+    const start = (id: string) =>
+      fromFile(readFileSync(join(root, `content/nuggets/${id}/start.rfa.json`), 'utf8'));
+
+    it('has a reference program for every level', () => {
+      expect(Object.keys(NIGHT).sort()).toEqual([...chapter.nuggets].sort());
+    });
+
+    it.each(chapter.nuggets)(
+      '%s: works on its world and every map, within the short star',
+      async (id) => {
+        const n = nugget(id);
+        const level = NIGHT[id];
+        if (!level) throw new Error(`no reference program for ${id}`);
+        for (const world of [n.world, ...n.maps])
+          expect([world, await reachesWith(world, level.python, level.inputs)]).toEqual([
+            world,
+            true
+          ]);
+        expect(pythonLines(level.python)).toBeLessThanOrEqual(n.short);
+      },
+      120_000
+    );
+
+    it('the boss level must pass on three maps', () => {
+      const boss = nugget(chapter.nuggets[chapter.nuggets.length - 1] ?? '');
+      expect(1 + boss.maps.length).toBe(3);
+    });
+
+    it('every level starts in typed Python, and no starting program reaches the goal', async () => {
+      for (const id of chapter.nuggets) {
+        const n = nugget(id);
+        const python = start(id).python;
+        expect([id, typeof python]).toEqual([id, 'string']);
+        expect([id, await reachesWith(n.world, python ?? '', NIGHT[id]?.inputs)]).toEqual([
+          id,
+          false
+        ]);
       }
     }, 300_000);
   }

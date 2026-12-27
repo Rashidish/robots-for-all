@@ -1,0 +1,19 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Fix the follower",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": []
+      },
+      {
+        "type": "forever",
+        "body": []
+      }
+    ]
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\nwhile True:\n    if rfa_robot.line(\"left\"):\n        rfa_robot.motor(\"right\", 0)\n        rfa_robot.motor(\"left\", 60)\n    elif rfa_robot.line(\"right\"):\n        rfa_robot.motor(\"right\", 60)\n        rfa_robot.motor(\"left\", 0)\n    else:\n        rfa_robot.motor(\"left\", 60)\n        rfa_robot.motor(\"right\", 60)\n    sleep(20)\n"
+}
