@@ -285,7 +285,24 @@ Do these once, in this order:
 
 Logs are switched off for this Worker (`observability` false), so no request, error or name is kept.
 
-**Email to parents** (school and club enrolment, M5 FR-5a) also goes through this service. Until an email provider is chosen and its adapter added (`apps/cert/src/mail.ts`, owner action 5 in the M5 spec), the service refuses school enrolments and keeps nothing; parents can still enrol with the class link. Once chosen, set `EMAIL_PROVIDER` and the provider's key as secrets here.
+**Email to parents** (school and club enrolment, M5 FR-5a; EMAIL-CERT, owner 2026-12-27): enrolment
+confirmations and reminders, dormancy and deletion warnings, badge notices and the weekly privacy notice go
+out through the messaging service's mailbox (`cp58.domains.co.za:465` from `info@robotsforall.org.za`,
+§11), so the SMTP password and the hourly limit stay in one place and no new provider is needed. This
+service seals each email with a key only it and the messaging service hold and adds it to the database's
+service mail queue (migration 0534); the messaging service sends it on its next run (within five minutes,
+inside the hourly limit) and deletes it. The database never holds an address or a link it can read; an
+email not sent in 14 days is deleted. Until the key is set, the service refuses school enrolments and keeps
+nothing; parents can still enrol with the class link.
+1. Make the key once: `openssl rand -base64 32`.
+2. Set the **same value** on both Workers (vault it with the name key):
+   ```
+   cd apps/cert   && npx wrangler secret put MAIL_QUEUE_KEY
+   cd apps/notify && npx wrangler secret put MAIL_QUEUE_KEY
+   ```
+3. Emails wait in the queue until the messaging service is deployed and its mailbox password is set (§11).
+   A new key makes the waiting emails unreadable: they are skipped and deleted after 14 days, so change it
+   only when the queue is empty (or a leak is suspected).
 
 **The daily job** runs on this Worker every day at 03:17 South African time (Cron Trigger in `apps/cert/wrangler.jsonc`): it expires and reminds waiting school enrolments, sends dormancy warnings, runs the deletion steps (due, lock, delete; M5 spec §7.5) and emails the back office every 7 days while accounts wait. Set where that notice goes: `npx wrangler secret put PRIVACY_NOTICE_EMAIL` (the Information Officer's address). The deletion steps run even before email is set up.
 
@@ -342,7 +359,8 @@ models and instruction versions are set too; the Site switch "AI helper panel" s
 5. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
    `HELPER_DEPLOY` = `true`. The deploy checks that the live service refuses a request without a sign-in.
 6. **Budget notices:** `npx wrangler secret put HELPER_NOTICE_EMAIL` (your address) and, once an email
-   provider is chosen, `EMAIL_PROVIDER` and its key, as for the certificate service.
+   provider is chosen, `EMAIL_PROVIDER` and its key (the certificate service now sends through the
+   messaging service's mailbox, §7; the helper's notices are not moved yet).
 7. **The project library's AI judge** (project library PL-a2): make one long random secret
    (`openssl rand -hex 32`) and put it on both the helper and the files service as `JUDGE_KEY`
    (`npx wrangler secret put JUDGE_KEY` from `apps/helper` and from `apps/files`). Every five minutes

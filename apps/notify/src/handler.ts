@@ -50,6 +50,7 @@ import { actionPage, parentEmail, readActionLink } from './parent-email';
 import { type FoundationExitDue, foundationExitBody } from './foundation-exit';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
 import { type RoomReportDue, roomReportEmail } from './room-report';
+import { type ServiceMailDue, mailQueueKey, openServiceMail } from './service-mail';
 import { type SlotMailDue, slotEmail } from './slot-mail';
 import { type TicketMailDue, ticketEmail } from './ticket-mail';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
@@ -114,6 +115,8 @@ export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv, EmailEnv {
   WHATSAPP_ADMIN_CODE_TEMPLATE?: string;
   /** The keep-or-delete utility template for phone-only parents (AP-b4b2a); empty sends nothing. */
   WHATSAPP_FOUNDATION_EXIT_TEMPLATE?: string;
+  /** Secret: opens the certificate service's sealed emails (EMAIL-CERT); the same value as apps/cert's. */
+  MAIL_QUEUE_KEY?: string;
 }
 
 export interface Deps {
@@ -598,6 +601,28 @@ export async function sendRoomReportMail(env: Env, deps: Deps): Promise<number> 
     (d) => send({ to: d.email, ...roomReportEmail(d, admin) }),
     (d) => rpc(env, deps, 'room_report_mailed', { p_id: d.id })
   );
+}
+
+/**
+ * The certificate service's emails (EMAIL-CERT, migration 0534): opened with MAIL_QUEUE_KEY and sent
+ * like every other email, then deleted; one that can't be opened is deleted unsent. Without the key
+ * nothing is read and the emails wait (at most 14 days). Returns how many were sent.
+ */
+export async function sendServiceMail(env: Env, deps: Deps): Promise<number> {
+  const key = await mailQueueKey(env.MAIL_QUEUE_KEY);
+  if (!key) return 0;
+  const due = await rpc<ServiceMailDue[]>(env, deps, 'service_mail_due', {
+    p_limit: MAIL_PER_RUN
+  });
+  const done = (d: { id: string }) => rpc(env, deps, 'service_mail_sent', { p_id: d.id });
+  const open: { id: string; email: Email }[] = [];
+  for (const d of due ?? []) {
+    const email = await openServiceMail(key, d.sealed);
+    if (email) open.push({ id: d.id, email });
+    else await done(d);
+  }
+  const send = deps.email ?? (() => sendEmail(env));
+  return drainMail(open, (d) => send(d.email), done);
 }
 
 /**

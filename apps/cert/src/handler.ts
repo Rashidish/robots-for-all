@@ -217,7 +217,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     if (!token) return fail(401, 'Please sign in again.');
     const me = await rpc<string | null>(env, deps, 'whoami_learner', {}, token);
     if (!me.ok || !me.body) return fail(401, 'Please sign in again.');
-    const mailer = deps.mailer === undefined ? mailerFrom(env) : deps.mailer;
+    const mailer = deps.mailer === undefined ? mailerFrom(env, deps.fetch) : deps.mailer;
     return reply(200, { awarded: await checkLearner(me.body, env, deps, mailer) });
   }
   if (pathname === '/cert/build-names') {
@@ -404,7 +404,7 @@ async function enrol(
     }
   });
   if (wrong.length) return reply(422, { message: 'rows', rows: wrong });
-  const mailer = deps.mailer === undefined ? mailerFrom(env) : deps.mailer;
+  const mailer = deps.mailer === undefined ? mailerFrom(env, deps.fetch) : deps.mailer;
   // Nothing is kept about a child whose parent we cannot tell.
   if (!mailer) return fail(503, 'email not set up');
   const version = Number(env.NAME_KEY_CURRENT);
