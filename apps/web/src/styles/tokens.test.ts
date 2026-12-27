@@ -1,6 +1,7 @@
 // Checks every text/background pair in tokens.css meets WCAG 2.2 AA (4.5:1), in light and dark mode.
 import { describe, expect, it } from 'vitest';
 import css from './tokens.css?raw';
+import stageCss from './tokens-stage.css?raw';
 
 function colours(block: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -11,8 +12,10 @@ function colours(block: string): Record<string, string> {
 }
 
 const darkStart = css.indexOf('@media (prefers-color-scheme: dark)');
-const light = colours(css.slice(0, darkStart));
-const dark = { ...light, ...colours(css.slice(darkStart)) };
+// The landing page's stage tokens (tokens-stage.css) are always dark: the same in both modes.
+const stage = colours(stageCss);
+const light = { ...colours(css.slice(0, darkStart)), ...stage };
+const dark = { ...light, ...colours(css.slice(darkStart)), ...stage };
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -64,6 +67,19 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['screen-accent', 'screen-bg', 4.5],
   ['screen-accent', 'screen-card', 4.5],
   ['screen-text', 'screen-edge', 4.5],
+  // The landing page's hero stage (landing redesign LP-2), always dark.
+  ['on-stage', 'stage', 4.5],
+  ['on-stage', 'stage-top', 4.5],
+  ['on-stage-muted', 'stage', 4.5],
+  ['on-stage-muted', 'stage-top', 4.5],
+  ['on-stage-gold', 'stage', 4.5],
+  ['on-stage-gold', 'stage-top', 4.5],
+  ['stage-edge', 'stage', 3],
+  ['on-stage', 'stair-1', 4.5],
+  ['on-stage', 'stair-2', 4.5],
+  ['on-stage', 'stair-3', 4.5],
+  ['on-stage', 'stair-4', 4.5],
+  ['on-stage', 'stair-5', 4.5],
   ['on-ink', 'ink', 4.5],
   ['on-ink-link', 'ink', 4.5],
   ['on-ink-muted', 'ink', 4.5],
@@ -137,6 +153,15 @@ const BRAND = new Set([
   '#2b2466',
   '#74b9bd',
   '#0b2e33',
+  // The landing page's hero stage and staircase (brand §2.5, landing redesign LP-2).
+  '#061a1d',
+  '#09292e',
+  '#bfdadc',
+  '#267d90',
+  '#1f7586',
+  '#156876',
+  '#0d5a66',
+  '#084b55',
   // Errors only (brand §2.6), light and dark.
   '#b3261e',
   '#f2b8b5'

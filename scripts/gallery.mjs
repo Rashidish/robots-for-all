@@ -186,7 +186,11 @@ async function main() {
     .filter((f) => f.endsWith('.html') && !relative(DIST, f).startsWith('gallery'))
     .map((f) => urlOf(relative(DIST, f)));
   const pages = pickPages(pageFiles, built).slice(0, limit);
-  const colours = palette(readFileSync(join(ROOT, 'apps/web/src/styles/tokens.css'), 'utf8'));
+  const colours = palette(
+    ['tokens.css', 'tokens-stage.css']
+      .map((f) => readFileSync(join(ROOT, 'apps/web/src/styles', f), 'utf8'))
+      .join('\n')
+  );
 
   const port = 4390 + Math.floor(Math.random() * 100);
   const server = spawn(process.execPath, [join(ROOT, 'tests/serve.mjs'), String(port)], {

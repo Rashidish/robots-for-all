@@ -19,6 +19,10 @@ import {
   isReason,
   LICENCES,
   lessonFromFind,
+  makerEmail,
+  type MakerNote,
+  NOTE_STATUS,
+  notesToDraft,
   REASONS,
   type Shown,
   shownStatus,
@@ -109,6 +113,19 @@ if (post) {
     });
     if (e) error = why(e, 'The notes were not saved.');
     else notice = { text: 'Notes saved.' };
+  } else if (action === 'permission') {
+    const { error: e } = await supabase.rpc('od_permission_draft', {
+      p_title: field('title'),
+      p_maker: field('maker'),
+      p_url: field('url'),
+      p_email: field('email')
+    });
+    if (e) error = why(e, 'The permission request was not drafted.');
+    else
+      notice = {
+        text: 'The permission request is in the Outbox as a draft: a person reads and sends it.',
+        url: '/outbox/'
+      };
   } else if (action === 'ask') {
     const grades = field('grades')
       .split(/[^0-9]+/)
@@ -210,6 +227,16 @@ const draftNote = (d: DraftRow) =>
       ? `none (${FAILURES[d.failure ?? 'error'] ?? 'it could not be made'})`
       : 'on its way';
 const finds = (rows ?? []) as Find[];
+
+// Maker notes (OD-19): a courtesy note is drafted into the Outbox once a CC design's lesson is
+// published (the repository says so); a person reads and sends it there.
+const readNotes = async () => ((await supabase.rpc('od_notes')).data ?? []) as MakerNote[];
+let notes = await readNotes();
+const due = gh && !error ? notesToDraft(finds, published, withdrawn, notes) : [];
+for (const f of due) await supabase.rpc('od_note_draft', { p_find: f.id });
+if (due.length) notes = await readNotes();
+const notesFor = (f: Find) => notes.filter((n) => n.find_id === f.id);
+const permissions = notes.filter((n) => n.kind === 'permission_request');
 const groups: Shown[] = [
   'candidate',
   'accepted',
@@ -288,6 +315,44 @@ const today = new Date().toISOString().slice(0, 10);
     </form>
   </section>
 
+  <section aria-labelledby="ask-permission">
+    <h2 id="ask-permission">Ask a maker for permission</h2>
+    <p>
+      For a design whose licence we can’t use (no licence, NoDerivatives, all rights reserved),
+      before any adapting. The request goes into the <a href="/outbox/">Outbox</a> as a draft; a
+      person reads and sends it, and the reply is filed there. Once the maker says yes in writing,
+      add the find above with where their permission is.
+    </p>
+    <form method="post">
+      <input type="hidden" name="action" value="permission" />
+      <label for="p-title">Title of the original</label>
+      <input id="p-title" name="title" minlength="2" maxlength="120" required />
+      <label for="p-maker">Maker</label>
+      <input id="p-maker" name="maker" minlength="2" maxlength="120" required />
+      <label for="p-url">Link to the original (https)</label>
+      <input id="p-url" name="url" type="url" pattern="https://.+" maxlength="500" required />
+      <label for="p-email">The maker’s public email</label>
+      <input id="p-email" name="email" type="email" maxlength="120" required />
+      <div class="actions">
+        <button type="submit">Draft the permission request</button>
+      </div>
+    </form>
+    {permissions.length > 0 && (
+      <ul>
+        {permissions.map((n) => (
+          <li>
+            <a href={n.link} rel="noopener nofollow">
+              {n.link}
+            </a>{' '}
+            to {n.recipient}: {NOTE_STATUS[n.status]}
+            {n.replies > 0 && `, ${String(n.replies)} repl${n.replies === 1 ? 'y' : 'ies'}`} ·{' '}
+            <a href={`/outbox/item/?id=${n.item_id}`}>Open in the Outbox</a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
   {groups.map((g) => (
     <section aria-labelledby={`g-${g}`}>
       <h2 id={`g-${g}`}>
@@ -313,6 +378,19 @@ const today = new Date().toISOString().slice(0, 10);
             </p>
           )}
           {f.changes && <p>What we changed: {f.changes}</p>}
+          {notesFor(f).map((n) => (
+            <p>
+              Courtesy note to {n.recipient}: {NOTE_STATUS[n.status]}
+              {n.replies > 0 &&
+                `, ${String(n.replies)} repl${n.replies === 1 ? 'y' : 'ies'}`} ·{' '}
+              <a href={`/outbox/item/?id=${n.item_id}`}>Open in the Outbox</a>
+            </p>
+          ))}
+          {shownStatus(f, published, withdrawn) === 'published' &&
+            f.licence &&
+            !makerEmail(f.maker_contact) && (
+              <p>Add the maker’s public email below to draft the courtesy note.</p>
+            )}
           {f.status === 'candidate' && (
             <form method="post">
               <input type="hidden" name="find" value={f.id} />

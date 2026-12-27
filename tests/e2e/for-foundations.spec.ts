@@ -1,14 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-// The foundation page (foundation page v1.0): the home page's Foundation button opens it; it shows
+// The foundation page (foundation page v1.0): the home page's Foundations link opens it; it shows
 // the six reasons, three steps and the band; Talk to us jumps to the form, which says it isn't
 // taking enquiries while the partner_enquiries legal switch is off, and thanks the sender once it
 // is on. The database is faked; migration 0315's tests cover its rules.
-test('the Foundation button opens the foundation page and its form', async ({ page }) => {
+test('the Foundations link opens the foundation page and its form', async ({ page }) => {
   await page.goto('/');
+  // The landing page (LP-a): "Funding learners? Foundations" under the doors.
   await page
-    .getByRole('region', { name: 'I am a…' })
-    .getByRole('link', { name: 'Foundation' })
+    .getByRole('region', { name: 'Who are you?' })
+    .getByRole('link', { name: 'Foundations' })
     .click();
   await expect(page).toHaveURL(/\/for-foundations\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(

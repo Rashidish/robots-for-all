@@ -246,3 +246,54 @@ export function waitingDesigns(branches: readonly string[]): Set<string> {
   const re = /^admin\/open-design-(.+)-\d{8}-\d{6}$/;
   return new Set(branches.flatMap((b) => re.exec(b)?.[1] ?? []));
 }
+
+/** The first email address in a maker's public contact, as the database reads it (OD-19). */
+export function makerEmail(contact: string | null): string | null {
+  const m = /([A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/.exec(contact ?? '');
+  return m?.[1]?.toLowerCase() ?? null;
+}
+
+/** A maker note in the Outbox (migration 0520, od_notes). */
+export interface MakerNote {
+  item_id: string;
+  kind: 'designer_note' | 'permission_request';
+  find_id: string | null;
+  link: string;
+  status: 'draft' | 'queued' | 'sent' | 'discarded';
+  recipient: string;
+  created_at: string;
+  sent_at: string | null;
+  replies: number;
+}
+
+/**
+ * The finds whose courtesy note should be drafted now (OD-19): the lesson is published (the
+ * repository says so), the design is CC-licensed, the maker has a public email, and no note is in
+ * the Outbox yet (a discarded one doesn't count).
+ */
+export function notesToDraft(
+  finds: readonly Find[],
+  published: ReadonlySet<string>,
+  withdrawn: ReadonlySet<string>,
+  notes: readonly MakerNote[]
+): Find[] {
+  const has = new Set(
+    notes
+      .filter((n) => n.kind === 'designer_note' && n.status !== 'discarded' && n.find_id)
+      .map((n) => n.find_id)
+  );
+  return finds.filter(
+    (f) =>
+      shownStatus(f, published, withdrawn) === 'published' &&
+      f.licence !== null &&
+      makerEmail(f.maker_contact) !== null &&
+      !has.has(f.id)
+  );
+}
+
+export const NOTE_STATUS: Record<MakerNote['status'], string> = {
+  draft: 'a draft waiting for a person',
+  queued: 'queued to send',
+  sent: 'sent',
+  discarded: 'discarded'
+};
