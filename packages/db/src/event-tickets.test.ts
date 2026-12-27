@@ -427,7 +427,7 @@ describe('event tickets', () => {
     await t.as(ROOT, `select public.set_organiser_pay_account($1, 'test', 'acct_league1', false)`, [
       org.id
     ]);
-    // EV-PAY-e2: and its seller details (migration 0511).
+    // EV-PAY-e2: and its seller details (migration 0512).
     expect(await block()).toMatch(/add your seller details/);
     await t.owner(
       `insert into public.host_seller_details (organisation_id, trading_name, email)
