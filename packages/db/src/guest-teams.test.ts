@@ -525,7 +525,7 @@ describe('guest teams (EV-10, migration 0103)', () => {
   });
 });
 
-describe('teams per event (MOD-g4au, migration 0512)', () => {
+describe('teams per event (MOD-g4au, migration 0514)', () => {
   const limit = (level: string, value: number, kind: string | null, o: string | null) =>
     t.as(
       ROOT,
