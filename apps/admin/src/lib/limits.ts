@@ -65,6 +65,8 @@ export const LIMIT_HELP: Record<string, string> = {
     'The longest a live help session may be, in minutes (15 to 180; MOD-g4bb). Past it, scheduling is refused; sessions already scheduled keep their length.',
   'ai_moderator.moderations_per_term':
     "A school's AI first moderations in one term (the calendar quarter), tasks and learners together (0 to 100 000; MOD-g4bd). The tightest of this and the term cap on AI moderation applies; past it the AI step waits and moderation carries on with people only. 0 hands nothing to the AI for that school.",
+  'newsletter.issues_per_month':
+    'The most newsletter issues one month may have, the regular issue and its specials together (1 to 7; MOD-g4be), for the platform. Past it, approving one more issue for that month is refused and it stays a draft; issues already published stay.',
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
 };
@@ -336,6 +338,11 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation'],
     file: 'packages/db/migrations/0531_ai_moderations_term_limit.sql',
     find: /public\.module_limit_value\('ai_moderator\.moderations_per_term', p_org\)/
+  },
+  'newsletter.issues_per_month': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0532_newsletter_issues_month_limit.sql',
+    find: /public\.module_limit_value\('newsletter\.issues_per_month'\)/
   },
   'electronics_lab.volts': {
     levels: [],

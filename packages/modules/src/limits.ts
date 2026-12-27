@@ -527,6 +527,21 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'ai_school_under_cap (0230)'
   },
   {
+    // MOD-g4be: a month's published issues (the regular one and its specials, 0 to 6).
+    id: 'newsletter.issues_per_month',
+    module: 'newsletter',
+    kind: 'quota',
+    unit: 'count',
+    per: 'platform',
+    window: 'month',
+    direction: 'max',
+    default: 7,
+    floor: 1,
+    ceiling: 7,
+    levels: ['platform'],
+    source: 'newsletter_issue_publish (0326)'
+  },
+  {
     id: 'electronics_lab.volts',
     module: 'electronics_lab',
     kind: 'size',
