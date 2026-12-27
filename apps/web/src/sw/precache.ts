@@ -1,5 +1,10 @@
 // Decides which built files the service worker downloads on install (the "app shell").
 // Lesson pages are NOT precached: they are cached when visited, or with "Download for offline".
+import { LANDING_BADGES } from '../landing-badges';
+
+/** The landing page's pictures (landing redesign LP-8, LP-9): the step posters and the sample
+ * badges, so the home page opens offline. The step loops (.mp4) are never downloaded at install. */
+const LANDING_FILES = new Set(LANDING_BADGES.map(([id]) => `badges/${id}.svg`));
 
 /** Pages every visitor gets offline, as URL paths. */
 export const SHELL_PAGES = [
@@ -39,6 +44,8 @@ export function precacheList(distFiles: readonly string[]): string[] {
         (f.startsWith('_astro/') && !EDITOR_ASSET.test(f) && !NARRATION_AUDIO.test(f)) ||
         f.startsWith('icons/') ||
         f === 'favicon.svg' ||
+        /^video\/home\/[a-z0-9-]+\.jpg$/.test(f) ||
+        LANDING_FILES.has(f) ||
         f === 'manifest.webmanifest' ||
         // Answer sheet codes, so learners can record a sheet offline (answer-sheets Part B).
         f === 'sheets.json' ||

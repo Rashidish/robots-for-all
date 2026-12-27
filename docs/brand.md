@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.30 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.31 · **Date:** 2026-12-27 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -50,6 +50,8 @@ The earlier pastels survive only as small space tags and badges, with their deep
 Kept. Page `#0F1A1C`, cards `#172427`, text `#E8F0F1`, secondary text `#B4C3C5`, lines `#2F4246`, form field edges `#8FA3A6`; banners use the same hues; links, buttons and focus `#7FC9D0` (with page-colour text on buttons). Every pair still meets AA; tests check it.
 
 **The big screen is always dark** (big screen CI v1.1, `docs/design/big-screen-ci.md`), whatever the device's setting: page `#0F1A1C`, cards `#172427` with a `#2A3B3E` edge, text `#E8F0F1`, secondary text `#A9BABD`, light teal `#7FC9D0` accents (tokens `--color-screen-*`). Gold stays for chips and shapes; petrol, aqua sky, sea glass and clubs blue for bands.
+
+**The landing page's hero stage is always dark** (landing redesign LP-2, owner approved the mock-up 2026-12-27, `docs/design/landing-page.md`): the header `#061A1D`, the hero and the close `#09292E` (flat: no dot grid or vignette), white text, secondary text `#BFDADC` (10.4 : 1), petrol 3 `#74B9BD` for outlines (6.9 : 1). **On the stage only, gold `#F7C11A` is a text colour** (9.2 : 1 on the hero, 10.7 : 1 on the header): the second half of the headline, the hero card's labels and *Sign in*. The *Learn your way* staircase runs `#267D90`, `#1F7586`, `#156876`, `#0D5A66`, `#084B55` with white text on every step (4.75 : 1 or more; the first step is darker than the mock-up's `#2A8296`, where white was 4.4 : 1). The badges heading's second sentence is petrol deep `#06606A`, the one petrol accent inside a heading (the hand-off's *Collect them all.*). Tokens `--color-stage-*`, `--color-on-stage-*` and `--color-stair-*`, in `styles/tokens-stage.css` (only the landing page loads them); tests check every pair.
 
 ### 2.5 Print
 Certificates, sheets and cut templates print in black and white or in petrol `#087E8B` and deep tones only: pastels and petrol 1 fade on school printers. Process values (CMYK) come from the marketing chat with the logo.
@@ -169,6 +171,7 @@ These apply **only inside the newsletters** (The Build, STEM Brief) and motion p
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.19 | 2026-12-16 | Form controls on the palette by default (`base.css`, CI-1c1): ink text, control-grey borders, petrol ticks and radios, white selects and buttons, muted when disabled |
 | 1.29 | 2026-12-21 | Restored the planning chat's own rows 1.23 to 1.25, overwritten when the combined build PR #716 was merged (their text is kept below as written; the rules are in §10 and the home and foundation sections already). Planning 1.23 (2026-12-20): Owner: the new public home page (`docs/design/home-page.md`): pastels, petrol 3 and gold tint as icon squares and step numbers there and on the foundation page; About and the language tiles move from under the banner (1.11) to the footer and Menu. Planning 1.24 (2026-12-20): Owner: editorial serif for the STEM Brief only (headlines, standfirsts, pull quotes; device fonts Georgia/Cambria/Noto Serif; Noto Serif embedded in the PDF). Planning 1.25 (2026-12-20): Owner (The Build design): serif widened to newsletters and motion pieces (Georgia, Cambria, Times New Roman); the night palette; section tabs and magazine rules; the parts masthead as a newsletter-only lockup |
+| 1.31 | 2026-12-27 | The landing page's hero stage (landing redesign LP-2, LP-a): header `#061A1D`, stage `#09292E`, gold as text on the stage only, the staircase shades with a darker first step, the one petrol accent in the badges heading (§2.4) |
 | 1.30 | 2026-12-26 | The supporting line *Engineers start with cardboard* on the home page hero and `/pilot/` (SL-1) |
 | 1.28 | 2026-12-20 | Two icons for the Junior picture guides (guides GD-6, GD-c5): Point = `pointer` (the pointing finger) and Next = `arrow-big-right` (Claude Code) |
 | 1.27 | 2026-12-20 | §10 Newsletters (RaF Marketing's The Build hand-off v1.0 §6, owner's request): serif headlines, the night palette, section tab, magazine rules and the parts masthead, only inside the newsletters (Claude Code) |

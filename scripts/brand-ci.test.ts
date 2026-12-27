@@ -1,6 +1,6 @@
 // CI-1 (docs/next.md, docs/brand.md §2–§5b): the brand checks that keep pages on the corporate
 // identity once a page has been brought to it.
-// - Colours come from styles/tokens.css. A colour written straight into a page, component or
+// - Colours come from styles/tokens.css (and tokens-stage.css, the landing page's own). A colour written straight into a page, component or
 //   style sheet is counted per file, and the count may only go down (brand-ci-baseline.json);
 //   a new file has none. Pictures of real things keep their own colours (brand §2, 1.7): mark
 //   such a line with the words "real colour" in a comment and it isn't counted.
@@ -32,7 +32,7 @@ function files(dir: string): string[] {
 }
 
 const all = DIRS.flatMap((d) => files(join(ROOT, d)));
-const styled = all.filter((f) => STYLED.test(f) && !f.endsWith('tokens.css'));
+const styled = all.filter((f) => STYLED.test(f) && !/tokens(-[a-z]+)?\.css$/.test(f));
 const rel = (f: string) => relative(ROOT, f).replace(/\\/g, '/');
 
 /** Colours written straight in: #rgb, #rrggbb (and with alpha), rgb() and hsl() with numbers. */
