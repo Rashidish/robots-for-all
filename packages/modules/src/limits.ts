@@ -284,6 +284,20 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'create_order (0129)'
   },
   {
+    // MOD-g4au: the event builder's registration block (max_teams); a size, per event.
+    id: 'competitions.teams_per_event',
+    module: 'competitions',
+    kind: 'size',
+    unit: 'count',
+    per: 'organisation',
+    direction: 'max',
+    default: 500,
+    floor: 2,
+    ceiling: 500,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'registration.max_teams (packages/events)'
+  },
+  {
     id: 'build_together.people_per_room',
     module: 'build_together',
     kind: 'size',
