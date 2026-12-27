@@ -20,7 +20,8 @@
 //                          closes its file (LS-REC2a)
 //   POST /live/api/replay  {recording, use, why} as someone who may open that copy: the
 //                          recording's finished files as replay links, audio and screen first,
-//                          and its timeline (LS-REC4b1; audited by the database)
+//                          its timeline (LS-REC4b1; audited by the database) and its
+//                          captions (LS-REC4b2c1)
 //   GET  /live/api/replay/<link>                a replay link: the file from the recordings
 //                          bucket, with byte ranges, for a few hours (LS-REC4b1)
 // Clean-up (scheduled, LS-REC2b): recordings past their time are deleted (migration 0474's purge)
@@ -631,6 +632,15 @@ async function replayList(request: Request, env: Env, deps: Deps): Promise<Respo
     p_use: use
   });
   if (!timeline.ok) return reply(timeline.status, { message: timeline.message });
+  // Captions a person added (LS-REC4b2c1, migration 0518): the players clean them again.
+  const captions = await rpc<{ lang: string; vtt: string }[]>(
+    env,
+    deps,
+    session,
+    'live_recording_captions',
+    { p_recording: recording, p_use: use }
+  );
+  if (!captions.ok) return reply(captions.status, { message: captions.message });
   const now = (deps.now ?? Date.now)();
   const out = [];
   for (const f of files.body) {
@@ -641,7 +651,7 @@ async function replayList(request: Request, env: Env, deps: Deps): Promise<Respo
       // Not a recording file's key: never offered.
     }
   }
-  return reply(200, { files: out, timeline: timeline.body });
+  return reply(200, { files: out, timeline: timeline.body, captions: captions.body });
 }
 
 /** One replay link's file, from our own domain, with a single byte range (FR-32). */
