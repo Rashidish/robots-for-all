@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Event builder EV-PAY-e2 (EV-78, migration 0514): who sells a paid ticket. The host (the lead
+  // Event builder EV-PAY-e2 (EV-78, migration 0515): who sells a paid ticket. The host (the lead
   // or a co-host) is the seller, with its contact details; Robots For All is the platform, and the
   // seller only on our own events. Shown on the public event card and the ticket page (the
   // buyer's receipt). Refund wording waits for the lawyer (lawyer review §3.13).

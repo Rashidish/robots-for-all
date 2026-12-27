@@ -3,7 +3,7 @@
   // foundation's settings, its admin links its own payment account at PayFast or Paystack, so the
   // money from its events goes straight to it. The keys go to the shop service only, which keeps
   // them encrypted; this page never shows them again. The admin removes the account at any time.
-  // EV-PAY-e2 (EV-78, migration 0514): the admin also saves the seller details buyers see on its
+  // EV-PAY-e2 (EV-78, migration 0515): the admin also saves the seller details buyers see on its
   // paid tickets and ticket pages; paid tickets wait for them.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
