@@ -48,6 +48,8 @@ export const LIMIT_HELP: Record<string, string> = {
     'New projects one maker may share to the community library in 7 days (0 to 50; MOD-g4ay), read for the organisation the share is credited to. A re-share after changes were asked for is never counted. Past it, the share is refused in plain words; projects already shared stay.',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
+  'build_together.rooms_at_once':
+    'The most Build together rooms one organisation may have open at the same time (1 to 1 000; MOD-g4bc). Past it, opening one more room is refused in plain words until one closes; joining a room already open is never refused, and rooms already open stay open.',
   'build_together.room_minutes':
     'How long a Build together room stays open, in minutes (15 to 120).',
   'build_together_voice.minutes_per_room':
@@ -277,6 +279,11 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation'],
     file: 'packages/db/migrations/0522_library_shares_week_limit.sql',
     find: /public\.module_limit_value\('community_projects\.shares_per_week', p_org\)/
+  },
+  'build_together.rooms_at_once': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0530_rooms_at_once_limit.sql',
+    find: /public\.module_limit_value\('build_together\.rooms_at_once', p_org\)/
   },
   'build_together.people_per_room': {
     levels: ['platform', 'kind', 'organisation', 'unit'],

@@ -415,6 +415,20 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'apps/rooms ROOM_MS'
   },
   {
+    // MOD-g4bc: rooms one organisation has open at the same time (not closed, under 2 hours old).
+    id: 'build_together.rooms_at_once',
+    module: 'build_together',
+    kind: 'at_once',
+    unit: 'count',
+    per: 'organisation',
+    direction: 'max',
+    default: 1000,
+    floor: 1,
+    ceiling: 1000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'room_join (0432)'
+  },
+  {
     id: 'build_together_voice.minutes_per_room',
     module: 'build_together_voice',
     kind: 'size',
