@@ -4,7 +4,8 @@
 // because island hydration adds inline script and style tags that our CSP blocks.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { editorLabels } from '../../code/labels';
-import { m } from '../../i18n';
+import { localHref, m } from '../../i18n';
+import { nuggetsShown } from '../../site';
 import { toolHelp } from '../../guides/page';
 
 const labels = editorLabels(m);
@@ -29,6 +30,11 @@ import VideoGuide from '../../components/VideoGuide.astro';
   <div class="app-bar light-only">
     <h1>{m.code_title()}</h1>
     <p>{m.code_intro()}</p>
+    {nuggetsShown() && (
+      <p>
+        <a href={localHref('/nuggets/')}>{m.code_nuggets_link()}</a>
+      </p>
+    )}
     <VideoGuide place="editor" />
   </div>
   <div id="code-editor" data-labels={JSON.stringify(labels)} data-help={JSON.stringify(help)}>

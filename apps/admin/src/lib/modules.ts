@@ -55,6 +55,7 @@ export const MODULE_LABELS: Record<string, string> = {
   community_competitions: 'Community competitions',
   official_competitions: 'Official Robots For All competitions',
   open_designs: 'Open designs library (free use only, never sold)',
+  nuggets: 'Nuggets (short challenges in the tools)',
   simulator_challenges: 'Simulator challenges',
   real_robot_events: 'Real-robot events',
   match_play: 'Match play',

@@ -1,0 +1,80 @@
+---
+// Nuggets (docs/specs/nuggets.md NG-1 to NG-5): every Nugget in this build, by band, each with the
+// stars this phone has (NG-3). Nothing is locked or in an order you must follow (NG-5). Off on the
+// live site until the owner switches nuggets on (the drafts preview shows it).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/components.css';
+import { localHref, m } from '../../i18n';
+import { nuggetsShown } from '../../site';
+import { getNuggets, nuggetWord } from '../../nuggets/load';
+import { bandName, usesTicks } from '../../nuggets/words';
+import { BANDS } from '../../nuggets/schema';
+
+const open = nuggetsShown();
+const nuggets = open ? getNuggets() : [];
+const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band === band) })).filter(
+  (b) => b.list.length > 0
+);
+---
+
+<BaseLayout title={m.nuggets_title()}>
+  <h1>{m.nuggets_title()}</h1>
+  {open ? (
+    <>
+      <p>{m.nuggets_intro()}</p>
+      {bands.length === 0 && <p>{m.nuggets_none()}</p>}
+      {bands.map(({ band, list }) => (
+        <section aria-labelledby={`band-${band}`}>
+          <h2 id={`band-${band}`}>{bandName(band)}</h2>
+          <ul class="nuggets" data-testid="nuggets-list">
+            {list.map((n) => (
+              <li data-nugget={n.id} data-world={n.world} data-maps={n.maps.join(' ')}>
+                <a href={localHref(`/nuggets/${n.id}/`)}>{nuggetWord(n.id, 'title')}</a>
+                <span class="muted">{nuggetWord(n.id, 'goal')}</span>
+                <span
+                  class="stars"
+                  data-stars
+                  data-ticks={usesTicks(n.band) ? 'true' : undefined}
+                  data-words={usesTicks(n.band) ? m.nuggets_done() : m.nuggets_stars({ n: '{n}' })}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="muted">{m.nuggets_offline()}</p>
+    </>
+  ) : (
+    <p>{m.nuggets_off()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  import '../../nuggets/stars-start';
+</script>
+
+<style>
+  .nuggets {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .nuggets li {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .nuggets a {
+    font-weight: 600;
+  }
+
+  .stars:empty {
+    display: none;
+  }
+
+  .stars {
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,21 @@
+{
+  "id": "twisty-line",
+  "tool": "simulator",
+  "world": "twisty-line",
+  "maps": ["follow-the-line"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 19,
+  "band": "adults",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

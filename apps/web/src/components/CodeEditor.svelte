@@ -23,6 +23,17 @@
     type CheckEvent,
     type LessonCheck
   } from '../code/lesson-checks';
+  import {
+    blockCount,
+    goalsReached,
+    pythonLines,
+    readNuggetParam,
+    readResults,
+    recordRun as recordNuggetRun,
+    starsOf,
+    type NuggetLink,
+    type NuggetResult
+  } from '../nuggets/progress';
   import { onMount, tick } from 'svelte';
   import type { ToolHelp } from '../guides/page';
   import * as Blockly from 'blockly/core';
@@ -116,6 +127,14 @@
   const allTicked = $derived(
     checks.length > 0 && checks.every((c) => ticked.includes(checkKey(c)))
   );
+  /**
+   * The Nugget this program was opened from (nuggets NG-a), and what this phone has reached: each
+   * run that reaches its world's end is recorded against the Nugget's three goals (NG-3).
+   */
+  let nugget = $state<NuggetLink | null>(null);
+  let nuggetResult = $state<NuggetResult | null>(null);
+  const nuggetGoals = $derived(nugget && nuggetResult ? goalsReached(nuggetResult, nugget) : null);
+  let shownWorld = $state('');
   function onCheckEvent(event: CheckEvent | { kind: 'start' }) {
     if (event.kind === 'start') {
       ticked = [];
@@ -123,6 +142,29 @@
     }
     const passed = passes(checks, event).map(checkKey);
     if (passed.some((k) => !ticked.includes(k))) ticked = [...new Set([...ticked, ...passed])];
+    if (nugget && event.kind === 'goal') noteNuggetRun(event.world ?? shownWorld, event.done);
+  }
+  /** A run reached its world's end: on the Nugget's world every check counts, elsewhere the goal. */
+  function noteNuggetRun(world: string, done: boolean) {
+    if (!nugget || !world) return;
+    const own = world === nugget.world;
+    const works = own ? checks.every((c) => ticked.includes(checkKey(c))) : done;
+    nuggetResult = recordNuggetRun(
+      storage() ?? null,
+      nugget.id,
+      { world, works, size: programSize() },
+      nugget
+    );
+  }
+  /** Blocks in the program, or lines of typed Python (the short goal, NG-3). */
+  function programSize(): number {
+    if (mode === 'python') return pythonLines(typed);
+    const p = currentProgram();
+    return p ? blockCount(p.handlers) : Number.MAX_SAFE_INTEGER;
+  }
+  function tryNuggetMap(id: string) {
+    shownWorld = id;
+    sim?.showWorld(id);
   }
   const checkLabel = (c: LessonCheck) =>
     c.check === 'number'
@@ -166,6 +208,7 @@
   let extensions = $state<Extension[]>([]);
   // The program's AI Lab model (AI-4): its blocks show only with the ai_lab switch on.
   const aiLab = featureOn('ai_lab') || __RFA_SHOW_DRAFTS__;
+  const nuggetsOn = featureOn('nuggets') || __RFA_SHOW_DRAFTS__;
   let aiModel = $state<AiProgramModel | null>(null);
   /** A model that only the phone can feed (drawing, words…): on a micro:bit it sees nothing yet. */
   const aiPhoneOnly = $derived(aiModel !== null && !AI_ON_MICROBIT.includes(aiModel.kind));
@@ -639,6 +682,8 @@
     stage = programStage ?? 0;
     checks = decodeChecks(programChecks ?? '');
     ticked = [];
+    nugget = null;
+    nuggetResult = null;
     if (pythonText !== undefined) {
       mode = 'python';
       typed = pythonText;
@@ -1287,12 +1332,15 @@
       return;
     }
     const match =
-      /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?(?:&stage=([1-4]))?(?:&checks=([a-z0-9.-]{1,80}))?(?:&machine=([a-z]+(?:-[a-z]+)*))?$/.exec(
+      /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?(?:&stage=([1-4]))?(?:&checks=([a-z0-9.-]{1,80}))?(?:&machine=([a-z]+(?:-[a-z]+)*))?(?:&nugget=([a-z0-9~-]{1,200}))?$/.exec(
         window.location.hash
       );
     if (!match?.[1]) return;
     // A lesson with a robot world opens it in the Robot view (M4 spec FR-8).
-    if (match[2]) void tick().then(() => sim?.showWorld(match[2] ?? ''));
+    if (match[2]) {
+      shownWorld = match[2];
+      void tick().then(() => sim?.showWorld(match[2] ?? ''));
+    }
     // A lesson whose motor turns a Try it machine (TI-16): the machine shows beside the micro:bit.
     if (match[6]) void loadMachine(match[6]);
     history.replaceState(null, '', window.location.pathname);
@@ -1310,6 +1358,18 @@
         match[4] ? (Number(match[4]) as PythonStage) : undefined,
         match[5]
       );
+      // A Nugget (NG-a): its three goals show beside the checks, with what this phone has reached.
+      const found = nuggetsOn && match[7] && match[2] ? readNuggetParam(match[7], match[2]) : null;
+      if (found && checks.length > 0) {
+        nugget = found;
+        nuggetResult = readResults(storage() ?? null)[found.id] ?? {
+          tries: 0,
+          works: false,
+          short: false,
+          maps: [],
+          best: null
+        };
+      }
       status = '';
     } catch {
       status = t('code_import_failed');
@@ -1631,6 +1691,55 @@
           {/each}
         </ul>
         <p role="status">{allTicked ? t('code_checks_all') : ''}</p>
+      </section>
+    {/if}
+    {#if nugget && nuggetResult && nuggetGoals}
+      {@const goals = [
+        { id: 'works', done: nuggetGoals.works, words: t('code_nugget_works') },
+        {
+          id: 'short',
+          done: nuggetGoals.short,
+          words: t('code_nugget_short').replace('{n}', String(nugget.short))
+        },
+        { id: 'every', done: nuggetGoals.everyMap, words: t('code_nugget_every_map') }
+      ]}
+      <section class="lesson-checks" aria-labelledby="nugget-title" data-testid="nugget-panel">
+        <h2 id="nugget-title">{t('code_nugget_title')}</h2>
+        {#if !nugget.ticks}
+          {@const n = starsOf(nuggetResult, nugget)}
+          <p class="nugget-stars" data-testid="nugget-stars" data-count={n}>
+            <span aria-hidden="true">{'★'.repeat(n)}{'☆'.repeat(3 - n)}</span>
+            {t('code_nugget_stars').replace('{n}', String(n))}
+          </p>
+        {/if}
+        <ul>
+          {#each goals as g (g.id)}
+            <li data-done={g.done} data-goal={g.id}>
+              <span aria-hidden="true">{g.done ? '✓' : '○'}</span>
+              <span>{g.words}</span>
+              <span class="visually-hidden">
+                {t(g.done ? 'code_nugget_done' : 'code_nugget_not_yet')}
+              </span>
+            </li>
+          {/each}
+        </ul>
+        <p class="nugget-maps">{t('code_nugget_maps')}</p>
+        <div class="nugget-map-buttons">
+          {#each [nugget.world, ...nugget.maps] as w (w)}
+            <button
+              type="button"
+              aria-pressed={shownWorld === w}
+              onclick={() => tryNuggetMap(w)}
+              data-testid="nugget-map"
+            >
+              {t(`world_${w.replace(/-/g, '_')}_name`)}
+              {nuggetResult.maps.includes(w) ? ' ✓' : ''}
+            </button>
+          {/each}
+        </div>
+        <p>
+          <a href={`${langPrefix}/nuggets/${nugget.id}/`}>{t('code_nugget_back')}</a>
+        </p>
       </section>
     {/if}
     {#if two}
@@ -2017,6 +2126,11 @@
   }
   .lesson-checks p:empty {
     display: none;
+  }
+  .nugget-map-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
   }
   .code-problem {
     margin: 0.25rem 0 0;

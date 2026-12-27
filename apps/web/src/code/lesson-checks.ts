@@ -53,7 +53,8 @@ export function digitShown(picture: string): number | null {
 /** What happened on the micro:bit, for the checks to look at. */
 export type CheckEvent =
   | { kind: 'runs'; ok: boolean }
-  | { kind: 'goal'; done: boolean }
+  /** `world`: the robot world the run ended in (a Nugget's three goals, NG-3). */
+  | { kind: 'goal'; done: boolean; world?: string }
   | { kind: 'display'; picture: string };
 
 /** The checks this event passes. */

@@ -115,6 +115,10 @@ export const FEATURES = [
   // tab's (the junior module's; on).
   'ai_lab',
   'junior',
+  // Nuggets NG-50 (docs/specs/nuggets.md): the /nuggets/ pages and the Nugget goals in the code
+  // editor (the nuggets module's platform switch on the site; off until the first Nuggets are
+  // reviewed; the drafts preview shows them).
+  'nuggets',
   // Open designs OD-4 (docs/specs/open-designs.md): the library pages /open-designs/ (the
   // open_designs module's platform switch on the site; off until the lawyer signs off). The
   // public register /open-designs/register/ is always on.
