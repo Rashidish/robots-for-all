@@ -27,6 +27,9 @@ const live = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
 const inventory = moduleShown('inventory') || __RFA_SHOW_DRAFTS__;
 // How do I…? for the class tools (guides GD-d4a): empty when the Guides switch is off.
 const classHelp = toolHelp('class');
+// The wall of fame (NG-e2b): a child's wall name and the parent's switch, while Nuggets and the
+// wall are on; the drafts preview shows them.
+const wallShown = (moduleShown('nuggets') && moduleShown('nuggets_wall')) || __RFA_SHOW_DRAFTS__;
 // Voice VO-d2b: the weekly question in the parent's inbox can be listened to (the voice module's
 // home sub-switch), from a reviewed recording of exactly its words, else the phone's voice. The
 // page's language and English, since a question may arrive in either.
@@ -58,7 +61,11 @@ const labels = Object.fromEntries(
         /^comp_board_(team|team_from|points|not_finished)$/.test(key) ||
         key === 'comp_follow_team_penalties' ||
         // EV-PAY-e1: a form refuses a card number before it is sent.
-        key === 'card_number_refused'
+        key === 'card_number_refused' ||
+        // NG-e2b: a child's wall name on the parent's page, while the wall of fame is on.
+        (wallShown &&
+          (/^nuggets_wall_(adjective|animal)_[a-z]+$/.test(key) ||
+            key === 'nuggets_wall_name_pattern'))
     )
     .map(([key, message]) => [
       key,
@@ -78,6 +85,9 @@ const labels = Object.fromEntries(
         email: '{email}',
         expires: '{expires}',
         opens: '{opens}',
+        adjective: '{adjective}',
+        animal: '{animal}',
+        number: '{number}',
         due: '{due}',
         done: '{done}',
         all: '{all}',

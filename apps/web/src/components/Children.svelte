@@ -4,6 +4,8 @@
   // saves a copy of everything kept, or deletes the child's profile and records for good.
   // Shown only to adults who have children; the database checks every action.
   import PictureName from './PictureName.svelte';
+  import ChildWall from './ChildWall.svelte';
+  import { readWallName } from '../nuggets/wall-words';
   import { onMount } from 'svelte';
   import ParentBadgeWall from './ParentBadgeWall.svelte';
   import { certBand, certTitle } from '../competitions/awards';
@@ -204,7 +206,7 @@
     const [kids, rows] = await Promise.all([
       client.select<Child>(
         'learners',
-        'id,nickname,grade,avatar,language,created_at,leaderboard_hidden,build_together_off,junior_landing'
+        'id,nickname,grade,avatar,language,created_at,leaderboard_hidden,build_together_off,junior_landing,wall_adjective,wall_animal,wall_number,nuggets_wall_hidden'
       ),
       client.rpc<ChildClass[] | null>('my_children_classes')
     ]);
@@ -863,6 +865,19 @@
             {t('children_board_hide')}
           </label>
         </details>
+        {#if labels['nuggets_wall_name_pattern']}
+          <ChildWall
+            {client}
+            {labels}
+            learner={child.id}
+            name={readWallName({
+              adjective: child.wall_adjective,
+              animal: child.wall_animal,
+              number: child.wall_number
+            })}
+            hidden={child.nuggets_wall_hidden ?? false}
+          />
+        {/if}
         <details class="helper-control">
           <summary>
             {t('account_rooms_child_title')}:

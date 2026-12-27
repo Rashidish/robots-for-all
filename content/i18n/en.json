@@ -10571,5 +10571,17 @@
   "nuggets_wall_animal_leopard": "Leopard",
   "nuggets_wall_animal_kudu": "Kudu",
   "nuggets_wall_animal_penguin": "Penguin",
-  "nuggets_wall_animal_tortoise": "Tortoise"
+  "nuggets_wall_animal_tortoise": "Tortoise",
+  "children_wall_title": "Wall of fame (Nuggets)",
+  "children_wall_hidden": "switched off",
+  "children_wall_no_name": "no wall name, so on no board",
+  "children_wall_about": "Your child shows on a class board only by a wall name made from our word list (a word, an animal and a number), never their real name. Switch it off and your child is on no board anyone else sees; they still see their own place.",
+  "children_wall_hide": "Keep my child off the boards",
+  "children_wall_adjective": "Word",
+  "children_wall_animal": "Animal",
+  "children_wall_number": "Number (1 to 99)",
+  "children_wall_pick": "Pick for me",
+  "children_wall_save": "Save the wall name",
+  "children_wall_remove": "Take the wall name off",
+  "children_wall_saved": "Saved."
 }
