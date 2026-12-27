@@ -2,7 +2,7 @@
   // Nuggets NG-e2b (docs/specs/nuggets.md NG-36, NG-37): on the parent's page, a child's wall of
   // fame: the parent's switch (hidden, the child is on no board anyone else sees, and still sees
   // their own place) and the child's wall name from our word list, picked or taken off by the
-  // parent (migration 0526). Shown only while the page hands over the wall words (the wall is on).
+  // parent (migration 0529). Shown only while the page hands over the wall words (the wall is on).
   import type { AccountClient } from '../account/client';
   import {
     randomWallName,
