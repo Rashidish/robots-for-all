@@ -176,6 +176,23 @@ Do these once, in this order:
    it on the live site, add a service binding from `robots-for-all-admin` to
    `robots-for-all-cert` (people check B103).
 
+11. **The funders register's weekly read** (funders register FR-b2c1, §12a; migration 0528): every
+   Monday at 03:00 SAST the back office's cron reads the funder feeds, pages and the funding inbox
+   as the database role `fr_collector`, which can only run the `fr_run_` wrappers (it adds cards to
+   check, nothing else). Until its key is set the cron does nothing and *Capacity* shows the run as
+   never ran.
+   1. In Supabase, **Project Settings → JWT Keys**, copy the legacy JWT secret (the one the sign-in
+      service holds, ADR-0013). On your own machine only, make a token for the role, for example
+      with Node: `node -e "const c=require('node:crypto');const b=o=>Buffer.from(JSON.stringify(o)).toString('base64url');const h=b({alg:'HS256',typ:'JWT'}),p=b({role:'fr_collector',iss:'supabase',iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+5*365*24*3600});console.log(h+'.'+p+'.'+c.createHmac('sha256',process.env.JWT_SECRET).update(h+'.'+p).digest('base64url'))"`
+      with `JWT_SECRET` set in that shell. Never paste the secret or the token anywhere else.
+   2. From `apps/admin`: `npx wrangler secret put FUNDERS_RUN_KEY` and paste the token.
+   3. The next Monday, *Capacity → Scheduled jobs* shows when the weekly read last ran (a warning
+      after eight days without one), and the audit log has a `funders.weekly_read` row with its
+      counts.
+   If the JWT secret is ever changed (or Supabase moves the project to its newer signing keys),
+   make the token again. To stop the run, delete the secret (`npx wrangler secret delete
+   FUNDERS_RUN_KEY`).
+
 Without `ACCESS_TEAM` and `ACCESS_AUD` the app refuses every request, and without the Supabase
 secrets it shows an error: it never opens by accident.
 

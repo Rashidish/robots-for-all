@@ -138,8 +138,12 @@ const beats = (beatData as Heartbeat[] | null) ?? [];
 const JOB_LABELS: Record<string, string> = {
   database: 'The database’s own figures and security signals',
   telemetry: 'Reading the figures from Cloudflare and Supabase',
-  alerts: 'Sending alert emails'
+  alerts: 'Sending alert emails',
+  funders_read: 'The funders register’s weekly read (Mondays)'
 };
+// How long each job may go quiet: every five minutes, or weekly for the funders read (FR-b2c1).
+const QUIET_MINUTES: Record<string, number> = { funders_read: 8 * 24 * 60 };
+const quietFor = (job: string) => QUIET_MINUTES[job] ?? 30;
 interface Intake {
   at: string;
   kind: 'critical' | 'warning' | 'unrecognised';
@@ -153,7 +157,8 @@ const INTAKE_WORDS: Record<Intake['kind'], string> = {
   warning: 'Warning',
   unrecognised: 'Not recognised'
 };
-const stale = (iso: string) => Date.now() - new Date(iso).getTime() > 30 * 60 * 1000;
+const stale = (iso: string, job = 'database') =>
+  Date.now() - new Date(iso).getTime() > quietFor(job) * 60 * 1000;
 const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
 ---
 
@@ -281,6 +286,17 @@ const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
             </li>
           );
         })}
+        {(() => {
+          const b = beats.find((x) => x.job === 'funders_read');
+          const late = !b || stale(b.at, 'funders_read');
+          return (
+            <li class={late ? 'error' : undefined}>
+              {JOB_LABELS.funders_read}: {b ? `last ran ${when(b.at)}` : 'never ran'}
+              {late &&
+                ' · not in the last eight days: check the back office’s FUNDERS_RUN_KEY (docs/deploy.md §5 step 11).'}
+            </li>
+          );
+        })()}
       </ul>
     )}
   </section>
