@@ -1,0 +1,40 @@
+{
+  "id": "waterhole-shade-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_shade_wide_challenge",
+  "size": {
+    "w": 1200,
+    "h": 900
+  },
+  "areas": [
+    {
+      "id": "tree",
+      "x": 707,
+      "y": 333,
+      "w": 210,
+      "h": 210,
+      "pattern": "hatch"
+    },
+    {
+      "id": "shade",
+      "x": 407,
+      "y": 333,
+      "w": 210,
+      "h": 210,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 200,
+    "y": 450,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["tree"],
+    "stopInside": "shade"
+  }
+}

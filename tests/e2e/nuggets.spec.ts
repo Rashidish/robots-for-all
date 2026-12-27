@@ -20,10 +20,11 @@ async function fits(page: import('@playwright/test').Page) {
 test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => {
   await page.goto('/nuggets/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nuggets');
+  await expect(page.getByRole('heading', { level: 2, name: 'Grades 3–4' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(2);
+  await expect(links).toHaveCount(17);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -103,4 +104,51 @@ test('the Nugget pages work with no signal after the first visit (NG-2)', async 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fix the turn');
   await page.goto('/nuggets/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nuggets');
+});
+
+test('a chapter: its levels as a path, the next one marked, nothing locked (NG-10, NG-5)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  await page.getByTestId('chapters-list').getByRole('link', { name: 'The waterhole' }).click();
+  await expect(page).toHaveURL(/\/nuggets\/adventure\/waterhole\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The waterhole');
+  const path = page.getByTestId('chapter-path');
+  await expect(path.locator('[data-nugget]')).toHaveCount(15);
+  // With no stars yet, the first level is next.
+  await expect(path.locator('[data-nugget="drive-to-the-gate"]')).toHaveAttribute(
+    'aria-current',
+    'step'
+  );
+  await expect(page.getByTestId('chapter-build-it').getByRole('link')).toHaveAttribute(
+    'href',
+    /\/lessons\/p1-crank-01\/$/
+  );
+  await fits(page);
+  await page.screenshot({ path: 'test-results/nugget-chapter-360.png' });
+
+  // Three stars on the first level: the second is next, and the first still opens.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'rfa-nuggets',
+      JSON.stringify({
+        'drive-to-the-gate': {
+          tries: 1,
+          works: true,
+          short: true,
+          maps: ['waterhole-gate', 'waterhole-gate-wide'],
+          best: 9
+        }
+      })
+    )
+  );
+  await page.reload();
+  await expect(path.locator('[data-nugget="back-to-the-nest"]')).toHaveAttribute(
+    'aria-current',
+    'step'
+  );
+  await expect(path.locator('[data-nugget="drive-to-the-gate"] [data-stars]')).toContainText('★★★');
+  // A later level opens without the ones before it.
+  await path.getByRole('link', { name: 'Square dance' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Square dance');
 });

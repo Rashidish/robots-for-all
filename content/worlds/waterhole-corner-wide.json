@@ -1,0 +1,32 @@
+{
+  "id": "waterhole-corner-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_corner_wide_challenge",
+  "size": {
+    "w": 1000,
+    "h": 800
+  },
+  "areas": [
+    {
+      "id": "pond",
+      "x": 460,
+      "y": 400,
+      "w": 280,
+      "h": 260,
+      "pattern": "checks"
+    }
+  ],
+  "start": {
+    "x": 200,
+    "y": 200,
+    "heading": 0
+  },
+  "goal": {
+    "visit": [],
+    "stopInside": "pond"
+  },
+  "timeLimitMs": 30000
+}

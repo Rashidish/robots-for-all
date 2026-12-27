@@ -1,0 +1,40 @@
+{
+  "id": "waterhole-u-turn-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_u_turn_wide_challenge",
+  "size": {
+    "w": 1200,
+    "h": 900
+  },
+  "areas": [
+    {
+      "id": "river",
+      "x": 559,
+      "y": 333,
+      "w": 210,
+      "h": 210,
+      "pattern": "checks"
+    },
+    {
+      "id": "nest",
+      "x": 59,
+      "y": 344,
+      "w": 210,
+      "h": 210,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 150,
+    "y": 250,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["river"],
+    "stopInside": "nest"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "waterhole-big-square",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_big_square_challenge",
+  "size": {
+    "w": 1200,
+    "h": 1000
+  },
+  "areas": [
+    {
+      "id": "tree",
+      "x": 720,
+      "y": 670,
+      "w": 160,
+      "h": 160,
+      "pattern": "hatch"
+    },
+    {
+      "id": "rock",
+      "x": 726,
+      "y": 70,
+      "w": 160,
+      "h": 160,
+      "pattern": "checks"
+    },
+    {
+      "id": "reeds",
+      "x": 127,
+      "y": 57,
+      "w": 160,
+      "h": 160,
+      "pattern": "hatch"
+    },
+    {
+      "id": "home",
+      "x": 107,
+      "y": 657,
+      "w": 160,
+      "h": 160,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 200,
+    "y": 750,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["tree", "rock", "reeds"],
+    "stopInside": "home"
+  }
+}

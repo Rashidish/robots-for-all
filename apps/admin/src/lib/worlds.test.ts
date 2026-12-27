@@ -15,12 +15,13 @@ const en = JSON.parse(
 
 describe('Content → Worlds & courses', () => {
   it('reads every world: the initial set is published, courses are marked', () => {
-    expect(files).toHaveLength(15);
+    expect(files).toHaveLength(45);
     for (const f of files) {
       const w = summariseWorld(f.replace('.json', ''), read(f), en);
       expect(w.title, f).not.toBe(w.id);
       // AI-e2b: the twisty line waits for review; the rest are the initial set.
-      if (f === 'twisty-line.json') {
+      // NG-b1: the waterhole chapter's worlds wait for review too.
+      if (f === 'twisty-line.json' || f.startsWith('waterhole-')) {
         expect(w.status, f).toBe('in_review');
         expect(w.reviewedBy, f).toBeNull();
         continue;

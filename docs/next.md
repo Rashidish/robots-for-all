@@ -1511,6 +1511,10 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 - [x] **NG-a: Nugget format and player** (NG-1 to NG-5; Lane D): `content/nuggets/<id>/nugget.json` checked at build, offline player, stars for children and ticks for adults, Bona's fixed tip, Ask Bona through the existing helper rules, never a gate. (2026-12-26, #892)
 - [ ] **NG-b: chapter map and the Grades 3–4 chapter** (NG-10, NG-11, NG-20, NG-21; Lane D): about 15 levels, placeholder art until RaF Marketing's Mpho and Bona arrive.
+  - [x] **NG-b1: chapters, the chapter map and the first seven waterhole levels** (2026-12-27, #897): `content/nuggets/chapters/<id>.json` checked at build, `/nuggets/adventure/<id>/` (numbered stops, *Next*, the *Build it* bonus, never locked), *The waterhole* with seven levels and their worlds (in review), each solved by a reference program in a test.
+  - [ ] **NG-b2: the rest of the waterhole and its badge** (NG-10, NG-11): about eight more levels to reach about 15, and the chapter badge.
+    - [x] **NG-b2a: eight more levels** (2026-12-27, #902): stepping stones, back into the shade, the S-bend, U-turn at the river, the big square, up the stairs, around the pond and *To the waterhole!* (15 in all), each with a world and a wider map (in review), solved by a reference program on both maps within its short star.
+    - [ ] **NG-b2b: the chapter badge** (NG-10): a badge for finishing *The waterhole* (a badge rule for a chapter's levels, a picture without words).
 - [ ] **NG-c: Grades 5–6 and 7–9 chapters** (NG-11 to NG-13, NG-15; Lane D): typed Python, fix-it levels, error tips from a reviewed list.
 - [ ] **NG-d: where my class is stuck and impact counts** (NG-6, NG-40; Lane C).
 - [ ] **NG-e: wall of fame, class and club boards** (NG-31 to NG-39 without national boards; Lane D): checked nicknames, the parent's switch, small-board rule, `nuggets_wall` module and switch.
