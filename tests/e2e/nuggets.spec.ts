@@ -25,7 +25,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(32);
+  await expect(links).toHaveCount(47);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -82,6 +82,37 @@ test('Start opens the code editor with the Nugget’s three goals and its maps',
     'href',
     NUGGET
   );
+});
+
+test('the night patrol (Grades 7–9): fifteen levels in typed Python, blocks one tap away, a badge (NG-11, NG-12)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  await page.getByTestId('chapters-list').getByRole('link', { name: 'The night patrol' }).click();
+  await expect(page).toHaveURL(/\/nuggets\/adventure\/night\/$/);
+  const path = page.getByTestId('chapter-path');
+  await expect(path.locator('[data-nugget]')).toHaveCount(15);
+  await expect(page.getByRole('region', { name: 'Night Ranger' })).toContainText(
+    'Get every level working'
+  );
+  await expect(page.getByTestId('chapter-build-it').getByRole('link')).toHaveAttribute(
+    'href',
+    /\/lessons\/p2-python-04\/$/
+  );
+  await fits(page);
+  await path.getByRole('link', { name: 'Fix the patrol' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fix the patrol');
+  // Start opens the editor in typed Python, with the broken patrol already typed in.
+  await page.getByTestId('nugget-start').click();
+  await expect(page).toHaveURL(/world=night-patrol&/);
+  await expect(page.getByTestId('nugget-panel')).toBeVisible();
+  const code = page.getByLabel('Your MicroPython program');
+  await expect(code).toBeVisible();
+  await expect(code).toHaveValue(/for corner in range\(3\):/);
+  // Blocks are still there for a learner who wants them (NG-12).
+  await expect(page.getByRole('button', { name: 'Back to blocks' }).first()).toBeAttached();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test('Bona’s tip in the Nugget panel: the editor’s plain words, with the line (NG-13)', async ({

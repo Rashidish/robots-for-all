@@ -1,0 +1,21 @@
+{
+  "id": "night-right-turns",
+  "tool": "simulator",
+  "world": "night-right",
+  "maps": ["night-right-wide"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 15,
+  "band": "7-9",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

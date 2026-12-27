@@ -1,0 +1,19 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Fix the patrol",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": []
+      },
+      {
+        "type": "forever",
+        "body": []
+      }
+    ]
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\ndef turn_left():\n    rfa_robot.motor(\"left\", -50)\n    rfa_robot.motor(\"right\", 50)\n    sleep(785)\n\ndef forward():\n    rfa_robot.motor(\"left\", 100)\n    rfa_robot.motor(\"right\", 100)\n\nfor corner in range(3):\n    forward()\n    while not rfa_robot.whisker(\"left\"):\n        sleep(20)\n    turn_left()\nrfa_robot.stop()\n"
+}

@@ -1,0 +1,19 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Fix the count",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": []
+      },
+      {
+        "type": "forever",
+        "body": []
+      }
+    ]
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\nposts = 0\nrfa_robot.motor(\"left\", 100)\nrfa_robot.motor(\"right\", 100)\nwhile posts < 3:\n    if rfa_robot.line(\"left\"):\n        posts = posts + 1\n    sleep(20)\nrfa_robot.stop()\n"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "night-press-to-go",
+  "tool": "simulator",
+  "world": "night-roads",
+  "maps": ["night-roads-wide"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 21,
+  "band": "7-9",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

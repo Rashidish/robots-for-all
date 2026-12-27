@@ -109,6 +109,17 @@ describe('the chapter format (NG-10)', () => {
     expect(lessonFact('no front matter')).toBeNull();
   });
 
+  it('a Grades 7–9 chapter lists only levels that start in typed Python (NG-12)', () => {
+    const older = { ...good, id: 'night', band: '7-9', nuggets: ['fix-the-turn'], build_it: null };
+    const words = { nugget_chapter_night_title: 'Night', nugget_chapter_night_setting: 'Dark.' };
+    const blocks = chapterProblems(older, { ...known, file: 'night', words });
+    expect(blocks.join('\n')).toContain('start in typed Python');
+    const typed = new Map([
+      ['fix-the-turn', { band: '7-9' as const, status: 'in_review' as const, python: true }]
+    ]);
+    expect(chapterProblems(older, { ...known, file: 'night', words, nuggets: typed })).toEqual([]);
+  });
+
   it('the chapters in content/nuggets/chapters have no problems (the build checks the same)', () => {
     expect(allNuggetProblems()).toEqual([]);
   });

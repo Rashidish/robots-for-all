@@ -1,0 +1,21 @@
+{
+  "id": "night-turn-list",
+  "tool": "simulator",
+  "world": "night-zigzag",
+  "maps": ["night-zigzag-wide"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 20,
+  "band": "7-9",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

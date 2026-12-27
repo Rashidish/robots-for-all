@@ -78,6 +78,37 @@ import w_reserve_patrol_wide from '../../../content/worlds/reserve-patrol-wide.j
 import w_reserve_round from '../../../content/worlds/reserve-round.json';
 import w_reserve_round_wide from '../../../content/worlds/reserve-round-wide.json';
 import w_reserve_round_hills from '../../../content/worlds/reserve-round-hills.json';
+import w_night_fence from '../../../content/worlds/night-fence.json';
+import w_night_fence_wide from '../../../content/worlds/night-fence-wide.json';
+import w_night_road from '../../../content/worlds/night-road.json';
+import w_night_road_wide from '../../../content/worlds/night-road-wide.json';
+import w_night_roads from '../../../content/worlds/night-roads.json';
+import w_night_roads_wide from '../../../content/worlds/night-roads-wide.json';
+import w_night_corners from '../../../content/worlds/night-corners.json';
+import w_night_corners_wide from '../../../content/worlds/night-corners-wide.json';
+import w_night_track from '../../../content/worlds/night-track.json';
+import w_night_track_wide from '../../../content/worlds/night-track-wide.json';
+import w_night_tracker from '../../../content/worlds/night-tracker.json';
+import w_night_tracker_wide from '../../../content/worlds/night-tracker-wide.json';
+import w_night_posts from '../../../content/worlds/night-posts.json';
+import w_night_posts_wide from '../../../content/worlds/night-posts-wide.json';
+import w_night_camp from '../../../content/worlds/night-camp.json';
+import w_night_camp_wide from '../../../content/worlds/night-camp-wide.json';
+import w_night_right from '../../../content/worlds/night-right.json';
+import w_night_right_wide from '../../../content/worlds/night-right-wide.json';
+import w_night_counter from '../../../content/worlds/night-counter.json';
+import w_night_counter_wide from '../../../content/worlds/night-counter-wide.json';
+import w_night_zigzag from '../../../content/worlds/night-zigzag.json';
+import w_night_zigzag_wide from '../../../content/worlds/night-zigzag-wide.json';
+import w_night_box from '../../../content/worlds/night-box.json';
+import w_night_box_wide from '../../../content/worlds/night-box-wide.json';
+import w_night_fence_track from '../../../content/worlds/night-fence-track.json';
+import w_night_fence_track_wide from '../../../content/worlds/night-fence-track-wide.json';
+import w_night_patrol from '../../../content/worlds/night-patrol.json';
+import w_night_patrol_wide from '../../../content/worlds/night-patrol-wide.json';
+import w_night_round from '../../../content/worlds/night-round.json';
+import w_night_round_wide from '../../../content/worlds/night-round-wide.json';
+import w_night_round_hills from '../../../content/worlds/night-round-hills.json';
 import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
 import t_bearing from '../../../content/machines/bearing/try-it.json';
 import t_bushing from '../../../content/machines/bushing/try-it.json';
@@ -179,7 +210,38 @@ export const WORLD_SPECS: Record<string, unknown> = {
   'reserve-patrol-wide': w_reserve_patrol_wide,
   'reserve-round': w_reserve_round,
   'reserve-round-wide': w_reserve_round_wide,
-  'reserve-round-hills': w_reserve_round_hills
+  'reserve-round-hills': w_reserve_round_hills,
+  'night-fence': w_night_fence,
+  'night-fence-wide': w_night_fence_wide,
+  'night-road': w_night_road,
+  'night-road-wide': w_night_road_wide,
+  'night-roads': w_night_roads,
+  'night-roads-wide': w_night_roads_wide,
+  'night-corners': w_night_corners,
+  'night-corners-wide': w_night_corners_wide,
+  'night-track': w_night_track,
+  'night-track-wide': w_night_track_wide,
+  'night-tracker': w_night_tracker,
+  'night-tracker-wide': w_night_tracker_wide,
+  'night-posts': w_night_posts,
+  'night-posts-wide': w_night_posts_wide,
+  'night-camp': w_night_camp,
+  'night-camp-wide': w_night_camp_wide,
+  'night-right': w_night_right,
+  'night-right-wide': w_night_right_wide,
+  'night-counter': w_night_counter,
+  'night-counter-wide': w_night_counter_wide,
+  'night-zigzag': w_night_zigzag,
+  'night-zigzag-wide': w_night_zigzag_wide,
+  'night-box': w_night_box,
+  'night-box-wide': w_night_box_wide,
+  'night-fence-track': w_night_fence_track,
+  'night-fence-track-wide': w_night_fence_track_wide,
+  'night-patrol': w_night_patrol,
+  'night-patrol-wide': w_night_patrol_wide,
+  'night-round': w_night_round,
+  'night-round-wide': w_night_round_wide,
+  'night-round-hills': w_night_round_hills
 };
 
 export const SEASON_SPECS: Record<string, unknown> = {

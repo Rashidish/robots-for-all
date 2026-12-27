@@ -48,12 +48,16 @@ const showDrafts = process.env['SHOW_DRAFTS'] !== 'false';
 
 const folderOf = (path: string) => path.split('/').at(-2) ?? '';
 
-function startOf(folder: string): { present: boolean; text?: string; problem?: string } {
+function startOf(folder: string): {
+  present: boolean;
+  text?: string;
+  problem?: string;
+  python?: boolean;
+} {
   const text = Object.entries(startFiles).find(([p]) => folderOf(p) === folder)?.[1];
   if (text === undefined) return { present: false };
   try {
-    fromFile(text);
-    return { present: true, text };
+    return { present: true, text, python: fromFile(text).python !== undefined };
   } catch (e) {
     return { present: true, text, problem: e instanceof Error ? e.message : String(e) };
   }
@@ -90,7 +94,8 @@ function allChapterProblems(): string[] {
   const nuggets = new Map(
     Object.values(jsonFiles).flatMap((raw) => {
       const n = nuggetSchema.safeParse(raw);
-      return n.success ? [[n.data.id, n.data] as const] : [];
+      if (!n.success) return [];
+      return [[n.data.id, { ...n.data, python: startOf(n.data.id).python === true }] as const];
     })
   );
   const lessons = new Map(

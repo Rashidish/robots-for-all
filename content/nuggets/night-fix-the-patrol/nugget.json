@@ -1,0 +1,21 @@
+{
+  "id": "night-fix-the-patrol",
+  "tool": "simulator",
+  "world": "night-patrol",
+  "maps": ["night-patrol-wide"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 17,
+  "band": "7-9",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
