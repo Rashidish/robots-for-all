@@ -285,7 +285,7 @@ describe('live sessions sized to the server (RS-6, migration 0417)', () => {
   });
 });
 
-describe('live session limits (MOD-g4ay, MOD-g4az, MOD-g4ba)', () => {
+describe('live session limits (MOD-g4az, MOD-g4ba, MOD-g4bb)', () => {
   const limit = (id: string, level: string, value: number, kind: string | null, o: string | null) =>
     t.as(
       ROOT,
