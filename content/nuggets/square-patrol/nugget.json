@@ -1,0 +1,21 @@
+{
+  "id": "square-patrol",
+  "tool": "simulator",
+  "world": "square-patrol",
+  "maps": ["square-patrol-reeds"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 16,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

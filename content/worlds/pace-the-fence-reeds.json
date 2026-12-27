@@ -1,0 +1,76 @@
+{
+  "id": "pace-the-fence-reeds",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_pace_the_fence_reeds_challenge",
+  "grid": {
+    "cols": 5,
+    "rows": 3
+  },
+  "areas": [
+    {
+      "id": "home",
+      "cell": "B2",
+      "pattern": "dots"
+    },
+    {
+      "id": "post",
+      "cell": "D2",
+      "pattern": "checks"
+    }
+  ],
+  "pieces": [
+    {
+      "piece": "wall",
+      "cell": "B2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "A2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "B1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D1",
+      "edge": "S"
+    }
+  ],
+  "start": {
+    "cell": "B2",
+    "heading": 0
+  },
+  "goal": {
+    "visit": ["post", "home", "post"],
+    "stopInside": "home"
+  },
+  "timeLimitMs": 60000
+}

@@ -1,0 +1,50 @@
+{
+  "id": "round-the-rock",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_round_the_rock_challenge",
+  "grid": {
+    "cols": 6,
+    "rows": 4
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "E2",
+      "pattern": "hatch"
+    }
+  ],
+  "pieces": [
+    {
+      "piece": "wall",
+      "cell": "D3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D3",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D2",
+      "edge": "S"
+    }
+  ],
+  "start": {
+    "cell": "B3",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

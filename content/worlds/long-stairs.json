@@ -1,0 +1,28 @@
+{
+  "id": "long-stairs",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_long_stairs_challenge",
+  "grid": {
+    "cols": 7,
+    "rows": 7
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "F2",
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "cell": "B6",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

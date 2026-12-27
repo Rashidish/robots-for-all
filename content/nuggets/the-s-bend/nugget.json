@@ -1,0 +1,21 @@
+{
+  "id": "the-s-bend",
+  "tool": "simulator",
+  "world": "the-s-bend",
+  "maps": ["the-s-bend-reeds"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 28,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

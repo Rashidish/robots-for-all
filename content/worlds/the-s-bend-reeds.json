@@ -1,0 +1,110 @@
+{
+  "id": "the-s-bend-reeds",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_the_s_bend_reeds_challenge",
+  "grid": {
+    "cols": 7,
+    "rows": 5
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "F4",
+      "pattern": "hatch"
+    }
+  ],
+  "pieces": [
+    {
+      "piece": "wall",
+      "cell": "B2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "A2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "B1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D3",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "E3",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "E2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "F3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "F2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "F4",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "F4",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "E4",
+      "edge": "E"
+    }
+  ],
+  "start": {
+    "cell": "B2",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

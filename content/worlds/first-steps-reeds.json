@@ -1,0 +1,60 @@
+{
+  "id": "first-steps-reeds",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_first_steps_reeds_challenge",
+  "grid": {
+    "cols": 4,
+    "rows": 3
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "C2",
+      "pattern": "hatch"
+    }
+  ],
+  "pieces": [
+    {
+      "piece": "wall",
+      "cell": "B2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "A2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "B1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "C2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C1",
+      "edge": "S"
+    }
+  ],
+  "start": {
+    "cell": "B2",
+    "heading": 0
+  },
+  "goal": {
+    "reach": "water"
+  },
+  "timeLimitMs": 60000
+}

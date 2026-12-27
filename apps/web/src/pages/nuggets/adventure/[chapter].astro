@@ -1,0 +1,202 @@
+---
+// A chapter of the Mpho and Bona adventure (docs/specs/nuggets.md NG-10, NG-11, NG-20, NG-21):
+// the map, a path of levels with this phone's stars, each done, current or locked (a level opens
+// once the one before it is tried, whatever its stars: NG-5), and the Build it bonus stop at the
+// end. Mpho and Bona are placeholders drawn at build until RaF Marketing's pictures come. Off on
+// the live site until the owner switches the adventure on (the drafts preview shows it).
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../styles/components.css';
+import { localHref, m } from '../../../i18n';
+import { adventureShown } from '../../../site';
+import { chapterWord, getChapters, getNuggets, nuggetWord } from '../../../nuggets/load';
+import { bandName } from '../../../nuggets/words';
+import type { Chapter } from '../../../nuggets/chapter';
+
+export function getStaticPaths() {
+  if (!adventureShown()) return [];
+  return getChapters().map((chapter) => ({ params: { chapter: chapter.id }, props: { chapter } }));
+}
+
+interface Props {
+  chapter: Chapter;
+}
+
+const { chapter } = Astro.props;
+const byId = new Map(getNuggets().map((n) => [n.id, n]));
+const levels = chapter.nuggets.flatMap((id) => {
+  const n = byId.get(id);
+  return n ? [n] : [];
+});
+const title = chapterWord(chapter.id, 'title');
+---
+
+<BaseLayout title={title}>
+  <h1>{title}</h1>
+  <p class="muted" data-testid="chapter-band">
+    {m.nuggets_adventure_title()} · {bandName(chapter.band)}
+  </p>
+  {chapter.status !== 'published' && <p class="draft">{m.nuggets_chapter_draft()}</p>}
+  <div class="friends">
+    <img src="/nuggets/art/mpho.svg" alt={m.nuggets_art_mpho()} width="96" height="96" />
+    <img src="/nuggets/art/bona.svg" alt={m.nuggets_art_bona()} width="64" height="64" />
+  </div>
+  <p class="muted small">{m.nuggets_art_placeholder()}</p>
+  <p>{chapterWord(chapter.id, 'intro')}</p>
+  <aside class="tip" aria-label={m.nuggets_tip()}>
+    <p>{m.nuggets_chapter_how()}</p>
+  </aside>
+  <h2 id="chapter-map">{m.nuggets_chapter_map()}</h2>
+  <ol
+    class="path"
+    data-chapter={chapter.id}
+    data-testid="chapter-map"
+    aria-labelledby="chapter-map"
+  >
+    {levels.map((n, i) => (
+      <li
+        data-level={n.id}
+        data-nugget={n.id}
+        data-world={n.world}
+        data-maps={n.maps.join(' ')}
+        data-state={i === 0 ? 'current' : 'open'}
+      >
+        <a href={localHref(`/nuggets/${n.id}/`)} data-href={localHref(`/nuggets/${n.id}/`)}>
+          <span class="number" aria-hidden="true">
+            {i + 1}
+          </span>
+          <span class="name">
+            <span class="visually-hidden">
+              {m.nuggets_level_of({ n: String(i + 1), count: String(levels.length) })}:
+            </span>
+            {nuggetWord(n.id, 'title')}
+          </span>
+        </a>
+        <span class="stars" data-stars data-words={m.nuggets_stars({ n: '{n}' })} />
+        <span
+          class="state muted"
+          data-state-words
+          data-done={m.nuggets_level_done()}
+          data-current={m.nuggets_level_current()}
+          data-open=""
+          data-locked={m.nuggets_level_locked({ n: String(i) })}
+        />
+      </li>
+    ))}
+    {chapter.build && (
+      <li class="bonus" data-testid="chapter-build">
+        <h3>{m.nuggets_build_title()}</h3>
+        <p>{m.nuggets_build_about()}</p>
+        <a href={localHref(`/lessons/${chapter.build}/`)}>{m.nuggets_build_go()}</a>
+      </li>
+    )}
+  </ol>
+  <p class="muted">{m.nuggets_offline()}</p>
+  <p>
+    <a href={localHref('/nuggets/')}>{m.nuggets_back()}</a>
+  </p>
+</BaseLayout>
+
+<script>
+  import '../../../nuggets/stars-start';
+  import '../../../nuggets/map-start';
+</script>
+
+<style>
+  .friends {
+    display: flex;
+    gap: var(--space-2);
+    align-items: end;
+  }
+
+  .small {
+    font-size: 0.875rem;
+  }
+
+  .tip {
+    padding: var(--space-3);
+    border-inline-start: var(--space-1) solid var(--color-accent);
+    background: var(--color-surface);
+  }
+
+  .tip p {
+    margin: 0;
+  }
+
+  .path {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A winding path: every other stop sits a little to the side (no sideways scroll at 360 px). */
+  .path li {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 85%;
+    padding: var(--space-2) var(--space-3);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .path li:nth-child(even) {
+    margin-inline-start: 15%;
+  }
+
+  .path a {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  .number {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .path li[data-state='done'] {
+    border-color: var(--color-link);
+  }
+
+  .path li[data-state='current'] {
+    border-color: var(--color-accent);
+    border-width: 3px;
+  }
+
+  .path li[data-state='locked'] {
+    border-style: dashed;
+  }
+
+  .path li[data-state='locked'] a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stars {
+    font-weight: 700;
+  }
+
+  .stars:empty,
+  .state:empty {
+    display: none;
+  }
+
+  .bonus {
+    border-style: dotted;
+  }
+
+  .bonus h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .bonus p {
+    margin: 0;
+  }
+</style>

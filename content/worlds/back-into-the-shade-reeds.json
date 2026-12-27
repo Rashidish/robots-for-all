@@ -1,0 +1,70 @@
+{
+  "id": "back-into-the-shade-reeds",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_back_into_the_shade_reeds_challenge",
+  "grid": {
+    "cols": 5,
+    "rows": 3
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "B2",
+      "pattern": "hatch"
+    }
+  ],
+  "pieces": [
+    {
+      "piece": "wall",
+      "cell": "D2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "B2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "A2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "B1",
+      "edge": "S"
+    }
+  ],
+  "start": {
+    "cell": "D2",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

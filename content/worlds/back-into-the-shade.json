@@ -1,0 +1,28 @@
+{
+  "id": "back-into-the-shade",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_back_into_the_shade_challenge",
+  "grid": {
+    "cols": 5,
+    "rows": 3
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "B2",
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "cell": "D2",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

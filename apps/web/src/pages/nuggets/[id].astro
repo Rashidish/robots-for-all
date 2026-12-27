@@ -8,14 +8,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
 import '../../styles/components.css';
 import { localHref, m } from '../../i18n';
-import { nuggetsShown } from '../../site';
-import { getNuggets, nuggetLink, nuggetWord } from '../../nuggets/load';
+import { adventureShown, nuggetsShown } from '../../site';
+import { chapterOf, chapterWord, getNuggets, nuggetLink, nuggetWord } from '../../nuggets/load';
 import { bandName, usesTicks } from '../../nuggets/words';
 import type { Nugget } from '../../nuggets/schema';
 
+// A chapter's levels follow the adventure's switch, the other Nuggets the nuggets switch (NG-50).
 export function getStaticPaths() {
-  if (!nuggetsShown()) return [];
-  return getNuggets().map((nugget) => ({ params: { id: nugget.id }, props: { nugget } }));
+  const nuggets = nuggetsShown();
+  const adventure = adventureShown();
+  return getNuggets()
+    .filter((nugget) => (chapterOf(nugget.id) ? adventure : nuggets))
+    .map((nugget) => ({ params: { id: nugget.id }, props: { nugget } }));
 }
 
 interface Props {
@@ -25,6 +29,8 @@ interface Props {
 const { nugget } = Astro.props;
 const title = nuggetWord(nugget.id, 'title');
 const ticks = usesTicks(nugget.band);
+const place = chapterOf(nugget.id);
+const next = place ? place.chapter.nuggets[place.index + 1] : undefined;
 const goals = [
   { id: 'works', words: m.nuggets_works() },
   { id: 'short', words: m.nuggets_short({ n: String(nugget.short) }) },
@@ -35,7 +41,12 @@ const goals = [
 <BaseLayout title={title}>
   <h1>{title}</h1>
   <p class="muted" data-testid="nugget-band">
-    {bandName(nugget.band)}
+    {place
+      ? `${chapterWord(place.chapter.id, 'title')} · ${m.nuggets_level_of({
+          n: String(place.index + 1),
+          count: String(place.chapter.nuggets.length)
+        })}`
+      : bandName(nugget.band)}
   </p>
   {nugget.status !== 'published' && <p class="draft">{m.nuggets_draft()}</p>}
   <div data-nugget={nugget.id} data-world={nugget.world} data-maps={nugget.maps.join(' ')}>
@@ -75,9 +86,22 @@ const goals = [
     <p class="muted">{m.nuggets_offline()}</p>
   </div>
   {ticks && <HelperPanel />}
-  <p>
-    <a href={localHref('/nuggets/')}>{m.nuggets_back()}</a>
-  </p>
+  {place ? (
+    <p class="links">
+      <a href={localHref(`/nuggets/adventure/${place.chapter.id}/`)} data-testid="nugget-map">
+        {m.nuggets_chapter_back()}
+      </a>
+      {next && (
+        <a href={localHref(`/nuggets/${next}/`)} data-testid="nugget-next">
+          {m.nuggets_level_next()}
+        </a>
+      )}
+    </p>
+  ) : (
+    <p>
+      <a href={localHref('/nuggets/')}>{m.nuggets_back()}</a>
+    </p>
+  )}
 </BaseLayout>
 
 <script>
@@ -124,5 +148,11 @@ const goals = [
 
   .stars:empty {
     display: none;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
   }
 </style>

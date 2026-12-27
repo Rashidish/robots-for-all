@@ -43,6 +43,7 @@ describe('Configuration → Site', () => {
             'feature_whatsapp_code',
             'feature_ai_lab',
             'feature_nuggets',
+            'feature_adventure',
             'feature_open_designs'
           ].includes(k)
       )

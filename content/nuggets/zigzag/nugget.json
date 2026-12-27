@@ -1,0 +1,21 @@
+{
+  "id": "zigzag",
+  "tool": "simulator",
+  "world": "zigzag",
+  "maps": ["zigzag-reeds"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 28,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

@@ -49,6 +49,7 @@
     "ai_lab": false,
     "junior": true,
     "nuggets": false,
+    "adventure": false,
     "open_designs": false,
     "use_counts": false,
     "access_tiers": false,

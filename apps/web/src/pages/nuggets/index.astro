@@ -5,13 +5,16 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/components.css';
 import { localHref, m } from '../../i18n';
-import { nuggetsShown } from '../../site';
-import { getNuggets, nuggetWord } from '../../nuggets/load';
+import { adventureShown, nuggetsShown } from '../../site';
+import { chapterOf, chapterWord, getChapters, getNuggets, nuggetWord } from '../../nuggets/load';
 import { bandName, usesTicks } from '../../nuggets/words';
 import { BANDS } from '../../nuggets/schema';
 
-const open = nuggetsShown();
-const nuggets = open ? getNuggets() : [];
+// The adventure's chapters (NG-10) come first, each as one card; their levels are on its map.
+const adventure = adventureShown();
+const chapters = adventure ? getChapters() : [];
+const open = nuggetsShown() || adventure;
+const nuggets = nuggetsShown() ? getNuggets().filter((n) => !chapterOf(n.id)) : [];
 const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band === band) })).filter(
   (b) => b.list.length > 0
 );
@@ -22,7 +25,24 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
   {open ? (
     <>
       <p>{m.nuggets_intro()}</p>
-      {bands.length === 0 && <p>{m.nuggets_none()}</p>}
+      {chapters.length > 0 && (
+        <section aria-labelledby="adventure">
+          <h2 id="adventure">{m.nuggets_adventure_title()}</h2>
+          <p>{m.nuggets_adventure_intro()}</p>
+          <ul class="nuggets" data-testid="chapters-list">
+            {chapters.map((c) => (
+              <li>
+                <a href={localHref(`/nuggets/adventure/${c.id}/`)}>{chapterWord(c.id, 'title')}</a>
+                <span class="muted">
+                  {bandName(c.band)} ·{' '}
+                  {m.nuggets_adventure_levels({ count: String(c.nuggets.length) })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {bands.length === 0 && chapters.length === 0 && <p>{m.nuggets_none()}</p>}
       {bands.map(({ band, list }) => (
         <section aria-labelledby={`band-${band}`}>
           <h2 id={`band-${band}`}>{bandName(band)}</h2>

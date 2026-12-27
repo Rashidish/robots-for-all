@@ -1,0 +1,27 @@
+{
+  "id": "waterhole",
+  "band": "3-4",
+  "setting": "waterhole",
+  "nuggets": [
+    "first-steps",
+    "stop-at-the-water",
+    "back-into-the-shade",
+    "first-turn",
+    "turn-left",
+    "round-the-rock",
+    "stepping-stones",
+    "square-patrol",
+    "big-square",
+    "zigzag",
+    "pace-the-fence",
+    "around-the-pond",
+    "the-s-bend",
+    "long-stairs",
+    "to-the-waterhole"
+  ],
+  "build": "p1-crank-01",
+  "badge": null,
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

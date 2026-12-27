@@ -208,7 +208,7 @@
   let extensions = $state<Extension[]>([]);
   // The program's AI Lab model (AI-4): its blocks show only with the ai_lab switch on.
   const aiLab = featureOn('ai_lab') || __RFA_SHOW_DRAFTS__;
-  const nuggetsOn = featureOn('nuggets') || __RFA_SHOW_DRAFTS__;
+  const nuggetsOn = featureOn('nuggets') || featureOn('adventure') || __RFA_SHOW_DRAFTS__;
   let aiModel = $state<AiProgramModel | null>(null);
   /** A model that only the phone can feed (drawing, words…): on a micro:bit it sees nothing yet. */
   const aiPhoneOnly = $derived(aiModel !== null && !AI_ON_MICROBIT.includes(aiModel.kind));

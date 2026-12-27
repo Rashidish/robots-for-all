@@ -1,0 +1,34 @@
+{
+  "id": "pace-the-fence",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_pace_the_fence_challenge",
+  "grid": {
+    "cols": 5,
+    "rows": 3
+  },
+  "areas": [
+    {
+      "id": "home",
+      "cell": "B2",
+      "pattern": "dots"
+    },
+    {
+      "id": "post",
+      "cell": "D2",
+      "pattern": "checks"
+    }
+  ],
+  "start": {
+    "cell": "B2",
+    "heading": 0
+  },
+  "goal": {
+    "visit": ["post", "home", "post"],
+    "stopInside": "home"
+  },
+  "timeLimitMs": 60000
+}

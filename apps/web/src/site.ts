@@ -20,3 +20,5 @@ export const competitionsShown = (): boolean => moduleShown('competitions') || _
 export const aiLabShown = (): boolean => moduleShown('ai_lab') || __RFA_SHOW_DRAFTS__;
 /** Nuggets (NG-50): their pages and the editor's three goals follow the switch; drafts show them. */
 export const nuggetsShown = (): boolean => moduleShown('nuggets') || __RFA_SHOW_DRAFTS__;
+/** The adventure (NG-50): the chapter maps follow its own switch; drafts show them. */
+export const adventureShown = (): boolean => moduleShown('adventure') || __RFA_SHOW_DRAFTS__;

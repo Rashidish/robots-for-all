@@ -25,6 +25,7 @@
     WorldLink
   } from '../code/world-link';
   import { saDate, seasonState } from '../../../../packages/sim/src/season';
+  import { worldListed } from '../../../../packages/sim/src/world';
   import { competitionsShown, featureOn } from '../site';
   import type { CallRecord } from '../../../../packages/sim/src/index';
   import {
@@ -73,7 +74,14 @@
   const baseWorld = $derived(worlds.find((w) => w.id === worldId) ?? worlds[0]);
 
   // Seasons (FR-20): their courses are grouped in the picker; a season course shows its badge.
-  const groups = $derived(pickerGroups(worlds, seasons));
+  // Nugget levels (NG-10) say "listed": false: the picker shows one only while it's open.
+  const listed = worlds.filter((w) => worldListed(specs[w.id]));
+  const groups = $derived(
+    pickerGroups(
+      worlds.filter((w) => w.id === worldId || listed.includes(w)),
+      seasons
+    )
+  );
   const season = $derived(seasons.find((e) => Object.values(e.season.courses).includes(worldId)));
   const seasonNow = $derived(season ? seasonState(season.season, saDate(new Date())) : null);
 
@@ -87,7 +95,7 @@
   if (typeof window !== 'undefined' && (featureOn('access_tiers') || __RFA_SHOW_DRAFTS__)) {
     void import('../access/world-gate')
       .then(({ lockedWorlds }) =>
-        lockedWorlds(featureOn('access_tiers'), __RFA_SHOW_DRAFTS__, groups)
+        lockedWorlds(featureOn('access_tiers'), __RFA_SHOW_DRAFTS__, pickerGroups(listed, seasons))
       )
       .then((locked) => {
         if (!locked) return;
@@ -222,6 +230,8 @@
       link.sim.stop();
       saveReport(safeStorage(), link.report());
       keepRun(link.sim.timeMs);
+      // A run stopped before its goal still counts as a try (a Nugget level's next one opens).
+      onfinish?.(false, world?.id ?? worldId);
     }
     stopLoop();
     if (status === 'running') status = 'idle';

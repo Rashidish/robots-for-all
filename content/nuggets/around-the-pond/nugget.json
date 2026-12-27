@@ -1,0 +1,21 @@
+{
+  "id": "around-the-pond",
+  "tool": "simulator",
+  "world": "around-the-pond",
+  "maps": ["around-the-pond-reeds"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 28,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

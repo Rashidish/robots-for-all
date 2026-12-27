@@ -1,0 +1,28 @@
+{
+  "id": "to-the-waterhole",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_to_the_waterhole_challenge",
+  "grid": {
+    "cols": 7,
+    "rows": 5
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "F4",
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "cell": "B2",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

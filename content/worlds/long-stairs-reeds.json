@@ -1,0 +1,130 @@
+{
+  "id": "long-stairs-reeds",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_long_stairs_reeds_challenge",
+  "grid": {
+    "cols": 7,
+    "rows": 7
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "F2",
+      "pattern": "hatch"
+    }
+  ],
+  "pieces": [
+    {
+      "piece": "wall",
+      "cell": "B6",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "A6",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "B5",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C6",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C5",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D6",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D6",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D5",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "C5",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "C4",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D3",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "E4",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "E3",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "F4",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "F4",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "F3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "E3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "F2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "E2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "F1",
+      "edge": "S"
+    }
+  ],
+  "start": {
+    "cell": "B6",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

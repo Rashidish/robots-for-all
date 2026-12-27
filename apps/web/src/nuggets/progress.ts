@@ -7,7 +7,7 @@
 // Nugget's own world), it's short (it works in no more than the Nugget's blocks or Python lines)
 // and it works on every map (the goal reached on the Nugget's world and each of its other maps).
 // Children see them as 1–3 stars, adults as done ticks. Nothing here ever stops anyone opening
-// another Nugget (NG-5): there is no "locked".
+// another Nugget (NG-5): a chapter map (chapter.ts) opens its next level once this one is tried.
 
 export const NUGGETS_KEY = 'rfa-nuggets';
 

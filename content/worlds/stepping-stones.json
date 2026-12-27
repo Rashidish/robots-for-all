@@ -1,0 +1,28 @@
+{
+  "id": "stepping-stones",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_stepping_stones_challenge",
+  "grid": {
+    "cols": 6,
+    "rows": 6
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "E2",
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "cell": "B5",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

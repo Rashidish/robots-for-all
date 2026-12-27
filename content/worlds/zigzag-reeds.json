@@ -1,0 +1,110 @@
+{
+  "id": "zigzag-reeds",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_zigzag_reeds_challenge",
+  "grid": {
+    "cols": 6,
+    "rows": 6
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "E5",
+      "pattern": "hatch"
+    }
+  ],
+  "pieces": [
+    {
+      "piece": "wall",
+      "cell": "B2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "A2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "B1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "C1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C3",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "B3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D4",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C4",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "E4",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "E3",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "E5",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "E5",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D5",
+      "edge": "E"
+    }
+  ],
+  "start": {
+    "cell": "B2",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

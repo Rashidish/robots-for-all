@@ -17,9 +17,11 @@ const messages = en as Record<string, string>;
 const key = (id: unknown) => String(id).replaceAll('-', '_');
 
 describe('content/worlds', () => {
-  it('has the seven launch worlds, the first courses and the Season 1 courses', () => {
-    // Sorted as file names: "rhino-patrol-…" comes before "rhino-patrol.json".
-    expect(files.sort()).toEqual(
+  it('lists the seven launch worlds, the first courses and the Season 1 courses', () => {
+    // Sorted as file names: "rhino-patrol-…" comes before "rhino-patrol.json". Nugget levels
+    // ("listed": false, NG-10) are checked with their Nuggets (apps/web/src/nuggets).
+    const listed = specs.filter((s) => s.spec.listed !== false).map((s) => s.file);
+    expect(listed.sort()).toEqual(
       [
         'art-floor',
         'box-and-back',

@@ -1,0 +1,28 @@
+{
+  "id": "turn-left",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_turn_left_challenge",
+  "grid": {
+    "cols": 4,
+    "rows": 5
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "C2",
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "cell": "B4",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

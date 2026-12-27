@@ -162,6 +162,16 @@ function checkReview(c: Checker, o: Record<string, unknown>): void {
     (typeof o.reviewed_by !== 'string' || o.reviewed_by.trim() === '')
   )
     c.err('$.reviewed_by', 'a published world needs reviewed_by (a person must review it first)');
+  if (o.listed !== undefined && typeof o.listed !== 'boolean')
+    c.err('$.listed', 'must be true or false');
+}
+
+/**
+ * Whether the editor's world list shows this world. Nugget levels (nuggets NG-10) say
+ * `"listed": false`: they open from their level, not from the list. Kept out of the World too.
+ */
+export function worldListed(spec: unknown): boolean {
+  return (spec as { listed?: unknown } | null)?.listed !== false;
 }
 
 /** A world file's review status. Files without one are drafts (content files must state it). */
@@ -299,7 +309,9 @@ const WORLD_KEYS = [
   // never changes a world's fingerprint or a run report.
   'status',
   'reviewed_by',
-  'build_tested_by'
+  'build_tested_by',
+  // Not in the editor's world list (worldListed): Nugget levels open from their level.
+  'listed'
 ] as const;
 
 function parse(spec: unknown, opts: BuildOptions): { world: World | null; problems: Problem[] } {

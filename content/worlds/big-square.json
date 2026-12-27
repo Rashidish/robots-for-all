@@ -1,0 +1,44 @@
+{
+  "id": "big-square",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_big_square_challenge",
+  "grid": {
+    "cols": 5,
+    "rows": 5
+  },
+  "areas": [
+    {
+      "id": "home",
+      "cell": "B2",
+      "pattern": "dots"
+    },
+    {
+      "id": "stone",
+      "cell": "D2",
+      "pattern": "checks"
+    },
+    {
+      "id": "tree",
+      "cell": "D4",
+      "pattern": "checks"
+    },
+    {
+      "id": "bush",
+      "cell": "B4",
+      "pattern": "checks"
+    }
+  ],
+  "start": {
+    "cell": "B2",
+    "heading": 0
+  },
+  "goal": {
+    "visit": ["stone", "tree", "bush"],
+    "stopInside": "home"
+  },
+  "timeLimitMs": 60000
+}

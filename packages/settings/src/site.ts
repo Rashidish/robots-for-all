@@ -119,6 +119,9 @@ export const FEATURES = [
   // editor (the nuggets module's platform switch on the site; off until the first Nuggets are
   // reviewed; the drafts preview shows them).
   'nuggets',
+  // The Mpho and Bona adventure NG-10, NG-50: its chapter maps under /nuggets/adventure/ (the
+  // adventure module's platform switch on the site; off until its first chapter is reviewed).
+  'adventure',
   // Open designs OD-4 (docs/specs/open-designs.md): the library pages /open-designs/ (the
   // open_designs module's platform switch on the site; off until the lawyer signs off). The
   // public register /open-designs/register/ is always on.

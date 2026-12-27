@@ -5,7 +5,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { editorLabels } from '../../code/labels';
 import { localHref, m } from '../../i18n';
-import { nuggetsShown } from '../../site';
+import { adventureShown, nuggetsShown } from '../../site';
 import { toolHelp } from '../../guides/page';
 
 const labels = editorLabels(m);
@@ -30,7 +30,7 @@ import VideoGuide from '../../components/VideoGuide.astro';
   <div class="app-bar light-only">
     <h1>{m.code_title()}</h1>
     <p>{m.code_intro()}</p>
-    {nuggetsShown() && (
+    {(nuggetsShown() || adventureShown()) && (
       <p>
         <a href={localHref('/nuggets/')}>{m.code_nuggets_link()}</a>
       </p>

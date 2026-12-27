@@ -1,0 +1,126 @@
+{
+  "id": "big-square-reeds",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_big_square_reeds_challenge",
+  "grid": {
+    "cols": 5,
+    "rows": 5
+  },
+  "areas": [
+    {
+      "id": "home",
+      "cell": "B2",
+      "pattern": "dots"
+    },
+    {
+      "id": "stone",
+      "cell": "D2",
+      "pattern": "checks"
+    },
+    {
+      "id": "tree",
+      "cell": "D4",
+      "pattern": "checks"
+    },
+    {
+      "id": "bush",
+      "cell": "B4",
+      "pattern": "checks"
+    }
+  ],
+  "pieces": [
+    {
+      "piece": "wall",
+      "cell": "A2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "B1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D1",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "C3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D4",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D4",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C4",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C3",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "B4",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "A4",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "B3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "A3",
+      "edge": "E"
+    }
+  ],
+  "start": {
+    "cell": "B2",
+    "heading": 0
+  },
+  "goal": {
+    "visit": ["stone", "tree", "bush"],
+    "stopInside": "home"
+  },
+  "timeLimitMs": 60000
+}

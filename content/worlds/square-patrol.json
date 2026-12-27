@@ -1,0 +1,44 @@
+{
+  "id": "square-patrol",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_square_patrol_challenge",
+  "grid": {
+    "cols": 4,
+    "rows": 4
+  },
+  "areas": [
+    {
+      "id": "home",
+      "cell": "B2",
+      "pattern": "dots"
+    },
+    {
+      "id": "stone",
+      "cell": "C2",
+      "pattern": "checks"
+    },
+    {
+      "id": "tree",
+      "cell": "C3",
+      "pattern": "checks"
+    },
+    {
+      "id": "bush",
+      "cell": "B3",
+      "pattern": "checks"
+    }
+  ],
+  "start": {
+    "cell": "B2",
+    "heading": 0
+  },
+  "goal": {
+    "visit": ["stone", "tree", "bush"],
+    "stopInside": "home"
+  },
+  "timeLimitMs": 60000
+}

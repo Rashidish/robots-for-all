@@ -1,0 +1,110 @@
+{
+  "id": "stepping-stones-reeds",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "listed": false,
+  "challenge": "world_stepping_stones_reeds_challenge",
+  "grid": {
+    "cols": 6,
+    "rows": 6
+  },
+  "areas": [
+    {
+      "id": "water",
+      "cell": "E2",
+      "pattern": "hatch"
+    }
+  ],
+  "pieces": [
+    {
+      "piece": "wall",
+      "cell": "B5",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "A5",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "B4",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C5",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "C5",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "B4",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "C3",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "D4",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D4",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "C3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D2",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "E3",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "E3",
+      "edge": "S"
+    },
+    {
+      "piece": "wall",
+      "cell": "E2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "D2",
+      "edge": "E"
+    },
+    {
+      "piece": "wall",
+      "cell": "E1",
+      "edge": "S"
+    }
+  ],
+  "start": {
+    "cell": "B5",
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "water"
+  },
+  "timeLimitMs": 60000
+}

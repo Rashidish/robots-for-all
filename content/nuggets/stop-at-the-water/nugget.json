@@ -1,0 +1,21 @@
+{
+  "id": "stop-at-the-water",
+  "tool": "simulator",
+  "world": "stop-at-the-water",
+  "maps": ["stop-at-the-water-reeds"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 8,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
