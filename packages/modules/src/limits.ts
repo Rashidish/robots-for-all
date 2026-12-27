@@ -298,6 +298,36 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'set_competition_attempts (0048)'
   },
   {
+    // MOD-g4av: past it, an entry waits for the organiser's device (CP-5a); nothing is refused.
+    id: 'competitions.reruns_per_hour',
+    module: 'competitions',
+    kind: 'rate',
+    unit: 'count',
+    per: 'platform',
+    window: 'hour',
+    direction: 'max',
+    default: 10_000,
+    floor: 0,
+    ceiling: INT_MAX,
+    levels: ['platform'],
+    source: 'service_rerun_plan (0071)'
+  },
+  {
+    // MOD-g4aw: 1 440 is what the five-minute job can take today; 20 a job at most.
+    id: 'community_projects.judge_runs_day',
+    module: 'community_projects',
+    kind: 'quota',
+    unit: 'count',
+    per: 'platform',
+    window: 'day',
+    direction: 'max',
+    default: 1440,
+    floor: 0,
+    ceiling: 5760,
+    levels: ['platform'],
+    source: 'library_judge_take (0143)'
+  },
+  {
     id: 'build_together.people_per_room',
     module: 'build_together',
     kind: 'size',
