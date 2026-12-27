@@ -35,7 +35,9 @@ function bucket(fail = false) {
     delete: async (keys) => {
       if (fail) throw new Error('bucket down');
       deleted.push(Array.isArray(keys) ? keys : [keys]);
-    }
+    },
+    head: async () => null,
+    get: async () => null
   };
   return { b, deleted };
 }
