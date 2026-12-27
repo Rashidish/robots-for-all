@@ -181,6 +181,48 @@ describe('reruns (CP-5a, CP-5b)', () => {
     await t.as(LEAD, `select public.record_organiser_rerun($1, 'match', null)`, [limit]);
   });
 
+  it('past the reruns an hour, the plan sends the entry to the organiser (MOD-g4av)', async () => {
+    const plan = async () =>
+      (
+        await one(
+          t.service<{ where_runs: string }>(
+            `select where_runs from public.service_rerun_plan($1)`,
+            [comp]
+          )
+        )
+      ).where_runs;
+    expect(await plan()).toBe('organiser');
+    await t.as(ROOT, `select public.set_rerun_where('service')`);
+    expect(await plan()).toBe('service');
+    const zee = await learner('Zee');
+    await t.service(`select public.record_service_rerun($1, 'match', null)`, [
+      await entry(zee, 90)
+    ]);
+    await t.service(`select public.record_service_rerun($1, 'match', null)`, [
+      await entry(zee, 80)
+    ]);
+    const limit = (value: number) =>
+      t.as(
+        ROOT,
+        `select public.set_module_limit('competitions.reruns_per_hour', 'platform', null, null,
+           null, null, $1, 'Testing reruns an hour')`,
+        [value]
+      );
+    await limit(3);
+    expect(await plan()).toBe('service');
+    await limit(2);
+    expect(await plan()).toBe('organiser');
+    // Reruns older than an hour no longer count.
+    await t.owner(
+      `update public.competition_entries set rerun_at = now() - interval '61 minutes'
+        where rerun_by = 'service'`
+    );
+    expect(await plan()).toBe('service');
+    await limit(0);
+    expect(await plan()).toBe('organiser');
+    await expect(limit(-1)).rejects.toThrow();
+  });
+
   it('a mismatch needs a check; the learner sees only that it is being checked', async () => {
     const zee = await learner('Zee');
     const amo = await learner('Amo');

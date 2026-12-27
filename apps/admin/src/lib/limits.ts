@@ -36,6 +36,10 @@ export const LIMIT_HELP: Record<string, string> = {
     'Kit store orders one adult may place in a day (1 to 10, a guard against misuse).',
   'competitions.entries_per_entrant':
     'The most entries an organiser may give each entrant in one competition (1 to 20; MOD-g4at). A new competition starts at 5 or this, whichever is fewer; competitions already set keep their number.',
+  'competitions.reruns_per_hour':
+    "Entries the competition service reruns in an hour, for the whole platform (CP-5b, MOD-g4av), while reruns run on the service. Past it, an entry waits for the organiser's device, as when the service can't rerun it; 0 sends every rerun there. Nothing is refused or deleted.",
+  'community_projects.judge_runs_day':
+    'Shares the AI judge checks in 24 hours, for the whole platform (project library §4b, MOD-g4aw), 0 to 5 760; today the job takes at most 1 440. Past it, the judge is handed nothing more and the shares wait as Being checked; 0 stops the judge without touching the kill switch.',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
   'build_together.room_minutes':
@@ -234,6 +238,16 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation'],
     file: 'packages/db/migrations/0514_competition_entries_limit.sql',
     find: /public\.module_limit_value\('competitions\.entries_per_entrant', p_org\)/
+  },
+  'competitions.reruns_per_hour': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0515_competition_reruns_limit.sql',
+    find: /public\.module_limit_value\('competitions\.reruns_per_hour'\)/
+  },
+  'community_projects.judge_runs_day': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0516_library_judge_runs_limit.sql',
+    find: /public\.module_limit_value\('community_projects\.judge_runs_day'\)/
   },
   'build_together.people_per_room': {
     levels: ['platform', 'kind', 'organisation', 'unit'],
