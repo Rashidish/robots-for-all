@@ -1,23 +1,51 @@
 ---
 // The header: the logo only (owner, 2026-12-08). The menu is the bottom bar (BottomNav).
-// The home page adds Sign in (home redesign v1.0 §2.1) once accounts are on.
+// The home page adds Sign in (home redesign v1.0 §2.1) once accounts are on. The landing page's
+// stage header (landing redesign LP-1, hand-off §3.1) is always dark: the reverse logo, gold Sign
+// in, and on a wide screen a short menu of the places that are on.
 import { localHref, m } from '../i18n';
-import { featureOn } from '../site';
+import { aiLabShown, featureOn } from '../site';
 
 interface Props {
   signIn?: boolean;
+  stage?: boolean;
 }
 const home = localHref('/');
+const stage = Astro.props.stage ?? false;
 const signIn = (Astro.props.signIn ?? false) && (featureOn('accounts') || __RFA_SHOW_DRAFTS__);
+const places = stage
+  ? [
+      { href: '/lessons/', label: m.nav_lessons() },
+      { href: '/code/', label: m.tile_code() },
+      { href: '/electronics/', label: m.nav_electronics() },
+      { href: '/machines/', label: m.nav_machines() },
+      ...(aiLabShown() ? [{ href: '/ai/', label: m.nav_ai_lab() }] : [])
+    ]
+  : [];
 ---
 
-<header class="site-header">
+<header class:list={['site-header', { stage }]}>
   <a class="brand" href={home}>
-    <picture>
-      <source srcset="/icons/logo-reverse.svg" media="(prefers-color-scheme: dark)" />
-      <img src="/icons/logo-color.svg" alt={m.app_name()} width="132" height="44" />
-    </picture>
+    {stage ? (
+      <img src="/icons/logo-reverse.svg" alt={m.app_name()} width="132" height="44" />
+    ) : (
+      <picture>
+        <source srcset="/icons/logo-reverse.svg" media="(prefers-color-scheme: dark)" />
+        <img src="/icons/logo-color.svg" alt={m.app_name()} width="132" height="44" />
+      </picture>
+    )}
   </a>
+  {places.length > 0 && (
+    <nav class="places" aria-label={m.landing_places_label()}>
+      <ul>
+        {places.map((p) => (
+          <li>
+            <a href={localHref(p.href)}>{p.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
   {signIn && (
     <a class="sign-in" href={localHref('/account/')}>
       {m.account_sign_in()}
@@ -34,6 +62,51 @@ const signIn = (Astro.props.signIn ?? false) && (featureOn('accounts') || __RFA_
     display: flex;
     align-items: center;
     justify-content: space-between;
+  }
+
+  /* The landing page's stage header (LP-2): #061a1d, white and gold text only. */
+  .stage {
+    gap: var(--space-4);
+    border-bottom-color: var(--color-stage-top);
+    background: var(--color-stage-top);
+  }
+
+  .stage .sign-in {
+    color: var(--color-on-stage-gold);
+  }
+
+  .places {
+    display: none;
+    margin-inline-start: auto;
+  }
+
+  .places ul {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .places a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: var(--space-2);
+    color: var(--color-on-stage-muted);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .places a:hover {
+    color: var(--color-on-stage);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 60rem) {
+    .places {
+      display: block;
+    }
   }
 
   .sign-in {

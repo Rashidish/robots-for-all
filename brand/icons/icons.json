@@ -352,6 +352,42 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Landing page - petrol band (landing redesign LP-a)",
+      "label": "Phone",
+      "lucide": "smartphone",
+      "file": "icon_phone.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Landing page - petrol band (landing redesign LP-a)",
+      "label": "Offline",
+      "lucide": "wifi-off",
+      "file": "icon_offline.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Landing page - petrol band (landing redesign LP-a)",
+      "label": "Little data",
+      "lucide": "arrow-down-to-line",
+      "file": "icon_little_data.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Landing page - petrol band (landing redesign LP-a)",
+      "label": "CAPS",
+      "lucide": "book-check",
+      "file": "icon_caps.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }

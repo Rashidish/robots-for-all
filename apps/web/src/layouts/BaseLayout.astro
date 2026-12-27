@@ -35,6 +35,8 @@ interface Props {
   junior?: { say: string; grown?: { href: string; label: string }[] };
   /** Sign in in the header (the home page, home redesign v1.0 §2.1). */
   signIn?: boolean;
+  /** The landing page (landing redesign LP-1): the dark stage header and full-width sections. */
+  stage?: boolean;
 }
 
 const {
@@ -45,7 +47,8 @@ const {
   space,
   bare = false,
   junior,
-  signIn = false
+  signIn = false,
+  stage = false
 } = Astro.props;
 const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.app_tagline()}`;
 ---
@@ -83,9 +86,9 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     {/* Not on Junior screens: they have their own frame and a tight size budget (AP-b6a). */}
     {!bare && !junior && <EvaluationMarker />}
     {!bare && junior && <JuniorFrame say={junior.say} grown={junior.grown ?? []} />}
-    {!bare && !junior && <SiteHeader signIn={signIn} />}
+    {!bare && !junior && <SiteHeader signIn={signIn} stage={stage} />}
     {!bare && !junior && <Banner />}
-    <main id="main" tabindex="-1" class:list={[{ wide }]} data-space={space}>
+    <main id="main" tabindex="-1" class:list={[{ wide, stage }]} data-space={space}>
       <slot />
     </main>
     {!bare && !junior && <SiteFooter />}
@@ -237,7 +240,9 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     outline: none;
   }
 
-  main.wide {
+  /* The landing page (landing redesign LP-1) runs its sections edge to edge too. */
+  main.wide,
+  main.stage {
     max-width: none;
     padding: 0;
   }
