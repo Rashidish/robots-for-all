@@ -14,6 +14,7 @@
   ],
   "short": 21,
   "band": "7-9",
+  "team": true,
   "caps": [],
   "status": "in_review",
   "ai_generated": true,

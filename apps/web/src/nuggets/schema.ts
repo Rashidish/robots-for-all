@@ -70,6 +70,8 @@ export const nuggetSchema = z
     /** The most blocks (or lines of typed Python) for the "short" star (NG-3). */
     short: z.number().int().min(1).max(200),
     band: z.enum(BANDS),
+    /** A team level (NG-17): made for two, a driver and a navigator, in Build together. */
+    team: z.boolean().default(false),
     /** CAPS codes where they fit, read with the band's grades (none for adults and teachers). */
     caps: z.array(z.string()).default([]),
     status: z.enum(['draft', 'in_review', 'published']),

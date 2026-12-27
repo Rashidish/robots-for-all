@@ -315,3 +315,27 @@ test('timed mode: the clock stops when the program works and the best time stays
   await page.getByTestId('nugget-start').click();
   await expect(page.getByTestId('nugget-clock-best')).toContainText('Your best:');
 });
+
+test('a team level: for two, a driver and a navigator, started in Build together (NG-17)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  const boss = page.locator('[data-nugget="night-boss"]');
+  await expect(boss.getByTestId('team-chip')).toHaveText('For two');
+  await expect(page.locator('[data-nugget="fix-the-turn"]').getByTestId('team-chip')).toHaveCount(
+    0
+  );
+  await page.goto('/nuggets/night-boss/');
+  await expect(page.getByTestId('nugget-team')).toContainText('one of you drives');
+  const team = page.getByTestId('nugget-team-start');
+  await expect(team).toHaveAttribute('href', /^\/code\/\?together#open=.*&nugget=/);
+  await fits(page);
+  await team.click();
+  // The editor opens with the level's three goals and the Build together panel.
+  await expect(page.getByTestId('nugget-panel')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Build together' })).toBeVisible();
+  // A level not marked for two has only the one start.
+  await page.goto('/nuggets/fix-the-turn/');
+  await expect(page.getByTestId('nugget-team')).toHaveCount(0);
+  await expect(page.getByTestId('nugget-team-start')).toHaveCount(0);
+});

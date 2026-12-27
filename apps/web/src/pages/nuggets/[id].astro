@@ -8,7 +8,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
 import '../../styles/components.css';
 import { localHref, m } from '../../i18n';
-import { nuggetsShown } from '../../site';
+import { featureOn, nuggetsShown } from '../../site';
 import { getNuggets, nuggetLink, nuggetWord } from '../../nuggets/load';
 import { bandName, usesTicks } from '../../nuggets/words';
 import type { Nugget } from '../../nuggets/schema';
@@ -25,6 +25,10 @@ interface Props {
 const { nugget } = Astro.props;
 const title = nuggetWord(nugget.id, 'title');
 const ticks = usesTicks(nugget.band);
+// A team level (NG-17) opens straight into Build together where it is on (accounts, as in the
+// editor); the room's own rules for roles, voice and consent apply there.
+const together = nugget.team && (featureOn('accounts') || __RFA_SHOW_DRAFTS__);
+const startHref = localHref(nuggetLink(nugget));
 const goals = [
   { id: 'works', words: m.nuggets_works() },
   { id: 'short', words: m.nuggets_short({ n: String(nugget.short) }) },
@@ -67,10 +71,25 @@ const goals = [
         </li>
       ))}
     </ul>
-    <p>
-      <a class="button" href={localHref(nuggetLink(nugget))} data-testid="nugget-start">
+    {nugget.team && (
+      <aside class="tip" aria-labelledby="nugget-team" data-testid="nugget-team">
+        <h2 id="nugget-team">{m.nuggets_team()}</h2>
+        <p>{m.nuggets_team_about()}</p>
+      </aside>
+    )}
+    <p class="starts">
+      <a class="button" href={startHref} data-testid="nugget-start">
         {m.nuggets_start()}
       </a>
+      {together && (
+        <a
+          class="button secondary"
+          href={startHref.replace('/code/#', '/code/?together#')}
+          data-testid="nugget-team-start"
+        >
+          {m.nuggets_team_start()}
+        </a>
+      )}
     </p>
     <p class="muted">{m.nuggets_offline()}</p>
   </div>
@@ -120,6 +139,19 @@ const goals = [
 
   .stars {
     font-weight: 700;
+  }
+
+  .starts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* Secondary button (brand §5): white, a petrol edge and petrol-deep words. */
+  .starts .secondary {
+    border: 2px solid var(--color-accent);
+    background: var(--color-surface);
+    color: var(--color-link);
   }
 
   .stars:empty {
