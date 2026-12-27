@@ -64,51 +64,6 @@ const places = stage
     justify-content: space-between;
   }
 
-  /* The landing page's stage header (LP-2): #061a1d, white and gold text only. */
-  .stage {
-    gap: var(--space-4);
-    border-bottom-color: var(--color-stage-top);
-    background: var(--color-stage-top);
-  }
-
-  .stage .sign-in {
-    color: var(--color-on-stage-gold);
-  }
-
-  .places {
-    display: none;
-    margin-inline-start: auto;
-  }
-
-  .places ul {
-    display: flex;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .places a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding-inline: var(--space-2);
-    color: var(--color-on-stage-muted);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .places a:hover {
-    color: var(--color-on-stage);
-    text-decoration: underline;
-  }
-
-  @media (min-width: 60rem) {
-    .places {
-      display: block;
-    }
-  }
-
   .sign-in {
     display: inline-flex;
     align-items: center;

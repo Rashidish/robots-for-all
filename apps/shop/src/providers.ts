@@ -1,6 +1,7 @@
 // Payment providers (ADR-0027). Each adapter starts a hosted checkout and reads the provider's
 // signed webhook. Card details never reach Robots For All: the adult pays on the provider's page.
-// Only the test adapter exists so far; a real provider is added once the owner chooses one.
+// The test adapter is here; PayFast (payfast.ts) and Paystack (paystack.ts) are built for a
+// host's own account (event builder EV-PAY-f, EV-76, EV-77).
 
 export interface CheckoutOrder {
   reference: string;
@@ -13,6 +14,10 @@ export interface CheckoutOrder {
    * go on the host's invoice.
    */
   payee?: { account: string };
+  /** The buyer's email, when given: Paystack needs one, PayFast sends its receipt to it. */
+  email?: string;
+  /** What is paid for, shown on the provider's page (no personal data). */
+  itemName?: string;
 }
 
 export interface Checkout {
@@ -26,6 +31,10 @@ export interface WebhookResult {
   sessionId: string;
   succeeded: boolean;
   amountCents: number;
+  /** The provider's own id for the payment, when it differs from sessionId (PayFast refunds). */
+  paymentRef?: string;
+  /** A genuine notification with nothing to record (a pending payment, another kind of event). */
+  ignore?: boolean;
 }
 
 /** A refund of (part of) a payment the provider took (event builder EV-45). */

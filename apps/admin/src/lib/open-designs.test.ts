@@ -8,6 +8,9 @@ import {
   isReason,
   LICENCES,
   lessonFromFind,
+  makerEmail,
+  type MakerNote,
+  notesToDraft,
   shownStatus,
   suggestDesignId,
   waitingDesigns
@@ -156,5 +159,52 @@ describe('open design reviews (OD-a3b)', () => {
     const pull = { head: { ref: 'admin/open_design-p1-arm-01-20261225-101112' } };
     expect(pullsFor('open_design', [pull as never]).has('p1-arm-01')).toBe(true);
     expect(pullsFor('lesson', [pull as never]).size).toBe(0);
+  });
+});
+
+describe('courtesy notes (OD-19, OD-b2)', () => {
+  const adapted = (id: string, licence: string | null, contact: string | null): Find => ({
+    ...find,
+    id,
+    licence,
+    permission: licence ? null : 'By email',
+    status: 'adapted',
+    lesson_id: `p1-arm-0${id}`,
+    maker_contact: contact
+  });
+  const note = (findId: string, status: MakerNote['status']): MakerNote => ({
+    item_id: `i${findId}`,
+    kind: 'designer_note',
+    find_id: findId,
+    link: '',
+    status,
+    recipient: 'a@example.org',
+    created_at: '',
+    sent_at: null,
+    replies: 0
+  });
+
+  it('reads the first email in a public contact', () => {
+    expect(makerEmail('Ada <Ada.M@Example.org>, @ada on social')).toBe('ada.m@example.org');
+    expect(makerEmail('@ada on social')).toBeNull();
+    expect(makerEmail(null)).toBeNull();
+  });
+
+  it('drafts only for published CC designs with an email and no note yet', () => {
+    const finds = [
+      adapted('1', 'CC BY 4.0', 'a@example.org'),
+      adapted('2', 'CC BY 4.0', 'a@example.org'),
+      adapted('3', null, 'a@example.org'),
+      adapted('4', 'CC BY 4.0', 'no email'),
+      adapted('5', 'CC BY 4.0', 'a@example.org'),
+      adapted('6', 'CC BY 4.0', 'a@example.org')
+    ];
+    const published = new Set(['p1-arm-01', 'p1-arm-02', 'p1-arm-03', 'p1-arm-04', 'p1-arm-06']);
+    const withdrawn = new Set(['p1-arm-06']);
+    const due = notesToDraft(finds, published, withdrawn, [
+      note('2', 'sent'),
+      note('1', 'discarded')
+    ]);
+    expect(due.map((f) => f.id)).toEqual(['1']);
   });
 });

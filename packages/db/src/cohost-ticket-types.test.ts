@@ -41,8 +41,14 @@ const saveType = async (p: Record<string, unknown>, id: string | null = null) =>
       ])
     )
   ).id;
-const account = (o: string, ref: string) =>
-  t.as(ROOT, `select public.set_organiser_pay_account($1, 'test', $2, false)`, [o, ref]);
+const account = async (o: string, ref: string) => {
+  await t.as(ROOT, `select public.set_organiser_pay_account($1, 'test', $2, false)`, [o, ref]);
+  // EV-PAY-e2: a host sells paid tickets once its seller details are in.
+  await t.owner(
+    `insert into public.host_seller_details (organisation_id, trading_name, email) values ($1, 'Seller', 'sales@example.org') on conflict do nothing`,
+    [o]
+  );
+};
 const order = async (type: string) =>
   (
     await one(

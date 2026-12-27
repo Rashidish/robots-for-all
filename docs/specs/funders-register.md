@@ -132,12 +132,29 @@ Today the feeds, watched pages, the funding inbox and the 90-day re-checks are r
 
 **Tests when built:** the new role can run the eight wrappers and the heartbeat and nothing else (PGlite, `data-rules.test.ts` lists it); a card saved by the run has no `created_by` and an audit row; the cron path reads at most ten sources and skips when the key is unset; the heartbeat is recorded; no AI call.
 
-**Owner decision needed:** option 1, 2 or 3 (FR-b2c1 in `docs/next.md` waits on it).
+**Owner decision (2026-12-27): option 1**, a database role of its own (`fr_collector`). The open designs finder's run on its own (OD-b3) uses the same pattern with its own role.
+
+### 12b. Seed leads to import as drafts (owner, 2026-12-27)
+
+Owner: *"The information collected now is valuable, let's not lose it: get it into the system with the rest as draft."* Each row becomes a card in *Funders to check* (status *to check*, nothing sent, no invitation drafted until a person keeps it), with its evidence links, made by *planning import* in the audit log. Public contact details only. Checked by the planning chat on 2026-12-27 (`claude/funder-leads-checked_v1.0.md` in the Project).
+
+| Organisation | Kind | Fit tags | Priority hint | Evidence (public) |
+|---|---|---|---|---|
+| Cape Town Science Centre (STEM Clubs Network, REACH robotics hubs) | Partner (channel) | clubs, robotics, coding, Western Cape | High | https://www.ctsc.org.za/stem-clubs/ · https://www.ctsc.org.za/reach-hubs/ · stemclubs@ctsc.org.za · reach@ctsc.org.za |
+| Advancing Knowledge NPC (Science TLC labs, SACE short courses) | Partner (delivery) | labs, teacher training, Western Cape | High | Mail & Guardian partner content 2022–2025 (mg.co.za, Advancing Knowledge NPC) · WCED statement 2023-09-19 (gov.za) |
+| Garden Cities Archway Foundation | Funder (CSI) | labs, education, Western Cape | High | Mail & Guardian partner content (R25m–R30m a year to education, as stated by Garden Cities) |
+| Datatec Educational and Technology Foundation | Funder (CSI) | STEM education, teachers, bursaries | High | https://www.datatec.co.za/csi-datatec-foundation.php |
+| CASME (Centre for the Advancement of Science and Mathematics Education) | Partner (teacher development) | teacher training, KwaZulu-Natal | Medium-high (PBO/18A not confirmed) | https://www.casme.org.za · NASCEE member page |
+| CEF Group (Central Energy Fund SOC) | Funder (state-owned CSI) | basic education | Medium (prefers registered NPOs or government) | https://cefgroup.co.za/csi |
+| 27four Investment Managers (Agrarius sukuk programme) | Watch | agriculture, community | Medium-low (an investment product, no CSI found) | Owner's note 2026-12-26 (YouTube advert) |
+
+Left out (not confirmed): "STEM Ignited", "SYS Foundation". RevenueBase is a paid directory: manual look-up only.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7 | 2026-12-27 | §12a: owner chose option 1 (`fr_collector`); §12b: seed leads to import as drafts |
 | 0.6 | 2026-12-26 | FR-31a built (§12): the standard invitation drafted in the Outbox once per card, a person sends |
 | 0.5 | 2026-12-23 | §12a: FR-b2c plan for the weekly read on its own (three options for its identity), for the owner |
 | 0.3 | 2026-12-22 | FR-c built (§12): how re-checks, reminders, the automatic moves, the facts library and the digest work |

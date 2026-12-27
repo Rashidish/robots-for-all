@@ -23,6 +23,10 @@ export type Rule =
   /** `count` lessons of one Learn your way level done (learn your way LW-9): lessons in a path at
    * that level count, so finishing a path counts towards its level's badge (LW-15). */
   | { kind: 'level_done'; level: BadgeLevel; count: number }
+  /** Every level of one coding adventure chapter working (nuggets NG-10). Earned on the phone from
+   * the chapter's stars, which stay on the device for now (NG-2): the certificate service never
+   * awards it until Nugget results reach the server (NG-d, NG-e). */
+  | { kind: 'chapter_done'; chapter: string }
   /** A parent badge (parent engagement PE-18): earned in the database (migration 0067), on
    * trust, never from a learner's records. */
   | { kind: 'parent' }
@@ -104,7 +108,8 @@ const KEYS = ['id', 'audience', 'rule', 'status', 'ai_generated', 'reviewed_by']
 export function checkBadge(
   spec: unknown,
   lessons: readonly LessonFacts[],
-  challenges: readonly ChallengeFacts[] = []
+  challenges: readonly ChallengeFacts[] = [],
+  chapters: readonly string[] = []
 ): BadgeProblem[] {
   const out: BadgeProblem[] = [];
   const err = (path: string, message: string) => out.push({ path, message });
@@ -247,10 +252,18 @@ export function checkBadge(
       }
       break;
     }
+    case 'chapter_done':
+      for (const k of Object.keys(r)) {
+        if (!['kind', 'chapter'].includes(k)) err(`$.rule.${k}`, 'is not a rule field');
+      }
+      if (typeof r['chapter'] !== 'string' || !chapters.includes(r['chapter'])) {
+        err('$.rule.chapter', 'is not a coding adventure chapter on the site');
+      }
+      break;
     default:
       err(
         '$.rule.kind',
-        'must be lessons_done, all_ican, phase_done, level_done, mechanism_done, lessons_all, python_stage, python_track or challenges_solved'
+        'must be lessons_done, all_ican, phase_done, level_done, mechanism_done, lessons_all, python_stage, python_track, challenges_solved or chapter_done'
       );
   }
   return out;
@@ -282,6 +295,7 @@ export function earns(
       return done.filter((r) => facts.get(r.lesson)?.level === rule.level).length >= rule.count;
     case 'parent':
     case 'maker':
+    case 'chapter_done':
       return false;
     case 'challenges_solved': {
       const have = new Set(solved);
@@ -385,7 +399,9 @@ export function stillToDo(
     case 'parent':
     case 'maker':
     case 'challenges_solved':
-      // Challenges are solved in Try it, not lessons: no lesson leads there.
+    case 'chapter_done':
+      // Challenges are solved in Try it and chapters in the adventure, not lessons: no lesson
+      // leads there.
       return null;
   }
 }

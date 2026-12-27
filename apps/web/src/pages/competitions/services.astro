@@ -12,7 +12,7 @@ import { Template } from '../../../../../packages/events/src/template';
 const open = competitionsShown();
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('comp_'))
+    .filter(([key]) => key.startsWith('comp_') || key === 'card_number_refused')
     .map(([key, message]) => [key, (message as () => string)()])
 );
 // Starters (EV-53): published ones; the drafts preview shows all.

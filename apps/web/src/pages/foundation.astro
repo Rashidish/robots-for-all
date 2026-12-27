@@ -14,7 +14,8 @@ const labels = Object.fromEntries(
     .filter(
       ([key]) =>
         /^(foundation|module|who_area|account_partner_register|account_pay)_/.test(key) ||
-        key === 'account_error'
+        key === 'account_error' ||
+        key === 'card_number_refused'
     )
     .map(([key, message]) => [
       key,

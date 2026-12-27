@@ -23,8 +23,8 @@ describe('precache list', () => {
     'tryit/gear-train.json',
     'tryit-challenges.json',
     '_astro/page-1.a1b2c3.opus',
-    'video/home/step-1.jpg',
-    'video/home/step-1.mp4',
+    'video/home/1-cut.jpg',
+    'video/home/1-cut.mp4',
     'badges/ai-trainer.svg',
     'badges/featured-maker.svg',
     'sw.js',
@@ -50,9 +50,9 @@ describe('precache list', () => {
     // Recorded narration is kept the first time its page plays, not at install (cyber CY-7).
     expect(list).not.toContain('/_astro/page-1.a1b2c3.opus');
     // The landing page's posters and sample badges, never its loops (landing redesign LP-8).
-    expect(list).toContain('/video/home/step-1.jpg');
+    expect(list).toContain('/video/home/1-cut.jpg');
     expect(list).toContain('/badges/ai-trainer.svg');
-    expect(list).not.toContain('/video/home/step-1.mp4');
+    expect(list).not.toContain('/video/home/1-cut.mp4');
     expect(list).not.toContain('/badges/featured-maker.svg');
   });
 

@@ -17,7 +17,7 @@ for (const width of [360, 1280]) {
     const card = page.getByRole('article', { name: 'One robot, start to finish' });
     await expect(card).toContainText('Step 1 of 7');
     await expect(card.getByRole('heading', { name: 'Cut it from cardboard' })).toBeVisible();
-    await expect(card.locator('img[data-poster]')).toHaveAttribute('src', '/video/home/step-1.jpg');
+    await expect(card.locator('img[data-poster]')).toHaveAttribute('src', '/video/home/1-cut.jpg');
     const band = page.getByRole('region', { name: 'Made for learners everywhere' });
     for (const name of ['Low-cost phones', 'Works offline', 'Very little data', 'Built for CAPS']) {
       await expect(band.getByText(name)).toBeVisible();
@@ -88,12 +88,20 @@ test.describe('the hero card player', () => {
     await card.getByRole('button', { name: 'Back' }).click();
     await expect(card.getByRole('heading', { name: 'Take it to an event' })).toBeVisible();
     await expect(card.locator('[data-badge].lit')).toHaveCount(7);
-    // A step whose poster hasn't come yet (LP-c) shows its tool's name on the stage.
-    await expect(card.locator('img[data-poster]')).toBeHidden();
-    await expect(card.locator('[data-blank]')).toHaveText('Compete');
+    // A chosen step plays its loop (LP-c's files), showing the bottom of the frame so the gold
+    // label filmed into its top left is hidden (owner decision, 2026-12-27).
+    const video = card.locator('video[data-video]');
+    await expect(video).toBeVisible();
+    await expect(video).toHaveAttribute('src', '/video/home/7-compete.mp4');
+    await expect(video).toHaveCSS('object-position', '50% 100%');
+    await expect(card.locator('[data-blank]')).toBeHidden();
   });
 
   test('autoplay moves on by itself until Pause, then stays put', async ({ page }) => {
+    // On a phone that can't play the loops, each step shows its poster for six seconds.
+    await page.addInitScript(() => {
+      HTMLMediaElement.prototype.canPlayType = () => '';
+    });
     await page.clock.install();
     await page.goto('/');
     const card = page.getByRole('article', { name: 'One robot, start to finish' });
@@ -101,6 +109,10 @@ test.describe('the hero card player', () => {
     await expect(card).toHaveAttribute('data-seen', '');
     await page.clock.runFor(6500);
     await expect(card).toContainText('Step 2 of 7');
+    await expect(card.locator('img[data-poster]')).toHaveAttribute(
+      'src',
+      '/video/home/2-build.jpg'
+    );
     await card.getByRole('button', { name: 'Pause' }).click();
     await expect(card.getByRole('button', { name: 'Play' })).toBeVisible();
     await page.clock.runFor(20000);

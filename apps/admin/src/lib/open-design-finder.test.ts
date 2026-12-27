@@ -1,11 +1,13 @@
 // Open designs OD-b1 (OD-15 to OD-18, acceptance 4 and 6): the finder's checks and one run.
 import { describe, expect, it } from 'vitest';
 import {
+  designFromSource,
   licenceFromPage,
   makerFrom,
   normaliseUrl,
   onTopic,
   rank,
+  recheckOutcome,
   runFinder
 } from './open-design-finder';
 
@@ -153,5 +155,78 @@ describe('a finder run (acceptance 4)', () => {
     );
     expect(r.problems).toEqual([{ label: 'X', status: 'robots rules ask us not to read it' }]);
     expect(calls).not.toContain('od_finder_save');
+  });
+});
+
+describe('the recheck of the library (OD-20, OD-b2)', () => {
+  it('reads a design’s link and licence from its source block', () => {
+    const text = [
+      '---',
+      'id: p1-arm-01',
+      'source:',
+      '  title: "Arm"',
+      '  url: "https://example.org/arm"',
+      '  licence: "CC BY-SA 4.0"',
+      '  changes: "Our board."',
+      '---'
+    ].join('\n');
+    expect(designFromSource('p1-arm-01', text)).toEqual({
+      id: 'p1-arm-01',
+      url: 'https://example.org/arm',
+      licence: 'CC BY-SA 4.0'
+    });
+    expect(designFromSource('x', '---\nid: x\n---')).toBeNull();
+  });
+
+  it('flags a gone page, a changed licence and a lost licence; a permission design only needs to be up', () => {
+    expect(recheckOutcome('CC BY 4.0', 200, cc('by'), TODAY).outcome).toBe('same');
+    expect(recheckOutcome('CC BY 4.0', 404, '', TODAY).outcome).toBe('gone');
+    expect(recheckOutcome('CC BY 4.0', 200, cc('by-sa'), TODAY)).toEqual({
+      outcome: 'licence_changed',
+      found: 'the page now links CC BY-SA 4.0'
+    });
+    expect(recheckOutcome('CC BY 4.0', 200, cc('by-nd'), TODAY).outcome).toBe('no_licence');
+    expect(recheckOutcome('CC BY 4.0', 200, '<p>All rights reserved</p>', TODAY).outcome).toBe(
+      'no_licence'
+    );
+    expect(recheckOutcome('permission', 200, '<p>hello</p>', TODAY).outcome).toBe('same');
+  });
+
+  it('rechecks every library design in each run, outside the page cap, before finishing', async () => {
+    const pages: Record<string, string> = {
+      'https://lib.example.org/robots.txt': 'User-agent: *\nDisallow: /private/',
+      'https://lib.example.org/same': cc('by-nc'),
+      'https://lib.example.org/moved': cc('by')
+    };
+    const fetcher = (url: string) =>
+      Promise.resolve(
+        url in pages ? new Response(pages[url], { status: 200 }) : new Response('', { status: 404 })
+      );
+    const calls: { fn: string; args: Record<string, unknown> }[] = [];
+    const rpc = (fn: string, args: Record<string, unknown>) => {
+      calls.push({ fn, args });
+      return Promise.resolve(fn === 'od_finder_known' ? [] : null);
+    };
+    const r = await runFinder(
+      {
+        run: 'r',
+        sources: [],
+        library: [],
+        designs: [
+          { id: 'p1-a-01', url: 'https://lib.example.org/same', licence: 'CC BY-NC 4.0' },
+          { id: 'p1-b-01', url: 'https://lib.example.org/moved', licence: 'CC BY-SA 4.0' },
+          { id: 'p1-c-01', url: 'https://lib.example.org/gone', licence: 'CC BY 4.0' },
+          { id: 'p1-d-01', url: 'https://lib.example.org/private/x', licence: 'CC BY 4.0' }
+        ],
+        pagesPerRun: 0
+      },
+      rpc,
+      fetcher,
+      TODAY
+    );
+    const saved = calls.filter((c) => c.fn === 'od_recheck_save').map((c) => c.args['p_outcome']);
+    expect(saved).toEqual(['same', 'licence_changed', 'gone', 'robots']);
+    expect(r).toMatchObject({ rechecked: 4, flagged: 3 });
+    expect(calls.at(-1)?.fn).toBe('od_finder_finish');
   });
 });

@@ -6,6 +6,7 @@
 // The badges are a sample (LP-9): the same states for everyone, never the visitor's own.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/components.css';
+import '../styles/tokens-stage.css';
 import HeroCard from './HeroCard.astro';
 import Icon from './Icon.astro';
 import type { IconName } from '../brand-icons';
@@ -286,6 +287,52 @@ const start = localHref('/lessons/');
 </BaseLayout>
 
 <style>
+  /* The stage header (LP-2): stage-top, white and gold text only. Here, not in SiteHeader, so no
+     other page carries it (the Junior pages' size budget). */
+  :global(header.site-header.stage) {
+    gap: var(--space-4);
+    border-bottom-color: var(--color-stage-top);
+    background: var(--color-stage-top);
+  }
+
+  :global(.site-header.stage .sign-in) {
+    color: var(--color-on-stage-gold);
+  }
+
+  :global(.site-header .places) {
+    display: none;
+    margin-inline-start: auto;
+  }
+
+  :global(.site-header .places ul) {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :global(.site-header .places a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: var(--space-2);
+    color: var(--color-on-stage-muted);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  :global(.site-header .places a:hover) {
+    color: var(--color-on-stage);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 60rem) {
+    :global(.site-header .places) {
+      display: block;
+    }
+  }
+
   .wrap {
     max-width: 70rem;
     margin-inline: auto;

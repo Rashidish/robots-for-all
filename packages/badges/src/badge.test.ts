@@ -270,3 +270,28 @@ describe('level badges (learn your way LW-9, LW-15)', () => {
     });
   });
 });
+
+describe('chapter badges from the coding adventure (nuggets NG-10)', () => {
+  const waterhole = {
+    ...ok,
+    id: 'waterhole',
+    rule: { kind: 'chapter_done', chapter: 'waterhole' }
+  };
+  it('names a chapter on the site', () => {
+    expect(checkBadge(waterhole, lessons, [], ['waterhole'])).toEqual([]);
+    const paths = (spec: unknown) =>
+      checkBadge(spec, lessons, [], ['waterhole']).map((p) => p.path);
+    expect(paths({ ...waterhole, rule: { kind: 'chapter_done', chapter: 'savanna' } })).toContain(
+      '$.rule.chapter'
+    );
+    expect(
+      paths({ ...waterhole, rule: { kind: 'chapter_done', chapter: 'waterhole', count: 3 } })
+    ).toContain('$.rule.count');
+  });
+
+  it('is earned on the phone, never awarded from lesson records', () => {
+    const rule = { kind: 'chapter_done', chapter: 'waterhole' } as const;
+    expect(earns(rule, [], lessons)).toBe(false);
+    expect(stillToDo(rule, [], lessons)).toBeNull();
+  });
+});

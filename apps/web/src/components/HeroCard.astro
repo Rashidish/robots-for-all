@@ -5,8 +5,10 @@
 // after another, stops for good on any tap, key or focus on the card, and always shows Pause or
 // Play (WCAG 2.2.2). Reduced motion, Save-Data or a slow connection show posters only until a
 // step is chosen (LP-5, LP-7). Only step 1's poster is in the first load; loops load one at a
-// time once the card is on screen. Files live in public/video/home/ as step-<n>.jpg (poster) and
-// step-<n>.mp4 (loop); a step whose files haven't come yet (LP-c) shows its words on the stage.
+// time once the card is on screen. Files live in public/video/home/ as <n>-<key>.jpg (poster) and
+// <n>-<key>.mp4 (loop), e.g. 1-cut.jpg (LP-c); a step whose files are missing shows its words on
+// the stage. The frames are 440 px tall and the screen shows 376 px from the bottom, so the gold
+// label filmed into the top left is never shown twice (owner decision, 2026-12-27).
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { m } from '../i18n';
@@ -94,8 +96,8 @@ const steps = words.map(([key, tab, title, line, tag, alt], i) => {
     tag,
     alt,
     count: m.landing_card_step({ n, total }),
-    poster: has(`step-${n}.jpg`) ? `/video/home/step-${n}.jpg` : '',
-    loop: has(`step-${n}.mp4`) ? `/video/home/step-${n}.mp4` : ''
+    poster: has(`${n}-${key}.jpg`) ? `/video/home/${n}-${key}.jpg` : '',
+    loop: has(`${n}-${key}.mp4`) ? `/video/home/${n}-${key}.mp4` : ''
   };
 });
 const first = steps[0];
@@ -241,6 +243,8 @@ const first = steps[0];
       if (blankTag) blankTag.textContent = panel.dataset['tag'] ?? '';
     };
 
+    // A phone that can't play the loops (H.264 MP4) keeps to the posters.
+    const canPlay = Boolean(video?.canPlayType('video/mp4; codecs="avc1.42E01E"'));
     const wait = () => {
       window.clearTimeout(timer);
       // A step without a loop stays for six seconds under autoplay.
@@ -250,8 +254,10 @@ const first = steps[0];
     const play = (panel: HTMLElement) => {
       const loop = panel.dataset['loop'] ?? '';
       showPoster(panel);
-      if (!video || !loop || !loopsOn || !seen || !navigator.onLine) return wait();
+      if (!video || !loop || !canPlay || !loopsOn || !seen || !navigator.onLine) return wait();
       window.clearTimeout(timer);
+      // Each loop is 6–10 s and moves on when it ends; this keeps autoplay going if it stalls.
+      if (auto) timer = window.setTimeout(() => go(step + 1), 15000);
       video.poster = panel.dataset['poster'] ?? '';
       video.setAttribute('aria-label', panel.dataset['alt'] ?? '');
       video.loop = !auto;
@@ -259,7 +265,12 @@ const first = steps[0];
       video.hidden = false;
       if (poster) poster.hidden = true;
       if (blank) blank.hidden = true;
-      video.play().catch(() => showPoster(panel));
+      // A loop that can't play (no decoder, autoplay refused) leaves its poster up and the
+      // six-second step, so autoplay never sticks.
+      video.play().catch(() => {
+        showPoster(panel);
+        wait();
+      });
     };
 
     function go(next: number) {
@@ -324,6 +335,12 @@ const first = steps[0];
     });
     video?.addEventListener('error', () => {
       const panel = panels[step];
+      if (!panel) return;
+      showPoster(panel);
+      wait();
+    });
+    video?.addEventListener('error', () => {
+      const panel = panels[step];
       if (panel) showPoster(panel);
       wait();
     });
@@ -382,6 +399,7 @@ const first = steps[0];
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: bottom;
   }
 
   .screen [hidden] {
