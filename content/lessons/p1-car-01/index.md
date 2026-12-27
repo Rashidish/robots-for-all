@@ -4,7 +4,7 @@ title: Starter car base
 phase: 1
 grades: [4, 5]
 mechanism: wheel and axle
-history: "Karl Benz's 1885 motor car, often called the first petrol car, had three wheels: two at the back and one in front."
+history: "Karl Benz's 1885 Motorwagen, often called the first motor car, had three wheels: two at the back and one in front."
 home_question: "Why did the car roll straighter when both wheels were on one axle?"
 machines: [wheel-and-axle, bushing]
 interests: [transport]
