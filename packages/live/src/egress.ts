@@ -190,3 +190,31 @@ export async function verifyWebhook(opts: {
     return false;
   }
 }
+
+/** The largest file size kept (1 TB); the database refuses more too (migration 0513). */
+const MAX_BYTES = 1024 ** 4;
+
+const sizeOf = (v: unknown): number | null => {
+  const n = typeof v === 'string' && /^\d{1,13}$/.test(v) ? Number(v) : v;
+  return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= MAX_BYTES ? n : null;
+};
+
+/**
+ * How many bytes an ended egress wrote (LS-REC4b2a, FR-32: storage in the capacity view), from
+ * the webhook's `egressInfo`: its file results added up, else its one file, else null. Sizes come
+ * as numbers or, for 64-bit fields, as strings of digits; anything else counts as unknown.
+ */
+export function egressBytes(info: unknown): number | null {
+  if (!info || typeof info !== 'object') return null;
+  const i = info as { fileResults?: unknown; file?: { size?: unknown } | null };
+  if (Array.isArray(i.fileResults) && i.fileResults.length > 0) {
+    let total = 0;
+    for (const f of i.fileResults.slice(0, 20)) {
+      const n = sizeOf((f as { size?: unknown } | null)?.size);
+      if (n === null) return null;
+      total += n;
+    }
+    return total <= MAX_BYTES ? total : null;
+  }
+  return sizeOf(i.file?.size);
+}
