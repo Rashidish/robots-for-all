@@ -1479,7 +1479,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] **NG-b2b: the chapter badge** (NG-10): a badge for finishing *The waterhole* (a badge rule for a chapter's levels, a picture without words). (2026-12-27, #908)
 - [ ] **NG-c: Grades 5–6 and 7–9 chapters** (NG-11 to NG-13, NG-15; Lane D): typed Python, fix-it levels, error tips from a reviewed list.
   - [x] **NG-c1: the reserve, the first six Grades 5–6 levels** (NG-11, NG-12, NG-15): whiskers, line sensors, `if … else` inside `forever`, a variable, a fix-it level; each level's reference program checked on the simulator firmware in CI. (2026-12-27, #913)
-  - [x] **NG-c2: the rest of the reserve and its badge** (NG-11): about nine more levels to reach about 15, a boss level on three maps, the chapter badge. (2026-12-27, #NNN)
+  - [x] **NG-c2: the rest of the reserve and its badge** (NG-11): about nine more levels to reach about 15, a boss level on three maps, the chapter badge. (2026-12-27, #921)
   - [ ] **NG-c3: the night patrol, Grades 7–9** (NG-11, NG-12): typed Python first with *Show blocks*, functions, lists, `while`, `if/elif/else`, events, fix-it levels, a boss level on three maps; reference programs in typed Python on the firmware.
   - [ ] **NG-c4: Bona's error tips in the Nugget panel** (NG-13): the editor's plain-words errors (python-pathway PY-4) shown as Bona's tip, with the line number, in a Nugget.
 - [ ] **NG-d: where my class is stuck and impact counts** (NG-6, NG-40; Lane C).
