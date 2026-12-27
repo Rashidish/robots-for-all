@@ -53,6 +53,12 @@ export const LIMIT_HELP: Record<string, string> = {
   'build_together_voice.child_minutes_day':
     'How many minutes one child may talk by voice in Build together in a day (safety; children’s voice is behind its legal switch).',
   'submissions.file_bytes': 'The size of one handed-in file (fixed for now).',
+  'live_sessions.people_per_session':
+    "The most learners one live help session may take (1 to 200; MOD-g4ay), for the class's school or club or the organisation the session is for; public sessions read the platform's value. Past it, scheduling is refused in plain words; sessions already scheduled keep their size.",
+  'live_sessions.sessions_at_once':
+    "The most live help sessions one organisation may run at the same time (1 to 1 000; MOD-g4az): sessions overlapping the new one's time, not cancelled or ended. Past it, scheduling is refused; sessions already booked stay. Public sessions are not counted; the live server's capacity (Capacity) still covers every session.",
+  'live_sessions.session_minutes':
+    'The longest a live help session may be, in minutes (15 to 180; MOD-g4ba). Past it, scheduling is refused; sessions already scheduled keep their length.',
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
 };
@@ -294,6 +300,21 @@ export const ENFORCED: Record<
     levels: [],
     file: 'apps/files/src/handler.ts',
     find: /export const MAX_BYTES = 204_800;/
+  },
+  'live_sessions.people_per_session': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0526_live_session_limits.sql',
+    find: /public\.module_limit_value\('live_sessions\.people_per_session', p_org\)/
+  },
+  'live_sessions.sessions_at_once': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0526_live_session_limits.sql',
+    find: /public\.module_limit_value\('live_sessions\.sessions_at_once', p_org\)/
+  },
+  'live_sessions.session_minutes': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0526_live_session_limits.sql',
+    find: /public\.module_limit_value\('live_sessions\.session_minutes', p_org\)/
   },
   'electronics_lab.volts': {
     levels: [],
