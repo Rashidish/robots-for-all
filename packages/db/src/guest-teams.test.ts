@@ -10,6 +10,7 @@ const COACH = '00000000-0000-4000-8000-000000000012';
 const OTHER = '00000000-0000-4000-8000-000000000013';
 let t: TestDb;
 let comp: string;
+let school: string;
 
 const SETTINGS = {
   registration: {
@@ -90,12 +91,12 @@ beforeEach(async () => {
   });
   await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
   for (const u of [LEAD, COACH, OTHER]) await t.as(u, `select public.touch_adult()`);
-  const { id: school } = await one(
+  ({ id: school } = await one(
     t.as<{ id: string }>(
       LEAD,
       `select public.register_organisation('school', 'Sunrise Primary', 'Gauteng', '700111222', null) as id`
     )
-  );
+  ));
   ({ id: comp } = await one(
     t.as<{ id: string }>(
       LEAD,
@@ -521,5 +522,61 @@ describe('guest teams (EV-10, migration 0103)', () => {
     await expect(t.as(LEAD, `select public.delete_expired_guest_teams()`)).rejects.toThrow(
       /permission denied/
     );
+  });
+});
+
+describe('teams per event (MOD-g4au, migration 0521)', () => {
+  const limit = (level: string, value: number, kind: string | null, o: string | null) =>
+    t.as(
+      ROOT,
+      `select public.set_module_limit('competitions.teams_per_event', $1, $2, $3, null, null, $4,
+         'Testing teams per event')`,
+      [level, kind, o, value]
+    );
+  const platformOnly = (maxTeams: number) => ({
+    ...SETTINGS,
+    registration: {
+      ...SETTINGS.registration,
+      guest_teams: false,
+      platform_teams: true,
+      max_teams: maxTeams
+    }
+  });
+  const saved = async () =>
+    (
+      await one(
+        t.owner<{ n: number }>(
+          `select (event_settings #>> '{registration,max_teams}')::int as n
+             from public.competitions where id = $1`,
+          [comp]
+        )
+      )
+    ).n;
+
+  it('nothing set: up to 500 as today; above the value in use is refused in plain words', async () => {
+    await settings(platformOnly(500));
+    expect(await saved()).toBe(500);
+    await expect(limit('platform', 501, null, null)).rejects.toThrow(/between 2 and 500/);
+
+    await limit('organisation', 40, null, school);
+    await expect(settings(platformOnly(41))).rejects.toThrow(
+      /at most 40 teams here: choose 40 or fewer/
+    );
+    // Saved before the limit: the event keeps its number until it is saved again.
+    expect(await saved()).toBe(500);
+    await settings(platformOnly(40));
+    expect(await saved()).toBe(40);
+    await expect(
+      settings({ ...SETTINGS, registration: { ...SETTINGS.registration, max_teams: 'lots' } })
+    ).rejects.toThrow(/whole number/);
+  });
+
+  it('a kind of organisation: every school, and an organisation cannot widen it', async () => {
+    await limit('kind', 20, 'school', null);
+    await expect(settings(platformOnly(21))).rejects.toThrow(/at most 20 teams/);
+    await settings(platformOnly(20));
+    await expect(limit('organisation', 30, null, school)).rejects.toThrow(/level above/);
+    // Settings without a registration block are not touched by the limit.
+    await settings({ categories: SETTINGS.categories });
   });
 });

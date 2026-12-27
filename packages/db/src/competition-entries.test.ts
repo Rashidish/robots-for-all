@@ -400,4 +400,47 @@ describe('maze numbers (CP-6)', () => {
     ).rejects.toThrow(/at most 8 entries here/);
     await expect(limit('organisation', 10, null, otherSchool)).rejects.toThrow(/level above/);
   });
+
+  it('events open at once follow the limit for the organiser (MOD-g4ax, migration 0519)', async () => {
+    const limit = (level: string, value: number, kind: string | null, o: string | null) =>
+      t.as(
+        ROOT,
+        `select public.set_module_limit('competitions.events_at_once', $1, $2, $3, null, null,
+           $4, 'Testing events at once')`,
+        [level, kind, o, value]
+      );
+    const open = (user: string, id: string) =>
+      t.as(user, `select public.set_competition_status($1, 'open')`, [id]);
+    // Nothing set: as many as today.
+    const [a, b, c] = [await save(LEAD), await save(LEAD), await save(LEAD)];
+    await open(LEAD, a);
+    await open(LEAD, b);
+    await expect(limit('platform', 1001, null, null)).rejects.toThrow(/between 1 and 1000/);
+
+    // Two for this school: the third waits, in plain words; the two open stay open.
+    await limit('organisation', 2, null, school);
+    await expect(open(LEAD, c)).rejects.toThrow(/already has 2 events open at once/);
+    // An open event can still be changed (it is already counted), and drafts don't count.
+    await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [a]);
+    // Tightened below what is open: nothing closes, nothing new opens.
+    await limit('organisation', 1, null, school);
+    const still = await t.owner<{ n: number }>(
+      `select count(*)::int as n from public.competitions where organisation_id = $1 and status = 'open'`,
+      [school]
+    );
+    expect(still[0]?.n).toBe(2);
+    await expect(open(LEAD, c)).rejects.toThrow(/already has 2 events open/);
+    // Cancelling one frees a place once the count is under the value.
+    await t.as(LEAD, `select public.set_competition_status($1, 'cancelled')`, [a]);
+    await t.as(LEAD, `select public.set_competition_status($1, 'cancelled')`, [b]);
+    await open(LEAD, c);
+
+    // Another school isn't reached; a kind reaches every school, and can't be widened below it.
+    const other = await save(OTHER_LEAD, { org: otherSchool });
+    await open(OTHER_LEAD, other);
+    await limit('kind', 1, 'school', null);
+    const second = await save(OTHER_LEAD, { org: otherSchool });
+    await expect(open(OTHER_LEAD, second)).rejects.toThrow(/already has 1 events open/);
+    await expect(limit('organisation', 5, null, otherSchool)).rejects.toThrow(/level above/);
+  });
 });

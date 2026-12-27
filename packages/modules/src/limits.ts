@@ -333,6 +333,34 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'library_judge_take (0143)'
   },
   {
+    // MOD-g4au: the event builder's registration block (max_teams); a size, per event.
+    id: 'competitions.teams_per_event',
+    module: 'competitions',
+    kind: 'size',
+    unit: 'count',
+    per: 'organisation',
+    direction: 'max',
+    default: 500,
+    floor: 2,
+    ceiling: 500,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'registration.max_teams (packages/events)'
+  },
+  {
+    // MOD-g4ax: open now (status open, not yet closed); official events have no organisation.
+    id: 'competitions.events_at_once',
+    module: 'competitions',
+    kind: 'at_once',
+    unit: 'count',
+    per: 'organisation',
+    direction: 'max',
+    default: 1000,
+    floor: 1,
+    ceiling: 1000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'set_competition_status (0047)'
+  },
+  {
     id: 'build_together.people_per_room',
     module: 'build_together',
     kind: 'size',
