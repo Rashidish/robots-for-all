@@ -34,6 +34,10 @@ export const LIMIT_HELP: Record<string, string> = {
     'Messages one parent gets in a week on a paid channel; more go to the in-app inbox only.',
   'kit_store.orders_per_person_day':
     'Kit store orders one adult may place in a day (1 to 10, a guard against misuse).',
+  'community_projects.shares_per_learner_week':
+    'New projects one learner may share to the community library in 7 days (1 to 20; MOD-g4ba). Sending a project back after changes requested is never refused.',
+  'community_projects.judge_runs_per_day':
+    'AI judge runs in 24 hours for the whole platform (1 to 10 000; MOD-g4bb). Past it, shares wait as Being checked; nothing is declined.',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
   'build_together.room_minutes':
@@ -227,6 +231,16 @@ export const ENFORCED: Record<
     levels: ['platform'],
     file: 'packages/db/migrations/0201_kit_store_orders_limit.sql',
     find: /public\.module_limit_value\('kit_store\.orders_per_person_day'\)/
+  },
+  'community_projects.shares_per_learner_week': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0515_library_limits.sql',
+    find: /public\.module_limit_value\('community_projects\.shares_per_learner_week', new\.credit_org\)/
+  },
+  'community_projects.judge_runs_per_day': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0515_library_limits.sql',
+    find: /public\.module_limit_value\('community_projects\.judge_runs_per_day'\)/
   },
   'build_together.people_per_room': {
     levels: ['platform', 'kind', 'organisation', 'unit'],

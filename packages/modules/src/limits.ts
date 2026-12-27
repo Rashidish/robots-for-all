@@ -284,6 +284,36 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'create_order (0129)'
   },
   {
+    // MOD-g4ba: new projects only; a re-share after changes requested is never refused.
+    id: 'community_projects.shares_per_learner_week',
+    module: 'community_projects',
+    kind: 'quota',
+    unit: 'count',
+    per: 'person',
+    window: 'week',
+    direction: 'max',
+    default: 20,
+    floor: 1,
+    ceiling: 20,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'library_share (0143)'
+  },
+  {
+    // MOD-g4bb: past it, shares wait for the judge; nothing is declined.
+    id: 'community_projects.judge_runs_per_day',
+    module: 'community_projects',
+    kind: 'quota',
+    unit: 'count',
+    per: 'platform',
+    window: 'day',
+    direction: 'max',
+    default: 10000,
+    floor: 1,
+    ceiling: 10000,
+    levels: ['platform'],
+    source: 'library_judge_take (0143)'
+  },
+  {
     id: 'build_together.people_per_room',
     module: 'build_together',
     kind: 'size',

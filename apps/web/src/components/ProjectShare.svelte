@@ -129,7 +129,13 @@
     if (!res.ok) {
       const text = await res.text();
       throw new Error(
-        /paused/.test(text) ? 'paused' : /not open yet/.test(text) ? 'shut' : 'error'
+        /paused/.test(text)
+          ? 'paused'
+          : /not open yet/.test(text)
+            ? 'shut'
+            : /projects a week/.test(text)
+              ? 'weekly'
+              : 'error'
       );
     }
     const text = await res.text();
@@ -299,7 +305,13 @@
     } catch (err) {
       const why = err instanceof Error ? err.message : '';
       error = t(
-        why === 'paused' ? 'project_paused' : why === 'shut' ? 'project_shut' : 'project_error'
+        why === 'paused'
+          ? 'project_paused'
+          : why === 'shut'
+            ? 'project_shut'
+            : why === 'weekly'
+              ? 'project_weekly'
+              : 'project_error'
       );
     } finally {
       busy = false;

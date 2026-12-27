@@ -495,6 +495,49 @@ describe('share screens (PL-a3, migration 0145)', () => {
     expect(await shareAsAdult(P1)).toBe('judging');
   });
 
+  it('limits a learner’s new shares in a week, never a re-share (MOD-g4ba)', async () => {
+    const limit = (level: string, kind: string | null, value: number) =>
+      t.as(
+        ROOT,
+        `select public.set_module_limit('community_projects.shares_per_learner_week', $1, $2,
+           null, null, null, $3, 'Testing shares a week')`,
+        [level, kind, value]
+      );
+    await switchChildrenOn();
+    await expect(limit('platform', null, 21)).rejects.toThrow(/between 1 and 20/);
+    await limit('kind', 'school', 2);
+    expect(await shareAsLearner(P1)).toBe('awaiting_parent');
+    expect(await shareAsLearner(P2)).toBe('awaiting_parent');
+    await expect(shareAsLearner('3'.repeat(32))).rejects.toThrow(/you can share 2 projects a week/);
+    // Sent back after a parent's no: the same project again, not a new one.
+    await t.owner(`update public.library_projects set status = 'changes_requested' where id = $1`, [
+      P1
+    ]);
+    expect(await shareAsLearner(P1)).toBe('awaiting_parent');
+    // A week later the count starts again; adults are not counted.
+    await t.owner(`update public.library_projects set shared_at = now() - interval '8 days'`);
+    expect(await shareAsLearner('3'.repeat(32))).toBe('awaiting_parent');
+    for (const id of ['4', '5', '6'].map((c) => c.repeat(32))) {
+      expect(await shareAsAdult(id)).toBe('judging');
+    }
+  });
+
+  it('hands the judge no more than the runs a day, and shares wait (MOD-g4bb)', async () => {
+    await autoOn();
+    for (const id of [P1, P2, '3'.repeat(32)]) await shareAsAdult(id);
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('community_projects.judge_runs_per_day', 'platform', null,
+         null, null, null, 2, 'Testing judge runs')`
+    );
+    expect(await take()).toHaveLength(2);
+    expect(await take()).toEqual([]);
+    expect(await status('3'.repeat(32))).toMatchObject({ status: 'judging' });
+    // Runs older than 24 hours no longer count.
+    await t.owner(`update public.library_runs set taken_at = now() - interval '25 hours'`);
+    expect(await take()).toHaveLength(2);
+  });
+
   it('lists the learner’s hand-ins with checked photos and a program that ran', async () => {
     const rows = await asLearner<{
       id: string;
