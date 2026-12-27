@@ -154,6 +154,30 @@ test('a chapter: its levels as a path, the next one marked, nothing locked (NG-1
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Square dance');
 });
 
+test('the chapter badge lights up on this phone once every level works (NG-10, NG-2)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/adventure/waterhole/');
+  const badge = page.getByRole('region', { name: 'Waterhole Explorer' });
+  await expect(badge).toContainText('Get every level working');
+  await expect(badge).not.toHaveAttribute('data-earned', 'true');
+  // One star on every level (it works on its own world): the badge is earned, on this phone only.
+  const ids = await page
+    .locator('[data-nugget]')
+    .evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset['nugget'] ?? ''));
+  await page.evaluate((list) => {
+    const one = { tries: 1, works: true, short: false, maps: [], best: 30 };
+    localStorage.setItem(
+      'rfa-nuggets',
+      JSON.stringify(Object.fromEntries(list.map((id) => [id, one])))
+    );
+  }, ids);
+  await page.reload();
+  await expect(badge).toHaveAttribute('data-earned', 'true');
+  await expect(badge).toContainText('You earned this badge on this phone!');
+  await expect(badge.getByText('Get every level working')).toBeHidden();
+});
+
 test('the reserve (Grades 5–6): six levels with sensors, a fix-it level that starts from code (NG-11, NG-12)', async ({
   page
 }) => {

@@ -1,6 +1,6 @@
 // The stars on the Nugget pages (NG-3): read from this phone (NG-2) and shown next to each Nugget.
 // Nothing is locked: every Nugget opens whatever its stars (NG-5).
-import { nextLevel } from './chapters';
+import { chapterDone, nextLevel } from './chapters';
 import { goalsReached, readResults, starsOf } from './progress';
 
 function store(): Storage | null {
@@ -55,5 +55,19 @@ for (const path of document.querySelectorAll<HTMLElement>('[data-path]')) {
     el.dataset['next'] = 'true';
     el.setAttribute('aria-current', 'step');
     el.querySelector<HTMLElement>('[data-next-word]')?.removeAttribute('hidden');
+  }
+}
+
+// The chapter's badge (NG-10): earned on this phone once every level works (NG-2).
+const badge = document.querySelector<HTMLElement>('[data-chapter-badge]');
+const path = document.querySelector<HTMLElement>('[data-path]');
+if (badge && path) {
+  const counts = [...path.querySelectorAll<HTMLElement>('[data-nugget]')].map((el) =>
+    Number(el.querySelector<HTMLElement>('[data-stars]')?.dataset['count'] ?? 0)
+  );
+  if (chapterDone(counts)) {
+    badge.dataset['earned'] = 'true';
+    badge.querySelector('[data-badge-todo]')?.setAttribute('hidden', '');
+    badge.querySelector('[data-badge-earned]')?.removeAttribute('hidden');
   }
 }

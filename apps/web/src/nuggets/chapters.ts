@@ -123,3 +123,8 @@ export function lessonFact(markdown: string): LessonFact | null {
 export function nextLevel(ids: readonly string[], stars: (id: string) => number): string | null {
   return ids.find((id) => stars(id) < 3) ?? null;
 }
+
+/** A chapter's badge is earned once every level works, at least one star each (NG-10); never a
+ * gate (NG-5). */
+export const chapterDone = (stars: readonly number[]): boolean =>
+  stars.length > 0 && stars.every((n) => n >= 1);

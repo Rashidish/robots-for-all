@@ -1,0 +1,10 @@
+{
+  "id": "waterhole",
+  "rule": {
+    "kind": "chapter_done",
+    "chapter": "waterhole"
+  },
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
