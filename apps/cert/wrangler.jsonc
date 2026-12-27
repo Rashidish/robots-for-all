@@ -1,6 +1,6 @@
 // The certificate service (ADR-0015): holds the name key; nothing else does. Deployed by
 // .github/workflows/deploy.yml from main only, once the owner has set it up (docs/deploy.md §7).
-// Secrets (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, NAME_KEYS) are set with
+// Secrets (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, NAME_KEYS, MAIL_QUEUE_KEY) are set with
 // `wrangler secret put`, never written here. Logs are off: nothing about a name may be kept.
 {
   "name": "robots-for-all-cert",
