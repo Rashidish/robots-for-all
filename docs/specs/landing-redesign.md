@@ -3,6 +3,7 @@
 > **Version:** 0.1 · **Date:** 2026-12-27 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-27, mock-up "I'm happy"); reviewed and queued by the planning chat
 > Hand-off: `docs/design/landing-page.md` (RaF Marketing, v1.0, copied from the project doc `claude/landing-redesign-and-hero-card_v1.0.md`). Mock-up: *Home hero try-it mockup* (Design canvas, artboards Step 1–7, phone 390 px, desktop 1280 px), a claude.ai artifact.
 > Replaces the home page layout of `docs/specs/home-redesign.md` (HOME-1, HP-1, HP-2); the footer (HP-2) stays. File: `apps/web/src/pages/index.astro` and its i18n messages.
+> **Built:** LP-d (2026-12-27): the starter car base lesson `p1-car-01` (Phase 1, Grades 4–5, draft, AI-drafted) with two true-scale A4 sheets, `car-base` (150 × 130 mm base, two 12 × 66 mm wheel slots, two 23 × 23 mm servo cutouts, skid and cable-tie holes) and `car-wheels` (four 60 mm discs); the lesson builds a rolling base with a skewer axle in straw bushings and a bottle-lid skid, ready for two micro servos in Phase 2. Review and build test (servo fit included) are in `docs/test-plan.md`.
 
 ## 1. Purpose
 
