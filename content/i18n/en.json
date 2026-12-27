@@ -10035,6 +10035,7 @@
   "code_nugget_done": "Done",
   "code_nugget_not_yet": "Not yet",
   "code_nugget_back": "Back to the Nugget",
+  "code_nugget_bona": "Bona's tip",
   "code_nugget_size": "This program: {n} blocks",
   "nugget_fix_the_turn_title": "Fix the turn",
   "nugget_fix_the_turn_goal": "This robot turns the wrong way when its right sensor sees the line. Fix it so it follows the line to the finish.",

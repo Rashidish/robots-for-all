@@ -134,6 +134,8 @@
   let nugget = $state<NuggetLink | null>(null);
   let nuggetResult = $state<NuggetResult | null>(null);
   const nuggetGoals = $derived(nugget && nuggetResult ? goalsReached(nuggetResult, nugget) : null);
+  /** The MicroPython error the last run stopped on (PY-4), for Bona's tip (NG-13). */
+  let runProblem = $state<PyProblem | null>(null);
   let shownWorld = $state('');
   function onCheckEvent(event: CheckEvent | { kind: 'start' }) {
     if (event.kind === 'start') {
@@ -203,6 +205,12 @@
   const lines = $derived(lineCount(typed));
   /** The check of the typed Python (PY-4), made when typing pauses or Run is pressed. */
   let problem = $state<PyProblem | null>(null);
+  /** Bona's tip in a Nugget (NG-13): what stops the typed program first, else the run's error. */
+  const bonaTip = $derived.by(() => {
+    const typedProblem = mode === 'python' && problem && !problem.tip ? problem : null;
+    const found = typedProblem ?? runProblem;
+    return found ? describe(found, t) : null;
+  });
   let checkTimer: ReturnType<typeof setTimeout> | undefined;
   const lineNumbers = $derived(Array.from({ length: lines }, (_, i) => i + 1));
   let extensions = $state<Extension[]>([]);
@@ -1670,6 +1678,7 @@
           machine={drivenMachine}
           onboard={liveShare ? shareBoard : undefined}
           speak={robotSpeak}
+          onproblem={nugget ? (p) => (runProblem = p) : undefined}
         />
       </div>
     {:else}
@@ -1723,6 +1732,12 @@
             </li>
           {/each}
         </ul>
+        {#if bonaTip}
+          <p class="nugget-bona" data-testid="nugget-bona">
+            <strong>{t('code_nugget_bona')}:</strong>
+            {bonaTip}
+          </p>
+        {/if}
         <p class="nugget-maps">{t('code_nugget_maps')}</p>
         <div class="nugget-map-buttons">
           {#each [nugget.world, ...nugget.maps] as w (w)}

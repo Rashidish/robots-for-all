@@ -1481,7 +1481,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **NG-c1: the reserve, the first six Grades 5–6 levels** (NG-11, NG-12, NG-15): whiskers, line sensors, `if … else` inside `forever`, a variable, a fix-it level; each level's reference program checked on the simulator firmware in CI. (2026-12-27, #913)
   - [ ] **NG-c2: the rest of the reserve and its badge** (NG-11): about nine more levels to reach about 15, a boss level on three maps, the chapter badge.
   - [ ] **NG-c3: the night patrol, Grades 7–9** (NG-11, NG-12): typed Python first with *Show blocks*, functions, lists, `while`, `if/elif/else`, events, fix-it levels, a boss level on three maps; reference programs in typed Python on the firmware.
-  - [ ] **NG-c4: Bona's error tips in the Nugget panel** (NG-13): the editor's plain-words errors (python-pathway PY-4) shown as Bona's tip, with the line number, in a Nugget.
+  - [x] **NG-c4: Bona's error tips in the Nugget panel** (NG-13): the editor's plain-words errors (python-pathway PY-4) shown as Bona's tip, with the line number, in a Nugget. (2026-12-27, #923)
 - [ ] **NG-d: where my class is stuck and impact counts** (NG-6, NG-40; Lane C).
 - [ ] **NG-e: wall of fame, class and club boards** (NG-31 to NG-39 without national boards; Lane D): checked nicknames, the parent's switch, small-board rule, `nuggets_wall` module and switch.
 - [ ] ⏸ **NG-f: national boards with children** (NG-30; waits for the lawyer's sign-off on `nuggets_national_wall`, lawyer review §3.21): server rerun of scores.
