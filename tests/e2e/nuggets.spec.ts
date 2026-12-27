@@ -262,3 +262,56 @@ test('the reserve (Grades 5–6): fifteen levels with sensors, fix-it levels tha
   await expect(page).toHaveURL(/world=reserve-tracker&/);
   await expect(page.getByTestId('nugget-panel')).toBeVisible();
 });
+
+test('this week’s Nugget: one level for everyone this week, shown on the list (NG-16)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  const weekly = page.getByTestId('weekly');
+  await expect(weekly).toBeVisible();
+  await expect(weekly.getByRole('heading', { name: "This week's Nugget" })).toBeVisible();
+  // One of the levels shows; the rest of the list stays hidden.
+  await expect(weekly.locator('li:visible')).toHaveCount(1);
+  const href = await weekly.locator('li:visible a').getAttribute('href');
+  expect(href).toMatch(/^\/nuggets\/[a-z-]+\/$/);
+  // A reload in the same week shows the same one.
+  await page.reload();
+  await expect(weekly.locator('li:visible a')).toHaveAttribute('href', href ?? '');
+  await fits(page);
+});
+
+test('timed mode: the clock stops when the program works and the best time stays (NG-16)', async ({
+  page
+}) => {
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.goto('/nuggets/night-to-the-fence/');
+  await page.getByTestId('nugget-start').click();
+  const panel = page.getByTestId('nugget-panel');
+  const clock = panel.getByTestId('nugget-clock');
+  await expect(clock).toBeVisible();
+  await expect(clock.getByTestId('nugget-clock-best')).toHaveCount(0);
+  await clock.getByTestId('nugget-clock-start').click();
+  await expect(clock.getByRole('status')).toHaveText('The clock is running.');
+  await page
+    .getByLabel('Your MicroPython program')
+    .fill(
+      [
+        'from microbit import *',
+        'import rfa_robot',
+        '',
+        'rfa_robot.motor("left", 100)',
+        'rfa_robot.motor("right", 100)',
+        'while not rfa_robot.whisker("left"):',
+        '    sleep(20)',
+        'rfa_robot.stop()',
+        ''
+      ].join('\n')
+    );
+  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await expect(clock.getByRole('status')).toContainText('Your time:', { timeout: 30_000 });
+  await expect(clock.getByTestId('nugget-clock-best')).toContainText('Your best:');
+  // Back again later: the best time is still on this phone.
+  await page.goto('/nuggets/night-to-the-fence/');
+  await page.getByTestId('nugget-start').click();
+  await expect(page.getByTestId('nugget-clock-best')).toContainText('Your best:');
+});
