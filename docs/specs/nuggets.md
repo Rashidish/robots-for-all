@@ -20,6 +20,8 @@
 
 > **Built:** NG-g1 (2026-12-27): replay (NG-16). **This week's Nugget** on `/nuggets/`: one level for everyone in the country, picked on the phone from the Nuggets in the build (any but the teachers'), turning over at midnight on Monday South African time (UTC+2), so it works offline and changes without a new build. Every phone on the same build gets the same one; it moves around the list each week and visits every level. **Timed mode** in the editor's Nugget panel: *Time me* starts a clock, which stops when the program works on the Nugget's own map; the time and the best time show, and the best stays on the phone (`rfa-nugget-times`). The three goals are kept as they are. No boards yet: times reach the wall with NG-e.
 
+> **Built:** NG-g3 (2026-12-27): team levels (NG-17). A Nugget marked `"team": true` is for two: the list shows *For two* beside it, and its page says how (one drives and puts the blocks in, one navigates and reads the map, swap after each try). Where Build together is on (accounts, as in the editor), its page has a second start, *Start as a team in Build together*, which opens the level in the editor with the Build together panel; the room's own roles, voice and consent rules apply, nothing new. Without accounts the note stays, for two on one phone. The chapters' boss levels (*To the waterhole!*, *The ranger's round*, *The night ranger's round*) are marked for two.
+
 ## 1. Purpose
 
 Owner (2026-12-26): learners need a game-like way to practise coding, like a coding adventure, with enough levels and depth for everyone (learners alone, classes, clubs, adults) and a wall of fame where everyone can race to the top. It must give good impact data and stories for newsletters.

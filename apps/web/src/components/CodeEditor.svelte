@@ -914,11 +914,12 @@
     await pause();
     load(first);
     if (!store.current) save();
+    // A room QR code (BT-2) opens the editor with ?room=…: join it, then tidy the address. The
+    // teacher's class page links with ?together to open the panel and its list of rooms (BT-5), and
+    // so does a team level (nuggets NG-17), whose program comes in the link: read before it's tidied.
+    const query = new URLSearchParams(window.location.search);
     openFromLink();
     openFromTrainer();
-    // A room QR code (BT-2) opens the editor with ?room=…: join it, then tidy the address. The
-    // teacher's class page links with ?together to open the panel and its list of rooms (BT-5).
-    const query = new URLSearchParams(window.location.search);
     const room = query.get('room');
     if ((room || query.has('together')) && canBuildTogether) {
       history.replaceState(null, '', window.location.pathname);

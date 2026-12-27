@@ -37,6 +37,12 @@ describe('the Nugget format (NG-1)', () => {
     expect(nuggetProblems(good, known)).toEqual([]);
   });
 
+  it('is a solo level unless marked for two (NG-17)', () => {
+    expect(nuggetSchema.parse(good).team).toBe(false);
+    expect(nuggetSchema.parse({ ...good, team: true }).team).toBe(true);
+    expect(nuggetProblems({ ...good, team: 'yes' }, known)).not.toEqual([]);
+  });
+
   it('keys its words by its id', () => {
     expect(nuggetKey('fix-the-turn', 'tip')).toBe('nugget_fix_the_turn_tip');
   });

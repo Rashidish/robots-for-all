@@ -1496,7 +1496,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **NG-g: Advanced chapter, replay, weekly Nugget, team levels** (NG-14, NG-16, NG-17; Lane D).
   - [x] **NG-g1: replay** (NG-16): this week's Nugget, the same for everyone in the country, on `/nuggets/`; timed mode with the best time on the phone. (2026-12-27, #929)
   - [ ] **NG-g2: the Advanced chapter** (NG-14): pathfinding on an unseen map, sorting and efficiency, an AI Lab tie-in behind its switches, the same program on a real board as a bonus.
-  - [ ] **NG-g3: team levels** (NG-17): levels marked for two in Build together (driver and navigator), with its voice and consent rules.
+  - [x] **NG-g3: team levels** (NG-17): levels marked for two in Build together (driver and navigator), with its voice and consent rules. (2026-12-27, #PR)
 - [ ] **NG-h: Nugget builder and community levels** (NG-7, NG-18; Lane C).
 - [ ] **NG-i: Nuggets in the other tools** (NG-1, NG-8; Lane D).
 - [ ] **NG-j: Junior chapter** (NG-19; after the Junior tab).

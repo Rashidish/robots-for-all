@@ -67,6 +67,11 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
               <li data-nugget={n.id} data-world={n.world} data-maps={n.maps.join(' ')}>
                 <a href={localHref(`/nuggets/${n.id}/`)}>{nuggetWord(n.id, 'title')}</a>
                 <span class="muted">{nuggetWord(n.id, 'goal')}</span>
+                {n.team && (
+                  <span class="chip" data-testid="team-chip">
+                    {m.nuggets_team()}
+                  </span>
+                )}
                 <span
                   class="stars"
                   data-stars
@@ -104,6 +109,10 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
 
   .nuggets li[hidden] {
     display: none;
+  }
+
+  .nuggets .chip {
+    justify-self: start;
   }
 
   .nuggets a {
