@@ -1,0 +1,21 @@
+{
+  "id": "there-and-back",
+  "tool": "simulator",
+  "world": "waterhole-there-and-back",
+  "maps": ["waterhole-there-and-back-wide"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 17,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

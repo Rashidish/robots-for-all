@@ -1,0 +1,21 @@
+{
+  "id": "drive-to-the-gate",
+  "tool": "simulator",
+  "world": "waterhole-gate",
+  "maps": ["waterhole-gate-wide"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 9,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

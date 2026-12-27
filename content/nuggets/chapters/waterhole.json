@@ -1,0 +1,17 @@
+{
+  "id": "waterhole",
+  "band": "3-4",
+  "nuggets": [
+    "drive-to-the-gate",
+    "back-to-the-nest",
+    "turn-the-corner",
+    "zigzag",
+    "square-dance",
+    "triangle",
+    "there-and-back"
+  ],
+  "build_it": "p1-crank-01",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

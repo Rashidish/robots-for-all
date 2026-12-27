@@ -1,0 +1,21 @@
+{
+  "id": "triangle",
+  "tool": "simulator",
+  "world": "waterhole-triangle",
+  "maps": ["waterhole-triangle-wide"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 17,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

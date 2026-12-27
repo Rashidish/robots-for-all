@@ -1,0 +1,40 @@
+{
+  "id": "waterhole-zigzag-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_zigzag_wide_challenge",
+  "size": {
+    "w": 1200,
+    "h": 900
+  },
+  "areas": [
+    {
+      "id": "bush",
+      "x": 450,
+      "y": 600,
+      "w": 200,
+      "h": 200,
+      "pattern": "hatch"
+    },
+    {
+      "id": "well",
+      "x": 840,
+      "y": 290,
+      "w": 220,
+      "h": 220,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 150,
+    "y": 700,
+    "heading": 0
+  },
+  "goal": {
+    "visit": ["bush"],
+    "stopInside": "well"
+  },
+  "timeLimitMs": 30000
+}

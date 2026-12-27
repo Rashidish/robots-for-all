@@ -1,0 +1,48 @@
+{
+  "id": "waterhole-triangle",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_triangle_challenge",
+  "size": {
+    "w": 1000,
+    "h": 1000
+  },
+  "areas": [
+    {
+      "id": "home",
+      "x": 220,
+      "y": 620,
+      "w": 160,
+      "h": 160,
+      "pattern": "dots"
+    },
+    {
+      "id": "log",
+      "x": 620,
+      "y": 620,
+      "w": 160,
+      "h": 160,
+      "pattern": "hatch"
+    },
+    {
+      "id": "hill",
+      "x": 420,
+      "y": 274,
+      "w": 160,
+      "h": 160,
+      "pattern": "checks"
+    }
+  ],
+  "start": {
+    "x": 300,
+    "y": 700,
+    "heading": 0
+  },
+  "goal": {
+    "visit": ["log", "hill"],
+    "stopInside": "home"
+  },
+  "timeLimitMs": 30000
+}

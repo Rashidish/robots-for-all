@@ -1,0 +1,32 @@
+{
+  "id": "waterhole-gate-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_gate_wide_challenge",
+  "size": {
+    "w": 1200,
+    "h": 600
+  },
+  "areas": [
+    {
+      "id": "gate",
+      "x": 520,
+      "y": 150,
+      "w": 320,
+      "h": 240,
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "x": 200,
+    "y": 270,
+    "heading": 0
+  },
+  "goal": {
+    "visit": [],
+    "stopInside": "gate"
+  },
+  "timeLimitMs": 30000
+}
