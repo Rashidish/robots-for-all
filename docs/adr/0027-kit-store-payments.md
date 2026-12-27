@@ -45,3 +45,4 @@ record; that number went to the competition replay service, so this is ADR-0027.
   the test-plan checks; no change to the database or the pages.
 - The provider's own page is outside our domain, so paying by card is not zero-rated; EFT and purchase
   orders (KS-b3) don't need it.
+- **Adapters built (event builder EV-PAY-f1, 2026-12-27):** PayFast (`apps/shop/src/payfast.ts`; MD5 signatures with a small MD5 in `md5.ts`, since Web Crypto has none; notifications confirmed with PayFast's validate call) and Paystack (`paystack.ts`; HMAC-SHA512 webhooks confirmed with its verify call), each for one host's own account. Their webhook results may carry the provider's own payment id (`paymentRef`) and mark a genuine notification with nothing to record (`ignore`).
