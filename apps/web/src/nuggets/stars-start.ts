@@ -12,15 +12,20 @@ function store(): Storage | null {
   }
 }
 
-const results = readResults(store());
-for (const el of document.querySelectorAll<HTMLElement>('[data-nugget]')) {
+/** Shows this phone's stars and goals on every Nugget on the page; again after a lab check. */
+export function paintStars(): void {
+  const results = readResults(store());
+  for (const el of document.querySelectorAll<HTMLElement>('[data-nugget]')) paintOne(el, results);
+}
+
+function paintOne(el: HTMLElement, results: ReturnType<typeof readResults>): void {
   const id = el.dataset['nugget'] ?? '';
   const goals = {
     world: el.dataset['world'] ?? '',
     maps: (el.dataset['maps'] ?? '').split(' ').filter(Boolean)
   };
   const result = results[id];
-  if (!result) continue;
+  if (!result) return;
   const reached = goalsReached(result, goals);
   const stars = el.querySelector<HTMLElement>('[data-stars]');
   if (stars) {
@@ -42,6 +47,8 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-nugget]')) {
     if (said) said.textContent = (done ? said.dataset['done'] : said.dataset['notYet']) ?? '';
   }
 }
+
+paintStars();
 
 // A chapter's path (NG-10): mark the first level without its three goals as "next". Only a mark:
 // every level still opens (NG-5).

@@ -63,6 +63,12 @@ const all = (): CircuitFile[] =>
     circuitFileProblems(path.split('/').pop() ?? path, spec).length ? [] : [spec as CircuitFile]
   );
 
+/** Every circuit: whether it's published and has a goal, for checking lab Nuggets (NG-i1). */
+export const circuitFacts = (): Map<string, { published: boolean; goal: boolean }> =>
+  new Map(
+    all().map((c) => [c.id, { published: c.status === 'published', goal: !!c.goal?.length }])
+  );
+
 /** The ids of all circuits, for checking `lab:` fields. */
 export const circuitIds = (): Set<string> => new Set(all().map((c) => c.id));
 

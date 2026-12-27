@@ -10,6 +10,8 @@ import type { Program } from '../../../../packages/blocks/src/index';
 import { m } from '../i18n';
 import { nuggetParam } from './progress';
 import { BANDS, nuggetKey, nuggetProblems, nuggetSchema, type Nugget } from './schema';
+import { isLabFile, labNuggetProblems, labNuggetSchema, type LabNugget } from './lab';
+import { circuitFacts } from '../lab/circuits';
 import {
   RESERVED_IDS,
   chapterKey,
@@ -76,8 +78,11 @@ function worlds(): Map<string, { published: boolean }> {
 /** Every problem in every Nugget, for the build and the tests. */
 export function allNuggetProblems(): string[] {
   const known = { worlds: worlds(), words: en as Record<string, string>, caps: capsProblems };
+  const circuits = circuitFacts();
   const problems = Object.entries(jsonFiles).flatMap(([file, raw]) =>
-    nuggetProblems(raw, { ...known, folder: folderOf(file), start: startOf(folderOf(file)) })
+    isLabFile(raw)
+      ? labNuggetProblems(raw, { ...known, circuits, folder: folderOf(file) })
+      : nuggetProblems(raw, { ...known, folder: folderOf(file), start: startOf(folderOf(file)) })
   );
   for (const file of Object.keys(jsonFiles))
     if ((RESERVED_IDS as readonly string[]).includes(folderOf(file)))
@@ -144,14 +149,29 @@ export function getNuggets(): Nugget[] {
   const problems = allNuggetProblems();
   if (problems.length > 0) throw new Error(`Nugget problems:\n- ${problems.join('\n- ')}`);
   loaded = Object.values(jsonFiles)
+    .filter((raw) => !isLabFile(raw))
     .map((raw) => nuggetSchema.parse(raw))
     .filter((n) => n.status === 'published' || showDrafts)
-    .sort(
-      (a, b) =>
-        BANDS.indexOf(a.band) - BANDS.indexOf(b.band) ||
-        nuggetWord(a.id, 'title').localeCompare(nuggetWord(b.id, 'title'))
-    );
+    .sort(byBandThenTitle);
   return loaded;
+}
+
+const byBandThenTitle = (a: { id: string; band: Nugget['band'] }, b: typeof a) =>
+  BANDS.indexOf(a.band) - BANDS.indexOf(b.band) ||
+  nuggetWord(a.id, 'title').localeCompare(nuggetWord(b.id, 'title'));
+
+let labLoaded: LabNugget[] | undefined;
+
+/** The lab's Nuggets visible in this build (NG-i1), checked with the others by getNuggets. */
+export function getLabNuggets(): LabNugget[] {
+  if (labLoaded) return labLoaded;
+  getNuggets();
+  labLoaded = Object.values(jsonFiles)
+    .filter(isLabFile)
+    .map((raw) => labNuggetSchema.parse(raw))
+    .filter((n) => n.status === 'published' || showDrafts)
+    .sort(byBandThenTitle);
+  return labLoaded;
 }
 
 /** The Nugget's starting program file (start.rfa.json), if it has one. */

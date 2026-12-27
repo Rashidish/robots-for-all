@@ -6,12 +6,28 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/components.css';
 import { localHref, m } from '../../i18n';
 import { nuggetsShown } from '../../site';
-import { chapterWord, getChapters, getNuggets, nuggetWord } from '../../nuggets/load';
+import {
+  chapterWord,
+  getChapters,
+  getLabNuggets,
+  getNuggets,
+  nuggetWord
+} from '../../nuggets/load';
 import { bandName, usesTicks } from '../../nuggets/words';
 import { BANDS } from '../../nuggets/schema';
+import { LAB_OWN, LAB_TIDY } from '../../nuggets/lab';
 
 const open = nuggetsShown();
-const nuggets = open ? getNuggets() : [];
+// The simulator's Nuggets and the lab's (NG-i1) in one list: the lab's goals are read like a world
+// (it works) and a map (it's tidy), so the stars come out the same way.
+const nuggets = (
+  open
+    ? [
+        ...getNuggets().map((n) => ({ ...n, lab: false })),
+        ...getLabNuggets().map((n) => ({ ...n, world: LAB_OWN, maps: [LAB_TIDY], lab: true }))
+      ]
+    : []
+).sort((a, b) => nuggetWord(a.id, 'title').localeCompare(nuggetWord(b.id, 'title')));
 const chapters = open ? getChapters() : [];
 // The weekly Nugget (NG-16): one for everyone, picked on the phone from this list (any but the
 // teachers' own), so it turns over every Monday without a new build.
@@ -67,6 +83,11 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
               <li data-nugget={n.id} data-world={n.world} data-maps={n.maps.join(' ')}>
                 <a href={localHref(`/nuggets/${n.id}/`)}>{nuggetWord(n.id, 'title')}</a>
                 <span class="muted">{nuggetWord(n.id, 'goal')}</span>
+                {n.lab && (
+                  <span class="chip" data-testid="lab-chip">
+                    {m.nuggets_in_lab()}
+                  </span>
+                )}
                 {n.team && (
                   <span class="chip" data-testid="team-chip">
                     {m.nuggets_team()}

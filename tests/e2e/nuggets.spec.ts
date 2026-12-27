@@ -25,7 +25,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(47);
+  await expect(links).toHaveCount(52);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -338,4 +338,52 @@ test('a team level: for two, a driver and a navigator, started in Build together
   await page.goto('/nuggets/fix-the-turn/');
   await expect(page.getByTestId('nugget-team')).toHaveCount(0);
   await expect(page.getByTestId('nugget-team-start')).toHaveCount(0);
+});
+
+test('a lab Nugget: the lab on the page, three stars once the circuit meets its goal (NG-i1)', async ({
+  page
+}) => {
+  await page.addInitScript(() => localStorage.setItem('rfa-guide-tour:lab', '1'));
+  await page.goto('/nuggets/');
+  const item = page.locator('[data-nugget="light-it-safely"]');
+  await expect(item.getByTestId('lab-chip')).toHaveText('In the electronics lab');
+  await item.getByRole('link', { name: 'Light it safely' }).click();
+  await expect(page.getByTestId('nugget-goal')).toHaveText('Light the LED without burning it out.');
+  await expect(page.getByTestId('nugget-goals').getByRole('listitem')).toHaveText([
+    /It works/,
+    /It's short: 2 wires or fewer/,
+    /The lab shows no warnings/
+  ]);
+  // No editor start: the lab is on the page.
+  await expect(page.getByTestId('nugget-start')).toHaveCount(0);
+  await fits(page);
+  const section = page.getByRole('region', { name: 'Try it in the lab' });
+  await section.getByRole('button', { name: 'Open the lab here' }).click();
+  const challenge = section.getByRole('region', { name: 'Challenge' });
+  await expect(challenge).toContainText('An LED is lit (not yet)');
+
+  // The fix, on the breadboard: the wire from the + rail out, a 220 Ω resistor and a wire to it.
+  await section.getByRole('button', { name: 'Show everything' }).click();
+  await section.getByRole('button', { name: 'Breadboard' }).click();
+  await section
+    .getByRole('list')
+    .getByRole('button', { name: /^wire from \+t6/ })
+    .click();
+  await section.getByRole('button', { name: 'Remove' }).click();
+  await section.getByText('Place by hole name').click();
+  await section
+    .getByRole('toolbar', { name: 'Parts' })
+    .getByRole('button', { name: 'Resistor', exact: true })
+    .click();
+  await section.getByRole('textbox', { name: 'Hole' }).fill('c3');
+  await section.getByRole('button', { name: 'Place', exact: true }).click();
+  await section.getByRole('textbox', { name: 'From' }).fill('+t3');
+  await section.getByRole('textbox', { name: 'To', exact: true }).fill('a3');
+  await section.getByRole('button', { name: 'Add wire' }).click();
+  await expect(challenge).toContainText('Challenge done!');
+
+  // Three stars, kept on this phone and shown in the list too.
+  await expect(page.locator('[data-stars]')).toContainText('★★★');
+  await page.goto('/nuggets/');
+  await expect(item.locator('[data-stars]')).toContainText('★★★');
 });

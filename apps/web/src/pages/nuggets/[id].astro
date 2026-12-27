@@ -3,36 +3,53 @@
 // with what this phone has reached (stars for children's bands, done ticks for adults, NG-3), and
 // the button that opens it in the code editor. Nothing is locked (NG-5). Ask Bona (NG-4) opens the
 // AI helper only where it is already allowed: adults' Nuggets, from the helper's own home switch;
-// a child's Nugget page is not a lesson page, so it has no helper.
+// a child's Nugget page is not a lesson page, so it has no helper. A lab Nugget (NG-i1) has the
+// electronics lab on the page itself, opened with its starting circuit and the circuit's goal.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
 import '../../styles/components.css';
 import { localHref, m } from '../../i18n';
 import { featureOn, nuggetsShown } from '../../site';
-import { getNuggets, nuggetLink, nuggetWord } from '../../nuggets/load';
+import LabEmbed from '../../components/LabEmbed.astro';
+import { getLabNuggets, getNuggets, nuggetLink, nuggetWord } from '../../nuggets/load';
 import { bandName, usesTicks } from '../../nuggets/words';
 import type { Nugget } from '../../nuggets/schema';
+import { LAB_OWN, LAB_TIDY, type LabNugget } from '../../nuggets/lab';
+import { startingCircuit, startingGoal } from '../../lab/circuits';
 
 export function getStaticPaths() {
   if (!nuggetsShown()) return [];
-  return getNuggets().map((nugget) => ({ params: { id: nugget.id }, props: { nugget } }));
+  return [
+    ...getNuggets().map((nugget) => ({ params: { id: nugget.id }, props: { nugget } })),
+    ...getLabNuggets().map((lab) => ({ params: { id: lab.id }, props: { lab } }))
+  ];
 }
 
-interface Props {
-  nugget: Nugget;
-}
+type Props = { nugget: Nugget; lab?: undefined } | { lab: LabNugget; nugget?: undefined };
 
-const { nugget } = Astro.props;
+const props = Astro.props;
+const nugget = props.nugget ?? props.lab;
+const lab = props.lab ?? null;
+const circuit = lab ? startingCircuit(lab.circuit, __RFA_SHOW_DRAFTS__) : null;
+const circuitGoal = lab ? startingGoal(lab.circuit, __RFA_SHOW_DRAFTS__) : null;
+// The goals are kept like a world and a map (progress.ts): for the lab, "works" and "tidy".
+const world = props.nugget ? props.nugget.world : LAB_OWN;
+const maps = props.nugget ? props.nugget.maps : [LAB_TIDY];
 const title = nuggetWord(nugget.id, 'title');
 const ticks = usesTicks(nugget.band);
 // A team level (NG-17) opens straight into Build together where it is on (accounts, as in the
 // editor); the room's own rules for roles, voice and consent apply there.
 const together = nugget.team && (featureOn('accounts') || __RFA_SHOW_DRAFTS__);
-const startHref = localHref(nuggetLink(nugget));
+const startHref = props.nugget ? localHref(nuggetLink(props.nugget)) : '';
 const goals = [
   { id: 'works', words: m.nuggets_works() },
-  { id: 'short', words: m.nuggets_short({ n: String(nugget.short) }) },
-  { id: 'everyMap', words: m.nuggets_every_map() }
+  {
+    id: 'short',
+    words: lab
+      ? m.nuggets_short_wires({ n: String(nugget.short) })
+      : m.nuggets_short({ n: String(nugget.short) })
+  },
+  { id: 'everyMap', words: lab ? m.nuggets_tidy() : m.nuggets_every_map() }
 ];
 ---
 
@@ -42,7 +59,12 @@ const goals = [
     {bandName(nugget.band)}
   </p>
   {nugget.status !== 'published' && <p class="draft">{m.nuggets_draft()}</p>}
-  <div data-nugget={nugget.id} data-world={nugget.world} data-maps={nugget.maps.join(' ')}>
+  <div
+    data-nugget={nugget.id}
+    data-world={world}
+    data-maps={maps.join(' ')}
+    data-lab-short={lab ? String(lab.short) : undefined}
+  >
     <h2>{m.nuggets_goal()}</h2>
     <p data-testid="nugget-goal">{nuggetWord(nugget.id, 'goal')}</p>
     <aside class="tip" aria-labelledby="nugget-tip">
@@ -77,20 +99,25 @@ const goals = [
         <p>{m.nuggets_team_about()}</p>
       </aside>
     )}
-    <p class="starts">
-      <a class="button" href={startHref} data-testid="nugget-start">
-        {m.nuggets_start()}
-      </a>
-      {together && (
-        <a
-          class="button secondary"
-          href={startHref.replace('/code/#', '/code/?together#')}
-          data-testid="nugget-team-start"
-        >
-          {m.nuggets_team_start()}
+    {lab && circuit && (
+      <LabEmbed id={lab.circuit} circuit={circuit} page={`nuggets/${lab.id}`} goal={circuitGoal} />
+    )}
+    {!lab && (
+      <p class="starts">
+        <a class="button" href={startHref} data-testid="nugget-start">
+          {m.nuggets_start()}
         </a>
-      )}
-    </p>
+        {together && (
+          <a
+            class="button secondary"
+            href={startHref.replace('/code/#', '/code/?together#')}
+            data-testid="nugget-team-start"
+          >
+            {m.nuggets_team_start()}
+          </a>
+        )}
+      </p>
+    )}
     <p class="muted">{m.nuggets_offline()}</p>
   </div>
   {ticks && <HelperPanel />}
@@ -101,6 +128,7 @@ const goals = [
 
 <script>
   import '../../nuggets/stars-start';
+  import '../../nuggets/lab-start';
 </script>
 
 <style>

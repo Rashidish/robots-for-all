@@ -444,6 +444,13 @@
     if (now && !allMet) countAction('circuit_works');
     allMet = now;
   });
+  // A lab Nugget's page (nuggets NG-i1) keeps its stars from this: each time the circuit meets its
+  // goal, with how many wires it has and whether the lab warns about anything.
+  $effect(() => {
+    if (!(met.length > 0 && met.every(Boolean))) return;
+    const detail = { works: true, wires: circuit.wires.length, tidy: warned.length === 0 };
+    document.dispatchEvent(new CustomEvent('rfa-lab-works', { detail }));
+  });
   /** The status bar (EL-23) and the lab's own warnings (EL-26). */
   const warned = $derived(warnings(circuit));
   const status = $derived(statusOf(circuit, result, past.length > 0));
