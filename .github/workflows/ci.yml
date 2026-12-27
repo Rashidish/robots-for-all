@@ -141,9 +141,13 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 152
           node scripts/measure-build.mjs apps/web/dist home/p1-crank-01 try-at-home 60
           # 62 KB (was 60) since EV-ME-b: the event reminder banner on every page (1.6 KB).
-          node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 62
+          # 63 KB (was 62) since NG-b: the `adventure` switch and module in the site register (on every page);
+          # main sat a few bytes under.
+          node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 63
           # 62 KB (was 60) since EV-ME-b: the event reminder banner on every page (1.6 KB).
-          node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 62
+          # 63 KB (was 62) since NG-b: the `adventure` switch and module in the site register (on every page);
+          # main sat a few bytes under.
+          node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 63
           node scripts/measure-facecheck.mjs apps/web/dist 1024
           node scripts/measure-ontap.mjs apps/web/dist livekit-client 170
           node scripts/measure-ontap.mjs apps/web/dist esptool 120
