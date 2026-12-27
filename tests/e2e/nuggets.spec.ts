@@ -25,7 +25,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(57);
+  await expect(links).toHaveCount(61);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -424,4 +424,71 @@ test("a Machines Nugget: its Try it challenge on the topic page, the Try it's st
   await start.click();
   await expect(page).toHaveURL(/\/machines\/gear-train\/\?tryit=same_way_round/);
   await expect(page.locator('#tryit-title')).toBeVisible();
+});
+
+test('a quiz Nugget in Cyber: answers marked, three stars at the first go then mixed up (NG-i2b)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  const item = page.locator('[data-nugget="spot-the-fake-giveaway"]');
+  await expect(item.getByTestId('quiz-chip')).toHaveText('In Cyber');
+  await item.getByRole('link', { name: 'Spot the fake giveaway' }).click();
+  await expect(page.getByTestId('nugget-topic')).toHaveAttribute('href', '/cyber/fake-giveaways/');
+  await expect(page.getByTestId('nugget-goals').getByRole('listitem')).toHaveText([
+    /Every answer right/,
+    /Right at the first go/,
+    /Right again with the choices mixed up/
+  ]);
+  await expect(page.getByTestId('nugget-start')).toHaveCount(0);
+  await fits(page);
+
+  const quiz = page.getByTestId('nugget-quiz');
+  const answer = async (q: string, choice: string) =>
+    quiz.getByRole('group', { name: q }).getByLabel(choice).check();
+  // One wrong: marked, and nothing reached yet.
+  await answer('A message says', 'A kind gift');
+  await answer('What should you do first?', 'Stop and ask a trusted adult');
+  await answer('Why is', "It hurries you so you don't think");
+  await quiz.getByRole('button', { name: 'Check my answers' }).click();
+  await expect(page.getByRole('status')).toHaveText(/1 not right yet/);
+  await expect(page.locator('[data-goal="works"]')).toHaveAttribute('data-done', 'false');
+
+  // Put right: it works, but not at the first go.
+  await answer('A message says', 'A hook to get into your account');
+  await quiz.getByRole('button', { name: 'Check my answers' }).click();
+  await expect(page.getByRole('status')).toHaveText('Every answer is right!');
+  await expect(page.locator('[data-goal="works"]')).toHaveAttribute('data-done', 'true');
+  await expect(page.locator('[data-goal="short"]')).toHaveAttribute('data-done', 'false');
+
+  // Mixed up and right again: the third goal.
+  await quiz.getByRole('button', { name: 'Mix it up' }).click();
+  await answer('A message says', 'A hook to get into your account');
+  await answer('What should you do first?', 'Stop and ask a trusted adult');
+  await answer('Why is', "It hurries you so you don't think");
+  await quiz.getByRole('button', { name: 'Check my answers' }).click();
+  await expect(page.locator('[data-goal="everyMap"]')).toHaveAttribute('data-done', 'true');
+  await expect(page.locator('[data-stars]')).toContainText('★★☆');
+  await page.goto('/nuggets/');
+  await expect(item.locator('[data-stars]')).toContainText('★★☆');
+});
+
+test('a quiz Nugget in AI Lab links to its topic and gives three stars at the first go (NG-i2b)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/teach-it-shapes/');
+  await expect(page.getByTestId('nugget-topic')).toHaveAttribute(
+    'href',
+    '/ai/topics/how-ai-learns/'
+  );
+  const quiz = page.getByTestId('nugget-quiz');
+  await quiz.getByLabel('Many labelled examples').check();
+  await quiz.getByLabel('The AI learns the mistakes too').check();
+  await quiz.getByLabel('Show it new examples it has never seen').check();
+  await quiz.getByRole('button', { name: 'Check my answers' }).click();
+  await quiz.getByRole('button', { name: 'Mix it up' }).click();
+  await quiz.getByLabel('Many labelled examples').check();
+  await quiz.getByLabel('The AI learns the mistakes too').check();
+  await quiz.getByLabel('Show it new examples it has never seen').check();
+  await quiz.getByRole('button', { name: 'Check my answers' }).click();
+  await expect(page.locator('[data-stars]')).toContainText('★★★');
 });

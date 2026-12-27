@@ -1,0 +1,24 @@
+{
+  "id": "teach-it-shapes",
+  "tool": "ai",
+  "topic": "how-ai-learns",
+  "questions": [
+    {
+      "choices": 3,
+      "answer": 0
+    },
+    {
+      "choices": 3,
+      "answer": 1
+    },
+    {
+      "choices": 2,
+      "answer": 1
+    }
+  ],
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
