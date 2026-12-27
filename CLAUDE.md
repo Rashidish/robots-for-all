@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.30 (draft) · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail
+> **Version:** 1.31 (draft) · **Date:** 2026-12-27 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -351,7 +351,7 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 - Don't add a heavy dependency when a few lines of code will do.
 - Don't collect data "just in case".
 - Don't use colours, fonts, icons or banners outside the corporate identity in `docs/brand.md` (white background, petrol, space banners, contrast rules). **Exception (owner decision, 2026-12-06):** events hosted for an outside organisation (event builder EV-26) carry that organisation's branding (its logos and colours, which must pass WCAG AA contrast) on the event's pages, big screen, badges, sheets and certificates; Robots For All appears smaller, as the service provider. The same applies to a foundation's own programme pages, certificates, badges and reports (`docs/specs/foundations.md` FO-4). Fonts and assets still come from our own domain.
-- Don't write "LEGO" in public text: say "brick-system compatible". Use "micro:bit" as a word, never its logo. Robots For All is the only brand on renders and kit pictures (`docs/kit-design-rules.md`).
+- Don't write "LEGO" in public text: say "brick-system compatible". Use "micro:bit" as a word, never its logo. Robots For All and its own kit name, **Sakha**, are the only brands on renders and kit pictures (`docs/kit-design-rules.md`).
 
 ---
 
@@ -500,3 +500,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.28 | 2026-12-25 | Logged from the planning chat: §3 front office "Open designs library" line; §6 repo layout `content/open-designs` (spec `docs/specs/open-designs.md`). OD-a1 built: the source block and licence check, the `open_designs` switches and module (migration 0485) |
 | 1.29 | 2026-12-25 | Logged from the planning chat: §8 back office "AI drafting for proposals and content" (spec `docs/specs/growth-engine.md`) |
 | 1.30 | 2026-12-26 | Logged from the planning chat: §2.6 free at the core, schools and clubs teach classes free within an allowance (by default one teacher, one grade, up to 40 learners), more paid or sponsored (spec `docs/specs/allowances.md`); §3 front office "Nuggets" line; §6 repo layout `content/nuggets` (spec `docs/specs/nuggets.md`). NG-a built: the Nugget format checked at build, the `/nuggets/` pages, the three goals in the code editor, the `nuggets` switch and module (migration 0512) |
+| 1.31 | 2026-12-27 | Owner decision: Sakha is part of Robots For All, so the kit name may show on renders, kit pictures and public pages (§10; `docs/kit-design-rules.md` §3) |

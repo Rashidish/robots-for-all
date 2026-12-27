@@ -42,7 +42,7 @@ Show the platform instead of describing it: one real robot's journey (Cut → Bu
 | LP-9 | **Badges block:** sample states (Earned, Next, Coming up) are illustrations, not the visitor's own; the 7 badges in the hand-off order; no ranking of learners anywhere. |
 | LP-10 | **Featured makers strip** behind the site switch `home_featured_makers`, **off**; on only after the owner records the lawyer's answer on §3.22. Wording as the hand-off; makers by school and team only. |
 | LP-11 | **Starter car base:** a Phase 1 lesson with its printable A4 template (base outline, wheel slots, servo cutouts, holes; true scale, cut and fold lines), reviewed and build-tested before the page goes live. |
-| LP-12 | **Rules from the hand-off §4** apply in full (brick-system compatible, *micro:bit* as a word, no orange, prices, partner names, surnames, invented numbers, testimonials, or the kit's working name). |
+| LP-12 | **Rules from the hand-off §4** apply in full (brick-system compatible, *micro:bit* as a word, no orange, prices, partner names, surnames, invented numbers or testimonials). The kit name *Sakha* may show: it is part of Robots For All (owner, 2026-12-27). |
 | LP-13 | **Go-live:** the new page replaces today's on the drafts preview first; it goes to the live site only when LP-g is done (badges, gear train and starter car reviewed, owner's look on the drafts preview). |
 
 ## 4. Acceptance criteria
