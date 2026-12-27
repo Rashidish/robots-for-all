@@ -21,10 +21,11 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await page.goto('/nuggets/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nuggets');
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 3–4' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Grades 5–6' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(17);
+  await expect(links).toHaveCount(23);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -175,4 +176,29 @@ test('the chapter badge lights up on this phone once every level works (NG-10, N
   await expect(badge).toHaveAttribute('data-earned', 'true');
   await expect(badge).toContainText('You earned this badge on this phone!');
   await expect(badge.getByText('Get every level working')).toBeHidden();
+});
+
+test('the reserve (Grades 5–6): six levels with sensors, a fix-it level that starts from code (NG-11, NG-12)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  await page.getByTestId('chapters-list').getByRole('link', { name: 'The reserve' }).click();
+  await expect(page).toHaveURL(/\/nuggets\/adventure\/reserve\/$/);
+  const path = page.getByTestId('chapter-path');
+  await expect(path.locator('[data-nugget]')).toHaveCount(6);
+  await expect(path.locator('[data-nugget="stop-at-the-fence"]')).toHaveAttribute(
+    'aria-current',
+    'step'
+  );
+  await expect(page.getByTestId('chapter-build-it').getByRole('link')).toHaveAttribute(
+    'href',
+    /\/lessons\/p2-maze-01\/$/
+  );
+  await fits(page);
+  await path.getByRole('link', { name: 'Fix the tracker' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fix the tracker');
+  // Start opens the editor with the broken tracker already in it, in the level's world.
+  await page.getByTestId('nugget-start').click();
+  await expect(page).toHaveURL(/world=reserve-tracker&/);
+  await expect(page.getByTestId('nugget-panel')).toBeVisible();
 });
