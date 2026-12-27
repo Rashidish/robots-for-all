@@ -503,19 +503,38 @@ PE-d) from the site's `/home-questions.json`, so it needs the site deployed firs
 
 **Email through the owner's mailbox host** (ADR-0021, `apps/notify/src/email.ts`): the service's own
 emails (the district's agreement, alerts to owners, newsletters, sponsors, enquiries, staff, Build together
-reports and the rest) go by SMTP from a mailbox on our domain. Until the settings below are in, nothing is
+reports and the rest) go by SMTP from a mailbox on our domain. Until the password below is set, nothing is
 sent and every email stays queued for the next run.
-1. In the mailbox host's control panel, create the sending mailbox (for example `info@robotsforall.org.za`)
-   and note its SMTP server, port (465 with TLS, or 587 with STARTTLS; port 25 is closed on Workers) and
-   the host's limit on emails an hour. Check the domain's SPF and DKIM records include the host, so mail
-   isn't marked as spam.
-2. In `apps/notify/wrangler.jsonc` set `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_FROM`,
-   `EMAIL_HOURLY_LIMIT` (and `EMAIL_SMTP_USER` only if the login name isn't the sender address).
-3. The password, as a secret (from `apps/notify`): `npx wrangler secret put EMAIL_SMTP_PASSWORD`. For parents'
-   emails (EMAIL-b), also a random secret that signs their answer and unsubscribe links:
+
+The settings are already in `apps/notify/wrangler.jsonc` (owner, 2026-12-27): the owner's existing mailbox
+`info@robotsforall.org.za` at Domains.co.za, where replies to Outbox emails also come back.
+
+| Setting | Value | Why |
+|---|---|---|
+| `EMAIL_SMTP_HOST` | `cp58.domains.co.za` | The host's own name from cPanel's *Connect Devices*; it has a valid certificate. `mail.robotsforall.org.za` has only a self-signed one, which the Worker's TLS check refuses. |
+| `EMAIL_SMTP_PORT` | `465` | TLS from the start (port 25 is closed on Workers; 587 with STARTTLS also works) |
+| `EMAIL_FROM` | `info@robotsforall.org.za` | The sender, and the login name (`EMAIL_SMTP_USER` stays empty) |
+| `EMAIL_FROM_NAME` | `Robots For All` | |
+| `EMAIL_HOURLY_LIMIT` | `60` | Until the owner reads the host's real limit in cPanel; then change it here |
+
+DNS is already on Cloudflare: MX `mx1.tld-mx.com`, SPF, DKIM `default._domainkey`, and DMARC `p=none`
+reporting to `dmarc@`.
+
+The owner's steps, in this order:
+1. **Check the SPF record covers the sending server.** Today it is
+   `v=spf1 +a:mail.robotsforall.org.za +mx include:…`, which names `mail.robotsforall.org.za` and the MX,
+   not `cp58.domains.co.za` itself. Check it now, and again after step 4: if the first test email's
+   `Authentication-Results` header shows SPF failed, add the host's include (as Domains.co.za gives it)
+   or `a:cp58.domains.co.za` to the record in Cloudflare DNS, before the `include:` parts.
+2. **Read the host's hourly limit** in cPanel and, if it isn't 60, change `EMAIL_HOURLY_LIMIT` in
+   `apps/notify/wrangler.jsonc`.
+3. **When the messaging service is switched on** (`NOTIFY_DEPLOY`, which also waits for the Supabase
+   service key, step 3 above), set the password as a secret (from `apps/notify`):
+   `npx wrangler secret put EMAIL_SMTP_PASSWORD` (the mailbox's password, never written in the repo).
+   For parents' emails (EMAIL-b), also a random secret that signs their answer and unsubscribe links:
    `openssl rand -base64 32 | npx wrangler secret put EMAIL_LINK_SECRET` (changing it breaks the links in
    emails already sent; without it parents' emails fall back to their next channel).
-4. On staging, send a test issue of the newsletter to yourself, then ask a district agreement for a test
+4. **Test it.** On staging, send a test issue of the newsletter to yourself, then ask a district agreement for a test
    school with your own address (people checks B612, B613 and B616 in `docs/test-plan.md`).
 
 Each run sends at most a twelfth of the hourly limit (the rest wait five minutes), over one session; the
