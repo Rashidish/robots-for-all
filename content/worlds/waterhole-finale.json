@@ -1,0 +1,48 @@
+{
+  "id": "waterhole-finale",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_finale_challenge",
+  "size": {
+    "w": 1200,
+    "h": 1000
+  },
+  "areas": [
+    {
+      "id": "gate",
+      "x": 440,
+      "y": 70,
+      "w": 160,
+      "h": 160,
+      "pattern": "checks"
+    },
+    {
+      "id": "rock",
+      "x": 844,
+      "y": 462,
+      "w": 160,
+      "h": 160,
+      "pattern": "hatch"
+    },
+    {
+      "id": "waterhole",
+      "x": 854,
+      "y": 662,
+      "w": 160,
+      "h": 160,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 120,
+    "y": 150,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["gate", "rock"],
+    "stopInside": "waterhole"
+  }
+}

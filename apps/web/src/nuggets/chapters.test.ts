@@ -140,6 +140,29 @@ const program = (body: Block[]) => ({
   ]
 });
 
+// Moves for the levels after the first seven (NG-b2): at speed 100 Mpho drives about 200 px a
+// second; a turn at speed 50 for 785 ms is a right angle (524 ms is 60 degrees).
+const fwd = (ms: number): Block[] => [
+  drive('A', 'forward', 100),
+  drive('B', 'forward', 100),
+  pause(ms)
+];
+const back = (ms: number): Block[] => [
+  drive('A', 'backward', 100),
+  drive('B', 'backward', 100),
+  pause(ms)
+];
+const right = (ms = 785): Block[] => [
+  drive('B', 'backward', 50),
+  drive('A', 'forward', 50),
+  pause(ms)
+];
+const left = (ms = 785): Block[] => [
+  drive('A', 'backward', 50),
+  drive('B', 'forward', 50),
+  pause(ms)
+];
+
 const SOLUTIONS: Record<string, ReturnType<typeof program>> = {
   'drive-to-the-gate': program([
     drive('A', 'forward', 100),
@@ -214,6 +237,28 @@ const SOLUTIONS: Record<string, ReturnType<typeof program>> = {
       drive('A', 'forward', 50),
       pause(785)
     ]),
+    stop
+  ]),
+  // NG-b2: the rest of the chapter, written with the helpers below the first seven.
+  'stepping-stones': program([repeat(3, [...fwd(1500), stop, pause(500)])]),
+  'back-into-the-shade': program([...fwd(3000), ...back(1500), stop]),
+  'the-s-bend': program([...fwd(1500), ...right(), ...fwd(1200), ...left(), ...fwd(1500), stop]),
+  'u-turn-at-the-river': program([
+    ...fwd(2500),
+    ...right(),
+    ...fwd(1000),
+    ...right(),
+    ...fwd(2500),
+    stop
+  ]),
+  'big-square': program([repeat(4, [...fwd(3000), ...left()]), stop]),
+  'long-stairs': program([repeat(3, [...fwd(1000), ...left(), ...fwd(1000), ...right()]), stop]),
+  'around-the-pond': program([repeat(6, [...fwd(1500), ...left(524)]), stop]),
+  'to-the-waterhole': program([
+    ...fwd(2000),
+    ...right(),
+    repeat(2, [...fwd(1000), ...left(), ...fwd(1000), ...right()]),
+    ...fwd(1000),
     stop
   ])
 };

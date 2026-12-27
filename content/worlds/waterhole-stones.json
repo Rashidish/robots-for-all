@@ -1,0 +1,48 @@
+{
+  "id": "waterhole-stones",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_stones_challenge",
+  "size": {
+    "w": 1200,
+    "h": 900
+  },
+  "areas": [
+    {
+      "id": "near",
+      "x": 340,
+      "y": 370,
+      "w": 160,
+      "h": 160,
+      "pattern": "dots"
+    },
+    {
+      "id": "middle",
+      "x": 640,
+      "y": 370,
+      "w": 160,
+      "h": 160,
+      "pattern": "dots"
+    },
+    {
+      "id": "far",
+      "x": 940,
+      "y": 370,
+      "w": 160,
+      "h": 160,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 120,
+    "y": 450,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["near", "middle"],
+    "stopInside": "far"
+  }
+}

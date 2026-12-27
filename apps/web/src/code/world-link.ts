@@ -179,7 +179,24 @@ const ORDER = [
   'waterhole-triangle',
   'waterhole-triangle-wide',
   'waterhole-there-and-back',
-  'waterhole-there-and-back-wide'
+  'waterhole-there-and-back-wide',
+  // NG-b2: the rest of the chapter.
+  'waterhole-stones',
+  'waterhole-stones-wide',
+  'waterhole-shade',
+  'waterhole-shade-wide',
+  'waterhole-s-bend',
+  'waterhole-s-bend-wide',
+  'waterhole-u-turn',
+  'waterhole-u-turn-wide',
+  'waterhole-big-square',
+  'waterhole-big-square-wide',
+  'waterhole-stairs',
+  'waterhole-stairs-wide',
+  'waterhole-pond',
+  'waterhole-pond-wide',
+  'waterhole-finale',
+  'waterhole-finale-wide'
 ];
 
 /** Run reports are kept on this device only, the latest per world (spec §2, §6.1, §7). */

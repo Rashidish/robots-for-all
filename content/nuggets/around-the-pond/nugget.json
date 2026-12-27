@@ -1,0 +1,21 @@
+{
+  "id": "around-the-pond",
+  "tool": "simulator",
+  "world": "waterhole-pond",
+  "maps": ["waterhole-pond-wide"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 19,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

@@ -31,6 +31,22 @@ import w_waterhole_triangle from '../../../content/worlds/waterhole-triangle.jso
 import w_waterhole_triangle_wide from '../../../content/worlds/waterhole-triangle-wide.json';
 import w_waterhole_zigzag from '../../../content/worlds/waterhole-zigzag.json';
 import w_waterhole_zigzag_wide from '../../../content/worlds/waterhole-zigzag-wide.json';
+import w_waterhole_stones from '../../../content/worlds/waterhole-stones.json';
+import w_waterhole_stones_wide from '../../../content/worlds/waterhole-stones-wide.json';
+import w_waterhole_shade from '../../../content/worlds/waterhole-shade.json';
+import w_waterhole_shade_wide from '../../../content/worlds/waterhole-shade-wide.json';
+import w_waterhole_s_bend from '../../../content/worlds/waterhole-s-bend.json';
+import w_waterhole_s_bend_wide from '../../../content/worlds/waterhole-s-bend-wide.json';
+import w_waterhole_u_turn from '../../../content/worlds/waterhole-u-turn.json';
+import w_waterhole_u_turn_wide from '../../../content/worlds/waterhole-u-turn-wide.json';
+import w_waterhole_big_square from '../../../content/worlds/waterhole-big-square.json';
+import w_waterhole_big_square_wide from '../../../content/worlds/waterhole-big-square-wide.json';
+import w_waterhole_stairs from '../../../content/worlds/waterhole-stairs.json';
+import w_waterhole_stairs_wide from '../../../content/worlds/waterhole-stairs-wide.json';
+import w_waterhole_pond from '../../../content/worlds/waterhole-pond.json';
+import w_waterhole_pond_wide from '../../../content/worlds/waterhole-pond-wide.json';
+import w_waterhole_finale from '../../../content/worlds/waterhole-finale.json';
+import w_waterhole_finale_wide from '../../../content/worlds/waterhole-finale-wide.json';
 import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
 import t_bearing from '../../../content/machines/bearing/try-it.json';
 import t_bushing from '../../../content/machines/bushing/try-it.json';
@@ -85,7 +101,23 @@ export const WORLD_SPECS: Record<string, unknown> = {
   'waterhole-triangle': w_waterhole_triangle,
   'waterhole-triangle-wide': w_waterhole_triangle_wide,
   'waterhole-zigzag': w_waterhole_zigzag,
-  'waterhole-zigzag-wide': w_waterhole_zigzag_wide
+  'waterhole-zigzag-wide': w_waterhole_zigzag_wide,
+  'waterhole-stones': w_waterhole_stones,
+  'waterhole-stones-wide': w_waterhole_stones_wide,
+  'waterhole-shade': w_waterhole_shade,
+  'waterhole-shade-wide': w_waterhole_shade_wide,
+  'waterhole-s-bend': w_waterhole_s_bend,
+  'waterhole-s-bend-wide': w_waterhole_s_bend_wide,
+  'waterhole-u-turn': w_waterhole_u_turn,
+  'waterhole-u-turn-wide': w_waterhole_u_turn_wide,
+  'waterhole-big-square': w_waterhole_big_square,
+  'waterhole-big-square-wide': w_waterhole_big_square_wide,
+  'waterhole-stairs': w_waterhole_stairs,
+  'waterhole-stairs-wide': w_waterhole_stairs_wide,
+  'waterhole-pond': w_waterhole_pond,
+  'waterhole-pond-wide': w_waterhole_pond_wide,
+  'waterhole-finale': w_waterhole_finale,
+  'waterhole-finale-wide': w_waterhole_finale_wide
 };
 
 export const SEASON_SPECS: Record<string, unknown> = {
