@@ -209,7 +209,27 @@ const ORDER = [
   'reserve-posts',
   'reserve-posts-wide',
   'reserve-tracker',
-  'reserve-tracker-wide'
+  'reserve-tracker-wide',
+  // NG-c2: the rest of the reserve.
+  'reserve-camp',
+  'reserve-camp-wide',
+  'reserve-right',
+  'reserve-right-wide',
+  'reserve-roads',
+  'reserve-roads-wide',
+  'reserve-counter',
+  'reserve-counter-wide',
+  'reserve-box',
+  'reserve-box-wide',
+  'reserve-fence-track',
+  'reserve-fence-track-wide',
+  'reserve-zigzag',
+  'reserve-zigzag-wide',
+  'reserve-patrol',
+  'reserve-patrol-wide',
+  'reserve-round',
+  'reserve-round-wide',
+  'reserve-round-hills'
 ];
 
 /** Run reports are kept on this device only, the latest per world (spec §2, §6.1, §7). */

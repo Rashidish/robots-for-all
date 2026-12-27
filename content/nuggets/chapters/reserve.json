@@ -7,7 +7,16 @@
     "bump-and-turn",
     "follow-the-track",
     "count-the-posts",
-    "fix-the-tracker"
+    "fix-the-tracker",
+    "stop-at-the-camp",
+    "turn-right",
+    "cross-two-roads",
+    "fix-the-counter",
+    "four-corners",
+    "track-to-the-fence",
+    "left-right-left",
+    "fix-the-patrol",
+    "the-rangers-round"
   ],
   "build_it": "p2-maze-01",
   "status": "in_review",
