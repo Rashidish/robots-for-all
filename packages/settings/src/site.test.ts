@@ -42,7 +42,8 @@ describe('site settings (back-office spec §6.7)', () => {
       whatsapp_code: false,
       ai_lab: false,
       nuggets: false,
-      open_designs: false
+      open_designs: false,
+      home_featured_makers: false
     });
   });
 

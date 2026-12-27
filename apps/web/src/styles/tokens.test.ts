@@ -52,6 +52,8 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['on-banner', 'on-tint-courses', 4.5], // the Foundation button
   ['ink', 'tint', 4.5],
   ['on-tint', 'tint', 4.5],
+  ['muted', 'tint', 4.5], // the landing page's featured makers strip (LP-10)
+  ['text', 'tint', 4.5],
   ['on-tint-schools', 'tint-schools', 4.5],
   ['on-tint-clubs', 'tint-clubs', 4.5],
   ['on-tint-courses', 'tint-courses', 4.5],
