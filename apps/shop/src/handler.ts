@@ -5,6 +5,8 @@
 //        card order that waits for payment.
 //   POST /shop/webhook/<provider>: the provider's signed result; the order is paid only if the
 //        amount matches.
+//   POST /shop/webhook/<provider>/<organisation>: a host's own PayFast or Paystack account
+//        (event builder EV-PAY-f2): checked with that host's keys, recorded only for its own orders.
 //   POST /shop/tickets   event tickets (event builder EV-41, EV-42): a ticket order for an adult,
 //        signed in or with a name and email address only; a checkout link when it is paid by card.
 //   POST /shop/tickets/checkout {"reference","token"}: pay a ticket order still waiting by card.
@@ -18,6 +20,7 @@
 // Hourly (scheduled): card refunds of event tickets waiting in the database go to the provider
 //   (event builder EV-45); each answer is recorded, done or failed.
 import { hostKey, KEY_VERSION, readHostKeys, sealKeys } from './host-keys';
+import { HOST_PROVIDERS, hostProvider, type HostSealed } from './hosts';
 import { hmac, type Provider, same, TEST_SIGNATURE, testProvider } from './providers';
 
 export interface RateLimiter {
@@ -44,6 +47,10 @@ export interface Env {
    * tickets, and it takes only the test provider.
    */
   DRAFTS_SITE_KEY?: string;
+  /** "true" on a staging copy only: hosts' PayFast accounts use PayFast's sandbox (EV-PAY-f2). */
+  PAYFAST_SANDBOX?: string;
+  /** Our own address for links made without a request (refunds); robotsforall.org.za by default. */
+  SITE_ORIGIN?: string;
 }
 
 export interface Deps {
@@ -209,6 +216,105 @@ export async function webhook(request: Request, env: Env, deps: Deps, name: stri
   return reply(200, { status: saved.body });
 }
 
+// --- Hosts' own accounts (event builder EV-PAY-f2, EV-76, EV-77) -----------------------------
+
+interface HostOrder extends HostSealed {
+  email: string | null;
+  item: string | null;
+}
+
+/** Card payments can start: our own provider, or hosts' keys can be opened. */
+async function cardsOn(env: Env, deps: Deps) {
+  return provider(env, deps) !== null || (await hostKey(env.HOST_KEYS_KEY)) !== null;
+}
+
+const origin = (env: Env, request?: Request) =>
+  request ? new URL(request.url).origin : (env.SITE_ORIGIN ?? 'https://robotsforall.org.za');
+
+/**
+ * Who takes an order's payment: our configured provider for our own orders (and the test
+ * provider's accounts), or the host's own PayFast or Paystack account, opened from its sealed
+ * keys for this order only. A refusal as a reply.
+ */
+async function payerFor(
+  env: Env,
+  deps: Deps,
+  site: string,
+  reference: string,
+  payee: { provider: string; account: string } | null
+): Promise<{ pay: Provider; email?: string; itemName?: string } | Response> {
+  if (!payee || !HOST_PROVIDERS.has(payee.provider)) {
+    const pay = provider(env, deps);
+    if (!pay) return reply(503, { error: 'card payments are not set up' });
+    if (payee && payee.provider !== pay.name)
+      return reply(409, { error: "the organiser's payment account is with another provider" });
+    return { pay };
+  }
+  const host = await rpc<HostOrder | null>(env, deps, 'shop_order_host', {
+    p_reference: reference
+  });
+  if (!host.ok) return reply(host.status, { error: host.message });
+  const h = host.body;
+  if (!h || h.provider !== payee.provider || h.account !== payee.account)
+    return reply(503, { error: "the organiser's payment account is not ready" });
+  const pay = await hostProvider(env, h, {
+    origin: site,
+    fetch: deps.fetch,
+    newId: deps.newId ?? (() => crypto.randomUUID())
+  });
+  if (!pay) return reply(503, { error: "the organiser's payment account is not ready" });
+  return { pay, ...(h.email ? { email: h.email } : {}), ...(h.item ? { itemName: h.item } : {}) };
+}
+
+/** Starts the provider's page; a refusal (too small, the provider not answering) as a reply. */
+async function startPage(
+  payer: { pay: Provider; email?: string; itemName?: string },
+  order: { reference: string; amountCents: number; returnUrl: string; payee?: { account: string } }
+) {
+  try {
+    return await payer.pay.createCheckout({
+      ...order,
+      ...(payer.email ? { email: payer.email } : {}),
+      ...(payer.itemName ? { itemName: payer.itemName } : {})
+    });
+  } catch {
+    return reply(502, { error: 'the payment page could not be started: try again' });
+  }
+}
+
+/** A host's own provider tells us about a payment: believed only with that host's keys. */
+async function hostWebhook(request: Request, env: Env, deps: Deps, name: string, org: string) {
+  const keys = await rpc<HostSealed | null>(env, deps, 'shop_host_keys', { p_org: org });
+  if (!keys.ok) return reply(400, { error: keys.message });
+  if (!keys.body || keys.body.provider !== name) return reply(404);
+  const pay = await hostProvider(env, keys.body, {
+    origin: origin(env, request),
+    fetch: deps.fetch,
+    newId: deps.newId ?? (() => crypto.randomUUID())
+  });
+  if (!pay) return reply(404);
+  let result;
+  try {
+    result = await pay.readWebhook(request);
+  } catch {
+    // The provider's own check didn't answer: it sends the notification again.
+    return reply(502);
+  }
+  if (!result) return reply(400, { error: 'bad signature' });
+  if (result.ignore) return reply(200, { status: 'ignored' });
+  const saved = await rpc<string | null>(env, deps, 'shop_host_payment_result', {
+    p_org: org,
+    p_provider: name,
+    p_provider_ref: result.sessionId,
+    p_succeeded: result.succeeded,
+    p_amount_cents: result.amountCents,
+    p_payment_ref: result.paymentRef ?? null
+  });
+  if (!saved.ok) return reply(400, { error: saved.message });
+  if (saved.body === null) return reply(404);
+  return reply(200, { status: saved.body });
+}
+
 // --- Event tickets (event builder EV-39, EV-41, EV-42) ---------------------------------------
 
 interface TicketOrder {
@@ -241,22 +347,23 @@ function ticketBuyer(v: Record<string, unknown> | null) {
 async function ticketCheckout(
   env: Env,
   deps: Deps,
-  pay: Provider,
+  site: string,
   o: TicketOrder
 ): Promise<{ url: string } | Response> {
-  if (o.payee && o.payee.provider !== pay.name)
-    return reply(409, { error: "the organiser's payment account is with another provider" });
-  const page = await pay.createCheckout({
+  const payer = await payerFor(env, deps, site, o.reference, o.payee);
+  if (payer instanceof Response) return payer;
+  const page = await startPage(payer, {
     reference: o.reference,
     amountCents: o.total_cents,
     returnUrl: `/competitions/ticket/#${o.reference}`,
     // EV-72, EV-46: the whole payment lands in the host's own account; we never split it.
     ...(o.payee ? { payee: { account: o.payee.account } } : {})
   });
+  if (page instanceof Response) return page;
   const started = await rpc<number>(env, deps, 'ticket_payment_start', {
     p_reference: o.reference,
     p_token: o.token,
-    p_provider: pay.name,
+    p_provider: payer.pay.name,
     p_provider_ref: page.sessionId
   });
   if (!started.ok) return reply(started.status, { error: started.message });
@@ -275,8 +382,8 @@ async function tickets(request: Request, env: Env, deps: Deps) {
   const who = signedIn ? await adult(request, env, deps) : null;
   if (signedIn && !who) return reply(401, { error: 'sign in again' });
   if (!who && !buyer.email) return reply(400, { error: 'give an email address' });
-  const pay = method === 'card' ? provider(env, deps) : null;
-  if (method === 'card' && !pay) return reply(503, { error: 'card payments are not set up' });
+  if (method === 'card' && !(await cardsOn(env, deps)))
+    return reply(503, { error: 'card payments are not set up' });
   const waitlist =
     typeof v?.waitlist === 'string' && UUID.test(v.waitlist) && typeof v.waitlist_token === 'string'
       ? { waitlist: v.waitlist, waitlist_token: v.waitlist_token }
@@ -299,8 +406,8 @@ async function tickets(request: Request, env: Env, deps: Deps) {
     status: o.status,
     total_cents: o.total_cents
   };
-  if (pay && o.status === 'awaiting_payment') {
-    const page = await ticketCheckout(env, deps, pay, o);
+  if (method === 'card' && o.status === 'awaiting_payment') {
+    const page = await ticketCheckout(env, deps, origin(env, request), o);
     if (page instanceof Response) return page;
     return reply(200, { ...out, url: page.url });
   }
@@ -309,8 +416,7 @@ async function tickets(request: Request, env: Env, deps: Deps) {
 
 /** Pay a ticket order still waiting for a card payment (the buyer's link: reference and token). */
 async function ticketRetry(request: Request, env: Env, deps: Deps) {
-  const pay = provider(env, deps);
-  if (!pay) return reply(503, { error: 'card payments are not set up' });
+  if (!(await cardsOn(env, deps))) return reply(503, { error: 'card payments are not set up' });
   const v = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const reference = typeof v?.reference === 'string' ? v.reference.trim().toUpperCase() : '';
   const token = typeof v?.token === 'string' ? v.token : '';
@@ -325,7 +431,7 @@ async function ticketRetry(request: Request, env: Env, deps: Deps) {
   if (!o) return reply(404, { error: 'order not found' });
   if (o.status !== 'awaiting_payment' || o.pay_method !== 'card')
     return reply(409, { error: 'this order is not waiting for a card payment' });
-  const page = await ticketCheckout(env, deps, pay, o);
+  const page = await ticketCheckout(env, deps, origin(env, request), o);
   if (page instanceof Response) return page;
   return reply(200, { url: page.url });
 }
@@ -412,8 +518,7 @@ interface SaleView {
 
 /** A signed-in adult pays an event order (merchandise, a donation) by card. */
 async function salesCheckout(request: Request, env: Env, deps: Deps) {
-  const pay = provider(env, deps);
-  if (!pay) return reply(503, { error: 'card payments are not set up' });
+  if (!(await cardsOn(env, deps))) return reply(503, { error: 'card payments are not set up' });
   const who = await adult(request, env, deps);
   if (!who) return reply(401, { error: 'sign in' });
   const v = (await request.json().catch(() => null)) as { reference?: unknown } | null;
@@ -429,18 +534,19 @@ async function salesCheckout(request: Request, env: Env, deps: Deps) {
   if (!o) return reply(404, { error: 'order not found' });
   if (o.status !== 'awaiting_payment' || o.expired)
     return reply(409, { error: 'this order is not waiting for payment' });
-  if (o.payee && o.payee.provider !== pay.name)
-    return reply(409, { error: "the organiser's payment account is with another provider" });
-  const page = await pay.createCheckout({
+  const payer = await payerFor(env, deps, origin(env, request), reference, o.payee);
+  if (payer instanceof Response) return payer;
+  const page = await startPage(payer, {
     reference,
     amountCents: o.total_cents,
     returnUrl: backTo(reference),
     ...(o.payee ? { payee: { account: o.payee.account } } : {})
   });
+  if (page instanceof Response) return page;
   const started = await rpc<number>(env, deps, 'sale_payment_start', {
     p_reference: reference,
     p_adult: who.id,
-    p_provider: pay.name,
+    p_provider: payer.pay.name,
     p_provider_ref: page.sessionId
   });
   if (!started.ok) return reply(started.status, { error: started.message });
@@ -571,6 +677,12 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     return linkAccount(request, env, deps);
   const hook = /^\/shop\/webhook\/([a-z]{2,20})$/.exec(path);
   if (hook && request.method === 'POST') return webhook(request, env, deps, hook[1] ?? '');
+  const hostHook =
+    /^\/shop\/webhook\/(payfast|paystack)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.exec(
+      path
+    );
+  if (hostHook && request.method === 'POST')
+    return hostWebhook(request, env, deps, hostHook[1] ?? '', hostHook[2] ?? '');
   if (path === '/shop/test-pay' && (request.method === 'GET' || request.method === 'POST'))
     return testPay(request, env, deps);
   return reply(404);
@@ -587,6 +699,8 @@ interface RefundDue {
   amount_cents: number;
   provider: string;
   payment_ref: string;
+  /** The host whose own account took the payment; null for Robots For All's. */
+  payee: string | null;
 }
 
 /**
@@ -596,10 +710,32 @@ interface RefundDue {
  */
 export async function refundTickets(env: Env, deps: Deps) {
   const out = { done: 0, failed: 0, waiting: 0 };
-  const pay = provider(env, deps);
+  const ours = provider(env, deps);
   const due = await rpc<RefundDue[]>(env, deps, 'ticket_refunds_due', {});
   if (!due.ok) return { ok: false as const, message: due.message };
+  // EV-PAY-f2: a host's refund goes back through that host's own account, opened once per run.
+  const hosts = new Map<string, Provider | null>();
+  const hostFor = async (org: string) => {
+    if (!hosts.has(org)) {
+      const keys = await rpc<HostSealed | null>(env, deps, 'shop_host_keys', { p_org: org });
+      hosts.set(
+        org,
+        keys.ok && keys.body
+          ? await hostProvider(env, keys.body, {
+              origin: origin(env),
+              fetch: deps.fetch,
+              newId: deps.newId ?? (() => crypto.randomUUID())
+            })
+          : null
+      );
+    }
+    return hosts.get(org) ?? null;
+  };
   for (const r of due.body) {
+    const pay =
+      r.payee && UUID.test(r.payee) && HOST_PROVIDERS.has(r.provider)
+        ? await hostFor(r.payee)
+        : ours;
     if (!pay || pay.name !== r.provider || !UUID.test(r.id) || !(r.amount_cents > 0)) {
       out.waiting++;
       continue;

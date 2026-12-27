@@ -594,7 +594,14 @@ after the owner has chosen a payment provider (until then, only on a test copy):
    For hosts to link their own payment accounts (event builder EV-PAY-b), also
    `npx wrangler secret put HOST_KEYS_KEY`: 32 random bytes in base64 (`openssl rand -base64 32`). It
    encrypts hosts' provider keys; keep a copy in the password manager, because losing it means every
-   host links its account again. Without it, linking is refused.
+   host links its account again. Without it, linking is refused. The same key opens a host's keys
+   for its own checkouts, notifications and refunds (EV-PAY-f2): PayFast notifies
+   `/shop/webhook/payfast/<organisation id>` by itself, and a Paystack host sets
+   `https://robotsforall.org.za/shop/webhook/paystack/<organisation id>` as the webhook URL in its
+   own Paystack dashboard (its payment account section shows it). `PAYFAST_SANDBOX=true` (a plain
+   variable) sends hosts' PayFast accounts to PayFast's sandbox: on the drafts copy or a staging copy
+   only, never the live one. The drafts copy refuses live accounts (PayFast without the sandbox,
+   Paystack keys that are not `sk_test_`).
 2. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
    `SHOP_DEPLOY` = `true`. The deploy fails if the live site shows the test payment page.
 3. **Switch the store on** only after the lawyer's sign-off is recorded for the `kit_store` legal switch,
