@@ -93,10 +93,10 @@ jobs:
         env:
           RFA_REQUIRE_SIMULATOR: '1'
         run: npx vitest run scripts/brand-words.test.ts
-      - name: Rerun tests with the simulator firmware (CPT-2b)
+      - name: Rerun tests and Nugget levels with the simulator firmware (CPT-2b, NG-11)
         env:
           RFA_REQUIRE_FIRMWARE: '1'
-        run: npx vitest run packages/rerun
+        run: npx vitest run packages/rerun apps/web/src/nuggets/firmware.test.ts
       - name: Build
         run: npm run build
       - name: No inline scripts or styles (strict CSP)

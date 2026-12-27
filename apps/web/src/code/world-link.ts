@@ -196,7 +196,20 @@ const ORDER = [
   'waterhole-pond',
   'waterhole-pond-wide',
   'waterhole-finale',
-  'waterhole-finale-wide'
+  'waterhole-finale-wide',
+  // NG-c1: the Grades 5–6 chapter, the reserve.
+  'reserve-fence',
+  'reserve-fence-wide',
+  'reserve-road',
+  'reserve-road-wide',
+  'reserve-corners',
+  'reserve-corners-wide',
+  'reserve-track',
+  'reserve-track-wide',
+  'reserve-posts',
+  'reserve-posts-wide',
+  'reserve-tracker',
+  'reserve-tracker-wide'
 ];
 
 /** Run reports are kept on this device only, the latest per world (spec §2, §6.1, §7). */
