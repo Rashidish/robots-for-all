@@ -361,6 +361,21 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'set_competition_status (0047)'
   },
   {
+    // MOD-g4ay: new projects a maker first shared in the last 7 days; re-shares aren't counted.
+    id: 'community_projects.shares_per_week',
+    module: 'community_projects',
+    kind: 'quota',
+    unit: 'count',
+    per: 'person',
+    window: 'week',
+    direction: 'max',
+    default: 50,
+    floor: 0,
+    ceiling: 50,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'library_share (0217)'
+  },
+  {
     id: 'build_together.people_per_room',
     module: 'build_together',
     kind: 'size',
