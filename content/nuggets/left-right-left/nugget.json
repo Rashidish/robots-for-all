@@ -1,0 +1,21 @@
+{
+  "id": "left-right-left",
+  "tool": "simulator",
+  "world": "reserve-zigzag",
+  "maps": ["reserve-zigzag-wide"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 30,
+  "band": "5-6",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

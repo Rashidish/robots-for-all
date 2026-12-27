@@ -25,7 +25,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(23);
+  await expect(links).toHaveCount(32);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -82,6 +82,32 @@ test('Start opens the code editor with the Nugget’s three goals and its maps',
     'href',
     NUGGET
   );
+});
+
+test('Bona’s tip in the Nugget panel: the editor’s plain words, with the line (NG-13)', async ({
+  page
+}) => {
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.goto(NUGGET);
+  await page.getByTestId('nugget-start').click();
+  const panel = page.getByTestId('nugget-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByTestId('nugget-bona')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Python' }).click();
+  await page.getByRole('button', { name: 'Edit as Python' }).click();
+  const code = page.getByLabel('Your MicroPython program');
+  // A mistake that stops the program before it runs: shown as Bona's tip, with its line.
+  await code.fill(['from microbit import *', 'while True', '    sleep(20)', ''].join('\n'));
+  await expect(panel.getByTestId('nugget-bona')).toHaveText(
+    "Bona's tip: Line 2: Lines starting with if, else, while, for or def end with a colon (:)."
+  );
+  // Put right, the tip goes.
+  await code.fill(['from microbit import *', 'while True:', '    sleep(20)', ''].join('\n'));
+  await expect(panel.getByTestId('nugget-bona')).toHaveCount(0);
+  // An error the run stops on, from the on-screen micro:bit, becomes Bona's tip too.
+  await code.fill(['from microbit import *', 'x = 0', 'print(10 / x)', ''].join('\n'));
+  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await expect(panel.getByTestId('nugget-bona')).toContainText('Line 3:', { timeout: 15_000 });
 });
 
 test('an adults’ Nugget shows done ticks, not stars (NG-3)', async ({ page }) => {
@@ -178,14 +204,17 @@ test('the chapter badge lights up on this phone once every level works (NG-10, N
   await expect(badge.getByText('Get every level working')).toBeHidden();
 });
 
-test('the reserve (Grades 5–6): six levels with sensors, a fix-it level that starts from code (NG-11, NG-12)', async ({
+test('the reserve (Grades 5–6): fifteen levels with sensors, fix-it levels that start from code, a badge (NG-11, NG-12)', async ({
   page
 }) => {
   await page.goto('/nuggets/');
   await page.getByTestId('chapters-list').getByRole('link', { name: 'The reserve' }).click();
   await expect(page).toHaveURL(/\/nuggets\/adventure\/reserve\/$/);
   const path = page.getByTestId('chapter-path');
-  await expect(path.locator('[data-nugget]')).toHaveCount(6);
+  await expect(path.locator('[data-nugget]')).toHaveCount(15);
+  await expect(page.getByRole('region', { name: 'Reserve Ranger' })).toContainText(
+    'Get every level working'
+  );
   await expect(path.locator('[data-nugget="stop-at-the-fence"]')).toHaveAttribute(
     'aria-current',
     'step'

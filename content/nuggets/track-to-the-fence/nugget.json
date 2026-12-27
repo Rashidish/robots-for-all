@@ -1,0 +1,21 @@
+{
+  "id": "track-to-the-fence",
+  "tool": "simulator",
+  "world": "reserve-fence-track",
+  "maps": ["reserve-fence-track-wide"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 21,
+  "band": "5-6",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

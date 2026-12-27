@@ -59,6 +59,25 @@ import w_reserve_posts from '../../../content/worlds/reserve-posts.json';
 import w_reserve_posts_wide from '../../../content/worlds/reserve-posts-wide.json';
 import w_reserve_tracker from '../../../content/worlds/reserve-tracker.json';
 import w_reserve_tracker_wide from '../../../content/worlds/reserve-tracker-wide.json';
+import w_reserve_camp from '../../../content/worlds/reserve-camp.json';
+import w_reserve_camp_wide from '../../../content/worlds/reserve-camp-wide.json';
+import w_reserve_right from '../../../content/worlds/reserve-right.json';
+import w_reserve_right_wide from '../../../content/worlds/reserve-right-wide.json';
+import w_reserve_roads from '../../../content/worlds/reserve-roads.json';
+import w_reserve_roads_wide from '../../../content/worlds/reserve-roads-wide.json';
+import w_reserve_counter from '../../../content/worlds/reserve-counter.json';
+import w_reserve_counter_wide from '../../../content/worlds/reserve-counter-wide.json';
+import w_reserve_box from '../../../content/worlds/reserve-box.json';
+import w_reserve_box_wide from '../../../content/worlds/reserve-box-wide.json';
+import w_reserve_fence_track from '../../../content/worlds/reserve-fence-track.json';
+import w_reserve_fence_track_wide from '../../../content/worlds/reserve-fence-track-wide.json';
+import w_reserve_zigzag from '../../../content/worlds/reserve-zigzag.json';
+import w_reserve_zigzag_wide from '../../../content/worlds/reserve-zigzag-wide.json';
+import w_reserve_patrol from '../../../content/worlds/reserve-patrol.json';
+import w_reserve_patrol_wide from '../../../content/worlds/reserve-patrol-wide.json';
+import w_reserve_round from '../../../content/worlds/reserve-round.json';
+import w_reserve_round_wide from '../../../content/worlds/reserve-round-wide.json';
+import w_reserve_round_hills from '../../../content/worlds/reserve-round-hills.json';
 import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
 import t_bearing from '../../../content/machines/bearing/try-it.json';
 import t_bushing from '../../../content/machines/bushing/try-it.json';
@@ -141,7 +160,26 @@ export const WORLD_SPECS: Record<string, unknown> = {
   'reserve-posts': w_reserve_posts,
   'reserve-posts-wide': w_reserve_posts_wide,
   'reserve-tracker': w_reserve_tracker,
-  'reserve-tracker-wide': w_reserve_tracker_wide
+  'reserve-tracker-wide': w_reserve_tracker_wide,
+  'reserve-camp': w_reserve_camp,
+  'reserve-camp-wide': w_reserve_camp_wide,
+  'reserve-right': w_reserve_right,
+  'reserve-right-wide': w_reserve_right_wide,
+  'reserve-roads': w_reserve_roads,
+  'reserve-roads-wide': w_reserve_roads_wide,
+  'reserve-counter': w_reserve_counter,
+  'reserve-counter-wide': w_reserve_counter_wide,
+  'reserve-box': w_reserve_box,
+  'reserve-box-wide': w_reserve_box_wide,
+  'reserve-fence-track': w_reserve_fence_track,
+  'reserve-fence-track-wide': w_reserve_fence_track_wide,
+  'reserve-zigzag': w_reserve_zigzag,
+  'reserve-zigzag-wide': w_reserve_zigzag_wide,
+  'reserve-patrol': w_reserve_patrol,
+  'reserve-patrol-wide': w_reserve_patrol_wide,
+  'reserve-round': w_reserve_round,
+  'reserve-round-wide': w_reserve_round_wide,
+  'reserve-round-hills': w_reserve_round_hills
 };
 
 export const SEASON_SPECS: Record<string, unknown> = {

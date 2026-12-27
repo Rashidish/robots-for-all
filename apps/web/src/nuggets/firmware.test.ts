@@ -58,6 +58,20 @@ const when = (cond: Block, then: Block[], otherwise: Block[] = []): Block => ({
 });
 const whisker = (side: 'left' | 'right'): Block => ({ type: 'x_whisker', side });
 const line = (side: 'left' | 'right'): Block => ({ type: 'x_line', side });
+const both = (op: 'and' | 'or', a: Block, b: Block): Block => ({ type: 'logic', op, a, b });
+const is = (name: string, value: number): Block => ({
+  type: 'compare',
+  op: 'eq',
+  a: { type: 'var', name },
+  b: num(value)
+});
+const set = (name: string, value: number): Block => ({ type: 'set', name, value: num(value) });
+const add = (name: string): Block => ({ type: 'change', name, by: num(1) });
+const until = (cond: Block): Block => ({
+  type: 'while',
+  cond: { type: 'not', a: cond },
+  body: [pause(20)]
+});
 const program = (start: Block[], forever: Block[]) => ({
   version: 1,
   handlers: [
@@ -66,37 +80,29 @@ const program = (start: Block[], forever: Block[]) => ({
   ]
 });
 const forward = [drive('A', 'forward', 100), drive('B', 'forward', 100)];
-const follow = program(
-  [],
+// A quarter turn at speed 50 takes about 785 ms.
+const turnLeft = [drive('A', 'backward', 50), drive('B', 'forward', 50), pause(785)];
+const turnRight = [drive('A', 'forward', 50), drive('B', 'backward', 50), pause(785)];
+const steer = when(
+  line('left'),
+  [drive('A', 'forward', 0), drive('B', 'forward', 60)],
   [
     when(
-      line('left'),
-      [drive('A', 'forward', 0), drive('B', 'forward', 60)],
-      [
-        when(
-          line('right'),
-          [drive('A', 'forward', 60), drive('B', 'forward', 0)],
-          [drive('A', 'forward', 60), drive('B', 'forward', 60)]
-        )
-      ]
+      line('right'),
+      [drive('A', 'forward', 60), drive('B', 'forward', 0)],
+      [drive('A', 'forward', 60), drive('B', 'forward', 60)]
     )
   ]
 );
-
+const follow = program([], [steer]);
+const corners = program(
+  [set('turns', 0), ...forward],
+  [when(whisker('left'), [...turnLeft, add('turns')], forward), when(is('turns', 4), [stop])]
+);
 const SOLUTIONS: Record<string, ReturnType<typeof program>> = {
   'stop-at-the-fence': program(forward, [when(whisker('left'), [stop])]),
   'wait-at-the-road': program(forward, [when(line('left'), [stop])]),
-  // A quarter turn at speed 50 takes about 785 ms.
-  'bump-and-turn': program(
-    [],
-    [
-      when(
-        whisker('left'),
-        [drive('A', 'backward', 50), drive('B', 'forward', 50), pause(785)],
-        forward
-      )
-    ]
-  ),
+  'bump-and-turn': program([], [when(whisker('left'), turnLeft, forward)]),
   'follow-the-track': follow,
   // Pausing after each post keeps one post from being counted twice.
   'count-the-posts': program(
@@ -106,7 +112,59 @@ const SOLUTIONS: Record<string, ReturnType<typeof program>> = {
       when({ type: 'compare', op: 'eq', a: { type: 'var', name: 'posts' }, b: num(3) }, [stop])
     ]
   ),
-  'fix-the-tracker': follow
+  'fix-the-tracker': follow,
+  'stop-at-the-camp': program(
+    [],
+    [when(both('and', line('left'), line('right')), [stop], [steer])]
+  ),
+  'turn-right': program(
+    [],
+    [when(both('or', whisker('left'), whisker('right')), turnRight, forward)]
+  ),
+  // Drive off the first road before looking for the second.
+  'cross-two-roads': program(
+    [
+      ...forward,
+      until(line('left')),
+      stop,
+      pause(1000),
+      ...forward,
+      pause(500),
+      until(line('left')),
+      stop
+    ],
+    []
+  ),
+  'fix-the-counter': program(
+    [set('posts', 0), ...forward],
+    [when(line('left'), [add('posts'), pause(300)]), when(is('posts', 3), [stop])]
+  ),
+  'four-corners': corners,
+  'track-to-the-fence': program([], [when(whisker('left'), [stop], [steer])]),
+  // A variable remembers which way the next turn goes.
+  'left-right-left': program(
+    [set('next', 0)],
+    [
+      when(
+        whisker('left'),
+        [when(is('next', 0), [...turnLeft, set('next', 1)], [...turnRight, set('next', 0)])],
+        forward
+      )
+    ]
+  ),
+  'fix-the-patrol': corners,
+  // Both sensors on a line is a post: count it and drive over it; else follow the track.
+  'the-rangers-round': program(
+    [set('posts', 0)],
+    [
+      when(
+        both('and', line('left'), line('right')),
+        [add('posts'), drive('A', 'forward', 60), drive('B', 'forward', 60), pause(400)],
+        [steer]
+      ),
+      when(is('posts', 3), [stop])
+    ]
+  )
 };
 
 /** Runs a block program on the firmware in a world; true when the world's goal is done. */
