@@ -9898,6 +9898,7 @@
   "account_pay_ending": "account ending",
   "account_pay_linked_on": "linked on",
   "account_pay_no_keys": "Its keys are not saved yet: link it again below.",
+  "account_pay_paystack_webhook": "In your Paystack dashboard, under Settings, API keys and webhooks, set the webhook URL to this address so your payments are recorded:",
   "account_pay_provider_off": "This provider is switched off for now, so your events offer free tickets only.",
   "account_pay_remove": "Remove the account",
   "account_pay_remove_sure": "Remove your payment account and its keys? Your events will offer free tickets only until you link one again.",
