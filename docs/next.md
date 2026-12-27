@@ -1507,7 +1507,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ### Nuggets and the coding adventure (spec `docs/specs/nuggets.md` v0.1, approved in principle 2026-12-26)
 
 - [x] **NG-a: Nugget format and player** (NG-1 to NG-5; Lane D): `content/nuggets/<id>/nugget.json` checked at build, offline player, stars for children and ticks for adults, Bona's fixed tip, Ask Bona through the existing helper rules, never a gate. (2026-12-26, #892)
-- [x] **NG-b: chapter map and the Grades 3–4 chapter** (NG-10, NG-11, NG-20, NG-21; Lane D): about 15 levels, placeholder art until RaF Marketing's Mpho and Bona arrive. (2026-12-27, #PR)
+- [x] **NG-b: chapter map and the Grades 3–4 chapter** (NG-10, NG-11, NG-20, NG-21; Lane D): about 15 levels, placeholder art until RaF Marketing's Mpho and Bona arrive. (2026-12-27, #896)
 - [ ] **NG-c: Grades 5–6 and 7–9 chapters** (NG-11 to NG-13, NG-15; Lane D): typed Python, fix-it levels, error tips from a reviewed list.
 - [ ] **NG-d: where my class is stuck and impact counts** (NG-6, NG-40; Lane C).
 - [ ] **NG-e: wall of fame, class and club boards** (NG-31 to NG-39 without national boards; Lane D): checked nicknames, the parent's switch, small-board rule, `nuggets_wall` module and switch.
