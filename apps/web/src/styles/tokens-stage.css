@@ -1,0 +1,19 @@
+/* Colour tokens for the landing page only (landing redesign LP-2, brand §2.5), kept out of
+   tokens.css so no other page downloads them (the Junior and hand-in pages' size budgets).
+   HomeLanding imports this file; the brand checks and the contrast test read it with tokens.css. */
+:root {
+  /* The landing page's hero stage (landing redesign LP-2, brand §2.5): always dark, so these
+     stay the same in dark mode. Gold is text only on the stage. */
+  --color-stage-top: #061a1d; /* the landing page's header */
+  --color-stage: #09292e; /* the hero and the close */
+  --color-on-stage: #ffffff;
+  --color-on-stage-muted: #bfdadc;
+  --color-on-stage-gold: #f7c11a;
+  --color-stage-edge: #74b9bd; /* outlines on the stage (3 : 1 for edges) */
+  /* The Learn your way staircase, light to deep, white text on every step (LP-2). */
+  --color-stair-1: #267d90;
+  --color-stair-2: #1f7586;
+  --color-stair-3: #156876;
+  --color-stair-4: #0d5a66;
+  --color-stair-5: #084b55;
+}

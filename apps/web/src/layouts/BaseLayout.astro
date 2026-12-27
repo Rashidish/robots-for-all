@@ -88,7 +88,7 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     {!bare && junior && <JuniorFrame say={junior.say} grown={junior.grown ?? []} />}
     {!bare && !junior && <SiteHeader signIn={signIn} stage={stage} />}
     {!bare && !junior && <Banner />}
-    <main id="main" tabindex="-1" class:list={[{ wide, stage }]} data-space={space}>
+    <main id="main" tabindex="-1" class:list={[{ wide: wide || stage }]} data-space={space}>
       <slot />
     </main>
     {!bare && !junior && <SiteFooter />}
@@ -240,9 +240,8 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     outline: none;
   }
 
-  /* The landing page (landing redesign LP-1) runs its sections edge to edge too. */
-  main.wide,
-  main.stage {
+  /* Wide pages, and the landing page (landing redesign LP-1), run their sections edge to edge. */
+  main.wide {
     max-width: none;
     padding: 0;
   }

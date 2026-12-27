@@ -1,6 +1,7 @@
 // Checks every text/background pair in tokens.css meets WCAG 2.2 AA (4.5:1), in light and dark mode.
 import { describe, expect, it } from 'vitest';
 import css from './tokens.css?raw';
+import stageCss from './tokens-stage.css?raw';
 
 function colours(block: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -11,8 +12,10 @@ function colours(block: string): Record<string, string> {
 }
 
 const darkStart = css.indexOf('@media (prefers-color-scheme: dark)');
-const light = colours(css.slice(0, darkStart));
-const dark = { ...light, ...colours(css.slice(darkStart)) };
+// The landing page's stage tokens (tokens-stage.css) are always dark: the same in both modes.
+const stage = colours(stageCss);
+const light = { ...colours(css.slice(0, darkStart)), ...stage };
+const dark = { ...light, ...colours(css.slice(darkStart)), ...stage };
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
