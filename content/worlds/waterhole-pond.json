@@ -1,0 +1,72 @@
+{
+  "id": "waterhole-pond",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_pond_challenge",
+  "size": {
+    "w": 1200,
+    "h": 1000
+  },
+  "areas": [
+    {
+      "id": "thorn",
+      "x": 620,
+      "y": 720,
+      "w": 160,
+      "h": 160,
+      "pattern": "hatch"
+    },
+    {
+      "id": "aloe",
+      "x": 772,
+      "y": 461,
+      "w": 160,
+      "h": 160,
+      "pattern": "hatch"
+    },
+    {
+      "id": "fig",
+      "x": 626,
+      "y": 199,
+      "w": 160,
+      "h": 160,
+      "pattern": "hatch"
+    },
+    {
+      "id": "acacia",
+      "x": 326,
+      "y": 193,
+      "w": 160,
+      "h": 160,
+      "pattern": "hatch"
+    },
+    {
+      "id": "marula",
+      "x": 168,
+      "y": 448,
+      "w": 160,
+      "h": 160,
+      "pattern": "hatch"
+    },
+    {
+      "id": "home",
+      "x": 319,
+      "y": 707,
+      "w": 160,
+      "h": 160,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 400,
+    "y": 800,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["thorn", "aloe", "fig", "acacia", "marula"],
+    "stopInside": "home"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "stepping-stones",
+  "tool": "simulator",
+  "world": "waterhole-stones",
+  "maps": ["waterhole-stones-wide"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 15,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

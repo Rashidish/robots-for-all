@@ -1,0 +1,40 @@
+{
+  "id": "waterhole-s-bend-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_s_bend_wide_challenge",
+  "size": {
+    "w": 1200,
+    "h": 900
+  },
+  "areas": [
+    {
+      "id": "reeds",
+      "x": 360,
+      "y": 373,
+      "w": 210,
+      "h": 210,
+      "pattern": "hatch"
+    },
+    {
+      "id": "pond",
+      "x": 660,
+      "y": 373,
+      "w": 210,
+      "h": 210,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 150,
+    "y": 250,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["reeds"],
+    "stopInside": "pond"
+  }
+}

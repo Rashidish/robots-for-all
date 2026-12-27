@@ -1,0 +1,48 @@
+{
+  "id": "waterhole-stairs-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_stairs_wide_challenge",
+  "size": {
+    "w": 1200,
+    "h": 1000
+  },
+  "areas": [
+    {
+      "id": "low",
+      "x": 229,
+      "y": 503,
+      "w": 210,
+      "h": 210,
+      "pattern": "checks"
+    },
+    {
+      "id": "high",
+      "x": 431,
+      "y": 303,
+      "w": 210,
+      "h": 210,
+      "pattern": "checks"
+    },
+    {
+      "id": "top",
+      "x": 641,
+      "y": 111,
+      "w": 210,
+      "h": 210,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 120,
+    "y": 820,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["low", "high"],
+    "stopInside": "top"
+  }
+}

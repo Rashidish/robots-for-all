@@ -1,0 +1,48 @@
+{
+  "id": "waterhole-stones-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_stones_wide_challenge",
+  "size": {
+    "w": 1200,
+    "h": 900
+  },
+  "areas": [
+    {
+      "id": "near",
+      "x": 327,
+      "y": 333,
+      "w": 210,
+      "h": 210,
+      "pattern": "dots"
+    },
+    {
+      "id": "middle",
+      "x": 627,
+      "y": 333,
+      "w": 210,
+      "h": 210,
+      "pattern": "dots"
+    },
+    {
+      "id": "far",
+      "x": 927,
+      "y": 333,
+      "w": 210,
+      "h": 210,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 120,
+    "y": 450,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["near", "middle"],
+    "stopInside": "far"
+  }
+}

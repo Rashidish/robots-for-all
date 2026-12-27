@@ -1,0 +1,48 @@
+{
+  "id": "waterhole-stairs",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_stairs_challenge",
+  "size": {
+    "w": 1200,
+    "h": 1000
+  },
+  "areas": [
+    {
+      "id": "low",
+      "x": 242,
+      "y": 540,
+      "w": 160,
+      "h": 160,
+      "pattern": "checks"
+    },
+    {
+      "id": "high",
+      "x": 444,
+      "y": 340,
+      "w": 160,
+      "h": 160,
+      "pattern": "checks"
+    },
+    {
+      "id": "top",
+      "x": 654,
+      "y": 148,
+      "w": 160,
+      "h": 160,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 120,
+    "y": 820,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["low", "high"],
+    "stopInside": "top"
+  }
+}

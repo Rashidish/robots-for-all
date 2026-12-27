@@ -24,7 +24,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(9);
+  await expect(links).toHaveCount(17);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -114,7 +114,7 @@ test('a chapter: its levels as a path, the next one marked, nothing locked (NG-1
   await expect(page).toHaveURL(/\/nuggets\/adventure\/waterhole\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The waterhole');
   const path = page.getByTestId('chapter-path');
-  await expect(path.locator('[data-nugget]')).toHaveCount(7);
+  await expect(path.locator('[data-nugget]')).toHaveCount(15);
   // With no stars yet, the first level is next.
   await expect(path.locator('[data-nugget="drive-to-the-gate"]')).toHaveAttribute(
     'aria-current',

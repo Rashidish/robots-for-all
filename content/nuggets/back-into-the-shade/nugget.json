@@ -1,0 +1,21 @@
+{
+  "id": "back-into-the-shade",
+  "tool": "simulator",
+  "world": "waterhole-shade",
+  "maps": ["waterhole-shade-wide"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 17,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
