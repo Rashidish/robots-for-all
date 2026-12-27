@@ -9,7 +9,12 @@ const open = competitionsShown();
 const labels = Object.fromEntries(
   Object.entries(m)
     // Category names (guest_category_*) for results per category (EV-11).
-    .filter(([key]) => key.startsWith('comp_') || key.startsWith('guest_category_'))
+    .filter(
+      ([key]) =>
+        key.startsWith('comp_') ||
+        key === 'card_number_refused' ||
+        key.startsWith('guest_category_')
+    )
     .map(([key, message]) => [key, (message as () => string)()])
 );
 ---

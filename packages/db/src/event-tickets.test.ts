@@ -427,6 +427,13 @@ describe('event tickets', () => {
     await t.as(ROOT, `select public.set_organiser_pay_account($1, 'test', 'acct_league1', false)`, [
       org.id
     ]);
+    // EV-PAY-e2: and its seller details (migration 0517).
+    expect(await block()).toMatch(/add your seller details/);
+    await t.owner(
+      `insert into public.host_seller_details (organisation_id, trading_name, email)
+       values ($1, 'League SA', 'sales@example.org')`,
+      [org.id]
+    );
     expect(await block()).toBeNull();
     // Our booking fee for organisers is never taken from the buyer; the host's own fee is.
     await t.owner(

@@ -96,8 +96,14 @@ beforeEach(async () => {
   for (const [o, ref] of [
     [leadOrg, 'acct_lead'],
     [coOrg, 'acct_cohost']
-  ] as const)
+  ] as const) {
     await t.as(ROOT, `select public.set_organiser_pay_account($1, 'test', $2, false)`, [o, ref]);
+    // EV-PAY-e2: a host sells paid tickets once its seller details are in.
+    await t.owner(
+      `insert into public.host_seller_details (organisation_id, trading_name, email) values ($1, 'Seller', 'sales@example.org') on conflict do nothing`,
+      [o]
+    );
+  }
   const paid = { kind: 'paid', price_cents: 3000, capacity: 50 };
   leadType = await saveType({ name: 'Lead walk-in', ...paid });
   coType = await saveType({ name: 'Partner walk-in', host: coOrg, ...paid });

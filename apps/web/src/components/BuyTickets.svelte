@@ -10,6 +10,7 @@
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
   import { learnerHere } from '../store/cart';
+  import TicketSeller from './TicketSeller.svelte';
   import {
     dbCall,
     keepLink,
@@ -200,6 +201,7 @@
               {new Date(x.early_until).toLocaleDateString('en-ZA', { dateStyle: 'medium' })})
             </small>
           {/if}
+          {#if x.seller}<TicketSeller seller={x.seller} {labels} />{/if}
           <br />
           {#if !x.on_sale}
             <em>{t('comp_tkt_sales_closed')}</em>

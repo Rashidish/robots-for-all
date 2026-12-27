@@ -56,7 +56,9 @@ const labels = Object.fromEntries(
         /^tryit_ch_[a-z_]+_name$/.test(key) ||
         // EV-FO-b2: a followed team's notes in the inbox name it as the leaderboard does.
         /^comp_board_(team|team_from|points|not_finished)$/.test(key) ||
-        key === 'comp_follow_team_penalties'
+        key === 'comp_follow_team_penalties' ||
+        // EV-PAY-e1: a form refuses a card number before it is sent.
+        key === 'card_number_refused'
     )
     .map(([key, message]) => [
       key,
