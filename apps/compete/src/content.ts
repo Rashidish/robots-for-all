@@ -47,6 +47,18 @@ import w_waterhole_pond from '../../../content/worlds/waterhole-pond.json';
 import w_waterhole_pond_wide from '../../../content/worlds/waterhole-pond-wide.json';
 import w_waterhole_finale from '../../../content/worlds/waterhole-finale.json';
 import w_waterhole_finale_wide from '../../../content/worlds/waterhole-finale-wide.json';
+import w_reserve_fence from '../../../content/worlds/reserve-fence.json';
+import w_reserve_fence_wide from '../../../content/worlds/reserve-fence-wide.json';
+import w_reserve_road from '../../../content/worlds/reserve-road.json';
+import w_reserve_road_wide from '../../../content/worlds/reserve-road-wide.json';
+import w_reserve_corners from '../../../content/worlds/reserve-corners.json';
+import w_reserve_corners_wide from '../../../content/worlds/reserve-corners-wide.json';
+import w_reserve_track from '../../../content/worlds/reserve-track.json';
+import w_reserve_track_wide from '../../../content/worlds/reserve-track-wide.json';
+import w_reserve_posts from '../../../content/worlds/reserve-posts.json';
+import w_reserve_posts_wide from '../../../content/worlds/reserve-posts-wide.json';
+import w_reserve_tracker from '../../../content/worlds/reserve-tracker.json';
+import w_reserve_tracker_wide from '../../../content/worlds/reserve-tracker-wide.json';
 import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
 import t_bearing from '../../../content/machines/bearing/try-it.json';
 import t_bushing from '../../../content/machines/bushing/try-it.json';
@@ -117,7 +129,19 @@ export const WORLD_SPECS: Record<string, unknown> = {
   'waterhole-pond': w_waterhole_pond,
   'waterhole-pond-wide': w_waterhole_pond_wide,
   'waterhole-finale': w_waterhole_finale,
-  'waterhole-finale-wide': w_waterhole_finale_wide
+  'waterhole-finale-wide': w_waterhole_finale_wide,
+  'reserve-fence': w_reserve_fence,
+  'reserve-fence-wide': w_reserve_fence_wide,
+  'reserve-road': w_reserve_road,
+  'reserve-road-wide': w_reserve_road_wide,
+  'reserve-corners': w_reserve_corners,
+  'reserve-corners-wide': w_reserve_corners_wide,
+  'reserve-track': w_reserve_track,
+  'reserve-track-wide': w_reserve_track_wide,
+  'reserve-posts': w_reserve_posts,
+  'reserve-posts-wide': w_reserve_posts_wide,
+  'reserve-tracker': w_reserve_tracker,
+  'reserve-tracker-wide': w_reserve_tracker_wide
 };
 
 export const SEASON_SPECS: Record<string, unknown> = {
