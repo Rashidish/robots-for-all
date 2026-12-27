@@ -6,6 +6,7 @@
   // teams far apart flagged, ranked for each award, and choose each award's winner.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import { hasCardNumber } from '../security/card-numbers';
   import {
     awardLabel,
     CRITERIA,
@@ -114,6 +115,11 @@
       strengths: strengths.trim() || null,
       next_step: next.trim() || null
     };
+    // No card numbers in free text (EV-PAY-e1); the database refuses them too.
+    if ([n.notes, n.strengths, n.next_step].some(hasCardNumber)) {
+      message = t('card_number_refused');
+      return;
+    }
     if (!keepNote(store(), id, n)) {
       message = t('comp_judge_full');
       return;

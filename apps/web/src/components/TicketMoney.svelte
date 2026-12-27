@@ -10,6 +10,7 @@
   // refunds only its orders; the refund rule stays the lead host's.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import { hasCardNumber } from '../security/card-numbers';
   import { toCsv } from '../competitions/exports';
   import {
     type PayoutLine,
@@ -81,6 +82,11 @@
 
   const refund = (e: SubmitEvent) => {
     e.preventDefault();
+    // No card numbers in free text (EV-PAY-e1); the database refuses them too.
+    if (hasCardNumber(refNote)) {
+      error = t('card_number_refused');
+      return;
+    }
     if (!window.confirm(t('comp_tkt_refund_sure'))) return;
     return run(async () => {
       const cents = await client.rpc<number>('organiser_refund', {

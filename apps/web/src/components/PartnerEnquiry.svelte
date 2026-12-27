@@ -25,6 +25,7 @@
     closed: 'partners_form_closed',
     limit: 'partners_form_limit',
     bad: 'partners_form_bad',
+    card: 'card_number_refused',
     failed: 'partners_form_failed'
   };
 
