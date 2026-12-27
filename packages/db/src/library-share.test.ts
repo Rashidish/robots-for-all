@@ -367,6 +367,35 @@ describe('the AI judge (PL-19, PL-20, PL-22)', () => {
     expect(await record(again?.run_id ?? '', CLEAN, 4)).toBe('published');
   });
 
+  it('hands the judge no more than the day’s runs (MOD-g4aw)', async () => {
+    const limit = (value: number) =>
+      t.as(
+        ROOT,
+        `select public.set_module_limit('community_projects.judge_runs_day', 'platform', null,
+           null, null, null, $1, 'Testing judge runs a day')`,
+        [value]
+      );
+    await expect(limit(5761)).rejects.toThrow();
+    await autoOn();
+    await shareAsAdult('6'.repeat(32));
+    await shareAsAdult('7'.repeat(32));
+    await shareAsAdult('8'.repeat(32));
+    await limit(2);
+    expect(await take()).toHaveLength(2);
+    // The day's two runs are used: nothing more until they are older than 24 hours.
+    await t.owner(`update public.library_runs set taken_at = now() - interval '20 minutes'`);
+    expect(await take()).toEqual([]);
+    await t.owner(`update public.library_runs set taken_at = now() - interval '25 hours'`);
+    expect(await take()).toHaveLength(2);
+    await limit(0);
+    await t.owner(`update public.library_runs set taken_at = now() - interval '25 hours'`);
+    expect(await take()).toEqual([]);
+    // The owner's kill switch is not touched.
+    expect(await t.as(ROOT, `select auto_publish from public.library_settings_read()`)).toEqual([
+      { auto_publish: true }
+    ]);
+  });
+
   it('records the service’s own gate reasons before any AI answer', async () => {
     await autoOn();
     await shareAsAdult();
