@@ -319,3 +319,9 @@ blockquote {
   border-left: 3px solid var(--rule);
   white-space: pre-line;
 }
+
+/* Replays of live session recordings (LS-REC4b2b) fit the screen. */
+video {
+  max-width: 100%;
+  height: auto;
+}

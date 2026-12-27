@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adminPlayPath,
+  clock,
+  fetchReplay,
+  isAudioOnly,
+  timelineWords,
   canSeeRecordingPage,
   canSetRecording,
   daysFromForm,
@@ -129,5 +134,87 @@ describe('the lists (FR-28)', () => {
     expect(
       minutesOf({ started_at: '2026-12-26T10:00:00Z', stopped_at: '2026-12-26T10:00:10Z' })
     ).toBe(1);
+  });
+});
+
+describe('replay in the back office (LS-REC4b2b, FR-28, FR-32)', () => {
+  const LINK = `${'a'.repeat(40)}.${'B_c-'.repeat(10)}`;
+
+  it("plays only the session service's replay links, through this Worker", () => {
+    expect(adminPlayPath(`/live/api/replay/${LINK}`)).toBe(`/live-recording/play/${LINK}`);
+    expect(adminPlayPath(`https://evil.example/live/api/replay/${LINK}`)).toBeNull();
+    expect(adminPlayPath(`/live/api/replay/${LINK}/../x`)).toBeNull();
+    expect(adminPlayPath('/live/api/replay/not-a-link')).toBeNull();
+  });
+
+  it('asks the session service as the signed-in person, with the use and the reason', async () => {
+    const calls: { url: string; init: RequestInit | undefined }[] = [];
+    const f = (async (url: string, init?: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(
+        JSON.stringify({
+          files: [
+            { version: 'full', source: 'camera', url: `/live/api/replay/${LINK}` },
+            { version: 'audio_screen', source: 'audio_screen', url: `/live/api/replay/${LINK}` },
+            { version: 'full', source: 'screen_share', url: 'https://elsewhere.example/x' }
+          ],
+          timeline: [{ at_ms: 61000, kind: 'question', body: null, program: null }]
+        }),
+        { status: 200 }
+      );
+    }) as typeof fetch;
+    const got = await fetchReplay(
+      f,
+      'https://robotsforall.org.za',
+      'tok',
+      'rec-1',
+      'safeguarding',
+      ' A report '
+    );
+    expect(calls[0]?.url).toBe('https://robotsforall.org.za/live/api/replay');
+    expect(new Headers(calls[0]?.init?.headers).get('authorization')).toBe('Bearer tok');
+    expect(JSON.parse(String(calls[0]?.init?.body))).toEqual({
+      recording: 'rec-1',
+      use: 'safeguarding',
+      why: 'A report'
+    });
+    expect(got.ok && got.replay.files.map((x) => x.source)).toEqual(['audio_screen', 'camera']);
+    expect(got.ok && got.replay.files[0]?.url).toBe(`/live-recording/play/${LINK}`);
+    expect(got.ok && got.replay.timeline).toHaveLength(1);
+  });
+
+  it("passes on the database's refusal, and needs a sign-in", async () => {
+    const f = (async () =>
+      new Response(JSON.stringify({ message: 'live sessions: no such recording for you' }), {
+        status: 403
+      })) as unknown as typeof fetch;
+    expect(await fetchReplay(f, 'https://x', 'tok', 'r', 'platform', '')).toEqual({
+      ok: false,
+      error: 'live sessions: no such recording for you'
+    });
+    expect((await fetchReplay(f, 'https://x', undefined, 'r', 'platform', '')).ok).toBe(false);
+    const down = (async () => {
+      throw new Error('down');
+    }) as unknown as typeof fetch;
+    expect(await fetchReplay(down, 'https://x', 'tok', 'r', 'platform', '')).toEqual({
+      ok: false,
+      error: 'The session service did not answer.'
+    });
+  });
+
+  it('the timeline in words, never who asked', () => {
+    expect(clock(61000)).toBe('1:01');
+    expect(clock(3723000)).toBe('1:02:03');
+    expect(
+      timelineWords({ at_ms: 0, kind: 'code', body: null, program: { name: 'Line follower' } })
+    ).toBe('The coach shared code: Line follower');
+    expect(
+      timelineWords({ at_ms: 0, kind: 'question_shown', body: 'Why left?', program: null })
+    ).toBe('A learner asked: Why left?');
+    expect(timelineWords({ at_ms: 0, kind: 'hand', body: null, program: null })).toBe(
+      'A learner raised a hand'
+    );
+    expect(isAudioOnly({ version: 'full', source: 'microphone', url: '' })).toBe(true);
+    expect(isAudioOnly({ version: 'audio_screen', source: 'audio_screen', url: '' })).toBe(false);
   });
 });
