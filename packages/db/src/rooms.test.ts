@@ -171,6 +171,41 @@ describe('Build together rooms (migration 0120)', () => {
     expect((await join(sipho, 'class', cls)).max_minutes).toBe(40);
   });
 
+  it('opens no more rooms than the organisation may have at once; joining is never refused (MOD-g4bc)', async () => {
+    const limit = (level: string, value: number, o: string | null) =>
+      t.as(
+        OWNER,
+        `select public.set_module_limit('build_together.rooms_at_once', $1, null, $2, null, null, $3, 'Testing rooms at once')`,
+        [level, o, value]
+      );
+    // The default takes as many rooms as before.
+    const first = await join(thandi, 'class', cls);
+    await join(sipho, 'class', cls);
+    await limit('organisation', 2, org);
+    await expect(join(thandi, 'class', cls)).rejects.toThrow(/the most it may have at once/);
+    // Joining a room already open still works, and another school isn't touched.
+    await expect(joinAdult(TEACHER, 'class', cls, first.room)).resolves.toMatchObject({
+      room: first.room
+    });
+    await expect(join(stranger, 'class', otherCls)).resolves.toMatchObject({ kind: 'learner' });
+    // A closed room frees its place; a room left open past 2 hours isn't counted.
+    await t.owner(`select public.room_closed($1, 2, 10, 0)`, [first.room]);
+    const third = await join(thandi, 'class', cls);
+    await t.owner(
+      `update public.room_log set opened_at = now() - interval '3 hours' where id = $1`,
+      [third.room]
+    );
+    await expect(join(sipho, 'class', cls)).resolves.toMatchObject({ kind: 'learner' });
+    // Out of bounds is refused; the platform's value applies to every organisation.
+    await expect(limit('organisation', 0, org)).rejects.toThrow();
+    await limit('platform', 1, null);
+    await expect(join(stranger, 'class', otherCls)).rejects.toThrow(/at once/);
+    const open = await t.owner<{ n: number }>(
+      `select count(*)::int as n from public.room_log where closed_at is null`
+    );
+    expect(open[0]?.n).toBe(4);
+  });
+
   it('starts switched off for the platform; only an owner switches it, audited', async () => {
     await t.as(OWNER, `select public.set_build_together(false)`);
     await expect(join(thandi, 'class', cls)).rejects.toThrow(/switched off/);
