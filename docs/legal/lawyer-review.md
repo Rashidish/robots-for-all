@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.61 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.62 · **Date:** 2026-12-27 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -301,6 +301,13 @@ Coding adventure leaderboards by grade band, seen nationally by everyone in that
 2. Is on by default with the parent's switch-off acceptable, or must it be off until a parent turns it on?
 3. The wording for parents (notice at registration and on the switch).
 4. Newsletter stories naming a child's nickname with the parent's yes for each story (NG-41): wording and what the yes covers.
+
+### 3.22 Featured makers named by school and team (landing page LP-10; owner approved the page 2026-12-27)
+
+The home page says *Featured makers appear in our monthly newsletter, shown by school and team.* The community library's monthly shelf already awards the Featured Maker badge; the newsletter would name the school and team behind a featured project, never a child's name or nickname. Behind the site switch `home_featured_makers` (the strip) and the newsletter's own rules. **For the lawyer:**
+1. Is naming a school and a team (with a child's project) personal information of the children in it, and does it need each parent's yes, the school's, or both?
+2. The wording on the home page and in the newsletter.
+3. Is it a problem if a team is small enough that its members can be identified?
 
 ### 3.13 Hosts' own money, co-hosts and card payments (event builder EV-72 to EV-78, owner 2026-12-21)
 
