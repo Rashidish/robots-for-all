@@ -25,7 +25,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(52);
+  await expect(links).toHaveCount(57);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -386,4 +386,42 @@ test('a lab Nugget: the lab on the page, three stars once the circuit meets its 
   await expect(page.locator('[data-stars]')).toContainText('★★★');
   await page.goto('/nuggets/');
   await expect(item.locator('[data-stars]')).toContainText('★★★');
+});
+
+test("a Machines Nugget: its Try it challenge on the topic page, the Try it's stars (NG-i2)", async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  const item = page.locator('[data-nugget="gears-the-same-way"]');
+  await expect(item.getByTestId('machines-chip')).toHaveText('In Machines');
+  await item.getByRole('link', { name: 'Gears the same way' }).click();
+  await expect(page.getByTestId('nugget-goals').getByRole('listitem')).toHaveText([
+    /It works/,
+    /In 2 slider changes or fewer/,
+    /Your prediction was right/
+  ]);
+  const start = page.getByTestId('nugget-start');
+  await expect(start).toHaveText('Start in Machines');
+  await expect(start).toHaveAttribute(
+    'href',
+    '/machines/gear-train/?tryit=same_way_round&target=1#tryit-title'
+  );
+  await fits(page);
+
+  // Two stars kept by the Try it on this phone: two goals reached here and on the list.
+  await page.evaluate(() =>
+    localStorage.setItem('rfa-tryit-stars', JSON.stringify({ same_way_round: 2 }))
+  );
+  await page.reload();
+  await expect(page.locator('[data-stars]')).toContainText('★★☆');
+  await expect(page.locator('[data-goal="short"]')).toHaveAttribute('data-done', 'true');
+  await expect(page.locator('[data-goal="everyMap"]')).toHaveAttribute('data-done', 'false');
+  await page.goto('/nuggets/');
+  await expect(item.locator('[data-stars]')).toContainText('★★☆');
+
+  // The start opens the topic's Try it.
+  await page.goto('/nuggets/gears-the-same-way/');
+  await start.click();
+  await expect(page).toHaveURL(/\/machines\/gear-train\/\?tryit=same_way_round/);
+  await expect(page.locator('#tryit-title')).toBeVisible();
 });

@@ -10,6 +10,7 @@ import {
   chapterWord,
   getChapters,
   getLabNuggets,
+  getMachineNuggets,
   getNuggets,
   nuggetWord
 } from '../../nuggets/load';
@@ -18,13 +19,26 @@ import { BANDS } from '../../nuggets/schema';
 import { LAB_OWN, LAB_TIDY } from '../../nuggets/lab';
 
 const open = nuggetsShown();
-// The simulator's Nuggets and the lab's (NG-i1) in one list: the lab's goals are read like a world
-// (it works) and a map (it's tidy), so the stars come out the same way.
+// The simulator's Nuggets, the lab's (NG-i1) and Machines' (NG-i2) in one list: the lab's goals
+// are read like a world (it works) and a map (it's tidy), Machines' from the Try it's own stars.
 const nuggets = (
   open
     ? [
-        ...getNuggets().map((n) => ({ ...n, lab: false })),
-        ...getLabNuggets().map((n) => ({ ...n, world: LAB_OWN, maps: [LAB_TIDY], lab: true }))
+        ...getNuggets().map((n) => ({ ...n, lab: false, tryit: undefined })),
+        ...getLabNuggets().map((n) => ({
+          ...n,
+          world: LAB_OWN,
+          maps: [LAB_TIDY],
+          lab: true,
+          tryit: undefined
+        })),
+        ...getMachineNuggets().map((n) => ({
+          ...n,
+          world: '',
+          maps: [] as string[],
+          lab: false,
+          tryit: n.challenge
+        }))
       ]
     : []
 ).sort((a, b) => nuggetWord(a.id, 'title').localeCompare(nuggetWord(b.id, 'title')));
@@ -80,12 +94,22 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
           <h2 id={`band-${band}`}>{bandName(band)}</h2>
           <ul class="nuggets" data-testid="nuggets-list">
             {list.map((n) => (
-              <li data-nugget={n.id} data-world={n.world} data-maps={n.maps.join(' ')}>
+              <li
+                data-nugget={n.id}
+                data-world={n.world}
+                data-maps={n.maps.join(' ')}
+                data-tryit={n.tryit}
+              >
                 <a href={localHref(`/nuggets/${n.id}/`)}>{nuggetWord(n.id, 'title')}</a>
                 <span class="muted">{nuggetWord(n.id, 'goal')}</span>
                 {n.lab && (
                   <span class="chip" data-testid="lab-chip">
                     {m.nuggets_in_lab()}
+                  </span>
+                )}
+                {n.tryit && (
+                  <span class="chip" data-testid="machines-chip">
+                    {m.nuggets_in_machines()}
                   </span>
                 )}
                 {n.team && (

@@ -3,6 +3,8 @@
 import { chapterDone, nextLevel } from './chapters';
 import { goalsReached, readResults, starsOf } from './progress';
 import { weeklyNugget } from './replay';
+import { tryItGoals } from './machines';
+import { readStars } from '../tryit/challenge';
 
 function store(): Storage | null {
   try {
@@ -15,21 +17,30 @@ function store(): Storage | null {
 /** Shows this phone's stars and goals on every Nugget on the page; again after a lab check. */
 export function paintStars(): void {
   const results = readResults(store());
-  for (const el of document.querySelectorAll<HTMLElement>('[data-nugget]')) paintOne(el, results);
+  const tryIt = readStars(store());
+  for (const el of document.querySelectorAll<HTMLElement>('[data-nugget]'))
+    paintOne(el, results, tryIt);
 }
 
-function paintOne(el: HTMLElement, results: ReturnType<typeof readResults>): void {
+function paintOne(
+  el: HTMLElement,
+  results: ReturnType<typeof readResults>,
+  tryIt: Record<string, number>
+): void {
   const id = el.dataset['nugget'] ?? '';
   const goals = {
     world: el.dataset['world'] ?? '',
     maps: (el.dataset['maps'] ?? '').split(' ').filter(Boolean)
   };
-  const result = results[id];
-  if (!result) return;
-  const reached = goalsReached(result, goals);
+  // A Machines Nugget (NG-i2) shows the stars its Try it challenge keeps on the phone.
+  const challenge = el.dataset['tryit'];
+  const result = challenge ? null : results[id];
+  const tryItStars = challenge ? (tryIt[challenge] ?? 0) : 0;
+  if (!result && tryItStars === 0) return;
+  const reached = result ? goalsReached(result, goals) : tryItGoals(tryItStars);
   const stars = el.querySelector<HTMLElement>('[data-stars]');
   if (stars) {
-    const n = starsOf(result, goals);
+    const n = result ? starsOf(result, goals) : tryItStars;
     const words = stars.dataset['words'] ?? '{n}';
     // Adults and teachers: a done tick once it works; children: 1–3 stars (NG-3).
     if (stars.dataset['ticks'] === 'true') stars.textContent = reached.works ? `✓ ${words}` : '';
