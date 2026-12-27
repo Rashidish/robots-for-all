@@ -27,7 +27,7 @@ export interface TicketType {
   follow?: boolean;
   /** The co-host it belongs to, null for the lead host (EV-PAY-c1, migration 0472). */
   host?: string | null;
-  /** Who sells a paid ticket (EV-PAY-e2, migration 0513). */
+  /** Who sells a paid ticket (EV-PAY-e2, migration 0514). */
   seller?: TicketSeller;
 }
 
@@ -112,7 +112,7 @@ export interface TicketOrder {
   refund_rule?: RefundRule;
   refund_days?: number | null;
   refunds?: TicketRefund[];
-  /** A paid order's seller (EV-PAY-e2, migration 0513); null for free orders. */
+  /** A paid order's seller (EV-PAY-e2, migration 0514); null for free orders. */
   seller?: TicketSeller | null;
 }
 
