@@ -96,10 +96,16 @@ export class WorldLink {
 }
 
 /** All worlds and courses in content/worlds, checked (the build fails on a bad one). */
+/** A world's place in the picker: the listed order, then any other world after them. */
+const rank = (id: string) => {
+  const i = ORDER.indexOf(id);
+  return i === -1 ? ORDER.length : i;
+};
+
 export function loadWorlds(specs: Record<string, unknown>): World[] {
   return Object.values(specs)
     .map((spec) => buildWorld(spec))
-    .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+    .sort((a, b) => rank(a.id) - rank(b.id));
 }
 
 /** A season with the URL of its badge (FR-20). */
@@ -158,7 +164,22 @@ const ORDER = [
   'twisty-line',
   'rhino-patrol-junior',
   'rhino-patrol',
-  'rhino-patrol-senior'
+  'rhino-patrol-senior',
+  // The Grades 3–4 Nuggets chapter (nuggets NG-b1), in the order of its levels.
+  'waterhole-gate',
+  'waterhole-gate-wide',
+  'waterhole-nest',
+  'waterhole-nest-wide',
+  'waterhole-corner',
+  'waterhole-corner-wide',
+  'waterhole-zigzag',
+  'waterhole-zigzag-wide',
+  'waterhole-square',
+  'waterhole-square-wide',
+  'waterhole-triangle',
+  'waterhole-triangle-wide',
+  'waterhole-there-and-back',
+  'waterhole-there-and-back-wide'
 ];
 
 /** Run reports are kept on this device only, the latest per world (spec §2, §6.1, §7). */
