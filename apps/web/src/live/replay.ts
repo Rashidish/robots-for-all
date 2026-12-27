@@ -3,6 +3,14 @@
 // (`live_recordings_list`, migration 0474: only copies the caller may open); playing one goes to
 // the session service (/live/api/replay), which asks the database again, writes the audit log
 // and gives short-lived links on our own domain, the small audio-and-screen file first.
+// Captions (LS-REC4b2c1, FR-33) come with the replay, cleaned again here into cues (times and
+// plain words), shown under the player and as a transcript; a teacher or the coach adds them.
+import {
+  cleanCaptions,
+  parseCaptions,
+  type Cue,
+  type Problem
+} from '../../../../packages/live/src/captions';
 import { rpc, type Result } from './learner';
 
 type Fetch = typeof fetch;
@@ -31,9 +39,65 @@ export interface TimelineEntry {
   program: { name?: unknown } | null;
 }
 
+export interface Captions {
+  lang: string;
+  cues: Cue[];
+}
+
 export interface Replay {
   files: ReplayFile[];
   timeline: TimelineEntry[];
+  captions: Captions[];
+}
+
+/** The captions the session service gave, cleaned into cues; a file that can't be read is left out. */
+export function readCaptions(raw: unknown): Captions[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((c: { lang?: unknown; vtt?: unknown } | null) => {
+    if (typeof c?.lang !== 'string' || !/^[a-z]{2,3}$/.test(c.lang)) return [];
+    if (typeof c.vtt !== 'string') return [];
+    const { cues } = parseCaptions(c.vtt);
+    return cues.length ? [{ lang: c.lang, cues }] : [];
+  });
+}
+
+/** The cue showing at a moment of the replay, or null. */
+export function cueAt(cues: Cue[], ms: number): Cue | null {
+  let found: Cue | null = null;
+  for (const c of cues) {
+    if (c.startMs > ms) break;
+    if (c.endMs > ms) found = c;
+  }
+  return found;
+}
+
+/**
+ * Adds a recording's captions from a WebVTT file (the database checks who may and audits it);
+ * the file is cleaned first, so its problems are given back in plain words before anything is
+ * sent. An empty text removes them.
+ */
+export async function saveCaptions(
+  f: Fetch,
+  token: string,
+  recording: string,
+  text: string,
+  lang = 'en'
+): Promise<Result<number> | { ok: false; error: 'captions'; problems: Problem[] }> {
+  let vtt = '';
+  let count = 0;
+  if (text.trim()) {
+    const clean = cleanCaptions(text);
+    if (!clean.ok) return { ok: false, error: 'captions', problems: clean.problems };
+    vtt = clean.vtt;
+    count = clean.cues;
+  }
+  const r = await rpc<null>(f, token, 'live_recording_captions_set', {
+    p_recording: recording,
+    p_use: 'organisation',
+    p_lang: lang,
+    p_vtt: vtt
+  });
+  return r.ok ? { ok: true, value: count } : r;
 }
 
 /** The organisation's recordings the caller may replay, newest first. */
@@ -65,7 +129,8 @@ export async function playRecording(
       ok: true,
       value: {
         files: Array.isArray(r?.files) ? r.files : [],
-        timeline: Array.isArray(r?.timeline) ? r.timeline : []
+        timeline: Array.isArray(r?.timeline) ? r.timeline : [],
+        captions: readCaptions((parsed as { captions?: unknown } | null)?.captions)
       }
     };
   } catch {

@@ -2,6 +2,12 @@
 // (migrations 0474, 0478, 0494) checks who may do each thing and keeps the audit; this file
 // shapes the forms and what the page shows. Everything is behind the `live_recording` legal switch.
 
+import {
+  cleanCaptions,
+  parseCaptions,
+  problemWords,
+  type Cue
+} from '../../../../packages/live/src/captions';
 import { hasRole, type Role } from './roles';
 
 export type RecordingUse = 'safeguarding' | 'organisation' | 'platform';
@@ -234,6 +240,34 @@ export interface TimelineEntry {
 export interface Replay {
   files: ReplayFile[];
   timeline: TimelineEntry[];
+  /** Captions a person added (LS-REC4b2c1, FR-33), cleaned into cues: the transcript. */
+  captions: { lang: string; cues: Cue[] }[];
+}
+
+/** The session service's captions cleaned into cues; a file that can't be read is left out. */
+export function captionsOf(raw: unknown): Replay['captions'] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((c: { lang?: unknown; vtt?: unknown } | null) => {
+    if (typeof c?.lang !== 'string' || !/^[a-z]{2,3}$/.test(c.lang)) return [];
+    if (typeof c.vtt !== 'string') return [];
+    const { cues } = parseCaptions(c.vtt);
+    return cues.length ? [{ lang: c.lang, cues }] : [];
+  });
+}
+
+/**
+ * A captions file from the form, cleaned for `live_recording_captions_set` (Robots For All's own
+ * reuse, FR-33): the clean WebVTT, an empty text to remove them, or the problems in words.
+ */
+export function captionsFromForm(
+  text: string,
+  remove: boolean
+): { vtt: string; cues: number } | { error: string } {
+  if (remove) return { vtt: '', cues: 0 };
+  if (!text.trim()) return { error: 'Choose a captions file (.vtt).' };
+  const clean = cleanCaptions(text);
+  if (!clean.ok) return { error: clean.problems.slice(0, 5).map(problemWords).join(' ') };
+  return { vtt: clean.vtt, cues: clean.cues };
 }
 
 /** A replay link's last part: the signed body and its signature, nothing else. */
@@ -285,7 +319,14 @@ export async function fetchReplay(
     files.sort(
       (a, b) => Number(b.version === 'audio_screen') - Number(a.version === 'audio_screen')
     );
-    return { ok: true, replay: { files, timeline: Array.isArray(r?.timeline) ? r.timeline : [] } };
+    return {
+      ok: true,
+      replay: {
+        files,
+        timeline: Array.isArray(r?.timeline) ? r.timeline : [],
+        captions: captionsOf((parsed as { captions?: unknown } | null)?.captions)
+      }
+    };
   } catch {
     return { ok: false, error: 'The session service did not answer.' };
   }

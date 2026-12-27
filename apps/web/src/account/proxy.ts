@@ -889,6 +889,9 @@ export const RPC = new Set([
   // Session recordings for the organisation's teachers and coaches (LS-REC4b1, migration 0474);
   // playing goes through /live/api/replay, which audits it.
   'live_recordings_list',
+  // Captions for a replay, added by the organisation's teachers or the coach (LS-REC4b2c1,
+  // migration 0518; audited); they are read with the replay through /live/api/replay.
+  'live_recording_captions_set',
   'live_session_set',
   'live_mics',
   'live_studio_state',

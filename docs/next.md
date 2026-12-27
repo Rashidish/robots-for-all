@@ -74,6 +74,8 @@ LP-a to LP-e first (landing page redesign, owner approved 2026-12-27; Claude Cod
         - [x] **LS-REC4b2a: file sizes and recording storage on Capacity** (2026-12-27, #895; migration 0513): the size from the media server's ended-egress webhook kept on the file (an odd size kept as unknown), and `services.live_recording_bytes` (every recording file still stored) on Capacity against the bucket's quota.
         - [x] **LS-REC4b2b: replay in the back office** (2026-12-27, #895): opening a safeguarding or Robots For All copy in *People → Live recording* plays it (audio and screen first, then the coach's tracks, with the timeline), audited by `live_recording_play`, the files through the back office's own `/live-recording/play/<link>`.
         - [ ] **LS-REC4b2c: captions or a transcript for replays** (FR-28, WCAG): recordings have none yet; the timeline is the only text.
+          - [x] **LS-REC4b2c1: captions a person adds** (2026-12-27, #905; FR-33, migration 0518): a WebVTT file per recording and language, added by the organisation's teachers or the session's coach on `/live/recordings/` and by owners and content editors in *People → Live recording*, cleaned to times and plain words, shown under the player and as a transcript (each line a button to its moment), audited, deleted with the recording.
+          - [ ] ⏸ **LS-REC4b2c2: automatic captions** (planning chat): speech-to-text of the coach's voice for every recording. Which engine (an open model such as Whisper run on our own machines, or a provider), and may the coach's audio, which can name learners, leave our own machines? See *Legal questions for the planning chat*.
   - [ ] **LS-REC5: agreements and consent wording** (FR-30, FR-31): the coach agreement clause at verification and the parents' session consent line, once the lawyer's wording is in lawyer review §3.17.
 
 - [ ] **GE: growth engine** (spec `docs/specs/growth-engine.md` v0.1, owner 2026-12-25): AI drafting back on for proposals, the newsletter and social posts, a person approving every draft; proposal packs, social cuts and event follow-ups; the pilot tracker; time to first lesson and time to first impact report; adult testimonials behind a legal switch.
@@ -125,7 +127,9 @@ LP-a to LP-e first (landing page redesign, owner approved 2026-12-27; Claude Cod
 ## Legal questions for the planning chat
 *(Owner decision 2026-12-05, CLAUDE.md §7: the planning chat, RFA Brainstorming, writes every legal requirement into `docs/legal/lawyer-review.md`. Claude Code lists questions here; the planning chat moves each into the review pack and deletes the line.)*
 
-*(None waiting: the 37 questions listed here up to 2026-12-27 moved to `docs/legal/lawyer-review.md` §3.23.)*
+*(The 37 questions listed here up to 2026-12-27 moved to `docs/legal/lawyer-review.md` §3.23.)*
+
+- **2026-12-27, Lane D: automatic captions for live session recordings (LS-REC4b2c2).** Captions a person adds are built (#905). Automatic captions would run speech-to-text over the coach's recorded voice, which can include learners' nicknames or names said aloud. Is it acceptable to send that audio to a provider (which one, and under what terms), or must it stay on our own machines (an open model such as Whisper, run in the back office or on the owner's machine like `voice-make`)? And should automatic captions be reviewed by a person before others see them?
 
 ## Queue
 

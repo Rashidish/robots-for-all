@@ -7,10 +7,13 @@
 // `live_recording` legal switch. Opening a copy also plays it (LS-REC4b2b, FR-28, FR-32): the
 // session service gives its finished files, the small audio-and-screen file first, with the code
 // and question timeline; files play through this Worker. Recording storage is in Capacity.
+// Captions (LS-REC4b2c1, FR-33): a replay shows a recording's captions as its transcript, and
+// owners and content editors add a WebVTT file for Robots For All's own reuse (audited).
 import { SITE_URL } from 'astro:env/server';
 import Admin from '../layouts/Admin.astro';
 import {
   SOURCE_WORDS,
+  captionsFromForm,
   clock,
   fetchReplay,
   isAudioOnly,
@@ -103,6 +106,24 @@ if (Astro.request.method === 'POST') {
         else replayError = got.error;
       }
     }
+  } else if (action === 'captions' && myUses.includes('platform')) {
+    const file = form.get('captions');
+    const text = file instanceof File ? await file.text() : '';
+    const got = captionsFromForm(text, form.get('remove') === '1');
+    if ('error' in got) error = got.error;
+    else {
+      const { error: e } = await supabase.rpc('live_recording_captions_set', {
+        p_recording: String(form.get('recording') ?? ''),
+        p_use: 'platform',
+        p_lang: 'en',
+        p_vtt: got.vtt
+      });
+      if (e) error = e.message;
+      else
+        notice = got.vtt
+          ? `Captions saved (${got.cues} cues). Open the recording again to see them.`
+          : 'Captions removed.';
+    }
   } else error = 'Unknown action.';
   if (error) Astro.response.status = 400;
 }
@@ -172,8 +193,8 @@ const when = (iso: string | null | undefined) =>
           <h3>Replay</h3>
           <p>
             The small audio-and-screen file comes first; the coach's full tracks follow. Each link
-            works for three hours. There are no captions yet: the timeline below lists what was
-            shared and asked.
+            works for three hours. The transcript below comes from the recording's captions; the
+            timeline lists what was shared and asked.
           </p>
           {replay.files.map((f, i) => (
             <figure>
@@ -185,6 +206,36 @@ const when = (iso: string | null | undefined) =>
               )}
             </figure>
           ))}
+          <h3>Transcript</h3>
+          {replay.captions[0] ? (
+            <ol>
+              {replay.captions[0].cues.map((c) => (
+                <li>
+                  {clock(c.startMs)}: {c.text}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p>No captions yet.</p>
+          )}
+          {opened.use === 'platform' && (
+            <form method="post" enctype="multipart/form-data">
+              <input type="hidden" name="action" value="captions" />
+              <input type="hidden" name="recording" value={String(opened.id ?? '')} />
+              <label>
+                Captions file (WebVTT, .vtt), made while watching
+                <input type="file" name="captions" accept=".vtt,text/vtt" />
+              </label>
+              <button type="submit">
+                {replay.captions[0] ? 'Replace captions' : 'Add captions'}
+              </button>
+              {replay.captions[0] && (
+                <button type="submit" name="remove" value="1">
+                  Remove captions
+                </button>
+              )}
+            </form>
+          )}
           <h3>Timeline</h3>
           {replay.timeline.length > 0 ? (
             <ol>

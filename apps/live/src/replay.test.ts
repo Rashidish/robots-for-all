@@ -43,6 +43,9 @@ function fake(play: { status: number; body: unknown }) {
     if (name === 'live_recording_play') {
       return new Response(JSON.stringify(play.body), { status: play.status });
     }
+    if (name === 'live_recording_captions') {
+      return new Response(JSON.stringify([{ lang: 'en', vtt: 'WEBVTT\n' }]), { status: 200 });
+    }
     return new Response(JSON.stringify([{ at_ms: 0, kind: 'hand', body: null, program: null }]), {
       status: 200
     });
@@ -74,15 +77,19 @@ describe('the replay list', () => {
     const out = (await res.json()) as {
       files: { version: string; source: string; url: string }[];
       timeline: unknown[];
+      captions: { lang: string; vtt: string }[];
     };
     expect(out.files.map((f) => f.version)).toEqual(['audio_screen', 'full']);
     expect(out.files.every((f) => f.url.startsWith('/live/api/replay/'))).toBe(true);
     expect(JSON.stringify(out)).not.toContain('live-recordings/');
     expect(out.timeline).toHaveLength(1);
+    expect(out.captions).toEqual([{ lang: 'en', vtt: 'WEBVTT\n' }]);
     expect(calls.map((c) => [c.name, c.auth])).toEqual([
       ['live_recording_play', `Bearer ${PERSON}`],
-      ['live_recording_timeline', `Bearer ${PERSON}`]
+      ['live_recording_timeline', `Bearer ${PERSON}`],
+      ['live_recording_captions', `Bearer ${PERSON}`]
     ]);
+    expect(calls[2]?.body).toEqual({ p_recording: REC, p_use: 'organisation' });
     expect(calls[0]?.body).toEqual({ p_recording: REC, p_use: 'organisation', p_why: null });
   });
 
