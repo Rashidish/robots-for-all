@@ -34,6 +34,7 @@
     type NuggetLink,
     type NuggetResult
   } from '../nuggets/progress';
+  import { keepNuggetStars } from '../nuggets/keep';
   import { readTimes, recordTime, timeWords } from '../nuggets/replay';
   import { onMount, tick } from 'svelte';
   import type { ToolHelp } from '../guides/page';
@@ -172,6 +173,8 @@
       { world, works, size: programSize() },
       nugget
     );
+    // Signed in: the best stars also go to the learner's account, for the class board (NG-e2a).
+    void keepNuggetStars(nugget.id, starsOf(nuggetResult, nugget), nuggetResult.best);
     // The clock stops once the program works on the Nugget's own map (NG-16).
     if (own && works && clockStart !== null) {
       clockTime = Date.now() - clockStart;

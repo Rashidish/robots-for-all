@@ -3,6 +3,8 @@
 // warnings, and the stars and goals are shown again. Nothing leaves the phone (NG-2).
 import { LAB_WORKS_EVENT, recordLabRun, type LabRun } from './lab';
 import { paintStars } from './stars-start';
+import { keepNuggetStars } from './keep';
+import { starsOf } from './progress';
 
 const page = document.querySelector<HTMLElement>('[data-lab-short]');
 if (page) {
@@ -16,7 +18,13 @@ if (page) {
     } catch {
       // storage blocked: the stars show for this visit only
     }
-    recordLabRun(storage, id, run, short);
+    const result = recordLabRun(storage, id, run, short);
     paintStars();
+    // Signed in: the best stars also go to the learner's account, for the class board (NG-e2a).
+    const goals = {
+      world: page.dataset['world'] ?? '',
+      maps: (page.dataset['maps'] ?? '').split(' ').filter(Boolean)
+    };
+    void keepNuggetStars(id, starsOf(result, goals), result.best);
   });
 }

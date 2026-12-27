@@ -24,6 +24,7 @@
   import type { SheetSummary } from '../lessons/answers';
   import { browserOutbox, recordId, type SheetRecord, sendOutbox } from '../learner/outbox';
   import { sendStars } from '../tryit/sync';
+  import { sendNuggetStars } from '../nuggets/sync';
   import { browserLines } from '../junior/voices';
   import { checkColumns, readScores } from '../lessons/checks';
   import {
@@ -239,6 +240,8 @@
     if (r.signedOut) message = t('record_sign_in_again');
     // Try it stars solved while offline (TI-14) go with the same session.
     const stars = await sendStars(browserLocal(), me.learnerId, me.token, fetch);
+    // Nugget stars earned while offline (NG-e2a) too, for the class board.
+    await sendNuggetStars(browserLocal(), me.learnerId, me.token, fetch);
     if (r.sent > 0 || stars.sent > 0) {
       try {
         const res = await fetch('/cert/badges', {
