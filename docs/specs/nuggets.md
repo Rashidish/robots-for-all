@@ -9,6 +9,8 @@
 >
 > **Built:** NG-b2a (2026-12-27): *The waterhole* has its 15 levels (in review). The eight after the first seven: stepping stones (drive, stop and wait, three times in a repeat), back into the shade (reverse), the S-bend (right, then left), U-turn at the river, the big square (longer sides, left turns), up the stairs (a four-move step in repeat 3), around the pond (six sides, 60° turns) and the last level, *To the waterhole!* (the gate, a turn, two steps and the waterhole). Each has its world and a wider map (`content/worlds/waterhole-stones` to `waterhole-finale`, in review, in the compete Worker's list); the unit test runs a reference program for each on both maps within its short star. The chapter badge is NG-b2b.
 
+> **Built:** NG-b2b (2026-12-27): a badge rule kind `chapter_done` names a chapter (checked at build against the chapters on the site); *Waterhole Explorer* (`content/badges/waterhole`, in review, a picture without words) is the waterhole's. The chapter page shows it under the path, dimmed with *Get every level working* until every level has at least one star on this phone, then lit with *You earned this badge on this phone!*. Like the stars (NG-2), it stays on the phone: the certificate service never awards it from lesson records, and it reaches the badge wall once Nugget results go to the server (NG-d, NG-e). Never a gate (NG-5).
+
 ## 1. Purpose
 
 Owner (2026-12-26): learners need a game-like way to practise coding, like a coding adventure, with enough levels and depth for everyone (learners alone, classes, clubs, adults) and a wall of fame where everyone can race to the top. It must give good impact data and stories for newsletters.

@@ -11,6 +11,8 @@ import { nuggetsShown } from '../../../site';
 import { chapterWord, getChapters, getNuggets, nuggetWord } from '../../../nuggets/load';
 import { bandName, usesTicks } from '../../../nuggets/words';
 import type { Chapter } from '../../../nuggets/chapters';
+import { badgeKey, chapterBadge } from '../../../lessons/badges';
+import { showDrafts } from '../../../lessons/load';
 
 export function getStaticPaths() {
   if (!nuggetsShown()) return [];
@@ -24,6 +26,11 @@ interface Props {
 const { chapter } = Astro.props;
 const title = chapterWord(chapter.id, 'title');
 const byId = new Map(getNuggets().map((n) => [n.id, n]));
+// The chapter's badge (NG-10): earned on this phone once every level works (NG-2), never a gate.
+const badge = chapterBadge(chapter.id, showDrafts);
+const badgeName = badge
+  ? (m as unknown as Record<string, () => string>)[`badge_${badgeKey(badge.id)}_name`]?.()
+  : undefined;
 const levels = chapter.nuggets.flatMap((id) => {
   const n = byId.get(id);
   return n ? [n] : [];
@@ -68,6 +75,18 @@ const levels = chapter.nuggets.flatMap((id) => {
       </li>
     )}
   </ol>
+  {badge && badgeName && (
+    <section class="badge" data-chapter-badge aria-labelledby="chapter-badge">
+      <img src={`/badges/${badge.id}.svg`} alt="" width="80" height="96" loading="lazy" />
+      <div>
+        <h2 id="chapter-badge">{badgeName}</h2>
+        <p data-badge-todo>{m.nuggets_chapter_badge_todo()}</p>
+        <p data-badge-earned hidden>
+          {m.nuggets_chapter_badge_earned()}
+        </p>
+      </div>
+    </section>
+  )}
   <p class="muted">{m.nuggets_offline()}</p>
   <p>
     <a href={localHref('/nuggets/')}>{m.nuggets_back()}</a>
@@ -121,6 +140,33 @@ const levels = chapter.nuggets.flatMap((id) => {
 
   .next {
     font-weight: 700;
+  }
+
+  .badge {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    margin-top: var(--space-4);
+  }
+
+  .badge h2 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-lg);
+  }
+
+  .badge p {
+    margin: 0;
+  }
+
+  .badge img {
+    flex-shrink: 0;
+    opacity: 0.4;
+    filter: grayscale(1);
+  }
+
+  .badge[data-earned] img {
+    opacity: 1;
+    filter: none;
   }
 
   .stars:empty {

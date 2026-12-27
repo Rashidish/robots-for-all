@@ -10136,5 +10136,9 @@
   "world_waterhole_finale_wide_name": "The big waterhole",
   "nugget_to_the_waterhole_title": "To the waterhole!",
   "nugget_to_the_waterhole_goal": "The last level: through the gate, turn right, down two steps past the rock, and stop in the waterhole. Use a repeat block for the steps.",
-  "nugget_to_the_waterhole_tip": "Break the way into parts: the gate, the turn, the steps, the last drive. Each part is a few blocks."
+  "nugget_to_the_waterhole_tip": "Break the way into parts: the gate, the turn, the steps, the last drive. Each part is a few blocks.",
+  "badge_waterhole_name": "Waterhole Explorer",
+  "badge_waterhole_about": "Got every level of The waterhole working in the coding adventure.",
+  "nuggets_chapter_badge_todo": "Get every level working (one star or more) to earn this badge. It's a bonus: every level stays open.",
+  "nuggets_chapter_badge_earned": "You earned this badge on this phone!"
 }
