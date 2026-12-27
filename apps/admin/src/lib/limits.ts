@@ -310,17 +310,17 @@ export const ENFORCED: Record<
   },
   'live_sessions.people_per_session': {
     levels: ['platform', 'kind', 'organisation'],
-    file: 'packages/db/migrations/0526_live_session_limits.sql',
+    file: 'packages/db/migrations/0529_live_session_limits.sql',
     find: /public\.module_limit_value\('live_sessions\.people_per_session', p_org\)/
   },
   'live_sessions.sessions_at_once': {
     levels: ['platform', 'kind', 'organisation'],
-    file: 'packages/db/migrations/0526_live_session_limits.sql',
+    file: 'packages/db/migrations/0529_live_session_limits.sql',
     find: /public\.module_limit_value\('live_sessions\.sessions_at_once', p_org\)/
   },
   'live_sessions.session_minutes': {
     levels: ['platform', 'kind', 'organisation'],
-    file: 'packages/db/migrations/0526_live_session_limits.sql',
+    file: 'packages/db/migrations/0529_live_session_limits.sql',
     find: /public\.module_limit_value\('live_sessions\.session_minutes', p_org\)/
   },
   'electronics_lab.volts': {
