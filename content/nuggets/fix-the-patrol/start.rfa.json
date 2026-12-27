@@ -1,0 +1,130 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Fix the patrol",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "set",
+            "name": "turns",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "x_drive",
+            "motor": "A",
+            "dir": "forward",
+            "speed": {
+              "type": "number",
+              "value": 100
+            }
+          },
+          {
+            "type": "x_drive",
+            "motor": "B",
+            "dir": "forward",
+            "speed": {
+              "type": "number",
+              "value": 100
+            }
+          }
+        ]
+      },
+      {
+        "type": "forever",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "x_whisker",
+              "side": "left"
+            },
+            "then": [
+              {
+                "type": "x_drive",
+                "motor": "A",
+                "dir": "backward",
+                "speed": {
+                  "type": "number",
+                  "value": 50
+                }
+              },
+              {
+                "type": "x_drive",
+                "motor": "B",
+                "dir": "forward",
+                "speed": {
+                  "type": "number",
+                  "value": 50
+                }
+              },
+              {
+                "type": "pause",
+                "ms": {
+                  "type": "number",
+                  "value": 785
+                }
+              },
+              {
+                "type": "change",
+                "name": "turns",
+                "by": {
+                  "type": "number",
+                  "value": 1
+                }
+              }
+            ],
+            "else": [
+              {
+                "type": "x_drive",
+                "motor": "A",
+                "dir": "forward",
+                "speed": {
+                  "type": "number",
+                  "value": 100
+                }
+              },
+              {
+                "type": "x_drive",
+                "motor": "B",
+                "dir": "forward",
+                "speed": {
+                  "type": "number",
+                  "value": 100
+                }
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "eq",
+              "a": {
+                "type": "var",
+                "name": "turns"
+              },
+              "b": {
+                "type": "number",
+                "value": 3
+              }
+            },
+            "then": [
+              {
+                "type": "x_drive_stop",
+                "motor": "both"
+              }
+            ],
+            "else": []
+          }
+        ]
+      }
+    ]
+  }
+}

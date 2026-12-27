@@ -1,0 +1,54 @@
+{
+  "id": "reserve-roads",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_reserve_roads_challenge",
+  "size": {
+    "w": 1600,
+    "h": 600
+  },
+  "lines": [
+    {
+      "points": [
+        [700, 80],
+        [700, 520]
+      ]
+    },
+    {
+      "points": [
+        [1300, 80],
+        [1300, 520]
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "id": "first",
+      "x": 540,
+      "y": 200,
+      "w": 200,
+      "h": 200,
+      "pattern": "dots"
+    },
+    {
+      "id": "second",
+      "x": 1140,
+      "y": 200,
+      "w": 200,
+      "h": 200,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 150,
+    "y": 300,
+    "heading": 0
+  },
+  "timeLimitMs": 40000,
+  "goal": {
+    "visit": ["first"],
+    "stopInside": "second"
+  }
+}

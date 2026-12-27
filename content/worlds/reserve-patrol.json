@@ -1,0 +1,83 @@
+{
+  "id": "reserve-patrol",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_reserve_patrol_challenge",
+  "size": {
+    "w": 1600,
+    "h": 1100
+  },
+  "bump": "whiskers",
+  "walls": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 1600,
+      "h": 20
+    },
+    {
+      "x": 0,
+      "y": 1080,
+      "w": 1600,
+      "h": 20
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "w": 20,
+      "h": 1100
+    },
+    {
+      "x": 1580,
+      "y": 0,
+      "w": 20,
+      "h": 1100
+    }
+  ],
+  "areas": [
+    {
+      "id": "near-corner",
+      "x": 1280,
+      "y": 780,
+      "w": 320,
+      "h": 320,
+      "pattern": "dots"
+    },
+    {
+      "id": "far-corner",
+      "x": 1280,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "pattern": "dots"
+    },
+    {
+      "id": "top-corner",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "pattern": "dots"
+    },
+    {
+      "id": "home-corner",
+      "x": 0,
+      "y": 780,
+      "w": 320,
+      "h": 320,
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "x": 400,
+    "y": 980,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["near-corner", "far-corner", "top-corner"],
+    "stopInside": "home-corner"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "reserve",
+  "rule": {
+    "kind": "chapter_done",
+    "chapter": "reserve"
+  },
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
