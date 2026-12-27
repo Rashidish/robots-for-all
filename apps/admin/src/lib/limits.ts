@@ -40,6 +40,10 @@ export const LIMIT_HELP: Record<string, string> = {
     "Entries the competition service reruns in an hour, for the whole platform (CP-5b, MOD-g4av), while reruns run on the service. Past it, an entry waits for the organiser's device, as when the service can't rerun it; 0 sends every rerun there. Nothing is refused or deleted.",
   'community_projects.judge_runs_day':
     'Shares the AI judge checks in 24 hours, for the whole platform (project library §4b, MOD-g4aw), 0 to 5 760; today the job takes at most 1 440. Past it, the judge is handed nothing more and the shares wait as Being checked; 0 stops the judge without touching the kill switch.',
+  'competitions.teams_per_event':
+    'The most teams one event may take in its registration (2 to 500; MOD-g4au). Events already set keep their number until the organiser saves the settings again.',
+  'competitions.events_at_once':
+    'The most competitions and events one organisation may have open at once (1 to 1 000; MOD-g4ax). Past it, opening one more is refused until one ends or is cancelled; events already open stay open. Official events are not counted.',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
   'build_together.room_minutes':
@@ -248,6 +252,16 @@ export const ENFORCED: Record<
     levels: ['platform'],
     file: 'packages/db/migrations/0516_library_judge_runs_limit.sql',
     find: /public\.module_limit_value\('community_projects\.judge_runs_day'\)/
+  },
+  'competitions.teams_per_event': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0521_event_teams_limit.sql',
+    find: /public\.module_limit_value\('competitions\.teams_per_event', p_org\)/
+  },
+  'competitions.events_at_once': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0519_events_at_once_limit.sql',
+    find: /public\.module_limit_value\('competitions\.events_at_once', p_org\)/
   },
   'build_together.people_per_room': {
     levels: ['platform', 'kind', 'organisation', 'unit'],
