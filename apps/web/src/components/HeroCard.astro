@@ -1,0 +1,517 @@
+---
+// The landing page's hero card (landing redesign LP-3 to LP-8; hand-off §2): seven steps of one
+// robot, start to finish, each with a looping video, a title, a line, a gold label and the badge
+// row lit up to that step. Without JavaScript it shows step 1. The player autoplays one loop
+// after another, stops for good on any tap, key or focus on the card, and always shows Pause or
+// Play (WCAG 2.2.2). Reduced motion, Save-Data or a slow connection show posters only until a
+// step is chosen (LP-5, LP-7). Only step 1's poster is in the first load; loops load one at a
+// time once the card is on screen. Files live in public/video/home/ as step-<n>.jpg (poster) and
+// step-<n>.mp4 (loop); a step whose files haven't come yet (LP-c) shows its words on the stage.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { m } from '../i18n';
+
+interface Props {
+  /** The badge row's badges in order (only those with a live picture). */
+  badges: { id: string; name: string }[];
+}
+const { badges } = Astro.props;
+
+const words = [
+  [
+    'cut',
+    m.landing_card_cut_tab(),
+    m.landing_card_cut_title(),
+    m.landing_card_cut_line(),
+    m.landing_card_cut_tag(),
+    m.landing_card_cut_alt()
+  ],
+  [
+    'build',
+    m.landing_card_build_tab(),
+    m.landing_card_build_title(),
+    m.landing_card_build_line(),
+    m.landing_card_build_tag(),
+    m.landing_card_build_alt()
+  ],
+  [
+    'wire',
+    m.landing_card_wire_tab(),
+    m.landing_card_wire_title(),
+    m.landing_card_wire_line(),
+    m.landing_card_wire_tag(),
+    m.landing_card_wire_alt()
+  ],
+  [
+    'code',
+    m.landing_card_code_tab(),
+    m.landing_card_code_title(),
+    m.landing_card_code_line(),
+    m.landing_card_code_tag(),
+    m.landing_card_code_alt()
+  ],
+  [
+    'test',
+    m.landing_card_test_tab(),
+    m.landing_card_test_title(),
+    m.landing_card_test_line(),
+    m.landing_card_test_tag(),
+    m.landing_card_test_alt()
+  ],
+  [
+    'teach',
+    m.landing_card_teach_tab(),
+    m.landing_card_teach_title(),
+    m.landing_card_teach_line(),
+    m.landing_card_teach_tag(),
+    m.landing_card_teach_alt()
+  ],
+  [
+    'compete',
+    m.landing_card_compete_tab(),
+    m.landing_card_compete_title(),
+    m.landing_card_compete_line(),
+    m.landing_card_compete_tag(),
+    m.landing_card_compete_alt()
+  ]
+] as const;
+
+// The build runs in apps/web (npm workspaces); public/ is copied to the site as it is.
+const folder = ['public/video/home', 'apps/web/public/video/home']
+  .map((f) => join(process.cwd(), f))
+  .find((f) => existsSync(f));
+const has = (file: string) => (folder ? existsSync(join(folder, file)) : false);
+
+const total = String(words.length);
+const steps = words.map(([key, tab, title, line, tag, alt], i) => {
+  const n = String(i + 1);
+  return {
+    key,
+    n,
+    tab,
+    title,
+    line,
+    tag,
+    alt,
+    count: m.landing_card_step({ n, total }),
+    poster: has(`step-${n}.jpg`) ? `/video/home/step-${n}.jpg` : '',
+    loop: has(`step-${n}.mp4`) ? `/video/home/step-${n}.mp4` : ''
+  };
+});
+const first = steps[0];
+---
+
+<article
+  id="how"
+  class="card"
+  aria-label={m.landing_card_label()}
+  tabindex="-1"
+  data-hero-card
+  data-pause={m.landing_card_pause()}
+  data-play={m.landing_card_play()}
+>
+  <header class="card-head">
+    <span class="gold">{m.landing_card_label()}</span>
+    <span data-count>{first?.count}</span>
+  </header>
+  <div class="screen">
+    {first?.poster ? (
+      <img
+        data-poster
+        src={first.poster}
+        alt={first.alt}
+        width="720"
+        height="376"
+        decoding="async"
+      />
+    ) : (
+      <img data-poster alt="" width="720" height="376" hidden />
+    )}
+    <video data-video muted playsinline preload="none" width="720" height="376" hidden></video>
+    <p class="blank" data-blank hidden={Boolean(first?.poster)}>
+      <span data-blank-tag>{first?.tab}</span>
+    </p>
+  </div>
+  {steps.map((s, i) => (
+    <div
+      class="panel"
+      data-panel
+      data-count={s.count}
+      data-poster={s.poster}
+      data-loop={s.loop}
+      data-alt={s.alt}
+      data-tag={s.tab}
+      hidden={i > 0}
+    >
+      <p class="tag gold">{s.tag}</p>
+      <h2>{s.title}</h2>
+      <p>{s.line}</p>
+    </div>
+  ))}
+  <div class="controls" data-controls hidden>
+    <ol class="tabs" aria-label={m.landing_card_steps()}>
+      {steps.map((s, i) => (
+        <li>
+          <button
+            type="button"
+            data-tab={String(i)}
+            aria-label={m.landing_card_go_step({ n: s.n, name: s.tab })}
+            aria-current={i === 0 ? 'step' : undefined}
+          >
+            {s.n}
+          </button>
+        </li>
+      ))}
+    </ol>
+    <div class="moves">
+      <button type="button" class="arrow" data-back aria-label={m.landing_card_back()}>
+        ‹
+      </button>
+      <button type="button" class="arrow" data-next aria-label={m.landing_card_next()}>
+        ›
+      </button>
+      <button type="button" class="pause" data-toggle aria-live="off">
+        {m.landing_card_pause()}
+      </button>
+    </div>
+  </div>
+  <div class="earned">
+    <p>{m.landing_card_badges()}</p>
+    <ul>
+      {badges.map((b, i) => (
+        <li class:list={{ lit: i === 0 }} data-badge data-name={b.name}>
+          <img
+            src={`/badges/${b.id}.svg`}
+            alt={i === 0 ? b.name : ''}
+            width="32"
+            height="32"
+            loading="lazy"
+          />
+        </li>
+      ))}
+    </ul>
+  </div>
+</article>
+
+<script>
+  // The player (LP-3 to LP-8). Autoplay runs until the visitor touches the card; reduced motion,
+  // Save-Data or a slow connection keep to posters until a step is chosen.
+  type Connection = { saveData?: boolean; effectiveType?: string };
+  const card = document.querySelector<HTMLElement>('[data-hero-card]');
+  if (card) {
+    const panels = [...card.querySelectorAll<HTMLElement>('[data-panel]')];
+    const tabs = [...card.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const badges = [...card.querySelectorAll<HTMLElement>('[data-badge]')];
+    const count = card.querySelector<HTMLElement>('[data-count]');
+    const poster = card.querySelector<HTMLImageElement>('img[data-poster]');
+    const video = card.querySelector<HTMLVideoElement>('[data-video]');
+    const blank = card.querySelector<HTMLElement>('[data-blank]');
+    const blankTag = card.querySelector<HTMLElement>('[data-blank-tag]');
+    const toggle = card.querySelector<HTMLButtonElement>('[data-toggle]');
+    const controls = card.querySelector<HTMLElement>('[data-controls]');
+    const connection = (navigator as Navigator & { connection?: Connection }).connection;
+    const lowData =
+      connection?.saveData === true || ['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let step = 0;
+    let auto = !still && !lowData;
+    // Loops play only once the visitor chooses a step, when motion or data say so (LP-5, LP-7).
+    let loopsOn = auto;
+    let seen = false;
+    let timer = 0;
+
+    const label = () => {
+      if (toggle) toggle.textContent = (auto ? card.dataset['pause'] : card.dataset['play']) ?? '';
+    };
+
+    const showPoster = (panel: HTMLElement) => {
+      if (video) {
+        video.pause();
+        video.hidden = true;
+      }
+      const src = panel.dataset['poster'] ?? '';
+      if (poster) {
+        if (src) {
+          poster.src = src;
+          poster.alt = panel.dataset['alt'] ?? '';
+        }
+        poster.hidden = !src;
+      }
+      if (blank) blank.hidden = Boolean(src);
+      if (blankTag) blankTag.textContent = panel.dataset['tag'] ?? '';
+    };
+
+    const wait = () => {
+      window.clearTimeout(timer);
+      // A step without a loop stays for six seconds under autoplay.
+      if (auto) timer = window.setTimeout(() => go(step + 1), 6000);
+    };
+
+    const play = (panel: HTMLElement) => {
+      const loop = panel.dataset['loop'] ?? '';
+      showPoster(panel);
+      if (!video || !loop || !loopsOn || !seen || !navigator.onLine) return wait();
+      window.clearTimeout(timer);
+      video.poster = panel.dataset['poster'] ?? '';
+      video.setAttribute('aria-label', panel.dataset['alt'] ?? '');
+      video.loop = !auto;
+      video.src = loop;
+      video.hidden = false;
+      if (poster) poster.hidden = true;
+      if (blank) blank.hidden = true;
+      video.play().catch(() => showPoster(panel));
+    };
+
+    function go(next: number) {
+      step = (next + panels.length) % panels.length;
+      panels.forEach((p, i) => (p.hidden = i !== step));
+      tabs.forEach((t, i) =>
+        i === step ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current')
+      );
+      badges.forEach((b, i) => {
+        b.classList.toggle('lit', i <= step);
+        const img = b.querySelector('img');
+        if (img) img.alt = i <= step ? (b.dataset['name'] ?? '') : '';
+      });
+      const panel = panels[step];
+      if (!panel) return;
+      if (count) count.textContent = panel.dataset['count'] ?? '';
+      play(panel);
+    }
+
+    const stop = () => {
+      if (!auto) return;
+      auto = false;
+      window.clearTimeout(timer);
+      if (video) video.loop = true;
+      label();
+    };
+
+    // A choice by the visitor stops autoplay and, from then on, lets loops play.
+    const choose = (next: number) => {
+      stop();
+      loopsOn = true;
+      go(next);
+    };
+
+    if (controls) controls.hidden = false;
+    label();
+    card.addEventListener('pointerdown', (e) => {
+      if (!toggle?.contains(e.target as Node)) stop();
+    });
+    card.addEventListener('keydown', (e) => {
+      if (!toggle?.contains(e.target as Node)) stop();
+    });
+    card.addEventListener('focusin', (e) => {
+      if (!toggle?.contains(e.target as Node)) stop();
+    });
+    tabs.forEach((t, i) => t.addEventListener('click', () => choose(i)));
+    card.querySelector('[data-back]')?.addEventListener('click', () => choose(step - 1));
+    card.querySelector('[data-next]')?.addEventListener('click', () => choose(step + 1));
+    toggle?.addEventListener('click', () => {
+      auto = !auto;
+      label();
+      if (auto) {
+        loopsOn = true;
+        go(step + 1);
+      } else {
+        window.clearTimeout(timer);
+        video?.pause();
+      }
+    });
+    video?.addEventListener('ended', () => {
+      if (auto) go(step + 1);
+    });
+    video?.addEventListener('error', () => {
+      const panel = panels[step];
+      if (panel) showPoster(panel);
+      wait();
+    });
+    // Nothing plays or loads until the card is on screen (LP-7).
+    new IntersectionObserver(
+      (entries, observer) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        seen = true;
+        card.dataset['seen'] = '';
+        const panel = panels[step];
+        if (panel) play(panel);
+      },
+      { threshold: 0.3 }
+    ).observe(card);
+  }
+</script>
+
+<style>
+  .card {
+    padding: var(--space-4);
+    border: 1px solid var(--color-stage-edge);
+    border-radius: var(--radius-card);
+    background: var(--color-stage-top);
+    color: var(--color-on-stage-muted);
+  }
+
+  .card:focus {
+    outline: none;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .gold {
+    color: var(--color-on-stage-gold);
+  }
+
+  .screen {
+    aspect-ratio: 720 / 376;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--color-stage);
+  }
+
+  .screen img,
+  .screen video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .screen [hidden] {
+    display: none;
+  }
+
+  /* A step whose files haven't come yet: its tool's name on the stage. */
+  .blank {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    margin: 0;
+    padding: var(--space-4);
+    color: var(--color-on-stage-gold);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .tag {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .panel h2 {
+    margin: var(--space-1) 0 var(--space-2);
+    color: var(--color-on-stage);
+    font-size: var(--text-lg);
+  }
+
+  .panel p:last-child {
+    margin: 0;
+  }
+
+  .controls {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .moves {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  /* Two rows of 44 px steps on a phone, one row of seven from 30rem. */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(var(--tap), 1fr));
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .controls button {
+    min-width: var(--tap);
+    min-height: var(--tap);
+    padding: 0 var(--space-2);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    background: var(--color-stage);
+    color: var(--color-on-stage);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tabs button[aria-current='step'] {
+    border-color: var(--color-on-stage-gold);
+  }
+
+  .controls button:focus-visible {
+    outline: 3px solid var(--color-on-stage-gold);
+    outline-offset: 2px;
+  }
+
+  .controls .pause {
+    margin-inline-start: auto;
+    border-color: var(--color-stage-edge);
+  }
+
+  .arrow {
+    font-size: 1.5rem;
+  }
+
+  .tabs button {
+    width: 100%;
+  }
+
+  @media (min-width: 30rem) {
+    .tabs {
+      grid-template-columns: repeat(7, minmax(var(--tap), 1fr));
+    }
+  }
+
+  .earned {
+    margin-top: var(--space-3);
+  }
+
+  .earned p {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .earned ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .earned img {
+    display: block;
+    width: 2rem;
+    height: 2rem;
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+
+  .earned .lit img {
+    opacity: 1;
+    filter: none;
+  }
+</style>
