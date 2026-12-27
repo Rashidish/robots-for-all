@@ -99,7 +99,13 @@ export class WorldLink {
 export function loadWorlds(specs: Record<string, unknown>): World[] {
   return Object.values(specs)
     .map((spec) => buildWorld(spec))
-    .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+    .sort((a, b) => place(a.id) - place(b.id));
+}
+
+/** A world's place in ORDER; any other world comes after them. */
+function place(id: string): number {
+  const i = ORDER.indexOf(id);
+  return i === -1 ? ORDER.length : i;
 }
 
 /** A season with the URL of its badge (FR-20). */

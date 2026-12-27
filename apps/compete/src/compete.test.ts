@@ -1,6 +1,6 @@
 // The competition service (CPT-2): the score comes from the replay, never from the phone; the
 // replay matches the editor's run; bad entries are refused before the database is asked.
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   applyCall,
@@ -67,7 +67,16 @@ describe('the content bundled into the service', () => {
         .filter((f) => f.endsWith('.json'))
         .map((f) => f.slice(0, -5))
         .sort();
-    expect(Object.keys(WORLD_SPECS).sort()).toEqual(files('worlds'));
+    // Nugget levels say "listed": false; competitions never use them, so they aren't bundled.
+    const listed = files('worlds').filter(
+      (id) =>
+        (
+          JSON.parse(
+            readFileSync(new URL(`../../../content/worlds/${id}.json`, import.meta.url), 'utf8')
+          ) as { listed?: boolean }
+        ).listed !== false
+    );
+    expect(Object.keys(WORLD_SPECS).sort()).toEqual(listed);
     expect(Object.keys(SEASON_SPECS).sort()).toEqual(files('seasons'));
     const topics = readdirSync(new URL('../../../content/machines/', import.meta.url)).filter((d) =>
       existsSync(new URL(`../../../content/machines/${d}/try-it.json`, import.meta.url))

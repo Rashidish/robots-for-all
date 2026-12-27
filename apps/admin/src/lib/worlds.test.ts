@@ -15,10 +15,16 @@ const en = JSON.parse(
 
 describe('Content → Worlds & courses', () => {
   it('reads every world: the initial set is published, courses are marked', () => {
-    expect(files).toHaveLength(15);
+    // NG-b: the Nugget level worlds ("listed": false) wait for review with their chapter.
+    const level = (f: string) => (JSON.parse(read(f)) as { listed?: boolean }).listed === false;
+    expect(files.filter((f) => !level(f))).toHaveLength(15);
     for (const f of files) {
       const w = summariseWorld(f.replace('.json', ''), read(f), en);
       expect(w.title, f).not.toBe(w.id);
+      if (level(f)) {
+        expect(w.status, f).toBe('in_review');
+        continue;
+      }
       // AI-e2b: the twisty line waits for review; the rest are the initial set.
       if (f === 'twisty-line.json') {
         expect(w.status, f).toBe('in_review');

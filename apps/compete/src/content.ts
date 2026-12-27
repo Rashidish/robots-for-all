@@ -1,4 +1,4 @@
-// Every world and season the service can replay, and every Try it it can check, bundled into the
+// Every listed world (Nugget levels aren't), every season the service can replay, and every Try it it can check, bundled into the
 // Worker. A test checks these lists match content/worlds, content/seasons and the Machines topics'
 // try-it.json files, so a new one can't be missed.
 
