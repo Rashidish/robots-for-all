@@ -1499,6 +1499,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **NG-c4: Bona's error tips in the Nugget panel** (NG-13): the editor's plain-words errors (python-pathway PY-4) shown as Bona's tip, with the line number, in a Nugget. (2026-12-27, #923)
 - [ ] **NG-d: where my class is stuck and impact counts** (NG-6, NG-40; Lane C).
 - [ ] **NG-e: wall of fame, class and club boards** (NG-31 to NG-39 without national boards; Lane D): checked nicknames, the parent's switch, small-board rule, `nuggets_wall` module and switch.
+  - [x] **NG-e1: the boards in the database** (NG-31, NG-35 to NG-39; migration 0537): Nugget stars on the server (best stars and smallest working size, with the parent's consent), wall names from our word list (adjective, animal, number), the parent's switch, who sees a class board, top 10 and your place, no ranks under 10 people, the `nuggets_wall` module and the `nuggets_national_wall` legal switch (off). (2026-12-27, #928)
+  - [ ] **NG-e2: the boards on screen** (NG-31, NG-35 to NG-38): send stars from the phone when signed in (offline first), pick a wall name, the class board page, the parent's switch on the parent's page, the teacher's choice of who sees the board; the wall words in `content/i18n`.
+  - [ ] **NG-e3: more ways onto the wall** (NG-32 to NG-34): this week, this term and all time; shortest solutions and most improved; the team board for classes and clubs of 10 or more.
 - [ ] ⏸ **NG-f: national boards with children** (NG-30; waits for the lawyer's sign-off on `nuggets_national_wall`, lawyer review §3.21): server rerun of scores.
 - [ ] **NG-g: Advanced chapter, replay, weekly Nugget, team levels** (NG-14, NG-16, NG-17; Lane D).
   - [x] **NG-g1: replay** (NG-16): this week's Nugget, the same for everyone in the country, on `/nuggets/`; timed mode with the best time on the phone. (2026-12-27, #929)
