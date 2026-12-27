@@ -1,7 +1,7 @@
 // LS-REC2a (live sessions FR-26, FR-32): what the egress records, and the media server's webhooks.
 import { createHash, createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { egressCall, egressPlan, roomTracks, verifyWebhook } from './egress';
+import { egressBytes, egressCall, egressPlan, roomTracks, verifyWebhook } from './egress';
 
 const COACH = 'c0c0c0c0c0c0c0c0c0';
 const PHONE = 'f0f0f0f0f0f0f0f0f0';
@@ -139,5 +139,23 @@ describe('verifyWebhook', () => {
     expect(await check(body, sign(body, { exp: 1_600_000_000 }))).toBe(false);
     expect(await check(body, null)).toBe(false);
     expect(await check(body, 'a.b')).toBe(false);
+  });
+});
+
+describe('the size of an ended egress (LS-REC4b2a, FR-32)', () => {
+  it('adds up the file results, given as numbers or strings of digits', () => {
+    expect(egressBytes({ fileResults: [{ size: '5000000' }, { size: 2500 }] })).toBe(5002500);
+    expect(egressBytes({ file: { size: '1234' } })).toBe(1234);
+    expect(egressBytes({ fileResults: [], file: { size: 7 } })).toBe(7);
+  });
+
+  it('is unknown for anything else, never a guess', () => {
+    expect(egressBytes(undefined)).toBeNull();
+    expect(egressBytes({})).toBeNull();
+    expect(egressBytes({ file: { size: -1 } })).toBeNull();
+    expect(egressBytes({ file: { size: '12abc' } })).toBeNull();
+    expect(egressBytes({ file: { size: 1.5 } })).toBeNull();
+    expect(egressBytes({ fileResults: [{ size: '10' }, { size: 'x' }] })).toBeNull();
+    expect(egressBytes({ file: { size: String(2 * 1024 ** 4) } })).toBeNull();
   });
 });

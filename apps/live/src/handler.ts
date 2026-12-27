@@ -27,6 +27,7 @@
 // and their files removed from the recordings bucket.
 // Waiting learners get no token at all, so they receive nothing until they are admitted.
 import {
+  egressBytes,
   egressCall,
   egressPlan,
   roomTracks,
@@ -525,7 +526,7 @@ async function mediaEvent(request: Request, env: Env, deps: Deps): Promise<Respo
   let event: {
     event?: unknown;
     room?: { name?: unknown };
-    egressInfo?: { egressId?: unknown; status?: unknown };
+    egressInfo?: { egressId?: unknown; status?: unknown; fileResults?: unknown; file?: unknown };
   };
   try {
     event = JSON.parse(body) as typeof event;
@@ -544,7 +545,9 @@ async function mediaEvent(request: Request, env: Env, deps: Deps): Promise<Respo
     const status = event.egressInfo?.status;
     await rpcService(env, deps, 'live_recording_file_ended', {
       p_egress: egress,
-      p_ok: status === 'EGRESS_COMPLETE' || status === 3
+      p_ok: status === 'EGRESS_COMPLETE' || status === 3,
+      // LS-REC4b2a: the file's size, for recording storage in the capacity view (FR-32).
+      p_bytes: egressBytes(event.egressInfo)
     });
   }
   return reply(200);

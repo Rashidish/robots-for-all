@@ -211,7 +211,14 @@ describe("the media server's webhooks (LS-REC2a)", () => {
   it('an ended egress closes its file', async () => {
     const { deps, calls } = fake({ live_recording_file_ended: true });
     await handle(
-      hook({ event: 'egress_ended', egressInfo: { egressId: 'EG_3', status: 'EGRESS_COMPLETE' } }),
+      hook({
+        event: 'egress_ended',
+        egressInfo: {
+          egressId: 'EG_3',
+          status: 'EGRESS_COMPLETE',
+          fileResults: [{ filename: 'TR_cam.webm', size: '5000000' }]
+        }
+      }),
       env,
       deps
     );
@@ -221,8 +228,8 @@ describe("the media server's webhooks (LS-REC2a)", () => {
       deps
     );
     expect(calls.map((c) => c.body)).toEqual([
-      { p_egress: 'EG_3', p_ok: true },
-      { p_egress: 'EG_4', p_ok: false }
+      { p_egress: 'EG_3', p_ok: true, p_bytes: 5000000 },
+      { p_egress: 'EG_4', p_ok: false, p_bytes: null }
     ]);
   });
 });

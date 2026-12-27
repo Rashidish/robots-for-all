@@ -4,9 +4,18 @@
 // safeguarding (support, moderators, the DPO) and Robots For All (owners, content editors) see
 // their own copies and open one, every opening audited with its reason; the owner sees the
 // openings. The database checks all of it (migrations 0474, 0478, 0494), behind the
-// `live_recording` legal switch. Replay and storage in the capacity view come with LS-REC4b.
+// `live_recording` legal switch. Opening a copy also plays it (LS-REC4b2b, FR-28, FR-32): the
+// session service gives its finished files, the small audio-and-screen file first, with the code
+// and question timeline; files play through this Worker. Recording storage is in Capacity.
+import { SITE_URL } from 'astro:env/server';
 import Admin from '../layouts/Admin.astro';
 import {
+  SOURCE_WORDS,
+  clock,
+  fetchReplay,
+  isAudioOnly,
+  timelineWords,
+  type Replay,
   AUDIENCE_WORDS,
   SCOPE_WORDS,
   STATUS_WORDS,
@@ -36,6 +45,8 @@ const myUses = usesFor(roles);
 let notice = '';
 let error = '';
 let opened: Record<string, unknown> | null = null;
+let replay: Replay | null = null;
+let replayError = '';
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -77,7 +88,20 @@ if (Astro.request.method === 'POST') {
         p_why: why.trim()
       });
       if (e) error = e.message;
-      else opened = data as Record<string, unknown>;
+      else {
+        opened = data as Record<string, unknown>;
+        const token = (await supabase.auth.getSession()).data.session?.access_token;
+        const got = await fetchReplay(
+          fetch,
+          SITE_URL,
+          token,
+          String(form.get('recording') ?? ''),
+          use,
+          why
+        );
+        if (got.ok) replay = got.replay;
+        else replayError = got.error;
+      }
     }
   } else error = 'Unknown action.';
   if (error) Astro.response.status = 400;
@@ -139,6 +163,42 @@ const when = (iso: string | null | undefined) =>
         {opened.delete_after ? when(opened.delete_after as string) : 'we take it down'}. This
         opening is in the audit log.
       </p>
+      {replayError && <p class="error">No replay: {replayError}</p>}
+      {replay && replay.files.length === 0 && (
+        <p>No finished files to play yet (a file still being written, or one that failed).</p>
+      )}
+      {replay && replay.files.length > 0 && (
+        <>
+          <h3>Replay</h3>
+          <p>
+            The small audio-and-screen file comes first; the coach's full tracks follow. Each link
+            works for three hours. There are no captions yet: the timeline below lists what was
+            shared and asked.
+          </p>
+          {replay.files.map((f, i) => (
+            <figure>
+              <figcaption>{SOURCE_WORDS[f.source] ?? f.source}</figcaption>
+              {isAudioOnly(f) ? (
+                <audio controls preload={i === 0 ? 'metadata' : 'none'} src={f.url} />
+              ) : (
+                <video controls preload={i === 0 ? 'metadata' : 'none'} src={f.url} width="640" />
+              )}
+            </figure>
+          ))}
+          <h3>Timeline</h3>
+          {replay.timeline.length > 0 ? (
+            <ol>
+              {replay.timeline.map((e) => (
+                <li>
+                  {clock(e.at_ms)}: {timelineWords(e)}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p>Nothing was shared or asked.</p>
+          )}
+        </>
+      )}
     </section>
   )}
 

@@ -176,7 +176,8 @@ describe('the database security signals (RS-b2a, migration 0198)', () => {
   it('records the figures with the database heartbeat, and a signal opens a critical alert', async () => {
     await bulk(EDITOR, 12);
     const n = await t.service<{ n: number }>(`select public.telemetry_record_db() as n`);
-    expect(n[0]?.n).toBe(14);
+    // 15 with recording storage (services.live_recording_bytes, migration 0513).
+    expect(n[0]?.n).toBe(15);
     const open = await t.owner<{ metric: string; severity: string }>(
       `select metric, severity from public.telemetry_alerts where cleared_at is null`
     );
