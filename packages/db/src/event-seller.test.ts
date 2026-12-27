@@ -1,4 +1,4 @@
-// The host named as seller (migration 0515; event builder EV-PAY-e2, EV-78): a host's admin saves
+// The host named as seller (migration 0517; event builder EV-PAY-e2, EV-78): a host's admin saves
 // its seller details (audited, no card numbers), a host sells paid tickets only once they are in,
 // and every paid ticket on the public card and every paid order names its seller, with Robots For
 // All as the platform (and as the seller on our own events).

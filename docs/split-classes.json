@@ -106,6 +106,7 @@
     "outbox.md": "private",
     "nuggets.md": "public",
     "allowances.md": "private",
+    "landing-redesign.md": "public",
     "guides.md": "public",
     "home-redesign.md": "public",
     "impact-reporting.md": "public",
@@ -426,7 +427,9 @@
       "0512": "public",
       "0513": "public",
       "0514": "public",
-      "0515": "public"
+      "0515": "public",
+      "0516": "public",
+      "0517": "public"
     }
   }
 }

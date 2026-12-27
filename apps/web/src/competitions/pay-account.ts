@@ -13,7 +13,7 @@ export interface PayAccountState {
     on: boolean;
   } | null;
   providers: { id: string; name: string }[];
-  /** The seller details buyers see (EV-PAY-e2, migration 0515); null until saved. */
+  /** The seller details buyers see (EV-PAY-e2, migration 0517); null until saved. */
   seller?: {
     name: string;
     email: string;
