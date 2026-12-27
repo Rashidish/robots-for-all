@@ -275,7 +275,7 @@ export const ENFORCED: Record<
   },
   'community_projects.shares_per_week': {
     levels: ['platform', 'kind', 'organisation'],
-    file: 'packages/db/migrations/0521_library_shares_week_limit.sql',
+    file: 'packages/db/migrations/0522_library_shares_week_limit.sql',
     find: /public\.module_limit_value\('community_projects\.shares_per_week', p_org\)/
   },
   'build_together.people_per_room': {
