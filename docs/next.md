@@ -110,11 +110,6 @@ BT-D first (owner, safety), SL-1 (supporting line, short), then the rest of CI-1
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
 
-- **Free version for schools and clubs** (owner, 2026-12-26; spec `docs/specs/allowances.md`): Robots For All is a business. Lessons, tools, the coding adventure, teacher courses and learners and families on their own stay free; a school or club teaches free with **one teacher, one grade, up to 40 learners**; more is paid or sponsored. Please update "free" wording in the brief and approved claims (no "everything free" for schools), and add *sponsor a school* as a funder offer. No prices until the owner sets them.
-
-- **Nuggets and the Mpho and Bona coding adventure** (owner, 2026-12-26; spec `docs/specs/nuggets.md`): Mpho is the cardboard rhino learners code; Bona is his oxpecker friend who gives tips. Please confirm both as final and design Bona to match Mpho's style (no words in pictures). Launch: four chapters (about 60 levels) for Grades 3–4, 5–6, 7–9 and Advanced, a new chapter each term.
-- **Wall of fame** (owner, 2026-12-26): national boards by grade band where everyone (nicknames only) can race to the top, children and adults on separate boards. Stories naming a child's nickname need the parent's yes for that story; until the lawyer signs off, use counts only (e.g. how many played, how many reached three stars).
-
 ## CLAUDE.md changes to log
 
 
