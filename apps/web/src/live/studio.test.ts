@@ -148,6 +148,17 @@ describe('the studio calls', () => {
     expect(studioError('live sessions: the live server is full at that time')).toBe(
       'live_studio_server_full'
     );
+    expect(studioError('live sessions: at most 12 learners in one session here')).toBe(
+      'live_studio_too_many'
+    );
+    expect(studioError('live sessions: sessions here are at most 60 minutes')).toBe(
+      'live_studio_too_long'
+    );
+    expect(
+      studioError(
+        'live sessions: your school or club already has 2 sessions at that time, the most it may run at once'
+      )
+    ).toBe('live_studio_at_once');
     expect(studioError('The session has ended')).toBe('live_ended');
     expect(studioError('something else')).toBe('live_problem');
   });

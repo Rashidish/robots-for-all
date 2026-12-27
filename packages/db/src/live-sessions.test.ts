@@ -218,14 +218,14 @@ describe('live sessions (LS-2a)', () => {
     await expect(asLearner(thandi, `select * from public.live_join($1)`, [id])).rejects.toThrow(
       /isn't open/
     );
-    await t.owner(`update public.live_settings set view_choice = false, max_learners = 10`);
+    await t.owner(`update public.live_settings set view_choice = false`);
     const { id: id2 } = await one(schedule(TEACHER));
     expect(
       await t.owner(
         `select view_choice, adaptive, max_learners from public.live_sessions where id = $1`,
         [id2]
       )
-    ).toEqual([{ view_choice: false, adaptive: true, max_learners: 10 }]);
+    ).toEqual([{ view_choice: false, adaptive: true, max_learners: 30 }]);
     await t.owner(
       `update public.live_sessions set starts_at = now() - interval '13 months', ended_at = now() - interval '13 months' where id = $1`,
       [id]
@@ -282,5 +282,86 @@ describe('live sessions sized to the server (RS-6, migration 0417)', () => {
     await expect(t.as(TEACHER, `select public.live_booked(now(), now())`)).rejects.toThrow(
       /permission denied/
     );
+  });
+});
+
+describe('live session limits (MOD-g4ay, MOD-g4az, MOD-g4ba)', () => {
+  const limit = (id: string, level: string, value: number, kind: string | null, o: string | null) =>
+    t.as(
+      ROOT,
+      `select public.set_module_limit($1, $2, $3, $4, null, null, $5, 'Testing live limits')`,
+      [id, level, kind, o, value]
+    );
+  const at = (who: string, max: number, minutes = 45, starts = "now() + interval '1 hour'") =>
+    t.as<{ id: string }>(
+      who,
+      `select public.live_schedule('Gears help', '{}', 5, ${starts}, $1, $2, 'organisation',
+         null, $3, true, true) as id`,
+      [minutes, max, org]
+    );
+  const size = async (id: string) =>
+    (
+      await one(
+        t.owner<{ n: number; m: number }>(
+          `select max_learners as n, duration_minutes as m from public.live_sessions where id = $1`,
+          [id]
+        )
+      )
+    ).n;
+
+  it('people per session: 50 by default, refused in plain words past the value', async () => {
+    await switchOn();
+    expect(await size((await one(at(TEACHER, 50))).id)).toBe(50);
+    await expect(at(TEACHER, 51)).rejects.toThrow(/at most 50 learners in one session here/);
+    await expect(
+      limit('live_sessions.people_per_session', 'platform', 201, null, null)
+    ).rejects.toThrow(/between 1 and 200/);
+    await limit('live_sessions.people_per_session', 'platform', 200, null, null);
+    const big = (await one(at(TEACHER, 200))).id;
+    expect(await size(big)).toBe(200);
+    // Tightened for the school: refused above it; the session already booked keeps its size.
+    await limit('live_sessions.people_per_session', 'organisation', 12, null, org);
+    await expect(at(TEACHER, 13)).rejects.toThrow(/at most 12 learners/);
+    expect(await size((await one(at(TEACHER, 12))).id)).toBe(12);
+    expect(await size(big)).toBe(200);
+    // A kind can't be widened by the organisation's own value.
+    await limit('live_sessions.people_per_session', 'kind', 8, 'school', null);
+    await expect(at(TEACHER, 9)).rejects.toThrow(/at most 8 learners/);
+    await expect(
+      limit('live_sessions.people_per_session', 'organisation', 10, null, org)
+    ).rejects.toThrow(/level above/);
+  });
+
+  it('session length: 180 minutes by default, tightened for a school', async () => {
+    await switchOn();
+    await one(at(TEACHER, 10, 180));
+    await limit('live_sessions.session_minutes', 'organisation', 60, null, org);
+    await expect(at(TEACHER, 10, 61)).rejects.toThrow(/at most 60 minutes/);
+    await one(at(TEACHER, 10, 60));
+    await expect(
+      limit('live_sessions.session_minutes', 'platform', 10, null, null)
+    ).rejects.toThrow(/between 15 and 180/);
+  });
+
+  it("sessions at once: counts the school's overlapping sessions, cancelled and ended ones free a place", async () => {
+    await switchOn();
+    await limit('live_sessions.sessions_at_once', 'organisation', 2, null, org);
+    const a = (await one(at(TEACHER, 10))).id;
+    // A class session of the same school counts too.
+    await one(schedule(TEACHER, 'class', "now() + interval '70 minutes'"));
+    await expect(at(TEACHER, 10)).rejects.toThrow(
+      /already has 2 sessions at that time, the most it may run at once/
+    );
+    // Another time doesn't overlap.
+    await one(at(TEACHER, 10, 45, "now() + interval '5 hours'"));
+    await t.owner(`update public.live_sessions set cancelled_at = now() where id = $1`, [a]);
+    await one(at(TEACHER, 10));
+    // Tightened below what is booked: nothing is cancelled.
+    await limit('live_sessions.sessions_at_once', 'organisation', 1, null, org);
+    expect(
+      await t.owner(
+        `select count(*)::int as n from public.live_sessions where cancelled_at is null`
+      )
+    ).toEqual([{ n: 3 }]);
   });
 });

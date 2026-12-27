@@ -441,6 +441,48 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'apps/files MAX_BYTES'
   },
   {
+    // MOD-g4ay: "Most learners" when a session is scheduled; replaces live_settings.max_learners.
+    id: 'live_sessions.people_per_session',
+    module: 'live_sessions',
+    kind: 'size',
+    unit: 'people',
+    per: 'organisation',
+    direction: 'max',
+    default: 50,
+    floor: 1,
+    ceiling: 200,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'live_schedule, was live_settings.max_learners (0236)'
+  },
+  {
+    // MOD-g4az: sessions of one organisation running at the same time (not cancelled or ended).
+    id: 'live_sessions.sessions_at_once',
+    module: 'live_sessions',
+    kind: 'at_once',
+    unit: 'count',
+    per: 'organisation',
+    direction: 'max',
+    default: 1000,
+    floor: 1,
+    ceiling: 1000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'live_schedule (0417)'
+  },
+  {
+    // MOD-g4ba: the session's length when it is scheduled (15 to 180 minutes today).
+    id: 'live_sessions.session_minutes',
+    module: 'live_sessions',
+    kind: 'size',
+    unit: 'minutes',
+    per: 'organisation',
+    direction: 'max',
+    default: 180,
+    floor: 15,
+    ceiling: 180,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'live_sessions.duration_minutes (0236)'
+  },
+  {
     id: 'electronics_lab.volts',
     module: 'electronics_lab',
     kind: 'size',
