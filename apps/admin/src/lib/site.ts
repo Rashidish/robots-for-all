@@ -168,6 +168,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'The newsletter by email (MOD-g4an; off, /newsletter/ offers no email sign-up, the database takes no new email subscriber and no confirmation, issue or alert goes by email; subscribers stay and News in the app carries on)',
   newsletter_whatsapp:
     'The newsletter on WhatsApp (MOD-g4ao; off, /newsletter/ offers no WhatsApp sign-up, the database takes no new WhatsApp subscriber and no confirmation, issue or alert goes on WhatsApp; subscribers stay and STOP still works)',
+  home_featured_makers:
+    "The home page's featured makers strip, shown by school and team (landing page LP-10; off until the owner records the lawyer's answer on lawyer review §3.22; never a child's name)",
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

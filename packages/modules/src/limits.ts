@@ -149,7 +149,12 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
     feature: 'project_ai_publish'
   },
   { id: 'competitions.big_screen', module: 'competitions', feature: 'big_screen' },
-  { id: 'competitions.branding', module: 'competitions', feature: 'event_branding' }
+  { id: 'competitions.branding', module: 'competitions', feature: 'event_branding' },
+  {
+    id: 'community_projects.home_featured',
+    module: 'community_projects',
+    feature: 'home_featured_makers'
+  }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */
