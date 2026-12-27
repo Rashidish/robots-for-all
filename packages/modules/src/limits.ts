@@ -361,6 +361,21 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'set_competition_status (0047)'
   },
   {
+    // MOD-g4ay: new projects a maker first shared in the last 7 days; re-shares aren't counted.
+    id: 'community_projects.shares_per_week',
+    module: 'community_projects',
+    kind: 'quota',
+    unit: 'count',
+    per: 'person',
+    window: 'week',
+    direction: 'max',
+    default: 50,
+    floor: 0,
+    ceiling: 50,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'library_share (0217)'
+  },
+  {
     id: 'build_together.people_per_room',
     module: 'build_together',
     kind: 'size',
@@ -439,6 +454,48 @@ export const LIMITS: readonly LimitDef[] = [
     ceiling: 204_800,
     levels: ALL_LEVELS,
     source: 'apps/files MAX_BYTES'
+  },
+  {
+    // MOD-g4az: "Most learners" when a session is scheduled; replaces live_settings.max_learners.
+    id: 'live_sessions.people_per_session',
+    module: 'live_sessions',
+    kind: 'size',
+    unit: 'people',
+    per: 'organisation',
+    direction: 'max',
+    default: 50,
+    floor: 1,
+    ceiling: 200,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'live_schedule, was live_settings.max_learners (0236)'
+  },
+  {
+    // MOD-g4ba: sessions of one organisation running at the same time (not cancelled or ended).
+    id: 'live_sessions.sessions_at_once',
+    module: 'live_sessions',
+    kind: 'at_once',
+    unit: 'count',
+    per: 'organisation',
+    direction: 'max',
+    default: 1000,
+    floor: 1,
+    ceiling: 1000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'live_schedule (0417)'
+  },
+  {
+    // MOD-g4bb: the session's length when it is scheduled (15 to 180 minutes today).
+    id: 'live_sessions.session_minutes',
+    module: 'live_sessions',
+    kind: 'size',
+    unit: 'minutes',
+    per: 'organisation',
+    direction: 'max',
+    default: 180,
+    floor: 15,
+    ceiling: 180,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'live_sessions.duration_minutes (0236)'
   },
   {
     id: 'electronics_lab.volts',

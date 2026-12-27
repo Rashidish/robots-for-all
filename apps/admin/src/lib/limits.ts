@@ -44,6 +44,8 @@ export const LIMIT_HELP: Record<string, string> = {
     'The most teams one event may take in its registration (2 to 500; MOD-g4au). Events already set keep their number until the organiser saves the settings again.',
   'competitions.events_at_once':
     'The most competitions and events one organisation may have open at once (1 to 1 000; MOD-g4ax). Past it, opening one more is refused until one ends or is cancelled; events already open stay open. Official events are not counted.',
+  'community_projects.shares_per_week':
+    'New projects one maker may share to the community library in 7 days (0 to 50; MOD-g4ay), read for the organisation the share is credited to. A re-share after changes were asked for is never counted. Past it, the share is refused in plain words; projects already shared stay.',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
   'build_together.room_minutes':
@@ -53,6 +55,12 @@ export const LIMIT_HELP: Record<string, string> = {
   'build_together_voice.child_minutes_day':
     'How many minutes one child may talk by voice in Build together in a day (safety; children’s voice is behind its legal switch).',
   'submissions.file_bytes': 'The size of one handed-in file (fixed for now).',
+  'live_sessions.people_per_session':
+    "The most learners one live help session may take (1 to 200; MOD-g4az), for the class's school or club or the organisation the session is for; public sessions read the platform's value. Past it, scheduling is refused in plain words; sessions already scheduled keep their size.",
+  'live_sessions.sessions_at_once':
+    "The most live help sessions one organisation may run at the same time (1 to 1 000; MOD-g4ba): sessions overlapping the new one's time, not cancelled or ended. Past it, scheduling is refused; sessions already booked stay. Public sessions are not counted; the live server's capacity (Capacity) still covers every session.",
+  'live_sessions.session_minutes':
+    'The longest a live help session may be, in minutes (15 to 180; MOD-g4bb). Past it, scheduling is refused; sessions already scheduled keep their length.',
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
 };
@@ -265,6 +273,11 @@ export const ENFORCED: Record<
     file: 'packages/db/migrations/0519_events_at_once_limit.sql',
     find: /public\.module_limit_value\('competitions\.events_at_once', p_org\)/
   },
+  'community_projects.shares_per_week': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0522_library_shares_week_limit.sql',
+    find: /public\.module_limit_value\('community_projects\.shares_per_week', p_org\)/
+  },
   'build_together.people_per_room': {
     levels: ['platform', 'kind', 'organisation', 'unit'],
     file: 'packages/db/migrations/0189_messaging_and_room_limits.sql',
@@ -294,6 +307,21 @@ export const ENFORCED: Record<
     levels: [],
     file: 'apps/files/src/handler.ts',
     find: /export const MAX_BYTES = 204_800;/
+  },
+  'live_sessions.people_per_session': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0529_live_session_limits.sql',
+    find: /public\.module_limit_value\('live_sessions\.people_per_session', p_org\)/
+  },
+  'live_sessions.sessions_at_once': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0529_live_session_limits.sql',
+    find: /public\.module_limit_value\('live_sessions\.sessions_at_once', p_org\)/
+  },
+  'live_sessions.session_minutes': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0529_live_session_limits.sql',
+    find: /public\.module_limit_value\('live_sessions\.session_minutes', p_org\)/
   },
   'electronics_lab.volts': {
     levels: [],
