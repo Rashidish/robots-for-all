@@ -5,6 +5,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { WITHOUT_SEED } from './test-db';
 
 const here = import.meta.dirname;
 const stub = readFileSync(join(here, '../test-support/supabase-stub.sql'), 'utf8');
@@ -67,6 +68,7 @@ beforeEach(async () => {
   db = new PGlite();
   await db.exec(stub);
   for (const m of migrations) await db.exec(m);
+  await db.exec(WITHOUT_SEED);
   for (const [id, email] of [
     [ROOT, 'root@example.org'],
     [OWNER, 'owner@example.org'],
