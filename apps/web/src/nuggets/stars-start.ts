@@ -2,6 +2,7 @@
 // Nothing is locked: every Nugget opens whatever its stars (NG-5).
 import { chapterDone, nextLevel } from './chapters';
 import { goalsReached, readResults, starsOf } from './progress';
+import { weeklyNugget } from './replay';
 
 function store(): Storage | null {
   try {
@@ -69,5 +70,21 @@ if (badge && path) {
     badge.dataset['earned'] = 'true';
     badge.querySelector('[data-badge-todo]')?.setAttribute('hidden', '');
     badge.querySelector('[data-badge-earned]')?.removeAttribute('hidden');
+  }
+}
+
+// The weekly Nugget (NG-16): the same one on every phone this week, worked out here so it works
+// offline and turns over on Monday without a new build.
+const weekly = document.querySelector<HTMLElement>('[data-weekly]');
+if (weekly) {
+  const items = [...weekly.querySelectorAll<HTMLElement>('[data-weekly-id]')];
+  const pick = weeklyNugget(
+    items.map((el) => el.dataset['weeklyId'] ?? ''),
+    Date.now()
+  );
+  const chosen = items.find((el) => el.dataset['weeklyId'] === pick);
+  if (chosen) {
+    chosen.removeAttribute('hidden');
+    weekly.removeAttribute('hidden');
   }
 }

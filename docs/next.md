@@ -1480,12 +1480,12 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ### Nuggets and the coding adventure (spec `docs/specs/nuggets.md` v0.1, approved in principle 2026-12-26)
 
 - [x] **NG-a: Nugget format and player** (NG-1 to NG-5; Lane D): `content/nuggets/<id>/nugget.json` checked at build, offline player, stars for children and ticks for adults, Bona's fixed tip, Ask Bona through the existing helper rules, never a gate. (2026-12-26, #892)
-- [ ] **NG-b: chapter map and the Grades 3–4 chapter** (NG-10, NG-11, NG-20, NG-21; Lane D): about 15 levels, placeholder art until RaF Marketing's Mpho and Bona arrive.
+- [x] **NG-b: chapter map and the Grades 3–4 chapter** (NG-10, NG-11, NG-20, NG-21; Lane D): about 15 levels, placeholder art until RaF Marketing's Mpho and Bona arrive. (2026-12-27, #908)
   - [x] **NG-b1: chapters, the chapter map and the first seven waterhole levels** (2026-12-27, #897): `content/nuggets/chapters/<id>.json` checked at build, `/nuggets/adventure/<id>/` (numbered stops, *Next*, the *Build it* bonus, never locked), *The waterhole* with seven levels and their worlds (in review), each solved by a reference program in a test.
-  - [ ] **NG-b2: the rest of the waterhole and its badge** (NG-10, NG-11): about eight more levels to reach about 15, and the chapter badge.
+  - [x] **NG-b2: the rest of the waterhole and its badge** (NG-10, NG-11): about eight more levels to reach about 15, and the chapter badge. (2026-12-27, #908)
     - [x] **NG-b2a: eight more levels** (2026-12-27, #902): stepping stones, back into the shade, the S-bend, U-turn at the river, the big square, up the stairs, around the pond and *To the waterhole!* (15 in all), each with a world and a wider map (in review), solved by a reference program on both maps within its short star.
     - [x] **NG-b2b: the chapter badge** (NG-10): a badge for finishing *The waterhole* (a badge rule for a chapter's levels, a picture without words). (2026-12-27, #908)
-- [ ] **NG-c: Grades 5–6 and 7–9 chapters** (NG-11 to NG-13, NG-15; Lane D): typed Python, fix-it levels, error tips from a reviewed list.
+- [x] **NG-c: Grades 5–6 and 7–9 chapters** (NG-11 to NG-13, NG-15; Lane D): typed Python, fix-it levels, error tips from a reviewed list. (2026-12-27, #925)
   - [x] **NG-c1: the reserve, the first six Grades 5–6 levels** (NG-11, NG-12, NG-15): whiskers, line sensors, `if … else` inside `forever`, a variable, a fix-it level; each level's reference program checked on the simulator firmware in CI. (2026-12-27, #913)
   - [x] **NG-c2: the rest of the reserve and its badge** (NG-11): about nine more levels to reach about 15, a boss level on three maps, the chapter badge. (2026-12-27, #921)
   - [x] **NG-c3: the night patrol, Grades 7–9** (NG-11, NG-12): typed Python first with *Show blocks*, functions, lists, `while`, `if/elif/else`, events, fix-it levels, a boss level on three maps; reference programs in typed Python on the firmware. (2026-12-27, #925)
@@ -1494,6 +1494,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **NG-e: wall of fame, class and club boards** (NG-31 to NG-39 without national boards; Lane D): checked nicknames, the parent's switch, small-board rule, `nuggets_wall` module and switch.
 - [ ] ⏸ **NG-f: national boards with children** (NG-30; waits for the lawyer's sign-off on `nuggets_national_wall`, lawyer review §3.21): server rerun of scores.
 - [ ] **NG-g: Advanced chapter, replay, weekly Nugget, team levels** (NG-14, NG-16, NG-17; Lane D).
+  - [x] **NG-g1: replay** (NG-16): this week's Nugget, the same for everyone in the country, on `/nuggets/`; timed mode with the best time on the phone. (2026-12-27, #929)
+  - [ ] **NG-g2: the Advanced chapter** (NG-14): pathfinding on an unseen map, sorting and efficiency, an AI Lab tie-in behind its switches, the same program on a real board as a bonus.
+  - [ ] **NG-g3: team levels** (NG-17): levels marked for two in Build together (driver and navigator), with its voice and consent rules.
 - [ ] **NG-h: Nugget builder and community levels** (NG-7, NG-18; Lane C).
 - [ ] **NG-i: Nuggets in the other tools** (NG-1, NG-8; Lane D).
 - [ ] **NG-j: Junior chapter** (NG-19; after the Junior tab).

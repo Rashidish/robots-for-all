@@ -34,6 +34,7 @@
     type NuggetLink,
     type NuggetResult
   } from '../nuggets/progress';
+  import { readTimes, recordTime, timeWords } from '../nuggets/replay';
   import { onMount, tick } from 'svelte';
   import type { ToolHelp } from '../guides/page';
   import * as Blockly from 'blockly/core';
@@ -137,6 +138,20 @@
   /** The MicroPython error the last run stopped on (PY-4), for Bona's tip (NG-13). */
   let runProblem = $state<PyProblem | null>(null);
   let shownWorld = $state('');
+  /** Timed mode (NG-16): when the clock started, the last time and the best on this phone. */
+  let clockStart = $state<number | null>(null);
+  let clockTime = $state<number | null>(null);
+  let clockBest = $state<number | null>(null);
+  function startClock() {
+    clockStart = Date.now();
+    clockTime = null;
+  }
+  function timeSaid(ms: number): string {
+    const w = timeWords(ms);
+    return w.minutes > 0
+      ? t('code_nugget_minutes').replace('{m}', String(w.minutes)).replace('{s}', w.seconds)
+      : t('code_nugget_seconds').replace('{s}', w.seconds);
+  }
   function onCheckEvent(event: CheckEvent | { kind: 'start' }) {
     if (event.kind === 'start') {
       ticked = [];
@@ -157,6 +172,12 @@
       { world, works, size: programSize() },
       nugget
     );
+    // The clock stops once the program works on the Nugget's own map (NG-16).
+    if (own && works && clockStart !== null) {
+      clockTime = Date.now() - clockStart;
+      clockStart = null;
+      clockBest = recordTime(storage() ?? null, nugget.id, clockTime);
+    }
   }
   /** Blocks in the program, or lines of typed Python (the short goal, NG-3). */
   function programSize(): number {
@@ -692,6 +713,9 @@
     ticked = [];
     nugget = null;
     nuggetResult = null;
+    clockStart = null;
+    clockTime = null;
+    clockBest = null;
     if (pythonText !== undefined) {
       mode = 'python';
       typed = pythonText;
@@ -1377,6 +1401,7 @@
           maps: [],
           best: null
         };
+        clockBest = readTimes(storage() ?? null)[found.id] ?? null;
       }
       status = '';
     } catch {
@@ -1751,6 +1776,29 @@
               {nuggetResult.maps.includes(w) ? ' ✓' : ''}
             </button>
           {/each}
+        </div>
+        <div class="nugget-clock" data-testid="nugget-clock">
+          <p>{t('code_nugget_clock_intro')}</p>
+          <button
+            type="button"
+            class="secondary"
+            onclick={startClock}
+            data-testid="nugget-clock-start"
+          >
+            {t('code_nugget_clock')}
+          </button>
+          <p role="status">
+            {#if clockStart !== null}
+              {t('code_nugget_clock_running')}
+            {:else if clockTime !== null}
+              {t('code_nugget_clock_time').replace('{t}', timeSaid(clockTime))}
+            {/if}
+          </p>
+          {#if clockBest !== null}
+            <p data-testid="nugget-clock-best">
+              {t('code_nugget_clock_best').replace('{t}', timeSaid(clockBest))}
+            </p>
+          {/if}
         </div>
         <p>
           <a href={`${langPrefix}/nuggets/${nugget.id}/`}>{t('code_nugget_back')}</a>
