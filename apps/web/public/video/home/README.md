@@ -15,3 +15,5 @@ Cut from the owner's reel (720 × 440, 30 fps, 65 s) on 2026-12-27: seven silent
 The tool's gold label is already in each video (top left); the text alternatives come from i18n (LP-6).
 
 **Owner decision (2026-12-27):** step 7 keeps the event leaderboard (made-up team names, no learners) as filmed; it is the event's big screen, not a ranking of the site's learners, so the page's "no ranking of learners" rule (`docs/design/landing-page.md` §4) does not apply to it.
+
+**Owner decision (2026-12-27):** only the card's text label shows. The player (LP-b) hides the label filmed into the top-left of each loop and poster (crop the top 40 px of the 440 px frame with `object-fit: cover` and `object-position: bottom`, or re-encode cropped), so the gold label is never shown twice.
