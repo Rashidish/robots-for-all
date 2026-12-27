@@ -72,6 +72,11 @@ export const nuggetSchema = z
     band: z.enum(BANDS),
     /** A team level (NG-17): made for two, a driver and a navigator, in Build together. */
     team: z.boolean().default(false),
+    /**
+     * The map given in the program (NG-14): every world is a maze, and the starting program's
+     * `MAZE = []` line is filled with the maze shown before each run (given-map.ts).
+     */
+    given_map: z.boolean().default(false),
     /** CAPS codes where they fit, read with the band's grades (none for adults and teachers). */
     caps: z.array(z.string()).default([]),
     status: z.enum(['draft', 'in_review', 'published']),
@@ -90,12 +95,12 @@ export const nuggetKey = (id: string, word: 'title' | 'goal' | 'tip'): string =>
 
 export interface NuggetKnown {
   folder: string;
-  /** Every world: whether it's published. */
-  worlds: ReadonlyMap<string, { published: boolean }>;
+  /** Every world: whether it's published, and whether it's a maze course. */
+  worlds: ReadonlyMap<string, { published: boolean; maze?: boolean }>;
   /** The English words (content/i18n/en.json). */
   words: Readonly<Record<string, string>>;
-  /** Whether the folder has start.rfa.json, and its problem if it doesn't open. */
-  start: { present: boolean; problem?: string };
+  /** Whether the folder has start.rfa.json, its problem if it doesn't open, its typed Python. */
+  start: { present: boolean; problem?: string; code?: string };
   /** CAPS problems for these codes in these grades (packages/settings capsProblems). */
   caps: (codes: readonly string[], grades: readonly number[]) => string[];
 }
@@ -125,6 +130,13 @@ export function nuggetProblems(raw: unknown, known: NuggetKnown): string[] {
   if (n.start === null && known.start.present)
     problems.push(`${at}: start.rfa.json is in the folder but start is null`);
   if (known.start.problem) problems.push(`${at}: start.rfa.json: ${known.start.problem}`);
+  if (n.given_map) {
+    for (const id of all)
+      if (known.worlds.get(id) && !known.worlds.get(id)?.maze)
+        problems.push(`${at}: given_map needs maze worlds ("${id}" isn't a maze course)`);
+    if (!known.start.code || !/^MAZE[ \t]*=/m.test(known.start.code))
+      problems.push(`${at}: given_map needs a starting program in Python with a "MAZE = []" line`);
+  }
   const grades = BAND_GRADES[n.band];
   if (n.caps.length > 0 && grades.length === 0)
     problems.push(`${at}: only school bands (Grades 3–9) take CAPS codes`);

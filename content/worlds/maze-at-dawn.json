@@ -1,0 +1,18 @@
+{
+  "id": "maze-at-dawn",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_maze_at_dawn_challenge",
+  "maze": {
+    "kind": "walls",
+    "size": 4,
+    "seed": 7
+  },
+  "bump": "whiskers",
+  "timeLimitMs": 120000,
+  "goal": {
+    "reach": "finish"
+  }
+}

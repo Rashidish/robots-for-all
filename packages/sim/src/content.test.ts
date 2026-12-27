@@ -30,6 +30,10 @@ describe('content/worlds', () => {
         'grid-map',
         'line-junction',
         'line-maze',
+        // The pathfinding Nugget (nuggets NG-14): three mazes, the map given in the program.
+        'maze-at-dawn',
+        'maze-at-dusk',
+        'maze-by-moonlight',
         // The Grades 7–9 Nuggets chapter (nuggets NG-c3): the night patrol's worlds and maps.
         'night-box-wide',
         'night-box',

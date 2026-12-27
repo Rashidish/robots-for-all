@@ -455,7 +455,19 @@
     history = [];
     readout = null;
     worldId = id;
+    // A maze course opens at its own maze number and size (a pathfinding Nugget's maps, NG-14);
+    // the learner can still type another number.
+    const own = worlds.find((w) => w.id === id)?.maze;
+    if (own) {
+      mazeNumber = own.seed;
+      mazeSize = own.size;
+    }
     requestAnimationFrame(draw);
+  }
+
+  /** The maze on screen (its number and size), or null when the world isn't a maze course. */
+  export function mazeShown(): { size: number; seed: number } | null {
+    return world?.maze ? { size: world.maze.size, seed: world.maze.seed } : null;
   }
 
   $effect(() => {

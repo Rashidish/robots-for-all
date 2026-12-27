@@ -1,0 +1,22 @@
+{
+  "id": "find-the-way",
+  "tool": "simulator",
+  "world": "maze-at-dawn",
+  "maps": ["maze-at-dusk", "maze-by-moonlight"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 50,
+  "band": "advanced",
+  "given_map": true,
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

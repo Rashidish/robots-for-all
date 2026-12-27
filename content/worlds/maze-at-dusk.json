@@ -1,0 +1,18 @@
+{
+  "id": "maze-at-dusk",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_maze_at_dusk_challenge",
+  "maze": {
+    "kind": "walls",
+    "size": 5,
+    "seed": 12
+  },
+  "bump": "whiskers",
+  "timeLimitMs": 120000,
+  "goal": {
+    "reach": "finish"
+  }
+}

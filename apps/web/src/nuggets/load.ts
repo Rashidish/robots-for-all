@@ -64,22 +64,27 @@ function startOf(folder: string): {
   text?: string;
   problem?: string;
   python?: boolean;
+  code?: string;
 } {
   const text = Object.entries(startFiles).find(([p]) => folderOf(p) === folder)?.[1];
   if (text === undefined) return { present: false };
   try {
-    return { present: true, text, python: fromFile(text).python !== undefined };
+    const code = fromFile(text).python;
+    return { present: true, text, python: code !== undefined, ...(code ? { code } : {}) };
   } catch (e) {
     return { present: true, text, problem: e instanceof Error ? e.message : String(e) };
   }
 }
 
 /** Every world: whether it's published (a published Nugget only uses published worlds). */
-function worlds(): Map<string, { published: boolean }> {
+function worlds(): Map<string, { published: boolean; maze: boolean }> {
   return new Map(
     Object.values(worldFiles).map((spec) => [
       String((spec as { id?: unknown }).id),
-      { published: worldReview(spec).status === 'published' }
+      {
+        published: worldReview(spec).status === 'published',
+        maze: typeof (spec as { maze?: unknown }).maze === 'object'
+      }
     ])
   );
 }
@@ -223,7 +228,13 @@ export function nuggetLink(n: Nugget): string {
     .replace(/\//g, '_')
     .replace(/=+$/, '');
   const ticks = n.band === 'adults' || n.band === 'teachers';
-  const nugget = nuggetParam({ id: n.id, short: n.short, ticks, maps: n.maps });
+  const nugget = nuggetParam({
+    id: n.id,
+    short: n.short,
+    ticks,
+    maps: n.maps,
+    ...(n.given_map ? { givenMap: true } : {})
+  });
   return `/code/#open=${open}&world=${n.world}&checks=${encodeChecks(n.checks)}&nugget=${nugget}`;
 }
 
