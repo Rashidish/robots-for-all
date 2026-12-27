@@ -143,7 +143,7 @@ describe('security reports (RS-31)', () => {
   it('records a critical alert from any sender, keeping nothing of the report', async () => {
     const { message, seen } = mail({
       from: 'Someone <someone@example.com>',
-      to: 'security@alerts.robotsforall.org.za',
+      to: 'security@robotsforall.co.za',
       auth: '',
       subject: 'XSS on /projects/ by Jane Doe +27 82 000 0000'
     });
@@ -161,7 +161,7 @@ describe('security reports (RS-31)', () => {
   it('still sender-checks mail to the alerts address', async () => {
     const { message } = mail({
       from: 'someone@example.com',
-      to: 'alerts@alerts.robotsforall.org.za'
+      to: 'alerts@robotsforall.co.za'
     });
     expect(await receiveAlertEmail(message, {}, () => Promise.resolve())).toBe('refused');
   });

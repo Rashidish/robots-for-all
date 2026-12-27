@@ -148,15 +148,23 @@ describe('a person sends (OB-2, acceptance 1 and 2)', () => {
   });
 
   it('gives each email its own reply address once the reply domain is set', async () => {
-    await setUp('alerts.robotsforall.org.za');
+    await setUp('robotsforall.co.za');
     const id = await add('A note.');
     await send(OWNER, id);
-    expect((await due())[0]?.reply_to).toMatch(
-      /^outbox\+[0-9a-f]{32}@alerts\.robotsforall\.org\.za$/
-    );
-    await expect(
-      t.as(OWNER, `select public.ob_sending_set(true, 'example.org')`)
-    ).rejects.toThrow();
+    expect((await due())[0]?.reply_to).toMatch(/^outbox\+[0-9a-f]{32}@robotsforall\.co\.za$/);
+    // EMAIL-ROUTE (migration 0533): robotsforall.co.za or a subdomain; a subdomain of the main
+    // domain still works, but never the main domain itself (its mail is at the mailbox host).
+    for (const fine of ['replies.robotsforall.co.za', 'mail.robotsforall.org.za'])
+      await t.as(OWNER, `select public.ob_sending_set(true, $1)`, [fine]);
+    for (const wrong of [
+      'example.org',
+      'robotsforall.org.za',
+      'evilrobotsforall.co.za',
+      'robotsforall.co.za.example.org'
+    ])
+      await expect(
+        t.as(OWNER, `select public.ob_sending_set(true, $1)`, [wrong])
+      ).rejects.toThrow();
   });
 
   it('edits and discards only drafts; a discarded one is deleted after 30 days', async () => {
@@ -343,7 +351,7 @@ describe('replies and unmatched mail (OB-5, OB-5b)', () => {
     )[0]?.reply_token ?? '';
 
   it('files a reply against the email it answers, in its thread', async () => {
-    await setUp('alerts.robotsforall.org.za');
+    await setUp('robotsforall.co.za');
     const id = await add('A note.');
     // A draft's token files nothing: it was never sent.
     expect(await reply(await tokenOf(id))).toBe('unmatched');
@@ -366,7 +374,7 @@ describe('replies and unmatched mail (OB-5, OB-5b)', () => {
   });
 
   it('keeps mail that answers nothing as Unmatched, to attach or archive', async () => {
-    await setUp('alerts.robotsforall.org.za');
+    await setUp('robotsforall.co.za');
     const id = await add('A note.');
     await send(OWNER, id);
     expect(await reply('', 'Who are you?')).toBe('unmatched');

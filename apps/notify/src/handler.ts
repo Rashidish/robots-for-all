@@ -3,7 +3,7 @@
 //   Every five minutes (cron): asks the database for queued deliveries (notify_due), sends each by
 //   its channel and reports back (notify_result). The database decides retries and fallback
 //   (PE-12): one more try, then the parent's next channel, then only the in-app inbox.
-//   Email (alerts@alerts.robotsforall.org.za, RS-g4a): Cloudflare's alert emails, checked in
+//   Email (alerts@robotsforall.co.za, RS-g4a): Cloudflare's alert emails, checked in
 //        intake.ts and recorded as telemetry alerts for the owners (intake_alert).
 //   POST /notify/auth/code  Supabase Auth's Send SMS hook (AP-b4a): an adult's one-time code by
 //        WhatsApp, only while the accounts.whatsapp_code switch is on (auth-code.ts).
@@ -392,7 +392,7 @@ export async function sendDistrictMail(env: Env, deps: Deps, now = new Date()): 
 }
 
 /**
- * One email on the alerts subdomain. To a mailbox (funding@, FR-b2b): checked in `inbox.ts` and
+ * One email on robotsforall.co.za (Email Routing, EMAIL-ROUTE). To a mailbox (funding@, FR-b2b): checked in `inbox.ts` and
  * kept with `mail_inbox_receive`. Otherwise an alert email from Cloudflare (RS-g4a): checked and
  * cleaned in `intake.ts`, recorded with `intake_alert`, which turns it into a telemetry alert for
  * the owners.

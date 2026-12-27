@@ -307,11 +307,11 @@ const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') :
 
   <h2>The funding inbox</h2>
   <p>
-    Funder newsletters subscribed with <strong>funding@alerts.robotsforall.org.za</strong> arrive
-    here: each is split into items at its headings and checked like a feed's items when the
-    collectors are read. Only mail from a listed sender is kept, and only when the sender's mail
-    passes DKIM and SPF; the rest is refused unread. A mail's words are cleared once it is read, and
-    anything not read in 30 days is deleted.
+    Funder newsletters subscribed with <strong>funding@robotsforall.co.za</strong> arrive here: each
+    is split into items at its headings and checked like a feed's items when the collectors are
+    read. Only mail from a listed sender is kept, and only when the sender's mail passes DKIM and
+    SPF; the rest is refused unread. A mail's words are cleared once it is read, and anything not
+    read in 30 days is deleted.
   </p>
   <p class="muted">
     {inbox.waiting} waiting{inbox.last && <>; the last arrived {when(inbox.last)}</>}.

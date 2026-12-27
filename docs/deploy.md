@@ -222,6 +222,22 @@ Accounts stay off until the site switch **accounts** is on (back office → Site
 3. Apply the M5 migrations, `0010_teach.sql` onwards, in order (packages/db/README.md).
 4. Update the privacy page for M5 (M5 spec §7.1) before switching **accounts** on.
 5. Give the **Data protection officer** role (back office → People) to whoever confirms deletions (the Information Officer, or someone they name). Only that role sees Privacy → Due for deletion.
+6. **Sign-in emails through our own mailbox** (EMAIL-AUTH, owner 2026-12-27): Supabase's built-in email is
+   for testing and sends only a few emails an hour, too few for sign-in codes. Once the Supabase dashboard is
+   back:
+   - In the mailbox host's cPanel, create the mailbox `noreply@robotsforall.org.za` (or an alias that can
+     send) and note its password.
+   - In Supabase → **Authentication → Emails → SMTP settings**, switch **Enable custom SMTP** on: host
+     `cp58.domains.co.za` (the host's own name, with a valid certificate, as in §11), port `465`, username
+     and sender address `noreply@robotsforall.org.za`, sender name `Robots For All`, and its password.
+     The password lives in Supabase only: never in the repo, a Worker or a message.
+   - In **Authentication → Rate limits**, raise *emails sent per hour* to fit the mailbox's hourly limit
+     (§11 step 2), less what the messaging service sends (`EMAIL_HOURLY_LIMIT`), so the two together stay
+     under the host's limit.
+   - SPF must cover `cp58.domains.co.za` (§11 step 1), or sign-in emails land in spam.
+   - **Test:** sign in on the site with an address of your own; the code should arrive within a minute
+     from *Robots For All <noreply@robotsforall.org.za>*, not in spam (people check B654 in
+     `docs/test-plan.md`).
 
 `/db/` answers 503 until step 1 is done, so nothing breaks before then.
 
@@ -420,16 +436,28 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    live webhook refuses an unsigned delivery.
 6. **Alert intake (resilience and security RS-g4a, RS-27):** Cloudflare's own notifications reach the
    owners through this Worker, with no mailbox in between.
-   - In Cloudflare, **Email → Email Routing**, enable it for the subdomain `alerts.robotsforall.org.za`
-     only (the main domain's mail stays with Domains.co.za; Cloudflare adds the subdomain's MX and SPF
-     records). Add a **destination address** for the owners' mailbox and verify it.
-   - **Routing rules:** `alerts@alerts.robotsforall.org.za` → *Send to a Worker* → `robots-for-all-notify`.
-     Leave the catch-all on *Drop*.
+   - Email comes in on **`robotsforall.co.za`** (EMAIL-ROUTE, owner 2026-12-27): a redirect-only domain
+     with no mailboxes, already onboarded to Cloudflare **Email → Email Routing** (Cloudflare added its
+     MX and SPF records; the web redirect to `robotsforall.org.za` is unchanged). Email Routing is never
+     switched on for `robotsforall.org.za` itself: its mail stays with Domains.co.za. Add a
+     **destination address** for the owners' mailbox and verify it.
+   - **Routing rules, once `robots-for-all-notify` is deployed** (step 5), each *Send to a Worker* →
+     `robots-for-all-notify`:
+
+     | Address | For |
+     |---|---|
+     | `alerts@robotsforall.co.za` | Cloudflare's alert emails (this step) |
+     | `security@robotsforall.co.za` | the copy of each security report (step 8) |
+     | `funding@robotsforall.co.za` | funder newsletters (step 9) |
+     | `outbox@robotsforall.co.za` | replies to Outbox emails, which go to `outbox+<token>@robotsforall.co.za` (step 13) |
+
+     In Email Routing's **Settings**, switch **subaddressing** on, so `outbox+<token>@` and
+     `funding+<tag>@` reach their rule. Set the **catch-all** to *Drop*: everything else is thrown away.
    - In `apps/notify/wrangler.jsonc` `vars`, set `ALERTS_FORWARD_TO` to that verified address (every
      email is copied there, so a failure still leaves a trace). `ALERT_SENDERS` defaults to
      `notify.cloudflare.com`; add another domain only for a provider whose alerts you also want.
    - In **Notifications**, send every alert you want (Workers errors and limits, DDoS, Pages builds,
-     Access, billing, health checks) to `alerts@alerts.robotsforall.org.za`. Send a test notification:
+     Access, billing, health checks) to `alerts@robotsforall.co.za`. Send a test notification:
      it should appear on the back office's **Capacity** under *Alert emails from Cloudflare* within a minute.
    - The Worker accepts only mail whose DKIM and SPF passed for a listed sender domain (from the
      `Authentication-Results` header Cloudflare's mail servers add). If the test is refused, check that
@@ -460,8 +488,8 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    - Create that mailbox with Domains.co.za (the main domain's mail stays there) and read it, or make it
      an alias of the owners' mailbox. Reply to each report within 5 working days.
    - Optional, so the back office shows that a report is waiting: in the mailbox, forward a copy of
-     every message to `security@alerts.robotsforall.org.za`, and in Email Routing add the rule
-     `security@alerts.robotsforall.org.za` → *Send to a Worker* → `robots-for-all-notify`. The Worker
+     every message to `security@robotsforall.co.za`, and in Email Routing add the rule
+     `security@robotsforall.co.za` → *Send to a Worker* → `robots-for-all-notify`. The Worker
      keeps nothing of the report (no sender, no subject) and records a critical alert, *A security
      problem was reported*, on **Capacity**. It does not forward it again: the report is already in the
      mailbox.
@@ -469,7 +497,7 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
      then (at most 366 days ahead).
 9. **The funding inbox (funders register FR-b2b, FR-13):** funder newsletters for the partners and
    funders register.
-   - In Email Routing add the rule `funding@alerts.robotsforall.org.za` → *Send to a Worker* →
+   - In Email Routing add the rule `funding@robotsforall.co.za` → *Send to a Worker* →
      `robots-for-all-notify`.
    - Subscribe to funders' newsletters with that address directly, not through a mailbox that forwards:
      a forwarded mail fails SPF and is refused.
@@ -513,6 +541,12 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
     - Set its name in `WHATSAPP_FOUNDATION_EXIT_TEMPLATE` in `apps/notify/wrangler.jsonc` and deploy.
       The service checks once a day: the first message at once, reminders at 30, 40 and 50 days while
       nobody has answered, each counted only once Meta accepted it.
+13. **Replies to Outbox emails (outbox OB-5, OB-5b; EMAIL-ROUTE):** once the `outbox@` rule in step 6 is
+    in and subaddressing is on, open the back office's **Outbox → Settings** and set the reply domain to
+    `robotsforall.co.za`. Each email sent from then on has `Reply-To: outbox+<its token>@robotsforall.co.za`,
+    and the reply is filed against it; mail to the bare `outbox@` is *Unmatched*. The setting takes
+    `robotsforall.co.za` or a subdomain of it (or of `robotsforall.org.za`), never `robotsforall.org.za`
+    itself. Left empty, replies go to the sender address (`info@robotsforall.org.za`).
 
 Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between

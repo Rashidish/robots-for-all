@@ -113,7 +113,7 @@ Keep one file per incident in the owner's private records (not in this repositor
 - Cloudflare's and Supabase's logs are kept 90 days (each plan's log retention setting; RS-18).
 - On **Capacity**, set a watermark on *Firewall and bot events in the last hour* (`cloudflare.firewall_events`) from a normal week's figures, so a spike in refused calls alerts (RS-18, RS-b2b). Back-office sign-ins from a new country already alert (critical) with no setting. Failed learner sign-in tries (`security.learner_sign_in_failures`) warn at 100 in an hour and are critical at 300; after a normal school week, tune them on **Capacity** (AP-c3b).
 - The outside watcher runs on the live sessions VPS and has texted once in a test (`docs/watcher.md` §3; RS-29), so an outage of Cloudflare itself reaches the owners.
-- Capacity alerts reach the owners: the email provider is set up in notify, each owner is a first or second contact on **Capacity**, and both scheduled jobs show a recent run there (RS-g3a). As a backup to our own heartbeat, switch on Cloudflare's notifications for Worker errors and failed scheduled runs (Cloudflare → Notifications), sent to `alerts@alerts.robotsforall.org.za` (the alert intake, which copies each to the owners' mailbox; `docs/deploy.md` §11 step 6).
+- Capacity alerts reach the owners: the email provider is set up in notify, each owner is a first or second contact on **Capacity**, and both scheduled jobs show a recent run there (RS-g3a). As a backup to our own heartbeat, switch on Cloudflare's notifications for Worker errors and failed scheduled runs (Cloudflare → Notifications), sent to `alerts@robotsforall.co.za` (the alert intake, which copies each to the owners' mailbox; `docs/deploy.md` §11 step 6).
 
 ## History
 

@@ -29,7 +29,7 @@ function mail(over: { auth?: string; size?: number; raw?: string; to?: string } 
   const raw = over.raw ?? RAW;
   const message = {
     from: 'news@hope.example.org',
-    to: over.to ?? 'funding@alerts.robotsforall.org.za',
+    to: over.to ?? 'funding@robotsforall.co.za',
     headers: new Headers({
       'authentication-results': over.auth ?? PASS,
       subject: 'Our news: see https://hope.example.org/x'
@@ -45,9 +45,9 @@ function mail(over: { auth?: string; size?: number; raw?: string; to?: string } 
 
 describe('mailboxes', () => {
   it('knows funding@, with or without a +tag, and nothing else', () => {
-    expect(mailboxOf('funding@alerts.robotsforall.org.za')).toBe('funding');
-    expect(mailboxOf('<Funding+csi@alerts.robotsforall.org.za>')).toBe('funding');
-    expect(mailboxOf('alerts@alerts.robotsforall.org.za')).toBeNull();
+    expect(mailboxOf('funding@robotsforall.co.za')).toBe('funding');
+    expect(mailboxOf('<Funding+csi@robotsforall.co.za>')).toBe('funding');
+    expect(mailboxOf('alerts@robotsforall.co.za')).toBeNull();
     expect(mailboxOf(undefined)).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 // Alert intake (resilience and security RS-g4a; RS-27, RS-28): Cloudflare's notification emails
-// arrive at alerts@alerts.robotsforall.org.za through Cloudflare Email Routing, which hands them
+// arrive at alerts@robotsforall.co.za through Cloudflare Email Routing, which hands them
 // to this Worker's email handler; no mailbox in between. An email is untrusted data: it is
 // accepted only from a listed sender domain whose DKIM and SPF passed, its body is never read,
 // links are never followed, and only a cleaned subject line is kept. An email we can't classify
