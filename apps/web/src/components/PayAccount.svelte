@@ -123,6 +123,13 @@
         {new Date(state.account.linked_at).toLocaleDateString()}.
         {#if !state.account.keys}{t('account_pay_no_keys')}{/if}
       </p>
+      {#if state.account.provider === 'paystack'}
+        <!-- EV-PAY-f2: Paystack sends its notifications to the address set in the host's dashboard. -->
+        <p>
+          {t('account_pay_paystack_webhook')}
+          <code>{`${location.origin}/shop/webhook/paystack/${orgId}`}</code>
+        </p>
+      {/if}
       {#if !state.account.on}<p class="error">{t('account_pay_provider_off')}</p>{/if}
       <button type="button" disabled={busy} onclick={unlink}>{t('account_pay_remove')}</button>
     {:else}
