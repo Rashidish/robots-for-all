@@ -13,6 +13,15 @@ import { BANDS, nuggetKey, nuggetProblems, nuggetSchema, type Nugget } from './s
 import { isLabFile, labNuggetProblems, labNuggetSchema, type LabNugget } from './lab';
 import { circuitFacts } from '../lab/circuits';
 import {
+  isMachinesFile,
+  machineNuggetHref,
+  machineNuggetProblems,
+  machineNuggetSchema,
+  type ChallengeFact,
+  type MachineNugget
+} from './machines';
+import { topicTryIt, tryItTopics } from '../tryit/load';
+import {
   RESERVED_IDS,
   chapterKey,
   chapterProblems,
@@ -79,10 +88,13 @@ function worlds(): Map<string, { published: boolean }> {
 export function allNuggetProblems(): string[] {
   const known = { worlds: worlds(), words: en as Record<string, string>, caps: capsProblems };
   const circuits = circuitFacts();
+  const challenges = challengeFacts();
   const problems = Object.entries(jsonFiles).flatMap(([file, raw]) =>
     isLabFile(raw)
       ? labNuggetProblems(raw, { ...known, circuits, folder: folderOf(file) })
-      : nuggetProblems(raw, { ...known, folder: folderOf(file), start: startOf(folderOf(file)) })
+      : isMachinesFile(raw)
+        ? machineNuggetProblems(raw, { ...known, challenges, folder: folderOf(file) })
+        : nuggetProblems(raw, { ...known, folder: folderOf(file), start: startOf(folderOf(file)) })
   );
   for (const file of Object.keys(jsonFiles))
     if ((RESERVED_IDS as readonly string[]).includes(folderOf(file)))
@@ -149,7 +161,7 @@ export function getNuggets(): Nugget[] {
   const problems = allNuggetProblems();
   if (problems.length > 0) throw new Error(`Nugget problems:\n- ${problems.join('\n- ')}`);
   loaded = Object.values(jsonFiles)
-    .filter((raw) => !isLabFile(raw))
+    .filter((raw) => !isLabFile(raw) && !isMachinesFile(raw))
     .map((raw) => nuggetSchema.parse(raw))
     .filter((n) => n.status === 'published' || showDrafts)
     .sort(byBandThenTitle);
@@ -214,3 +226,40 @@ export function nuggetLink(n: Nugget): string {
   const nugget = nuggetParam({ id: n.id, short: n.short, ticks, maps: n.maps });
   return `/code/#open=${open}&world=${n.world}&checks=${encodeChecks(n.checks)}&nugget=${nugget}`;
 }
+
+/** Every Try it challenge in the build, with its topic and whether that Try it is published. */
+function challengeFacts(): Map<string, ChallengeFact> {
+  return new Map(
+    tryItTopics(true).flatMap((topic) => {
+      const file = topicTryIt(topic, true);
+      const published = topicTryIt(topic, false) !== null;
+      return (file?.challenges ?? []).map(
+        (c) => [c.id, { topic, published, targets: c.targets, changes: c.changes }] as const
+      );
+    })
+  );
+}
+
+let machinesLoaded: MachineNugget[] | undefined;
+
+/** The Machines Nuggets visible in this build (NG-i2), checked with the others by getNuggets. */
+export function getMachineNuggets(): MachineNugget[] {
+  if (machinesLoaded) return machinesLoaded;
+  getNuggets();
+  machinesLoaded = Object.values(jsonFiles)
+    .filter(isMachinesFile)
+    .map((raw) => machineNuggetSchema.parse(raw))
+    .filter((n) => n.status === 'published' || showDrafts)
+    .sort(byBandThenTitle);
+  return machinesLoaded;
+}
+
+/** A Machines Nugget's challenge, for its link and its words. */
+export function machineChallenge(n: MachineNugget): ChallengeFact {
+  const c = challengeFacts().get(n.challenge);
+  if (!c) throw new Error(`Nugget "${n.id}": challenge "${n.challenge}" not found`);
+  return c;
+}
+
+/** The link that opens a Machines Nugget on its topic page. */
+export const machineLink = (n: MachineNugget): string => machineNuggetHref(n, machineChallenge(n));

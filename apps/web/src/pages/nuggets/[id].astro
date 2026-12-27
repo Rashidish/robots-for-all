@@ -4,14 +4,24 @@
 // the button that opens it in the code editor. Nothing is locked (NG-5). Ask Bona (NG-4) opens the
 // AI helper only where it is already allowed: adults' Nuggets, from the helper's own home switch;
 // a child's Nugget page is not a lesson page, so it has no helper. A lab Nugget (NG-i1) has the
-// electronics lab on the page itself, opened with its starting circuit and the circuit's goal.
+// electronics lab on the page itself, opened with its starting circuit and the circuit's goal; a
+// Machines Nugget (NG-i2) opens its topic's Try it with the challenge's target set.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
 import '../../styles/components.css';
 import { localHref, m } from '../../i18n';
 import { featureOn, nuggetsShown } from '../../site';
 import LabEmbed from '../../components/LabEmbed.astro';
-import { getLabNuggets, getNuggets, nuggetLink, nuggetWord } from '../../nuggets/load';
+import {
+  getLabNuggets,
+  getMachineNuggets,
+  getNuggets,
+  machineChallenge,
+  machineLink,
+  nuggetLink,
+  nuggetWord
+} from '../../nuggets/load';
+import type { MachineNugget } from '../../nuggets/machines';
 import { bandName, usesTicks } from '../../nuggets/words';
 import type { Nugget } from '../../nuggets/schema';
 import { LAB_OWN, LAB_TIDY, type LabNugget } from '../../nuggets/lab';
@@ -21,14 +31,19 @@ export function getStaticPaths() {
   if (!nuggetsShown()) return [];
   return [
     ...getNuggets().map((nugget) => ({ params: { id: nugget.id }, props: { nugget } })),
-    ...getLabNuggets().map((lab) => ({ params: { id: lab.id }, props: { lab } }))
+    ...getLabNuggets().map((lab) => ({ params: { id: lab.id }, props: { lab } })),
+    ...getMachineNuggets().map((machine) => ({ params: { id: machine.id }, props: { machine } }))
   ];
 }
 
-type Props = { nugget: Nugget; lab?: undefined } | { lab: LabNugget; nugget?: undefined };
+type Props =
+  | { nugget: Nugget; lab?: undefined; machine?: undefined }
+  | { lab: LabNugget; nugget?: undefined; machine?: undefined }
+  | { machine: MachineNugget; nugget?: undefined; lab?: undefined };
 
 const props = Astro.props;
-const nugget = props.nugget ?? props.lab;
+const nugget = props.nugget ?? props.lab ?? props.machine;
+const machine = props.machine ?? null;
 const lab = props.lab ?? null;
 const circuit = lab ? startingCircuit(lab.circuit, __RFA_SHOW_DRAFTS__) : null;
 const circuitGoal = lab ? startingGoal(lab.circuit, __RFA_SHOW_DRAFTS__) : null;
@@ -40,16 +55,24 @@ const ticks = usesTicks(nugget.band);
 // A team level (NG-17) opens straight into Build together where it is on (accounts, as in the
 // editor); the room's own rules for roles, voice and consent apply there.
 const together = nugget.team && (featureOn('accounts') || __RFA_SHOW_DRAFTS__);
-const startHref = props.nugget ? localHref(nuggetLink(props.nugget)) : '';
+const startHref = props.nugget
+  ? localHref(nuggetLink(props.nugget))
+  : machine
+    ? localHref(machineLink(machine))
+    : '';
+// The three goals in words: the simulator's, the lab's (NG-i1) or the Try it's stars (NG-i2).
+const shortWords = props.nugget
+  ? m.nuggets_short({ n: String(props.nugget.short) })
+  : props.lab
+    ? m.nuggets_short_wires({ n: String(props.lab.short) })
+    : m.nuggets_changes({ n: String(machine ? machineChallenge(machine).changes : 0) });
 const goals = [
   { id: 'works', words: m.nuggets_works() },
+  { id: 'short', words: shortWords },
   {
-    id: 'short',
-    words: lab
-      ? m.nuggets_short_wires({ n: String(nugget.short) })
-      : m.nuggets_short({ n: String(nugget.short) })
-  },
-  { id: 'everyMap', words: lab ? m.nuggets_tidy() : m.nuggets_every_map() }
+    id: 'everyMap',
+    words: lab ? m.nuggets_tidy() : machine ? m.nuggets_predicted() : m.nuggets_every_map()
+  }
 ];
 ---
 
@@ -64,6 +87,7 @@ const goals = [
     data-world={world}
     data-maps={maps.join(' ')}
     data-lab-short={lab ? String(lab.short) : undefined}
+    data-tryit={machine ? machine.challenge : undefined}
   >
     <h2>{m.nuggets_goal()}</h2>
     <p data-testid="nugget-goal">{nuggetWord(nugget.id, 'goal')}</p>
@@ -105,9 +129,9 @@ const goals = [
     {!lab && (
       <p class="starts">
         <a class="button" href={startHref} data-testid="nugget-start">
-          {m.nuggets_start()}
+          {machine ? m.nuggets_start_machines() : m.nuggets_start()}
         </a>
-        {together && (
+        {together && !machine && (
           <a
             class="button secondary"
             href={startHref.replace('/code/#', '/code/?together#')}

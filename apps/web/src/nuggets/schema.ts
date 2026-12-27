@@ -138,3 +138,30 @@ export function nuggetProblems(raw: unknown, known: NuggetKnown): string[] {
   }
   return problems;
 }
+
+/**
+ * The checks every kind of Nugget shares (NG-1): the id is its folder, a published one is
+ * reviewed, CAPS codes fit the band's grades, and its three words exist (the tip short enough).
+ */
+export function sharedProblems(
+  n: { id: string; status: string; reviewed_by: string | null; band: Band; caps: string[] },
+  known: Pick<NuggetKnown, 'folder' | 'words' | 'caps'>
+): string[] {
+  const at = `nugget "${known.folder}"`;
+  const problems: string[] = [];
+  if (n.id !== known.folder) problems.push(`${at}: id "${n.id}" must match the folder name`);
+  if (n.status === 'published' && n.reviewed_by === null)
+    problems.push(`${at}: a published Nugget needs reviewed_by (a person must review it first)`);
+  const grades = BAND_GRADES[n.band];
+  if (n.caps.length > 0 && grades.length === 0)
+    problems.push(`${at}: only school bands (Grades 3–9) take CAPS codes`);
+  else for (const p of known.caps(n.caps, grades)) problems.push(`${at}: caps: ${p}`);
+  for (const word of ['title', 'goal', 'tip'] as const) {
+    const key = nuggetKey(n.id, word);
+    const text = known.words[key];
+    if (text === undefined) problems.push(`${at}: add "${key}" to content/i18n/en.json`);
+    else if (word === 'tip' && text.length > TIP_MAX)
+      problems.push(`${at}: Bona's tip is ${text.length} characters, at most ${TIP_MAX}`);
+  }
+  return problems;
+}

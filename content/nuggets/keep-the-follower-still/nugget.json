@@ -1,0 +1,11 @@
+{
+  "id": "keep-the-follower-still",
+  "tool": "machines",
+  "topic": "cam",
+  "challenge": "still_follower",
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

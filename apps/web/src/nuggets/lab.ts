@@ -6,7 +6,7 @@
 // nothing left out, nothing the wrong way round). Results are kept on the phone with the other
 // Nuggets' (progress.ts), the tidy goal in the place of "every map".
 import { z } from 'astro/zod';
-import { BANDS, BAND_GRADES, NUGGET_ID, TIP_MAX, nuggetKey, type NuggetKnown } from './schema';
+import { BANDS, NUGGET_ID, sharedProblems, type NuggetKnown } from './schema';
 import { EMPTY, NUGGETS_KEY, readResults, type NuggetResult } from './progress';
 
 export const labNuggetSchema = z
@@ -46,9 +46,6 @@ export function labNuggetProblems(raw: unknown, known: LabNuggetKnown): string[]
     return parsed.error.issues.map((i) => `${at}: ${i.path.join('.')}: ${i.message}`);
   const n = parsed.data;
   const problems: string[] = [];
-  if (n.id !== known.folder) problems.push(`${at}: id "${n.id}" must match the folder name`);
-  if (n.status === 'published' && n.reviewed_by === null)
-    problems.push(`${at}: a published Nugget needs reviewed_by (a person must review it first)`);
   const circuit = known.circuits.get(n.circuit);
   if (!circuit) problems.push(`${at}: circuit "${n.circuit}" not found in content/circuits`);
   else {
@@ -59,17 +56,7 @@ export function labNuggetProblems(raw: unknown, known: LabNuggetKnown): string[]
         `${at}: a published Nugget can only use published circuits ("${n.circuit}" is not)`
       );
   }
-  const grades = BAND_GRADES[n.band];
-  if (n.caps.length > 0 && grades.length === 0)
-    problems.push(`${at}: only school bands (Grades 3–9) take CAPS codes`);
-  else for (const p of known.caps(n.caps, grades)) problems.push(`${at}: caps: ${p}`);
-  for (const word of ['title', 'goal', 'tip'] as const) {
-    const key = nuggetKey(n.id, word);
-    const text = known.words[key];
-    if (text === undefined) problems.push(`${at}: add "${key}" to content/i18n/en.json`);
-    else if (word === 'tip' && text.length > TIP_MAX)
-      problems.push(`${at}: Bona's tip is ${text.length} characters, at most ${TIP_MAX}`);
-  }
+  problems.push(...sharedProblems(n, known));
   return problems;
 }
 
