@@ -38,6 +38,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | p1-idler-01 Idler gears: same way round (A5 on both board guides: the gears mesh without slipping with the small and the big idler) | | | | | | |
 | p1-rack-01 Rack and pinion slider (also: one turn moves the rack about 108 mm; the axle hole in the base keeps the pinion meshed) | | | | | | |
 | p1-ringgear-01 Ring gear: rolling inside (also: the inside teeth can be cut cleanly with scissors; the small gear rolls all the way round without jamming; two sheets) | | | | | | |
+| p1-car-01 Starter car base (landing page LP-11; needed before LP-g. Also: the base and wheels print true scale on two sheets; the wheels turn freely in the 12 mm slots; the car rolls straight; **a micro servo lying on its side fits each 23 × 23 mm cutout with its shaft reaching the wheel slot**, else adjust the template) | | | | | | |
 | j-robot-01 What is a robot? (Junior, Grade R: **A2 = a teach test** with a class, using only the printed lesson, arrow cards and mission sheet; A4 = the CAPS codes match docs/caps-foundation-codes.md; no template, so A5 n/a) | | | | | n/a | |
 | j-tap-01 Tap it and it moves (as above, Grade R; also: the screen part stays short) | | | | | n/a | |
 | j-helpers-01 Robots that help us (as above, Grade 1) | | | | | n/a | |

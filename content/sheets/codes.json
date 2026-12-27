@@ -32,6 +32,39 @@
       "I can measure the lift of a cam in millimetres"
     ]
   },
+  "p1-car-01-c061ae": {
+    "lesson": "p1-car-01",
+    "lang": "en",
+    "title": "Starter car base",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 8
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can check that my template printed at true scale",
+      "I can name the base, the axle, the bushings and the skid",
+      "I can make my car roll in a straight line and say what I changed",
+      "I can point to where the motors will go later"
+    ]
+  },
   "p1-crank-01-81feed": {
     "lesson": "p1-crank-01",
     "lang": "en",
