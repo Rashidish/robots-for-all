@@ -56,11 +56,11 @@ export const LIMIT_HELP: Record<string, string> = {
     'How many minutes one child may talk by voice in Build together in a day (safety; children’s voice is behind its legal switch).',
   'submissions.file_bytes': 'The size of one handed-in file (fixed for now).',
   'live_sessions.people_per_session':
-    "The most learners one live help session may take (1 to 200; MOD-g4ay), for the class's school or club or the organisation the session is for; public sessions read the platform's value. Past it, scheduling is refused in plain words; sessions already scheduled keep their size.",
+    "The most learners one live help session may take (1 to 200; MOD-g4az), for the class's school or club or the organisation the session is for; public sessions read the platform's value. Past it, scheduling is refused in plain words; sessions already scheduled keep their size.",
   'live_sessions.sessions_at_once':
-    "The most live help sessions one organisation may run at the same time (1 to 1 000; MOD-g4az): sessions overlapping the new one's time, not cancelled or ended. Past it, scheduling is refused; sessions already booked stay. Public sessions are not counted; the live server's capacity (Capacity) still covers every session.",
+    "The most live help sessions one organisation may run at the same time (1 to 1 000; MOD-g4ba): sessions overlapping the new one's time, not cancelled or ended. Past it, scheduling is refused; sessions already booked stay. Public sessions are not counted; the live server's capacity (Capacity) still covers every session.",
   'live_sessions.session_minutes':
-    'The longest a live help session may be, in minutes (15 to 180; MOD-g4ba). Past it, scheduling is refused; sessions already scheduled keep their length.',
+    'The longest a live help session may be, in minutes (15 to 180; MOD-g4bb). Past it, scheduling is refused; sessions already scheduled keep their length.',
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
 };

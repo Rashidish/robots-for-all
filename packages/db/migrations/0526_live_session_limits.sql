@@ -1,4 +1,4 @@
--- Modules MOD-g4ay, MOD-g4az, MOD-g4ba (docs/specs/modules.md §5.8, Live help sessions): people
+-- Modules MOD-g4az, MOD-g4ba, MOD-g4bb (docs/specs/modules.md §5.8, Live help sessions): people
 -- per session, sessions at once and session length. A host scheduling a live help session could
 -- book up to the platform's live_settings.max_learners (50, set nowhere else), any number of
 -- sessions at the same time, and 15 to 180 minutes. They are now limits in the register, set from
@@ -29,7 +29,7 @@ insert into public.module_limits (id, module, sub, kind, unit, per, win, directi
      null, 'max', 180, 15, 180, false, array['platform', 'kind', 'organisation'],
      'live_sessions.duration_minutes (0236)');
 
-/** The most learners one session may take here (MOD-g4ay). */
+/** The most learners one session may take here (MOD-g4az). */
 create function public.live_people_limit(p_org uuid) returns int
 language sql stable security definer
 set search_path = ''
@@ -38,7 +38,7 @@ as $$
     public.module_limit_value('live_sessions.people_per_session', p_org)))::int
 $$;
 
-/** The most sessions this organisation may run at the same time (MOD-g4az). */
+/** The most sessions this organisation may run at the same time (MOD-g4ba). */
 create function public.live_at_once_limit(p_org uuid) returns int
 language sql stable security definer
 set search_path = ''
@@ -47,7 +47,7 @@ as $$
     public.module_limit_value('live_sessions.sessions_at_once', p_org)))::int
 $$;
 
-/** The longest a session may be here, in minutes (MOD-g4ba). */
+/** The longest a session may be here, in minutes (MOD-g4bb). */
 create function public.live_minutes_limit(p_org uuid) returns int
 language sql stable security definer
 set search_path = ''
@@ -63,7 +63,7 @@ grant execute on function public.live_people_limit(uuid), public.live_at_once_li
 
 /**
  * A host schedules a session (FR-1), refused when the live server would be full (RS-6) or past
- * the organisation's limits (MOD-g4ay, MOD-g4az, MOD-g4ba).
+ * the organisation's limits (MOD-g4az, MOD-g4ba, MOD-g4bb).
  */
 create or replace function public.live_schedule(p_title text, p_lessons text[], p_grade int,
   p_starts_at timestamptz, p_duration int, p_max int, p_audience text, p_class uuid,
@@ -94,13 +94,13 @@ begin
   if p_starts_at < now() - interval '5 minutes' then
     raise exception 'live sessions: the start is in the past';
   end if;
-  -- Session length (MOD-g4ba): the value in use for the session's organisation.
+  -- Session length (MOD-g4bb): the value in use for the session's organisation.
   v_most := public.live_minutes_limit(v_org);
   if p_duration > v_most then
     raise exception 'live sessions: sessions here are at most % minutes', v_most
       using errcode = '22023';
   end if;
-  -- People per session (MOD-g4ay): refused in plain words, never quietly cut.
+  -- People per session (MOD-g4az): refused in plain words, never quietly cut.
   v_most := public.live_people_limit(v_org);
   if p_max > v_most then
     raise exception 'live sessions: at most % learners in one session here', v_most
@@ -116,7 +116,7 @@ begin
        p_starts_at + make_interval(mins => p_duration)) + v_max > v_quota then
     raise exception 'live sessions: the live server is full at that time';
   end if;
-  -- Sessions at once (MOD-g4az): the organisation's sessions overlapping this one's time.
+  -- Sessions at once (MOD-g4ba): the organisation's sessions overlapping this one's time.
   if v_org is not null then
     v_most := public.live_at_once_limit(v_org);
     select count(*) into v_open

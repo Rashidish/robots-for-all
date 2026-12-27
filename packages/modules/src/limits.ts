@@ -456,7 +456,7 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'apps/files MAX_BYTES'
   },
   {
-    // MOD-g4ay: "Most learners" when a session is scheduled; replaces live_settings.max_learners.
+    // MOD-g4az: "Most learners" when a session is scheduled; replaces live_settings.max_learners.
     id: 'live_sessions.people_per_session',
     module: 'live_sessions',
     kind: 'size',
@@ -470,7 +470,7 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'live_schedule, was live_settings.max_learners (0236)'
   },
   {
-    // MOD-g4az: sessions of one organisation running at the same time (not cancelled or ended).
+    // MOD-g4ba: sessions of one organisation running at the same time (not cancelled or ended).
     id: 'live_sessions.sessions_at_once',
     module: 'live_sessions',
     kind: 'at_once',
@@ -484,7 +484,7 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'live_schedule (0417)'
   },
   {
-    // MOD-g4ba: the session's length when it is scheduled (15 to 180 minutes today).
+    // MOD-g4bb: the session's length when it is scheduled (15 to 180 minutes today).
     id: 'live_sessions.session_minutes',
     module: 'live_sessions',
     kind: 'size',
