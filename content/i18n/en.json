@@ -10256,5 +10256,8 @@
   "landing_card_pause": "Pause",
   "landing_card_play": "Play",
   "landing_card_badges": "Badges earned",
-  "landing_card_go_step": "Step {n}: {name}"
+  "landing_card_go_step": "Step {n}: {name}",
+  "landing_featured_title": "Earn badges. Share your build.",
+  "landing_featured_title_accent": "Get featured.",
+  "landing_featured_text": "Featured makers appear in our monthly newsletter, shown by school and team."
 }

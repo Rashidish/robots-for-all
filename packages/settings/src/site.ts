@@ -292,7 +292,11 @@ export const FEATURES = [
   // EV-26, the branding pack), a sub-switch of the competitions module, on, read for the platform,
   // a kind and the organiser by the database. Off, events show as ours: the pack isn't given or
   // set, and certificates print in our design; stored branding stays.
-  'event_branding'
+  'event_branding',
+  // Landing page LP-10 (docs/specs/landing-redesign.md): the home page's featured makers strip,
+  // "shown by school and team", a sub-switch of the community projects module; off until the owner
+  // records the lawyer's answer on lawyer review §3.22. Off, the strip isn't in the page at all.
+  'home_featured_makers'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

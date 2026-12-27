@@ -91,6 +91,7 @@
     "helper_lessons": true,
     "project_ai_publish": true,
     "big_screen": true,
-    "event_branding": true
+    "event_branding": true,
+    "home_featured_makers": false
   }
 }
