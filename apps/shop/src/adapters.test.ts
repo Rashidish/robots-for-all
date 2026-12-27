@@ -20,6 +20,9 @@ function provider(answer: (url: string, init?: RequestInit) => Response) {
   return { calls, fetch: f };
 }
 
+// MD5 is the signature PayFast's protocol requires (its notifications are also confirmed by
+// PayFast's validate call). Our md5 is checked against Node's here, on text with nothing secret;
+// the signature tests below then use it.
 describe('md5', () => {
   it('matches the known answers and Node for long and non-ASCII text', () => {
     expect(md5('')).toBe('d41d8cd98f00b204e9800998ecf8427e');
@@ -74,9 +77,7 @@ describe('PayFast', () => {
     expect(url.searchParams.has('name_first')).toBe(false);
     // The signature is MD5 of the fields before it, then the passphrase.
     const signed = (page.url.split('?')[1] ?? '').replace(/&signature=[0-9a-f]+$/, '');
-    expect(url.searchParams.get('signature')).toBe(
-      createHash('md5').update(`${signed}&passphrase=jt7NOE43FZPn`).digest('hex')
-    );
+    expect(url.searchParams.get('signature')).toBe(md5(`${signed}&passphrase=jt7NOE43FZPn`));
     expect(p.calls).toHaveLength(0);
   });
 
@@ -164,11 +165,9 @@ describe('PayFast', () => {
     const h = new Headers(call.init?.headers);
     expect(h.get('merchant-id')).toBe(account.merchantId);
     expect(h.get('timestamp')).toBe('2026-12-27T10:00:00+00:00');
-    const expected = createHash('md5')
-      .update(
-        `amount=5000&merchant-id=10000100&reason=Ticket+refund&timestamp=${pfEncode('2026-12-27T10:00:00+00:00')}&version=v1&passphrase=jt7NOE43FZPn`
-      )
-      .digest('hex');
+    const expected = md5(
+      `amount=5000&merchant-id=10000100&reason=Ticket+refund&timestamp=${pfEncode('2026-12-27T10:00:00+00:00')}&version=v1&passphrase=jt7NOE43FZPn`
+    );
     expect(h.get('signature')).toBe(expected);
     const refused = payfastProvider(
       account,
