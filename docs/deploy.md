@@ -192,6 +192,21 @@ Do these once, in this order:
    If the JWT secret is ever changed (or Supabase moves the project to its newer signing keys),
    make the token again. To stop the run, delete the secret (`npx wrangler secret delete
    FUNDERS_RUN_KEY`).
+12. **The open designs finder's run on its own** (OD-b3, open designs OD-15; optional, private).
+   Every day at 02:30 SAST the back office's cron asks the database whether a finder run is due
+   (the legal switch `open_designs_finder` on and the last run, the button's included, 30 days ago
+   or more). If one is, it reads the sources and rechecks the library as *Run the finder* does,
+   as the database role `od_finder`, which can only run the `od_run_` wrappers (it adds candidates
+   and rechecks for a person to review, nothing else). Until its key is set the cron does nothing.
+   1. Make a token as in step 11.1, with `role:'od_finder'` in place of `role:'fr_collector'`.
+   2. From `apps/admin`: `npx wrangler secret put OPEN_DESIGNS_RUN_KEY` and paste the token. For the
+      recheck to know the library's designs, the GitHub App secrets (step 6) must be set too;
+      without them the run still reads and the register's own duplicate check stays.
+   3. While the switch is on, *Capacity → Scheduled jobs* shows when the finder last ran (a warning
+      after 31 days without one), and the audit log has `opendesigns.finder_run` rows (start and
+      finish) with actor `open-designs-finder-run`.
+   To stop the run, switch `open_designs_finder` off or delete the secret (`npx wrangler secret
+   delete OPEN_DESIGNS_RUN_KEY`).
 
 Without `ACCESS_TEAM` and `ACCESS_AUD` the app refuses every request, and without the Supabase
 secrets it shows an error: it never opens by accident.

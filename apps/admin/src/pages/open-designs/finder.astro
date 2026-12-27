@@ -194,6 +194,8 @@ const day = (s: string | null) => (s ? s.slice(0, 10) : 'never');
     <p>
       Once every 30 days{owner ? '; as an owner you may run it sooner' : ''}. Up to{' '}
       {String(caps.sources_per_run)} sources and {String(caps.pages_per_run)} design pages a run.
+      While the switch is on, the finder also runs on its own 30 days after the last run, at night,
+      once the owner has set its key (docs/deploy.md §5 step 12).
     </p>
     <form method="post">
       <input type="hidden" name="action" value="run" />

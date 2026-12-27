@@ -1,7 +1,8 @@
 // The back-office Worker (ADR-0011). Deployed by .github/workflows/deploy.yml from main only.
 // Secrets (SUPABASE_URL, SUPABASE_ANON_KEY, ACCESS_TEAM, ACCESS_AUD) are set with
 // `wrangler secret put`, never written here. FUNDERS_RUN_KEY (the weekly funders read's token,
-// docs/deploy.md §5 step 11) too; without it the cron does nothing.
+// docs/deploy.md §5 step 11) and OPEN_DESIGNS_RUN_KEY (the open designs finder's run, step 12)
+// too; without its key a cron does nothing.
 {
   "name": "robots-for-all-admin",
   // Astro's pages plus the cron below (src/worker.ts).
@@ -12,6 +13,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
-  // The funders register's weekly read (FR-b2c1): Monday 03:00 SAST.
-  "triggers": { "crons": ["0 1 * * 1"] }
+  // The funders register's weekly read (FR-b2c1): Monday 03:00 SAST. The open designs finder's
+  // daily ask (OD-b3): 02:30 SAST, a run only every 30 days. Both in src/worker.ts.
+  "triggers": { "crons": ["0 1 * * 1", "30 0 * * *"] }
 }

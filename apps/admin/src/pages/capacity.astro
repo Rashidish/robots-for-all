@@ -139,10 +139,16 @@ const JOB_LABELS: Record<string, string> = {
   database: 'The database’s own figures and security signals',
   telemetry: 'Reading the figures from Cloudflare and Supabase',
   alerts: 'Sending alert emails',
-  funders_read: 'The funders register’s weekly read (Mondays)'
+  funders_read: 'The funders register’s weekly read (Mondays)',
+  open_designs_finder: 'The open designs finder’s run (every 30 days)'
 };
-// How long each job may go quiet: every five minutes, or weekly for the funders read (FR-b2c1).
-const QUIET_MINUTES: Record<string, number> = { funders_read: 8 * 24 * 60 };
+// How long each job may go quiet: every five minutes, weekly for the funders read (FR-b2c1), or
+// every 30 days for the open designs finder (OD-b3), watched only while its switch is on.
+const QUIET_MINUTES: Record<string, number> = {
+  funders_read: 8 * 24 * 60,
+  open_designs_finder: 31 * 24 * 60
+};
+const { data: finderOn } = await supabase.rpc('legal_switch_on', { p_key: 'open_designs_finder' });
 const quietFor = (job: string) => QUIET_MINUTES[job] ?? 30;
 interface Intake {
   at: string;
@@ -294,6 +300,24 @@ const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
               {JOB_LABELS.funders_read}: {b ? `last ran ${when(b.at)}` : 'never ran'}
               {late &&
                 ' · not in the last eight days: check the back office’s FUNDERS_RUN_KEY (docs/deploy.md §5 step 11).'}
+            </li>
+          );
+        })()}
+        {(() => {
+          const b = beats.find((x) => x.job === 'open_designs_finder');
+          if (finderOn !== true)
+            return (
+              <li>
+                {JOB_LABELS.open_designs_finder}: off (the legal switch open_designs_finder)
+                {b ? `; last ran ${when(b.at)}` : ''}
+              </li>
+            );
+          const late = !b || stale(b.at, 'open_designs_finder');
+          return (
+            <li class={late ? 'error' : undefined}>
+              {JOB_LABELS.open_designs_finder}: {b ? `last ran ${when(b.at)}` : 'never ran'}
+              {late &&
+                ' · not in the last 31 days: check the back office’s OPEN_DESIGNS_RUN_KEY (docs/deploy.md §5 step 12).'}
             </li>
           );
         })()}
