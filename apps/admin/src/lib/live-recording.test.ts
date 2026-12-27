@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   adminPlayPath,
+  captionsFromForm,
+  captionsOf,
   clock,
   fetchReplay,
   isAudioOnly,
@@ -158,7 +160,8 @@ describe('replay in the back office (LS-REC4b2b, FR-28, FR-32)', () => {
             { version: 'audio_screen', source: 'audio_screen', url: `/live/api/replay/${LINK}` },
             { version: 'full', source: 'screen_share', url: 'https://elsewhere.example/x' }
           ],
-          timeline: [{ at_ms: 61000, kind: 'question', body: null, program: null }]
+          timeline: [{ at_ms: 61000, kind: 'question', body: null, program: null }],
+          captions: [{ lang: 'en', vtt: 'WEBVTT\n\n00:02.000 --> 00:03.000\nHello' }]
         }),
         { status: 200 }
       );
@@ -181,6 +184,28 @@ describe('replay in the back office (LS-REC4b2b, FR-28, FR-32)', () => {
     expect(got.ok && got.replay.files.map((x) => x.source)).toEqual(['audio_screen', 'camera']);
     expect(got.ok && got.replay.files[0]?.url).toBe(`/live-recording/play/${LINK}`);
     expect(got.ok && got.replay.timeline).toHaveLength(1);
+    expect(got.ok && got.replay.captions).toEqual([
+      { lang: 'en', cues: [{ startMs: 2000, endMs: 3000, text: 'Hello' }] }
+    ]);
+  });
+
+  it('captions: the transcript from clean cues, and a file checked before saving (FR-33)', () => {
+    expect(
+      captionsOf([
+        { lang: 'en', vtt: 'nope' },
+        { lang: 1, vtt: 'WEBVTT' }
+      ])
+    ).toEqual([]);
+    expect(captionsOf(null)).toEqual([]);
+    expect(captionsFromForm('', false)).toEqual({ error: 'Choose a captions file (.vtt).' });
+    expect(captionsFromForm('Hello', false)).toEqual({
+      error: 'The captions file must be WebVTT: its first line is WEBVTT.'
+    });
+    expect(captionsFromForm('', true)).toEqual({ vtt: '', cues: 0 });
+    expect(captionsFromForm('WEBVTT\n\n00:01.000 --> 00:02.000\n<i>Hi</i>', false)).toEqual({
+      vtt: 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHi\n',
+      cues: 1
+    });
   });
 
   it("passes on the database's refusal, and needs a sign-in", async () => {

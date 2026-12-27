@@ -1,7 +1,7 @@
 {
   "name": "@robots-for-all/live",
   "private": true,
-  "description": "Live help sessions (docs/specs/live-sessions.md): the streaming switches and limits (§4a), what a coach publishes and what each learner receives, and the media server's join tokens (ADR-0022)",
+  "description": "Live help sessions (docs/specs/live-sessions.md): the streaming switches and limits (\u00a74a), what a coach publishes and what each learner receives, and the media server's join tokens (ADR-0022)",
   "license": "UNLICENSED",
   "type": "module",
   "exports": {
@@ -9,6 +9,7 @@
     "./token": "./src/token.ts",
     "./recording": "./src/recording.ts",
     "./egress": "./src/egress.ts",
-    "./replay": "./src/replay.ts"
+    "./replay": "./src/replay.ts",
+    "./captions": "./src/captions.ts"
   }
 }
