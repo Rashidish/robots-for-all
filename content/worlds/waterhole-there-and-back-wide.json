@@ -1,0 +1,40 @@
+{
+  "id": "waterhole-there-and-back-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_there_and_back_wide_challenge",
+  "size": {
+    "w": 1000,
+    "h": 800
+  },
+  "areas": [
+    {
+      "id": "home",
+      "x": 100,
+      "y": 300,
+      "w": 200,
+      "h": 200,
+      "pattern": "dots"
+    },
+    {
+      "id": "tree",
+      "x": 600,
+      "y": 300,
+      "w": 200,
+      "h": 200,
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "x": 200,
+    "y": 400,
+    "heading": 0
+  },
+  "goal": {
+    "visit": ["tree"],
+    "stopInside": "home"
+  },
+  "timeLimitMs": 30000
+}

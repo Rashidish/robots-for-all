@@ -10,12 +10,30 @@ import type { Program } from '../../../../packages/blocks/src/index';
 import { m } from '../i18n';
 import { nuggetParam } from './progress';
 import { BANDS, nuggetKey, nuggetProblems, nuggetSchema, type Nugget } from './schema';
+import {
+  RESERVED_IDS,
+  chapterKey,
+  chapterProblems,
+  chapterSchema,
+  chaptersProblems,
+  lessonFact,
+  type Chapter
+} from './chapters';
 
 const jsonFiles = import.meta.glob<unknown>('../../../../content/nuggets/*/nugget.json', {
   eager: true,
   import: 'default'
 });
 const startFiles = import.meta.glob<string>('../../../../content/nuggets/*/start.rfa.json', {
+  eager: true,
+  query: '?raw',
+  import: 'default'
+});
+const chapterFiles = import.meta.glob<unknown>('../../../../content/nuggets/chapters/*.json', {
+  eager: true,
+  import: 'default'
+});
+const lessonFiles = import.meta.glob<string>('../../../../content/lessons/*/index.md', {
   eager: true,
   query: '?raw',
   import: 'default'
@@ -54,9 +72,63 @@ function worlds(): Map<string, { published: boolean }> {
 /** Every problem in every Nugget, for the build and the tests. */
 export function allNuggetProblems(): string[] {
   const known = { worlds: worlds(), words: en as Record<string, string>, caps: capsProblems };
-  return Object.entries(jsonFiles).flatMap(([file, raw]) =>
+  const problems = Object.entries(jsonFiles).flatMap(([file, raw]) =>
     nuggetProblems(raw, { ...known, folder: folderOf(file), start: startOf(folderOf(file)) })
   );
+  for (const file of Object.keys(jsonFiles))
+    if ((RESERVED_IDS as readonly string[]).includes(folderOf(file)))
+      problems.push(
+        `nugget "${folderOf(file)}": that id is a page under /nuggets/, choose another`
+      );
+  return [...problems, ...allChapterProblems()];
+}
+
+const fileOf = (path: string) => (path.split('/').at(-1) ?? '').replace(/\.json$/, '');
+
+/** Every problem in every chapter (NG-10): its Nuggets, its Build it lesson and its words. */
+function allChapterProblems(): string[] {
+  const nuggets = new Map(
+    Object.values(jsonFiles).flatMap((raw) => {
+      const n = nuggetSchema.safeParse(raw);
+      return n.success ? [[n.data.id, n.data] as const] : [];
+    })
+  );
+  const lessons = new Map(
+    Object.entries(lessonFiles).flatMap(([path, md]) => {
+      const fact = lessonFact(md);
+      return fact ? [[folderOf(path), fact] as const] : [];
+    })
+  );
+  const words = en as Record<string, string>;
+  const problems = Object.entries(chapterFiles).flatMap(([file, raw]) =>
+    chapterProblems(raw, { file: fileOf(file), nuggets, lessons, words })
+  );
+  const parsed = Object.values(chapterFiles).flatMap((raw) => {
+    const c = chapterSchema.safeParse(raw);
+    return c.success ? [c.data] : [];
+  });
+  return [...problems, ...chaptersProblems(parsed)];
+}
+
+let chapters: Chapter[] | undefined;
+
+/** The chapters visible in this build, in band order, each with only its visible Nuggets. */
+export function getChapters(): Chapter[] {
+  if (chapters) return chapters;
+  const shown = new Set(getNuggets().map((n) => n.id));
+  chapters = Object.values(chapterFiles)
+    .map((raw) => chapterSchema.parse(raw))
+    .filter((c) => c.status === 'published' || showDrafts)
+    .map((c) => ({ ...c, nuggets: c.nuggets.filter((id) => shown.has(id)) }))
+    .filter((c) => c.nuggets.length > 0)
+    .sort((a, b) => BANDS.indexOf(a.band) - BANDS.indexOf(b.band) || a.id.localeCompare(b.id));
+  return chapters;
+}
+
+/** One of a chapter's words in the page's language. */
+export function chapterWord(id: string, word: 'title' | 'setting'): string {
+  const key = chapterKey(id, word);
+  return (m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? key;
 }
 
 let loaded: Nugget[] | undefined;

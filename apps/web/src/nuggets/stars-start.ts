@@ -1,5 +1,6 @@
 // The stars on the Nugget pages (NG-3): read from this phone (NG-2) and shown next to each Nugget.
 // Nothing is locked: every Nugget opens whatever its stars (NG-5).
+import { nextLevel } from './chapters';
 import { goalsReached, readResults, starsOf } from './progress';
 
 function store(): Storage | null {
@@ -38,5 +39,21 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-nugget]')) {
     if (mark) mark.textContent = done ? '✓' : '○';
     const said = goal.querySelector<HTMLElement>('[data-said]');
     if (said) said.textContent = (done ? said.dataset['done'] : said.dataset['notYet']) ?? '';
+  }
+}
+
+// A chapter's path (NG-10): mark the first level without its three goals as "next". Only a mark:
+// every level still opens (NG-5).
+for (const path of document.querySelectorAll<HTMLElement>('[data-path]')) {
+  const levels = [...path.querySelectorAll<HTMLElement>('[data-nugget]')];
+  const count = new Map(levels.map((el) => [el.dataset['nugget'] ?? '', el]));
+  const starsOn = (id: string) =>
+    Number(count.get(id)?.querySelector<HTMLElement>('[data-stars]')?.dataset['count'] ?? 0);
+  const next = nextLevel([...count.keys()], starsOn);
+  const el = next === null ? undefined : count.get(next);
+  if (el) {
+    el.dataset['next'] = 'true';
+    el.setAttribute('aria-current', 'step');
+    el.querySelector<HTMLElement>('[data-next-word]')?.removeAttribute('hidden');
   }
 }

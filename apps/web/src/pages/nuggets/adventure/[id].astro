@@ -1,0 +1,133 @@
+---
+// One chapter of the Mpho and Bona coding adventure (docs/specs/nuggets.md NG-10, NG-11, NG-20,
+// NG-21): its levels as a path in order, each with the stars this phone has (NG-3), the next level
+// marked once the page knows the stars, and the Build it stop at the end. Nothing is locked: every
+// level and the Build it lesson open whatever the stars (NG-5). Placeholder art until Mpho and
+// Bona come from RaF Marketing (NG-20): a numbered stop for each level, no pictures with words.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../styles/components.css';
+import { localHref, m } from '../../../i18n';
+import { nuggetsShown } from '../../../site';
+import { chapterWord, getChapters, getNuggets, nuggetWord } from '../../../nuggets/load';
+import { bandName, usesTicks } from '../../../nuggets/words';
+import type { Chapter } from '../../../nuggets/chapters';
+
+export function getStaticPaths() {
+  if (!nuggetsShown()) return [];
+  return getChapters().map((chapter) => ({ params: { id: chapter.id }, props: { chapter } }));
+}
+
+interface Props {
+  chapter: Chapter;
+}
+
+const { chapter } = Astro.props;
+const title = chapterWord(chapter.id, 'title');
+const byId = new Map(getNuggets().map((n) => [n.id, n]));
+const levels = chapter.nuggets.flatMap((id) => {
+  const n = byId.get(id);
+  return n ? [n] : [];
+});
+---
+
+<BaseLayout title={title}>
+  <h1>{title}</h1>
+  <p class="muted">{bandName(chapter.band)}</p>
+  {chapter.status !== 'published' && <p class="draft">{m.nuggets_chapter_draft()}</p>}
+  <p>{chapterWord(chapter.id, 'setting')}</p>
+  <p class="muted">{m.nuggets_chapter_any_order()}</p>
+  <ol class="path" data-testid="chapter-path" data-path>
+    {levels.map((n, i) => (
+      <li data-nugget={n.id} data-world={n.world} data-maps={n.maps.join(' ')}>
+        <span class="stop" aria-hidden="true">
+          {i + 1}
+        </span>
+        <span class="level">
+          <a href={localHref(`/nuggets/${n.id}/`)}>{nuggetWord(n.id, 'title')}</a>
+          <span class="next" data-next-word hidden>
+            {m.nuggets_chapter_next()}
+          </span>
+          <span
+            class="stars"
+            data-stars
+            data-ticks={usesTicks(n.band) ? 'true' : undefined}
+            data-words={usesTicks(n.band) ? m.nuggets_done() : m.nuggets_stars({ n: '{n}' })}
+          />
+        </span>
+      </li>
+    ))}
+    {chapter.build_it && (
+      <li class="bonus" data-testid="chapter-build-it">
+        <span class="stop" aria-hidden="true">
+          +
+        </span>
+        <span class="level">
+          <a href={localHref(`/lessons/${chapter.build_it}/`)}>{m.nuggets_chapter_build_it()}</a>
+          <span class="muted">{m.nuggets_chapter_build_it_about()}</span>
+        </span>
+      </li>
+    )}
+  </ol>
+  <p class="muted">{m.nuggets_offline()}</p>
+  <p>
+    <a href={localHref('/nuggets/')}>{m.nuggets_back()}</a>
+  </p>
+</BaseLayout>
+
+<script>
+  import '../../../nuggets/stars-start';
+</script>
+
+<style>
+  .path {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .path li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .stop {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .path li[data-next] .stop {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .level {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .level a {
+    font-weight: 600;
+  }
+
+  .next {
+    font-weight: 700;
+  }
+
+  .stars:empty {
+    display: none;
+  }
+
+  .stars {
+    font-weight: 700;
+  }
+</style>

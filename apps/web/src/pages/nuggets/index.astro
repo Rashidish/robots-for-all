@@ -6,12 +6,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/components.css';
 import { localHref, m } from '../../i18n';
 import { nuggetsShown } from '../../site';
-import { getNuggets, nuggetWord } from '../../nuggets/load';
+import { chapterWord, getChapters, getNuggets, nuggetWord } from '../../nuggets/load';
 import { bandName, usesTicks } from '../../nuggets/words';
 import { BANDS } from '../../nuggets/schema';
 
 const open = nuggetsShown();
 const nuggets = open ? getNuggets() : [];
+const chapters = open ? getChapters() : [];
 const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band === band) })).filter(
   (b) => b.list.length > 0
 );
@@ -22,6 +23,22 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
   {open ? (
     <>
       <p>{m.nuggets_intro()}</p>
+      {chapters.length > 0 && (
+        <section aria-labelledby="adventure">
+          <h2 id="adventure">{m.nuggets_adventure()}</h2>
+          <p>{m.nuggets_adventure_intro()}</p>
+          <ul class="nuggets" data-testid="chapters-list">
+            {chapters.map((c) => (
+              <li>
+                <a href={localHref(`/nuggets/adventure/${c.id}/`)}>{chapterWord(c.id, 'title')}</a>
+                <span class="muted">
+                  {bandName(c.band)}: {m.nuggets_adventure_levels({ n: String(c.nuggets.length) })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {bands.length === 0 && <p>{m.nuggets_none()}</p>}
       {bands.map(({ band, list }) => (
         <section aria-labelledby={`band-${band}`}>

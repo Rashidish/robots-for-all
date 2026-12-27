@@ -1,0 +1,32 @@
+{
+  "id": "waterhole-nest-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_nest_wide_challenge",
+  "size": {
+    "w": 1200,
+    "h": 600
+  },
+  "areas": [
+    {
+      "id": "nest",
+      "x": 100,
+      "y": 180,
+      "w": 280,
+      "h": 240,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 500,
+    "y": 300,
+    "heading": 0
+  },
+  "goal": {
+    "visit": [],
+    "stopInside": "nest"
+  },
+  "timeLimitMs": 30000
+}
