@@ -132,3 +132,12 @@ test.describe('the hero card player', () => {
     await expect(card.locator('video')).toBeHidden();
   });
 });
+
+// LP-10: the featured makers strip waits for the lawyer (§3.22): with home_featured_makers off it
+// isn't in the page at all.
+test('the featured makers strip is not in the page while its switch is off', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#badges-title')).toBeVisible();
+  await expect(page.getByText('Featured makers appear in our monthly newsletter')).toHaveCount(0);
+  await expect(page.locator('img[src="/badges/featured-maker.svg"]')).toHaveCount(0);
+});

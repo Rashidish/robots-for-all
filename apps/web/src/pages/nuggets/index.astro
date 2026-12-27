@@ -13,6 +13,9 @@ import { BANDS } from '../../nuggets/schema';
 const open = nuggetsShown();
 const nuggets = open ? getNuggets() : [];
 const chapters = open ? getChapters() : [];
+// The weekly Nugget (NG-16): one for everyone, picked on the phone from this list (any but the
+// teachers' own), so it turns over every Monday without a new build.
+const weekly = nuggets.filter((n) => n.band !== 'teachers');
 const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band === band) })).filter(
   (b) => b.list.length > 0
 );
@@ -23,6 +26,22 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
   {open ? (
     <>
       <p>{m.nuggets_intro()}</p>
+      {weekly.length > 0 && (
+        <section aria-labelledby="weekly" data-weekly hidden data-testid="weekly">
+          <h2 id="weekly">{m.nuggets_weekly()}</h2>
+          <p>{m.nuggets_weekly_intro()}</p>
+          <ul class="nuggets">
+            {weekly.map((n) => (
+              <li data-weekly-id={n.id} hidden>
+                <a href={localHref(`/nuggets/${n.id}/`)}>{nuggetWord(n.id, 'title')}</a>
+                <span class="muted">
+                  {bandName(n.band)}: {nuggetWord(n.id, 'goal')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {chapters.length > 0 && (
         <section aria-labelledby="adventure">
           <h2 id="adventure">{m.nuggets_adventure()}</h2>
@@ -48,6 +67,11 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
               <li data-nugget={n.id} data-world={n.world} data-maps={n.maps.join(' ')}>
                 <a href={localHref(`/nuggets/${n.id}/`)}>{nuggetWord(n.id, 'title')}</a>
                 <span class="muted">{nuggetWord(n.id, 'goal')}</span>
+                {n.team && (
+                  <span class="chip" data-testid="team-chip">
+                    {m.nuggets_team()}
+                  </span>
+                )}
                 <span
                   class="stars"
                   data-stars
@@ -81,6 +105,14 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
   .nuggets li {
     display: grid;
     gap: var(--space-1);
+  }
+
+  .nuggets li[hidden] {
+    display: none;
+  }
+
+  .nuggets .chip {
+    justify-self: start;
   }
 
   .nuggets a {

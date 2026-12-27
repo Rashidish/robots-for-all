@@ -25,7 +25,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(32);
+  await expect(links).toHaveCount(47);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -82,6 +82,37 @@ test('Start opens the code editor with the Nugget’s three goals and its maps',
     'href',
     NUGGET
   );
+});
+
+test('the night patrol (Grades 7–9): fifteen levels in typed Python, blocks one tap away, a badge (NG-11, NG-12)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  await page.getByTestId('chapters-list').getByRole('link', { name: 'The night patrol' }).click();
+  await expect(page).toHaveURL(/\/nuggets\/adventure\/night\/$/);
+  const path = page.getByTestId('chapter-path');
+  await expect(path.locator('[data-nugget]')).toHaveCount(15);
+  await expect(page.getByRole('region', { name: 'Night Ranger' })).toContainText(
+    'Get every level working'
+  );
+  await expect(page.getByTestId('chapter-build-it').getByRole('link')).toHaveAttribute(
+    'href',
+    /\/lessons\/p2-python-04\/$/
+  );
+  await fits(page);
+  await path.getByRole('link', { name: 'Fix the patrol' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fix the patrol');
+  // Start opens the editor in typed Python, with the broken patrol already typed in.
+  await page.getByTestId('nugget-start').click();
+  await expect(page).toHaveURL(/world=night-patrol&/);
+  await expect(page.getByTestId('nugget-panel')).toBeVisible();
+  const code = page.getByLabel('Your MicroPython program');
+  await expect(code).toBeVisible();
+  await expect(code).toHaveValue(/for corner in range\(3\):/);
+  // Blocks are still there for a learner who wants them (NG-12).
+  await expect(page.getByRole('button', { name: 'Back to blocks' }).first()).toBeAttached();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test('Bona’s tip in the Nugget panel: the editor’s plain words, with the line (NG-13)', async ({
@@ -230,4 +261,81 @@ test('the reserve (Grades 5–6): fifteen levels with sensors, fix-it levels tha
   await page.getByTestId('nugget-start').click();
   await expect(page).toHaveURL(/world=reserve-tracker&/);
   await expect(page.getByTestId('nugget-panel')).toBeVisible();
+});
+
+test('this week’s Nugget: one level for everyone this week, shown on the list (NG-16)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  const weekly = page.getByTestId('weekly');
+  await expect(weekly).toBeVisible();
+  await expect(weekly.getByRole('heading', { name: "This week's Nugget" })).toBeVisible();
+  // One of the levels shows; the rest of the list stays hidden.
+  await expect(weekly.locator('li:visible')).toHaveCount(1);
+  const href = await weekly.locator('li:visible a').getAttribute('href');
+  expect(href).toMatch(/^\/nuggets\/[a-z-]+\/$/);
+  // A reload in the same week shows the same one.
+  await page.reload();
+  await expect(weekly.locator('li:visible a')).toHaveAttribute('href', href ?? '');
+  await fits(page);
+});
+
+test('timed mode: the clock stops when the program works and the best time stays (NG-16)', async ({
+  page
+}) => {
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.goto('/nuggets/night-to-the-fence/');
+  await page.getByTestId('nugget-start').click();
+  const panel = page.getByTestId('nugget-panel');
+  const clock = panel.getByTestId('nugget-clock');
+  await expect(clock).toBeVisible();
+  await expect(clock.getByTestId('nugget-clock-best')).toHaveCount(0);
+  await clock.getByTestId('nugget-clock-start').click();
+  await expect(clock.getByRole('status')).toHaveText('The clock is running.');
+  await page
+    .getByLabel('Your MicroPython program')
+    .fill(
+      [
+        'from microbit import *',
+        'import rfa_robot',
+        '',
+        'rfa_robot.motor("left", 100)',
+        'rfa_robot.motor("right", 100)',
+        'while not rfa_robot.whisker("left"):',
+        '    sleep(20)',
+        'rfa_robot.stop()',
+        ''
+      ].join('\n')
+    );
+  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await expect(clock.getByRole('status')).toContainText('Your time:', { timeout: 30_000 });
+  await expect(clock.getByTestId('nugget-clock-best')).toContainText('Your best:');
+  // Back again later: the best time is still on this phone.
+  await page.goto('/nuggets/night-to-the-fence/');
+  await page.getByTestId('nugget-start').click();
+  await expect(page.getByTestId('nugget-clock-best')).toContainText('Your best:');
+});
+
+test('a team level: for two, a driver and a navigator, started in Build together (NG-17)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  const boss = page.locator('[data-nugget="night-boss"]');
+  await expect(boss.getByTestId('team-chip')).toHaveText('For two');
+  await expect(page.locator('[data-nugget="fix-the-turn"]').getByTestId('team-chip')).toHaveCount(
+    0
+  );
+  await page.goto('/nuggets/night-boss/');
+  await expect(page.getByTestId('nugget-team')).toContainText('one of you drives');
+  const team = page.getByTestId('nugget-team-start');
+  await expect(team).toHaveAttribute('href', /^\/code\/\?together#open=.*&nugget=/);
+  await fits(page);
+  await team.click();
+  // The editor opens with the level's three goals and the Build together panel.
+  await expect(page.getByTestId('nugget-panel')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Build together' })).toBeVisible();
+  // A level not marked for two has only the one start.
+  await page.goto('/nuggets/fix-the-turn/');
+  await expect(page.getByTestId('nugget-team')).toHaveCount(0);
+  await expect(page.getByTestId('nugget-team-start')).toHaveCount(0);
 });

@@ -1,0 +1,53 @@
+{
+  "id": "night-zigzag",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_night_zigzag_challenge",
+  "size": {
+    "w": 1900,
+    "h": 1500
+  },
+  "bump": "whiskers",
+  "walls": [
+    {
+      "x": 900,
+      "y": 1100,
+      "w": 20,
+      "h": 400
+    },
+    {
+      "x": 600,
+      "y": 680,
+      "w": 400,
+      "h": 20
+    },
+    {
+      "x": 1600,
+      "y": 580,
+      "w": 20,
+      "h": 400
+    }
+  ],
+  "areas": [
+    {
+      "id": "exit",
+      "x": 1400,
+      "y": 180,
+      "w": 200,
+      "h": 200,
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "x": 200,
+    "y": 1300,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": [],
+    "reach": "exit"
+  }
+}

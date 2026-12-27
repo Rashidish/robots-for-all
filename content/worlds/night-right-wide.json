@@ -1,0 +1,47 @@
+{
+  "id": "night-right-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_night_right_wide_challenge",
+  "size": {
+    "w": 1900,
+    "h": 1400
+  },
+  "bump": "whiskers",
+  "walls": [
+    {
+      "x": 1600,
+      "y": 20,
+      "w": 20,
+      "h": 400
+    },
+    {
+      "x": 1200,
+      "y": 1200,
+      "w": 600,
+      "h": 20
+    }
+  ],
+  "areas": [
+    {
+      "id": "exit",
+      "x": 1000,
+      "y": 980,
+      "w": 200,
+      "h": 200,
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "x": 200,
+    "y": 200,
+    "heading": 0
+  },
+  "timeLimitMs": 40000,
+  "goal": {
+    "visit": [],
+    "reach": "exit"
+  }
+}

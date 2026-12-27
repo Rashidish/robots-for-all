@@ -1,0 +1,21 @@
+{
+  "id": "night-turn-function",
+  "tool": "simulator",
+  "world": "night-corners",
+  "maps": ["night-corners-wide"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 15,
+  "band": "7-9",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

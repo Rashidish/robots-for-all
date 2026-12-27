@@ -1,0 +1,21 @@
+{
+  "id": "night-fix-the-follower",
+  "tool": "simulator",
+  "world": "night-tracker",
+  "maps": ["night-tracker-wide"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 15,
+  "band": "7-9",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

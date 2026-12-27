@@ -1,0 +1,25 @@
+{
+  "id": "night",
+  "band": "7-9",
+  "nuggets": [
+    "night-to-the-fence",
+    "night-to-the-road",
+    "night-press-to-go",
+    "night-turn-function",
+    "night-three-ways",
+    "night-fix-the-follower",
+    "night-count-posts",
+    "night-camp",
+    "night-right-turns",
+    "night-fix-the-count",
+    "night-turn-list",
+    "night-four-corners",
+    "night-track-to-fence",
+    "night-fix-the-patrol",
+    "night-boss"
+  ],
+  "build_it": "p2-python-04",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

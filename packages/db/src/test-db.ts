@@ -12,6 +12,15 @@ const migrations = readdirSync(migrationsDir)
   .sort()
   .map((f) => readFileSync(join(migrationsDir, f), 'utf8'));
 
+/**
+ * The seed leads (migration 0526) are for the live register; tests start without them, and
+ * funders-seed.test.ts runs the import itself.
+ */
+export const WITHOUT_SEED = `delete from public.fr_organisations;
+  alter table public.audit_log disable trigger audit_log_no_update_delete;
+  delete from public.audit_log where action = 'funders.planning_import';
+  alter table public.audit_log enable trigger audit_log_no_update_delete;`;
+
 export class TestDb {
   readonly db: PGlite;
 
@@ -30,6 +39,7 @@ export class TestDb {
     const t = new TestDb(new PGlite());
     await t.db.exec(stub);
     for (const m of migrations) await t.db.exec(m);
+    await t.db.exec(WITHOUT_SEED);
     if (!liveSwitches) await t.db.exec(`update public.competition_switches set is_on = true`);
     for (const [id, email] of Object.entries(users)) {
       await t.db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, email]);
