@@ -1501,7 +1501,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **NG-i: Nuggets in the other tools** (NG-1, NG-8; Lane D).
   - [x] **NG-i1: Nuggets in the electronics lab** (NG-1, NG-3): `"tool": "lab"` names a starting circuit with a goal; the lab on the Nugget's page; stars for working, wires and no warnings; five levels from the lab lessons. (2026-12-27, #932)
   - [ ] **NG-i2: Nuggets in Machines, Cyber and AI Lab** (NG-1): a Machines Try it challenge, a Cyber or AI Lab quiz as the check.
-    - [x] **NG-i2a: Nuggets in Machines** (NG-1, NG-3): `"tool": "machines"` names a topic's Try it challenge; its page opens the topic with the challenge's target set (the class link, TI-10); the three goals are the Try it's own stars; five levels. (2026-12-27, #PR)
+    - [x] **NG-i2a: Nuggets in Machines** (NG-1, NG-3): `"tool": "machines"` names a topic's Try it challenge; its page opens the topic with the challenge's target set (the class link, TI-10); the three goals are the Try it's own stars; five levels. (2026-12-27, #933)
     - [ ] **NG-i2b: Nuggets in Cyber and AI Lab** (NG-1): a topic's questions as the check.
   - [ ] **NG-i3: teacher course Nuggets** (NG-8): practice only until SACE confirms.
 - [ ] **NG-j: Junior chapter** (NG-19; after the Junior tab).
