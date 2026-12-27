@@ -24,7 +24,7 @@
   import { packetFrom, RADIO_OFF, type RadioState, radioFrom } from '../code/radio';
   import { isInput } from '../../../../packages/rerun/src/inputs';
   import { runVerdict, RUNS_AFTER_MS } from '../submit/run';
-  import { describe, explainTraceback } from '../code/pyerrors';
+  import { describe, explainTraceback, type PyProblem } from '../code/pyerrors';
   import type { CheckEvent } from '../code/lesson-checks';
   import { BOARD_EVERY_MS } from '../live/code';
   import { untrack } from 'svelte';
@@ -83,6 +83,8 @@
     onboard?: (display: string, pins: [number, number, number]) => void;
     /** Says a program's robot phrase out loud (VO-S); left out where voice is off for the person. */
     speak?: (words: string) => void;
+    /** The MicroPython error a run stopped on, or null once it's gone, for Bona's tip in a Nugget (NG-13). */
+    onproblem?: (problem: PyProblem | null) => void;
   }
   let {
     src,
@@ -97,7 +99,8 @@
     onresult,
     machine = null,
     onboard,
-    speak
+    speak,
+    onproblem
   }: Props = $props();
   /** The robot's last phrase (VO-S), shown under the outputs and read to screen readers. */
   let says = $state('');
@@ -111,9 +114,11 @@
     onrun?.();
   }
   /** A MicroPython error, in friendly words (PY-4). */
-  const explained = $derived.by(() => {
-    const found = explainTraceback(serial);
-    return found ? describe(found, t) : null;
+  const traceback = $derived(explainTraceback(serial));
+  const explained = $derived(traceback ? describe(traceback, t) : null);
+  $effect(() => {
+    const found = traceback;
+    if (onproblem) untrack(() => onproblem(found));
   });
   let startedAt = 0;
   let reported = true;

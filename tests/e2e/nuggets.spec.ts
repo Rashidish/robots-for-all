@@ -84,6 +84,32 @@ test('Start opens the code editor with the Nugget’s three goals and its maps',
   );
 });
 
+test('Bona’s tip in the Nugget panel: the editor’s plain words, with the line (NG-13)', async ({
+  page
+}) => {
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.goto(NUGGET);
+  await page.getByTestId('nugget-start').click();
+  const panel = page.getByTestId('nugget-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByTestId('nugget-bona')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Python' }).click();
+  await page.getByRole('button', { name: 'Edit as Python' }).click();
+  const code = page.getByLabel('Your MicroPython program');
+  // A mistake that stops the program before it runs: shown as Bona's tip, with its line.
+  await code.fill(['from microbit import *', 'while True', '    sleep(20)', ''].join('\n'));
+  await expect(panel.getByTestId('nugget-bona')).toHaveText(
+    "Bona's tip: Line 2: Lines starting with if, else, while, for or def end with a colon (:)."
+  );
+  // Put right, the tip goes.
+  await code.fill(['from microbit import *', 'while True:', '    sleep(20)', ''].join('\n'));
+  await expect(panel.getByTestId('nugget-bona')).toHaveCount(0);
+  // An error the run stops on, from the on-screen micro:bit, becomes Bona's tip too.
+  await code.fill(['from microbit import *', 'x = 0', 'print(10 / x)', ''].join('\n'));
+  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await expect(panel.getByTestId('nugget-bona')).toContainText('Line 3:', { timeout: 15_000 });
+});
+
 test('an adults’ Nugget shows done ticks, not stars (NG-3)', async ({ page }) => {
   await page.goto('/nuggets/twisty-line/');
   await expect(page.locator('[data-stars]')).toHaveCount(0);
