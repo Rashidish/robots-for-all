@@ -130,6 +130,9 @@ export const MODULES: readonly ModuleDef[] = [
     legal: 'ai_lab_camera',
     dependsOn: ['ai_lab']
   }),
+  // Nuggets NG-50 (docs/specs/nuggets.md): short challenges in the tools (Core; its site switch
+  // nuggets is off until the first Nuggets are reviewed, migration 0512).
+  m({ id: 'nuggets', group: 'learning', kind: 'core', feature: 'nuggets' }),
   // Open designs OD-4, OD-5 (docs/specs/open-designs.md): outside designs under open licences,
   // for free use only. An add-on behind its legal switch, its platform switch off by default
   // (migration 0485), never sold and refused to paying partners whatever the switches say.

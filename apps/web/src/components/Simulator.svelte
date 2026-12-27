@@ -554,7 +554,7 @@
         {labels}
         visible={view === 'robot'}
         push={worldPush}
-        onfinish={(done) => onevent?.({ kind: 'goal', done })}
+        onfinish={(done, world) => onevent?.({ kind: 'goal', done, world })}
       />
     </div>
   {/if}

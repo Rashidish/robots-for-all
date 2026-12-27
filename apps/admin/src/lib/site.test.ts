@@ -42,6 +42,7 @@ describe('Configuration → Site', () => {
             'feature_access_tiers',
             'feature_whatsapp_code',
             'feature_ai_lab',
+            'feature_nuggets',
             'feature_open_designs'
           ].includes(k)
       )

@@ -1,0 +1,128 @@
+---
+// One Nugget (docs/specs/nuggets.md NG-1 to NG-5): its goal, Bona's fixed tip, the three goals
+// with what this phone has reached (stars for children's bands, done ticks for adults, NG-3), and
+// the button that opens it in the code editor. Nothing is locked (NG-5). Ask Bona (NG-4) opens the
+// AI helper only where it is already allowed: adults' Nuggets, from the helper's own home switch;
+// a child's Nugget page is not a lesson page, so it has no helper.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HelperPanel from '../../components/HelperPanel.astro';
+import '../../styles/components.css';
+import { localHref, m } from '../../i18n';
+import { nuggetsShown } from '../../site';
+import { getNuggets, nuggetLink, nuggetWord } from '../../nuggets/load';
+import { bandName, usesTicks } from '../../nuggets/words';
+import type { Nugget } from '../../nuggets/schema';
+
+export function getStaticPaths() {
+  if (!nuggetsShown()) return [];
+  return getNuggets().map((nugget) => ({ params: { id: nugget.id }, props: { nugget } }));
+}
+
+interface Props {
+  nugget: Nugget;
+}
+
+const { nugget } = Astro.props;
+const title = nuggetWord(nugget.id, 'title');
+const ticks = usesTicks(nugget.band);
+const goals = [
+  { id: 'works', words: m.nuggets_works() },
+  { id: 'short', words: m.nuggets_short({ n: String(nugget.short) }) },
+  { id: 'everyMap', words: m.nuggets_every_map() }
+];
+---
+
+<BaseLayout title={title}>
+  <h1>{title}</h1>
+  <p class="muted" data-testid="nugget-band">
+    {bandName(nugget.band)}
+  </p>
+  {nugget.status !== 'published' && <p class="draft">{m.nuggets_draft()}</p>}
+  <div data-nugget={nugget.id} data-world={nugget.world} data-maps={nugget.maps.join(' ')}>
+    <h2>{m.nuggets_goal()}</h2>
+    <p data-testid="nugget-goal">{nuggetWord(nugget.id, 'goal')}</p>
+    <aside class="tip" aria-labelledby="nugget-tip">
+      <h2 id="nugget-tip">{m.nuggets_tip()}</h2>
+      <p>{nuggetWord(nugget.id, 'tip')}</p>
+    </aside>
+    <h2>{m.nuggets_goals()}</h2>
+    {!ticks && (
+      <p class="stars" data-stars data-words={m.nuggets_stars({ n: '{n}' })} aria-live="polite" />
+    )}
+    <ul class="goals" data-testid="nugget-goals">
+      {goals.map((g) => (
+        <li data-goal={g.id} data-done="false">
+          <span aria-hidden="true" data-mark>
+            ○
+          </span>
+          <span>{g.words}</span>
+          <span
+            class="visually-hidden"
+            data-said
+            data-done={m.nuggets_done()}
+            data-not-yet={m.nuggets_not_yet()}
+          >
+            {m.nuggets_not_yet()}
+          </span>
+        </li>
+      ))}
+    </ul>
+    <p>
+      <a class="button" href={localHref(nuggetLink(nugget))} data-testid="nugget-start">
+        {m.nuggets_start()}
+      </a>
+    </p>
+    <p class="muted">{m.nuggets_offline()}</p>
+  </div>
+  {ticks && <HelperPanel />}
+  <p>
+    <a href={localHref('/nuggets/')}>{m.nuggets_back()}</a>
+  </p>
+</BaseLayout>
+
+<script>
+  import '../../nuggets/stars-start';
+</script>
+
+<style>
+  .tip {
+    padding: var(--space-3);
+    border-inline-start: var(--space-1) solid var(--color-accent);
+    background: var(--color-surface);
+  }
+
+  .tip h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .tip p {
+    margin: var(--space-1) 0 0;
+  }
+
+  .goals {
+    display: grid;
+    gap: var(--space-1);
+    padding: 0;
+    list-style: none;
+  }
+
+  .goals li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .goals li[data-done='true'] {
+    color: var(--color-link);
+    font-weight: 600;
+  }
+
+  .stars {
+    font-weight: 700;
+  }
+
+  .stars:empty {
+    display: none;
+  }
+</style>
