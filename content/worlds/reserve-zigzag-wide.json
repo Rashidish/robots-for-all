@@ -1,0 +1,53 @@
+{
+  "id": "reserve-zigzag-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_reserve_zigzag_wide_challenge",
+  "size": {
+    "w": 2600,
+    "h": 1800
+  },
+  "bump": "whiskers",
+  "walls": [
+    {
+      "x": 1200,
+      "y": 1400,
+      "w": 20,
+      "h": 400
+    },
+    {
+      "x": 900,
+      "y": 780,
+      "w": 400,
+      "h": 20
+    },
+    {
+      "x": 2200,
+      "y": 680,
+      "w": 20,
+      "h": 400
+    }
+  ],
+  "areas": [
+    {
+      "id": "exit",
+      "x": 2000,
+      "y": 280,
+      "w": 200,
+      "h": 200,
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "x": 200,
+    "y": 1600,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": [],
+    "reach": "exit"
+  }
+}
