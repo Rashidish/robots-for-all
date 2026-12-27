@@ -63,6 +63,8 @@ export const LIMIT_HELP: Record<string, string> = {
     "The most live help sessions one organisation may run at the same time (1 to 1 000; MOD-g4ba): sessions overlapping the new one's time, not cancelled or ended. Past it, scheduling is refused; sessions already booked stay. Public sessions are not counted; the live server's capacity (Capacity) still covers every session.",
   'live_sessions.session_minutes':
     'The longest a live help session may be, in minutes (15 to 180; MOD-g4bb). Past it, scheduling is refused; sessions already scheduled keep their length.',
+  'ai_moderator.moderations_per_term':
+    "A school's AI first moderations in one term (the calendar quarter), tasks and learners together (0 to 100 000; MOD-g4bd). The tightest of this and the term cap on AI moderation applies; past it the AI step waits and moderation carries on with people only. 0 hands nothing to the AI for that school.",
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
 };
@@ -329,6 +331,11 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation'],
     file: 'packages/db/migrations/0529_live_session_limits.sql',
     find: /public\.module_limit_value\('live_sessions\.session_minutes', p_org\)/
+  },
+  'ai_moderator.moderations_per_term': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0531_ai_moderations_term_limit.sql',
+    find: /public\.module_limit_value\('ai_moderator\.moderations_per_term', p_org\)/
   },
   'electronics_lab.volts': {
     levels: [],

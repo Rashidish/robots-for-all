@@ -47,7 +47,7 @@ export interface LimitDef {
   unit: 'count' | 'cents' | 'bytes' | 'minutes' | 'people' | 'volts';
   per: LimitPer;
   /** The period for rates and quotas. */
-  window?: 'minute' | 'hour' | 'day' | 'week' | 'month';
+  window?: 'minute' | 'hour' | 'day' | 'week' | 'month' | 'term';
   /** `max`: the value is a most (lower is tighter); `min`: a least (higher is tighter). */
   direction: 'max' | 'min';
   default: number;
@@ -510,6 +510,21 @@ export const LIMITS: readonly LimitDef[] = [
     ceiling: 180,
     levels: ['platform', 'kind', 'organisation'],
     source: 'live_sessions.duration_minutes (0236)'
+  },
+  {
+    // MOD-g4bd: a school's AI moderations this term (calendar quarter); tightest with the owner's cap.
+    id: 'ai_moderator.moderations_per_term',
+    module: 'ai_moderator',
+    kind: 'quota',
+    unit: 'count',
+    per: 'organisation',
+    window: 'term',
+    direction: 'max',
+    default: 100000,
+    floor: 0,
+    ceiling: 100000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'ai_school_under_cap (0230)'
   },
   {
     id: 'electronics_lab.volts',
