@@ -1499,6 +1499,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **NG-g3: team levels** (NG-17): levels marked for two in Build together (driver and navigator), with its voice and consent rules. (2026-12-27, #930)
 - [ ] **NG-h: Nugget builder and community levels** (NG-7, NG-18; Lane C).
 - [ ] **NG-i: Nuggets in the other tools** (NG-1, NG-8; Lane D).
+  - [x] **NG-i1: Nuggets in the electronics lab** (NG-1, NG-3): `"tool": "lab"` names a starting circuit with a goal; the lab on the Nugget's page; stars for working, wires and no warnings; five levels from the lab lessons. (2026-12-27, #932)
+  - [ ] **NG-i2: Nuggets in Machines, Cyber and AI Lab** (NG-1): a Machines Try it challenge, a Cyber or AI Lab quiz as the check.
+  - [ ] **NG-i3: teacher course Nuggets** (NG-8): practice only until SACE confirms.
 - [ ] **NG-j: Junior chapter** (NG-19; after the Junior tab).
 
 ### Allowances (spec `docs/specs/allowances.md` v0.1, private, approved in principle 2026-12-26)

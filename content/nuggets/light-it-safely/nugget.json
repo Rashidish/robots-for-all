@@ -1,0 +1,11 @@
+{
+  "id": "light-it-safely",
+  "tool": "lab",
+  "circuit": "lab-first-light",
+  "short": 2,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
