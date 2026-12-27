@@ -13,3 +13,5 @@ Cut from the owner's reel (720 × 440, 30 fps, 65 s) on 2026-12-27: seven silent
 | 7 Compete | 7-compete.mp4 | 7-compete.jpg | 56–65 s |
 
 The tool's gold label is already in each video (top left); the text alternatives come from i18n (LP-6).
+
+**Owner decision (2026-12-27):** step 7 keeps the event leaderboard (made-up team names, no learners) as filmed; it is the event's big screen, not a ranking of the site's learners, so the page's "no ranking of learners" rule (`docs/design/landing-page.md` §4) does not apply to it.
