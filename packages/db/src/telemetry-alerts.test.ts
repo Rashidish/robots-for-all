@@ -145,7 +145,9 @@ describe('contacts and heartbeats', () => {
     await expect(
       t.as(EDITOR, `select * from public.telemetry_heartbeats_list()`)
     ).rejects.toThrow();
-    await expect(t.service(`select public.telemetry_heartbeat('other')`)).rejects.toThrow();
+    // Any job may report (migration 0527), but only with a job's name.
+    await t.service(`select public.telemetry_heartbeat('funders_read')`);
+    await expect(t.service(`select public.telemetry_heartbeat('Not a job!')`)).rejects.toThrow();
   });
 });
 

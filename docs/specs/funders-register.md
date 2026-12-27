@@ -134,6 +134,8 @@ Today the feeds, watched pages, the funding inbox and the 90-day re-checks are r
 
 **Owner decision (2026-12-27): option 1**, a database role of its own (`fr_collector`). The open designs finder's run on its own (OD-b3) uses the same pattern with its own role.
 
+*(Built 2026-12-27, FR-b2c1: migration 0528 (private) makes `fr_collector` (no login, granted to Supabase's `authenticator`), the nine wrappers `fr_run_plan`, `fr_run_unseen`, `fr_run_mark_seen`, `fr_run_collect_card`, `fr_run_collect_low`, `fr_run_collector_checked`, `fr_run_inbox_waiting`, `fr_run_inbox_taken` and `fr_run_finished` (the heartbeat `funders_read` and the audit row with actor `funders-weekly-read` and the run's counts), each runnable only by that role; inside one, `fr_require` passes for a token whose role is `fr_collector`, so what the run saves has no person. The plan and the inbox take no arguments (ten sources, twenty mails, as Read now). Migration 0527 (public) lets any job name report a heartbeat. The admin Worker's own entry (`apps/admin/src/worker.ts`) adds the cron `0 1 * * 1` and calls `weeklyRead` (`apps/admin/src/lib/funders-weekly.ts`), which does nothing without `FUNDERS_RUN_KEY`; Capacity warns after eight days without a run. The owner makes the token: `docs/deploy.md` §5 step 11.)*
+
 ### 12b. Seed leads to import as drafts (owner, 2026-12-27)
 
 Owner: *"The information collected now is valuable, let's not lose it: get it into the system with the rest as draft."* Each row becomes a card in *Funders to check* (status *to check*, nothing sent, no invitation drafted until a person keeps it), with its evidence links, made by *planning import* in the audit log. Public contact details only. Checked by the planning chat on 2026-12-27 (`claude/funder-leads-checked_v1.0.md` in the Project).
@@ -148,12 +150,15 @@ Owner: *"The information collected now is valuable, let's not lose it: get it in
 | CEF Group (Central Energy Fund SOC) | Funder (state-owned CSI) | basic education | Medium (prefers registered NPOs or government) | https://cefgroup.co.za/csi |
 | 27four Investment Managers (Agrarius sukuk programme) | Watch | agriculture, community | Medium-low (an investment product, no CSI found) | Owner's note 2026-12-26 (YouTube advert) |
 
+*(Built 2026-12-27, migration 0526, private: the seven cards arrive as *to check* in the order above, each with its public links as sources (a Mail & Guardian or gov.za item whose exact page is still to be found keeps the site's address and says so), the two CTSC role addresses as contacts, the fit words and priority hint in a dated note, regions where the row names a province, and only the register's own fit tags (robotics kits, teacher training) where one fits; an audit row `funders.planning_import` each; a lead whose name or website is already in the register is skipped, so running `fr_seed_import_2026_12_27()` again adds nothing. Kind: the three partners as non-profits, Garden Cities and Datatec as corporate CSI, CEF as government, 27four left open.)*
+
 Left out (not confirmed): "STEM Ignited", "SYS Foundation". RevenueBase is a paid directory: manual look-up only.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8 | 2026-12-27 | FR-SEED built (§12b): the seven seed leads as cards to check (migration 0526); FR-b2c1 built (§12a): the weekly read as `fr_collector` (migrations 0527, 0528) |
 | 0.7 | 2026-12-27 | §12a: owner chose option 1 (`fr_collector`); §12b: seed leads to import as drafts |
 | 0.6 | 2026-12-26 | FR-31a built (§12): the standard invitation drafted in the Outbox once per card, a person sends |
 | 0.5 | 2026-12-23 | §12a: FR-b2c plan for the weekly read on its own (three options for its identity), for the owner |
