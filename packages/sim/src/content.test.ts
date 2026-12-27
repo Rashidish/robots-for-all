@@ -35,7 +35,22 @@ describe('content/worlds', () => {
         'rhino-patrol-senior',
         'rhino-patrol',
         'simple-maze',
-        'twisty-line'
+        'twisty-line',
+        // The Grades 3–4 Nuggets chapter (nuggets NG-b1): each level's world and its wider map.
+        'waterhole-corner-wide',
+        'waterhole-corner',
+        'waterhole-gate-wide',
+        'waterhole-gate',
+        'waterhole-nest-wide',
+        'waterhole-nest',
+        'waterhole-square-wide',
+        'waterhole-square',
+        'waterhole-there-and-back-wide',
+        'waterhole-there-and-back',
+        'waterhole-triangle-wide',
+        'waterhole-triangle',
+        'waterhole-zigzag-wide',
+        'waterhole-zigzag'
       ].map((id) => `${id}.json`)
     );
   });

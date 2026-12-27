@@ -1,0 +1,56 @@
+{
+  "id": "waterhole-square-wide",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_square_wide_challenge",
+  "size": {
+    "w": 1100,
+    "h": 1100
+  },
+  "areas": [
+    {
+      "id": "home",
+      "x": 250,
+      "y": 250,
+      "w": 200,
+      "h": 200,
+      "pattern": "dots"
+    },
+    {
+      "id": "tree",
+      "x": 650,
+      "y": 250,
+      "w": 200,
+      "h": 200,
+      "pattern": "hatch"
+    },
+    {
+      "id": "rock",
+      "x": 650,
+      "y": 650,
+      "w": 200,
+      "h": 200,
+      "pattern": "checks"
+    },
+    {
+      "id": "reeds",
+      "x": 250,
+      "y": 650,
+      "w": 200,
+      "h": 200,
+      "pattern": "hatch"
+    }
+  ],
+  "start": {
+    "x": 350,
+    "y": 350,
+    "heading": 0
+  },
+  "goal": {
+    "visit": ["tree", "rock", "reeds"],
+    "stopInside": "home"
+  },
+  "timeLimitMs": 30000
+}

@@ -1,0 +1,21 @@
+{
+  "id": "turn-the-corner",
+  "tool": "simulator",
+  "world": "waterhole-corner",
+  "maps": ["waterhole-corner-wide"],
+  "start": null,
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 21,
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
