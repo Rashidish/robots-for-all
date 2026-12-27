@@ -54,11 +54,14 @@
     // Email through the owner's mailbox host (ADR-0021, src/email.ts): its SMTP server, 465 (TLS)
     // or 587 (STARTTLS), the sender address on our domain, the login name if it isn't the sender,
     // and the host's hourly limit. The password is a secret: `wrangler secret put EMAIL_SMTP_PASSWORD`.
-    // Empty sends no email (it stays queued).
-    "EMAIL_SMTP_HOST": "",
+    // Without the password no email is sent (it stays queued).
+    // The owner's mailbox at Domains.co.za (owner, 2026-12-27; docs/deploy.md §11): the host's own
+    // name, which has a valid certificate (mail.robotsforall.org.za has only a self-signed one, which
+    // the Worker's TLS check refuses). The limit stays at 60 until the owner reads the host's limit.
+    "EMAIL_SMTP_HOST": "cp58.domains.co.za",
     "EMAIL_SMTP_PORT": "465",
     "EMAIL_SMTP_USER": "",
-    "EMAIL_FROM": "",
+    "EMAIL_FROM": "info@robotsforall.org.za",
     "EMAIL_FROM_NAME": "Robots For All",
     "EMAIL_HOURLY_LIMIT": "60",
     "SITE_URL": "https://robotsforall.org.za"
