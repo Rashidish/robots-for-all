@@ -9,14 +9,8 @@ import languageList from '../../../../content/i18n/languages.json';
 import { isOff } from '../withdrawn';
 import { aiLabShown } from '../site';
 import { languageProblems } from './languages';
-import { badgeProblems } from './badges';
+import { badgeChapters, badgeProblems } from './badges';
 
-// Coding adventure chapters (nuggets NG-10), for chapter badges: read as files here, since the
-// Nugget loader reads the lessons.
-const chapterFiles = import.meta.glob<{ id: string; status: string }>(
-  '../../../../content/nuggets/chapters/*.json',
-  { eager: true, import: 'default' }
-);
 import { seasonProblems } from './seasons';
 import { worldIds, worldProblems } from './worlds';
 import { circuitIds, circuitsProblems } from '../lab/circuits';
@@ -170,15 +164,11 @@ export async function getLessons(): Promise<LessonEntry[]> {
   // Badges (M5 FR-17): a published badge must be earnable from the lessons that are live.
   const facts = (list: LessonEntry[]) => list.map((l) => lessonFacts(l));
   const live = facts(all.filter((l) => l.data.status === 'published' && !isOff('lesson', l.id)));
-  const chapters = Object.values(chapterFiles);
   const badgeIssues = badgeProblems(
     facts(all),
     live,
     { all: tryItChallenges(true), live: tryItChallenges(false) },
-    {
-      all: chapters.map((c) => c.id),
-      live: chapters.filter((c) => c.status === 'published').map((c) => c.id)
-    }
+    badgeChapters()
   );
   if (badgeIssues.length > 0) throw new Error(`Badge problems:\n- ${badgeIssues.join('\n- ')}`);
   // Each lesson's level, once per build, so reviewers can spot odd ones (learn your way LW-8).

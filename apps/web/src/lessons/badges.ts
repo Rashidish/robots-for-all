@@ -43,12 +43,28 @@ export const liveBadges = (showDrafts: boolean): Badge[] =>
 export const chapterBadge = (chapter: string, showDrafts: boolean): Badge | undefined =>
   liveBadges(showDrafts).find((b) => b.rule.kind === 'chapter_done' && b.rule.chapter === chapter);
 
+// Coding adventure chapters (nuggets NG-10), for chapter badges: read as files here, since the
+// Nugget loader reads the lessons.
+const chapterFiles = import.meta.glob<{ id: string; status: string }>(
+  '../../../../content/nuggets/chapters/*.json',
+  { eager: true, import: 'default' }
+);
+
+/** The chapters a chapter badge may name: every one, and the published ones. */
+export function badgeChapters(): { all: string[]; live: string[] } {
+  const chapters = Object.values(chapterFiles);
+  return {
+    all: chapters.map((c) => c.id),
+    live: chapters.filter((c) => c.status === 'published').map((c) => c.id)
+  };
+}
+
 /** Every problem in every badge file. */
 export function badgeProblems(
   all: LessonFacts[],
   live: LessonFacts[],
-  challenges: { all: ChallengeFacts[]; live: ChallengeFacts[] } = { all: [], live: [] },
-  chapters: { all: string[]; live: string[] } = { all: [], live: [] }
+  challenges: { all: ChallengeFacts[]; live: ChallengeFacts[] },
+  chapters: { all: string[]; live: string[] }
 ): string[] {
   const words = en as Record<string, string>;
   const problems: string[] = [];
