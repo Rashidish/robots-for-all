@@ -1,0 +1,185 @@
+---
+// The wall of fame's class boards (docs/specs/nuggets.md NG-31, NG-35 to NG-38; NG-e2a): a
+// signed-in learner picks a wall name from our word list and sees the boards their teacher opened;
+// a teacher or coach sees their classes' boards and chooses who sees each. Everything here comes
+// from the server after sign-in (migrations 0529, 0530); the page itself holds no one's details.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../styles/components.css';
+import { localHref, m } from '../../../i18n';
+import { moduleShown, nuggetsShown } from '../../../site';
+import { WALL_ADJECTIVES, WALL_ANIMALS, wallWordsFor } from '../../../nuggets/wall-words';
+
+const open = nuggetsShown() && (moduleShown('nuggets_wall') || __RFA_SHOW_DRAFTS__);
+const words = wallWordsFor(
+  m as unknown as Record<string, (() => string) | undefined>,
+  m.nuggets_wall_name_pattern({
+    adjective: '{adjective}',
+    animal: '{animal}',
+    number: '{number}'
+  })
+);
+const labels = {
+  nameIs: m.nuggets_wall_name_is({ name: '{name}' }),
+  noName: m.nuggets_wall_no_name(),
+  showBoard: m.nuggets_wall_show_board({ class: '{class}' }),
+  small: m.nuggets_wall_small({ n: '{n}' }),
+  takingPart: m.nuggets_wall_taking_part({ n: '{n}' }),
+  yourStars: m.nuggets_wall_your_stars({ n: '{n}' }),
+  you: m.nuggets_wall_you(),
+  saved: m.nuggets_wall_saved(),
+  error: m.nuggets_wall_error(),
+  who: m.nuggets_wall_who(),
+  whoStaff: m.nuggets_wall_who_staff(),
+  whoClass: m.nuggets_wall_who_class(),
+  saveWho: m.nuggets_wall_save_who()
+};
+---
+
+<BaseLayout title={m.nuggets_wall_title()}>
+  <h1>{m.nuggets_wall_title()}</h1>
+  {open ? (
+    <div
+      data-wall
+      data-words={JSON.stringify(words)}
+      data-labels={JSON.stringify(labels)}
+      data-testid="nuggets-wall"
+    >
+      <p>{m.nuggets_wall_intro()}</p>
+      <p data-state="loading" role="status">
+        {m.nuggets_wall_loading()}
+      </p>
+      <p data-state="signed-out" hidden>
+        {m.nuggets_wall_signed_out()}
+      </p>
+      <p data-state="offline" hidden>
+        {m.nuggets_wall_offline()}
+      </p>
+
+      <section aria-labelledby="wall-name" data-learner hidden>
+        <h2 id="wall-name">{m.nuggets_wall_your_name()}</h2>
+        <p data-name-text />
+        <p data-hidden-note hidden>
+          {m.nuggets_wall_hidden()}
+        </p>
+        <form data-name-form class="wall-form">
+          <label>
+            {m.nuggets_wall_pick_adjective()}
+            <select name="adjective" required>
+              {WALL_ADJECTIVES.map((id) => (
+                <option value={id}>{words.adjectives[id]}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {m.nuggets_wall_pick_animal()}
+            <select name="animal" required>
+              {WALL_ANIMALS.map((id) => (
+                <option value={id}>{words.animals[id]}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {m.nuggets_wall_pick_number()}
+            <input name="number" type="number" min="1" max="99" step="1" required value="1" />
+          </label>
+          <div class="wall-buttons">
+            <button type="button" data-pick>
+              {m.nuggets_wall_pick_for_me()}
+            </button>
+            <button type="submit" class="button">
+              {m.nuggets_wall_save_name()}
+            </button>
+            <button type="button" data-remove hidden>
+              {m.nuggets_wall_remove_name()}
+            </button>
+          </div>
+          <p data-name-said role="status" />
+        </form>
+      </section>
+
+      <section aria-labelledby="wall-boards" data-boards-section hidden>
+        <h2 id="wall-boards">{m.nuggets_wall_boards()}</h2>
+        <p data-no-boards hidden>
+          {m.nuggets_wall_no_boards()}
+        </p>
+        <ul class="wall-boards" data-boards />
+        <div data-board aria-live="polite" />
+      </section>
+
+      <template data-board-table>
+        <table class="wall-table">
+          <thead>
+            <tr>
+              <th scope="col">{m.nuggets_wall_place()}</th>
+              <th scope="col">{m.nuggets_wall_name()}</th>
+              <th scope="col">{m.nuggets_wall_stars()}</th>
+            </tr>
+          </thead>
+          <tbody />
+        </table>
+      </template>
+      <p>
+        <a href={localHref('/nuggets/')}>{m.nuggets_title()}</a>
+      </p>
+    </div>
+  ) : (
+    <p>{m.nuggets_off()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  import '../../../nuggets/wall-start';
+</script>
+
+<style>
+  .wall-form {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 24rem;
+  }
+
+  .wall-form label {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .wall-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .wall-buttons button {
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius);
+  }
+
+  .wall-buttons button.button {
+    border-color: var(--color-accent);
+  }
+
+  .wall-boards {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .wall-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .wall-table th,
+  .wall-table td {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+  }
+
+  .wall-table tr[data-me] {
+    font-weight: 700;
+  }
+</style>

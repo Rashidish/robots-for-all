@@ -299,3 +299,56 @@ describe('class boards (NG-31, NG-35, NG-38)', () => {
     ).toEqual([{ is_on: false }]);
   });
 });
+
+// NG-e2a (migration 0530): the wall page's one call.
+interface Mine {
+  learner: boolean;
+  name: { adjective: string; animal: string; number: number } | null;
+  hidden: boolean;
+  boards: { class: string; name: string; who: string; staff: boolean }[];
+}
+const mine = (who: { learner?: string; adult?: string }) =>
+  one(
+    who.learner
+      ? asLearner<{ w: Mine }>(who.learner, `select public.my_nuggets_wall() as w`)
+      : t.as<{ w: Mine }>(who.adult as string, `select public.my_nuggets_wall() as w`)
+  ).then((r) => r.w);
+
+describe('my_nuggets_wall (NG-e2a)', () => {
+  it('gives a learner their wall name and only the boards their teacher opened', async () => {
+    const { cls, learners } = await classWith(1);
+    const [kid] = learners as [string];
+    expect(await mine({ learner: kid })).toEqual({
+      learner: true,
+      name: null,
+      hidden: false,
+      boards: []
+    });
+    await name(kid, 'swift', 'rhino', 42);
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [cls]);
+    expect(await mine({ learner: kid })).toEqual({
+      learner: true,
+      name: { adjective: 'swift', animal: 'rhino', number: 42 },
+      hidden: false,
+      boards: [{ class: cls, name: 'Grade 5A', who: 'class', staff: false }]
+    });
+    await t.as(PARENT, `select public.set_nuggets_wall_hidden($1, true)`, [kid]);
+    expect((await mine({ learner: kid })).hidden).toBe(true);
+  });
+
+  it("gives a teacher their classes' boards with who sees them, and another teacher none", async () => {
+    const { cls } = await classWith(1);
+    expect((await mine({ adult: TEACHER })).boards).toEqual([
+      { class: cls, name: 'Grade 5A', who: 'staff', staff: true }
+    ]);
+    expect((await mine({ adult: OTHER_TEACHER })).boards).toEqual([]);
+  });
+
+  it('leaves out boards where the wall of fame is switched off', async () => {
+    const { cls, learners } = await classWith(1);
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [cls]);
+    await t.owner(`update public.module_switches set is_on = false where module = 'nuggets_wall'`);
+    expect((await mine({ learner: learners[0] as string })).boards).toEqual([]);
+    expect((await mine({ adult: TEACHER })).boards).toEqual([]);
+  });
+});

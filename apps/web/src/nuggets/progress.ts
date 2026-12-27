@@ -72,7 +72,7 @@ export function starsOf(r: NuggetResult, goals: Pick<NuggetGoals, 'world' | 'map
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
-function isResult(v: unknown): v is NuggetResult {
+export function isResult(v: unknown): v is NuggetResult {
   const r = v as Partial<NuggetResult> | null;
   return (
     typeof r === 'object' &&

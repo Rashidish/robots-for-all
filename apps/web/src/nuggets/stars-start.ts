@@ -3,6 +3,7 @@
 import { chapterDone, nextLevel } from './chapters';
 import { goalsReached, readResults, starsOf } from './progress';
 import { weeklyNugget } from './replay';
+import { sendWaitingStars } from './send-browser';
 
 function store(): Storage | null {
   try {
@@ -88,3 +89,8 @@ if (weekly) {
     weekly.removeAttribute('hidden');
   }
 }
+
+// Stars a signed-in learner earned offline go to the server now, or when the phone is back online
+// (NG-2, NG-e2a).
+void sendWaitingStars();
+window.addEventListener('online', () => void sendWaitingStars());

@@ -34,6 +34,7 @@
     type NuggetLink,
     type NuggetResult
   } from '../nuggets/progress';
+  import { noteNuggetRun as sendLearnerNuggetRun } from '../nuggets/send-browser';
   import { readTimes, recordTime, timeWords } from '../nuggets/replay';
   import { onMount, tick } from 'svelte';
   import type { ToolHelp } from '../guides/page';
@@ -166,12 +167,10 @@
     if (!nugget || !world) return;
     const own = world === nugget.world;
     const works = own ? checks.every((c) => ticked.includes(checkKey(c))) : done;
-    nuggetResult = recordNuggetRun(
-      storage() ?? null,
-      nugget.id,
-      { world, works, size: programSize() },
-      nugget
-    );
+    const run = { world, works, size: programSize() };
+    nuggetResult = recordNuggetRun(storage() ?? null, nugget.id, run, nugget);
+    // A signed-in learner's stars also go to the server for the class board (NG-e2a).
+    void sendLearnerNuggetRun(nugget.id, run, nugget);
     // The clock stops once the program works on the Nugget's own map (NG-16).
     if (own && works && clockStart !== null) {
       clockTime = Date.now() - clockStart;

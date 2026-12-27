@@ -922,6 +922,14 @@ export const RPC = new Set([
   'inventory_sign_out',
   'inventory_sign_in',
   'inventory_reorder_on',
+  // Nuggets wall of fame (NG-e1, NG-e2a; migrations 0529, 0530): stars from the phone, wall names,
+  // the class boards and who sees them.
+  'record_nugget_stars',
+  'set_nuggets_wall_name',
+  'set_nuggets_wall_hidden',
+  'set_class_nuggets_board',
+  'nuggets_class_board',
+  'my_nuggets_wall',
   // The staff inbox: running-low alerts for the organisation's admins (IN-a3a; migration 0389).
   'my_staff_messages',
   'staff_messages_read',
