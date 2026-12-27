@@ -44,6 +44,8 @@ export const LIMIT_HELP: Record<string, string> = {
     'The most teams one event may take in its registration (2 to 500; MOD-g4au). Events already set keep their number until the organiser saves the settings again.',
   'competitions.events_at_once':
     'The most competitions and events one organisation may have open at once (1 to 1 000; MOD-g4ax). Past it, opening one more is refused until one ends or is cancelled; events already open stay open. Official events are not counted.',
+  'community_projects.shares_per_week':
+    'New projects one maker may share to the community library in 7 days (0 to 50; MOD-g4ay), read for the organisation the share is credited to. A re-share after changes were asked for is never counted. Past it, the share is refused in plain words; projects already shared stay.',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
   'build_together.room_minutes':
@@ -270,6 +272,11 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation'],
     file: 'packages/db/migrations/0519_events_at_once_limit.sql',
     find: /public\.module_limit_value\('competitions\.events_at_once', p_org\)/
+  },
+  'community_projects.shares_per_week': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0521_library_shares_week_limit.sql',
+    find: /public\.module_limit_value\('community_projects\.shares_per_week', p_org\)/
   },
   'build_together.people_per_room': {
     levels: ['platform', 'kind', 'organisation', 'unit'],

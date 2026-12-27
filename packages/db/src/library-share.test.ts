@@ -524,6 +524,62 @@ describe('share screens (PL-a3, migration 0145)', () => {
     expect(await shareAsAdult(P1)).toBe('judging');
   });
 
+  it('takes no more new shares a week than the limit; re-shares pass and shares stay (MOD-g4ay)', async () => {
+    const limit = (value: number, level = 'platform', org: string | null = null) =>
+      t.as(
+        ROOT,
+        `select public.set_module_limit('community_projects.shares_per_week', $1, null, $2,
+           null, null, $3, 'Testing shares a week')`,
+        [level, org, value]
+      );
+    await expect(limit(51)).rejects.toThrow();
+    // Nothing set: 50 a week, so nothing changes today.
+    expect(await shareAsAdult('6'.repeat(32))).toBe('judging');
+    expect(await shareAsAdult('7'.repeat(32))).toBe('judging');
+    await limit(2);
+    await expect(shareAsAdult('8'.repeat(32))).rejects.toThrow(/share 2 new projects a week/);
+    // A re-share of a project already in the library is never counted or refused.
+    await t.owner(`update public.library_projects set status = 'changes_requested' where id = $1`, [
+      '6'.repeat(32)
+    ]);
+    expect(await shareAsAdult('6'.repeat(32))).toBe('judging');
+    // Shares older than 7 days no longer count; the first share's date doesn't move.
+    await t.owner(
+      `update public.library_projects set first_shared_at = now() - interval '8 days'
+        where id = $1`,
+      ['6'.repeat(32)]
+    );
+    expect(await shareAsAdult('8'.repeat(32))).toBe('judging');
+    // Each maker is counted alone: a learner's own shares start from nothing.
+    await switchChildrenOn();
+    await limit(1);
+    expect(await shareAsLearner(P1)).toBe('awaiting_parent');
+    await expect(shareAsLearner('9'.repeat(32))).rejects.toThrow(/this week/);
+    // 0 takes no new share; projects already shared stay.
+    await limit(0);
+    await t.owner(`update public.library_projects set first_shared_at = now() - interval '8 days'`);
+    await expect(shareAsAdult('a'.repeat(32))).rejects.toThrow(/aren't being taken this week/);
+    expect(await status('7'.repeat(32))).toMatchObject({ status: 'judging' });
+  });
+
+  it('reads the shares-a-week limit for the organisation the share is credited to (MOD-g4ay)', async () => {
+    const { org } = await one(
+      t.owner<{ org: string }>(`select organisation_id as org from public.classes limit 1`)
+    );
+    await switchChildrenOn();
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('community_projects.shares_per_week', 'organisation', null,
+         $1, null, null, 1, 'One a week for this school')`,
+      [org]
+    );
+    expect(await shareAsLearner(P1)).toBe('awaiting_parent');
+    await expect(shareAsLearner('9'.repeat(32))).rejects.toThrow(/share 1 new projects a week/);
+    // An adult sharing with no organisation reads the platform's value.
+    expect(await shareAsAdult('6'.repeat(32))).toBe('judging');
+    expect(await shareAsAdult('7'.repeat(32))).toBe('judging');
+  });
+
   it('lists the learner’s hand-ins with checked photos and a program that ran', async () => {
     const rows = await asLearner<{
       id: string;
