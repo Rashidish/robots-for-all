@@ -50,6 +50,32 @@ describe('security headers', () => {
     expect(policy).not.toMatch(/unsafe-inline|unsafe-eval|\*|https?:/);
   });
 
+  // PCI DSS SAQ A (event builder EV-75, EV-PAY-e1): buyers pay only on the provider's own page by
+  // redirect, so no page of ours may run another site's script or show another site in a frame.
+  it('lets no page run scripts from, or frame, another site (payments by redirect only)', () => {
+    const policies = headersFile
+      .split('\n')
+      .filter((l) => /^\s+Content-Security-Policy:/i.test(l))
+      .map((l) => l.split(':').slice(1).join(':'));
+    expect(policies.length).toBeGreaterThan(1);
+    for (const policy of policies) {
+      const d = Object.fromEntries(
+        policy
+          .split(';')
+          .map((x) => x.trim().split(/\s+/))
+          .map(([name, ...values]) => [name, values])
+      ) as Record<string, string[]>;
+      expect(d['default-src'], policy).toEqual(["'self'"]);
+      expect(
+        d['script-src']?.filter((v) => v !== "'self'" && v !== "'wasm-unsafe-eval'"),
+        policy
+      ).toEqual([]);
+      for (const name of ['frame-src', 'child-src', 'script-src-elem']) {
+        expect(d[name], `${name} in ${policy}`).toBeUndefined();
+      }
+    }
+  });
+
   it('turns off camera, microphone and location', () => {
     const perms = all['permissions-policy'] ?? '';
     for (const feature of ['camera=()', 'microphone=()', 'geolocation=()']) {

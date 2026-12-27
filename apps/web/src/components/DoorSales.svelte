@@ -7,6 +7,7 @@
   // The cash box (float, money in and out) and the cash-up at the end of the day, per desk.
   import { onDestroy, onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import { hasCardNumber } from '../security/card-numbers';
   import {
     asOffline,
     type Cashup,
@@ -310,6 +311,11 @@
   async function doorRefund(e: SubmitEvent) {
     e.preventDefault();
     if (!desk.trim() || !refundRef.trim()) return;
+    // No card numbers in free text (EV-PAY-e1); the database refuses them too.
+    if (hasCardNumber(refundNote)) {
+      error = t('card_number_refused');
+      return;
+    }
     if (!window.confirm(t('comp_door_refund_sure'))) return;
     error = '';
     message = '';
