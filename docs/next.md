@@ -37,7 +37,7 @@ EV-FO (follow this event remotely), EV-ME (My event and slot reminders), EV-SF (
 FR-a, FR-b, FR-d and NL-e, NL-f, FR-c (partners and funders register, STEM Brief, Wider world), TB-g (after NL-e), then the resilience items in order: RS-b2b, RS-c, RS-d2b, RS-g3b, RS-g4b, RS-f, RS-h, RS-a; then IN-a3 (the staff inbox, IN-4a). VO-P (voice engines and the pilot) first, as it is short. Then OP-a (outcome packages). Then OB-a (the Outbox), then GE-a and GE-b (growth engine). Then OD-b (open designs finder and register).
 
 **Lane D, learning and the site**
-BT-D first (owner, safety), SL-1 (supporting line, short), then the rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cyber parents, adults and helper), GD-b3b, AI-e2b, PL-a5b, OV-a, VO-d2, EL-j2b, IR-8c2; then EL-i3b and AI-b2b once the planning chat answers. Then LW-RP (below). Then LS-REC (live session recording). Then GE-d (growth engine measures). Then OD-a (open designs library).
+LP-a to LP-e first (landing page redesign, owner approved 2026-12-27; Claude Code waiting), then BT-D first (owner, safety), SL-1 (supporting line, short), then the rest of CI-1 (brand pass), EL-h4 (teachers switch the guide off), CY-d (Cyber parents, adults and helper), GD-b3b, AI-e2b, PL-a5b, OV-a, VO-d2, EL-j2b, IR-8c2; then EL-i3b and AI-b2b once the planning chat answers. Then LW-RP (below). Then LS-REC (live session recording). Then GE-d (growth engine measures). Then OD-a (open designs library).
 - [ ] **LW-RP: research project path (Grades 6–12)** (owner, 2026-12-23; learn your way paths): a learning path that takes learners through a science-fair research project in four types (scientific investigation, engineering or computer science, social sciences, mathematics): choosing an idea, the research plan, the journal, the report and abstract, the poster and the interview, with fill-in templates handed in through the submission kit and checks for the project rubric (EV-88); AI-drafted, reviewed before publishing; CAPS codes where they fit; a badge.
   - [x] **LW-RP0: the spec** (2026-12-23, #764): the queue line had no spec (CLAUDE.md §9.3), so `docs/specs/learn-your-way.md` §7a (v0.18) drafts it: four project types, six lessons (idea, research plan, journal, report and abstract, poster, interview) with a printable template each, handed in as notes or photos through the submission kit, `assessment` items after the EV-88 rubric, safety and survey rules, and the *Expo ready* badge (LW-21 to LW-27).
   - [ ] ⏸ **LW-RP1: the six lessons, templates and the path** (planning chat): answer the six questions in learn your way §7a (lesson shape, phase and level, Grades 10–12 without CAPS, where the project type is kept, social sciences surveys, one template set or four), then build in review.
@@ -109,6 +109,8 @@ BT-D first (owner, safety), SL-1 (supporting line, short), then the rest of CI-1
 ## Tell marketing
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
+
+- **Landing page and hero card queued** (2026-12-27; spec `docs/specs/landing-redesign.md`, hand-off `docs/design/landing-page.md`): reviewed against the platform. All seven badges and the gear train topic exist but are still drafts, and the starter car template is new; the page goes live only after they are reviewed and build-tested. The hero stage colours `#061a1d` and `#09292e` are added to `docs/brand.md`. The featured makers strip stays hidden until the owner and the lawyer confirm (lawyer review §3.22). Please send the 7 loops and posters (and the reel) for the repo, exported as H.264 MP4 under 400 KB each, posters under 40 KB.
 
 ## CLAUDE.md changes to log
 
@@ -1532,3 +1534,12 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **AL-d: back-office allowances screen** (AL-12 to AL-14, AL-16; Lane C): preview, usage report, audit.
 - [ ] **AL-e: sponsor deals** (AL-15; Lane C): deals from the funders register, with their impact reports.
 - [ ] ⏸ **AL-f: prices on packages** (waits for the owner's pricing).
+
+### Landing page redesign and hero card (spec `docs/specs/landing-redesign.md` v0.1, hand-off `docs/design/landing-page.md`, owner approved 2026-12-27)
+
+- [ ] **LP-a: the new landing page and CI tokens** (LP-1, LP-2, LP-9, LP-12; Lane D): every block of the hand-off §3 at 360 px and 1280 px, i18n for every string, the hero stage tokens (`#061a1d`, `#09292e`) added to `docs/brand.md` with their AA pairs, the staircase contrast fix; the hero card shows step 1's poster until LP-b. Built on the drafts preview; today's page stays live until LP-g.
+- [ ] **LP-b: the hero card player** (LP-3 to LP-8; Lane D): 7 steps, tabs, back and next, badge row, autoplay with a visible pause, reduced motion and Save-Data showing posters only, loops loaded on screen one at a time, posters cached offline, budget checks.
+- [ ] **LP-c: loops and posters in the repo** (LP-6, LP-7; Lane D): the 7 loops and posters from RaF Marketing into `apps/web/public/video/home/`, re-encoded if over budget (≤ 400 KB a loop, ≤ 40 KB a poster), each with its i18n text alternative. *(Waits for the files from RaF Marketing.)*
+- [ ] **LP-d: the starter car base lesson and template** (LP-11; Lane D): a Phase 1 lesson (draft, `ai_generated` as it is) with its printable A4 template (base outline, wheel slots, servo cutouts, holes, true scale); review and build test go into `docs/test-plan.md`.
+- [ ] **LP-e: the featured makers strip behind `home_featured_makers`** (LP-10; Lane D): the strip renders only while the site switch is on (off; lawyer review §3.22).
+- [ ] ⏸ **LP-g: the new landing page goes live** (LP-13): after the seven badges, the gear train topic and the starter car lesson are reviewed (and build-tested), and the owner has looked at the drafts preview.
