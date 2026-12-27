@@ -110,11 +110,6 @@ BT-D first (owner, safety), SL-1 (supporting line, short), then the rest of CI-1
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
 
-- **Free version for schools and clubs** (owner, 2026-12-26; spec `docs/specs/allowances.md`): Robots For All is a business. Lessons, tools, the coding adventure, teacher courses and learners and families on their own stay free; a school or club teaches free with **one teacher, one grade, up to 40 learners**; more is paid or sponsored. Please update "free" wording in the brief and approved claims (no "everything free" for schools), and add *sponsor a school* as a funder offer. No prices until the owner sets them.
-
-- **Nuggets and the Mpho and Bona coding adventure** (owner, 2026-12-26; spec `docs/specs/nuggets.md`): Mpho is the cardboard rhino learners code; Bona is his oxpecker friend who gives tips. Please confirm both as final and design Bona to match Mpho's style (no words in pictures). Launch: four chapters (about 60 levels) for Grades 3–4, 5–6, 7–9 and Advanced, a new chapter each term.
-- **Wall of fame** (owner, 2026-12-26): national boards by grade band where everyone (nicknames only) can race to the top, children and adults on separate boards. Stories naming a child's nickname need the parent's yes for that story; until the lawyer signs off, use counts only (e.g. how many played, how many reached three stars).
-
 ## CLAUDE.md changes to log
 
 
@@ -966,6 +961,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] **MOD-g4aq: the price list** (2026-12-26, #878): the price list module gets its site switch as its platform switch (`price_list`, on; migration 0504), read for the platform; off, lesson, recipe and class kit pages, the Try it print and the lab's wiring sheet list parts and stand-ins with no price or total; the lesson's own cost estimate and the For You cost filter stay.
     - [x] **MOD-g4ar: the competition big screen** (2026-12-26, #884): a sub-switch of competitions (`competitions.big_screen`, site switch `big_screen`, on; migration 0506), read for the platform; off, `/competitions/screen/` says so and loads nothing and the event day and staff pass links to it go; the event day, judging and results carry on.
     - [x] **MOD-g4as: branding of outside organisations** (2026-12-26, #889): the event branding pack (event builder EV-26) is a sub-switch of competitions (`competitions.branding`, site switch `event_branding`, on; migration 0508), read for the platform, a kind and the event's organiser; off, the event shows as ours (no pack given or set, the Branding panel goes, certificates in our design); a foundation's own branding carries on and nothing is deleted.
+    - [x] **MOD-g4at: entries per entrant in a competition** (2026-12-27, #891): a limit of competitions (`competitions.entries_per_entrant`, migration 0514), set for the platform, a kind or the organiser's organisation between 1 and 20 (default 20, so nothing changes today); the organiser can't choose more, a new competition starts at 5 or the value, whichever is fewer, and competitions already set keep their number.
     - [x] **MOD-g4b: kit store orders a day** (2026-12-14, #521): the 10 orders an adult may place in a day is now `kit_store.orders_per_person_day`, set for the platform between 1 and 10 (a guard against misuse, so only tightened; migration 0201).
 - [ ] ⏸ **Owner review** of modules on the drafts preview.
 - [x] **BW-a: badge wall for the learner** (done 2026-12-14, #530; built past the modules ⏸ above) (spec `docs/specs/badge-wall.md` BW-1 to BW-3, BW-10, BW-12): *My badge wall* on *My page* with dates and up to 6 next badges as outlines linking to their lessons; Junior pictures-only wall with spoken names; offline from the cached badges.
