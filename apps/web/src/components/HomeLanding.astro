@@ -2,11 +2,12 @@
 // The landing page (landing redesign v0.1, LP-1, LP-2, LP-9, LP-12; hand-off
 // docs/design/landing-page.md §3), phone first, the hero split in two from 60rem. It shows on the
 // drafts preview until go-live (LP-g). Every door and card follows today's switches: a feature
-// that is off shows no card. The hero card shows step 1's poster until the player comes (LP-b).
+// that is off shows no card. The hero card is its own component (HeroCard, LP-b).
 // The badges are a sample (LP-9): the same states for everyone, never the visitor's own.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/components.css';
 import '../styles/tokens-stage.css';
+import HeroCard from './HeroCard.astro';
 import Icon from './Icon.astro';
 import type { IconName } from '../brand-icons';
 import { localHref, m } from '../i18n';
@@ -153,22 +154,7 @@ const start = localHref('/lessons/');
             </a>
           </p>
         </div>
-        <article id="how" class="card" aria-labelledby="card-title" tabindex="-1">
-          <header class="card-head">
-            <span class="gold">{m.landing_card_label()}</span>
-            <span>{m.landing_card_step({ n: '1', total: '7' })}</span>
-          </header>
-          <img
-            src="/video/home/step-1.jpg"
-            alt={m.landing_card_cut_alt()}
-            width="720"
-            height="376"
-            decoding="async"
-          />
-          <p class="tag gold">{m.landing_card_cut_tag()}</p>
-          <h2 id="card-title">{m.landing_card_cut_title()}</h2>
-          <p>{m.landing_card_cut_line()}</p>
-        </article>
+        <HeroCard badges={badges} />
       </div>
     </section>
 
@@ -445,52 +431,6 @@ const start = localHref('/lessons/');
     flex-wrap: wrap;
     gap: var(--space-3);
     margin: var(--space-5) 0 0;
-  }
-
-  /* The hero card: step 1 until the player (LP-b). */
-  .card {
-    padding: var(--space-4);
-    border: 1px solid var(--color-stage-edge);
-    border-radius: var(--radius-card);
-    background: var(--color-stage-top);
-    color: var(--color-on-stage-muted);
-  }
-
-  .card:focus {
-    outline: none;
-  }
-
-  .card-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-2);
-    margin-bottom: var(--space-3);
-    font-size: var(--text-sm);
-    font-weight: 700;
-  }
-
-  .card img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius);
-  }
-
-  .tag {
-    margin: var(--space-3) 0 0;
-    font-size: var(--text-sm);
-    font-weight: 700;
-  }
-
-  .card h2 {
-    margin: var(--space-1) 0 var(--space-2);
-    color: var(--color-on-stage);
-    font-size: var(--text-lg);
-  }
-
-  .card p:last-child {
-    margin: 0;
   }
 
   /* The petrol band: four points. */
