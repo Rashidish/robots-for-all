@@ -1,0 +1,40 @@
+{
+  "id": "waterhole-shade",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_waterhole_shade_challenge",
+  "size": {
+    "w": 1200,
+    "h": 900
+  },
+  "areas": [
+    {
+      "id": "tree",
+      "x": 720,
+      "y": 370,
+      "w": 160,
+      "h": 160,
+      "pattern": "hatch"
+    },
+    {
+      "id": "shade",
+      "x": 420,
+      "y": 370,
+      "w": 160,
+      "h": 160,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 200,
+    "y": 450,
+    "heading": 0
+  },
+  "timeLimitMs": 60000,
+  "goal": {
+    "visit": ["tree"],
+    "stopInside": "shade"
+  }
+}

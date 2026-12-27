@@ -8,7 +8,15 @@
     "zigzag",
     "square-dance",
     "triangle",
-    "there-and-back"
+    "there-and-back",
+    "stepping-stones",
+    "back-into-the-shade",
+    "the-s-bend",
+    "u-turn-at-the-river",
+    "big-square",
+    "long-stairs",
+    "around-the-pond",
+    "to-the-waterhole"
   ],
   "build_it": "p1-crank-01",
   "status": "in_review",
