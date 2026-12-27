@@ -257,4 +257,56 @@ describe('files (FR-32)', () => {
       t.as(TEACHER, `select * from public.live_recording_storage_take(10)`)
     ).rejects.toThrow();
   });
+
+  it('file sizes from the ended egress make the storage figure in the capacity view (LS-REC4b2a, migration 0513)', async () => {
+    const { s, rec } = await recording();
+    await add(rec, 'EG_1', 'TR_cam', 'TR_cam.webm');
+    await add(rec, 'EG_2', 'TR_mic', 'TR_mic.ogg');
+    await add(rec, 'EG_3', null, 'audio-and-screen.mp4', 'audio_screen');
+    await t.as(TEACHER, `select public.live_record($1, false)`, [s]);
+    const figure = async () =>
+      Number(
+        (
+          await one(
+            t.service<{ value: string }>(
+              `select value from public.telemetry_db_figures()
+                where metric = 'services.live_recording_bytes'`
+            )
+          )
+        ).value
+      );
+    expect(await figure()).toBe(0);
+    await t.service(`select public.live_recording_file_ended('EG_1', true, 5000000)`);
+    // A size that can't be right is kept as unknown, and never stops the file ending.
+    await t.service(`select public.live_recording_file_ended('EG_2', true, -4)`);
+    // An older call without a size still works.
+    await t.service(`select public.live_recording_file_ended('EG_3', true)`);
+    expect(await figure()).toBe(5000000);
+    expect(
+      (
+        await t.owner<{ egress_id: string; bytes: string | null; ok: boolean }>(
+          `select egress_id, bytes, ok from public.live_recording_files order by egress_id`
+        )
+      ).map((f) => [f.egress_id, f.bytes === null ? null : Number(f.bytes), f.ok])
+    ).toEqual([
+      ['EG_1', 5000000, true],
+      ['EG_2', null, true],
+      ['EG_3', null, true]
+    ]);
+    // Only the session service records a size.
+    await expect(
+      t.as(TEACHER, `select public.live_recording_file_ended('EG_1', true, 1)`)
+    ).rejects.toThrow();
+    // The figure is on the capacity view's list; deleted recordings leave it.
+    expect(
+      await t.owner(
+        `select source, unit from public.telemetry_metrics where id = 'services.live_recording_bytes'`
+      )
+    ).toEqual([{ source: 'services', unit: 'bytes' }]);
+    await t.owner(
+      `update public.live_recording_copies set delete_after = now() - interval '1 day'`
+    );
+    await t.service(`select public.live_recordings_purge()`);
+    expect(await figure()).toBe(0);
+  });
 });

@@ -211,3 +211,121 @@ export interface OpeningRow {
   target: string | null;
   after: { use?: string; why?: string | null } | null;
 }
+
+// ---- Replay in the back office (LS-REC4b2b, FR-28, FR-32) ----
+// Opening a copy also asks the session service (`/live/api/replay` on the site) for its finished
+// files, as the signed-in person: the database checks the use again and audits the play
+// (`live_recording_play`, migration 0511). The links it gives are played through this Worker
+// (`/live-recording/play/<link>`), so the back office's strict CSP stays as it is.
+
+export interface ReplayFile {
+  version: 'full' | 'audio_screen';
+  source: string;
+  url: string;
+}
+
+export interface TimelineEntry {
+  at_ms: number;
+  kind: 'code' | 'hide' | 'question' | 'question_shown' | 'hand';
+  body: string | null;
+  program: { name?: unknown } | null;
+}
+
+export interface Replay {
+  files: ReplayFile[];
+  timeline: TimelineEntry[];
+}
+
+/** A replay link's last part: the signed body and its signature, nothing else. */
+export const REPLAY_LINK = /^[A-Za-z0-9_-]{10,2000}\.[A-Za-z0-9_-]{20,100}$/;
+
+/** The session service's link as this Worker's own path, or null when it isn't a replay link. */
+export function adminPlayPath(url: string): string | null {
+  const m = /^\/live\/api\/replay\/([^/?#]+)$/.exec(url);
+  return m?.[1] && REPLAY_LINK.test(m[1]) ? `/live-recording/play/${m[1]}` : null;
+}
+
+/** Asks the session service for a copy's files and timeline. */
+export async function fetchReplay(
+  f: typeof fetch,
+  site: string,
+  token: string | undefined,
+  recording: string,
+  use: RecordingUse,
+  why: string
+): Promise<{ ok: true; replay: Replay } | { ok: false; error: string }> {
+  if (!token) return { ok: false, error: 'Sign in again to replay.' };
+  try {
+    const res = await f(`${site}/live/api/replay`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: JSON.stringify({ recording, use, why: why.trim() || null })
+    });
+    const text = await res.text();
+    let parsed: unknown = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
+    if (!res.ok) {
+      const m = (parsed as { message?: unknown } | null)?.message;
+      return {
+        ok: false,
+        error: typeof m === 'string' ? m : `The session service said ${res.status}.`
+      };
+    }
+    const r = parsed as Partial<Replay> | null;
+    const files = (Array.isArray(r?.files) ? r.files : []).flatMap((x) => {
+      const path = typeof x?.url === 'string' ? adminPlayPath(x.url) : null;
+      return path && (x.version === 'full' || x.version === 'audio_screen')
+        ? [{ version: x.version, source: String(x.source ?? ''), url: path }]
+        : [];
+    });
+    files.sort(
+      (a, b) => Number(b.version === 'audio_screen') - Number(a.version === 'audio_screen')
+    );
+    return { ok: true, replay: { files, timeline: Array.isArray(r?.timeline) ? r.timeline : [] } };
+  } catch {
+    return { ok: false, error: 'The session service did not answer.' };
+  }
+}
+
+export const SOURCE_WORDS: Record<string, string> = {
+  audio_screen: 'Audio and screen (small file)',
+  camera: "The coach's camera",
+  microphone: "The coach's voice",
+  screen_share: "The coach's screen",
+  screen_share_audio: "The coach's screen sound"
+};
+
+/** Plays as audio only (no picture to show). */
+export const isAudioOnly = (f: ReplayFile): boolean =>
+  f.source === 'microphone' || f.source === 'screen_share_audio';
+
+/** "m:ss" or "h:mm:ss" from the start of the recording. */
+export function clock(ms: number): string {
+  const total = Math.max(0, Math.floor(Number.isFinite(ms) ? ms / 1000 : 0));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+/** A timeline entry in words: never who asked (the database keeps no learner's name, FR-26). */
+export function timelineWords(e: TimelineEntry): string {
+  switch (e.kind) {
+    case 'code': {
+      const name = typeof e.program?.name === 'string' ? e.program.name.slice(0, 80) : '';
+      return name ? `The coach shared code: ${name}` : 'The coach shared code';
+    }
+    case 'hide':
+      return 'The coach hid the code';
+    case 'question':
+      return 'A learner asked a question';
+    case 'question_shown':
+      return `A learner asked: ${String(e.body ?? '').slice(0, 300)}`;
+    default:
+      return 'A learner raised a hand';
+  }
+}
