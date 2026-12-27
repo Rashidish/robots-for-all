@@ -8,7 +8,9 @@
 //   * off-topic: not a robot, mechanism or maker project.
 // It never rejects for material, controller, safety or cost: that is the adapt phase (OD-13).
 // Candidates are ranked by how close they are to cardboard, our controllers and low cost, and at
-// most 20 are saved a run (OD-18). Simple rules only: no AI calls (acceptance 6).
+// most 20 are saved a run (OD-18). Each run also rechecks every library design's source (OD-20,
+// OD-b2, migration 0520): still up, same licence, or flagged for a person. Simple rules only: no
+// AI calls (acceptance 6).
 import {
   type Fetch,
   pageText,
@@ -139,12 +141,69 @@ export interface FinderSource {
   url: string;
   keywords: string[];
 }
+/** A library design as its source block names it (from the repository). */
+export interface LibraryDesign {
+  id: string;
+  url: string;
+  /** 'CC BY 4.0' and so on, or 'permission' for a permission-only design. */
+  licence: string;
+}
 export interface FinderPlan {
   run: string;
   sources: FinderSource[];
   /** Normalised links of the library's designs (from the repository). */
   library: string[];
+  /** The library's designs, each rechecked every run (OD-20). */
+  designs?: LibraryDesign[];
   pagesPerRun: number;
+}
+
+/** A library design's source link and licence from its index.md (the source block, OD-2). */
+export function designFromSource(id: string, text: string): LibraryDesign | null {
+  const block = /\nsource:\n((?:[ \t]+.*\n?)+)/.exec(text)?.[1] ?? '';
+  const url = /^\s+url:\s*["']?([^"'\s]+)/m.exec(block)?.[1];
+  const licence = /^\s+licence:\s*["']?([^"'\n]+?)["']?\s*$/m.exec(block)?.[1]?.trim();
+  if (!url || !licence || !safeUrl(url)) return null;
+  return { id, url, licence };
+}
+
+export type RecheckOutcome = 'same' | 'gone' | 'licence_changed' | 'no_licence' | 'robots';
+
+export const RECHECK_LABELS: Record<RecheckOutcome, string> = {
+  same: 'up, same licence',
+  gone: 'the original is gone',
+  licence_changed: 'the licence changed',
+  no_licence: 'no licence we may adapt now',
+  robots: 'robots rules now ask us not to read it'
+};
+
+/**
+ * What a design page says now against the licence its lesson names (OD-20). A permission-only
+ * design is checked for being up only: its permission is in the maker's own words, not the page.
+ */
+export function recheckOutcome(
+  licence: string,
+  status: number,
+  html: string,
+  today: string
+): { outcome: RecheckOutcome; found: string } {
+  if (status >= 400 || !html)
+    return { outcome: 'gone', found: `the page answered ${String(status)}` };
+  if (licence === 'permission') return { outcome: 'same', found: 'the page is up' };
+  const lic = licenceFromPage(html, today);
+  if ('refused' in lic)
+    return {
+      outcome: 'no_licence',
+      found:
+        lic.refused === 'not_allowed'
+          ? 'the page now links a licence we may not adapt'
+          : lic.refused === 'unclear'
+            ? 'the page now shows more than one licence, or all rights reserved'
+            : 'the page no longer links a licence'
+    };
+  if (lic.licence !== licence)
+    return { outcome: 'licence_changed', found: `the page now links ${lic.licence}` };
+  return { outcome: 'same', found: lic.evidence };
 }
 export type Rpc = (fn: string, args: Record<string, unknown>) => Promise<unknown>;
 export interface FinderResult {
@@ -157,6 +216,9 @@ export interface FinderResult {
   offTopic: number;
   capReached: boolean;
   problems: { label: string; status: string }[];
+  /** Library designs rechecked, and how many were flagged for a person (OD-20). */
+  rechecked: number;
+  flagged: number;
 }
 
 interface Item {
@@ -182,7 +244,9 @@ export async function runFinder(
     duplicates: 0,
     offTopic: 0,
     capReached: false,
-    problems: []
+    problems: [],
+    rechecked: 0,
+    flagged: 0
   };
   const robots = new Map<string, string>();
   const allowed = async (u: URL) => {
@@ -298,6 +362,33 @@ export async function runFinder(
     } catch {
       result.noLicence++;
     }
+  }
+
+  // The recheck (OD-20): every library design, outside the page cap, flagged when anything moved.
+  for (const d of plan.designs ?? []) {
+    const u = safeUrl(d.url);
+    let check: { outcome: RecheckOutcome; found: string };
+    try {
+      if (!u) check = { outcome: 'gone', found: 'not a public https address' };
+      else if (!(await allowed(u)))
+        check = { outcome: 'robots', found: 'robots rules now ask us not to read it' };
+      else {
+        const page = await politeGet(fetcher, u.href);
+        check = recheckOutcome(d.licence, page.status, page.body, today);
+      }
+    } catch {
+      check = { outcome: 'gone', found: 'no answer' };
+    }
+    await rpc('od_recheck_save', {
+      p_run: plan.run,
+      p_lesson: d.id,
+      p_url: d.url,
+      p_licence: d.licence,
+      p_outcome: check.outcome,
+      p_found: check.found
+    });
+    result.rechecked++;
+    if (check.outcome !== 'same') result.flagged++;
   }
 
   await rpc('od_finder_finish', {

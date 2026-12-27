@@ -8,9 +8,13 @@ import Admin from '../../layouts/Admin.astro';
 import { todaySA } from '../../lib/funders';
 import { githubFromEnv } from '../../lib/github-env';
 import {
+  designFromSource,
   type FinderPlan,
   type FinderResult,
+  type LibraryDesign,
   normaliseUrl,
+  RECHECK_LABELS,
+  type RecheckOutcome,
   runFinder
 } from '../../lib/open-design-finder';
 import { canAdaptOpenDesigns, hasRole } from '../../lib/roles';
@@ -56,19 +60,30 @@ let error = '';
 let notice = '';
 let result: FinderResult | null = null;
 
-/** The source links of the library's designs, so the finder never brings one back. */
-async function libraryLinks(): Promise<string[]> {
+interface RecheckRow {
+  id: string;
+  lesson_id: string;
+  url: string;
+  licence: string;
+  outcome: RecheckOutcome;
+  found: string | null;
+  checked_at: string;
+  seen_at: string | null;
+}
+
+/**
+ * The library's designs from the repository: their source links, so the finder never brings one
+ * back, and each design's link and licence for the recheck (OD-20).
+ */
+async function libraryDesigns(): Promise<LibraryDesign[]> {
   const gh = githubFromEnv();
   if (!gh) return [];
-  const links: string[] = [];
+  const designs: LibraryDesign[] = [];
   for (const id of await gh.listDirs(OPEN_DESIGN.list.folder)) {
-    const text = (await gh.readFile(OPEN_DESIGN.path(id))).text;
-    const block = /\nsource:\n((?:[ \t]+.*\n?)+)/.exec(text)?.[1] ?? '';
-    const url = /^\s+url:\s*["']?([^"'\s]+)/m.exec(block)?.[1];
-    const n = url ? normaliseUrl(url) : null;
-    if (n) links.push(n);
+    const d = designFromSource(id, (await gh.readFile(OPEN_DESIGN.path(id))).text);
+    if (d) designs.push(d);
   }
-  return links;
+  return designs;
 }
 
 if (post) {
@@ -95,6 +110,10 @@ if (post) {
     });
     if (e) error = e.message;
     else notice = 'Caps saved.';
+  } else if (action === 'seen') {
+    const { error: e } = await supabase.rpc('od_recheck_seen', { p_id: field('id') });
+    if (e) error = e.message;
+    else notice = 'Marked as seen.';
   } else if (action === 'run') {
     const { data: run, error: e } = await supabase.rpc('od_finder_start');
     if (e) error = e.message;
@@ -105,10 +124,10 @@ if (post) {
         return r.data;
       };
       try {
-        const [{ data: caps }, { data: sources }, library] = await Promise.all([
+        const [{ data: caps }, { data: sources }, designs] = await Promise.all([
           supabase.rpc('od_finder_caps'),
           supabase.rpc('od_sources'),
-          libraryLinks()
+          libraryDesigns()
         ]);
         const c = caps as Caps | null;
         const plan: FinderPlan = {
@@ -116,11 +135,15 @@ if (post) {
           sources: ((sources ?? []) as SourceRow[])
             .filter((s) => s.is_on)
             .slice(0, c?.sources_per_run ?? 10),
-          library,
+          library: designs.flatMap((d) => normaliseUrl(d.url) ?? []),
+          designs,
           pagesPerRun: c?.pages_per_run ?? 60
         };
         result = await runFinder(plan, rpc, fetch, todaySA());
-        notice = `The finder saved ${String(result.saved)} candidate${result.saved === 1 ? '' : 's'}.`;
+        notice =
+          `The finder saved ${String(result.saved)} candidate${result.saved === 1 ? '' : 's'} ` +
+          `and rechecked ${String(result.rechecked)} library design${result.rechecked === 1 ? '' : 's'}` +
+          (result.flagged ? ` (${String(result.flagged)} flagged).` : '.');
       } catch (err) {
         error = `The run stopped: ${err instanceof Error ? err.message : 'no answer'}.`;
       }
@@ -133,6 +156,9 @@ const { data: switchOn } = await supabase.rpc('legal_switch_on', { p_key: 'open_
 const { data: sourceRows, error: readError } = await supabase.rpc('od_sources');
 const { data: runRows } = await supabase.rpc('od_finder_runs');
 const { data: capRow } = await supabase.rpc('od_finder_caps');
+const { data: recheckRows } = await supabase.rpc('od_rechecks');
+const rechecks = (recheckRows ?? []) as RecheckRow[];
+const flagged = rechecks.filter((r) => r.outcome !== 'same' && !r.seen_at);
 const sources = (sourceRows ?? []) as SourceRow[];
 const runs = (runRows ?? []) as RunRow[];
 const caps = (capRow ?? { sources_per_run: 10, pages_per_run: 60 }) as Caps;
@@ -187,6 +213,9 @@ const day = (s: string | null) => (s ? s.slice(0, 10) : 'never');
         <li>Duplicates: {String(result.duplicates)}</li>
         <li>Off-topic: {String(result.offTopic)}</li>
         {result.capReached && <li>The page cap was reached.</li>}
+        <li>
+          Library designs rechecked: {String(result.rechecked)} ({String(result.flagged)} flagged)
+        </li>
         {result.problems.map((p) => (
           <li>
             {p.label}: {p.status}
@@ -194,6 +223,40 @@ const day = (s: string | null) => (s ? s.slice(0, 10) : 'never');
         ))}
       </ul>
     )}
+  </section>
+
+  <section aria-labelledby="recheck">
+    <h2 id="recheck">Recheck of the library ({String(flagged.length)} flagged)</h2>
+    <p>
+      Each run reads every library design’s original again: still up, and still the licence its
+      lesson names. Anything else is flagged here. Look at the original; if the licence changed or
+      the design is gone, decide with the owner whether to withdraw the lesson (from
+      <a href="/withdrawn/">Withdrawn</a>), then mark it seen.
+    </p>
+    {rechecks.length === 0 && <p>No library design has been rechecked yet.</p>}
+    <ul>
+      {rechecks.map((r) => (
+        <li>
+          <a href={r.url} rel="noopener nofollow">
+            {r.lesson_id}
+          </a>{' '}
+          ({r.licence}), {day(r.checked_at)}: {RECHECK_LABELS[r.outcome]}
+          {r.found && r.outcome !== 'same' && ` (${r.found})`}
+          {r.outcome !== 'same' &&
+            (r.seen_at ? (
+              ` · seen ${day(r.seen_at)}`
+            ) : (
+              <form method="post">
+                <input type="hidden" name="action" value="seen" />
+                <input type="hidden" name="id" value={r.id} />
+                <div class="actions">
+                  <button type="submit">Seen: a person looked at it</button>
+                </div>
+              </form>
+            ))}
+        </li>
+      ))}
+    </ul>
   </section>
 
   {owner && (
