@@ -2,6 +2,8 @@
 // on our own domain (submit_partner_enquiry, migration 0315). No cookie, session or tracker; the
 // database refuses it while the partner_enquiries legal switch is off and keeps a flood out.
 
+import { hasCardNumber } from '../security/card-numbers';
+
 export const PROVINCES = ['EC', 'FS', 'GP', 'KZN', 'LP', 'MP', 'NC', 'NW', 'WC'] as const;
 export type Province = (typeof PROVINCES)[number];
 
@@ -17,7 +19,7 @@ export interface Enquiry {
   message: string;
 }
 
-export type Outcome = 'sent' | 'closed' | 'limit' | 'bad' | 'failed';
+export type Outcome = 'sent' | 'closed' | 'limit' | 'bad' | 'card' | 'failed';
 
 /** True when every field the database needs is filled in within its limits. */
 export function complete(e: Enquiry): boolean {
@@ -37,6 +39,8 @@ export function complete(e: Enquiry): boolean {
 /** Sends the enquiry; the outcome says what to show. */
 export async function sendEnquiry(e: Enquiry, post: typeof fetch = fetch): Promise<Outcome> {
   if (!complete(e)) return 'bad';
+  // No card numbers in free text (EV-PAY-e1); the database refuses them too (migration 0510).
+  if (hasCardNumber(e.message)) return 'card';
   let res: Response;
   try {
     res = await post('/db/rest/v1/rpc/submit_partner_enquiry', {
@@ -66,6 +70,7 @@ export async function sendEnquiry(e: Enquiry, post: typeof fetch = fetch): Promi
   }
   if (message.includes('not open')) return 'closed';
   if (message.includes('too many')) return 'limit';
+  if (message.includes('no card numbers')) return 'card';
   if (res.status === 400) return 'bad';
   return 'failed';
 }

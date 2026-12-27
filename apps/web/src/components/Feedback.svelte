@@ -6,6 +6,7 @@
   // texts, never who answered. The database checks every change.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import { hasCardNumber } from '../security/card-numbers';
   import {
     answerForm,
     answerPayload,
@@ -73,6 +74,11 @@
     const p = answerPayload(answers, survey.questions);
     if (Object.keys(p).length === 0) {
       error = t('comp_fb_answer_one');
+      return;
+    }
+    // No card numbers in free text (EV-PAY-e1); the database refuses them too.
+    if (Object.values(p).some((a) => typeof a === 'string' && hasCardNumber(a))) {
+      error = t('card_number_refused');
       return;
     }
     await run(

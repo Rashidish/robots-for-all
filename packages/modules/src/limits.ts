@@ -284,6 +284,20 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'create_order (0129)'
   },
   {
+    // MOD-g4at: per competition, not per day, so a size (a quota needs a window).
+    id: 'competitions.entries_per_entrant',
+    module: 'competitions',
+    kind: 'size',
+    unit: 'count',
+    per: 'person',
+    direction: 'max',
+    default: 20,
+    floor: 1,
+    ceiling: 20,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'set_competition_attempts (0048)'
+  },
+  {
     id: 'build_together.people_per_room',
     module: 'build_together',
     kind: 'size',

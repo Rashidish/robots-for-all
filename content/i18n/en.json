@@ -9471,6 +9471,7 @@
   "partners_form_closed": "We're not taking enquiries through this page yet. Please try again soon.",
   "partners_form_limit": "We've had a lot of enquiries. Please try again tomorrow.",
   "partners_form_bad": "Please check the details: every field except the message is needed.",
+  "card_number_refused": "Please take out the card number. Card details are only ever typed on the payment page.",
   "partners_form_failed": "That didn't send. Check your connection and try again.",
   "partners_form_loading": "Loading the form…",
   "pilot_page_title": "Be a 2027 pilot",
