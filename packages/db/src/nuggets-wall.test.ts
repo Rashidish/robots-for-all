@@ -1,4 +1,4 @@
-// Nuggets NG-e1 (migration 0526; docs/specs/nuggets.md NG-31, NG-35 to NG-39): Nugget stars on
+// Nuggets NG-e1 (migration 0529; docs/specs/nuggets.md NG-31, NG-35 to NG-39): Nugget stars on
 // the server, wall names from the word list, the parent's switch, who sees a class board, the
 // small-board rule and the module.
 import { beforeEach, describe, expect, it } from 'vitest';
