@@ -69,6 +69,10 @@ export const LIMIT_HELP: Record<string, string> = {
   'build_together_voice.child_minutes_day':
     'How many minutes one child may talk by voice in Build together in a day (safety; children’s voice is behind its legal switch).',
   'submissions.file_bytes': 'The size of one handed-in file (fixed for now).',
+  'submissions.video_seconds':
+    'The longest a video hand-in may be, in seconds (5 to 15; MOD-g4bh). The tightest of the platform and every school or club of the hand-in applies; the phone stops recording there and the server refuses a longer clip. Clips already handed in stay.',
+  'submissions.storage_per_organisation':
+    "What a school or club's learners may have stored in hand-ins, in bytes (0 to 1 TB; MOD-g4bi), on top of each learner's own 50 MB. Past it, a new photo, program or clip is refused and the phone says the school's storage is full; formal school tasks always go through, learners with no school or club are never limited, and nothing is deleted.",
   'live_sessions.people_per_session':
     "The most learners one live help session may take (1 to 200; MOD-g4az), for the class's school or club or the organisation the session is for; public sessions read the platform's value. Past it, scheduling is refused in plain words; sessions already scheduled keep their size.",
   'live_sessions.sessions_at_once':
@@ -79,6 +83,10 @@ export const LIMIT_HELP: Record<string, string> = {
     "A school's AI first moderations in one term (the calendar quarter), tasks and learners together (0 to 100 000; MOD-g4bd). The tightest of this and the term cap on AI moderation applies; past it the AI step waits and moderation carries on with people only. 0 hands nothing to the AI for that school.",
   'newsletter.issues_per_month':
     'The most newsletter issues one month may have, the regular issue and its specials together (1 to 7; MOD-g4be), for the platform. Past it, approving one more issue for that month is refused and it stays a draft; issues already published stay.',
+  'ai_drafting.drafts_per_month':
+    "AI drafts one foundation may ask for in a month (0 to 2 000; MOD-g4bf). The tightest of this and the month cap on the foundation's licence applies; past it, asking for one more is refused in plain words. Drafts already made stay.",
+  'ai_drafting.rand_per_month':
+    "What one foundation's AI drafts may cost in a month, in cents (0 to R100 000; MOD-g4bg). Once this month's drafts have cost that much, asking for one more is refused in plain words; a draft already waiting is still made.",
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
 };
@@ -356,6 +364,16 @@ export const ENFORCED: Record<
     file: 'packages/db/migrations/0259_children_voice.sql',
     find: /'build_together_voice\.child_minutes_day'/
   },
+  'submissions.video_seconds': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0541_video_length_limit.sql',
+    find: /public\.module_limit_value\('submissions\.video_seconds', o\.id\)/
+  },
+  'submissions.storage_per_organisation': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0542_organisation_storage_limit.sql',
+    find: /public\.module_limit_value\('submissions\.storage_per_organisation', v_org\)/
+  },
   'submissions.file_bytes': {
     levels: [],
     file: 'apps/files/src/handler.ts',
@@ -385,6 +403,16 @@ export const ENFORCED: Record<
     levels: ['platform'],
     file: 'packages/db/migrations/0532_newsletter_issues_month_limit.sql',
     find: /public\.module_limit_value\('newsletter\.issues_per_month'\)/
+  },
+  'ai_drafting.drafts_per_month': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0540_foundation_drafting_limits.sql',
+    find: /public\.module_limit_value\('ai_drafting\.drafts_per_month', p_org\)/
+  },
+  'ai_drafting.rand_per_month': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0540_foundation_drafting_limits.sql',
+    find: /public\.module_limit_value\('ai_drafting\.rand_per_month', p_org\)/
   },
   'electronics_lab.volts': {
     levels: [],
@@ -423,6 +451,7 @@ const UNIT_WORDS: Record<LimitDef['unit'], string> = {
   count: '',
   cents: '',
   bytes: 'bytes',
+  seconds: 'seconds',
   minutes: 'minutes',
   people: 'people',
   volts: 'V'

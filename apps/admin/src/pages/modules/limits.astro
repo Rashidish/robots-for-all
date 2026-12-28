@@ -34,6 +34,7 @@ import { canManagePeople } from '../../lib/roles';
 const { supabase, roles } = Astro.locals;
 if (!canManagePeople(roles)) return Astro.redirect('/', 303);
 
+const GRADE_BANDS = ['R-2', '3-4', '5-6', '7-9', '10-12', 'mixed'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LEVEL_WORDS: Record<LimitLevel, string> = {
   platform: 'The platform',
@@ -82,6 +83,34 @@ if (Astro.request.method === 'POST') {
         notice = on
           ? 'Allowances are on: new classes, teachers and learners at schools and clubs are checked.'
           : 'Allowances are off: classes behave as before, with no limit.';
+    }
+  } else if (action === 'grades') {
+    // Allowances AL-a2 (migration 0539): the grades a school may choose, owner only.
+    const bands = form
+      .getAll('band')
+      .map(String)
+      .filter((b) => GRADE_BANDS.includes(b));
+    const clear = form.get('clear') === 'yes';
+    const where =
+      level === 'organisation' ? (UUID.test(orgText) ? orgText.toLowerCase() : null) : null;
+    if (level !== 'platform' && level !== 'organisation')
+      error = 'Choose the platform or one school.';
+    else if (level === 'organisation' && !where) error = 'Give the school’s id.';
+    else if (reason.length < 10 || reason.length > 300)
+      error = 'Give a reason (10 to 300 characters).';
+    else if (!clear && bands.length === 0) error = 'Tick at least one grade, or clear the list.';
+    else {
+      const { error: ge } = await supabase.rpc('set_allowance_grades', {
+        p_level: level,
+        p_org: where,
+        p_bands: clear ? null : bands,
+        p_reason: reason
+      });
+      if (ge) error = ge.message;
+      else
+        notice = clear
+          ? 'The list is cleared: every grade may be chosen at that level.'
+          : `Schools may choose ${bands.join(', ')} at that level. Classes already in other grades keep them.`;
     }
   } else if (!l || !settableLevels(l).includes(level))
     error = 'This limit isn’t set at that level here.';
@@ -145,6 +174,15 @@ interface SetValue {
 }
 const { data: allowancesData } = await supabase.rpc('allowances_on');
 const allowancesOn = allowancesData === true;
+interface GradeList {
+  level: 'platform' | 'organisation';
+  organisation_id: string | null;
+  organisation: string | null;
+  bands: string[];
+  reason: string;
+}
+const { data: gradesData } = await supabase.rpc('allowance_grades_values');
+const gradeLists = (gradesData as GradeList[] | null) ?? [];
 const { data: setData, error: readError } = await supabase.rpc('module_settings_values');
 const set = ((setData as SetValue[] | null) ?? []).filter((v) => v.what === 'limit');
 
@@ -231,6 +269,61 @@ const when = (iso: string) =>
       <button type="submit">
         {allowancesOn ? 'Switch allowances off' : 'Switch allowances on'}
       </button>
+    </form>
+  </section>
+
+  <section aria-labelledby="grades">
+    <h2 id="grades">Grades a school may choose</h2>
+    <p>
+      Allowances AL-2: the grades a school may make a class in while allowances are on. No list
+      means every grade; where the platform and a school both have one, a grade must be in both.
+      Clubs choose a group’s ages, so this is for schools. Classes already in a grade taken off the
+      list keep it, with their learners and progress.
+    </p>
+    {gradeLists.length === 0 ? (
+      <p>No list is set: schools may choose every grade.</p>
+    ) : (
+      <ul>
+        {gradeLists.map((g) => (
+          <li>
+            {g.level === 'platform' ? 'The platform' : (g.organisation ?? g.organisation_id)}:{' '}
+            {g.bands.join(', ')} ({g.reason})
+          </li>
+        ))}
+      </ul>
+    )}
+    <form method="post">
+      <input type="hidden" name="action" value="grades" />
+      <fieldset>
+        <legend>Where</legend>
+        <label>
+          <input type="radio" name="level" value="platform" checked /> The platform
+        </label>
+        <label>
+          <input type="radio" name="level" value="organisation" /> One school, by its id
+        </label>
+        <label>
+          School id
+          <input type="text" name="organisation" />
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Grades</legend>
+        {GRADE_BANDS.map((b) => (
+          <label>
+            <input type="checkbox" name="band" value={b} />{' '}
+            {b === 'mixed' ? 'Mixed' : `Grades ${b}`}
+          </label>
+        ))}
+        <label>
+          <input type="checkbox" name="clear" value="yes" /> Clear the list (every grade)
+        </label>
+      </fieldset>
+      <label>
+        Reason
+        <input type="text" name="reason" minlength="10" maxlength="300" required />
+      </label>
+      <button type="submit">Save the grades</button>
     </form>
   </section>
 

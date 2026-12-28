@@ -1,6 +1,7 @@
 // Nuggets NG-a (docs/specs/nuggets.md NG-1 to NG-5) on a 360 px phone: the list and a Nugget's page
 // (goal, Bona's tip, the three goals), the stars kept on this phone, nothing ever locked, the
 // Nugget opened in the code editor with its three goals, and the pages working with no signal.
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, waitForServiceWorker } from './fixtures';
 
@@ -494,6 +495,28 @@ test('a sorting level: the posts are given in the program and sorting them gets 
   await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
   await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
   await expect(code).toHaveValue(/^POSTS = \[\]$/m);
+
+  // The bonus on a real Mpho (NG-g2b4a): the program sent has the posts on screen in it.
+  const board = page.getByTestId('nugget-board');
+  await expect(board).toContainText('Bonus: on a real Mpho');
+  await expect(board).toContainText("program's POSTS line");
+  await page.getByLabel('Board').selectOption({ label: 'ESP32 development board' });
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download main.py' }).click()
+  ]);
+  const sent = readFileSync(await file.path(), 'utf8');
+  expect(sent).toMatch(/^POSTS = \[\d+, \d+, \d+, \d+\]$/m);
+  expect(sent.replace(/^POSTS = .*$/m, 'POSTS = []')).toBe(SORT_POSTS);
+  // Mpho did it: the learner's own say, kept on this phone; it never gates anything (NG-5).
+  await board.getByTestId('nugget-board-mark').click();
+  await expect(board.getByTestId('nugget-board-done')).toHaveText(/Done on a real Mpho/);
+  expect(await page.evaluate(() => localStorage.getItem('rfa-nugget-board'))).toBe(
+    '["line-up-the-posts"]'
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(0);
 });
 
 test('a quiz Nugget in Cyber: answers marked, three stars at the first go then mixed up (NG-i2b)', async ({

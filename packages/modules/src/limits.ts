@@ -44,7 +44,7 @@ export interface LimitDef {
   sub?: string;
   kind: LimitKind;
   /** Unit of the value: count, cents (rand), bytes, minutes, people, volts. */
-  unit: 'count' | 'cents' | 'bytes' | 'minutes' | 'people' | 'volts';
+  unit: 'count' | 'cents' | 'bytes' | 'seconds' | 'minutes' | 'people' | 'volts';
   per: LimitPer;
   /** The period for rates and quotas. */
   window?: 'minute' | 'hour' | 'day' | 'week' | 'month' | 'term';
@@ -470,6 +470,34 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'apps/files MAX_BYTES'
   },
   {
+    // MOD-g4bh: a video hand-in's length; the tightest of the platform and the hand-in's schools.
+    id: 'submissions.video_seconds',
+    module: 'submissions',
+    kind: 'size',
+    unit: 'seconds',
+    per: 'organisation',
+    direction: 'max',
+    default: 15,
+    floor: 5,
+    ceiling: 15,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'begin_video_upload (0233)'
+  },
+  {
+    // MOD-g4bi: what a school or club's learners have stored; formal work always goes through.
+    id: 'submissions.storage_per_organisation',
+    module: 'submissions',
+    kind: 'size',
+    unit: 'bytes',
+    per: 'organisation',
+    direction: 'max',
+    default: 1099511627776,
+    floor: 0,
+    ceiling: 1099511627776,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'begin_upload (0084), begin_video_upload (0541)'
+  },
+  {
     // MOD-g4az: "Most learners" when a session is scheduled; replaces live_settings.max_learners.
     id: 'live_sessions.people_per_session',
     module: 'live_sessions',
@@ -540,6 +568,36 @@ export const LIMITS: readonly LimitDef[] = [
     ceiling: 7,
     levels: ['platform'],
     source: 'newsletter_issue_publish (0326)'
+  },
+  {
+    // MOD-g4bf: a foundation's AI drafts this month; tightest with its licence's month cap.
+    id: 'ai_drafting.drafts_per_month',
+    module: 'ai_drafting',
+    kind: 'quota',
+    unit: 'count',
+    per: 'organisation',
+    window: 'month',
+    direction: 'max',
+    default: 2000,
+    floor: 0,
+    ceiling: 2000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'ask_foundation_draft (0171)'
+  },
+  {
+    // MOD-g4bg: what a foundation's AI drafts cost this month, in cents (R100 000 is no cap).
+    id: 'ai_drafting.rand_per_month',
+    module: 'ai_drafting',
+    kind: 'quota',
+    unit: 'cents',
+    per: 'organisation',
+    window: 'month',
+    direction: 'max',
+    default: 10000000,
+    floor: 0,
+    ceiling: 10000000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'ask_foundation_draft (0171)'
   },
   {
     id: 'electronics_lab.volts',

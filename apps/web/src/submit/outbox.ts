@@ -116,7 +116,8 @@ export type SendResult = {
   sent: number;
   left: number;
   signedOut: boolean;
-  full: boolean;
+  /** Storage is full: the learner's own 50 MB, or 'school' for the school or club's (MOD-g4bi). */
+  full: boolean | 'school';
 };
 
 /** The database's message from a PostgREST error body, or the body itself. */
@@ -230,8 +231,15 @@ export async function sendHandIns(
               });
         if (res.status === 401 || res.status === 403)
           return { sent, left: waiting.length - sent, signedOut: true, full: false };
-        if (res.status === 507)
-          return { sent, left: waiting.length - sent, signedOut: false, full: true };
+        if (res.status === 507) {
+          const school = /school/.test(await res.text());
+          return {
+            sent,
+            left: waiting.length - sent,
+            signedOut: false,
+            full: school ? 'school' : true
+          };
+        }
         const why = res.status === 400 ? await res.text() : '';
         const already = /files are in/.test(why);
         // A photo kept with faces while the face blur was off, refused because it is back on
