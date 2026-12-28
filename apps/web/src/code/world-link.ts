@@ -273,7 +273,10 @@ const ORDER = [
   'six-posts-at-dusk',
   'seven-posts-by-the-fire',
   'seven-posts-by-the-baobab',
-  'seven-posts-by-the-gate'
+  'seven-posts-by-the-gate',
+  'torch-at-the-river',
+  'torch-at-the-dam',
+  'torch-at-the-hill'
 ];
 
 /** Run reports are kept on this device only, the latest per world (spec §2, §6.1, §7). */

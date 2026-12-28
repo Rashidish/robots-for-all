@@ -1,0 +1,19 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Torch or moonlight",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": []
+      },
+      {
+        "type": "forever",
+        "body": []
+      }
+    ]
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\ndef drive():\n    # Mpho drives on along the patrol, without stopping.\n    rfa_robot.motor(\"left\", 100)\n    rfa_robot.motor(\"right\", 100)\n\ndef next_spot():\n    # Keep driving to the middle of the next spot: each spot takes 1.5 seconds.\n    sleep(1500)\n\ndef look():\n    # The light level where Mpho is now, 0 (dark) to 255 (bright).\n    return display.read_light_level()\n\n# A torch makes the light brighter than this. It is right on the first night only:\n# the moonlight and the torch are different every night.\nTORCH_AT = 120\n\ndrive()\n# Every night the first spot has a torch and the second only moonlight: examples to learn from.\nnext_spot()\nnext_spot()\n\n# Then five spots. Stop in the one with the torch.\nfor spot in range(5):\n    next_spot()\n    if look() > TORCH_AT:\n        rfa_robot.stop()\n        break\n"
+}

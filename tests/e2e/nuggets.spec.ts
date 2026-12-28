@@ -26,7 +26,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(69);
+  await expect(links).toHaveCount(70);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -85,17 +85,18 @@ test('Start opens the code editor with the Nugget’s three goals and its maps',
   );
 });
 
-test('the Advanced chapter: four levels with a map or posts given, the maze solver to build (NG-11, NG-14)', async ({
+test('the Advanced chapter: five levels with a map or posts given, the maze solver to build (NG-11, NG-14)', async ({
   page
 }) => {
   await page.goto('/nuggets/');
   await page.getByTestId('chapters-list').getByRole('link', { name: 'From dawn to dusk' }).click();
   await expect(page).toHaveURL(/\/nuggets\/adventure\/dawn-to-dusk\/$/);
   const path = page.getByTestId('chapter-path');
-  await expect(path.locator('[data-nugget]')).toHaveCount(4);
+  await expect(path.locator('[data-nugget]')).toHaveCount(5);
   await expect(path.getByRole('link', { name: 'Find the way' })).toBeVisible();
   await expect(path.getByRole('link', { name: 'Six posts before dark' })).toBeVisible();
   await expect(path.getByRole('link', { name: 'Fewer looks' })).toBeVisible();
+  await expect(path.getByRole('link', { name: 'Torch or moonlight' })).toBeVisible();
   await expect(page.getByTestId('chapter-build-it').getByRole('link')).toHaveAttribute(
     'href',
     /\/lessons\/p3-python-01\/$/
@@ -517,6 +518,30 @@ test('a sorting level: the posts are given in the program and sorting them gets 
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
+});
+
+// The AI Lab level's reference (as in firmware.test.ts): it learns from the two examples each night.
+const TORCH_OR_MOONLIGHT =
+  'from microbit import *\nimport rfa_robot\n\ndef drive():\n    # Mpho drives on along the patrol, without stopping.\n    rfa_robot.motor("left", 100)\n    rfa_robot.motor("right", 100)\n\ndef next_spot():\n    # Keep driving to the middle of the next spot: each spot takes 1.5 seconds.\n    sleep(1500)\n\ndef look():\n    # The light level where Mpho is now, 0 (dark) to 255 (bright).\n    return display.read_light_level()\n\ndrive()\nexamples = {}\nnext_spot()\nexamples["torch"] = look()\nnext_spot()\nexamples["moonlight"] = look()\n\nfor spot in range(5):\n    next_spot()\n    seen = look()\n    if abs(examples["torch"] - seen) < abs(examples["moonlight"] - seen):\n        rfa_robot.stop()\n        break\n';
+
+test('the AI Lab level: Mpho learns torch and moonlight from examples in the simulator (NG-14)', async ({
+  page
+}) => {
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.goto('/nuggets/torch-or-moonlight/');
+  await expect(page.getByTestId('nugget-band')).toContainText('Advanced');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Torch or moonlight');
+  await fits(page);
+  await page.getByTestId('nugget-start').click();
+  const code = page.getByLabel('Your MicroPython program');
+  await expect(code).toHaveValue(/^TORCH_AT = 120$/m);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(0);
+  await code.fill(TORCH_OR_MOONLIGHT);
+  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
+  // The other two nights (darker, brighter) are checked on the firmware (firmware.test.ts).
 });
 
 test('a quiz Nugget in Cyber: answers marked, three stars at the first go then mixed up (NG-i2b)', async ({

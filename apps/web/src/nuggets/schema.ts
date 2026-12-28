@@ -83,6 +83,11 @@ export const nuggetSchema = z
      * (given-posts.ts).
      */
     given_posts: z.boolean().default(false),
+    /**
+     * Uses the AI Lab (NG-14): the level's program trains a small model in the simulator. Listed
+     * only where the AI Lab is shown (its switch and module), like the AI Lab itself.
+     */
+    ai_lab: z.boolean().default(false),
     /** CAPS codes where they fit, read with the band's grades (none for adults and teachers). */
     caps: z.array(z.string()).default([]),
     status: z.enum(['draft', 'in_review', 'published']),
@@ -92,6 +97,10 @@ export const nuggetSchema = z
   .strict();
 
 export type Nugget = z.infer<typeof nuggetSchema>;
+
+/** Is a Nugget listed in this build? A level that trains a model (NG-14) needs the AI Lab shown. */
+export const nuggetListed = (n: Pick<Nugget, 'ai_lab'>, aiLabOn: boolean): boolean =>
+  !n.ai_lab || aiLabOn;
 
 const under = (id: string) => id.replace(/-/g, '_');
 

@@ -1,7 +1,13 @@
 {
   "id": "dawn-to-dusk",
   "band": "advanced",
-  "nuggets": ["find-the-way", "line-up-the-posts", "six-posts", "fewer-looks"],
+  "nuggets": [
+    "find-the-way",
+    "line-up-the-posts",
+    "six-posts",
+    "fewer-looks",
+    "torch-or-moonlight"
+  ],
   "build_it": "p3-python-01",
   "status": "in_review",
   "ai_generated": true,
