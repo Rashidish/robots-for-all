@@ -516,6 +516,21 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'apps/files MAX_BYTES'
   },
   {
+    // MOD-g4bn: new badge certificate codes dated today for a school or club's learners.
+    id: 'certificates.per_day',
+    module: 'certificates',
+    kind: 'quota',
+    unit: 'count',
+    per: 'organisation',
+    window: 'day',
+    direction: 'max',
+    default: 10000,
+    floor: 0,
+    ceiling: 10000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'issue_certificate_code (0010)'
+  },
+  {
     // MOD-g4bh: a video hand-in's length; the tightest of the platform and the hand-in's schools.
     id: 'submissions.video_seconds',
     module: 'submissions',

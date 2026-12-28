@@ -83,6 +83,8 @@ export const LIMIT_HELP: Record<string, string> = {
     "What a school or club's learners may have stored in hand-ins, in bytes (0 to 1 TB; MOD-g4bi), on top of each learner's own 50 MB. Past it, a new photo, program or clip is refused and the phone says the school's storage is full; formal school tasks always go through, learners with no school or club are never limited, and nothing is deleted.",
   'submissions.photos_per_hand_in':
     "The most photos in one of a learner's own lesson hand-ins (1 to 5; MOD-g4bj). The tightest of the platform and every school or club of the hand-in applies; the phone offers no more photo slots and asks for no more than this, and the server refuses one more photo. A school's formal tasks set their own photos and Collect mode is not counted; photos already handed in stay.",
+  'certificates.per_day':
+    'New badge certificates a school or club may make in a day (0 to 10 000; MOD-g4bn), counted from the codes dated today for its learners. Past it, a new certificate is refused in plain words until tomorrow; the badge is still awarded, a certificate that already has its code always prints again, and learners with no school or club are never limited.',
   'live_sessions.people_per_session':
     "The most learners one live help session may take (1 to 200; MOD-g4az), for the class's school or club or the organisation the session is for; public sessions read the platform's value. Past it, scheduling is refused in plain words; sessions already scheduled keep their size.",
   'live_sessions.sessions_at_once':
@@ -448,6 +450,11 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation'],
     file: 'packages/db/migrations/0540_foundation_drafting_limits.sql',
     find: /public\.module_limit_value\('ai_drafting\.rand_per_month', p_org\)/
+  },
+  'certificates.per_day': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0548_certificates_per_day_limit.sql',
+    find: /public\.module_limit_value\('certificates\.per_day', v_org\)/
   },
   'electronics_lab.volts': {
     levels: [],
