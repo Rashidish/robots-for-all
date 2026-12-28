@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { capPhotos, photoLimitFrom } from './photo-cap';
 
-describe('photos per hand-in on the phone (MOD-g4bi)', () => {
+describe('photos per hand-in on the phone (MOD-g4bj)', () => {
   const asked = { min: 3, max: 4, shots: ['whole', 'mechanism', 'side'] };
 
   it('keeps the lesson’s photos when the limit allows them, or is unknown', () => {

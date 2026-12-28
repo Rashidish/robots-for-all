@@ -89,7 +89,7 @@
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
-  /** Photos per hand-in (MOD-g4bi): the school's tighter value for a lesson, once known. */
+  /** Photos per hand-in (MOD-g4bj): the school's tighter value for a lesson, once known. */
   let photoLimit = $state<number | null>(null);
   /** The school task, from the copy the learner's page keeps, then from the database. */
   let current = $state<TaskCopy | null>(null);

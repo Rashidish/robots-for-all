@@ -1,4 +1,4 @@
-// Photos per hand-in (modules MOD-g4bi): a school or club may allow fewer photos in a learner's
+// Photos per hand-in (modules MOD-g4bj): a school or club may allow fewer photos in a learner's
 // own lesson hand-ins than the lesson asks for (1 to 5). The phone then offers no more slots than
 // that and asks for no more than that, so a lesson with a tighter school can still be handed in.
 

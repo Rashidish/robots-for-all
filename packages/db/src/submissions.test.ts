@@ -569,7 +569,7 @@ describe('photos in hand-ins as a sub-switch (migration 0465, modules MOD-g4aj)'
   });
 });
 
-describe('photos per hand-in as a module limit (migration 0538, modules MOD-g4bi)', () => {
+describe('photos per hand-in as a module limit (migration 0538, modules MOD-g4bj)', () => {
   const ticket = (position: number, who = learner, id = ID) =>
     asLearner<{ ticket: string }>(
       who,

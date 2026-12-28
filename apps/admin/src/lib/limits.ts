@@ -58,7 +58,7 @@ export const LIMIT_HELP: Record<string, string> = {
     'How many minutes one child may talk by voice in Build together in a day (safety; children’s voice is behind its legal switch).',
   'submissions.file_bytes': 'The size of one handed-in file (fixed for now).',
   'submissions.photos_per_hand_in':
-    "The most photos in one of a learner's own lesson hand-ins (1 to 5; MOD-g4bi). The tightest of the platform and every school or club of the hand-in applies; the phone offers no more photo slots and asks for no more than this, and the server refuses one more photo. A school's formal tasks set their own photos and Collect mode is not counted; photos already handed in stay.",
+    "The most photos in one of a learner's own lesson hand-ins (1 to 5; MOD-g4bj). The tightest of the platform and every school or club of the hand-in applies; the phone offers no more photo slots and asks for no more than this, and the server refuses one more photo. A school's formal tasks set their own photos and Collect mode is not counted; photos already handed in stay.",
   'live_sessions.people_per_session':
     "The most learners one live help session may take (1 to 200; MOD-g4az), for the class's school or club or the organisation the session is for; public sessions read the platform's value. Past it, scheduling is refused in plain words; sessions already scheduled keep their size.",
   'live_sessions.sessions_at_once':

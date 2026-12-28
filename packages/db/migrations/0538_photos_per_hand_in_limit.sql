@@ -1,4 +1,4 @@
--- Modules MOD-g4bi (docs/specs/modules.md §5.8, Submissions): photo count. A lesson asks for up
+-- Modules MOD-g4bj (docs/specs/modules.md §5.8, Submissions): photo count. A lesson asks for up
 -- to 5 photos (its evidence block, ADR-0004). Photos per hand-in is now a limit in the register,
 -- submissions.photos_per_hand_in, a size set from Modules → Limits for the platform, a kind of
 -- organisation or one school or club, between 1 and 5, default 5, so nothing changes today.
@@ -18,7 +18,7 @@ insert into public.module_limits (id, module, sub, kind, unit, per, win, directi
      'max', 5, 1, 5, false, array['platform', 'kind', 'organisation'],
      'lesson evidence photos.max (ADR-0004)');
 
-/** The photos a hand-in may have (MOD-g4bi): the tightest of the platform and these organisations. */
+/** The photos a hand-in may have (MOD-g4bj): the tightest of the platform and these organisations. */
 create function public.photos_per_hand_in_for(p_orgs uuid[]) returns int
 language sql stable security definer
 set search_path = ''
@@ -30,7 +30,7 @@ as $$
 $$;
 revoke all on function public.photos_per_hand_in_for(uuid[]) from public, anon, authenticated;
 
-/** One more photo past the limit is refused when its upload is asked for (MOD-g4bi). */
+/** One more photo past the limit is refused when its upload is asked for (MOD-g4bj). */
 create function public.upload_tickets_photo_count_guard() returns trigger
 language plpgsql security definer
 set search_path = ''
@@ -56,7 +56,7 @@ revoke all on function public.upload_tickets_photo_count_guard() from public, an
 create trigger upload_tickets_photo_count_guard before insert on public.upload_tickets
   for each row execute function public.upload_tickets_photo_count_guard();
 
-/** For the phone (MOD-g4bi): the most photos this learner's own lesson hand-ins may have. */
+/** For the phone (MOD-g4bj): the most photos this learner's own lesson hand-ins may have. */
 create function public.my_photo_rules()
 returns table (max_photos int)
 language plpgsql stable security definer

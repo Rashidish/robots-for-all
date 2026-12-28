@@ -470,7 +470,7 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'apps/files MAX_BYTES'
   },
   {
-    // MOD-g4bi: photos in one of a learner's own lesson hand-ins (formal tasks set their own).
+    // MOD-g4bj: photos in one of a learner's own lesson hand-ins (formal tasks set their own).
     id: 'submissions.photos_per_hand_in',
     module: 'submissions',
     kind: 'size',
