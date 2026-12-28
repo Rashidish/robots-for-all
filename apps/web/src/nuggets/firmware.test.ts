@@ -16,6 +16,7 @@ import { fromFile } from '../code/files';
 import { chapterSchema } from './chapters';
 import { blockCount, pythonLines } from './progress';
 import { nuggetSchema } from './schema';
+import { type MazeShape, withGivenMap } from './given-map';
 
 const root = join(import.meta.dirname, '../../../..');
 const json = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));
@@ -346,3 +347,27 @@ describe.skipIf(!built)(
     }, 300_000);
   }
 );
+
+// The pathfinding level (Advanced, NG-14): the map is given in the program, its MAZE line filled
+// with the maze on screen before each run (given-map.ts). The reference program searches it
+// breadth-first and drives the way it found, on its world and every map; left empty, the map gives
+// nothing to search and Mpho doesn't move.
+const FIND_THE_WAY =
+  'from microbit import *\nimport rfa_robot\n\nMAZE = []\n\ndef forward():\n    rfa_robot.motor("left", 100)\n    rfa_robot.motor("right", 100)\n    sleep(1000)\n    rfa_robot.stop()\n\ndef turn_right():\n    rfa_robot.motor("left", 70)\n    rfa_robot.motor("right", -70)\n    sleep(560)\n    rfa_robot.stop()\n\ndef turn_left():\n    rfa_robot.motor("left", -70)\n    rfa_robot.motor("right", 70)\n    sleep(560)\n    rfa_robot.stop()\n\nSTEPS = [(0, 1), (1, 0), (0, -1), (-1, 0)]\n\ndef find_path():\n    came = {(1, 1): None}\n    queue = [(1, 1)]\n    while queue:\n        r, c = queue.pop(0)\n        if MAZE[r][c] == "F":\n            break\n        for d in range(4):\n            dr, dc = STEPS[d]\n            nxt = (r + 2 * dr, c + 2 * dc)\n            if MAZE[r + dr][c + dc] != "#" and nxt not in came:\n                came[nxt] = ((r, c), d)\n                queue.append(nxt)\n    path = []\n    here = (r, c)\n    while came[here]:\n        here, d = came[here]\n        path.insert(0, d)\n    return path\n\nfacing = 0 if MAZE[1][2] != "#" else 1\nfor d in find_path():\n    while facing != d:\n        if (d - facing) % 4 == 3:\n            turn_left()\n            facing = (facing + 3) % 4\n        else:\n            turn_right()\n            facing = (facing + 1) % 4\n    forward()\n';
+
+describe.skipIf(!built)('the pathfinding level can be solved on the firmware (NG-14)', () => {
+  const n = nuggetSchema.parse(json('content/nuggets/find-the-way/nugget.json'));
+  it.each([n.world, ...n.maps])(
+    '%s: the search finds the way with the map given',
+    async (world) => {
+      const spec = json(`content/worlds/${world}.json`) as { maze: MazeShape };
+      expect(await reachesWith(world, withGivenMap(FIND_THE_WAY, spec.maze))).toBe(true);
+      expect(await reachesWith(world, FIND_THE_WAY)).toBe(false);
+    },
+    120_000
+  );
+
+  it('fits the short star', () => {
+    expect(pythonLines(FIND_THE_WAY)).toBeLessThanOrEqual(n.short);
+  });
+});

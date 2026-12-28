@@ -410,6 +410,11 @@
     robotWorld?.select(id);
   }
 
+  /** The maze the robot world shows, for a program given its map (NG-14). */
+  export function mazeShown(): { size: number; seed: number } | null {
+    return robotWorld?.mazeShown() ?? null;
+  }
+
   export function stop(): void {
     post({ kind: 'stop' });
     radio = RADIO_OFF;

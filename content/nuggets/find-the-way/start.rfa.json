@@ -1,0 +1,19 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Find the way",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": []
+      },
+      {
+        "type": "forever",
+        "body": []
+      }
+    ]
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\n# The map of the maze you're on. When it runs, this line is filled in:\n# \"#\" is a wall, \".\" is open, \"S\" is the start (top left), \"F\" the finish.\n# Squares are two characters apart; the character between two squares is a wall or a gap.\nMAZE = []\n\ndef forward():\n    # One square ahead.\n    rfa_robot.motor(\"left\", 100)\n    rfa_robot.motor(\"right\", 100)\n    sleep(1000)\n    rfa_robot.stop()\n\ndef turn_right():\n    # A quarter turn on the spot.\n    rfa_robot.motor(\"left\", 70)\n    rfa_robot.motor(\"right\", -70)\n    sleep(560)\n    rfa_robot.stop()\n\ndef turn_left():\n    rfa_robot.motor(\"left\", -70)\n    rfa_robot.motor(\"right\", 70)\n    sleep(560)\n    rfa_robot.stop()\n\n# The four ways, in turning-right order: east, south, west, north (row, column).\nSTEPS = [(0, 1), (1, 0), (0, -1), (-1, 0)]\n\n# Mpho faces east if the way east of the start is open, otherwise south.\nfacing = 0 if MAZE[1][2] != \"#\" else 1\n\n# Your turn: search the map from S to F, then drive the way you found.\n"
+}

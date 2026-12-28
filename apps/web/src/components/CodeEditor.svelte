@@ -35,6 +35,7 @@
     type NuggetResult
   } from '../nuggets/progress';
   import { readTimes, recordTime, timeWords } from '../nuggets/replay';
+  import { withGivenMap } from '../nuggets/given-map';
   import { onMount, tick } from 'svelte';
   import type { ToolHelp } from '../guides/page';
   import * as Blockly from 'blockly/core';
@@ -446,8 +447,10 @@
   }
 
   function filesOf(n: 1 | 2): Record<string, string> | null {
-    const code = codeFor(n);
-    if (code === null) return null;
+    const typedCode = codeFor(n);
+    if (typedCode === null) return null;
+    // A pathfinding Nugget (NG-14) gives the program the maze on screen in its MAZE line.
+    const code = nugget?.givenMap ? withGivenMap(typedCode, sim?.mazeShown() ?? null) : typedCode;
     const files = filesFor(code, modulesFor('screen'));
     return boardProfile && kit && mode === 'python'
       ? kit.shim.withShim(boardProfile, files)
