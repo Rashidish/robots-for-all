@@ -34,7 +34,7 @@ export const RPC = new Set([
   'touch_adult',
   // Try it challenge stars (machines TI-14, migration 0208): a learner keeps their best stars.
   'record_challenge_stars',
-  // Nugget stars (nuggets NG-e2a, migration 0530): a learner keeps their best stars per Nugget.
+  // Nugget stars (nuggets NG-e2a, migration 0533): a learner keeps their best stars per Nugget.
   'record_nugget_stars',
   // Foundations FO-a2 (migration 0161): the Foundation console.
   'my_foundations',

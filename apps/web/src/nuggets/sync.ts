@@ -1,4 +1,4 @@
-// Nugget stars kept with a learner's account (nuggets NG-e2a; NG-31, NG-35; migration 0530), so
+// Nugget stars kept with a learner's account (nuggets NG-e2a; NG-31, NG-35; migration 0533), so
 // they can reach the class board. When a learner is signed in on this phone, each Nugget's best
 // stars (and the smallest program that worked) wait in this learner's own outbox until they are
 // sent with their own session: it works offline and never lands under another learner on a
