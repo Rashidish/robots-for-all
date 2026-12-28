@@ -163,6 +163,43 @@ describe('channel settings (PE-13, PE-17)', () => {
     expect(d).toEqual({ status: 'skipped', error: 'parent limit' });
   });
 
+  it('a school past its month on a paid channel goes on to the next channel (MOD-g4bi)', async () => {
+    await update(null, { per_parent_week: 2 });
+    await update('whatsapp', { enabled: true, month_messages: 100 });
+    await update('email', { enabled: true, month_messages: 100 });
+    await t.as(
+      PARENT,
+      `select public.save_parent_settings('{whatsapp,email}', 6, false, '+27821234567', '1.0')`
+    );
+    const [org] = await t.owner<{ id: string }>(`select organisation_id as id from public.classes`);
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('parent_whatsapp.messages_org_month', 'organisation', null,
+         $1, null, null, 1, 'One WhatsApp a month here')`,
+      [org?.id]
+    );
+    await post();
+    const first = await t.service<{ channel: string }>(`select channel from public.notify_due(50)`);
+    expect(first.map((d) => d.channel)).toEqual(['whatsapp']);
+    await sendAll();
+    await post();
+    const second = await t.service<{ channel: string }>(
+      `select channel from public.notify_due(50)`
+    );
+    expect(second.map((d) => d.channel)).toEqual(['email']);
+    const skipped = await t.owner<{ channel: string; error: string }>(
+      `select channel::text, error from public.parent_deliveries where status = 'skipped'`
+    );
+    expect(skipped).toEqual([{ channel: 'whatsapp', error: 'organisation limit' }]);
+    await expect(
+      t.as(
+        ROOT,
+        `select public.set_module_limit('parent_sms.messages_org_month', 'platform', null, null,
+           null, null, 10000001, 'Above the ceiling')`
+      )
+    ).rejects.toThrow();
+  });
+
   it('the dashboard counts by day and channel, opt-outs and parents reached', async () => {
     await update('email', { enabled: true, month_messages: 100, cost_cents: 30 });
     await post();
