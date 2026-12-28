@@ -29,6 +29,7 @@
   import { browserSnapshots, type Snapshot } from '../lab/snapshot';
   import { LAB_VIEWS } from '../lab/view';
   import VideoClip, { type Clip } from './VideoClip.svelte';
+  import { capPhotos, photoLimitFrom } from '../submit/photo-cap';
 
   type Need = 'required' | 'optional' | 'off';
   interface Shot {
@@ -88,6 +89,8 @@
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
+  /** Photos per hand-in (MOD-g4bi): the school's tighter value for a lesson, once known. */
+  let photoLimit = $state<number | null>(null);
   /** The school task, from the copy the learner's page keeps, then from the database. */
   let current = $state<TaskCopy | null>(null);
   let allocation = $state<string | null>(null);
@@ -130,7 +133,7 @@
                 }
               : null
         }
-      : lessonEvidence
+      : { ...lessonEvidence, photos: capPhotos(lessonEvidence.photos, photoLimit) }
   );
   /** The photos this hand-in would have asked for, had they not been switched off (MOD-g4aj). */
   const photosDropped = $derived(
@@ -380,6 +383,12 @@
       });
       if (res.ok) storage = ((await res.json()) as (typeof storage)[]).at(0) ?? null;
       if (task || team) return;
+      const rules = await fetch('/db/rest/v1/rpc/my_photo_rules', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${learner.token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      if (rules.ok) photoLimit = photoLimitFrom(await rules.json());
       const mine = await fetch('/db/rest/v1/rpc/my_hand_ins', {
         method: 'POST',
         headers: { authorization: `Bearer ${learner.token}`, 'content-type': 'application/json' },
