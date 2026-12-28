@@ -45,6 +45,8 @@ export const RPC = new Set([
   'set_nuggets_wall_hidden',
   'set_class_nuggets_board',
   'nuggets_class_board',
+  // NG-e2b (migration 0541): the class boards a learner may open on their own page.
+  'my_nuggets_boards',
   // Foundations FO-a2 (migration 0161): the Foundation console.
   'my_foundations',
   'foundation_audit',

@@ -58,10 +58,16 @@ const seasons = !featureOn('seasons')
 const home = { tiles, seasons, lessonsHref: localHref('/lessons/') };
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^learner_|^record_|^badge_|^enrol_avatar_/.test(key))
+    .filter(([key]) =>
+      // NG-e2b: the wall of fame's names and boards.
+      /^learner_|^record_|^badge_|^enrol_avatar_|^nuggets_(wall|board)_/.test(key)
+    )
     .map(([key, message]) => [key, (message as () => string)()])
 );
 // Words with values: kept as patterns, filled in on the phone.
+labels['nuggets_board_taking_part'] = m.nuggets_board_taking_part({ n: '{n}' });
+labels['nuggets_wall_yours'] = m.nuggets_wall_yours({ name: '{name}' });
+labels['nuggets_wall_stars'] = m.nuggets_wall_stars({ n: '{n}' });
 labels['learner_continue_step'] = m.learner_continue_step({ step: '{step}', steps: '{steps}' });
 labels['learner_season_starts'] = m.learner_season_starts({ date: '{date}' });
 labels['learner_robot_yours'] = m.learner_robot_yours({ name: '{name}' });

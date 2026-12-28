@@ -299,3 +299,39 @@ describe('class boards (NG-31, NG-35, NG-38)', () => {
     ).toEqual([{ is_on: false }]);
   });
 });
+
+describe('NG-e2b: the boards a learner may open (migration 0541)', () => {
+  const mine = (learner: string) =>
+    asLearner<{ class_id: string; class_name: string }>(
+      learner,
+      `select * from public.my_nuggets_boards()`
+    );
+
+  it('names a class only once its teacher lets the class see the board', async () => {
+    const { cls, learners } = await classWith(1);
+    const kid = learners[0] as string;
+    expect(await mine(kid)).toEqual([]);
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [cls]);
+    expect(await mine(kid)).toEqual([{ class_id: cls, class_name: 'Grade 5A' }]);
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'staff')`, [cls]);
+    expect(await mine(kid)).toEqual([]);
+  });
+
+  it('leaves out a class with the wall switched off or its consent withdrawn', async () => {
+    const { cls, learners } = await classWith(1);
+    const kid = learners[0] as string;
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [cls]);
+    await t.owner(`update public.module_switches set is_on = false where module = 'nuggets_wall'`);
+    expect(await mine(kid)).toEqual([]);
+    await t.owner(`update public.module_switches set is_on = true where module = 'nuggets_wall'`);
+    expect(await mine(kid)).toHaveLength(1);
+    await t.as(PARENT, `select public.withdraw_consent($1, 'class', $2)`, [kid, cls]);
+    expect(await mine(kid)).toEqual([]);
+  });
+
+  it('is for a signed-in learner only', async () => {
+    await expect(t.as(TEACHER, `select * from public.my_nuggets_boards()`)).rejects.toThrow(
+      /signed-in learner/
+    );
+  });
+});

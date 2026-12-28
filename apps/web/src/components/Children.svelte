@@ -9,6 +9,8 @@
   import { certBand, certTitle } from '../competitions/awards';
   import type { AccountClient } from '../account/client';
   import ModuleNotice from './ModuleNotice.svelte';
+  import ChildWall from './ChildWall.svelte';
+  import { nuggetsWallShown } from '../site';
   import {
     type Child,
     type ChildClass,
@@ -198,13 +200,18 @@
       message = choice === 'keep' ? t('children_exit_kept') : t('children_deleted');
     });
 
+  // Nuggets NG-e2c: the child's wall of fame name and the parent's switch.
+  const wallOn = nuggetsWallShown();
+
   async function load() {
     exits =
       (await client.rpc<FoundationExit[] | null>('my_foundation_exits').catch(() => null)) ?? [];
     const [kids, rows] = await Promise.all([
       client.select<Child>(
         'learners',
-        'id,nickname,grade,avatar,language,created_at,leaderboard_hidden,build_together_off,junior_landing'
+        wallOn
+          ? 'id,nickname,grade,avatar,language,created_at,leaderboard_hidden,build_together_off,junior_landing,wall_adjective,wall_animal,wall_number,nuggets_wall_hidden'
+          : 'id,nickname,grade,avatar,language,created_at,leaderboard_hidden,build_together_off,junior_landing'
       ),
       client.rpc<ChildClass[] | null>('my_children_classes')
     ]);
@@ -863,6 +870,14 @@
             {t('children_board_hide')}
           </label>
         </details>
+        {#if wallOn}
+          <ChildWall
+            {client}
+            {labels}
+            {child}
+            onchange={(next) => (children = children.map((c) => (c.id === next.id ? next : c)))}
+          />
+        {/if}
         <details class="helper-control">
           <summary>
             {t('account_rooms_child_title')}:

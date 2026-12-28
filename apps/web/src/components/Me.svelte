@@ -15,6 +15,8 @@
   // phone forgets who is using it.
   import { onMount } from 'svelte';
   import BadgeWall from './BadgeWall.svelte';
+  import MyWall from './MyWall.svelte';
+  import { nuggetsWallShown } from '../site';
   import NextSlotCard from './NextSlotCard.svelte';
   import EventNotices from './EventNotices.svelte';
   import { noteEventsOn } from '../competitions/events-on';
@@ -707,6 +709,10 @@
       </section>
 
       <BadgeWall {labels} learnerId={me.learnerId} token={me.token} awards={badges} />
+
+      {#if nuggetsWallShown()}
+        <MyWall {labels} learnerId={me.learnerId} token={me.token} />
+      {/if}
 
       {#if grownUp.length > 0}
         <section aria-labelledby="grown-up-title">

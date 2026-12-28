@@ -14,6 +14,12 @@ export interface Child {
   build_together_off?: boolean;
   /** Lands on the Junior home after signing in, set by a parent (JT-c3a). */
   junior_landing?: boolean;
+  /** The wall of fame (nuggets NG-36, NG-37, migration 0540): a name from our word list. */
+  wall_adjective?: string | null;
+  wall_animal?: string | null;
+  wall_number?: number | null;
+  /** The parent left the child off every board others see. */
+  nuggets_wall_hidden?: boolean;
 }
 export interface ChildClass {
   learner_id: string;
