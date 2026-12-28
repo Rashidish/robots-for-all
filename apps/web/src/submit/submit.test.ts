@@ -165,6 +165,15 @@ describe('the hand-in outbox (ADR-0014)', () => {
     const full = (async (url: RequestInfo | URL) =>
       new Response('{}', { status: String(url).includes('files') ? 507 : 200 })) as typeof fetch;
     expect(await sendHandIns(mine, LEARNER, 'tok', full)).toMatchObject({ full: true, left: 1 });
+    // MOD-g4bi: the school or club's storage, said apart from the learner's own.
+    const schoolFull = (async (url: RequestInfo | URL) =>
+      String(url).includes('files')
+        ? new Response('{"error":"school storage full"}', { status: 507 })
+        : new Response('{}', { status: 200 })) as typeof fetch;
+    expect(await sendHandIns(mine, LEARNER, 'tok', schoolFull)).toMatchObject({
+      full: 'school',
+      left: 1
+    });
   });
 });
 

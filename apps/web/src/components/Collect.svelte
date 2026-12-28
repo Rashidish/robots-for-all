@@ -139,7 +139,8 @@
       if (navigator.onLine) {
         const r = await sendHandIns(store, adultId, s.accessToken, fetch, onMobileData());
         if (r.signedOut) message = t('collect_sign_in_again');
-        else if (r.full) message = t('collect_storage_full');
+        else if (r.full)
+          message = t(r.full === 'school' ? 'collect_school_storage_full' : 'collect_storage_full');
         else if (r.sent > 0) message = t('collect_sent').replace('{n}', String(r.sent));
       }
     } catch {

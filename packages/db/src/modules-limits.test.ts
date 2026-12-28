@@ -98,7 +98,7 @@ describe('the register in the database (MOD-21, MOD-22)', () => {
         .sort(byId)
     );
     const rows = await t.owner<Record<string, unknown>>(
-      `select id, module, sub, kind, unit, per, win, direction, dflt::int, floor::bigint::text as floor,
+      `select id, module, sub, kind, unit, per, win, direction, dflt::float8 as dflt, floor::bigint::text as floor,
               ceiling::text as ceiling, safety, levels, source from public.module_limits`
     );
     expect(rows.sort(byId)).toEqual(

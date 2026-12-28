@@ -219,6 +219,42 @@ describe('files through the files service (§9, ADR-0023)', () => {
     ]);
     await expect(begin(learner, 1000)).rejects.toThrow(/quota/);
   });
+
+  it('the school or club’s storage is a limit; another school is not touched (MOD-g4bi)', async () => {
+    await handIn(learner);
+    await handIn(other, 'b'.repeat(64));
+    // Each learner has stored 10 000 bytes.
+    await t.owner(
+      `insert into public.learner_quota (learner_id, used_bytes) values ($1, 10000), ($2, 10000)`,
+      [learner, other]
+    );
+    expect(await begin(learner, 1000)).toHaveLength(1);
+    await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
+    const [org] = await t.owner<{ id: string }>(
+      `select organisation_id as id from public.classes where enrol_token = $1`,
+      [classToken]
+    );
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('submissions.storage_per_organisation', 'organisation',
+         null, $1, null, null, 10500, 'Small store for this school')`,
+      [org?.id]
+    );
+    await expect(begin(learner, 1000)).rejects.toThrow(/quota: the school's storage is full/);
+    expect(await begin(other, 1000, 'b'.repeat(64))).toHaveLength(1);
+    // A file deleted frees its space again.
+    await t.owner(`update public.learner_quota set used_bytes = 9000 where learner_id = $1`, [
+      learner
+    ]);
+    expect(await begin(learner, 1000)).toHaveLength(1);
+    await expect(
+      t.as(
+        ROOT,
+        `select public.set_module_limit('submissions.storage_per_organisation', 'platform', null,
+           null, null, null, 2199023255552, 'Above the ceiling')`
+      )
+    ).rejects.toThrow();
+  });
 });
 
 describe('who may see (§2, §7)', () => {
