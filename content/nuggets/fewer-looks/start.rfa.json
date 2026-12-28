@@ -1,0 +1,19 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Fewer looks",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": []
+      },
+      {
+        "type": "forever",
+        "body": []
+      }
+    ]
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\n# The numbers on the posts, left to right. When it runs, this line is filled in.\nPOSTS = []\n\nhere = -1\n\ndef go_to(post):\n    # Drive only the gap from where Mpho is to the post, and stop there.\n    global here\n    speed = 100 if post > here else -100\n    rfa_robot.motor(\"left\", speed)\n    rfa_robot.motor(\"right\", speed)\n    sleep(1500 * abs(post - here))\n    rfa_robot.stop()\n    here = post\n\ndef look(i, j):\n    # Mpho looks at posts i and j: is post i's number smaller? Each look takes a moment.\n    sleep(600)\n    return POSTS[i] < POSTS[j]\n\n# This sort looks at every pair of posts: 21 looks for seven posts, too slow before dark.\n# Sort with fewer looks.\norder = list(range(len(POSTS)))\nfor a in range(len(order)):\n    for b in range(a + 1, len(order)):\n        if look(order[b], order[a]):\n            order[a], order[b] = order[b], order[a]\nfor p in order:\n    go_to(p)\n"
+}
