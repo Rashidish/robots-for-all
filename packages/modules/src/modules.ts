@@ -144,8 +144,15 @@ export const MODULES: readonly ModuleDef[] = [
     feature: 'nuggets_builder'
   }),
   // NG-39: the wall of fame's class and club boards (Core, needing nuggets; migration 0556). The
-  // national boards with children sit behind the legal switch nuggets_national_wall (NG-f).
-  m({ id: 'nuggets_wall', group: 'learning', kind: 'core', dependsOn: ['nuggets'] }),
+  // national boards with children sit behind the legal switch nuggets_national_wall (NG-f). Its
+  // site switch nuggets_wall shows the wall's pages (NG-e2b; off).
+  m({
+    id: 'nuggets_wall',
+    group: 'learning',
+    kind: 'core',
+    dependsOn: ['nuggets'],
+    feature: 'nuggets_wall'
+  }),
   // Open designs OD-4, OD-5 (docs/specs/open-designs.md): outside designs under open licences,
   // for free use only. An add-on behind its legal switch, its platform switch off by default
   // (migration 0485), never sold and refused to paying partners whatever the switches say.

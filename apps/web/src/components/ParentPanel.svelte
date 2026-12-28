@@ -10,6 +10,8 @@
   import type { ParentSettings } from '../account/parent';
   import ParentBadges from './ParentBadges.svelte';
   import ParentBoards from './ParentBoards.svelte';
+  import ParentNuggetsWall from './ParentNuggetsWall.svelte';
+  import { nuggetsShown, nuggetsWallShown } from '../site';
   import ParentChannels from './ParentChannels.svelte';
   import EventSlotNotices from './EventSlotNotices.svelte';
   import ParentInbox from './ParentInbox.svelte';
@@ -42,6 +44,8 @@
   let follows = $state(0);
   // EV-ME-c1: a team's slot notices to its teachers, coaches and parents.
   let slot = $state<{ off: boolean; email: boolean; count: number; teams: boolean } | null>(null);
+  // The wall of fame (NG-37, NG-e2b): each child's wall name and the parent's switch.
+  const wallOn = nuggetsShown() && nuggetsWallShown();
   const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en';
 
   onMount(async () => {
@@ -73,6 +77,7 @@
   {#if inbox}
     <ParentProjects {client} {labels} />
     <ParentBoards {client} {labels} />
+    {#if wallOn}<ParentNuggetsWall {client} {labels} />{/if}
     <ParentInbox {client} {labels} {lang} voice={weeklyVoice} />
     {#if slot && (slot.teams || slot.count > 0)}
       <EventSlotNotices {client} {labels} off={slot.off} email={slot.email} />

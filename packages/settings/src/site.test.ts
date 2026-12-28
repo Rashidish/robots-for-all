@@ -43,6 +43,7 @@ describe('site settings (back-office spec §6.7)', () => {
       ai_lab: false,
       nuggets: false,
       nuggets_builder: false,
+      nuggets_wall: false,
       open_designs: false,
       home_featured_makers: false
     });

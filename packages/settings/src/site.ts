@@ -122,6 +122,9 @@ export const FEATURES = [
   // NG-h1 (NG-7): the Nugget builder in the class console and the class's own Nuggets on
   // /nuggets/ (the nuggets_builder module's platform switch on the site; off).
   'nuggets_builder',
+  // NG-e2b (NG-31, NG-39): the wall of fame's pages, the wall name, the class board and the
+  // parent's and teacher's switches (the nuggets_wall module's platform switch on the site; off).
+  'nuggets_wall',
   // Open designs OD-4 (docs/specs/open-designs.md): the library pages /open-designs/ (the
   // open_designs module's platform switch on the site; off until the lawyer signs off). The
   // public register /open-designs/register/ is always on.

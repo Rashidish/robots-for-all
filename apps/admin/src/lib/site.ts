@@ -81,6 +81,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Nuggets: /nuggets/, short challenges with one goal, and their three goals in the code editor (NG-50; off until the first Nuggets are reviewed)',
   nuggets_builder:
     "The Nugget builder (NG-7): a class's teachers and coaches make Nuggets for their own class in the class console, and its learners find them on /nuggets/ (off, the builder and the class's Nuggets are hidden; Nuggets already made stay)",
+  nuggets_wall:
+    "The wall of fame (NG-31, NG-36, NG-37): learners pick a wall name, class boards for the class's teachers (and its learners when the teacher chooses), the parent's switch (off, the pages are hidden; the server checks the nuggets_wall module too)",
   junior: 'The Junior tab for Grades R–2: /junior/, its home tile and Junior lessons (AI-3, JT-1)',
   junior_stories: 'Junior Stories: characters act out a story on a scene (MOD-g4c)',
   use_counts:

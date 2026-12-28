@@ -299,3 +299,52 @@ describe('class boards (NG-31, NG-35, NG-38)', () => {
     ).toEqual([{ is_on: false }]);
   });
 });
+
+describe('what the wall pages read (NG-e2b, migration 0557)', () => {
+  it('a learner gets their wall name and only the boards their teacher opened to the class', async () => {
+    const { cls, learners } = await classWith(1);
+    const [kid] = learners as [string];
+    const wall = () =>
+      one(asLearner<{ w: unknown }>(kid, `select public.my_nuggets_wall() as w`)).then((r) => r.w);
+    expect(await wall()).toEqual({ adjective: null, animal: null, number: null, boards: [] });
+    await name(kid, 'swift', 'rhino', 42);
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [cls]);
+    expect(await wall()).toEqual({
+      adjective: 'swift',
+      animal: 'rhino',
+      number: 42,
+      boards: [{ class: cls, name: 'Grade 5A' }]
+    });
+    await t.owner(`update public.module_switches set is_on = false where module = 'nuggets_wall'`);
+    expect(await wall()).toMatchObject({ boards: [] });
+    await t.owner(`update public.module_switches set is_on = false where module = 'nuggets'`);
+    expect(await wall()).toBeNull();
+    expect(await one(t.as<{ w: unknown }>(PARENT, `select public.my_nuggets_wall() as w`))).toEqual(
+      { w: null }
+    );
+  });
+
+  it("a parent gets each child's wall name and switch; nobody else's", async () => {
+    const { learners } = await classWith(2);
+    const [kid] = learners as [string];
+    await name(kid, 'brave', 'kudu', 7);
+    await t.as(PARENT, `select public.set_nuggets_wall_hidden($1, true)`, [kid]);
+    const mine = await one(
+      t.as<{ w: unknown }>(PARENT, `select public.my_children_nuggets_wall() as w`)
+    );
+    expect(mine.w).toEqual([
+      {
+        learner: kid,
+        nickname: 'Kida',
+        adjective: 'brave',
+        animal: 'kudu',
+        number: 7,
+        hidden: true
+      },
+      expect.objectContaining({ nickname: 'Kidb', adjective: null, hidden: false })
+    ]);
+    expect(
+      await one(t.as<{ w: unknown }>(TEACHER, `select public.my_children_nuggets_wall() as w`))
+    ).toEqual({ w: [] });
+  });
+});

@@ -1,0 +1,44 @@
+---
+// The wall of fame (nuggets NG-31, NG-35 to NG-38, NG-e2b): a signed-in learner picks a wall name
+// from our word list and sees each class board their teacher opened to the class. Off on the live
+// site until the owner switches nuggets and nuggets_wall on (the drafts preview shows it).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/components.css';
+import { localHref, m } from '../../i18n';
+import { nuggetsShown, nuggetsWallShown } from '../../site';
+
+const open = nuggetsShown() && nuggetsWallShown();
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^nuggets_wall_[a-z_]+$/.test(key) || key === 'learner_sign_in')
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ n: '{n}', name: '{name}' })
+    ])
+);
+---
+
+<BaseLayout title={m.nuggets_wall_title()}>
+  <h1>{m.nuggets_wall_title()}</h1>
+  {open ? (
+    <>
+      <p>{m.nuggets_wall_intro()}</p>
+      <div
+        id="nuggets-wall"
+        data-labels={JSON.stringify(labels)}
+        data-signin={localHref('/class/')}
+      >
+        <p>{m.learner_loading()}</p>
+      </div>
+      <p>
+        <a href={localHref('/nuggets/')}>{m.nuggets_title()}</a>
+      </p>
+    </>
+  ) : (
+    <p>{m.nuggets_off()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  if (document.getElementById('nuggets-wall')) void import('../../nuggets/wall-start');
+</script>

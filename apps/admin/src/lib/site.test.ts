@@ -44,6 +44,7 @@ describe('Configuration → Site', () => {
             'feature_ai_lab',
             'feature_nuggets',
             'feature_nuggets_builder',
+            'feature_nuggets_wall',
             'feature_open_designs',
             'feature_home_featured_makers'
           ].includes(k)

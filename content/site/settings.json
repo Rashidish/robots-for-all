@@ -50,6 +50,7 @@
     "junior": true,
     "nuggets": false,
     "nuggets_builder": false,
+    "nuggets_wall": false,
     "open_designs": false,
     "use_counts": false,
     "access_tiers": false,

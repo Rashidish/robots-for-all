@@ -23,3 +23,5 @@ export const nuggetsShown = (): boolean => moduleShown('nuggets') || __RFA_SHOW_
 /** The Nugget builder (NG-7): the class console's builder and the class's own Nuggets. */
 export const nuggetsBuilderShown = (): boolean =>
   moduleShown('nuggets_builder') || __RFA_SHOW_DRAFTS__;
+/** The wall of fame (NG-e2b): the wall page, the class boards and the parent's switch. */
+export const nuggetsWallShown = (): boolean => moduleShown('nuggets_wall') || __RFA_SHOW_DRAFTS__;

@@ -19,6 +19,7 @@
   import StorySets from './StorySets.svelte';
   import ClassChallenges from './ClassChallenges.svelte';
   import ClassNuggets from './ClassNuggets.svelte';
+  import ClassNuggetsBoard from './ClassNuggetsBoard.svelte';
   import ClassNuggetBuilder from './ClassNuggetBuilder.svelte';
   import ClassHomeWeek from './ClassHomeWeek.svelte';
   import FormalEnrolment from './FormalEnrolment.svelte';
@@ -32,7 +33,7 @@
   import PayAccount from './PayAccount.svelte';
   import { registerOpen, setRegister, tickText } from '../partners/register';
   import { badgeSwitchOn } from '../account/badge-switches';
-  import { nuggetsBuilderShown, nuggetsShown } from '../site';
+  import { nuggetsBuilderShown, nuggetsShown, nuggetsWallShown } from '../site';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -76,6 +77,8 @@
   const nuggetsOn = nuggetsShown();
   // The Nugget builder (NG-h1): for schools', clubs' and foundations' classes, not family groups.
   const builderOn = nuggetsBuilderShown();
+  // The wall of fame's class board (NG-e2b): for schools', clubs' and foundations' classes.
+  const wallOn = nuggetsShown() && nuggetsWallShown();
   // Teachers creating learner accounts is a sub-switch of accounts (MOD-g4ag, site switch
   // teacher_learners); off, the form goes and requests already sent stay listed.
   const teacherLearnersOn = badgeSwitchOn('teacher-learners');
@@ -728,6 +731,9 @@
             {#if nuggetsOn}<ClassNuggets {client} {labels} classId={c.id} />{/if}
             {#if builderOn && org.kind !== 'family'}
               <ClassNuggetBuilder {client} {labels} classId={c.id} />
+            {/if}
+            {#if wallOn && org.kind !== 'family'}
+              <ClassNuggetsBoard {client} {labels} classId={c.id} />
             {/if}
             <ClassHomeWeek {client} {labels} classId={c.id} language={c.language} />
             <details class="enrol-for">
