@@ -273,7 +273,9 @@ async function upload(request: Request, env: Env, deps: Deps, token: string) {
   );
   if (!ticket.ok) {
     const quota = /quota/.test(ticket.message);
-    return reply(quota ? 507 : ticket.status, { error: quota ? 'storage full' : ticket.message });
+    // MOD-g4bi: the school or club's storage, not the learner's own, says so.
+    const full = /school/.test(ticket.message) ? 'school storage full' : 'storage full';
+    return reply(quota ? 507 : ticket.status, { error: quota ? full : ticket.message });
   }
   const key = `sub/${up.submission}/${ticket.body}`;
   await env.EVIDENCE.put(key, data, { httpMetadata: { contentType: kind } });
@@ -390,7 +392,9 @@ async function videoUpload(request: Request, env: Env, deps: Deps, token: string
   );
   if (!ticket.ok) {
     const quota = /quota/.test(ticket.message);
-    return reply(quota ? 507 : ticket.status, { error: quota ? 'storage full' : ticket.message });
+    // MOD-g4bi: the school or club's storage, not the learner's own, says so.
+    const full = /school/.test(ticket.message) ? 'school storage full' : 'storage full';
+    return reply(quota ? 507 : ticket.status, { error: quota ? full : ticket.message });
   }
   const key = `sub/${clip.submission}/${ticket.body}`;
   await env.EVIDENCE.put(key, data, { httpMetadata: { contentType: kind } });

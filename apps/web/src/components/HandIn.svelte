@@ -348,7 +348,8 @@
       const r = await sendHandIns(box, learner.id, learner.token, fetch, onMobileData());
       waiting = r.left;
       if (r.signedOut) message = t('submit_sign_in_again');
-      else if (r.full) message = t('submit_storage_full');
+      else if (r.full)
+        message = t(r.full === 'school' ? 'submit_school_storage_full' : 'submit_storage_full');
       else if (r.sent > 0) message = t('submit_sent');
     }
     if (task) {

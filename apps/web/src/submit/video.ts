@@ -6,6 +6,14 @@
 // learner chose mobile data for it.
 
 export const VIDEO_SECONDS = 15;
+/** The shortest the platform may set a clip's length to (modules MOD-g4bh). */
+export const VIDEO_MIN_SECONDS = 5;
+
+/** The clip length in use: the server's value (modules MOD-g4bh), kept between 5 and 15. */
+export function clipSeconds(max: number | null | undefined): number {
+  if (typeof max !== 'number' || !Number.isFinite(max)) return VIDEO_SECONDS;
+  return Math.min(VIDEO_SECONDS, Math.max(VIDEO_MIN_SECONDS, Math.floor(max)));
+}
 export const VIDEO_BYTES = 2_097_152;
 /** Frames the face check looks at, per second of video. */
 export const FACE_FRAMES_PER_SECOND = 2;
@@ -62,10 +70,11 @@ export function sampleTimes(duration: number): number[] {
 /** Why a clip can't be handed in, or null when it can. */
 export function clipProblem(
   clip: { bytes: number; duration: number; type: string },
-  faces: number
+  faces: number,
+  maxSeconds: number = VIDEO_SECONDS
 ): 'too_long' | 'too_big' | 'format' | 'faces' | null {
   if (!plainType(clip.type)) return 'format';
-  if (clip.duration > VIDEO_SECONDS + 0.5) return 'too_long';
+  if (clip.duration > clipSeconds(maxSeconds) + 0.5) return 'too_long';
   if (clip.bytes > VIDEO_BYTES) return 'too_big';
   if (faces > 0) return 'faces';
   return null;
@@ -78,11 +87,11 @@ export interface Recording {
 }
 
 /**
- * Records from the camera (and the microphone only when sound is on) until stopped or 15
- * seconds pass. The camera stream is stopped when the recording ends.
+ * Records from the camera (and the microphone only when sound is on) until stopped or the clip
+ * length passes (15 seconds, or less where the school sets it, MOD-g4bh). The camera stream is stopped when the recording ends.
  */
 export async function record(
-  opts: { audio: boolean; quality: Quality; type: string },
+  opts: { audio: boolean; quality: Quality; type: string; seconds?: number },
   control: {
     stop: Promise<void>;
     onTick?: (seconds: number) => void;
@@ -96,6 +105,7 @@ export async function record(
     audio: opts.audio
   });
   control.onStream?.(stream);
+  const most = clipSeconds(opts.seconds);
   try {
     const rec = new MediaRecorder(stream, {
       mimeType: opts.type,
@@ -110,12 +120,12 @@ export async function record(
     const done = new Promise<void>((resolve) => (rec.onstop = () => resolve()));
     rec.start(1000);
     const tick = setInterval(() => control.onTick?.((performance.now() - started) / 1000), 250);
-    const limit = new Promise<void>((resolve) => setTimeout(resolve, VIDEO_SECONDS * 1000));
+    const limit = new Promise<void>((resolve) => setTimeout(resolve, most * 1000));
     await Promise.race([control.stop, limit]);
     clearInterval(tick);
     if (rec.state !== 'inactive') rec.stop();
     await done;
-    const duration = Math.min((performance.now() - started) / 1000, VIDEO_SECONDS);
+    const duration = Math.min((performance.now() - started) / 1000, most);
     return {
       blob: new Blob(parts, { type: opts.type }),
       duration: Math.round(duration * 10) / 10,

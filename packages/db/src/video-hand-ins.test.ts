@@ -323,4 +323,39 @@ describe('video hand-ins (SUB-6a)', () => {
     expect(await ok({ ...base, video: { sound: 'loud' } })).toBe(false);
     expect(await ok({ ...base, video: { sound: 'on', max: 5 } })).toBe(false);
   });
+
+  it('stops a clip at the video length the school sets (MOD-g4bh)', async () => {
+    await switchOn();
+    await consent();
+    await handIn(learner);
+    const most = async () =>
+      (
+        await asLearner<{ max_seconds: number }>(
+          learner,
+          `select max_seconds from public.my_video_rules()`
+        )
+      )[0]?.max_seconds;
+    expect(await most()).toBe(15);
+    const [org] = await t.owner<{ id: string }>(
+      `select organisation_id as id from public.classes where enrol_token = $1`,
+      [classToken]
+    );
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('submissions.video_seconds', 'organisation', null, $1,
+         null, null, 8, 'Eight seconds at this school')`,
+      [org?.id]
+    );
+    expect(await most()).toBe(8);
+    await expect(video(learner, { secs: 12 })).rejects.toThrow(/at most 8 seconds/);
+    await expect(
+      t.as(
+        ROOT,
+        `select public.set_module_limit('submissions.video_seconds', 'platform', null, null,
+           null, null, 4, 'Too short for a clip')`
+      )
+    ).rejects.toThrow();
+    const [{ ticket } = { ticket: '' }] = await video(learner, { secs: 8 });
+    expect(ticket).toMatch(/^[0-9a-f-]{36}$/);
+  });
 });
