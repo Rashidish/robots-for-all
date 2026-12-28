@@ -12,6 +12,8 @@ import {
   placeWords,
   previewWords,
   readDeal,
+  readDealRule,
+  ruleWords,
   readPackageValue,
   readDraft,
   type UsageRow,
@@ -262,5 +264,56 @@ describe('package value form (AL-b2)', () => {
       problem: 'The end date comes after the start.'
     });
     expect(readPackageValue({ ...base, reason: 'short' })).toHaveProperty('problem');
+  });
+});
+
+describe('sponsor deal by a rule (AL-e2)', () => {
+  const base = {
+    sponsor: '00000000-0000-4000-8000-000000000099',
+    name: 'Vhembe no-fee schools',
+    'value_accounts.learners_per_class': '80',
+    ends: '2027-12-31',
+    reason: 'Sponsor pays for bigger classes',
+    rule_q1: 'yes',
+    rule_q2: 'yes',
+    rule_q3: 'yes',
+    rule_province: 'Limpopo',
+    rule_district: 'Vhembe',
+    rule_up_to: '20'
+  };
+  it('reads the rule with the deal', () => {
+    const d = readDealRule(base);
+    expect(d).toMatchObject({
+      rule: { quintiles: [1, 2, 3], province: 'Limpopo', district: 'Vhembe' },
+      upTo: 20,
+      values: { 'accounts.learners_per_class': 80 }
+    });
+    if ('rule' in d)
+      expect(ruleWords(d.rule, d.upTo)).toBe(
+        'Quintile 1, 2 and 3 schools in Vhembe, Limpopo, up to 20'
+      );
+    expect(ruleWords({ kind: 'club', province: 'Gauteng' }, 5)).toBe('Clubs in Gauteng, up to 5');
+  });
+  it('gives the first problem in plain words', () => {
+    expect(readDealRule({ ...base, rule_up_to: '0' })).toEqual({
+      problem: 'A rule picks 1 to 500 schools or clubs.'
+    });
+    expect(readDealRule({ ...base, rule_kind: 'club' })).toEqual({
+      problem: 'Quintiles are for schools.'
+    });
+    expect(readDealRule({ ...base, rule_province: '' })).toEqual({
+      problem: 'A district needs its province.'
+    });
+    expect(
+      readDealRule({
+        ...base,
+        rule_q1: '',
+        rule_q2: '',
+        rule_q3: '',
+        rule_province: '',
+        rule_district: ''
+      })
+    ).toEqual({ problem: 'Give the rule a kind, quintiles, a province or a district.' });
+    expect(readDealRule({ ...base, name: 'x' })).toHaveProperty('problem');
   });
 });

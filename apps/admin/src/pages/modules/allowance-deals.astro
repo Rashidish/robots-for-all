@@ -4,9 +4,19 @@
 // clubs it pays for, the allowance values it gives them and its dates. While it is live (its
 // grace period included) its values are those schools' allowance at the sponsor deal level; then
 // the level above applies again. Owners only; the database checks everything again and writes the
-// audit log. Deals by a rule and the sponsor's impact report come with AL-e2 and AL-e3.
+// audit log. A deal by a rule (AL-e2, migration 0561) picks verified schools and clubs when it
+// is saved, after a preview. The sponsor's impact report comes with AL-e3.
 import Admin from '../../layouts/Admin.astro';
-import { ALLOWANCE_LIMITS, ALLOWANCE_WORDS, dealValuesWords, readDeal } from '../../lib/allowances';
+import {
+  ALLOWANCE_LIMITS,
+  ALLOWANCE_WORDS,
+  type DealRule,
+  dealValuesWords,
+  PROVINCES,
+  readDeal,
+  readDealRule,
+  ruleWords
+} from '../../lib/allowances';
 import { canManagePeople } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -19,6 +29,8 @@ interface Deal {
   sponsor: string;
   values: Record<string, number>;
   organisations: { id: string; name: string }[];
+  rule: DealRule | null;
+  rule_up_to: number | null;
   starts_on: string | null;
   ends_on: string;
   grace_days: number;
@@ -30,6 +42,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let notice = '';
 let error = '';
 let fields: Record<string, string> = {};
+interface RulePreview {
+  matching: number;
+  picked: { id: string; name: string; quintile: number | null }[];
+}
+let rulePreview = null as RulePreview | null;
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -47,6 +64,36 @@ if (Astro.request.method === 'POST') {
       });
       if (ee) error = ee.message;
       else notice = 'The deal is ended: those schools and clubs have the level above again.';
+    }
+  } else if (fields.action === 'rule_preview' || fields.action === 'rule_save') {
+    const d = readDealRule(fields);
+    if ('problem' in d) error = d.problem;
+    else if (fields.action === 'rule_preview') {
+      const { data: pd, error: pe } = await supabase.rpc('allowance_deal_rule_preview', {
+        p_id: d.id,
+        p_rule: d.rule,
+        p_up_to: d.upTo
+      });
+      if (pe || !pd) error = pe?.message ?? 'The preview didn’t load.';
+      else rulePreview = pd as RulePreview;
+    } else {
+      const { error: se } = await supabase.rpc('save_allowance_deal_by_rule', {
+        p_id: d.id,
+        p_sponsor: d.sponsor,
+        p_name: d.name,
+        p_values: d.values,
+        p_rule: d.rule,
+        p_up_to: d.upTo,
+        p_starts: d.starts,
+        p_ends: d.ends,
+        p_grace: d.grace,
+        p_reason: d.reason
+      });
+      if (se) error = se.message;
+      else {
+        notice = `The deal is saved for ${ruleWords(d.rule, d.upTo).toLowerCase()}.`;
+        fields = {};
+      }
     }
   } else if (fields.action === 'save') {
     const d = readDeal(fields);
@@ -82,6 +129,12 @@ const f = (k: string, fallback = '') => fields[k] ?? fallback;
 const initial = (k: string): string => {
   if (!editing) return f(k);
   if (k === 'organisations') return editing.organisations.map((o) => o.id).join('\n');
+  const r = editing.rule ?? {};
+  if (k === 'rule_kind') return f(k, r.kind ?? '');
+  if (/^rule_q[1-5]$/.test(k)) return f(k, r.quintiles?.includes(Number(k.slice(6))) ? 'yes' : '');
+  if (k === 'rule_province') return f(k, r.province ?? '');
+  if (k === 'rule_district') return f(k, r.district ?? '');
+  if (k === 'rule_up_to') return f(k, String(editing.rule_up_to ?? ''));
   if (k.startsWith('value_')) return String(editing.values[k.slice(6)] ?? '');
   const map: Record<string, string> = {
     id: editing.id,
@@ -114,11 +167,11 @@ const state = (d: Deal) => {
   )}
   <p>
     <a href="/modules/">Modules</a> · <a href="/modules/allowances/">Allowances</a> ·{' '}
-    <a href="/modules/allowance-packages/">Package values</a> · Sponsor deals
-    (AL-15): a sponsor from the funders register pays for bigger allowances at named schools and
-    clubs, for the deal’s dates and then its grace period. A deal ranks below an exception for one
-    organisation and above district, province, quintile and school type; where two deals give one
-    school a value, the larger applies.
+    <a href="/modules/allowance-packages/">Package values</a> · Sponsor deals (AL-15): a sponsor
+    from the funders register pays for bigger allowances at named schools and clubs, for the deal’s
+    dates and then its grace period. A deal ranks below an exception for one organisation and above
+    district, province, quintile and school type; where two deals give one school a value, the
+    larger applies.
   </p>
 
   <section aria-labelledby="save">
@@ -129,7 +182,6 @@ const state = (d: Deal) => {
       </p>
     ) : (
       <form method="post">
-        <input type="hidden" name="action" value="save" />
         <input type="hidden" name="id" value={initial('id')} />
         <p>
           <label>
@@ -160,14 +212,95 @@ const state = (d: Deal) => {
             </p>
           ))}
         </fieldset>
-        <p>
-          <label>
-            Schools and clubs (their ids, one per line)
-            <textarea name="organisations" rows="5" required>
-              {initial('organisations')}
-            </textarea>
-          </label>
-        </p>
+        <fieldset>
+          <legend>Named schools and clubs (then Save for these schools and clubs)</legend>
+          <p>
+            <label>
+              Their ids, one per line
+              <textarea name="organisations" rows="5">
+                {editing?.rule ? '' : initial('organisations')}
+              </textarea>
+            </label>
+          </p>
+        </fieldset>
+        <fieldset>
+          <legend>Or a rule (then Preview the rule and Save by the rule)</legend>
+          <p>
+            Only verified schools and clubs match; the rule picks them when you save (lowest
+            quintile first, then the ones registered first), and keeps the ones it has when saved
+            again.
+          </p>
+          <p>
+            <label>
+              Kind
+              <select name="rule_kind">
+                <option value="" selected={initial('rule_kind') === ''}>
+                  Schools and clubs
+                </option>
+                <option value="school" selected={initial('rule_kind') === 'school'}>
+                  Schools
+                </option>
+                <option value="club" selected={initial('rule_kind') === 'club'}>
+                  Clubs
+                </option>
+              </select>
+            </label>
+          </p>
+          <fieldset>
+            <legend>Quintiles (schools; none ticked means any)</legend>
+            {[1, 2, 3, 4, 5].map((q) => (
+              <label>
+                <input
+                  type="checkbox"
+                  name={`rule_q${q}`}
+                  value="yes"
+                  checked={initial(`rule_q${q}`) === 'yes'}
+                />{' '}
+                {q}
+              </label>
+            ))}
+          </fieldset>
+          <p>
+            <label>
+              Province
+              <select name="rule_province">
+                <option value="" selected={initial('rule_province') === ''}>
+                  Any
+                </option>
+                {PROVINCES.map((pr) => (
+                  <option value={pr} selected={initial('rule_province') === pr}>
+                    {pr}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              District (optional, with its province)
+              <input name="rule_district" maxlength="60" value={initial('rule_district')} />
+            </label>
+            <label>
+              Up to (schools and clubs)
+              <input name="rule_up_to" inputmode="numeric" value={initial('rule_up_to')} />
+            </label>
+          </p>
+          {rulePreview && (
+            <div role="status">
+              <p>
+                <strong>
+                  {rulePreview.matching} match; the rule picks {rulePreview.picked.length}:
+                </strong>
+              </p>
+              <ul>
+                {rulePreview.picked.map((o) => (
+                  <li>
+                    {o.name}
+                    {o.quintile !== null && ` (quintile ${o.quintile})`}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </fieldset>
         <p>
           <label>
             Starts (optional)
@@ -189,7 +322,17 @@ const state = (d: Deal) => {
           </label>
         </p>
         <p>
-          <button type="submit">Save the deal</button>
+          <button type="submit" name="action" value="save">
+            Save for these schools and clubs
+          </button>
+          <button type="submit" name="action" value="rule_preview">
+            Preview the rule
+          </button>
+          {rulePreview && (
+            <button type="submit" name="action" value="rule_save">
+              Save by the rule
+            </button>
+          )}
           {editing && <a href="/modules/allowance-deals/">Cancel</a>}
         </p>
       </form>
@@ -221,7 +364,10 @@ const state = (d: Deal) => {
               </td>
               <td>{d.sponsor}</td>
               <td>{dealValuesWords(d.values)}</td>
-              <td>{d.organisations.map((o) => o.name).join(', ')}</td>
+              <td>
+                {d.rule && d.rule_up_to !== null && <p>{ruleWords(d.rule, d.rule_up_to)}:</p>}
+                {d.organisations.map((o) => o.name).join(', ')}
+              </td>
               <td>
                 {d.starts_on ?? 'now'} to {d.ends_on}, then {d.grace_days} days’ grace
               </td>

@@ -279,8 +279,8 @@ export interface DealDraft {
   reason: string;
 }
 
-/** Read the deal form: values in fields `value_<allowance>` (blank leaves one out). */
-export function readDeal(f: Record<string, string>): DealDraft | { problem: string } {
+/** The deal form's fields other than its schools and clubs. */
+function readDealCommon(f: Record<string, string>): Omit<DealDraft, 'orgs'> | { problem: string } {
   const id = (f.id ?? '').trim() || null;
   if (id && !UUID.test(id)) return { problem: 'That deal isn’t there any more.' };
   const sponsor = (f.sponsor ?? '').trim();
@@ -303,12 +303,6 @@ export function readDeal(f: Record<string, string>): DealDraft | { problem: stri
     values[limit] = value;
   }
   if (Object.keys(values).length === 0) return { problem: 'Give the deal at least one value.' };
-  const ids = (f.organisations ?? '').split(/[\s,]+/).filter(Boolean);
-  if (ids.length === 0 || ids.length > 500)
-    return { problem: 'Give 1 to 500 school or club ids, one per line.' };
-  const bad = ids.find((x) => !UUID.test(x));
-  if (bad) return { problem: `Not an organisation id: ${bad.slice(0, 40)}` };
-  const orgs = [...new Set(ids.map((x) => x.toLowerCase()))];
   const starts = (f.starts ?? '').trim() || null;
   const ends = (f.ends ?? '').trim();
   if ((starts && !DATE.test(starts)) || !DATE.test(ends))
@@ -321,7 +315,89 @@ export function readDeal(f: Record<string, string>): DealDraft | { problem: stri
   const reason = (f.reason ?? '').trim();
   if (reason.length < 10 || reason.length > 300)
     return { problem: 'Give a reason (10 to 300 characters).' };
-  return { id, sponsor, name, values, orgs, starts, ends, grace, reason };
+  return { id, sponsor, name, values, starts, ends, grace, reason };
+}
+
+/** Read the deal form: values in fields `value_<allowance>` (blank leaves one out). */
+export function readDeal(f: Record<string, string>): DealDraft | { problem: string } {
+  const common = readDealCommon(f);
+  if ('problem' in common) return common;
+  const ids = (f.organisations ?? '').split(/[\s,]+/).filter(Boolean);
+  if (ids.length === 0 || ids.length > 500)
+    return { problem: 'Give 1 to 500 school or club ids, one per line.' };
+  const bad = ids.find((x) => !UUID.test(x));
+  if (bad) return { problem: `Not an organisation id: ${bad.slice(0, 40)}` };
+  const orgs = [...new Set(ids.map((x) => x.toLowerCase()))];
+  return { ...common, orgs };
+}
+
+// --- Deals by a rule (AL-e2, AL-15; migration 0560) ---------------------------------------------
+export interface DealRule {
+  kind?: 'school' | 'club';
+  quintiles?: number[];
+  province?: string;
+  district?: string;
+}
+export interface DealRuleDraft extends Omit<DealDraft, 'orgs'> {
+  rule: DealRule;
+  upTo: number;
+}
+
+/**
+ * Read the rule form: `rule_kind` (school, club or blank), `rule_q1` to `rule_q5` ticked,
+ * `rule_province`, `rule_district` and `rule_up_to`, with the deal's other fields.
+ */
+export function readDealRule(f: Record<string, string>): DealRuleDraft | { problem: string } {
+  const common = readDealCommon(f);
+  if ('problem' in common) return common;
+  const rule: DealRule = {};
+  const kind = (f.rule_kind ?? '').trim();
+  if (kind === 'school' || kind === 'club') rule.kind = kind;
+  else if (kind !== '') return { problem: 'The kind is schools or clubs.' };
+  const quintiles = [1, 2, 3, 4, 5].filter((q) => f[`rule_q${q}`] === 'yes');
+  if (quintiles.length > 0) {
+    if (rule.kind === 'club') return { problem: 'Quintiles are for schools.' };
+    rule.quintiles = quintiles;
+  }
+  const province = (f.rule_province ?? '').trim();
+  const district = (f.rule_district ?? '').trim();
+  if (province !== '') {
+    if (!(PROVINCES as readonly string[]).includes(province))
+      return { problem: 'Choose the province.' };
+    rule.province = province;
+  }
+  if (district !== '') {
+    if (!rule.province) return { problem: 'A district needs its province.' };
+    if (district.length < 2 || district.length > 60)
+      return { problem: 'Name the district (2 to 60 characters).' };
+    rule.district = district;
+  }
+  if (Object.keys(rule).length === 0)
+    return { problem: 'Give the rule a kind, quintiles, a province or a district.' };
+  const upTo = Number((f.rule_up_to ?? '').trim());
+  if (!Number.isInteger(upTo) || upTo < 1 || upTo > 500)
+    return { problem: 'A rule picks 1 to 500 schools or clubs.' };
+  return { ...common, rule, upTo };
+}
+
+/** A rule in words: "Quintile 1, 2 and 3 schools in Vhembe, Limpopo, up to 20". */
+export function ruleWords(rule: DealRule, upTo: number): string {
+  const list = (xs: number[]) =>
+    xs.length === 1 ? `${xs[0]}` : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+  const who =
+    rule.kind === 'club'
+      ? 'clubs'
+      : rule.kind === 'school' || rule.quintiles
+        ? 'schools'
+        : 'schools and clubs';
+  const q = rule.quintiles ? `Quintile ${list(rule.quintiles)} ` : '';
+  const where = rule.district
+    ? ` in ${rule.district}, ${rule.province}`
+    : rule.province
+      ? ` in ${rule.province}`
+      : '';
+  const text = `${q}${who}${where}, up to ${upTo}`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** A deal's values in words, in the register's order. */
