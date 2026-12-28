@@ -1,8 +1,8 @@
 -- Nuggets NG-h1 (docs/specs/nuggets.md NG-7, NG-50): the Nugget builder for a class. Public class.
 --   * The module nuggets_builder (Core, a teacher's tool inside the classes module; needs
---     nuggets and accounts), mirroring packages/modules/src/modules.ts. On by default for
---     schools, clubs and foundations (NG-7: teachers and coaches), off for families, event
---     organisers and people with no organisation. Its site switch nuggets_builder is off.
+--     nuggets and accounts), mirroring packages/modules/src/modules.ts. Core, so on for every
+--     kind (MOD-1); the class console offers it to schools', clubs' and foundations' teachers and
+--     coaches (NG-7), not in family groups. Its site switch nuggets_builder is off.
 --   * class_nuggets: a Nugget a class's teacher or coach made from the simulator template: a
 --     world from content/worlds (checked on the page, which knows the worlds), one or two
 --     other maps for the works-on-every-map star (NG-3), the checks (it runs; it reaches the
@@ -20,7 +20,7 @@ insert into public.modules (id, grp, kind, legal_key, depends_on, feature, compe
   ('nuggets_builder', 'learning', 'core', null, '{nuggets,accounts}', 'nuggets_builder', null,
    false, null);
 insert into public.module_kind_defaults (module, kind, is_on)
-select 'nuggets_builder', k, k in ('school', 'club', 'foundation')
+select 'nuggets_builder', k, true
   from unnest(array['school', 'club', 'family', 'foundation', 'organiser', 'none']) as k;
 insert into public.module_switches (module) values ('nuggets_builder');
 

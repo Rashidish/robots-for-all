@@ -197,17 +197,10 @@ describe('The Nugget builder (NG-h1)', () => {
     await expect(save(cls)).rejects.toThrow(/switched off/);
   });
 
-  it('is off by default for families', async () => {
-    const rows = await t.db.query<{ kind: string; is_on: boolean }>(
-      `select kind, is_on from public.module_kind_defaults where module = 'nuggets_builder' order by kind`
+  it('is Core, so on by default for every kind (MOD-1)', async () => {
+    const rows = await t.db.query<{ is_on: boolean }>(
+      `select is_on from public.module_kind_defaults where module = 'nuggets_builder'`
     );
-    expect(Object.fromEntries(rows.rows.map((r) => [r.kind, r.is_on]))).toEqual({
-      club: true,
-      family: false,
-      foundation: true,
-      none: false,
-      organiser: false,
-      school: true
-    });
+    expect(rows.rows.map((r) => r.is_on)).toEqual([true, true, true, true, true, true]);
   });
 });

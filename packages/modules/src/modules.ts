@@ -134,21 +134,14 @@ export const MODULES: readonly ModuleDef[] = [
   // nuggets is off until the first Nuggets are reviewed, migration 0512).
   m({ id: 'nuggets', group: 'learning', kind: 'core', feature: 'nuggets' }),
   // NG-h1 (NG-7): the Nugget builder, a class's teachers and coaches making Nuggets for their class
-  // (Core, inside the classes module; on for schools, clubs and foundations; migration 0544).
+  // (Core, so on for every kind; the class console offers it to schools, clubs and foundations;
+  // migration 0544).
   m({
     id: 'nuggets_builder',
     group: 'learning',
     kind: 'core',
     dependsOn: ['nuggets', 'accounts'],
-    feature: 'nuggets_builder',
-    defaults: {
-      school: true,
-      club: true,
-      family: false,
-      foundation: true,
-      organiser: false,
-      none: false
-    }
+    feature: 'nuggets_builder'
   }),
   // Open designs OD-4, OD-5 (docs/specs/open-designs.md): outside designs under open licences,
   // for free use only. An add-on behind its legal switch, its platform switch off by default

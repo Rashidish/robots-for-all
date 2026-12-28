@@ -74,7 +74,7 @@
   const collectOn = badgeSwitchOn('collect');
   // Where my class is stuck (nuggets NG-d2) while Nuggets are on the site.
   const nuggetsOn = nuggetsShown();
-  // The Nugget builder (NG-h1): schools, clubs and foundations by default; the server decides.
+  // The Nugget builder (NG-h1): for schools', clubs' and foundations' classes, not family groups.
   const builderOn = nuggetsBuilderShown();
   // Teachers creating learner accounts is a sub-switch of accounts (MOD-g4ag, site switch
   // teacher_learners); off, the form goes and requests already sent stay listed.
