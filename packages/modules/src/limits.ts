@@ -230,6 +230,37 @@ export const LIMITS: readonly LimitDef[] = [
     levels: ALL_LEVELS,
     source: 'helper_settings.child_daily'
   },
+  {
+    // MOD-g4bk: an adult's questions over the last 60 seconds (the address guard stays as well).
+    id: 'ai_helper.questions_per_person_minute',
+    module: 'ai_helper',
+    kind: 'rate',
+    unit: 'count',
+    per: 'person',
+    window: 'minute',
+    direction: 'max',
+    default: 10,
+    floor: 1,
+    ceiling: 10,
+    levels: ['platform'],
+    source: 'helper_take (0540)'
+  },
+  {
+    // MOD-g4bl: a child's questions over the last 60 seconds; the tightest of the child's classes.
+    id: 'ai_helper_children.questions_per_child_minute',
+    module: 'ai_helper_children',
+    kind: 'rate',
+    unit: 'count',
+    per: 'child',
+    window: 'minute',
+    direction: 'max',
+    default: 10,
+    floor: 1,
+    ceiling: 10,
+    safety: true,
+    levels: ALL_LEVELS,
+    source: 'helper_take (0540)'
+  },
   ...(['parent_whatsapp', 'parent_sms', 'parent_email'] as const).flatMap((ch): LimitDef[] => [
     {
       id: `${ch}.messages_platform_month`,

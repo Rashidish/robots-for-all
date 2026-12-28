@@ -112,3 +112,55 @@ describe('the helper’s caps through the module limits (MOD-f3a)', () => {
     expect(await take(null, kid)).toMatchObject({ allowed: false, reason: 'daily_cap' });
   });
 });
+
+describe('questions per minute (MOD-g4bk, MOD-g4bl)', () => {
+  const platform = (id: string, value: number) =>
+    t.as(
+      ROOT,
+      `select public.set_module_limit($1, 'platform', null, null, null, null, $2, 'Slower please')`,
+      [id, value]
+    );
+
+  it('lets an adult ask 10 a minute by default, then says to slow down', async () => {
+    await settings({ enabled: true, adult_daily: 50 });
+    await asks(STRANGER, null, 10);
+    expect(await take(STRANGER, null)).toMatchObject({ allowed: false, reason: 'slow_down' });
+    // A refused question is not counted against the day.
+    const [used] = await t.owner<{ asked: number }>(
+      `select asked from public.helper_usage where subject = $1`,
+      [STRANGER]
+    );
+    expect(used?.asked).toBe(10);
+  });
+
+  it('reads the platform’s value for adults, and a minute later they can ask again', async () => {
+    await settings({ enabled: true });
+    await platform('ai_helper.questions_per_person_minute', 2);
+    await asks(STRANGER, null, 2);
+    expect(await take(STRANGER, null)).toMatchObject({ allowed: false, reason: 'slow_down' });
+    await t.owner(
+      `update public.helper_minute set at = at - interval '61 seconds' where subject = $1`,
+      [STRANGER]
+    );
+    expect((await take(STRANGER, null)).allowed).toBe(true);
+  });
+
+  it('uses a class’s tighter value for its children, and never more than 10 (safety)', async () => {
+    await settings({ enabled: true, children_enabled: true });
+    await classLimit('ai_helper_children.questions_per_child_minute', 1);
+    await asks(null, kid, 1);
+    expect(await take(null, kid)).toMatchObject({ allowed: false, reason: 'slow_down' });
+    await expect(platform('ai_helper_children.questions_per_child_minute', 11)).rejects.toThrow();
+  });
+
+  it('counts each asker on their own and keeps only times, never longer than 90 seconds', async () => {
+    await settings({ enabled: true });
+    await platform('ai_helper.questions_per_person_minute', 1);
+    await asks(STRANGER, null, 1);
+    await asks(PARENT, null, 1);
+    await t.owner(`update public.helper_minute set at = at - interval '2 minutes'`);
+    await asks(TEACHER, null, 1);
+    const rows = await t.owner<{ subject: string }>(`select subject from public.helper_minute`);
+    expect(rows).toEqual([{ subject: TEACHER }]);
+  });
+});

@@ -24,6 +24,10 @@ export const LIMIT_HELP: Record<string, string> = {
   'ai_helper.rand_platform_month': 'What the AI helper may cost the platform in a month.',
   'ai_helper_children.questions_per_child_day':
     'Questions a child may ask in a day (safety: never above 5).',
+  'ai_helper.questions_per_person_minute':
+    'Questions an adult may ask the AI helper in one minute (1 to 10; MOD-g4bk), for the platform, since an adult may work in several organisations. Past it the helper says to wait a minute, before anything is counted. The helper service still allows 10 a minute per network address as well.',
+  'ai_helper_children.questions_per_child_minute':
+    'Questions a child may ask the AI helper in one minute (safety: 1 to 10, only tightened; MOD-g4bl). The tightest of the platform and every class of the child (its school or club and the class) applies. Past it the helper says to wait a minute, before anything is counted.',
   'parent_whatsapp.messages_platform_month': 'WhatsApp messages to parents in a month.',
   'parent_whatsapp.rand_platform_month': 'What WhatsApp messages may cost in a month.',
   'parent_sms.messages_platform_month': 'SMS messages to parents in a month.',
@@ -223,6 +227,16 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation', 'unit'],
     file: 'packages/db/migrations/0188_helper_limits.sql',
     find: /'ai_helper_children\.questions_per_child_day'/
+  },
+  'ai_helper.questions_per_person_minute': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0540_helper_minute_limits.sql',
+    find: /public\.module_limit_value\('ai_helper\.questions_per_person_minute'\)/
+  },
+  'ai_helper_children.questions_per_child_minute': {
+    levels: ['platform', 'kind', 'organisation', 'unit'],
+    file: 'packages/db/migrations/0540_helper_minute_limits.sql',
+    find: /'ai_helper_children\.questions_per_child_minute',\s+c\.organisation_id, 'class', c\.id\)/
   },
   ...Object.fromEntries(
     ['whatsapp', 'sms', 'email'].flatMap((ch) => [
