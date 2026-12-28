@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, openMore } from './fixtures';
 
 // Sending a program to a Pico or ESP32 (ADR-0030 point 4, electronics lab EL-j2c): the editor copies
 // main.py over the serial port with MicroPython's raw REPL. The browser's Web Serial is replaced by
@@ -119,7 +119,7 @@ test.describe('sending to a Pico or ESP32', () => {
     await page.getByLabel('Your MicroPython program').fill(program);
     const [file] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download main.py' }).click()
+      (await openMore(page)).getByRole('button', { name: 'Download main.py' }).click()
     ]);
     expect(file.suggestedFilename()).toBe('main.py');
   });

@@ -1,7 +1,7 @@
 // Junior (Grades R–2; spec docs/specs/junior.md, ADR-0019) on a 360 px phone: picture cards are
 // tapped into a row and drive the robot on a grid, the way CAPS writes moves for each grade. Found and tapped by their
 // spoken names (what a screen reader says), the way a child taps the pictures without reading.
-import { expect, test } from './fixtures';
+import { expect, test, openMore } from './fixtures';
 
 const tap = (page: import('@playwright/test').Page, name: string) =>
   page.getByRole('group', { name: 'Blocks' }).getByRole('button', { name, exact: true }).click();
@@ -157,8 +157,8 @@ test.describe('Junior (Grades R–2)', () => {
     context
   }) => {
     await page.goto('/code/');
-    // The Junior tab's home, not the picture blocks themselves (junior-tab JT-2).
-    await page.getByRole('link', { name: 'Junior' }).click();
+    // The Junior tab's home, not the picture blocks themselves (junior-tab JT-2), from More (CE-9).
+    await (await openMore(page)).getByRole('link', { name: 'Junior' }).click();
     await expect(page).toHaveURL(/\/junior\/$/);
     await page.getByTestId('junior-tile-code').focus();
     await page.keyboard.press('Enter');

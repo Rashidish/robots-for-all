@@ -1,6 +1,7 @@
 // Competitions CPT-2 (CP-4, CP-5): a run entered from the editor while offline is kept on the
 // phone and sent when the connection returns; the score shown is the competition service's.
 import { expect, test, type Page } from '@playwright/test';
+import { runProgram } from './fixtures';
 
 // Board care first (board-care BC-3): these lessons open only after Board care.
 test.beforeEach(async ({ page }) => {
@@ -63,7 +64,7 @@ test('an offline entry is kept and sent when back online', async ({ page, contex
   await page.goto('/lessons/p2-robot-01/');
   await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
   await expect(page.getByLabel('World', { exact: true })).toHaveValue('dark-tunnel');
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await runProgram(page);
   const a = simulator(page).locator('#ButtonA');
   await expect(a).toBeAttached({ timeout: 15_000 });
   await page.waitForTimeout(1500);

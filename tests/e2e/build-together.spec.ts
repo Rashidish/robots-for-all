@@ -3,6 +3,7 @@
 // a mocked WebSocket; the database and ticket calls are mocked too.
 import { expect, test, type Browser, type Page, type WebSocketRoute } from '@playwright/test';
 import { Room } from '../../apps/rooms/src/room';
+import { openMore } from './fixtures';
 
 const ROOM = '11111111-1111-4111-8111-111111111111';
 const CLASS = '22222222-2222-4222-8222-222222222222';
@@ -119,7 +120,7 @@ async function phone(browser: Browser, who: Who, s: ReturnType<typeof server>): 
   });
   await page.goto('/code/');
   await expect(page.locator('.blocklySvg').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Build together' }).click();
+  await (await openMore(page)).getByRole('button', { name: 'Build together' }).click();
   return page;
 }
 
@@ -145,7 +146,7 @@ test('two phones build one program: the driver’s blocks appear on the other, t
   await expect(sipho.getByLabel('Program name')).toHaveValue('Built together');
 
   // Thandi opens a program file: Sipho's copy follows (BT-6).
-  await thandi.getByRole('button', { name: 'My programs' }).click();
+  await (await openMore(thandi)).getByRole('button', { name: 'My programs' }).click();
   await thandi.getByLabel('Open a file').setInputFiles({
     name: 'heart.rfa.json',
     mimeType: 'application/json',

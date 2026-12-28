@@ -2,7 +2,7 @@
 // keeps its versions and run check; Hand in in the editor leads to the hand-in screen; work saved
 // offline is sent with the learner's own session when back online: text to the database, the
 // program to the files service. /db/ and /files/ are faked.
-import { expect, test } from './fixtures';
+import { expect, test, openMore, runProgram } from './fixtures';
 
 const LEARNER = '11111111-1111-4111-8111-111111111111';
 const TOKEN = 'learner.token.sig';
@@ -68,12 +68,12 @@ test('a learner hands in their program and notes offline; sent when back online'
   await page.goto('/lessons/p2-display-01/');
   await expect(page.getByRole('link', { name: 'Hand in your work' })).toBeVisible();
   await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await runProgram(page);
   await expect(
     page.frameLocator('iframe[title="On-screen micro:bit"]').locator('#ButtonA')
   ).toBeAttached({ timeout: 15_000 });
   await page.waitForTimeout(4000); // the run check: 3 s without an error
-  await page.getByRole('button', { name: 'Hand in' }).click();
+  await (await openMore(page)).getByRole('button', { name: 'Hand in' }).click();
 
   await expect(page).toHaveURL(/\/lessons\/p2-display-01\/hand-in\/$/);
   await expect(page.getByText('Handing in as Thandi R')).toBeVisible();
@@ -89,7 +89,7 @@ test('a learner hands in their program and notes offline; sent when back online'
   await page.getByLabel(/The code on your answer sheet/).fill('hello');
   await expect(page.getByRole('button', { name: 'Hand in' })).toBeDisabled();
   await page.getByLabel(/The code on your answer sheet/).fill('');
-  await page.getByRole('button', { name: 'Hand in' }).click();
+  await (await openMore(page)).getByRole('button', { name: 'Hand in' }).click();
   await expect(page.getByText('Saved on this phone.', { exact: false })).toBeVisible();
   await expect(page.getByText('1 waiting to be sent')).toBeVisible();
   // Nothing handed in while offline.
@@ -196,7 +196,7 @@ test('a learner hands in the circuit from a lab lesson (electronics lab EL-d3, E
   const serial = page.getByLabel('Add the last serial log too (what the program printed)');
   await expect(serial).not.toBeChecked();
   await serial.check();
-  await page.getByRole('button', { name: 'Hand in' }).click();
+  await (await openMore(page)).getByRole('button', { name: 'Hand in' }).click();
   await expect(page.getByText('Handed in.')).toBeVisible({ timeout: 10_000 });
 
   expect(JSON.parse(handIn || '{}')).toMatchObject({ p_lesson: 'p2-lab-01', p_files: 2 });
@@ -296,7 +296,7 @@ test('a learner hands in a lab snapshot: the circuit and its three pictures (ele
   await choose.selectOption({ label: (await snapshot.textContent()) ?? '' });
   for (const name of ['breakout', 'breadboard', 'circuit diagram'])
     await expect(page.getByRole('img', { name: `Snapshot: ${name}` })).toBeVisible();
-  await page.getByRole('button', { name: 'Hand in' }).click();
+  await (await openMore(page)).getByRole('button', { name: 'Hand in' }).click();
   await expect(page.getByText('Handed in.')).toBeVisible({ timeout: 20_000 });
 
   expect(JSON.parse(handIn || '{}')).toMatchObject({ p_lesson: 'p2-lab-01', p_files: 4 });

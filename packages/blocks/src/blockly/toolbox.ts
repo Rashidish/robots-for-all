@@ -65,6 +65,8 @@ const category = (
 ) => ({
   kind: 'category',
   name: `%{BKY_CATEGORY_${id.toUpperCase()}}`,
+  // The editor's drawer bar opens a category by its id (code editor redesign CE-6).
+  toolboxitemid: id,
   colour,
   cssconfig: {
     row: `blocklyToolboxCategory rfaCategory rfaCategory-${id}`,

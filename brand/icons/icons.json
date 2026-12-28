@@ -388,6 +388,87 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Code editor (code editor redesign CE-R1)",
+      "label": "Back",
+      "lucide": "chevron-left",
+      "file": "icon_back.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Code editor (code editor redesign CE-R1)",
+      "label": "More",
+      "lucide": "ellipsis",
+      "file": "icon_more.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Code editor (code editor redesign CE-R1)",
+      "label": "Send to micro:bit",
+      "lucide": "usb",
+      "file": "icon_usb.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Code editor (code editor redesign CE-R1)",
+      "label": "Undo",
+      "lucide": "undo-2",
+      "file": "icon_undo.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Code editor (code editor redesign CE-R1)",
+      "label": "Redo",
+      "lucide": "redo-2",
+      "file": "icon_redo.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Code editor (code editor redesign CE-R1)",
+      "label": "Run",
+      "lucide": "play",
+      "file": "icon_run.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Code editor (code editor redesign CE-R1)",
+      "label": "Close",
+      "lucide": "x",
+      "file": "icon_close.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Code editor (code editor redesign CE-R1)",
+      "label": "Search",
+      "lucide": "search",
+      "file": "icon_search.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Code editor (code editor redesign CE-R1)",
+      "label": "Down",
+      "lucide": "chevron-down",
+      "file": "icon_down.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }

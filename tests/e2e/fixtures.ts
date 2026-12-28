@@ -96,3 +96,40 @@ export async function waitForServiceWorker(page: import('@playwright/test').Page
     .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
     .toBe(true);
 }
+
+/**
+ * The code editor is a full-screen tool (code editor redesign CE-R1): most of its controls are in
+ * the More sheet. Opens it (if it isn't open already) and returns it.
+ */
+export async function openMore(page: import('@playwright/test').Page) {
+  const sheet = page.getByRole('dialog', { name: 'More', exact: true });
+  const button = page.getByTestId('toolbar-more');
+  // The button says whether More is open: the sheet can still be sliding away.
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+
+/** Runs the program with the editor's gold Run (CE-5): the robot world panel opens with it. */
+export async function runProgram(page: import('@playwright/test').Page) {
+  // More (a modal sheet) closes first; the robot world panel isn't modal and stays.
+  if ((await page.getByTestId('toolbar-more').getAttribute('aria-expanded')) === 'true')
+    await page.keyboard.press('Escape');
+  const panel = page.getByTestId('sheet-robot');
+  if (await panel.locator('.sheet').isVisible()) await page.getByTestId('run-again').click();
+  else await page.getByTestId('run').click();
+  await expect(page.locator('.sim-area iframe').first()).toBeVisible({ timeout: 15_000 });
+}
+
+/** Opens the robot world panel without running (More › Open the robot world, CE-8). */
+export async function openWorld(page: import('@playwright/test').Page) {
+  if (await page.getByTestId('sheet-robot').locator('.sheet').isVisible()) return;
+  const more = await openMore(page);
+  await more.getByRole('button', { name: 'Open the robot world' }).click();
+  await expect(page.locator('.sim-area iframe').first()).toBeVisible({ timeout: 15_000 });
+}
+
+/** Closes whichever editor sheet is open (Esc, CE-13). */
+export async function closeSheet(page: import('@playwright/test').Page) {
+  await page.keyboard.press('Escape');
+}

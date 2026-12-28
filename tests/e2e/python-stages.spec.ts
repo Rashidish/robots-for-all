@@ -2,6 +2,7 @@
 // program opened with stage 1 shows the Python beside the blocks; stage 2 types Python with the
 // blocks kept as a picture; stages 3 and 4 are Python only.
 import { expect, test, type Page } from '@playwright/test';
+import { runProgram } from './fixtures';
 
 // Board care first (board-care BC-3): these lessons open only after Board care.
 test.beforeEach(async ({ page }) => {
@@ -90,7 +91,7 @@ test('a mistake is found before running, and an error is said in words (PY-4)', 
     'Line 2: Lines starting with if, else, while, for or def end with a colon (:).'
   );
   // Run doesn't start the program; it says why.
-  await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+  await runProgram(page);
   await expect(page.locator('.sim-problem').first()).toContainText('Line 2: Lines starting with');
   await page.screenshot({ path: 'test-results/python-check-360.png' });
 
@@ -170,7 +171,7 @@ test('the dice lesson: a scrolling number is not a shown number (PY-c2)', async 
   await expect(code).toHaveValue(/display\.scroll\(_number\(roll\)\)/);
   const checks = page.getByRole('region', { name: 'Checks' });
   const microbit = page.frameLocator('iframe[title="On-screen micro:bit"]');
-  await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+  await runProgram(page);
   await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
   await microbit.locator('#ButtonA').click();
   await page.waitForTimeout(2500);
@@ -216,7 +217,7 @@ test('a stage 3 lesson starts from a near-empty file and the written robot reach
     ].join('\n')
   );
   const checks = page.getByRole('region', { name: 'Checks' });
-  await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+  await runProgram(page);
   await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
   await expect(checks.getByRole('listitem').nth(1)).toContainText('passed', { timeout: 15_000 });
 });

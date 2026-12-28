@@ -45,6 +45,16 @@
     tourOnTouch?: boolean;
     /** Where the tool's controls are. */
     scope: HTMLElement | undefined;
+    /**
+     * Where to look for the controls the steps point at, when some sit outside `scope` (the code
+     * editor's More sheet, CE-9). `scope` still says where the tour waits for the first tap.
+     */
+    find?: HTMLElement | undefined;
+    /**
+     * The ring and the bubble go on the page itself rather than beside the Help button, for a
+     * Help button inside a sheet that may close while the guide runs (CE-9).
+     */
+    toBody?: boolean;
     /** What the tool just reported (e.g. a wire was made), for tasks that end when done. */
     signal?: { kind: string; n: number } | null;
     /** A panel's Show me (GD-5): start this task's walkthrough. */
@@ -64,6 +74,8 @@
     tour = true,
     tourOnTouch = false,
     scope,
+    find = undefined,
+    toBody = false,
     signal = null,
     ask = null,
     print = null,
@@ -97,6 +109,12 @@
   }
 
   /** Counts the guide at the step on screen: no person, no day, only the month (GD-12). */
+  /** Puts the scrim, ring and bubble on the page itself (`toBody`), and takes them away after. */
+  function onBody(node: HTMLElement, on: boolean) {
+    if (on) document.body.append(node);
+    return { destroy: () => (on ? node.remove() : undefined) };
+  }
+
   function count(event: GuideEvent) {
     if (!counts || !fileGuide || !guide || !run) return;
     const at = fileGuide.places[Math.min(run.at, fileGuide.places.length - 1)] ?? 0;
@@ -108,7 +126,7 @@
     finished = false;
     // Steps for controls the tool isn't showing at this stage are left out (GD-7).
     const places = g.steps.flatMap((s, i) =>
-      scope?.querySelector(`[data-guide="${s.control}"]`) ? [i] : []
+      (find ?? scope)?.querySelector(`[data-guide="${s.control}"]`) ? [i] : []
     );
     const here = places.flatMap((i) => g.steps[i] ?? []);
     guide = here.length ? { ...g, steps: here } : g;
@@ -148,12 +166,24 @@
   }
 
   function target(): HTMLElement | null {
-    if (!step || !scope) return null;
-    return scope.querySelector<HTMLElement>(`[data-guide="${step.control}"]`);
+    const within = find ?? scope;
+    if (!step || !within) return null;
+    return within.querySelector<HTMLElement>(`[data-guide="${step.control}"]`);
   }
+
+  /** The event a step sends its control first, so a tool can open the sheet it sits in (CE-9). */
+  const REVEAL_EVENT = 'rfa-guide-reveal';
 
   async function show() {
     await tick();
+    const shown = target();
+    if (
+      shown &&
+      !shown.dispatchEvent(new CustomEvent(REVEAL_EVENT, { bubbles: true, cancelable: true }))
+    ) {
+      // The tool opened a sheet: wait for it to finish sliding before ringing the control.
+      await new Promise((resolve) => setTimeout(resolve, 320));
+    }
     const el = target();
     if (el && el.getClientRects().length) {
       // A control too tall to share the screen with the bubble (a whole board): it starts just
@@ -339,70 +369,80 @@
 </div>
 
 {#if guide && run}
-  <div class="scrim" class:whole={!ring} aria-hidden="true"></div>
-  {#if ring}
-    <div
-      class="ring"
-      aria-hidden="true"
-      style:left={`${String(ring.x)}px`}
-      style:top={`${String(ring.y)}px`}
-      style:width={`${String(ring.width)}px`}
-      style:height={`${String(ring.height)}px`}
-    ></div>
-  {/if}
-  <div
-    class="bubble"
-    role="dialog"
-    aria-modal="false"
-    aria-labelledby="guide-bubble-title"
-    tabindex="-1"
-    data-testid="guide-bubble"
-    bind:this={bubble}
-    style:left={place ? `${String(place.x)}px` : undefined}
-    style:top={place ? `${String(place.y)}px` : undefined}
-    style:max-height={place ? `${String(place.maxHeight)}px` : undefined}
-  >
-    <p class="title" id="guide-bubble-title">{guide.title}</p>
-    <div aria-live="polite">
-      {#if finished}
-        <p>{t('guide_finished')}</p>
-      {:else if step}
-        <p class="count">
-          {t('guide_step')
-            .replace('{n}', String(run.at + 1))
-            .replace('{m}', String(guide.steps.length))}
-        </p>
-        <p class="say">{step.say}</p>
-        {#if !ring}<p class="muted">{t('guide_not_here')}</p>{/if}
-      {/if}
-    </div>
-    {#if finished || step}
-      <GuideSpeak text={finished ? t('guide_finished') : (step?.say ?? '')} {voice} {words} />
+  <div class="layer" use:onBody={toBody}>
+    <div class="scrim" class:whole={!ring} aria-hidden="true"></div>
+    {#if ring}
+      <div
+        class="ring"
+        aria-hidden="true"
+        style:left={`${String(ring.x)}px`}
+        style:top={`${String(ring.y)}px`}
+        style:width={`${String(ring.width)}px`}
+        style:height={`${String(ring.height)}px`}
+      ></div>
     {/if}
-    <div class="buttons">
-      {#if finished}
-        <button type="button" class="primary" onclick={end}>{t('guide_done')}</button>
-      {:else}
-        <button type="button" onclick={() => move(skipRun(run ?? startRun(0)))}>
-          {t('guide_skip')}
-        </button>
-        <button
-          type="button"
-          disabled={run.at === 0}
-          onclick={() => move(backStep(run ?? startRun(0)))}
-        >
-          {t('guide_back')}
-        </button>
-        {#if run.at < run.steps - 1}
-          <button type="button" class="primary" onclick={() => move(nextStep(run ?? startRun(0)))}>
-            {t('guide_next')}
-          </button>
-        {:else if !guide.done_when}
-          <button type="button" class="primary" onclick={() => move(nextStep(run ?? startRun(0)))}>
-            {t('guide_done')}
-          </button>
+    <div
+      class="bubble"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="guide-bubble-title"
+      tabindex="-1"
+      data-testid="guide-bubble"
+      bind:this={bubble}
+      style:left={place ? `${String(place.x)}px` : undefined}
+      style:top={place ? `${String(place.y)}px` : undefined}
+      style:max-height={place ? `${String(place.maxHeight)}px` : undefined}
+    >
+      <p class="title" id="guide-bubble-title">{guide.title}</p>
+      <div aria-live="polite">
+        {#if finished}
+          <p>{t('guide_finished')}</p>
+        {:else if step}
+          <p class="count">
+            {t('guide_step')
+              .replace('{n}', String(run.at + 1))
+              .replace('{m}', String(guide.steps.length))}
+          </p>
+          <p class="say">{step.say}</p>
+          {#if !ring}<p class="muted">{t('guide_not_here')}</p>{/if}
         {/if}
+      </div>
+      {#if finished || step}
+        <GuideSpeak text={finished ? t('guide_finished') : (step?.say ?? '')} {voice} {words} />
       {/if}
+      <div class="buttons">
+        {#if finished}
+          <button type="button" class="primary" onclick={end}>{t('guide_done')}</button>
+        {:else}
+          <button type="button" onclick={() => move(skipRun(run ?? startRun(0)))}>
+            {t('guide_skip')}
+          </button>
+          <button
+            type="button"
+            disabled={run.at === 0}
+            onclick={() => move(backStep(run ?? startRun(0)))}
+          >
+            {t('guide_back')}
+          </button>
+          {#if run.at < run.steps - 1}
+            <button
+              type="button"
+              class="primary"
+              onclick={() => move(nextStep(run ?? startRun(0)))}
+            >
+              {t('guide_next')}
+            </button>
+          {:else if !guide.done_when}
+            <button
+              type="button"
+              class="primary"
+              onclick={() => move(nextStep(run ?? startRun(0)))}
+            >
+              {t('guide_done')}
+            </button>
+          {/if}
+        {/if}
+      </div>
     </div>
   </div>
 {/if}

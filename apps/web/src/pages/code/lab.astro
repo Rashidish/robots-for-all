@@ -30,6 +30,8 @@ const labels = editorLabels(m);
   const target = document.getElementById('code-editor');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
-    void import('../../code/start').then(({ start }) => start(target, labels));
+    void import('../../code/start').then(({ start }) =>
+      start(target, labels, null, { inLab: true })
+    );
   }
 </script>

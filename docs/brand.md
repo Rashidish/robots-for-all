@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.32 · **Date:** 2026-12-28 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.33 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -101,7 +101,7 @@ The reference is `brand/layouts/RFA_app_layouts_v1.1.png` (and its HTML page): t
 
 **Back-office home, in order:** header with the logo and the label "Back office"; banner with the greeting; summary cards 2 per row (Waiting for review, Legal switches on, Events this month, AI spend this month; label ink 2, number ink); tiles Review, Events, Impact, Switches.
 
-**Icons: Lucide only.** Lucide (open source, ISC licence) is the only icon set allowed; icons are served as our own SVG files in petrol (`brand/icons/`), never from a CDN. `brand/icons/icons.json` (the icon map) links each label to its Lucide name, and the code uses that map so every screen uses the same icon. The 41 icons include Machines = `bolt`, Together = `users`, Switches = `toggle-right`, Simulate = `bot` (a robot head: the closest Lucide has). New icons need a new row in the map and a new version of this file. The licence is in `brand/icons/LICENSE`. In the site, `Icon.astro` draws a mapped icon inline in the current colour (petrol on tiles), and the header shows `logo-color.svg` (`logo-reverse.svg` in dark mode), copies of the no-tagline lockups; the favicon is the colour mark and the app icons are `RFA_app_icon_*` (a test keeps the copies identical).
+**Icons: Lucide only.** Lucide (open source, ISC licence) is the only icon set allowed; icons are served as our own SVG files in petrol (`brand/icons/`), never from a CDN. `brand/icons/icons.json` (the icon map) links each label to its Lucide name, and the code uses that map so every screen uses the same icon. The 52 icons include Machines = `bolt`, Together = `users`, Switches = `toggle-right`, Simulate = `bot` (a robot head: the closest Lucide has); the code editor's toolbar and buttons (code editor redesign CE-R1) use Back = `chevron-left`, More = `ellipsis`, Send to micro:bit = `usb`, Undo = `undo-2`, Redo = `redo-2`, Run = `play` (filled), Close = `x`, Search = `search` and Down = `chevron-down`. New icons need a new row in the map and a new version of this file. The licence is in `brand/icons/LICENSE`. In the site, `Icon.astro` draws a mapped icon inline in the current colour (petrol on tiles), and the header shows `logo-color.svg` (`logo-reverse.svg` in dark mode), copies of the no-tagline lockups; the favicon is the colour mark and the app icons are `RFA_app_icon_*` (a test keeps the copies identical).
 
 **Fixes the reference makes to the first mock-ups:** straight banner edge (not curved); the logo file instead of typed text; no white text under 24 px on banners (subtitle enlarged, "Back office" moved to the header); progress track grey `#E1E4E6` (the pale teal is not in the palette); "This season" heading in ink, not petrol; the "New" chip in v1.1 gold, not the old pale yellow.
 
@@ -176,6 +176,7 @@ The template (`Robots For All template.potx`, 7 layouts: Cover, Section, Split, 
 
 | Version | Date | Change |
 |---|---|---|
+| 1.33 | 2026-12-29 | Nine Lucide icons for the code editor redesign (CE-R1): Back, More, Send to micro:bit, Undo, Redo, Run, Close, Search, Down; the editor's toolbar is petrol 2 `#0D6477` (the schools banner token) with white text and its Run gold with gold-ink text |
 | 1.32 | 2026-12-28 | §11 the PowerPoint template from RaF Marketing (owner approved): petrol gradients on openings only, the open-back cardboard rhino, gold one highlight a slide, devices on one slide; the realistic 2D rhino and near-black gradient retired |
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |

@@ -3,7 +3,7 @@
 // another tab of the same browser, and then hands it the program over a BroadcastChannel, and
 // the on-screen micro:bit's display and pins while it runs (LS-6b). The studio's checks and the
 // data channel are unit-tested (apps/web/src/live/code.test.ts).
-import { expect, test } from './fixtures';
+import { expect, test, openMore, runProgram } from './fixtures';
 
 test('the editor offers to share only while a studio tab is listening, then sends the program', async ({
   page,
@@ -26,6 +26,7 @@ test('the editor offers to share only while a studio tab is listening, then send
     setInterval(() => ch.postMessage({ t: 'studio' }), 1000);
   });
 
+  await openMore(page);
   await expect(share).toBeVisible();
   await share.check();
   await expect
@@ -39,7 +40,7 @@ test('the editor offers to share only while a studio tab is listening, then send
     );
 
   // Run: the display and pins follow (LS-6b), checked the same way by the studio.
-  await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+  await runProgram(page);
   await expect
     .poll(() => studio.evaluate(() => (window as unknown as { got: { t: string }[] }).got), {
       timeout: 20_000
