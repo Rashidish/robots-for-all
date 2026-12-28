@@ -33,6 +33,10 @@ export const LIMIT_HELP: Record<string, string> = {
   'parent_sms.messages_platform_month': 'SMS messages to parents in a month.',
   'parent_sms.rand_platform_month': 'What SMS messages may cost in a month.',
   'parent_email.messages_platform_month': 'Emails to parents in a month.',
+  'parent_whatsapp.messages_org_month':
+    "WhatsApp messages about one school's or club's learners in a month (0 to 10 000 000; MOD-g4bm). Past it, the message goes to the parent's next channel or the in-app inbox; the platform's month still applies.",
+  'parent_sms.messages_org_month':
+    "SMS messages about one school's or club's learners in a month (0 to 10 000 000; MOD-g4bm). Past it, the message goes to the parent's next channel or the in-app inbox; the platform's month still applies.",
   'parent_email.rand_platform_month': 'What emails to parents may cost in a month.',
   'parent_engagement.messages_per_parent_week':
     'Messages one parent gets in a week on a paid channel; more go to the in-app inbox only.',
@@ -260,6 +264,16 @@ export const ENFORCED: Record<
     file: 'packages/db/migrations/0543_helper_minute_limits.sql',
     find: /'ai_helper_children\.questions_per_child_minute',\s+c\.organisation_id, 'class', c\.id\)/
   },
+  ...Object.fromEntries(
+    ['whatsapp', 'sms'].map((ch) => [
+      `parent_${ch}.messages_org_month`,
+      {
+        levels: ['platform', 'kind', 'organisation'] as const,
+        file: 'packages/db/migrations/0547_channel_org_month_limit.sql',
+        find: /'parent_' \|\| d\.channel::text \|\| '\.messages_org_month', o\.id\)/
+      }
+    ])
+  ),
   ...Object.fromEntries(
     ['whatsapp', 'sms', 'email'].flatMap((ch) => [
       [
