@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.31 · **Date:** 2026-12-27 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.32 · **Date:** 2026-12-28 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -163,10 +163,20 @@ These apply **only inside the newsletters** (The Build, STEM Brief) and motion p
 - **The parts masthead** (`brand/newsletter/the-build-masthead.svg`, white with gold details): BUILD drawn from parts (a bolted B, a magnet U, a battery I, an L of wire and plug, a gear D), a newsletter-only logo lockup with *by Robots For All*; the Robots For All logo stays on the cover and back cover.
 - **Pictures:** robots are the characters; people appear only as illustrations, never photos of children. The monthly cover is a studio render of one of our builds on the night backdrop.
 
+## 11. Presentations: the PowerPoint template (RaF Marketing, owner approved 2026-12-28)
+
+The template (`Robots For All template.potx`, 7 layouts: Cover, Section, Split, Inner Sketch, Inner, Picture, Close) and a 10-slide sample deck come from the RaF Marketing chat; the record is the project doc `claude/deck-template_v1.0.md`. Anything that makes slides (decks, the growth engine's proposals) follows it:
+
+- **Petrol gradients** only on the cover, section and close slides: deep petrol `#0D6477` to petrol `#087E8B`, a touch of `#0A4F5E` in one corner; the older near-black version is retired. Inner slides white with grey 50 `#F6F7F8` cards and a grey 200 `#E3E7E9` hairline; titles in ink `#1E2A2C`, body `#5A6368`, small section labels in petrol.
+- **Gold** `#F7C11A` (text on it `#3B2E05`) for one highlight a slide only. No orange, no curved sweeps, no hexagons.
+- **The rhino** is the open-back cardboard kit rhino with the micro:bit standing in its back (3D model `rhino-floor.blend`); the realistic 2D rhino is retired. The Sakha car appears on the *Our answer* slide only.
+- Laptop and phone mock-ups on one platform slide only. No stock photos, prices, partner names, surnames, invented numbers or testimonials. Calibri throughout (titles 36–50 pt, body 14–19 pt).
+
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 1.32 | 2026-12-28 | §11 the PowerPoint template from RaF Marketing (owner approved): petrol gradients on openings only, the open-back cardboard rhino, gold one highlight a slide, devices on one slide; the realistic 2D rhino and near-black gradient retired |
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.19 | 2026-12-16 | Form controls on the palette by default (`base.css`, CI-1c1): ink text, control-grey borders, petrol ticks and radios, white selects and buttons, muted when disabled |
