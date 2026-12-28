@@ -8,7 +8,7 @@
 import LanguageSwitch from './LanguageSwitch.astro';
 import type { NAV_ICONS } from '../brand-icons';
 import { localHref, m } from '../i18n';
-import { aiLabShown, competitionsShown, featureOn } from '../site';
+import { aiLabShown, competitionsShown, featureOn, moduleShown, nuggetsShown } from '../site';
 import { basePath } from '../site-languages';
 
 interface Props {
@@ -81,7 +81,10 @@ const items: {
         here: inSection('/machines/')
       }
     ];
-const menu = [
+// Junior first, as a gold chip with Mpho's face, for the grown-ups who set it up (junior-tab
+// JT-14); Nuggets a plain item. Each follows its switch.
+const menuItems: { base: string; label: string; chip?: boolean }[] = [
+  ...(moduleShown('junior') ? [{ base: '/junior/', label: m.nav_junior(), chip: true }] : []),
   ...(news && !learner ? [{ base: '/news/', label: m.nav_news() }] : []),
   ...(learner
     ? [
@@ -93,11 +96,17 @@ const menu = [
   { base: '/electronics/', label: m.nav_electronics() },
   { base: '/cyber/', label: m.nav_cyber() },
   ...(aiLabShown() ? [{ base: '/ai/', label: m.nav_ai_lab() }] : []),
+  ...(nuggetsShown() ? [{ base: '/nuggets/', label: m.nav_nuggets() }] : []),
   { base: '/badges/', label: m.tile_badges() },
   ...(competitionsShown() ? [{ base: '/competitions/', label: m.tile_compete() }] : []),
   { base: '/about/', label: m.nav_about() },
   { base: '/privacy/', label: m.nav_privacy() }
-].map((item) => ({ ...item, href: localHref(item.base), here: !learner && inSection(item.base) }));
+];
+const menu = menuItems.map((item) => ({
+  ...item,
+  href: localHref(item.base),
+  here: !learner && inSection(item.base)
+}));
 ---
 
 <div class="bottom-spacer" aria-hidden="true"></div>
@@ -131,7 +140,13 @@ const menu = [
           <ul>
             {menu.map((item) => (
               <li>
-                <a href={item.href} aria-current={item.here ? 'page' : undefined}>
+                <a
+                  href={item.href}
+                  class:list={[{ 'junior-chip': item.chip }]}
+                  aria-current={item.here ? 'page' : undefined}
+                  data-testid={item.chip ? 'menu-junior' : undefined}
+                >
+                  {item.chip && <img src="/junior/mpho.svg" alt="" width="28" height="28" />}
                   {item.label}
                   {item.base === '/news/' && <span class="news-dot">{m.nav_news_new()}</span>}
                 </a>
@@ -269,6 +284,22 @@ const menu = [
     margin-top: var(--space-2);
     padding-top: var(--space-2);
     border-top: 1px solid var(--color-border);
+  }
+
+  /* Junior's gold chip (JT-14): sunflower gold with gold ink, the CI's only pair for gold. */
+  .bottom .sheet a.junior-chip {
+    gap: var(--space-2);
+    margin-bottom: var(--space-1);
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font-weight: 700;
+  }
+
+  .bottom .sheet a.junior-chip img {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
   }
 
   .bottom .sheet a[aria-current='page'] {

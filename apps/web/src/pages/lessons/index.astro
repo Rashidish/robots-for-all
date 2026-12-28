@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import LessonCard from '../../components/LessonCard.astro';
 import LessonFilters from '../../components/LessonFilters.astro';
 import LessonYouCard from '../../components/LessonYouCard.astro';
+import JuniorDoor from '../../components/JuniorDoor.astro';
 import { localHref, m, pageLang } from '../../i18n';
 import { getLessons } from '../../lessons/load';
 import { localLesson } from '../../lessons/translations';
@@ -61,6 +62,8 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
 <BaseLayout title={m.lessons_title()}>
   <h1>{m.lessons_title()}</h1>
   <p>{m.lessons_intro()}</p>
+  {/* The picture door to Junior (JT-13), for a child who can't read. */}
+  <JuniorDoor />
   {lessons.length > 0 && (
     <WaySwitch
       label={m.lessons_way_label()}

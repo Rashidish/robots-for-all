@@ -84,7 +84,8 @@ test('Junior has Grade R–2 and Ages 5–8', async ({ page }) => {
   await expect(ages).not.toContainText('Grade');
   await expect(page.locator('#junior-grades')).toBeHidden();
 
-  // The same choice opens the Lessons page on For You.
+  // The same choice opens the Lessons page on For You (a grown-up leaves Junior first, JT-15).
+  await page.evaluate(() => localStorage.removeItem('rfa-junior-stay'));
   await page.goto('/lessons/');
   await expect(page.getByTestId('for-you')).toBeVisible();
   const width = await page.evaluate(() => document.documentElement.scrollWidth);

@@ -2,6 +2,7 @@
 
 > **Version:** 0.11 · **Date:** 2026-12-28 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: Junior (`docs/specs/junior.md`), Junior stories, Cyber (Book 1 picture story), Machines and Robot parts next (Junior part cards), Voice (`docs/specs/voice.md`), How-to guides (`docs/specs/guides.md`, picture guides), M5 sign-in (QR card and picture PIN).
+> **Built:** JR-DOOR (2026-12-29): JT-13 to JT-15. The picture door (`components/JuniorDoor.astro`) is a gold tile with Mpho's face (`/junior/mpho.svg`, a placeholder until RaF Marketing's art, nuggets NG-20) and a play triangle drawn in CSS, on both home pages and the Lessons page; it uses the Junior tiles' tap logic (`junior/tap-tiles.ts`). The menu sheet lists *Junior (Grades R–2)* first as a gold chip with Mpho's face and *Nuggets* after the AI Lab. The child stays in Junior (`junior/stay.ts`): a Junior screen notes it on the phone (`rfa-junior-stay`, nothing sent), and any other page then goes back to the Junior home, except Junior's own pages under `/junior/` (the grown-ups' corner too), Junior lessons (`j-…`, with their hand-in pages) and the sign-in pages (`/account/`, `/class/`, `/me/`) that the try gate sends grown-ups to. *Leave the Junior tab* behind the frame's gate and a new *Leave Junior on this phone* in the grown-ups' corner forget it. Everything hides with the `junior` switch.
 
 ## 1. Purpose
 
