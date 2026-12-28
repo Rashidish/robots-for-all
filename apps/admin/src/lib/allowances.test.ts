@@ -4,11 +4,15 @@ import { describe, expect, it } from 'vitest';
 import {
   ALLOWANCE_LIMITS,
   ALLOWANCE_WORDS,
+  atOrOverShare,
   datesWords,
+  groupWords,
   needsSecondConfirm,
   placeWords,
   previewWords,
-  readDraft
+  readDraft,
+  type UsageRow,
+  usageFor
 } from './allowances';
 import { LIMIT_BY_ID, LIMIT_HELP } from './limits';
 
@@ -122,5 +126,43 @@ describe('allowances screen (AL-d1)', () => {
     expect(needsSecondConfirm(60, p)).toBe(false);
     expect(needsSecondConfirm(60, { ...p, set_now: 80 })).toBe(true);
     expect(needsSecondConfirm(30, { ...p, organisations: 1 })).toBe(false);
+  });
+});
+
+describe('usage report words (AL-d2a)', () => {
+  const r = (over: Partial<UsageRow>): UsageRow => ({
+    limit: 'accounts.learners_per_class',
+    by: 'kind',
+    group: 'school',
+    organisations: 10,
+    at: 2,
+    over: 1,
+    ...over
+  });
+
+  it('names groups in plain words', () => {
+    expect(groupWords('grade', '3-4')).toBe('Grades 3–4');
+    expect(groupWords('grade', 'R-2')).toBe('Grades R–2');
+    expect(groupWords('grade', 'ages 8-12')).toBe('Ages 8–12');
+    expect(groupWords('school_type', 'no_fee')).toBe('No-fee (quintiles 1 to 3)');
+    expect(groupWords('province', 'unknown')).toBe('Not given');
+    expect(groupWords('province', 'Limpopo')).toBe('Limpopo');
+  });
+
+  it('gives the share at or over', () => {
+    expect(atOrOverShare(r({}))).toBe(30);
+    expect(atOrOverShare(r({ organisations: 0, at: 0, over: 0 }))).toBe(0);
+  });
+
+  it('groups one allowance’s rows in order, the biggest group first', () => {
+    const rows = [
+      r({ by: 'province', group: 'Gauteng', organisations: 3 }),
+      r({ by: 'province', group: 'Limpopo', organisations: 7 }),
+      r({ by: 'kind', group: 'club', organisations: 2 }),
+      r({ limit: 'accounts.grades_per_organisation', by: 'grade', group: '3-4' })
+    ];
+    const g = usageFor(rows, 'accounts.learners_per_class');
+    expect(g.map((x) => x.by)).toEqual(['kind', 'province']);
+    expect(g[1]?.rows.map((x) => x.group)).toEqual(['Limpopo', 'Gauteng']);
   });
 });

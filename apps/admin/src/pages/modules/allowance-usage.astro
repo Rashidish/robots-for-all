@@ -1,0 +1,80 @@
+---
+// Configuration → Modules → Allowances → Usage (docs/specs/allowances.md AL-14; modules MOD-27;
+// migration 0555): counts only, no names. For each allowance, how many schools and clubs are at
+// it and how many are over it, by kind, school type, province and grade: where to set prices and
+// what to ask sponsors for. Owners only; the database checks that again. Requests to upgrade and
+// to be sponsored join this page with AL-c (AL-d2b).
+import Admin from '../../layouts/Admin.astro';
+import {
+  ALLOWANCE_LIMITS,
+  ALLOWANCE_WORDS,
+  atOrOverShare,
+  groupWords,
+  USAGE_BY_WORDS,
+  type UsageRow,
+  usageFor
+} from '../../lib/allowances';
+import { canManagePeople } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const { data, error } = await supabase.rpc('allowance_usage_report');
+const report = data as { switch_on: boolean; rows: UsageRow[] } | null;
+const rows = report?.rows ?? [];
+---
+
+<Admin title="Allowance usage">
+  {(error || !report) && (
+    <p class="error" role="alert">
+      {error?.message ?? 'The report didn’t load.'}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">Modules</a> · <a href="/modules/allowances/">Allowances</a> · Usage (AL-14):
+    schools and clubs at their allowance and over it, counts only. “Over” means a value was lowered
+    after classes were made: they keep what they have and nothing is deleted.
+  </p>
+  {report && (
+    <p>
+      <strong>Allowances are {report.switch_on ? 'on' : 'off'}.</strong>
+      {report.switch_on
+        ? ' These are the allowances schools and clubs have now.'
+        : ' These are the allowances schools and clubs would have if they were switched on.'}
+    </p>
+  )}
+  {ALLOWANCE_LIMITS.map((id) => (
+    <section aria-labelledby={`u-${id}`}>
+      <h2 id={`u-${id}`}>{ALLOWANCE_WORDS[id]}</h2>
+      {usageFor(rows, id).length === 0 ? (
+        <p>No schools or clubs yet.</p>
+      ) : (
+        usageFor(rows, id).map((g) => (
+          <table>
+            <caption>{USAGE_BY_WORDS[g.by]}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Group</th>
+                <th scope="col">Schools and clubs</th>
+                <th scope="col">At the allowance</th>
+                <th scope="col">Over it</th>
+                <th scope="col">At or over</th>
+              </tr>
+            </thead>
+            <tbody>
+              {g.rows.map((r) => (
+                <tr>
+                  <th scope="row">{groupWords(r.by, r.group)}</th>
+                  <td>{r.organisations}</td>
+                  <td>{r.at}</td>
+                  <td>{r.over}</td>
+                  <td>{atOrOverShare(r)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))
+      )}
+    </section>
+  ))}
+</Admin>
