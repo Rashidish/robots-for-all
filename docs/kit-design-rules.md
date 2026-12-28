@@ -1,6 +1,6 @@
 # Kit design rules (Cardboard to Innovation platform)
 
-> **Version:** 0.3 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
+> **Version:** 0.4 · **Date:** 2026-12-27 · **Owner:** Rashid Ishmail
 > From the handover of the *Funder renders* chat (CAD, renders and IP), 2026-12-06. That chat builds 3D models, photo-real funder images and cut files from decisions made here or by the owner; it makes no product decisions. **It also handles marketing and presentations** (owner, 2026-12-06). To hand work to it: send a decision, sketch or template photo; it models and renders it and updates the CAD files, legal notices and the zip.
 
 ## 1. What exists (held by the owner in `Robots_For_All_funder_renders.zip`)
@@ -26,7 +26,7 @@
 
 ## 3. Wording and branding (public text, renders, site and print)
 
-- Branding: **"Robots For All" only**. No other logos on renders.
+- Branding: **"Robots For All"** and its own kit name, **"Sakha"** (owner, 2026-12-27: Sakha is part of Robots For All). No other logos on renders.
 - Say **"brick-system compatible"**, never "LEGO".
 - **"micro:bit"** may be used as a word; **never its logo**.
 - (CLAUDE.md §10.) The build check `scripts/brand-words.test.ts` (BRAND-1) fails if learner-facing content, translations or site pages say "LEGO", or if a micro:bit logo file is served. The on-screen micro:bit draws a plain touch pad where the real board has its logo (`scripts/neutral-logo.mjs`, applied when the simulator is built; build rfa9).
@@ -51,3 +51,4 @@
 | 0.1 | 2026-12-06 | First version from the Funder renders chat's handover |
 | 0.2 | 2026-12-06 | Owner: the renders chat also does marketing and presentations; the commercial leg on robotsforall.co.za |
 | 0.3 | 2026-12-06 | X shape added (marketing chat's CI v1.1); renders use teal and sunflower gold acrylic, orange optional |
+| 0.4 | 2026-12-27 | Owner: Sakha is part of Robots For All and may show on renders, kit pictures and public pages (§3) |

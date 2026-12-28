@@ -36,7 +36,7 @@ If the 22nd or 25th falls on a weekend, do it on the Friday before.
 
 Every month uses **one build of the month**, rendered four ways in the same studio style. These rules apply to every render:
 
-- **Base texture:** swap in the Robots For All base texture first and restore the original after. The original carries a working name that must never appear.
+- **Base texture:** the base may carry the kit name *Sakha*, which is part of Robots For All (owner, 2026-12-27), so the texture no longer needs swapping.
 - No faces; no brand but ours.
 - **Content check:** micro:bit as a word only, nothing that reads as LEGO, nothing orange.
 

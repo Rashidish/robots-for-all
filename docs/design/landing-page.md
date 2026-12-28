@@ -46,7 +46,7 @@ A dark stage (`#09292e`, flat, no dots or vignette) with seven steps. Each step 
 ## 4. Rules
 
 - CI tokens, the `Icon` component and i18n for every string; system fonts; Lucide icons; WCAG 2.2 AA on every text and background pair; touch targets ≥ 44 px.
-- Say *brick-system compatible*, never the LEGO name; *micro:bit* in words only. No orange, no prices, no partner names, surnames, invented numbers or testimonials. Never the kit's working name.
+- Say *brick-system compatible*, never the LEGO name; *micro:bit* in words only. No orange, no prices, no partner names, surnames, invented numbers or testimonials. The kit name *Sakha* may show: it is part of Robots For All (owner, 2026-12-27).
 - No ranking of learners anywhere on the page.
 - **Fix before build:** the "1" on the phone staircase is 2.9:1 (`#bfdadf` on `#2a8395`); use white or darken the first step to reach AA.
 
