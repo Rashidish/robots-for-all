@@ -413,3 +413,36 @@ describe.skipIf(!built)('the sorting levels can be solved on the firmware (NG-14
     }
   });
 });
+
+// How efficient each sorting method is (Advanced, NG-14): in Fewer looks Mpho compares two posts
+// only with look(i, j), and every look takes 0.6 s. The clock on each row of seven posts leaves
+// time for 14 looks. Inserting each post into a sorted list by halves (at most 14 looks) gets
+// there on every row; inserting it from the end of the list (18 looks or more on these rows)
+// and the starting program, which looks at every pair (21 looks), run out of time.
+const FEWER_LOOKS =
+  'from microbit import *\nimport rfa_robot\n\n# The numbers on the posts, left to right. When it runs, this line is filled in.\nPOSTS = []\n\nhere = -1\n\ndef go_to(post):\n    # Drive only the gap from where Mpho is to the post, and stop there.\n    global here\n    speed = 100 if post > here else -100\n    rfa_robot.motor("left", speed)\n    rfa_robot.motor("right", speed)\n    sleep(1500 * abs(post - here))\n    rfa_robot.stop()\n    here = post\n\ndef look(i, j):\n    # Mpho looks at posts i and j: is post i\'s number smaller? Each look takes a moment.\n    sleep(600)\n    return POSTS[i] < POSTS[j]\n\norder = []\nfor p in range(len(POSTS)):\n    lo = 0\n    hi = len(order)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if look(p, order[mid]):\n            hi = mid\n        else:\n            lo = mid + 1\n    order.insert(lo, p)\nfor p in order:\n    go_to(p)\n';
+const FROM_THE_END =
+  'from microbit import *\nimport rfa_robot\n\n# The numbers on the posts, left to right. When it runs, this line is filled in.\nPOSTS = []\n\nhere = -1\n\ndef go_to(post):\n    # Drive only the gap from where Mpho is to the post, and stop there.\n    global here\n    speed = 100 if post > here else -100\n    rfa_robot.motor("left", speed)\n    rfa_robot.motor("right", speed)\n    sleep(1500 * abs(post - here))\n    rfa_robot.stop()\n    here = post\n\ndef look(i, j):\n    # Mpho looks at posts i and j: is post i\'s number smaller? Each look takes a moment.\n    sleep(600)\n    return POSTS[i] < POSTS[j]\n\norder = []\nfor p in range(len(POSTS)):\n    k = len(order)\n    while k > 0 and look(p, order[k - 1]):\n        k -= 1\n    order.insert(k, p)\nfor p in order:\n    go_to(p)\n';
+
+describe.skipIf(!built)('fewer looks can be solved on the firmware (NG-14)', () => {
+  const n = nuggetSchema.parse(json('content/nuggets/fewer-looks/nugget.json'));
+  const posts = (world: string) => givenPosts(json(`content/worlds/${world}.json`) as PostsWorld);
+
+  it.each([n.world, ...n.maps])(
+    'on %s: sorting by halves gets there in time; looking more does not',
+    async (world) => {
+      expect(await reachesWith(world, withGivenPosts(FEWER_LOOKS, posts(world)))).toBe(true);
+      expect(await reachesWith(world, FEWER_LOOKS)).toBe(false);
+      expect(await reachesWith(world, withGivenPosts(FROM_THE_END, posts(world)))).toBe(false);
+      const start = fromFile(
+        readFileSync(join(root, 'content/nuggets/fewer-looks/start.rfa.json'), 'utf8')
+      ).python;
+      expect(await reachesWith(world, withGivenPosts(start ?? '', posts(world)))).toBe(false);
+    },
+    120_000
+  );
+
+  it('fits the short star', () => {
+    expect(pythonLines(FEWER_LOOKS)).toBeLessThanOrEqual(n.short);
+  });
+});

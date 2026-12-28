@@ -25,7 +25,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(68);
+  await expect(links).toHaveCount(69);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -84,16 +84,17 @@ test('Start opens the code editor with the Nugget’s three goals and its maps',
   );
 });
 
-test('the Advanced chapter: three levels with a map or posts given, the maze solver to build (NG-11, NG-14)', async ({
+test('the Advanced chapter: four levels with a map or posts given, the maze solver to build (NG-11, NG-14)', async ({
   page
 }) => {
   await page.goto('/nuggets/');
   await page.getByTestId('chapters-list').getByRole('link', { name: 'From dawn to dusk' }).click();
   await expect(page).toHaveURL(/\/nuggets\/adventure\/dawn-to-dusk\/$/);
   const path = page.getByTestId('chapter-path');
-  await expect(path.locator('[data-nugget]')).toHaveCount(3);
+  await expect(path.locator('[data-nugget]')).toHaveCount(4);
   await expect(path.getByRole('link', { name: 'Find the way' })).toBeVisible();
   await expect(path.getByRole('link', { name: 'Six posts before dark' })).toBeVisible();
+  await expect(path.getByRole('link', { name: 'Fewer looks' })).toBeVisible();
   await expect(page.getByTestId('chapter-build-it').getByRole('link')).toHaveAttribute(
     'href',
     /\/lessons\/p3-python-01\/$/

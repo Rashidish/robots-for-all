@@ -1,0 +1,80 @@
+{
+  "id": "seven-posts-by-the-fire",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_seven_posts_by_the_fire_challenge",
+  "size": {
+    "w": 2400,
+    "h": 600
+  },
+  "areas": [
+    {
+      "id": "a",
+      "x": 390,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "b",
+      "x": 690,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "c",
+      "x": 990,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "d",
+      "x": 1290,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "e",
+      "x": 1590,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "f",
+      "x": 1890,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "g",
+      "x": 2190,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 150,
+    "y": 300,
+    "heading": 0
+  },
+  "timeLimitMs": 35400,
+  "goal": {
+    "visit": ["f", "e", "g", "c", "d", "b"],
+    "stopInside": "a"
+  }
+}
