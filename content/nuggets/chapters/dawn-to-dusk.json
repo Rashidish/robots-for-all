@@ -1,0 +1,9 @@
+{
+  "id": "dawn-to-dusk",
+  "band": "advanced",
+  "nuggets": ["find-the-way", "line-up-the-posts", "six-posts"],
+  "build_it": "p3-python-01",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

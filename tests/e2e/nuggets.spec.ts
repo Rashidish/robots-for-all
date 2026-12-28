@@ -84,6 +84,23 @@ test('Start opens the code editor with the Nugget’s three goals and its maps',
   );
 });
 
+test('the Advanced chapter: three levels with a map or posts given, the maze solver to build (NG-11, NG-14)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  await page.getByTestId('chapters-list').getByRole('link', { name: 'From dawn to dusk' }).click();
+  await expect(page).toHaveURL(/\/nuggets\/adventure\/dawn-to-dusk\/$/);
+  const path = page.getByTestId('chapter-path');
+  await expect(path.locator('[data-nugget]')).toHaveCount(3);
+  await expect(path.getByRole('link', { name: 'Find the way' })).toBeVisible();
+  await expect(path.getByRole('link', { name: 'Six posts before dark' })).toBeVisible();
+  await expect(page.getByTestId('chapter-build-it').getByRole('link')).toHaveAttribute(
+    'href',
+    /\/lessons\/p3-python-01\/$/
+  );
+  await fits(page);
+});
+
 test('the night patrol (Grades 7–9): fifteen levels in typed Python, blocks one tap away, a badge (NG-11, NG-12)', async ({
   page
 }) => {

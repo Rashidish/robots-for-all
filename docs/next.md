@@ -1513,7 +1513,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
       - [ ] **NG-g2b2: how efficient each sorting method is** (NG-14): a level where the learner's own sort counts its comparisons and the count must come in under a limit (beyond `sorted()`).
       - [ ] **NG-g2b3: the AI Lab tie-in** (NG-14): train a small model on the device and use it in a level's code, behind the AI Lab switches.
       - [ ] **NG-g2b4: the same program on a real board** (NG-14): the bonus stop, the level's program sent to the micro:bit or ESP32 version of Mpho (controller profiles).
-      - [ ] **NG-g2b5: the Advanced chapter itself** (NG-11): `content/nuggets/chapters` with the Advanced levels in order, its words and its Build it stop.
+      - [x] **NG-g2b5: the Advanced chapter itself** (NG-11): `content/nuggets/chapters` with the Advanced levels in order, its words and its Build it stop. (2026-12-28, #PR)
     - [ ] **NG-g2c: a maze Mpho explores with its sensors** (NG-14, owner 2026-12-27: later, after NG-g2a): no map given; finding the way through an unknown maze as it drives.
   - [x] **NG-g3: team levels** (NG-17): levels marked for two in Build together (driver and navigator), with its voice and consent rules. (2026-12-27, #930)
 - [ ] **NG-h: Nugget builder and community levels** (NG-7, NG-18; Lane C).
