@@ -1512,12 +1512,12 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [ ] **NG-g2c: a maze Mpho explores with its sensors** (NG-14, owner 2026-12-27: later, after NG-g2a): no map given; finding the way through an unknown maze as it drives.
   - [x] **NG-g3: team levels** (NG-17): levels marked for two in Build together (driver and navigator), with its voice and consent rules. (2026-12-27, #930)
 - [ ] **NG-h: Nugget builder and community levels** (NG-7, NG-18; Lane C).
-- [ ] **NG-i: Nuggets in the other tools** (NG-1, NG-8; Lane D).
+- [x] **NG-i: Nuggets in the other tools** (NG-1, NG-8; Lane D). (2026-12-28, #943)
   - [x] **NG-i1: Nuggets in the electronics lab** (NG-1, NG-3): `"tool": "lab"` names a starting circuit with a goal; the lab on the Nugget's page; stars for working, wires and no warnings; five levels from the lab lessons. (2026-12-27, #932)
   - [x] **NG-i2: Nuggets in Machines, Cyber and AI Lab** (NG-1): a Machines Try it challenge, a Cyber or AI Lab quiz as the check.
     - [x] **NG-i2a: Nuggets in Machines** (NG-1, NG-3): `"tool": "machines"` names a topic's Try it challenge; its page opens the topic with the challenge's target set (the class link, TI-10); the three goals are the Try it's own stars; five levels. (2026-12-27, #933)
     - [x] **NG-i2b: Nuggets in Cyber and AI Lab** (NG-1, NG-3): `"tool": "cyber"` or `"ai"` is a short quiz (2–3 questions, words in `content/i18n`) about one topic, played on the Nugget page with a link to read the topic; goals: every answer right, right at the first go, right again with the choices mixed up; four levels (owner, 2026-12-27: new quiz words, reviewed like other content). (2026-12-27, #936)
-  - [ ] **NG-i3: teacher course Nuggets** (NG-8): practice only until SACE confirms.
+  - [x] **NG-i3: teacher course Nuggets** (NG-8): practice only until SACE confirms. (2026-12-28, #943)
 - [ ] **NG-j: Junior chapter** (NG-19; after the Junior tab).
 
 ### Allowances (spec `docs/specs/allowances.md` v0.1, private, approved in principle 2026-12-26)

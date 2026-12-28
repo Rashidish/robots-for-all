@@ -25,7 +25,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(62);
+  await expect(links).toHaveCount(66);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -519,4 +519,34 @@ test('a quiz Nugget in AI Lab links to its topic and gives three stars at the fi
   await quiz.getByLabel('Show it new examples it has never seen').check();
   await quiz.getByRole('button', { name: 'Check my answers' }).click();
   await expect(page.locator('[data-stars]')).toContainText('★★★');
+});
+
+test('a teacher course Nugget is practice, links to its module and ticks all three goals (NG-i3)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  const item = page.locator('[data-nugget="plan-a-cardboard-build"]');
+  await expect(item.getByTestId('quiz-chip')).toHaveText('In a teacher course');
+  await page.goto('/nuggets/plan-a-cardboard-build/');
+  await expect(page.getByTestId('nugget-practice')).toContainText('SACE');
+  await expect(page.getByTestId('nugget-topic')).toHaveAttribute(
+    'href',
+    '/courses/crr-intermediate/cardboard-mechanisms/'
+  );
+  await fits(page);
+  const quiz = page.getByTestId('nugget-quiz');
+  const answer = async () => {
+    await quiz.getByLabel("Which part isn't turning freely?").check();
+    await quiz.getByLabel('It is a bushing that lets the axle turn').check();
+    await quiz.getByLabel("In the part's Machines topic").check();
+    await quiz.getByRole('button', { name: 'Check my answers' }).click();
+  };
+  await answer();
+  await quiz.getByRole('button', { name: 'Mix it up' }).click();
+  await answer();
+  // Teachers get done ticks, not stars (NG-3).
+  await expect(page.locator('[data-stars]')).toHaveCount(0);
+  await expect(page.locator('[data-goal][data-done="true"]')).toHaveCount(3);
+  await page.getByTestId('nugget-topic').click();
+  await expect(page).toHaveURL(/\/courses\/crr-intermediate\/cardboard-mechanisms\/$/);
 });
