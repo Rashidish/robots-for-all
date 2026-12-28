@@ -6,10 +6,12 @@ import {
   ALLOWANCE_WORDS,
   atOrOverShare,
   datesWords,
+  dealValuesWords,
   groupWords,
   needsSecondConfirm,
   placeWords,
   previewWords,
+  readDeal,
   readDraft,
   type UsageRow,
   usageFor
@@ -164,5 +166,57 @@ describe('usage report words (AL-d2a)', () => {
     const g = usageFor(rows, 'accounts.learners_per_class');
     expect(g.map((x) => x.by)).toEqual(['kind', 'province']);
     expect(g[1]?.rows.map((x) => x.group)).toEqual(['Limpopo', 'Gauteng']);
+  });
+});
+
+describe('sponsor deal form (AL-e1)', () => {
+  const SP = '11111111-1111-4111-8111-111111111111';
+  const A = '22222222-2222-4222-8222-222222222222';
+  const B = '33333333-3333-4333-8333-333333333333';
+  const base = {
+    sponsor: SP,
+    name: 'Limpopo reading',
+    'value_accounts.learners_per_class': '80',
+    organisations: `${A}\n${B}, ${A.toUpperCase()}`,
+    ends: '2027-12-31',
+    reason: 'Sponsor pays for bigger classes'
+  };
+
+  it('reads a deal, leaving blank values out and ids once', () => {
+    const d = readDeal(base);
+    expect(d).toMatchObject({
+      id: null,
+      values: { 'accounts.learners_per_class': 80 },
+      orgs: [A, B],
+      starts: null,
+      grace: 30
+    });
+  });
+
+  it('refuses what the database would refuse', () => {
+    expect(readDeal({ ...base, sponsor: 'x' })).toHaveProperty('problem');
+    expect(readDeal({ ...base, 'value_accounts.learners_per_class': '' })).toEqual({
+      problem: 'Give the deal at least one value.'
+    });
+    expect(readDeal({ ...base, 'value_accounts.learners_per_class': '4.5' })).toHaveProperty(
+      'problem'
+    );
+    expect(readDeal({ ...base, organisations: 'not-an-id' })).toHaveProperty('problem');
+    expect(readDeal({ ...base, ends: '' })).toHaveProperty('problem');
+    expect(readDeal({ ...base, starts: '2028-01-01' })).toEqual({
+      problem: 'The end date comes after the start.'
+    });
+    expect(readDeal({ ...base, reason: 'short' })).toHaveProperty('problem');
+  });
+
+  it('puts a deal’s values in words', () => {
+    expect(
+      dealValuesWords({
+        'accounts.learners_per_class': 80,
+        'accounts.teachers_per_organisation': 2
+      })
+    ).toBe(
+      `${ALLOWANCE_WORDS['accounts.teachers_per_organisation']}: 2; ${ALLOWANCE_WORDS['accounts.learners_per_class']}: 80`
+    );
   });
 });

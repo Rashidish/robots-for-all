@@ -1,0 +1,245 @@
+---
+// Configuration → Modules → Allowances → Sponsor deals (docs/specs/allowances.md AL-15, AL-16;
+// migrations 0557, 0558): a deal names the sponsor from the funders register, the schools and
+// clubs it pays for, the allowance values it gives them and its dates. While it is live (its
+// grace period included) its values are those schools' allowance at the sponsor deal level; then
+// the level above applies again. Owners only; the database checks everything again and writes the
+// audit log. Deals by a rule and the sponsor's impact report come with AL-e2 and AL-e3.
+import Admin from '../../layouts/Admin.astro';
+import { ALLOWANCE_LIMITS, ALLOWANCE_WORDS, dealValuesWords, readDeal } from '../../lib/allowances';
+import { canManagePeople } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+interface Deal {
+  id: string;
+  name: string;
+  sponsor_id: string;
+  sponsor: string;
+  values: Record<string, number>;
+  organisations: { id: string; name: string }[];
+  starts_on: string | null;
+  ends_on: string;
+  grace_days: number;
+  reason: string;
+  set_at: string;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let notice = '';
+let error = '';
+let fields: Record<string, string> = {};
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
+  if (fields.action === 'end') {
+    const id = fields.id ?? '';
+    const reason = (fields.reason ?? '').trim();
+    if (!UUID.test(id)) error = 'That deal isn’t there any more.';
+    else if (reason.length < 10 || reason.length > 300)
+      error = 'Give a reason (10 to 300 characters).';
+    else {
+      const { error: ee } = await supabase.rpc('end_allowance_deal', {
+        p_id: id,
+        p_reason: reason
+      });
+      if (ee) error = ee.message;
+      else notice = 'The deal is ended: those schools and clubs have the level above again.';
+    }
+  } else if (fields.action === 'save') {
+    const d = readDeal(fields);
+    if ('problem' in d) error = d.problem;
+    else {
+      const { error: se } = await supabase.rpc('save_allowance_deal', {
+        p_id: d.id,
+        p_sponsor: d.sponsor,
+        p_name: d.name,
+        p_values: d.values,
+        p_orgs: d.orgs,
+        p_starts: d.starts,
+        p_ends: d.ends,
+        p_grace: d.grace,
+        p_reason: d.reason
+      });
+      if (se) error = se.message;
+      else {
+        notice = `The deal is saved for ${d.orgs.length} schools and clubs.`;
+        fields = {};
+      }
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('allowance_deals_list');
+const list = data as { deals: Deal[]; sponsors: { id: string; name: string }[] } | null;
+const deals = list?.deals ?? [];
+const sponsors = list?.sponsors ?? [];
+const editing = deals.find((d) => d.id === Astro.url.searchParams.get('edit')) ?? null;
+const f = (k: string, fallback = '') => fields[k] ?? fallback;
+const initial = (k: string): string => {
+  if (!editing) return f(k);
+  if (k === 'organisations') return editing.organisations.map((o) => o.id).join('\n');
+  if (k.startsWith('value_')) return String(editing.values[k.slice(6)] ?? '');
+  const map: Record<string, string> = {
+    id: editing.id,
+    sponsor: editing.sponsor_id,
+    name: editing.name,
+    starts: editing.starts_on ?? '',
+    ends: editing.ends_on,
+    grace: String(editing.grace_days)
+  };
+  return f(k, map[k] ?? '');
+};
+const today = new Date().toISOString().slice(0, 10);
+const state = (d: Deal) => {
+  if (d.starts_on && today < d.starts_on) return 'not started';
+  if (today > d.ends_on) return 'in grace';
+  return 'in use';
+};
+---
+
+<Admin title="Sponsor deals">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">Modules</a> · <a href="/modules/allowances/">Allowances</a> · Sponsor deals
+    (AL-15): a sponsor from the funders register pays for bigger allowances at named schools and
+    clubs, for the deal’s dates and then its grace period. A deal ranks below an exception for one
+    organisation and above district, province, quintile and school type; where two deals give one
+    school a value, the larger applies.
+  </p>
+
+  <section aria-labelledby="save">
+    <h2 id="save">{editing ? `Change “${editing.name}”` : 'New deal'}</h2>
+    {sponsors.length === 0 ? (
+      <p>
+        No sponsors yet: add the sponsor to the <a href="/funders/">funders register</a> first.
+      </p>
+    ) : (
+      <form method="post">
+        <input type="hidden" name="action" value="save" />
+        <input type="hidden" name="id" value={initial('id')} />
+        <p>
+          <label>
+            Sponsor
+            <select name="sponsor" required>
+              {sponsors.map((s) => (
+                <option value={s.id} selected={initial('sponsor') === s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </p>
+        <p>
+          <label>
+            Name of the deal
+            <input name="name" required minlength="3" maxlength="120" value={initial('name')} />
+          </label>
+        </p>
+        <fieldset>
+          <legend>Allowance values (leave blank what the deal doesn’t change)</legend>
+          {ALLOWANCE_LIMITS.map((id) => (
+            <p>
+              <label>
+                {ALLOWANCE_WORDS[id]}
+                <input name={`value_${id}`} inputmode="numeric" value={initial(`value_${id}`)} />
+              </label>
+            </p>
+          ))}
+        </fieldset>
+        <p>
+          <label>
+            Schools and clubs (their ids, one per line)
+            <textarea name="organisations" rows="5" required>
+              {initial('organisations')}
+            </textarea>
+          </label>
+        </p>
+        <p>
+          <label>
+            Starts (optional)
+            <input type="date" name="starts" value={initial('starts')} />
+          </label>
+          <label>
+            Ends
+            <input type="date" name="ends" required value={initial('ends')} />
+          </label>
+          <label>
+            Grace after the end, in days
+            <input name="grace" inputmode="numeric" value={initial('grace') || '30'} />
+          </label>
+        </p>
+        <p>
+          <label>
+            Reason (in the audit log)
+            <input name="reason" required minlength="10" maxlength="300" value={f('reason')} />
+          </label>
+        </p>
+        <p>
+          <button type="submit">Save the deal</button>
+          {editing && <a href="/modules/allowance-deals/">Cancel</a>}
+        </p>
+      </form>
+    )}
+  </section>
+
+  <section aria-labelledby="deals">
+    <h2 id="deals">Deals</h2>
+    {deals.length === 0 ? (
+      <p>No sponsor deals yet.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Deal</th>
+            <th scope="col">Sponsor</th>
+            <th scope="col">Values</th>
+            <th scope="col">Schools and clubs</th>
+            <th scope="col">Dates</th>
+            <th scope="col">Now</th>
+            <th scope="col">End</th>
+          </tr>
+        </thead>
+        <tbody>
+          {deals.map((d) => (
+            <tr>
+              <td>
+                <a href={`/modules/allowance-deals/?edit=${d.id}`}>{d.name}</a>
+              </td>
+              <td>{d.sponsor}</td>
+              <td>{dealValuesWords(d.values)}</td>
+              <td>{d.organisations.map((o) => o.name).join(', ')}</td>
+              <td>
+                {d.starts_on ?? 'now'} to {d.ends_on}, then {d.grace_days} days’ grace
+              </td>
+              <td>{state(d)}</td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="action" value="end" />
+                  <input type="hidden" name="id" value={d.id} />
+                  <label>
+                    Reason
+                    <input name="reason" required minlength="10" maxlength="300" />
+                  </label>
+                  <button type="submit">End now</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+</Admin>
