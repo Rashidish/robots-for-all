@@ -19,7 +19,7 @@ const row: OutboxDue = {
   text: 'Thank you.\nSee it at https://robotsforall.org.za/open-designs/register/',
   from: 'designs@robotsforall.org.za',
   from_name: 'Robots For All designs',
-  reply_to: 'outbox+0123456789abcdef0123456789abcdef@alerts.robotsforall.org.za'
+  reply_to: 'outbox+0123456789abcdef0123456789abcdef@robotsforall.co.za'
 };
 const cfg = { from: 'info@robotsforall.org.za', fromName: 'Robots For All' };
 
@@ -41,6 +41,25 @@ describe('Outbox emails (OB-3)', () => {
     const msg = buildMessage(cfg, m, 'id-2');
     expect(msg).toContain('From: "Robots For All" <info@robotsforall.org.za>\r\n');
     expect(msg).not.toContain('Reply-To');
+    // EMAIL-ROUTE: robotsforall.co.za or a subdomain, or a subdomain of the main domain; never the
+    // main domain itself or a look-alike.
+    const token = 'cd'.repeat(16); // a reply address's 32 hex characters (not a secret)
+    const replyTo = (domain: string) =>
+      (outboxEmail({ ...row, reply_to: `outbox+${token}@${domain}` }) as Email).headers?.[
+        'Reply-To'
+      ];
+    for (const fine of [
+      'robotsforall.co.za',
+      'replies.robotsforall.co.za',
+      'mail.robotsforall.org.za'
+    ])
+      expect(replyTo(fine)).toBe(`outbox+${token}@${fine}`);
+    for (const wrong of [
+      'robotsforall.org.za',
+      'evilrobotsforall.co.za',
+      'robotsforall.co.za.example.org'
+    ])
+      expect(replyTo(wrong)).toBeUndefined();
   });
 
   it('refuses tracking pixels, HTML and tracked or redirecting links (acceptance 3)', () => {
@@ -116,7 +135,7 @@ describe('Outbox replies (OB-5, OB-5b)', () => {
       seen,
       message: {
         from: 'Grants@acme.example.org',
-        to: `outbox+${TOKEN}@alerts.robotsforall.org.za`,
+        to: `outbox+${TOKEN}@robotsforall.co.za`,
         headers: new Headers({
           'authentication-results': o.auth ?? PASS,
           subject: 'Re: Our proposal'
@@ -131,10 +150,10 @@ describe('Outbox replies (OB-5, OB-5b)', () => {
   };
 
   it('knows the outbox address, with its token or without one', () => {
-    expect(outboxTokenOf(`outbox+${TOKEN}@alerts.robotsforall.org.za`)).toBe(TOKEN);
-    expect(outboxTokenOf('<Outbox@alerts.robotsforall.org.za>')).toBe('');
-    expect(outboxTokenOf('outbox+nonsense@alerts.robotsforall.org.za')).toBe('');
-    expect(outboxTokenOf('funding@alerts.robotsforall.org.za')).toBeNull();
+    expect(outboxTokenOf(`outbox+${TOKEN}@robotsforall.co.za`)).toBe(TOKEN);
+    expect(outboxTokenOf('<Outbox@robotsforall.co.za>')).toBe('');
+    expect(outboxTokenOf('outbox+nonsense@robotsforall.co.za')).toBe('');
+    expect(outboxTokenOf('funding@robotsforall.co.za')).toBeNull();
     expect(outboxTokenOf(undefined)).toBeNull();
   });
 

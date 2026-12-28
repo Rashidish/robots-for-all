@@ -193,6 +193,23 @@ Do these once, in this order:
    make the token again. To stop the run, delete the secret (`npx wrangler secret delete
    FUNDERS_RUN_KEY`).
 
+12. **The open designs finder on its own** (open designs OD-b3, OD-15; migration 0533): every day
+   at 04:00 SAST the back office's cron asks the database whether a finder run is due (the legal
+   switch `open_designs_finder` on, and no run, a person's or its own, in the last 30 days) and, if
+   so, runs it as the database role `od_finder`, which can only run the `od_run_` wrappers (it adds
+   candidate cards and recheck results, nothing else). Until its key is set the cron does nothing
+   and *Capacity* shows the check as never checked.
+   1. Make a token as in step 11.1, with `role:'od_finder'` in place of `role:'fr_collector'`.
+      Never paste the secret or the token anywhere else.
+   2. From `apps/admin`: `npx wrangler secret put OPEN_DESIGNS_RUN_KEY` and paste the token. The
+      run reads the library's designs through the GitHub App secrets the back office already has.
+   3. The next morning, *Capacity → Scheduled jobs* shows when the finder last checked (a warning
+      after two days without one). After a run, the audit log has an
+      `opendesigns.finder_scheduled` row with its counts, and *Open designs: finder* shows the run.
+   If a run stops halfway (a site or GitHub not answering), the next is 30 days later; an owner can
+   run it sooner from *Open designs: finder*. To stop the run, delete the secret (`npx wrangler
+   secret delete OPEN_DESIGNS_RUN_KEY`) or switch `open_designs_finder` off.
+
 Without `ACCESS_TEAM` and `ACCESS_AUD` the app refuses every request, and without the Supabase
 secrets it shows an error: it never opens by accident.
 
@@ -205,6 +222,22 @@ Accounts stay off until the site switch **accounts** is on (back office → Site
 3. Apply the M5 migrations, `0010_teach.sql` onwards, in order (packages/db/README.md).
 4. Update the privacy page for M5 (M5 spec §7.1) before switching **accounts** on.
 5. Give the **Data protection officer** role (back office → People) to whoever confirms deletions (the Information Officer, or someone they name). Only that role sees Privacy → Due for deletion.
+6. **Sign-in emails through our own mailbox** (EMAIL-AUTH, owner 2026-12-27): Supabase's built-in email is
+   for testing and sends only a few emails an hour, too few for sign-in codes. Once the Supabase dashboard is
+   back:
+   - In the mailbox host's cPanel, create the mailbox `noreply@robotsforall.org.za` (or an alias that can
+     send) and note its password.
+   - In Supabase → **Authentication → Emails → SMTP settings**, switch **Enable custom SMTP** on: host
+     `cp58.domains.co.za` (the host's own name, with a valid certificate, as in §11), port `465`, username
+     and sender address `noreply@robotsforall.org.za`, sender name `Robots For All`, and its password.
+     The password lives in Supabase only: never in the repo, a Worker or a message.
+   - In **Authentication → Rate limits**, raise *emails sent per hour* to fit the mailbox's hourly limit
+     (§11 step 2), less what the messaging service sends (`EMAIL_HOURLY_LIMIT`), so the two together stay
+     under the host's limit.
+   - SPF must cover `cp58.domains.co.za` (§11 step 1), or sign-in emails land in spam.
+   - **Test:** sign in on the site with an address of your own; the code should arrive within a minute
+     from *Robots For All <noreply@robotsforall.org.za>*, not in spam (people check B654 in
+     `docs/test-plan.md`).
 
 `/db/` answers 503 until step 1 is done, so nothing breaks before then.
 
@@ -252,7 +285,24 @@ Do these once, in this order:
 
 Logs are switched off for this Worker (`observability` false), so no request, error or name is kept.
 
-**Email to parents** (school and club enrolment, M5 FR-5a) also goes through this service. Until an email provider is chosen and its adapter added (`apps/cert/src/mail.ts`, owner action 5 in the M5 spec), the service refuses school enrolments and keeps nothing; parents can still enrol with the class link. Once chosen, set `EMAIL_PROVIDER` and the provider's key as secrets here.
+**Email to parents** (school and club enrolment, M5 FR-5a; EMAIL-CERT, owner 2026-12-27): enrolment
+confirmations and reminders, dormancy and deletion warnings, badge notices and the weekly privacy notice go
+out through the messaging service's mailbox (`cp58.domains.co.za:465` from `info@robotsforall.org.za`,
+§11), so the SMTP password and the hourly limit stay in one place and no new provider is needed. This
+service seals each email with a key only it and the messaging service hold and adds it to the database's
+service mail queue (migration 0535); the messaging service sends it on its next run (within five minutes,
+inside the hourly limit) and deletes it. The database never holds an address or a link it can read; an
+email not sent in 14 days is deleted. Until the key is set, the service refuses school enrolments and keeps
+nothing; parents can still enrol with the class link.
+1. Make the key once: `openssl rand -base64 32`.
+2. Set the **same value** on both Workers (vault it with the name key):
+   ```
+   cd apps/cert   && npx wrangler secret put MAIL_QUEUE_KEY
+   cd apps/notify && npx wrangler secret put MAIL_QUEUE_KEY
+   ```
+3. Emails wait in the queue until the messaging service is deployed and its mailbox password is set (§11).
+   A new key makes the waiting emails unreadable: they are skipped and deleted after 14 days, so change it
+   only when the queue is empty (or a leak is suspected).
 
 **The daily job** runs on this Worker every day at 03:17 South African time (Cron Trigger in `apps/cert/wrangler.jsonc`): it expires and reminds waiting school enrolments, sends dormancy warnings, runs the deletion steps (due, lock, delete; M5 spec §7.5) and emails the back office every 7 days while accounts wait. Set where that notice goes: `npx wrangler secret put PRIVACY_NOTICE_EMAIL` (the Information Officer's address). The deletion steps run even before email is set up.
 
@@ -309,7 +359,8 @@ models and instruction versions are set too; the Site switch "AI helper panel" s
 5. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
    `HELPER_DEPLOY` = `true`. The deploy checks that the live service refuses a request without a sign-in.
 6. **Budget notices:** `npx wrangler secret put HELPER_NOTICE_EMAIL` (your address) and, once an email
-   provider is chosen, `EMAIL_PROVIDER` and its key, as for the certificate service.
+   provider is chosen, `EMAIL_PROVIDER` and its key (the certificate service now sends through the
+   messaging service's mailbox, §7; the helper's notices are not moved yet).
 7. **The project library's AI judge** (project library PL-a2): make one long random secret
    (`openssl rand -hex 32`) and put it on both the helper and the files service as `JUDGE_KEY`
    (`npx wrangler secret put JUDGE_KEY` from `apps/helper` and from `apps/files`). Every five minutes
@@ -403,16 +454,28 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    live webhook refuses an unsigned delivery.
 6. **Alert intake (resilience and security RS-g4a, RS-27):** Cloudflare's own notifications reach the
    owners through this Worker, with no mailbox in between.
-   - In Cloudflare, **Email → Email Routing**, enable it for the subdomain `alerts.robotsforall.org.za`
-     only (the main domain's mail stays with Domains.co.za; Cloudflare adds the subdomain's MX and SPF
-     records). Add a **destination address** for the owners' mailbox and verify it.
-   - **Routing rules:** `alerts@alerts.robotsforall.org.za` → *Send to a Worker* → `robots-for-all-notify`.
-     Leave the catch-all on *Drop*.
+   - Email comes in on **`robotsforall.co.za`** (EMAIL-ROUTE, owner 2026-12-27): a redirect-only domain
+     with no mailboxes, already onboarded to Cloudflare **Email → Email Routing** (Cloudflare added its
+     MX and SPF records; the web redirect to `robotsforall.org.za` is unchanged). Email Routing is never
+     switched on for `robotsforall.org.za` itself: its mail stays with Domains.co.za. Add a
+     **destination address** for the owners' mailbox and verify it.
+   - **Routing rules, once `robots-for-all-notify` is deployed** (step 5), each *Send to a Worker* →
+     `robots-for-all-notify`:
+
+     | Address | For |
+     |---|---|
+     | `alerts@robotsforall.co.za` | Cloudflare's alert emails (this step) |
+     | `security@robotsforall.co.za` | the copy of each security report (step 8) |
+     | `funding@robotsforall.co.za` | funder newsletters (step 9) |
+     | `outbox@robotsforall.co.za` | replies to Outbox emails, which go to `outbox+<token>@robotsforall.co.za` (step 13) |
+
+     In Email Routing's **Settings**, switch **subaddressing** on, so `outbox+<token>@` and
+     `funding+<tag>@` reach their rule. Set the **catch-all** to *Drop*: everything else is thrown away.
    - In `apps/notify/wrangler.jsonc` `vars`, set `ALERTS_FORWARD_TO` to that verified address (every
      email is copied there, so a failure still leaves a trace). `ALERT_SENDERS` defaults to
      `notify.cloudflare.com`; add another domain only for a provider whose alerts you also want.
    - In **Notifications**, send every alert you want (Workers errors and limits, DDoS, Pages builds,
-     Access, billing, health checks) to `alerts@alerts.robotsforall.org.za`. Send a test notification:
+     Access, billing, health checks) to `alerts@robotsforall.co.za`. Send a test notification:
      it should appear on the back office's **Capacity** under *Alert emails from Cloudflare* within a minute.
    - The Worker accepts only mail whose DKIM and SPF passed for a listed sender domain (from the
      `Authentication-Results` header Cloudflare's mail servers add). If the test is refused, check that
@@ -443,8 +506,8 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    - Create that mailbox with Domains.co.za (the main domain's mail stays there) and read it, or make it
      an alias of the owners' mailbox. Reply to each report within 5 working days.
    - Optional, so the back office shows that a report is waiting: in the mailbox, forward a copy of
-     every message to `security@alerts.robotsforall.org.za`, and in Email Routing add the rule
-     `security@alerts.robotsforall.org.za` → *Send to a Worker* → `robots-for-all-notify`. The Worker
+     every message to `security@robotsforall.co.za`, and in Email Routing add the rule
+     `security@robotsforall.co.za` → *Send to a Worker* → `robots-for-all-notify`. The Worker
      keeps nothing of the report (no sender, no subject) and records a critical alert, *A security
      problem was reported*, on **Capacity**. It does not forward it again: the report is already in the
      mailbox.
@@ -452,7 +515,7 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
      then (at most 366 days ahead).
 9. **The funding inbox (funders register FR-b2b, FR-13):** funder newsletters for the partners and
    funders register.
-   - In Email Routing add the rule `funding@alerts.robotsforall.org.za` → *Send to a Worker* →
+   - In Email Routing add the rule `funding@robotsforall.co.za` → *Send to a Worker* →
      `robots-for-all-notify`.
    - Subscribe to funders' newsletters with that address directly, not through a mailbox that forwards:
      a forwarded mail fails SPF and is refused.
@@ -496,6 +559,12 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
     - Set its name in `WHATSAPP_FOUNDATION_EXIT_TEMPLATE` in `apps/notify/wrangler.jsonc` and deploy.
       The service checks once a day: the first message at once, reminders at 30, 40 and 50 days while
       nobody has answered, each counted only once Meta accepted it.
+13. **Replies to Outbox emails (outbox OB-5, OB-5b; EMAIL-ROUTE):** once the `outbox@` rule in step 6 is
+    in and subaddressing is on, open the back office's **Outbox → Settings** and set the reply domain to
+    `robotsforall.co.za`. Each email sent from then on has `Reply-To: outbox+<its token>@robotsforall.co.za`,
+    and the reply is filed against it; mail to the bare `outbox@` is *Unmatched*. The setting takes
+    `robotsforall.co.za` or a subdomain of it (or of `robotsforall.org.za`), never `robotsforall.org.za`
+    itself. Left empty, replies go to the sender address (`info@robotsforall.org.za`).
 
 Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between

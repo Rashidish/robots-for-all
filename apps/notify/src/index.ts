@@ -9,6 +9,7 @@ import {
   recordCloudflareFigures,
   recordDatabaseFigures,
   sendDistrictMail,
+  sendServiceMail,
   queueLiveReminders,
   queueTeamNotes,
   sendDormancyWhatsApp,
@@ -42,7 +43,7 @@ export const WEEKLY_CRON = '0 15 * * *';
 
 export default {
   fetch: (request: Request, env: Env) => handle(request, env, { fetch }),
-  /** Cloudflare's alert emails, routed here by Email Routing on alerts.robotsforall.org.za. */
+  /** Cloudflare's alert emails, routed here by Email Routing on robotsforall.co.za. */
   email: (message: AlertEmail, env: Env) => receiveAlert(message, env, { fetch }),
   scheduled: (event: { cron: string }, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) => {
     // One SMTP session for the run's emails (email.ts). The daily run starts in the same minute as
@@ -63,6 +64,7 @@ export default {
           .then(() => sendSlotMail(env, deps)),
         sendTicketMail(env, deps),
         sendDistrictMail(env, deps),
+        sendServiceMail(env, deps),
         sendSponsorMail(env, deps),
         sendEnquiryMail(env, deps),
         sendStaffMail(env, deps),

@@ -1,24 +1,23 @@
 ---
 // Content → Open designs: finder (open designs spec OD-15 to OD-18; OD-b1, migration 0509). The
 // sources the finder reads, each with the site's terms (OD-16); the owner's caps (OD-15); *Run the
-// finder* once every 30 days (an owner may run it sooner), behind the legal switch
+// finder* once every 30 days (an owner may run it sooner; OD-b3 also runs it on its own,
+// lib/open-designs-run.ts), behind the legal switch
 // open_designs_finder. It checks only the licence, duplicates and off-topic (OD-17) and saves at
 // most 20 ranked candidates into the register (OD-18). No AI calls.
 import Admin from '../../layouts/Admin.astro';
 import { todaySA } from '../../lib/funders';
 import { githubFromEnv } from '../../lib/github-env';
 import {
-  designFromSource,
   type FinderPlan,
   type FinderResult,
-  type LibraryDesign,
   normaliseUrl,
   RECHECK_LABELS,
   type RecheckOutcome,
   runFinder
 } from '../../lib/open-design-finder';
 import { canAdaptOpenDesigns, hasRole } from '../../lib/roles';
-import { OPEN_DESIGN } from '../../lib/withdraw';
+import { libraryDesigns } from '../../lib/open-designs-run';
 
 interface SourceRow {
   id: string;
@@ -71,21 +70,6 @@ interface RecheckRow {
   seen_at: string | null;
 }
 
-/**
- * The library's designs from the repository: their source links, so the finder never brings one
- * back, and each design's link and licence for the recheck (OD-20).
- */
-async function libraryDesigns(): Promise<LibraryDesign[]> {
-  const gh = githubFromEnv();
-  if (!gh) return [];
-  const designs: LibraryDesign[] = [];
-  for (const id of await gh.listDirs(OPEN_DESIGN.list.folder)) {
-    const d = designFromSource(id, (await gh.readFile(OPEN_DESIGN.path(id))).text);
-    if (d) designs.push(d);
-  }
-  return designs;
-}
-
 if (post) {
   const action = field('action');
   if (action === 'source') {
@@ -127,7 +111,7 @@ if (post) {
         const [{ data: caps }, { data: sources }, designs] = await Promise.all([
           supabase.rpc('od_finder_caps'),
           supabase.rpc('od_sources'),
-          libraryDesigns()
+          libraryDesigns(githubFromEnv())
         ]);
         const c = caps as Caps | null;
         const plan: FinderPlan = {
@@ -194,6 +178,9 @@ const day = (s: string | null) => (s ? s.slice(0, 10) : 'never');
     <p>
       Once every 30 days{owner ? '; as an owner you may run it sooner' : ''}. Up to{' '}
       {String(caps.sources_per_run)} sources and {String(caps.pages_per_run)} design pages a run.
+      The finder also runs on its own once 30 days have passed since the last run (yours or its
+      own), once the owner has set its key (see <a href="/capacity/">Capacity</a> for when it last
+      checked); what it finds waits on Open designs like a run from this button.
     </p>
     <form method="post">
       <input type="hidden" name="action" value="run" />

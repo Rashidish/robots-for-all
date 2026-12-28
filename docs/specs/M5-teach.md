@@ -1,6 +1,6 @@
 # Spec: M5 — Teach (enrolment, classes, progress, badges and certificates)
 
-> **Version:** 0.7 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-24; v0.5 changes approved 2026-11-25): the recommendations, with the owner's changes below (§13)
+> **Version:** 0.8 · **Date:** 2026-12-27 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-24; v0.5 changes approved 2026-11-25): the recommendations, with the owner's changes below (§13)
 > Builds on: answer-sheets spec Part B (approved in principle), back-office spec (People, Badges, Privacy modules), ADR-0010 (accounts and roles), CLAUDE.md §7 (POPIA).
 > **Owner direction (2026-11-24):** (1) learners' names may be stored, **encrypted**, as POPIA allows with proper security safeguards; a name is never seen on screen while printing, only on the printed certificate or badge; (2) parents give consent **online during enrolment**, with controls; no paper consent, because securing signed paper is its own POPIA problem; (3) avoid admin-heavy steps that don't work for **large-scale events**.
 > **Owner decisions (2026-11-24, second round):** children under 18 are enrolled by their **school, club or parent**; when a school or club enrols, a **parent confirms online** with a one-time code sent by **WhatsApp, SMS or email**; badges (images) and certificates (PDFs) are **fully automated**; data is **deleted as soon as it is no longer needed**; the owner asked how schools are verified (§7.4) and about an **ID for life** (§4.7).
@@ -321,7 +321,7 @@ Core stays free. Later paid add-ons this makes possible: school dashboards acros
 2. Confirm the reading of "ID for life" in §4.7: one profile per child that follows them across schools, clubs and events, kept while needed, taken over by the learner at 18, with a downloadable portfolio.
 3. Before switching **accounts** on (Site settings): update the privacy page (it says there are no accounts) with what M5 collects (§7.1), and set the Pages secrets (docs/deploy.md).
 4. Name the Information Officer (POPIA s55) for Robots For All, and register them with the Information Regulator before M5 goes live.
-5. Choose an email (SMTP) provider for Supabase, so confirmation requests and warnings reach parents (cost, and POPIA s72 if it stores data outside South Africa).
+5. Choose an email (SMTP) provider for Supabase, so confirmation requests and warnings reach parents (cost, and POPIA s72 if it stores data outside South Africa). *(Decided 2026-12-27: no new provider. The owner's mailbox at Domains.co.za (`cp58.domains.co.za:465`) sends everything: the certificate service's emails go through the messaging service's queue (EMAIL-CERT, `docs/deploy.md` §7, key `MAIL_QUEUE_KEY`), and Supabase's sign-in emails through its custom SMTP setting (EMAIL-AUTH, `docs/deploy.md` §6 step 6).)*
 6. Make the name key (docs/deploy.md will give the one command) and put the two offline copies in the vault.
 
 ## Version history
@@ -334,3 +334,4 @@ Core stays free. Later paid add-ons this makes possible: school dashboards acros
 | 0.5 | 2026-11-25 | Owner decisions: email-only confirmations and warnings for now; the name may appear on a badge and on the teacher's console (Show names, FR-22a); one vaulted key for all names; dormant-account deletion confirmed in the back office, the list naming the linked school, club or adult, unconfirmed accounts locked for 30 days with weekly back-office notices, then deleted (approved 2026-11-25) |
 | 0.6 | 2026-11-27 | Owner: the teacher's console toggles between nicknames and first name + surname initial (no full name, no 2-minute limit; hidden on leaving or after 30 minutes) |
 | 0.7 | 2026-11-30 | Owner: full names also on the printed formal record sheet and SA-SAMS capture sheet (FR-22; assessment spec §4.6) |
+| 0.8 | 2026-12-27 | Owner action 5 answered: email through the owner's mailbox host (EMAIL-CERT, EMAIL-AUTH) |

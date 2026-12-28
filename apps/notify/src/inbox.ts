@@ -1,5 +1,5 @@
 // Mail inboxes (funders register FR-b2b, FR-13; migration 0372): newsletters subscribed with an
-// address such as funding@alerts.robotsforall.org.za reach this Worker through Cloudflare Email
+// address such as funding@robotsforall.co.za reach this Worker through Cloudflare Email
 // Routing. A mail is untrusted data: it is refused unread when it is too big or its DKIM and SPF
 // didn't pass for its sender's domain; otherwise its text (the HTML part if there is one, else the
 // plain text; never attachments) is handed to the database, which keeps it only for a listed
