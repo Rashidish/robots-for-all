@@ -1,6 +1,6 @@
 // EMAIL-CERT (owner, 2026-12-27): the certificate service's emails (parents' enrolment
 // confirmations and reminders, dormancy and deletion warnings, badge notices, the weekly privacy
-// notice) arrive sealed in the database's service mail queue (migration 0534). They are sealed with
+// notice) arrive sealed in the database's service mail queue (migration 0535). They are sealed with
 // MAIL_QUEUE_KEY (AES-256-GCM, a secret only the two services hold), so the database never reads an
 // address or a link. This service opens each one and sends it through the same mailbox and hourly
 // limit as every other email; one that can't be opened (another key) is deleted unsent.

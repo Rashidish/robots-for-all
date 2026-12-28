@@ -290,7 +290,7 @@ confirmations and reminders, dormancy and deletion warnings, badge notices and t
 out through the messaging service's mailbox (`cp58.domains.co.za:465` from `info@robotsforall.org.za`,
 §11), so the SMTP password and the hourly limit stay in one place and no new provider is needed. This
 service seals each email with a key only it and the messaging service hold and adds it to the database's
-service mail queue (migration 0534); the messaging service sends it on its next run (within five minutes,
+service mail queue (migration 0535); the messaging service sends it on its next run (within five minutes,
 inside the hourly limit) and deletes it. The database never holds an address or a link it can read; an
 email not sent in 14 days is deleted. Until the key is set, the service refuses school enrolments and keeps
 nothing; parents can still enrol with the class link.

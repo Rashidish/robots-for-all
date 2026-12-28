@@ -604,7 +604,7 @@ export async function sendRoomReportMail(env: Env, deps: Deps): Promise<number> 
 }
 
 /**
- * The certificate service's emails (EMAIL-CERT, migration 0534): opened with MAIL_QUEUE_KEY and sent
+ * The certificate service's emails (EMAIL-CERT, migration 0535): opened with MAIL_QUEUE_KEY and sent
  * like every other email, then deleted; one that can't be opened is deleted unsent. Without the key
  * nothing is read and the emails wait (at most 14 days). Returns how many were sent.
  */

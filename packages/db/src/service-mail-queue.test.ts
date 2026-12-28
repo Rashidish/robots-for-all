@@ -1,4 +1,4 @@
-// EMAIL-CERT (migration 0534): the certificate service's sealed emails wait here for the messaging
+// EMAIL-CERT (migration 0535): the certificate service's sealed emails wait here for the messaging
 // service. Only the service role adds, reads and deletes them; an email waiting 14 days is deleted.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';

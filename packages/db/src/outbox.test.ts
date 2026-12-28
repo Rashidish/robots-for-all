@@ -152,7 +152,7 @@ describe('a person sends (OB-2, acceptance 1 and 2)', () => {
     const id = await add('A note.');
     await send(OWNER, id);
     expect((await due())[0]?.reply_to).toMatch(/^outbox\+[0-9a-f]{32}@robotsforall\.co\.za$/);
-    // EMAIL-ROUTE (migration 0533): robotsforall.co.za or a subdomain; a subdomain of the main
+    // EMAIL-ROUTE (migration 0534): robotsforall.co.za or a subdomain; a subdomain of the main
     // domain still works, but never the main domain itself (its mail is at the mailbox host).
     for (const fine of ['replies.robotsforall.co.za', 'mail.robotsforall.org.za'])
       await t.as(OWNER, `select public.ob_sending_set(true, $1)`, [fine]);

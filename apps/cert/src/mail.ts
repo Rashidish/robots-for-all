@@ -3,7 +3,7 @@
 // mailbox (apps/notify, cp58.domains.co.za:465 from info@robotsforall.org.za), so one place holds
 // the SMTP password and the hourly limit. This service seals each email (address, subject and
 // words, AES-256-GCM with MAIL_QUEUE_KEY, a secret only it and the messaging service hold) and adds
-// it to the database's service mail queue (migration 0534); the messaging service sends it on its
+// it to the database's service mail queue (migration 0535); the messaging service sends it on its
 // next run. The database never holds an address or a link it can read. Until MAIL_QUEUE_KEY is set
 // there is no mailer, and the service refuses to store a school's enrolment it could not tell the
 // parent about.

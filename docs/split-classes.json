@@ -445,7 +445,8 @@
       "0531": "public",
       "0532": "public",
       "0533": "private",
-      "0534": "public"
+      "0534": "private",
+      "0535": "public"
     }
   }
 }
