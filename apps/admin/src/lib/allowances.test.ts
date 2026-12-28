@@ -1,0 +1,126 @@
+// Configuration → Modules → Allowances (allowances AL-12, AL-13; migrations 0553, 0554): the form's
+// checks, the words, and when a change needs a second confirm.
+import { describe, expect, it } from 'vitest';
+import {
+  ALLOWANCE_LIMITS,
+  ALLOWANCE_WORDS,
+  datesWords,
+  needsSecondConfirm,
+  placeWords,
+  previewWords,
+  readDraft
+} from './allowances';
+import { LIMIT_BY_ID, LIMIT_HELP } from './limits';
+
+const ORG = '0f6b1a52-5d0e-4c5b-9a3e-1b2c3d4e5f60';
+const base = {
+  limit: 'accounts.learners_per_class',
+  value: '60',
+  reason: 'Pilot term for the district'
+};
+
+describe('allowances screen (AL-d1)', () => {
+  it('names the six allowance limits of the register', () => {
+    for (const id of ALLOWANCE_LIMITS) {
+      expect(LIMIT_BY_ID.get(id)).toBeDefined();
+      expect(LIMIT_HELP[id]).toMatch(/^Allowance:/);
+      expect(ALLOWANCE_WORDS[id]).toBeTruthy();
+    }
+  });
+
+  it('reads each level’s place as set_allowance_value takes it', () => {
+    expect(readDraft({ ...base, level: 'school_type', school_type: 'no_fee' })).toMatchObject({
+      place: 'no_fee',
+      org: null,
+      value: 60,
+      grace: 30
+    });
+    expect(readDraft({ ...base, level: 'quintile', quintile: '3' })).toMatchObject({ place: '3' });
+    expect(readDraft({ ...base, level: 'province', province: 'Limpopo' })).toMatchObject({
+      place: 'Limpopo'
+    });
+    expect(
+      readDraft({ ...base, level: 'district', province: 'Limpopo', district: ' Vhembe ' })
+    ).toMatchObject({ place: 'Limpopo/Vhembe' });
+    expect(
+      readDraft({
+        ...base,
+        level: 'organisation',
+        organisation: ORG.toUpperCase(),
+        ends: '2027-06-30'
+      })
+    ).toMatchObject({ place: null, org: ORG, ends: '2027-06-30' });
+  });
+
+  it('says what is wrong in plain words', () => {
+    const problem = (f: Record<string, string>) => {
+      const d = readDraft(f);
+      return 'problem' in d ? d.problem : null;
+    };
+    expect(
+      problem({ ...base, limit: 'helper.questions_per_day', level: 'quintile', quintile: '1' })
+    ).toMatch(/six allowances/);
+    expect(problem({ ...base, level: 'quintile', quintile: '6' })).toMatch(/quintile/);
+    expect(problem({ ...base, level: 'province', province: 'Atlantis' })).toMatch(/province/);
+    expect(problem({ ...base, level: 'district', province: 'Limpopo', district: 'a/b' })).toMatch(
+      /district/
+    );
+    expect(problem({ ...base, level: 'organisation', organisation: ORG })).toMatch(/end date/);
+    expect(
+      problem({ ...base, level: 'organisation', organisation: 'x', ends: '2027-01-01' })
+    ).toMatch(/id/);
+    const l = LIMIT_BY_ID.get('accounts.learners_per_class');
+    expect(
+      problem({ ...base, level: 'quintile', quintile: '1', value: String((l?.ceiling ?? 0) + 1) })
+    ).toMatch(/from/);
+    expect(problem({ ...base, level: 'quintile', quintile: '1', value: 'ten' })).toMatch(
+      /whole number/
+    );
+    expect(
+      problem({
+        ...base,
+        level: 'quintile',
+        quintile: '1',
+        starts: '2027-02-01',
+        ends: '2027-01-01'
+      })
+    ).toMatch(/after the start/);
+    expect(problem({ ...base, level: 'quintile', quintile: '1', grace: '400' })).toMatch(/grace/);
+    expect(problem({ ...base, level: 'quintile', quintile: '1', reason: 'short' })).toMatch(
+      /reason/
+    );
+  });
+
+  it('puts places, dates and the preview into words', () => {
+    const row = {
+      school_type: null,
+      quintile: null,
+      province: 'Limpopo',
+      district: 'Vhembe',
+      organisation_id: null
+    };
+    expect(placeWords({ ...row, level: 'district' })).toBe('Schools and clubs in Vhembe, Limpopo');
+    expect(placeWords({ ...row, level: 'school_type', school_type: 'no_fee' })).toMatch(
+      /quintiles 1 to 3/
+    );
+    expect(datesWords({ starts_on: null, ends_on: null, grace_days: 30 })).toBe('No end date');
+    expect(datesWords({ starts_on: '2027-01-15', ends_on: '2027-12-01', grace_days: 30 })).toBe(
+      'From 2027-01-15 to 2027-12-01, then 30 days’ grace'
+    );
+    const p = { organisations: 214, over: 12, over_list: [], set_now: null, platform: 40 };
+    expect(previewWords(p)).toBe(
+      'This change affects 214 schools and clubs; 12 are over the new value.'
+    );
+    expect(previewWords({ ...p, organisations: 1, over: 0 })).toBe(
+      'This change affects 1 school or club; none is over the new value.'
+    );
+  });
+
+  it('asks for a second confirm only when the value is lowered for many (AL-13)', () => {
+    const p = { organisations: 214, over: 0, over_list: [], set_now: null, platform: 40 };
+    expect(needsSecondConfirm(30, p)).toBe(true);
+    expect(needsSecondConfirm(60, p)).toBe(false);
+    expect(needsSecondConfirm(60, { ...p, set_now: 80 })).toBe(true);
+    expect(needsSecondConfirm(30, { ...p, organisations: 1 })).toBe(false);
+  });
+});

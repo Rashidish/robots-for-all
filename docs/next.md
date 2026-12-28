@@ -1553,6 +1553,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [ ] **AL-b3: term dates for term moves** (AL-8): a class's grade changes at the start of a term (term dates a setting).
 - [ ] **AL-c: messages and requests** (AL-10; Lane D): plain words, *Upgrade* and *Ask a sponsor*.
 - [ ] **AL-d: back-office allowances screen** (AL-12 to AL-14, AL-16; Lane C): preview, usage report, audit.
+  - [x] **AL-d1: the allowances screen and its preview** (built 2026-12-28, #958; migration 0554, private) (AL-12, AL-13, AL-16): *Modules → Allowances* lists every value set by school type, quintile, province, district or for one organisation, with dates and grace, cleared with a reason; a new value is previewed (who it reaches, who is already over it) and needs a second tick when it lowers the value for many; every change audited.
+  - [ ] **AL-d2: the usage report** (AL-14): counts only, organisations at or over their allowance by kind, school type, province and grade; requests to upgrade and to be sponsored (with AL-c).
 - [ ] **AL-e: sponsor deals** (AL-15; Lane C): deals from the funders register, with their impact reports.
 - [ ] ⏸ **AL-f: prices on packages** (waits for the owner's pricing).
 
