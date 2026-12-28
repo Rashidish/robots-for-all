@@ -34,6 +34,8 @@
 
 > **Built:** NG-d2 (2026-12-28): *Where my class is stuck* (NG-6) in each class of the teacher's and coach's console (*Your account*, while Nuggets are on the site): per Nugget the class played while signed in, its title, how many tried, how many got it working and the median tries, and *Most are stuck at:* the goal most of them haven't reached yet in that Nugget's own words (the simulator's, the lab's or the quiz's), or *Everyone who tried reached every goal*. A Nugget fewer than 10 of the class tried shows only *Fewer than 10 tried*. Counts only, never a name. The titles and goals come from `/nuggets-class.json`, in the site's first language.
 
+> **Built:** NG-d3 (2026-12-28): Nugget counts in impact reporting (NG-40, migration 0537). The nightly stats add `nugget_learners`: per month and per Nugget (Item), learners who played it while signed in that month (Kind *tried*), and of those how many got it working (*working*) and reached every goal (*every goal*), with the usual learner splits (grade, so grade band, province, gender and the rest), read in the report builder with the minimum group of 10. Not yet: per chapter, most improved and weekly Nugget players (NG-d3b): the server doesn't know a Nugget's chapter or this week's Nugget (both worked out from the site's build), and "most improved" needs a definition.
+
 ## 1. Purpose
 
 Owner (2026-12-26): learners need a game-like way to practise coding, like a coding adventure, with enough levels and depth for everyone (learners alone, classes, clubs, adults) and a wall of fame where everyone can race to the top. It must give good impact data and stories for newsletters.
@@ -139,7 +141,7 @@ Two parts:
 - **NG-a:** Nugget file format, checks at build, player shell (offline), stars and ticks, Bona's tip (NG-1 to NG-5).
 - **NG-b:** chapter map and the Grades 3–4 chapter with placeholder art (NG-10, NG-11 part, NG-20, NG-21).
 - **NG-c:** Grades 5–6 and 7–9 chapters, typed Python, fix-it levels, error tips (NG-11, NG-12, NG-13, NG-15).
-- **NG-d:** *Where my class is stuck* (NG-6) and the impact counts (NG-40). NG-d1 *(built)*: tries on the server and the class figures; NG-d2 *(built)*: the console page; NG-d3: the impact counts.
+- **NG-d:** *Where my class is stuck* (NG-6) and the impact counts (NG-40). NG-d1 *(built)*: tries on the server and the class figures; NG-d2 *(built)*: the console page; NG-d3 *(built)*: the impact counts per Nugget; NG-d3b: chapters, most improved, weekly players.
 - **NG-e:** wall of fame: class and club boards, nickname checks, parent switch, small-board rule, modules and switches (NG-31 to NG-39 without national boards).
 - **NG-f:** ⏸ national boards with children (NG-30) after the lawyer's sign-off on §3.21; server rerun of scores.
 - **NG-g:** Advanced chapter, replay modes, weekly Nugget, team levels (NG-14, NG-16, NG-17).
