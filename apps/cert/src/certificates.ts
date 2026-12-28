@@ -108,6 +108,8 @@ export async function certificates(
         p_award: r.award_id,
         p_label: label.ok && label.body ? label.body : 'Robots For All'
       });
+      // The school or club's certificates for today (modules MOD-g4bn, migration 0548).
+      if (!made.ok && made.message.startsWith('certificates:')) return fail(429, made.message);
       if (!made.ok || !made.body) return fail(502, 'try again');
       code = made.body;
     }

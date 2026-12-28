@@ -33,6 +33,10 @@ export const LIMIT_HELP: Record<string, string> = {
   'parent_sms.messages_platform_month': 'SMS messages to parents in a month.',
   'parent_sms.rand_platform_month': 'What SMS messages may cost in a month.',
   'parent_email.messages_platform_month': 'Emails to parents in a month.',
+  'parent_whatsapp.messages_org_month':
+    "WhatsApp messages about one school's or club's learners in a month (0 to 10 000 000; MOD-g4bm). Past it, the message goes to the parent's next channel or the in-app inbox; the platform's month still applies.",
+  'parent_sms.messages_org_month':
+    "SMS messages about one school's or club's learners in a month (0 to 10 000 000; MOD-g4bm). Past it, the message goes to the parent's next channel or the in-app inbox; the platform's month still applies.",
   'parent_email.rand_platform_month': 'What emails to parents may cost in a month.',
   'parent_engagement.messages_per_parent_week':
     'Messages one parent gets in a week on a paid channel; more go to the in-app inbox only.',
@@ -77,6 +81,10 @@ export const LIMIT_HELP: Record<string, string> = {
     'The longest a video hand-in may be, in seconds (5 to 15; MOD-g4bh). The tightest of the platform and every school or club of the hand-in applies; the phone stops recording there and the server refuses a longer clip. Clips already handed in stay.',
   'submissions.storage_per_organisation':
     "What a school or club's learners may have stored in hand-ins, in bytes (0 to 1 TB; MOD-g4bi), on top of each learner's own 50 MB. Past it, a new photo, program or clip is refused and the phone says the school's storage is full; formal school tasks always go through, learners with no school or club are never limited, and nothing is deleted.",
+  'submissions.photos_per_hand_in':
+    "The most photos in one of a learner's own lesson hand-ins (1 to 5; MOD-g4bj). The tightest of the platform and every school or club of the hand-in applies; the phone offers no more photo slots and asks for no more than this, and the server refuses one more photo. A school's formal tasks set their own photos and Collect mode is not counted; photos already handed in stay.",
+  'certificates.per_day':
+    'New badge certificates a school or club may make in a day (0 to 10 000; MOD-g4bn), counted from the codes dated today for its learners. Past it, a new certificate is refused in plain words until tomorrow; the badge is still awarded, a certificate that already has its code always prints again, and learners with no school or club are never limited.',
   'live_sessions.people_per_session':
     "The most learners one live help session may take (1 to 200; MOD-g4az), for the class's school or club or the organisation the session is for; public sessions read the platform's value. Past it, scheduling is refused in plain words; sessions already scheduled keep their size.",
   'live_sessions.sessions_at_once':
@@ -259,6 +267,16 @@ export const ENFORCED: Record<
     find: /'ai_helper_children\.questions_per_child_minute',\s+c\.organisation_id, 'class', c\.id\)/
   },
   ...Object.fromEntries(
+    ['whatsapp', 'sms'].map((ch) => [
+      `parent_${ch}.messages_org_month`,
+      {
+        levels: ['platform', 'kind', 'organisation'] as const,
+        file: 'packages/db/migrations/0547_channel_org_month_limit.sql',
+        find: /'parent_' \|\| d\.channel::text \|\| '\.messages_org_month', o\.id\)/
+      }
+    ])
+  ),
+  ...Object.fromEntries(
     ['whatsapp', 'sms', 'email'].flatMap((ch) => [
       [
         `parent_${ch}.messages_platform_month`,
@@ -388,6 +406,11 @@ export const ENFORCED: Record<
     file: 'packages/db/migrations/0542_organisation_storage_limit.sql',
     find: /public\.module_limit_value\('submissions\.storage_per_organisation', v_org\)/
   },
+  'submissions.photos_per_hand_in': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0546_photos_per_hand_in_limit.sql',
+    find: /public\.module_limit_value\('submissions\.photos_per_hand_in', o\.id\)/
+  },
   'submissions.file_bytes': {
     levels: [],
     file: 'apps/files/src/handler.ts',
@@ -427,6 +450,11 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation'],
     file: 'packages/db/migrations/0540_foundation_drafting_limits.sql',
     find: /public\.module_limit_value\('ai_drafting\.rand_per_month', p_org\)/
+  },
+  'certificates.per_day': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0548_certificates_per_day_limit.sql',
+    find: /public\.module_limit_value\('certificates\.per_day', v_org\)/
   },
   'electronics_lab.volts': {
     levels: [],

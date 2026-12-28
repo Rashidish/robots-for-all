@@ -291,6 +291,21 @@ export const LIMITS: readonly LimitDef[] = [
       source: `channel_settings.month_budget_cents (${ch.slice(7)})`
     }
   ]),
+  // MOD-g4bm: a school's or club's messages in a month on each paid channel (email costs nothing).
+  ...(['parent_whatsapp', 'parent_sms'] as const).map((ch): LimitDef => ({
+    id: `${ch}.messages_org_month`,
+    module: ch,
+    kind: 'quota',
+    unit: 'count',
+    per: 'organisation',
+    window: 'month',
+    direction: 'max',
+    default: 10_000_000,
+    floor: 0,
+    ceiling: 10_000_000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'notify_due (0189)'
+  })),
   {
     id: 'parent_engagement.messages_per_parent_week',
     module: 'parent_engagement',
@@ -501,6 +516,21 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'apps/files MAX_BYTES'
   },
   {
+    // MOD-g4bn: new badge certificate codes dated today for a school or club's learners.
+    id: 'certificates.per_day',
+    module: 'certificates',
+    kind: 'quota',
+    unit: 'count',
+    per: 'organisation',
+    window: 'day',
+    direction: 'max',
+    default: 10000,
+    floor: 0,
+    ceiling: 10000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'issue_certificate_code (0010)'
+  },
+  {
     // MOD-g4bh: a video hand-in's length; the tightest of the platform and the hand-in's schools.
     id: 'submissions.video_seconds',
     module: 'submissions',
@@ -527,6 +557,20 @@ export const LIMITS: readonly LimitDef[] = [
     ceiling: 1099511627776,
     levels: ['platform', 'kind', 'organisation'],
     source: 'begin_upload (0084), begin_video_upload (0541)'
+  },
+  {
+    // MOD-g4bj: photos in one of a learner's own lesson hand-ins (formal tasks set their own).
+    id: 'submissions.photos_per_hand_in',
+    module: 'submissions',
+    kind: 'size',
+    unit: 'count',
+    per: 'organisation',
+    direction: 'max',
+    default: 5,
+    floor: 1,
+    ceiling: 5,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'lesson evidence photos.max (ADR-0004)'
   },
   {
     // MOD-g4az: "Most learners" when a session is scheduled; replaces live_settings.max_learners.

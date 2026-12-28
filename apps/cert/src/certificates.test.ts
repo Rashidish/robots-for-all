@@ -30,6 +30,7 @@ const jwt = `${b64url({ alg: 'HS256' })}.${b64url({ sub: USER, amr: [{ timestamp
 let rows: Record<string, unknown>[];
 let calls: string[];
 let issued: unknown[];
+let dayFull: boolean;
 const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
   if (url.endsWith('/auth/v1/user'))
@@ -45,6 +46,14 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     case 'certificate_label':
       return Response.json('Sizwe Primary');
     case 'issue_certificate_code':
+      if (dayFull)
+        return Response.json(
+          {
+            message:
+              'certificates: your school or club has made its 40 new certificates for today; print this one tomorrow'
+          },
+          { status: 400 }
+        );
       issued.push(body);
       return Response.json('RFA-NEWC-23');
     case 'verify_certificate':
@@ -85,6 +94,7 @@ beforeEach(() => {
   rows = [];
   calls = [];
   issued = [];
+  dayFull = false;
 });
 
 describe('badge pictures in PDFs', () => {
@@ -125,6 +135,16 @@ describe('certificate PDFs', () => {
       2
     );
     expect(issued).toEqual([{ p_award: `${AWARD.slice(0, -1)}0`, p_label: 'Sizwe Primary' }]);
+  });
+
+  it('past the school’s certificates for today, says so (MOD-g4bn); one with a code still prints', async () => {
+    dayFull = true;
+    rows = [await row({ code: null })];
+    const res = await post('/cert/certificate', { award: AWARD });
+    expect(res.status).toBe(429);
+    expect(((await res.json()) as { message: string }).message).toMatch(/for today/);
+    rows = [await row()];
+    expect((await post('/cert/certificate', { award: AWARD })).status).toBe(200);
   });
 
   it('without the name consent the certificate prints with a blank line', async () => {

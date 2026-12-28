@@ -365,6 +365,8 @@ export const RPC = new Set([
   // The face blur switch (submissions SUB-1c2, migration 0076): read by the hand-in screen.
   'face_blur_on',
   'my_video_rules',
+  // Photos per hand-in (modules MOD-g4bj, migration 0546): read by the hand-in screen.
+  'my_photo_rules',
   'my_children_video',
   'my_children_build_gallery',
   'set_build_gallery_consent',
