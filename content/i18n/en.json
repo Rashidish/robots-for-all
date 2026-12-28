@@ -4661,6 +4661,7 @@
   "rooms_ended_one_to_one": "You were moved out: an adult can't be in a room with only one learner who isn't their own child.",
   "rooms_ended_full": "This room is full.",
   "rooms_ended_closed": "This room has closed. Your copy of the program is kept on this phone.",
+  "rooms_at_once_full": "Your school or club has as many rooms open as it may have at once. Join a room that is open, or try again when one closes.",
   "rooms_ended_refused": "You can't open or join this room. Your teacher or coach may not have switched Build together on for your group yet; at home, a parent opens rooms.",
   "rooms_ended_replaced": "You joined this room on another screen.",
   "rooms_ended_off": "Build together was switched off. Your copy of the program is kept on this phone.",

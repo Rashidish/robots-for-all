@@ -1,6 +1,6 @@
 // Build together BT-A2: the editor's calls before a room, and its line into the room.
 import { describe, expect, it } from 'vitest';
-import { circleMembers, invite, qrLink, ticket } from './api';
+import { circleMembers, invite, qrLink, ticket, ticketError } from './api';
 import { backoff, type FromRoom, RoomConnection, type SocketLike, wsUrl } from './connection';
 
 const reply = (status: number, body: unknown) =>
@@ -88,6 +88,18 @@ function setUp(tickets: ({ ok: true; ticket: string } | { ok: false; error: stri
   );
   return { conn, sockets, timers, messages, statuses };
 }
+
+describe('a refused ticket in words', () => {
+  it('names the rooms-at-once limit (MOD-g4bc), offline, and anything else', () => {
+    expect(
+      ticketError(
+        'your school or club already has 3 rooms open, the most it may have at once: join one, or try again when one closes'
+      )
+    ).toBe('rooms_at_once_full');
+    expect(ticketError('offline')).toBe('rooms_offline');
+    expect(ticketError('not in this group')).toBe('rooms_ended_refused');
+  });
+});
 
 describe('the line into a room', () => {
   it('reconnects with a new ticket after a drop, and stops when the room ends it', async () => {

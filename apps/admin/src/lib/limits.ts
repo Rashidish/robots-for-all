@@ -48,6 +48,8 @@ export const LIMIT_HELP: Record<string, string> = {
     'New projects one maker may share to the community library in 7 days (0 to 50; MOD-g4ay), read for the organisation the share is credited to. A re-share after changes were asked for is never counted. Past it, the share is refused in plain words; projects already shared stay.',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
+  'build_together.rooms_at_once':
+    'The most Build together rooms one organisation may have open at the same time (1 to 1 000; MOD-g4bc). Past it, opening one more room is refused in plain words until one closes; joining a room already open is never refused, and rooms already open stay open.',
   'build_together.room_minutes':
     'How long a Build together room stays open, in minutes (15 to 120).',
   'build_together_voice.minutes_per_room':
@@ -61,6 +63,10 @@ export const LIMIT_HELP: Record<string, string> = {
     "The most live help sessions one organisation may run at the same time (1 to 1 000; MOD-g4ba): sessions overlapping the new one's time, not cancelled or ended. Past it, scheduling is refused; sessions already booked stay. Public sessions are not counted; the live server's capacity (Capacity) still covers every session.",
   'live_sessions.session_minutes':
     'The longest a live help session may be, in minutes (15 to 180; MOD-g4bb). Past it, scheduling is refused; sessions already scheduled keep their length.',
+  'ai_moderator.moderations_per_term':
+    "A school's AI first moderations in one term (the calendar quarter), tasks and learners together (0 to 100 000; MOD-g4bd). The tightest of this and the term cap on AI moderation applies; past it the AI step waits and moderation carries on with people only. 0 hands nothing to the AI for that school.",
+  'newsletter.issues_per_month':
+    'The most newsletter issues one month may have, the regular issue and its specials together (1 to 7; MOD-g4be), for the platform. Past it, approving one more issue for that month is refused and it stays a draft; issues already published stay.',
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
 };
@@ -278,6 +284,11 @@ export const ENFORCED: Record<
     file: 'packages/db/migrations/0522_library_shares_week_limit.sql',
     find: /public\.module_limit_value\('community_projects\.shares_per_week', p_org\)/
   },
+  'build_together.rooms_at_once': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0530_rooms_at_once_limit.sql',
+    find: /public\.module_limit_value\('build_together\.rooms_at_once', p_org\)/
+  },
   'build_together.people_per_room': {
     levels: ['platform', 'kind', 'organisation', 'unit'],
     file: 'packages/db/migrations/0189_messaging_and_room_limits.sql',
@@ -322,6 +333,16 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation'],
     file: 'packages/db/migrations/0529_live_session_limits.sql',
     find: /public\.module_limit_value\('live_sessions\.session_minutes', p_org\)/
+  },
+  'ai_moderator.moderations_per_term': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0531_ai_moderations_term_limit.sql',
+    find: /public\.module_limit_value\('ai_moderator\.moderations_per_term', p_org\)/
+  },
+  'newsletter.issues_per_month': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0532_newsletter_issues_month_limit.sql',
+    find: /public\.module_limit_value\('newsletter\.issues_per_month'\)/
   },
   'electronics_lab.volts': {
     levels: [],

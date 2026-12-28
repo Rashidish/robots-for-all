@@ -18,6 +18,7 @@
     qrLink,
     roomQr,
     ticket,
+    ticketError,
     type Circle,
     type CircleMember,
     type OpenRoom
@@ -190,7 +191,7 @@
     const made = await ticket(fetch, token, where);
     busy = false;
     if (!made.ok) {
-      message = made.error === 'offline' ? t('rooms_offline') : t('rooms_ended_refused');
+      message = t(ticketError(made.error));
       loaded = true;
       return;
     }

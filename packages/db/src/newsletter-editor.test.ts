@@ -100,3 +100,45 @@ describe('writing and publishing issues (NL-4, NL-7)', () => {
     expect(mine).toEqual([{ mine: true }]);
   });
 });
+
+describe('issues per month (MOD-g4be)', () => {
+  const issue = (special: number, month = '2026-12') =>
+    t
+      .as<{ id: string }>(
+        COMMS,
+        `select public.newsletter_issue_save(null, $1, $2, 'en', $3::jsonb, $4::jsonb) as id`,
+        [month, special, ed('For adults'), ed('For you')]
+      )
+      .then((r) => r[0]?.id ?? '');
+  const publish = (id: string) => t.as(OWNER, `select public.newsletter_issue_publish($1)`, [id]);
+
+  it('refuses one more issue in a month past the limit; other months and published issues stay', async () => {
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('newsletter.issues_per_month', 'platform', null, null, null, null, 2, 'Two a month')`
+    );
+    await publish(await issue(0));
+    await publish(await issue(1));
+    const third = await issue(2);
+    await expect(publish(third)).rejects.toThrow(/as many issues as it may/);
+    // Another month has its own count.
+    await publish(await issue(0, '2027-01'));
+    expect(await news()).toHaveLength(3);
+    const [left] = await t.owner<{ status: string }>(
+      `select status from public.newsletter_issues where id = $1`,
+      [third]
+    );
+    expect(left?.status).not.toBe('published');
+    await expect(
+      t.as(
+        ROOT,
+        `select public.set_module_limit('newsletter.issues_per_month', 'platform', null, null, null, null, 8, 'Too many')`
+      )
+    ).rejects.toThrow();
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('newsletter.issues_per_month', 'platform', null, null, null, null, 7, 'Back to seven')`
+    );
+    await publish(third);
+  });
+});

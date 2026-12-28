@@ -86,6 +86,13 @@ export const invite = (doFetch: Fetch, token: string, room: string, people: Circ
     p_users: people.filter((p) => p.kind === 'adult').map((p) => p.id)
   });
 
+/** The words for a refused ticket: offline, the organisation's rooms at once (MOD-g4bc), or why not. */
+export function ticketError(error: string): string {
+  if (error === 'offline') return 'rooms_offline';
+  if (/the most it may have at once/.test(error)) return 'rooms_at_once_full';
+  return 'rooms_ended_refused';
+}
+
 /** Opens a room (no room given) or joins one; the reply carries a 60-second ticket. */
 export const ticket = (
   doFetch: Fetch,
