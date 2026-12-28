@@ -75,6 +75,7 @@
     nextRunState,
     resultTitle,
     showAllContents,
+    swipeCloses,
     type RunState
   } from '../code/tool';
   import BoardSetup from './BoardSetup.svelte';
@@ -332,6 +333,8 @@
   /** The open drawer: a category's id, 'search' or 'all'; null when closed. */
   let drawer = $state<string | null>(null);
   let searchBox: HTMLInputElement | undefined = $state();
+  /** A swipe down on the drawer's title bar closes it (CE-6). */
+  let drawerPull: { y: number; at: number } | null = null;
   const drawerTitle = $derived(
     drawer === 'all'
       ? t('code_drawer_all')
@@ -1880,6 +1883,16 @@
         onkeydown={(e) => {
           if (e.key === 'Escape') closeDrawer();
         }}
+        onpointerdown={(e) => {
+          if (e.target === e.currentTarget || (e.target as Element).classList.contains('handle'))
+            drawerPull = { y: e.clientY, at: e.timeStamp };
+        }}
+        onpointerup={(e) => {
+          if (drawerPull && swipeCloses(e.clientY - drawerPull.y, e.timeStamp - drawerPull.at, 400))
+            closeDrawer();
+          drawerPull = null;
+        }}
+        onpointercancel={() => (drawerPull = null)}
       >
         <span class="handle" aria-hidden="true"></span>
         <h2 class="drawer-title">{drawerTitle}</h2>
