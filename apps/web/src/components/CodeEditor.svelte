@@ -38,8 +38,7 @@
     type NuggetResult
   } from '../nuggets/progress';
   import { readTimes, recordTime, timeWords } from '../nuggets/replay';
-  import { withGivenMap } from '../nuggets/given-map';
-  import { withGivenPosts } from '../nuggets/given-posts';
+  import { markBoardDone, readBoardDone, withGiven } from '../nuggets/board';
   import { onMount, tick } from 'svelte';
   import type { ToolHelp } from '../guides/page';
   import * as Blockly from 'blockly/core';
@@ -147,6 +146,8 @@
   let clockStart = $state<number | null>(null);
   let clockTime = $state<number | null>(null);
   let clockBest = $state<number | null>(null);
+  /** Mpho did this Nugget on a real board, by this phone's say (NG-14, NG-15; a bonus, NG-5). */
+  let boardDone = $state(false);
   function startClock() {
     clockStart = Date.now();
     clockTime = null;
@@ -453,16 +454,20 @@
     return own ? t('code_board_needs_microbit').replace('{n}', own.replace(/\.py$/, '')) : null;
   }
 
+  /** The program with the maze or the posts on screen written in, on screen and on a real board. */
+  function givenIn(code: string): string {
+    return withGiven(code, nugget, {
+      maze: sim?.mazeShown() ?? null,
+      posts: sim?.postsShown() ?? null
+    });
+  }
+
   function filesOf(n: 1 | 2): Record<string, string> | null {
     const typedCode = codeFor(n);
     if (typedCode === null) return null;
     // A pathfinding Nugget (NG-14) gives the program the maze on screen in its MAZE line.
     // A sorting Nugget gives it the numbers on the posts on screen in its POSTS line.
-    const code = nugget?.givenMap
-      ? withGivenMap(typedCode, sim?.mazeShown() ?? null)
-      : nugget?.givenPosts
-        ? withGivenPosts(typedCode, sim?.postsShown() ?? null)
-        : typedCode;
+    const code = givenIn(typedCode);
     const files = filesFor(code, modulesFor('screen'));
     return boardProfile && kit && mode === 'python'
       ? kit.shim.withShim(boardProfile, files)
@@ -731,6 +736,7 @@
     clockStart = null;
     clockTime = null;
     clockBest = null;
+    boardDone = false;
     if (pythonText !== undefined) {
       mode = 'python';
       typed = pythonText;
@@ -1049,13 +1055,14 @@
     // The .hex builder and firmware load only when a program is downloaded or sent, so the
     // editor itself starts faster on cheap phones.
     const { buildHex, fetchFirmware } = await import('../code/hex');
-    return buildHex(filesFor(code, modulesFor('board')), await fetchFirmware());
+    // A Nugget's program goes to Mpho with the course on screen in it (NG-14), as on screen.
+    return buildHex(filesFor(givenIn(code), modulesFor('board')), await fetchFirmware());
   }
 
   async function download() {
     if (serialBoard) {
       // A Pico or ESP32 runs main.py as it is; Thonny or any file copy puts it on the board.
-      downloadText(typed, 'main.py', 'text/x-python');
+      downloadText(givenIn(typed), 'main.py', 'text/x-python');
       status = t('code_downloaded');
       return;
     }
@@ -1130,7 +1137,7 @@
       const { copyProgram } = await import('../lab/rawrepl');
       status = t('code_sending_board').replace('{n}', name);
       progress = 0;
-      const { boardId: id } = await copyProgram(port.link, { 'main.py': typed }, (d) => {
+      const { boardId: id } = await copyProgram(port.link, { 'main.py': givenIn(typed) }, (d) => {
         progress = Math.round(d * 100);
       });
       progress = null;
@@ -1418,6 +1425,7 @@
           best: null
         };
         clockBest = readTimes(storage() ?? null)[found.id] ?? null;
+        boardDone = readBoardDone(storage() ?? null).includes(found.id);
       }
       status = '';
     } catch {
@@ -1816,6 +1824,33 @@
             </p>
           {/if}
         </div>
+        <div class="nugget-board" data-testid="nugget-board">
+          <h3>{t('code_nugget_board_title')}</h3>
+          <p>{t('code_nugget_board_intro')}</p>
+          {#if nugget.givenMap || nugget.givenPosts}
+            <p>{t(nugget.givenMap ? 'code_nugget_board_maze' : 'code_nugget_board_posts')}</p>
+          {/if}
+          <p>{t('code_nugget_board_timing')}</p>
+          {#if boardDone}
+            <p data-testid="nugget-board-done">
+              <span aria-hidden="true">✓</span>
+              {t('code_nugget_board_done')}
+            </p>
+          {:else}
+            <button
+              type="button"
+              class="secondary"
+              onclick={() => {
+                if (!nugget) return;
+                markBoardDone(storage() ?? null, nugget.id);
+                boardDone = true;
+              }}
+              data-testid="nugget-board-mark"
+            >
+              {t('code_nugget_board_mark')}
+            </button>
+          {/if}
+        </div>
         <p>
           <a href={`${langPrefix}/nuggets/${nugget.id}/`}>{t('code_nugget_back')}</a>
         </p>
@@ -2205,6 +2240,13 @@
   }
   .lesson-checks p:empty {
     display: none;
+  }
+  .nugget-board h3 {
+    margin: 0.75rem 0 0;
+    font-size: 1rem;
+  }
+  .nugget-board p {
+    font-weight: 400;
   }
   .nugget-map-buttons {
     display: flex;
