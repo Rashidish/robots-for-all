@@ -20,3 +20,5 @@ export const competitionsShown = (): boolean => moduleShown('competitions') || _
 export const aiLabShown = (): boolean => moduleShown('ai_lab') || __RFA_SHOW_DRAFTS__;
 /** Nuggets (NG-50): their pages and the editor's three goals follow the switch; drafts show them. */
 export const nuggetsShown = (): boolean => moduleShown('nuggets') || __RFA_SHOW_DRAFTS__;
+/** The wall of fame (NG-39): needs Nuggets; the server checks its module for each class. */
+export const nuggetsWallShown = (): boolean => moduleShown('nuggets_wall') || __RFA_SHOW_DRAFTS__;

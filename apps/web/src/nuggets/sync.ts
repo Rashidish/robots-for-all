@@ -4,6 +4,8 @@
 // it is sent with their own session, so it works offline and never lands under another learner.
 // Only the Nugget, the tries and which of its three goals were reached: no program, no times.
 // The tally is a running total, so sending it twice, or late, changes nothing on the server.
+// With a goal reached, the learner's stars for the wall of fame go too (NG-e2a, migration 0540:
+// the number of goals reached and the smallest working size); the server keeps the best.
 import { EMPTY, goalsReached, type NuggetResult } from './progress';
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -101,13 +103,26 @@ export interface PendingTries {
   nugget: string;
   tries: number;
   goals: Goals;
+  /** The fewest blocks or lines of a program that worked, when there was one (1 to 999). */
+  size: number | null;
 }
+
+/** A learner's stars for a Nugget: one per goal reached (NG-3). */
+export const starsOfGoals = (g: Goals): number => g.filter(Boolean).length;
+
+const sizeOf = (best: number | null): number | null =>
+  best !== null && Number.isInteger(best) && best >= 1 && best <= 999 ? best : null;
 
 /** The learner's tallies not yet sent. */
 export function pendingTries(store: Store | null, learnerId: string): PendingTries[] {
   return Object.entries(read(store)[learnerId] ?? {})
     .filter(([, t]) => !t.sent && t.result.tries > 0)
-    .map(([nugget, t]) => ({ nugget, tries: t.result.tries, goals: t.goals }));
+    .map(([nugget, t]) => ({
+      nugget,
+      tries: t.result.tries,
+      goals: t.goals,
+      size: sizeOf(t.result.best)
+    }));
 }
 
 function markSent(store: Store | null, learnerId: string, p: PendingTries): void {
@@ -122,8 +137,9 @@ function markSent(store: Store | null, learnerId: string, p: PendingTries): void
 export type TriesSent = { sent: number; left: number; signedOut: boolean };
 
 /**
- * Sends one learner's waiting tallies with their own session. Stops at the first failure; a
- * refused session (401) means the learner must sign in again.
+ * Sends one learner's waiting tallies with their own session, then their stars for each Nugget
+ * with a goal reached (the wall of fame, NG-e2a). Stops at the first failure; a refused session
+ * (401) means the learner must sign in again. A tally is marked sent only when both went.
  */
 export async function sendTries(
   store: Store | null,
@@ -133,27 +149,40 @@ export async function sendTries(
 ): Promise<TriesSent> {
   const waiting = pendingTries(store, learnerId);
   let sent = 0;
-  for (const p of waiting) {
-    let res: Response;
+  const post = async (rpc: string, body: unknown): Promise<Response | null> => {
     try {
-      res = await doFetch('/db/rest/v1/rpc/record_nugget_tries', {
+      return await doFetch(`/db/rest/v1/rpc/${rpc}`, {
         method: 'POST',
         headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          p_nugget: p.nugget,
-          p_tries: p.tries,
-          p_goal_1: p.goals[0],
-          p_goal_2: p.goals[1],
-          p_goal_3: p.goals[2]
-        })
+        body: JSON.stringify(body)
       });
     } catch {
-      break;
+      return null;
     }
+  };
+  for (const p of waiting) {
+    const res = await post('record_nugget_tries', {
+      p_nugget: p.nugget,
+      p_tries: p.tries,
+      p_goal_1: p.goals[0],
+      p_goal_2: p.goals[1],
+      p_goal_3: p.goals[2]
+    });
     // A refused session means signing in again; a refusal for consent or a module switched off
     // (403) keeps the tally waiting, as it is.
-    if (res.status === 401) return { sent, left: waiting.length - sent, signedOut: true };
-    if (!res.ok) break;
+    if (res?.status === 401) return { sent, left: waiting.length - sent, signedOut: true };
+    if (!res?.ok) break;
+    const stars = starsOfGoals(p.goals);
+    if (stars > 0) {
+      const kept = await post('record_nugget_stars', {
+        p_nugget: p.nugget,
+        p_stars: stars,
+        p_size: p.size,
+        p_solved_at: new Date().toISOString()
+      });
+      if (kept?.status === 401) return { sent, left: waiting.length - sent, signedOut: true };
+      if (!kept?.ok) break;
+    }
     markSent(store, learnerId, p);
     sent += 1;
   }

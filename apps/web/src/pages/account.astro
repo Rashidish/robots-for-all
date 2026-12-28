@@ -56,6 +56,8 @@ const labels = Object.fromEntries(
         /^tryit_ch_[a-z_]+_name$/.test(key) ||
         // NG-d2: the class's Where my class is stuck panel.
         /^nuggets_stuck_[a-z]+$/.test(key) ||
+        // NG-e2a: the class's wall of fame board and its wall names.
+        /^nuggets_(wall|board)_[a-z_]+$/.test(key) ||
         // EV-FO-b2: a followed team's notes in the inbox name it as the leaderboard does.
         /^comp_board_(team|team_from|points|not_finished)$/.test(key) ||
         key === 'comp_follow_team_penalties' ||

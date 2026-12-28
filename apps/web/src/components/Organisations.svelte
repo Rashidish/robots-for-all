@@ -19,6 +19,7 @@
   import StorySets from './StorySets.svelte';
   import ClassChallenges from './ClassChallenges.svelte';
   import ClassNuggets from './ClassNuggets.svelte';
+  import ClassNuggetsBoard from './ClassNuggetsBoard.svelte';
   import ClassHomeWeek from './ClassHomeWeek.svelte';
   import FormalEnrolment from './FormalEnrolment.svelte';
   import ProgrammePanel from './ProgrammePanel.svelte';
@@ -31,7 +32,7 @@
   import PayAccount from './PayAccount.svelte';
   import { registerOpen, setRegister, tickText } from '../partners/register';
   import { badgeSwitchOn } from '../account/badge-switches';
-  import { nuggetsShown } from '../site';
+  import { nuggetsShown, nuggetsWallShown } from '../site';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -73,6 +74,7 @@
   const collectOn = badgeSwitchOn('collect');
   // Where my class is stuck (nuggets NG-d2) while Nuggets are on the site.
   const nuggetsOn = nuggetsShown();
+  const nuggetsWallOn = nuggetsWallShown();
   // Teachers creating learner accounts is a sub-switch of accounts (MOD-g4ag, site switch
   // teacher_learners); off, the form goes and requests already sent stay listed.
   const teacherLearnersOn = badgeSwitchOn('teacher-learners');
@@ -723,6 +725,7 @@
             <StorySets {client} {labels} classId={c.id} />
             <ClassChallenges {client} {labels} classId={c.id} />
             {#if nuggetsOn}<ClassNuggets {client} {labels} classId={c.id} />{/if}
+            {#if nuggetsWallOn}<ClassNuggetsBoard {client} {labels} classId={c.id} />{/if}
             <ClassHomeWeek {client} {labels} classId={c.id} language={c.language} />
             <details class="enrol-for">
               <summary>{t('account_enrol_title')}</summary>

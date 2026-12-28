@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addRun } from './progress';
 import { addQuizRun, QUIZ_MIXED, QUIZ_OWN } from './quiz';
-import { goalsOf, noteRun, pendingTries, sendTries, TRIES_KEY } from './sync';
+import { goalsOf, noteRun, pendingTries, sendTries, starsOfGoals, TRIES_KEY } from './sync';
 
 function memory() {
   const m = new Map<string, string>();
@@ -26,10 +26,10 @@ describe('Nugget tries for a signed-in learner (NG-d1)', () => {
     noteRun(s, 'amy', 'drive-to-gate', sim('gate', true), simGoals);
     noteRun(s, 'ben', 'drive-to-gate', sim('gate', true, 9), simGoals);
     expect(pendingTries(s, 'amy')).toEqual([
-      { nugget: 'drive-to-gate', tries: 2, goals: [true, true, false] }
+      { nugget: 'drive-to-gate', tries: 2, goals: [true, true, false], size: 3 }
     ]);
     expect(pendingTries(s, 'ben')).toEqual([
-      { nugget: 'drive-to-gate', tries: 1, goals: [true, false, false] }
+      { nugget: 'drive-to-gate', tries: 1, goals: [true, false, false], size: 9 }
     ]);
   });
 
@@ -47,7 +47,7 @@ describe('Nugget tries for a signed-in learner (NG-d1)', () => {
     ]);
   });
 
-  it('sends the running total once, with the learner’s own session', async () => {
+  it('sends the running total once, then the stars, with the learner’s own session', async () => {
     const s = memory();
     noteRun(s, 'amy', 'drive-to-gate', sim('gate', true), simGoals);
     const calls: { url: string; auth: string | null; body: unknown }[] = [];
@@ -71,15 +71,65 @@ describe('Nugget tries for a signed-in learner (NG-d1)', () => {
           p_goal_2: true,
           p_goal_3: false
         }
+      },
+      {
+        url: '/db/rest/v1/rpc/record_nugget_stars',
+        auth: 'Bearer tok',
+        body: {
+          p_nugget: 'drive-to-gate',
+          p_stars: 2,
+          p_size: 3,
+          p_solved_at: (calls[1]?.body as { p_solved_at: string }).p_solved_at
+        }
       }
     ]);
+    expect(Number.isNaN(Date.parse((calls[1]?.body as { p_solved_at: string }).p_solved_at))).toBe(
+      false
+    );
     expect(pendingTries(s, 'amy')).toEqual([]);
     expect(await sendTries(s, 'amy', 'tok', ok)).toEqual({ sent: 0, left: 0, signedOut: false });
     // Another run waits again, with the new total.
     noteRun(s, 'amy', 'drive-to-gate', sim('gate-wide', true), simGoals);
     expect(pendingTries(s, 'amy')).toEqual([
-      { nugget: 'drive-to-gate', tries: 2, goals: [true, true, true] }
+      { nugget: 'drive-to-gate', tries: 2, goals: [true, true, true], size: 3 }
     ]);
+  });
+
+  it('sends no stars before a goal is reached, and keeps the tally when stars are refused', async () => {
+    const s = memory();
+    noteRun(s, 'amy', 'drive-to-gate', sim('gate', false), simGoals);
+    const urls: string[] = [];
+    const ok = (async (url: string) => {
+      urls.push(url);
+      return new Response('1', { status: 200 });
+    }) as unknown as typeof fetch;
+    expect((await sendTries(s, 'amy', 'tok', ok)).sent).toBe(1);
+    expect(urls).toEqual(['/db/rest/v1/rpc/record_nugget_tries']);
+
+    noteRun(s, 'amy', 'drive-to-gate', sim('gate', true), simGoals);
+    const noStars = (async (url: string) =>
+      new Response('', {
+        status: url.endsWith('record_nugget_stars') ? 403 : 200
+      })) as unknown as typeof fetch;
+    expect(await sendTries(s, 'amy', 'tok', noStars)).toEqual({
+      sent: 0,
+      left: 1,
+      signedOut: false
+    });
+    expect(pendingTries(s, 'amy')).toHaveLength(1);
+    const expired = (async (url: string) =>
+      new Response('', {
+        status: url.endsWith('record_nugget_stars') ? 401 : 200
+      })) as unknown as typeof fetch;
+    expect((await sendTries(s, 'amy', 'tok', expired)).signedOut).toBe(true);
+  });
+
+  it('gives starsOfGoals one star per goal and sends no odd size', () => {
+    expect(starsOfGoals([false, false, false])).toBe(0);
+    expect(starsOfGoals([true, false, true])).toBe(2);
+    const s = memory();
+    noteRun(s, 'amy', 'drive-to-gate', sim('gate', true, 1200), simGoals);
+    expect(pendingTries(s, 'amy')[0]?.size).toBeNull();
   });
 
   it('keeps tallies waiting offline, on a refusal, and asks to sign in again on 401', async () => {
