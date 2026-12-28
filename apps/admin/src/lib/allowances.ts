@@ -330,3 +330,43 @@ export function dealValuesWords(values: Record<string, number>): string {
     .map((l) => `${ALLOWANCE_WORDS[l]}: ${values[l]}`)
     .join('; ');
 }
+
+// --- The package level (AL-b2, AL-5 to AL-7; migrations 0558, 0559) ----------------------------
+export interface PackageValueDraft {
+  pkg: string;
+  limit: AllowanceLimit;
+  value: number;
+  starts: string | null;
+  ends: string | null;
+  grace: number;
+  reason: string;
+}
+
+/** Read the package value form, checked; or the first problem in plain words. */
+export function readPackageValue(
+  f: Record<string, string>
+): PackageValueDraft | { problem: string } {
+  const pkg = (f.package ?? '').trim();
+  if (!/^[a-z][a-z0-9-]{1,39}$/.test(pkg)) return { problem: 'Choose a package.' };
+  const limit = f.limit ?? '';
+  if (!isAllowanceLimit(limit)) return { problem: 'Choose one of the six allowances.' };
+  const text = (f.value ?? '').trim();
+  if (!/^\d+$/.test(text)) return { problem: 'Give a whole number.' };
+  const value = Number(text);
+  const l = LIMIT_BY_ID.get(limit);
+  if (l && (value < l.floor || value > l.ceiling))
+    return { problem: `The value must be from ${l.floor} to ${l.ceiling}.` };
+  const starts = (f.starts ?? '').trim() || null;
+  const ends = (f.ends ?? '').trim() || null;
+  if ((starts && !DATE.test(starts)) || (ends && !DATE.test(ends)))
+    return { problem: 'Give dates as yyyy-mm-dd.' };
+  if (starts && ends && starts > ends) return { problem: 'The end date comes after the start.' };
+  const graceText = (f.grace ?? '').trim();
+  const grace = graceText === '' ? 30 : Number(graceText);
+  if (!Number.isInteger(grace) || grace < 0 || grace > 365)
+    return { problem: 'A grace period is 0 to 365 days.' };
+  const reason = (f.reason ?? '').trim();
+  if (reason.length < 10 || reason.length > 300)
+    return { problem: 'Give a reason (10 to 300 characters).' };
+  return { pkg, limit, value, starts, ends, grace, reason };
+}

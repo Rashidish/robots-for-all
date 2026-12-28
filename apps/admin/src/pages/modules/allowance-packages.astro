@@ -1,0 +1,277 @@
+---
+// Configuration → Modules → Allowances → Package values (docs/specs/allowances.md AL-5 to AL-7,
+// AL-13, AL-16; migrations 0559, 0560): a tier or package may carry a value for any of the six
+// allowances, with optional dates and grace. Every school or club with the package gets it at the
+// package level: below an exception and a sponsor deal, above district, province, quintile and
+// school type. Set after a preview (who has the package, who is already over), with a second
+// confirm when it lowers the value for many; cleared with a reason. Owners only; the database
+// checks all of this again and writes the audit log.
+import Admin from '../../layouts/Admin.astro';
+import {
+  ALLOWANCE_LIMITS,
+  ALLOWANCE_WORDS,
+  type AllowancePreview,
+  datesWords,
+  isAllowanceLimit,
+  needsSecondConfirm,
+  type PackageValueDraft,
+  previewWords,
+  readPackageValue
+} from '../../lib/allowances';
+import { canManagePeople } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+interface PackageRow {
+  id: string;
+  name: string;
+  role: string;
+  organisations: number;
+  values: {
+    limit_id: string;
+    value: number;
+    starts_on: string | null;
+    ends_on: string | null;
+    grace_days: number;
+    reason: string;
+    set_at: string;
+  }[];
+}
+
+let notice = '';
+let error = '';
+let draft: PackageValueDraft | null = null;
+let preview: AllowancePreview | null = null;
+let confirm = false;
+let fields: Record<string, string> = {};
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
+  const action = fields.action ?? '';
+  if (action === 'clear') {
+    const pkg = fields.package ?? '';
+    const limit = fields.limit ?? '';
+    const reason = (fields.reason ?? '').trim();
+    if (!/^[a-z][a-z0-9-]{1,39}$/.test(pkg) || !isAllowanceLimit(limit))
+      error = 'That value isn’t there any more.';
+    else if (reason.length < 10 || reason.length > 300)
+      error = 'Give a reason (10 to 300 characters).';
+    else {
+      const { error: ce } = await supabase.rpc('clear_allowance_package_value', {
+        p_package: pkg,
+        p_limit: limit,
+        p_reason: reason
+      });
+      if (ce) error = ce.message;
+      else notice = 'The value is cleared: the level below the package applies again.';
+    }
+  } else if (action === 'preview' || action === 'save') {
+    const d = readPackageValue(fields);
+    if ('problem' in d) error = d.problem;
+    else {
+      const { data, error: pe } = await supabase.rpc('allowance_package_value_preview', {
+        p_package: d.pkg,
+        p_limit: d.limit,
+        p_value: d.value
+      });
+      const p = data as AllowancePreview | null;
+      if (pe || !p) error = pe?.message ?? 'The preview didn’t load.';
+      else {
+        confirm = needsSecondConfirm(d.value, p);
+        if (action === 'save' && (!confirm || fields.confirm === 'yes')) {
+          const { error: se } = await supabase.rpc('set_allowance_package_value', {
+            p_package: d.pkg,
+            p_limit: d.limit,
+            p_value: d.value,
+            p_starts: d.starts,
+            p_ends: d.ends,
+            p_grace: d.grace,
+            p_reason: d.reason
+          });
+          if (se) error = se.message;
+          else {
+            notice = `${ALLOWANCE_WORDS[d.limit]}: now ${d.value} on that package. ${previewWords(p)}`;
+            fields = {};
+          }
+        } else {
+          if (action === 'save')
+            error = 'Tick that you mean it: this lowers the allowance for many.';
+          draft = d;
+          preview = p;
+        }
+      }
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('allowance_package_values_list');
+const packages = (data as PackageRow[] | null) ?? [];
+const f = (k: string, d = '') => fields[k] ?? d;
+const words = (id: string) => (isAllowanceLimit(id) ? ALLOWANCE_WORDS[id] : id);
+---
+
+<Admin title="Package allowances">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">Modules</a> · <a href="/modules/allowances/">Allowances</a> ·{' '}
+    <a href="/modules/allowance-deals/">Sponsor deals</a> · Package values (AL-5, AL-6): every
+    school or club with a package gets its values. A package value ranks below an exception for one
+    organisation and a sponsor deal, and above district, province, quintile and school type. Add-ons
+    carry no values: set them on the tier.
+  </p>
+
+  <section aria-labelledby="set">
+    <h2 id="set">Set a value on a package</h2>
+    {packages.length === 0 ? (
+      <p>
+        No packages yet: make one on <a href="/modules/">Modules</a> first.
+      </p>
+    ) : (
+      <form method="post">
+        <p>
+          <label>
+            Package
+            <select name="package" required>
+              {packages.map((p) => (
+                <option value={p.id} selected={f('package') === p.id}>
+                  {p.name} ({p.role === 'tier' ? 'tier' : 'package'}, {p.organisations} schools and
+                  clubs)
+                </option>
+              ))}
+            </select>
+          </label>
+        </p>
+        <p>
+          <label>
+            Allowance
+            <select name="limit" required>
+              {ALLOWANCE_LIMITS.map((id) => (
+                <option value={id} selected={f('limit') === id}>
+                  {ALLOWANCE_WORDS[id]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Value
+            <input name="value" inputmode="numeric" required value={f('value')} />
+          </label>
+        </p>
+        <p>
+          <label>
+            Starts (optional)
+            <input type="date" name="starts" value={f('starts')} />
+          </label>
+          <label>
+            Ends (optional)
+            <input type="date" name="ends" value={f('ends')} />
+          </label>
+          <label>
+            Grace after the end, in days
+            <input name="grace" inputmode="numeric" value={f('grace', '30')} />
+          </label>
+        </p>
+        <p>
+          <label>
+            Reason (in the audit log)
+            <input name="reason" required minlength="10" maxlength="300" value={f('reason')} />
+          </label>
+        </p>
+        {draft && preview && (
+          <div role="status">
+            <p>
+              <strong>{previewWords(preview)}</strong> Set on this package now:{' '}
+              {preview.set_now ?? 'nothing'}; the platform’s value: {preview.platform ?? 'none'}.
+            </p>
+            {preview.over_list.length > 0 && (
+              <ul>
+                {preview.over_list.map((o) => (
+                  <li>
+                    {o.name}: {o.used} now
+                  </li>
+                ))}
+              </ul>
+            )}
+            {confirm && (
+              <p>
+                <label>
+                  <input type="checkbox" name="confirm" value="yes" /> I mean it: this lowers the
+                  allowance for {preview.organisations} schools and clubs.
+                </label>
+              </p>
+            )}
+          </div>
+        )}
+        <p>
+          <button type="submit" name="action" value="preview">
+            Preview
+          </button>
+          {draft && (
+            <button type="submit" name="action" value="save">
+              Save
+            </button>
+          )}
+        </p>
+      </form>
+    )}
+  </section>
+
+  <section aria-labelledby="values">
+    <h2 id="values">Values on packages</h2>
+    {packages.every((p) => p.values.length === 0) ? (
+      <p>No package carries an allowance value yet.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Package</th>
+            <th scope="col">Allowance</th>
+            <th scope="col">Value</th>
+            <th scope="col">Dates</th>
+            <th scope="col">Schools and clubs</th>
+            <th scope="col">Reason</th>
+            <th scope="col">Clear</th>
+          </tr>
+        </thead>
+        <tbody>
+          {packages.flatMap((p) =>
+            p.values.map((v) => (
+              <tr>
+                <td>{p.name}</td>
+                <td>{words(v.limit_id)}</td>
+                <td>{v.value}</td>
+                <td>{datesWords(v)}</td>
+                <td>{p.organisations}</td>
+                <td>{v.reason}</td>
+                <td>
+                  <form method="post">
+                    <input type="hidden" name="action" value="clear" />
+                    <input type="hidden" name="package" value={p.id} />
+                    <input type="hidden" name="limit" value={v.limit_id} />
+                    <label>
+                      Reason
+                      <input name="reason" required minlength="10" maxlength="300" />
+                    </label>
+                    <button type="submit">Clear</button>
+                  </form>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    )}
+  </section>
+</Admin>

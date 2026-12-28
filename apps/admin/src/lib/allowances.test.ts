@@ -12,6 +12,7 @@ import {
   placeWords,
   previewWords,
   readDeal,
+  readPackageValue,
   readDraft,
   type UsageRow,
   usageFor
@@ -218,5 +219,48 @@ describe('sponsor deal form (AL-e1)', () => {
     ).toBe(
       `${ALLOWANCE_WORDS['accounts.teachers_per_organisation']}: 2; ${ALLOWANCE_WORDS['accounts.learners_per_class']}: 80`
     );
+  });
+});
+
+describe('package value form (AL-b2)', () => {
+  const base = {
+    package: 'programme',
+    limit: 'accounts.learners_per_class',
+    value: '80',
+    reason: 'Programme schools teach bigger classes'
+  };
+  it('reads a value with optional dates and the default grace', () => {
+    expect(readPackageValue(base)).toEqual({
+      pkg: 'programme',
+      limit: 'accounts.learners_per_class',
+      value: 80,
+      starts: null,
+      ends: null,
+      grace: 30,
+      reason: 'Programme schools teach bigger classes'
+    });
+    expect(
+      readPackageValue({ ...base, starts: '2027-01-01', ends: '2027-12-31', grace: '0' })
+    ).toMatchObject({
+      starts: '2027-01-01',
+      ends: '2027-12-31',
+      grace: 0
+    });
+  });
+  it('gives the first problem in plain words', () => {
+    expect(readPackageValue({ ...base, package: 'Bad Id' })).toEqual({
+      problem: 'Choose a package.'
+    });
+    expect(readPackageValue({ ...base, limit: 'helper.questions_per_day' })).toHaveProperty(
+      'problem'
+    );
+    expect(readPackageValue({ ...base, value: '1.5' })).toEqual({
+      problem: 'Give a whole number.'
+    });
+    expect(readPackageValue({ ...base, value: '999999' })).toHaveProperty('problem');
+    expect(readPackageValue({ ...base, starts: '2027-02-01', ends: '2027-01-01' })).toEqual({
+      problem: 'The end date comes after the start.'
+    });
+    expect(readPackageValue({ ...base, reason: 'short' })).toHaveProperty('problem');
   });
 });
