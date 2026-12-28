@@ -1,0 +1,108 @@
+---
+// Configuration → Modules → Allowances (docs/specs/allowances.md AL-14; migration 0539): the
+// usage report. For each allowance limit (migration 0538), how many schools and clubs are at it
+// or over it (over only after a value was lowered: nothing is taken away), by kind, quintile and
+// province. Counts of organisations only. Values and the switch are on Modules → Limits; requests
+// to upgrade and to be sponsored join this report with AL-c.
+import Admin from '../../layouts/Admin.astro';
+import { allowanceTotals, type AllowanceRow, ALLOWANCE_LIMITS } from '../../lib/allowances';
+import { LIMIT_HELP } from '../../lib/limits';
+import { KIND_LABELS, type OrgKind } from '../../lib/modules';
+import { canManagePeople } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const [{ data: onData }, { data, error }] = await Promise.all([
+  supabase.rpc('allowances_on'),
+  supabase.rpc('allowance_usage')
+]);
+const on = onData === true;
+const rows = ((data as AllowanceRow[] | null) ?? []).map((r) => ({
+  ...r,
+  organisations: Number(r.organisations),
+  at_allowance: Number(r.at_allowance),
+  over_allowance: Number(r.over_allowance)
+}));
+const totals = allowanceTotals(rows);
+const kindWords = (k: string) => KIND_LABELS[k as OrgKind] ?? k;
+---
+
+<Admin title="Allowances">
+  {error && (
+    <p class="error" role="alert">
+      {error.message}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">Modules</a> · Allowances: what schools and clubs teach free. Allowances are{' '}
+    <strong>{on ? 'on' : 'off'}</strong>
+    {on ? '' : ' (this shows who switching them on would reach)'}; values and the switch are on{' '}
+    <a href="/modules/limits/#allowances">Limits</a>. Counts of organisations only.
+  </p>
+
+  <section aria-labelledby="totals">
+    <h2 id="totals">At or over an allowance</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Allowance</th>
+          <th scope="col">Schools and clubs</th>
+          <th scope="col">At it</th>
+          <th scope="col">Over it</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ALLOWANCE_LIMITS.map((id) => {
+          const x = totals.get(id) ?? { organisations: 0, at: 0, over: 0 };
+          return (
+            <tr>
+              <th scope="row">{LIMIT_HELP[id]?.replace(/^Allowance: /, '').split(' (')[0]}</th>
+              <td>{x.organisations}</td>
+              <td>{x.at}</td>
+              <td>{x.over}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="groups">
+    <h2 id="groups">By kind, quintile and province</h2>
+    {rows.every((r) => r.at_allowance + r.over_allowance === 0) ? (
+      <p>No school or club is at an allowance.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Allowance</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Quintile</th>
+            <th scope="col">Province</th>
+            <th scope="col">Of</th>
+            <th scope="col">At it</th>
+            <th scope="col">Over it</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows
+            .filter((r) => r.at_allowance + r.over_allowance > 0)
+            .map((r) => (
+              <tr>
+                <td>
+                  <code>{r.limit_id}</code>
+                </td>
+                <td>{kindWords(r.org_kind)}</td>
+                <td>{r.quintile ?? '—'}</td>
+                <td>{r.province ?? '—'}</td>
+                <td>{r.organisations}</td>
+                <td>{r.at_allowance}</td>
+                <td>{r.over_allowance}</td>
+              </tr>
+            ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+</Admin>

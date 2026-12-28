@@ -86,5 +86,7 @@ Owner (2026-12-26): *"Robots For All is a business. It will need money to surviv
 - **AL-b:** the levels (school type, province, district, package, sponsor, exception) with dates and grace (AL-5 to AL-8).
 - **AL-c:** the messages, *Upgrade* and *Ask a sponsor* requests (AL-10).
 - **AL-d:** the back-office allowances screen, preview and usage report (AL-12 to AL-14, AL-16).
+  - **AL-d1 (as built, migration 0539, private):** the usage report (AL-14) on back office *Modules → Allowances*: for each allowance, the schools and clubs, how many are at it and how many over it (only after a value was lowered), by kind, quintile and province; counts of organisations only, owners only, whether the switch is on or off. Each organisation's use is its teachers, grades, fullest grade, teacher and class, and learners plus waiting enrolments. Requests to upgrade and to be sponsored join it with AL-c.
+  - **AL-d2:** the allowances screen at every level with dates (AL-12, after AL-b), its preview (AL-13; today the Limits screen's preview) and the audit (AL-16; today the limits' audit).
 - **AL-e:** sponsor deals and their impact reports (AL-15).
 - ⏸ **AL-f:** prices on packages (waits for the owner's pricing).
