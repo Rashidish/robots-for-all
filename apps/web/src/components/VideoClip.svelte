@@ -3,12 +3,12 @@
   // says video is allowed here (the video switch, the school's switch, the parent's video consent
   // and, for a school task, the task asking for one). Sound is off unless the learner turns it on
   // (with the reminder); a teacher or the back office can lock it off. Recording stops at 15
-  // seconds; the face check looks at two frames a second and a face means record again. The clip
+  // seconds, or less where the school sets it (MOD-g4bh); the face check looks at two frames a second and a face means record again. The clip
   // waits for Wi-Fi unless the learner chooses mobile data for it.
   import { onDestroy } from 'svelte';
   import {
-    VIDEO_SECONDS,
     clipProblem,
+    clipSeconds,
     estimateBytes,
     megabytes,
     pickType,
@@ -33,7 +33,10 @@
   let { labels, token, allocation, clip = $bindable() }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
-  let rules = $state<{ allowed: boolean; sound_locked: boolean } | null>(null);
+  let rules = $state<{ allowed: boolean; sound_locked: boolean; max_seconds?: number } | null>(
+    null
+  );
+  const most = $derived(clipSeconds(rules?.max_seconds));
   let sound = $state(false);
   let recording = $state(false);
   let seconds = $state(0);
@@ -61,7 +64,11 @@
         body: JSON.stringify(a ? { p_allocation: a } : {})
       });
       if (!res.ok) return;
-      const [r] = (await res.json()) as { allowed: boolean; sound_locked: boolean }[];
+      const [r] = (await res.json()) as {
+        allowed: boolean;
+        sound_locked: boolean;
+        max_seconds?: number;
+      }[];
       rules = r ?? null;
       if (rules?.sound_locked) sound = false;
     } catch {
@@ -69,7 +76,7 @@
     }
   }
 
-  const estimate = $derived(megabytes(estimateBytes(VIDEO_SECONDS, quality, sound)));
+  const estimate = $derived(megabytes(estimateBytes(most, quality, sound)));
 
   async function start() {
     if (!type || recording || checking) return;
@@ -81,10 +88,10 @@
     try {
       const { record, facesInClip } = await import('../submit/video');
       const r = await record(
-        { audio: sound && !rules?.sound_locked, quality, type },
+        { audio: sound && !rules?.sound_locked, quality, type, seconds: most },
         {
           stop,
-          onTick: (s) => (seconds = Math.min(VIDEO_SECONDS, Math.floor(s))),
+          onTick: (s) => (seconds = Math.min(most, Math.floor(s))),
           onStream: (s) => {
             if (preview) preview.srcObject = s;
           }
@@ -100,9 +107,9 @@
         return;
       }
       const faces = await facesInClip(r.blob, r.duration, find);
-      const why = clipProblem({ bytes: r.blob.size, duration: r.duration, type }, faces);
+      const why = clipProblem({ bytes: r.blob.size, duration: r.duration, type }, faces, most);
       if (why) {
-        problem = t(`submit_video_${why}`);
+        problem = t(`submit_video_${why}`).replace('{s}', String(most));
         return;
       }
       clip = {
@@ -135,7 +142,7 @@
 {#if rules?.allowed}
   <section>
     <h2>{t('submit_video')}</h2>
-    <p class="reminder" role="note">{t('submit_video_reminder')}</p>
+    <p class="reminder" role="note">{t('submit_video_reminder').replace('{s}', String(most))}</p>
     {#if rules.sound_locked}
       <p class="note">{t('submit_video_sound_locked')}</p>
     {:else}
@@ -145,13 +152,15 @@
       </label>
       {#if sound}<p class="warn" role="alert">{t('submit_video_sound_on')}</p>{/if}
     {/if}
-    <p class="note">{t('submit_video_estimate').replace('{mb}', estimate)}</p>
+    <p class="note">
+      {t('submit_video_estimate').replace('{mb}', estimate).replace('{s}', String(most))}
+    </p>
     <!-- The camera's picture while recording; muted, so nothing plays back aloud. -->
     <video bind:this={preview} class="preview" class:hidden={!recording} muted playsinline autoplay
     ></video>
     {#if recording}
       <p role="status">
-        {t('submit_video_recording').replace('{s}', String(VIDEO_SECONDS - seconds))}
+        {t('submit_video_recording').replace('{s}', String(most - seconds))}
       </p>
       <button type="button" onclick={() => stopNow?.()}>{t('submit_video_stop')}</button>
     {:else if checking}

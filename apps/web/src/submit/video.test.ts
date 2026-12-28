@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { clipHeader, type FileItem, type HandIn, type HandInStore, sendHandIns } from './outbox';
 import {
   clipProblem,
+  clipSeconds,
   estimateBytes,
   megabytes,
   pickType,
@@ -37,6 +38,9 @@ describe('video limits (SUB-6b1)', () => {
     expect(clipProblem({ ...ok, duration: 16 }, 0)).toBe('too_long');
     expect(clipProblem({ ...ok, bytes: 3_000_000 }, 0)).toBe('too_big');
     expect(clipProblem({ ...ok, type: 'video/ogg' }, 0)).toBe('format');
+    // A school's shorter clip length (MOD-g4bh).
+    expect(clipProblem({ ...ok, duration: 9 }, 0, 8)).toBe('too_long');
+    expect(clipProblem({ ...ok, duration: 8.4 }, 0, 8)).toBeNull();
   });
 });
 
@@ -102,5 +106,15 @@ describe('sending a clip (SUB-6b1)', () => {
 
     const chosen = memory(handIn(clip(true)));
     expect(await sendHandIns(chosen, 'l1', 'tok', doFetch, true)).toMatchObject({ sent: 1 });
+  });
+});
+
+describe('the clip length in use (MOD-g4bh)', () => {
+  it('takes the server value between 5 and 15 seconds, else 15', () => {
+    expect(clipSeconds(8)).toBe(8);
+    expect(clipSeconds(2)).toBe(5);
+    expect(clipSeconds(40)).toBe(15);
+    expect(clipSeconds(undefined)).toBe(15);
+    expect(clipSeconds(Number.NaN)).toBe(15);
   });
 });

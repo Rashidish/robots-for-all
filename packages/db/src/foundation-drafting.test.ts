@@ -156,6 +156,77 @@ describe('caps and usage (FO-29)', () => {
   });
 });
 
+describe('drafts and rand per month (MOD-g4bf, MOD-g4bg)', () => {
+  it('stops at the tightest of the licence cap and the limits, set for one foundation', async () => {
+    const org = await setUp();
+    await t.as(ROOT, `select public.set_foundation_drafting_caps($1, 10, 10)`, [org]);
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('ai_drafting.drafts_per_month', 'organisation', null, $1,
+         null, null, 2, 'Two a month for this foundation')`,
+      [org]
+    );
+    const first = await ask(EDITOR, org);
+    await ask(EDITOR, org);
+    await expect(ask(EDITOR, org)).rejects.toThrow(/month's AI drafts are used up/);
+    const usage = await one(
+      t.as<{ month_cap: number; month: number }>(
+        LEAD,
+        `select month_cap, month from public.foundation_drafting_usage($1)`,
+        [org]
+      )
+    );
+    expect(usage).toEqual({ month_cap: 2, month: 2 });
+    // The licence cap, lower still, wins.
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('ai_drafting.drafts_per_month', 'organisation', null, $1,
+         null, null, 2000, 'No limit for this foundation')`,
+      [org]
+    );
+    await t.as(ROOT, `select public.set_foundation_drafting_caps($1, 1, 1)`, [org]);
+    expect(
+      (
+        await one(
+          t.as<{ month_cap: number }>(
+            LEAD,
+            `select month_cap from public.foundation_drafting_usage($1)`,
+            [org]
+          )
+        )
+      ).month_cap
+    ).toBe(1);
+    // The rand limit: once this month's drafts cost that much, the next ask is refused.
+    await t.as(ROOT, `select public.set_foundation_drafting_caps($1, 10, 10)`, [org]);
+    await t.service(`select * from public.foundation_draft_take(3)`);
+    await t.service(`select public.foundation_draft_record($1, $2, null, 500, 'm')`, [
+      first,
+      JSON.stringify({ front: { title: 'Bucket crank' }, body: '## Predict' })
+    ]);
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('ai_drafting.rand_per_month', 'organisation', null, $1,
+         null, null, 500, 'Five rand a month in this test')`,
+      [org]
+    );
+    await expect(ask(EDITOR, org)).rejects.toThrow(/drafting budget is used up/);
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('ai_drafting.rand_per_month', 'organisation', null, $1,
+         null, null, 501, 'A little more than five rand')`,
+      [org]
+    );
+    await ask(EDITOR, org);
+    await expect(
+      t.as(
+        ROOT,
+        `select public.set_module_limit('ai_drafting.drafts_per_month', 'platform', null, null,
+           null, null, 2001, 'Too many drafts a month')`
+      )
+    ).rejects.toThrow();
+  });
+});
+
 describe('the helper service (FO-27, FO-28)', () => {
   it('takes waiting outlines and records a draft with its cost', async () => {
     const org = await setUp();
