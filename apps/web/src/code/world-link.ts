@@ -270,7 +270,10 @@ const ORDER = [
   'posts-by-the-hill',
   'six-posts-at-dawn',
   'six-posts-at-noon',
-  'six-posts-at-dusk'
+  'six-posts-at-dusk',
+  'seven-posts-by-the-fire',
+  'seven-posts-by-the-baobab',
+  'seven-posts-by-the-gate'
 ];
 
 /** Run reports are kept on this device only, the latest per world (spec §2, §6.1, §7). */

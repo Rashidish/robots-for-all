@@ -1,0 +1,22 @@
+{
+  "id": "fewer-looks",
+  "tool": "simulator",
+  "world": "seven-posts-by-the-fire",
+  "maps": ["seven-posts-by-the-baobab", "seven-posts-by-the-gate"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 28,
+  "band": "advanced",
+  "given_posts": true,
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
