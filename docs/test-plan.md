@@ -709,6 +709,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | C4 | Licence of `@inlang/plugin-message-format` confirmed (build-time tool) | |
 | C5 | A short pilot: one class or club uses 2–3 lessons and gives feedback | |
 | C6 | Landing page (LP-g): the seven hero badges (Cardboard Builder, Machine Explorer, I Can!, Python Reader, Robot Coder, AI Trainer, Builder level), the gear train Machines topic and the starter car base lesson reviewed; the starter car template printed and built from; the owner looks at the new page on the drafts preview on a cheap phone, with Save-Data on and off | |
+| C7 | Junior door (JR-DOOR): a Grade R child who can't read finds and opens Junior from the home page without help; a parent finds *Junior (Grades R–2)* in the menu; the gold chip reads clearly on a cheap phone in sunlight | |
 
 ---
 
