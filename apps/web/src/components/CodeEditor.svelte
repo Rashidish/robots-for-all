@@ -1852,7 +1852,14 @@
           {/if}
         </div>
         <p>
-          <a href={`${langPrefix}/nuggets/${nugget.id}/`}>{t('code_nugget_back')}</a>
+          <!-- A class's own Nugget (NG-h1, ids cn-…) has no page of its own: back to /nuggets/. -->
+          <a
+            href={nugget.id.startsWith('cn-')
+              ? `${langPrefix}/nuggets/`
+              : `${langPrefix}/nuggets/${nugget.id}/`}
+          >
+            {t('code_nugget_back')}
+          </a>
         </p>
       </section>
     {/if}
