@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, inMore, openMore } from './fixtures';
 
 // Sending a program to a Pico or ESP32 (ADR-0030 point 4, electronics lab EL-j2c): the editor copies
 // main.py over the serial port with MicroPython's raw REPL. The browser's Web Serial is replaced by
@@ -119,7 +119,7 @@ test.describe('sending to a Pico or ESP32', () => {
     await page.getByLabel('Your MicroPython program').fill(program);
     const [file] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download main.py' }).click()
+      (await inMore(page, 'Download main.py')).click()
     ]);
     expect(file.suggestedFilename()).toBe('main.py');
   });
@@ -181,7 +181,7 @@ test.describe("the connected board's label (EL-j2c2)", () => {
     await pythonFor(page, 'Raspberry Pi Pico');
     await page.getByLabel('Your MicroPython program').fill(program);
     await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
-    await expect(page.getByTestId('board-label')).toHaveText(
+    await expect((await openMore(page)).getByTestId('board-label')).toHaveText(
       "This board's code is B-3FA9C2. Write it on a sticker: you need it if the board is ever lost."
     );
     const sent = calls.filter((c) => c.fn === 'board_seen' || c.fn === 'board_label');
@@ -197,7 +197,7 @@ test.describe("the connected board's label (EL-j2c2)", () => {
     await page.getByLabel('Your MicroPython program').fill(program);
     await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Sent' })).toBeVisible();
-    await expect(page.getByTestId('board-label')).toHaveCount(0);
+    await expect((await openMore(page)).getByTestId('board-label')).toHaveCount(0);
   });
 });
 
@@ -205,10 +205,10 @@ test.describe('MicroPython on the board once (EL-j2d)', () => {
   test('the Pico: the drive steps and our .uf2; none for the micro:bit', async ({ page }) => {
     await pretendBoard(page);
     await pythonFor(page, 'Raspberry Pi Pico');
-    const setup = page.getByTestId('board-setup');
+    const setup = (await openMore(page)).getByTestId('board-setup');
     await setup.getByText('First time? Put MicroPython on the Raspberry Pi Pico').click();
-    await expect(page.getByTestId('board-setup-steps')).toContainText('RPI-RP2');
-    await expect(page.getByTestId('board-setup-steps')).toContainText(
+    await expect((await openMore(page)).getByTestId('board-setup-steps')).toContainText('RPI-RP2');
+    await expect((await openMore(page)).getByTestId('board-setup-steps')).toContainText(
       'use Send to the Raspberry Pi Pico'
     );
     await expect(setup).not.toContainText('{n}');
@@ -235,9 +235,9 @@ test.describe('MicroPython on the board once (EL-j2d)', () => {
       });
     });
     await pythonFor(page, 'ESP32 development board');
-    const setup = page.getByTestId('board-setup');
+    const setup = (await openMore(page)).getByTestId('board-setup');
     await setup.getByText('First time? Put MicroPython on the ESP32 development board').click();
-    await expect(page.getByTestId('board-setup-steps')).toContainText(
+    await expect((await openMore(page)).getByTestId('board-setup-steps')).toContainText(
       'esptool.py --chip esp32 write_flash -z 0x1000 esp32-micropython-1.29.0.bin'
     );
     await expect(setup.getByRole('link', { name: 'Download MicroPython 1.29.0' })).toHaveAttribute(

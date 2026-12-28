@@ -1,6 +1,7 @@
 // AI Lab word trainer and scam detector (AI-9): example messages in, a new message sorted. No words
 // are sent: only the anonymous count that a words model was trained (AI-26).
 import { expect, test } from '@playwright/test';
+import { openMore } from './fixtures';
 
 const scam = [
   'You won a prize',
@@ -67,5 +68,5 @@ test('a learner teaches the AI scam and safe messages and it sorts a new one', a
   // A word AI needs the phone: the editor says so.
   await trainer.getByRole('button', { name: 'Use it in code' }).click();
   await expect(page).toHaveURL(/\/code\/$/);
-  await expect(page.getByTestId('ai-phone-only')).toBeVisible();
+  await expect((await openMore(page)).getByTestId('ai-phone-only')).toBeVisible();
 });

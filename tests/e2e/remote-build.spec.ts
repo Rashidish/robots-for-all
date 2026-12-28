@@ -3,7 +3,7 @@
 // team's latest hand-in beside the rubric. /db/ and /files/ are faked; the database checks the
 // team, the dates and the switch (packages/db remote-builds tests).
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, inMore } from './fixtures';
 
 const LEARNER = '33333333-3333-4333-8333-333333333333';
 const TEAM = '44444444-4444-4444-8444-444444444444';
@@ -97,7 +97,7 @@ test("a learner hands in their team's build from their page", async ({ page }) =
     .first()
     .setInputFiles({ name: 'bridge.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg) });
   await page.getByLabel('What did you make?').fill('A bridge of straws.');
-  await page.getByRole('button', { name: 'Hand in' }).click();
+  await (await inMore(page, 'Hand in')).click();
   await expect.poll(() => uploads.length, { timeout: 15_000 }).toBe(1);
   const sent = calls.find((c) => c.url.endsWith('/hand_in_competition'));
   expect(sent?.body).toMatchObject({

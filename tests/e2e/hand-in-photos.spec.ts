@@ -3,7 +3,7 @@
 // EXIF data before it is kept; the upload says which shot and what the face check found.
 // /db/ and /files/ are faked. Real faces are checked by people (test plan B134).
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, inMore } from './fixtures';
 
 const LEARNER = '22222222-2222-4222-8222-222222222222';
 const TOKEN = 'learner.token.sig';
@@ -74,7 +74,7 @@ test('a learner adds a photo: shrunk, checked for faces, EXIF removed, then hand
   await expect(page.getByText('The whole robot')).toBeVisible();
   await expect(page.getByText('Close-up of the mechanism')).toBeVisible();
   // One photo is needed, so Hand in waits for it.
-  await expect(page.getByRole('button', { name: 'Hand in' })).toBeDisabled();
+  await expect(await inMore(page, 'Hand in')).toBeDisabled();
   expect(models).toEqual([]); // the face check loads only when a photo is added
 
   // A 3000 × 2000 JPEG with an EXIF block, as a phone camera makes.
@@ -108,7 +108,7 @@ test('a learner adds a photo: shrunk, checked for faces, EXIF removed, then hand
   await expect(page.getByRole('img', { name: 'Your photo: The whole robot' })).toBeVisible();
   expect(models).toContain('/models/blazeface-back-1/model.json');
 
-  await page.getByRole('button', { name: 'Hand in' }).click();
+  await (await inMore(page, 'Hand in')).click();
   await expect.poll(() => uploads.length, { timeout: 15_000 }).toBe(1);
   const [up] = uploads;
   const meta = JSON.parse(up?.meta ?? '{}') as {
@@ -165,7 +165,7 @@ test('with the face blur switched off in the back office, photos are kept as tak
     .locator('input[type=file]:not([capture])')
     .setInputFiles({ name: 'robot.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg) });
   await expect(page.getByText('Face blur is off: faces are kept')).toBeVisible();
-  await page.getByRole('button', { name: 'Hand in' }).click();
+  await (await inMore(page, 'Hand in')).click();
   await expect.poll(() => uploads.length, { timeout: 15_000 }).toBe(1);
   expect(JSON.parse(uploads[0]?.meta ?? '{}')).toMatchObject({ meta: { face_check: 'off' } });
   expect(models).toEqual([]); // the face check was never downloaded

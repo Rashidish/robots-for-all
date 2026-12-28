@@ -3,7 +3,7 @@
 // hand_in_task against the allocation; once handed in and past the due date, Hand in is gone.
 // /db/ and /files/ are faked.
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, inMore } from './fixtures';
 
 const LEARNER = '33333333-3333-4333-8333-333333333333';
 const ALLOC = '0b7f0d3c-5d1e-4c55-9a43-6f1c2c0a9e10';
@@ -88,7 +88,7 @@ test('a learner hands in a school task from their page', async ({ page }) => {
   await expect(page.getByText('Choose a photo')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Your program' })).toHaveCount(0);
   await page.getByLabel('What did you make?').fill('A rhino that nods.');
-  await page.getByRole('button', { name: 'Hand in' }).click();
+  await (await inMore(page, 'Hand in')).click();
   await expect(page.getByText('Handed in.')).toBeVisible();
   const sent = calls.find((c) => c.url.endsWith('/hand_in_task'));
   expect(sent?.body).toMatchObject({
@@ -115,5 +115,5 @@ test('after the due date a handed-in task can’t be handed in again', async ({ 
   await page.goto(`/school-task/#a=${ALLOC}`);
   await expect(page.getByText('Handed in on time')).toBeVisible();
   await expect(page.getByText(/The due date has passed. Ask your teacher/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Hand in' })).toHaveCount(0);
+  await expect(await inMore(page, 'Hand in')).toHaveCount(0);
 });

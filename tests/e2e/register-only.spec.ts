@@ -4,7 +4,7 @@
 // Nothing is faked: signed out, none of these pages asks the database anything.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, inMore } from './fixtures';
 
 async function asksToRegister(page: Page, reason: string, learnerHref: string) {
   const ways = page.getByTestId('register-ways');
@@ -39,7 +39,7 @@ test('signed out, The Build shelf and an issue ask to register', async ({ page }
 
 test('signed out, Build together asks to register', async ({ page }) => {
   await page.goto('/code/');
-  await page.getByRole('button', { name: 'Build together' }).click();
+  await (await inMore(page, 'Build together')).click();
   const panel = page.getByRole('region', { name: 'Build together' });
   await expect(panel.getByTestId('register-ways')).toBeVisible();
   await asksToRegister(page, 'Sign in to build together.', '/class/');

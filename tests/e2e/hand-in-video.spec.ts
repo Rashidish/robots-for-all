@@ -4,7 +4,7 @@
 // with the real model and sent to /files/video with its details. /db/ and /files/ are faked.
 // Real phones and real faces are checked by people (test plan B359).
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, inMore } from './fixtures';
 
 const LEARNER = '22222222-2222-4222-8222-222222222222';
 const TOKEN = 'learner.token.sig';
@@ -135,7 +135,7 @@ test('a learner records a short silent clip, checked for faces, and hands it in'
     .setInputFiles({ name: 'robot.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo) });
   await expect(page.getByText('No faces found')).toBeVisible({ timeout: 30_000 });
 
-  await page.getByRole('button', { name: 'Hand in' }).click();
+  await (await inMore(page, 'Hand in')).click();
   await expect.poll(() => clips.length, { timeout: 15_000 }).toBe(1);
   const [clip] = clips;
   const header = JSON.parse(clip?.header ?? '{}') as Record<string, unknown>;

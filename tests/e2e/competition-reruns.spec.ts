@@ -3,7 +3,7 @@
 // is removed with a reason; then the results can be confirmed. A learner sees only "We are
 // checking this run". The /db/ proxy is faked; the database checks every rule (packages/db
 // competition-reruns tests).
-import { expect, test } from './fixtures';
+import { expect, test, sim } from './fixtures';
 
 const COMP = '33333333-3333-4333-8333-333333333333';
 const ORG = '55555555-5555-4555-8555-555555555555';
@@ -195,12 +195,12 @@ test('a learner sees that a run is being checked, never why', async ({ page }) =
   });
   await page.goto('/lessons/p2-robot-01/');
   await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await (await sim(page)).getByRole('button', { name: 'Run' }).click();
   await expect(
     page.frameLocator('iframe[title="On-screen micro:bit"]').locator('#ButtonA')
   ).toBeAttached({ timeout: 15_000 });
   await page.waitForTimeout(1500);
-  await page.locator('.simulator').getByRole('button', { name: 'Stop' }).click();
+  await (await sim(page)).getByRole('button', { name: 'Stop' }).click();
   const panel = page.getByRole('region', { name: 'Enter a competition' });
   await expect(panel.getByText('We are checking this run.')).toBeVisible({ timeout: 15_000 });
   await expect(panel.getByText(/mismatch|robot calls/)).toHaveCount(0);

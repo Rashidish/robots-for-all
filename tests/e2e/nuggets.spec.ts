@@ -3,7 +3,7 @@
 // Nugget opened in the code editor with its three goals, and the pages working with no signal.
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, waitForServiceWorker } from './fixtures';
+import { expect, test, waitForServiceWorker, inMore, sim, inWorld } from './fixtures';
 
 const NUGGET = '/nuggets/fix-the-turn/';
 
@@ -72,7 +72,7 @@ test('Start opens the code editor with the Nugget’s three goals and its maps',
   await page.goto(NUGGET);
   await page.getByTestId('nugget-start').click();
   await expect(page).toHaveURL(/\/code\//);
-  const panel = page.getByTestId('nugget-panel');
+  const panel = await inWorld(page, 'nugget-panel');
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('heading', { name: 'Nugget: three goals' })).toBeVisible();
   await expect(panel.locator('[data-goal]')).toHaveCount(3);
@@ -125,7 +125,7 @@ test('the night patrol (Grades 7–9): fifteen levels in typed Python, blocks on
   // Start opens the editor in typed Python, with the broken patrol already typed in.
   await page.getByTestId('nugget-start').click();
   await expect(page).toHaveURL(/world=night-patrol&/);
-  await expect(page.getByTestId('nugget-panel')).toBeVisible();
+  await expect(await inWorld(page, 'nugget-panel')).toBeVisible();
   const code = page.getByLabel('Your MicroPython program');
   await expect(code).toBeVisible();
   await expect(code).toHaveValue(/for corner in range\(3\):/);
@@ -141,7 +141,7 @@ test('Bona’s tip in the Nugget panel: the editor’s plain words, with the lin
   page.on('dialog', (dialog) => void dialog.accept());
   await page.goto(NUGGET);
   await page.getByTestId('nugget-start').click();
-  const panel = page.getByTestId('nugget-panel');
+  const panel = await inWorld(page, 'nugget-panel');
   await expect(panel).toBeVisible();
   await expect(panel.getByTestId('nugget-bona')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Python' }).click();
@@ -157,7 +157,7 @@ test('Bona’s tip in the Nugget panel: the editor’s plain words, with the lin
   await expect(panel.getByTestId('nugget-bona')).toHaveCount(0);
   // An error the run stops on, from the on-screen micro:bit, becomes Bona's tip too.
   await code.fill(['from microbit import *', 'x = 0', 'print(10 / x)', ''].join('\n'));
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await (await sim(page)).getByRole('button', { name: 'Run' }).click();
   await expect(panel.getByTestId('nugget-bona')).toContainText('Line 3:', { timeout: 15_000 });
 });
 
@@ -165,7 +165,7 @@ test('an adults’ Nugget shows done ticks, not stars (NG-3)', async ({ page }) 
   await page.goto('/nuggets/twisty-line/');
   await expect(page.locator('[data-stars]')).toHaveCount(0);
   await page.getByTestId('nugget-start').click();
-  await expect(page.getByTestId('nugget-panel')).toBeVisible();
+  await expect(await inWorld(page, 'nugget-panel')).toBeVisible();
   await expect(page.getByTestId('nugget-stars')).toHaveCount(0);
 });
 
@@ -280,7 +280,7 @@ test('the reserve (Grades 5–6): fifteen levels with sensors, fix-it levels tha
   // Start opens the editor with the broken tracker already in it, in the level's world.
   await page.getByTestId('nugget-start').click();
   await expect(page).toHaveURL(/world=reserve-tracker&/);
-  await expect(page.getByTestId('nugget-panel')).toBeVisible();
+  await expect(await inWorld(page, 'nugget-panel')).toBeVisible();
 });
 
 test('this week’s Nugget: one level for everyone this week, shown on the list (NG-16)', async ({
@@ -306,7 +306,7 @@ test('timed mode: the clock stops when the program works and the best time stays
   page.on('dialog', (dialog) => void dialog.accept());
   await page.goto('/nuggets/night-to-the-fence/');
   await page.getByTestId('nugget-start').click();
-  const panel = page.getByTestId('nugget-panel');
+  const panel = await inWorld(page, 'nugget-panel');
   const clock = panel.getByTestId('nugget-clock');
   await expect(clock).toBeVisible();
   await expect(clock.getByTestId('nugget-clock-best')).toHaveCount(0);
@@ -327,7 +327,7 @@ test('timed mode: the clock stops when the program works and the best time stays
         ''
       ].join('\n')
     );
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await (await sim(page)).getByRole('button', { name: 'Run' }).click();
   await expect(clock.getByRole('status')).toContainText('Your time:', { timeout: 30_000 });
   await expect(clock.getByTestId('nugget-clock-best')).toContainText('Your best:');
   // Back again later: the best time is still on this phone.
@@ -352,7 +352,7 @@ test('a team level: for two, a driver and a navigator, started in Build together
   await fits(page);
   await team.click();
   // The editor opens with the level's three goals and the Build together panel.
-  await expect(page.getByTestId('nugget-panel')).toBeVisible();
+  await expect(await inWorld(page, 'nugget-panel')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Build together' })).toBeVisible();
   // A level not marked for two has only the one start.
   await page.goto('/nuggets/fix-the-turn/');
@@ -462,13 +462,13 @@ test('the pathfinding level: the map is given in the program and the search find
   const code = page.getByLabel('Your MicroPython program');
   await expect(code).toHaveValue(/^MAZE = \[\]$/m);
   // The maze opens at its own number and size.
-  await expect(page.locator('.simulator').getByLabel('Maze number')).toHaveValue('7');
+  await expect((await sim(page)).getByLabel('Maze number')).toHaveValue('7');
   // No sideways scroll at 360 px (the Nugget page above had the full check).
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
   await code.fill(FIND_THE_WAY);
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await (await sim(page)).getByRole('button', { name: 'Run' }).click();
   await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
   // What the learner typed is kept as typed: the map isn't written into their program.
   await expect(code).toHaveValue(/^MAZE = \[\]$/m);
@@ -493,7 +493,7 @@ test('a sorting level: the posts are given in the program and sorting them gets 
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
   await code.fill(SORT_POSTS);
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await (await sim(page)).getByRole('button', { name: 'Run' }).click();
   await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
   await expect(code).toHaveValue(/^POSTS = \[\]$/m);
 
@@ -504,7 +504,7 @@ test('a sorting level: the posts are given in the program and sorting them gets 
   await page.getByLabel('Board').selectOption({ label: 'ESP32 development board' });
   const [file] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Download main.py' }).click()
+    (await inMore(page, 'Download main.py')).click()
   ]);
   const sent = readFileSync(await file.path(), 'utf8');
   expect(sent).toMatch(/^POSTS = \[\d+, \d+, \d+, \d+\]$/m);
@@ -539,7 +539,7 @@ test('the AI Lab level: Mpho learns torch and moonlight from examples in the sim
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
   await code.fill(TORCH_OR_MOONLIGHT);
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await (await sim(page)).getByRole('button', { name: 'Run' }).click();
   await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
   // The other two nights (darker, brighter) are checked on the firmware (firmware.test.ts).
 });

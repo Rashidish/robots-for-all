@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, test, type Page, openMore } from './fixtures';
 
 // AI Lab on a 360 px phone (docs/specs/ai-lab.md AI-1, AI-8, AI-15): the tab links the drawing
 // trainer; a learner teaches it circles and zig-zags, trains it on the phone and draws a new
@@ -79,7 +79,7 @@ test('a learner teaches the AI two shapes and tests it', async ({ page }) => {
   // Use it in code (AI-4): the editor opens a new program with the model and its own blocks.
   await trainer.getByRole('button', { name: 'Use it in code' }).click();
   await expect(page).toHaveURL(/\/code\/$/);
-  await expect(page.locator('.blocklyToolboxCategoryLabel', { hasText: /^AI$/ })).toBeVisible();
+  await expect(page.locator('.drawer-bar .chip .rfaLabel', { hasText: /^AI$/ })).toBeVisible();
   await expect(
     page.locator('.blocklyWorkspace .blocklyText', { hasText: 'when the AI sees' })
   ).toHaveCount(2);
@@ -87,9 +87,9 @@ test('a learner teaches the AI two shapes and tests it', async ({ page }) => {
     page.locator('.blocklyWorkspace .blocklyText', { hasText: 'zig-zag' })
   ).toBeVisible();
   // A drawing AI needs the phone to see; the editor says so.
-  await expect(page.getByTestId('ai-phone-only')).toBeVisible();
+  await expect((await openMore(page)).getByTestId('ai-phone-only')).toBeVisible();
   // The model is kept with the program on this phone.
   await page.reload();
-  await expect(page.locator('.blocklyToolboxCategoryLabel', { hasText: /^AI$/ })).toBeVisible();
+  await expect(page.locator('.drawer-bar .chip .rfaLabel', { hasText: /^AI$/ })).toBeVisible();
   expect(sent).toEqual([]);
 });

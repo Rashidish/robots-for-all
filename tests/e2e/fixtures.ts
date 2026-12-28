@@ -96,3 +96,50 @@ export async function waitForServiceWorker(page: import('@playwright/test').Page
     .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
     .toBe(true);
 }
+
+/**
+ * The code editor's More sheet (code editor redesign CE-9): My programs, Download, the second
+ * micro:bit, the toggles and the board notes live there. Opens it if it's closed (closing the
+ * robot world first) and returns it.
+ */
+export async function openMore(page: import('@playwright/test').Page) {
+  const sheet = page.locator('dialog.more-sheet');
+  if (await sheet.evaluate((d: HTMLDialogElement) => d.open)) return sheet;
+  await page.evaluate(() =>
+    document.querySelector<HTMLDialogElement>('dialog.robot-sheet')?.close()
+  );
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+
+/** A button that is in the code editor's More sheet: opens the sheet first on the editor's page. */
+export async function inMore(page: import('@playwright/test').Page, name: string | RegExp) {
+  if (await page.locator('dialog.more-sheet').count()) await openMore(page);
+  return page.getByRole('button', { name });
+}
+
+/**
+ * The code editor's robot world (CE-8): the simulator loads and slides up the first time it opens.
+ * Opens it from More without running, if it's closed.
+ */
+export async function openRobotWorld(page: import('@playwright/test').Page) {
+  const sheet = page.locator('dialog.robot-sheet');
+  if (await sheet.evaluate((d: HTMLDialogElement) => d.open)) return sheet;
+  await openMore(page);
+  await page.getByRole('button', { name: 'Robot world', exact: true }).click();
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+
+/** The on-screen simulator in the code editor: opens the robot world first (CE-8, CE-13). */
+export async function sim(page: import('@playwright/test').Page) {
+  if (await page.locator('dialog.robot-sheet').count()) await openRobotWorld(page);
+  return page.locator('.simulator');
+}
+
+/** Something in the code editor's robot world (the Nugget panel, the lesson's checks). */
+export async function inWorld(page: import('@playwright/test').Page, testId: string) {
+  if (await page.locator('dialog.robot-sheet').count()) await openRobotWorld(page);
+  return page.getByTestId(testId);
+}

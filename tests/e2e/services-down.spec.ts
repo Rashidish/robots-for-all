@@ -2,7 +2,7 @@
 // any one of our services down, a lesson, the code editor with the on-screen micro:bit, and
 // recording an answer sheet still work. Each service answers 503 in turn.
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, sim } from './fixtures';
 
 const SERVICES = [
   'db',
@@ -79,7 +79,7 @@ test.describe('one service down (RS-7)', () => {
       await page.goto('/lessons/p2-robot-01/');
       await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
       await expect(page.locator('.blocklySvg').first()).toBeVisible();
-      await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+      await (await sim(page)).getByRole('button', { name: 'Run' }).click();
       await expect(simulator(page).locator('#ButtonA')).toBeAttached({ timeout: 15_000 });
 
       // Recording an answer sheet: sent, or kept on the phone while the database is down.

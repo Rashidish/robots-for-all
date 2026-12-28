@@ -1,5 +1,6 @@
 // AI Lab movement trainer (AI-7): the phone's own motion sensor, faked here with motion events.
 import { expect, test, type Page } from '@playwright/test';
+import { openMore } from './fixtures';
 
 /** Sends motion events like a phone does (about 60 a second): lying still, or shaking. */
 async function fakeSensor(page: Page) {
@@ -80,8 +81,8 @@ test('a learner teaches the AI two moves with the phone and uses it in code', as
   // A movement AI runs on the micro:bit too: no note that it needs the phone.
   await trainer.getByRole('button', { name: 'Use it in code' }).click();
   await expect(page).toHaveURL(/\/code\/$/);
-  await expect(page.locator('.blocklyToolboxCategoryLabel', { hasText: /^AI$/ })).toBeVisible();
-  await expect(page.getByTestId('ai-phone-only')).toHaveCount(0);
+  await expect(page.locator('.drawer-bar .chip .rfaLabel', { hasText: /^AI$/ })).toBeVisible();
+  await expect((await openMore(page)).getByTestId('ai-phone-only')).toHaveCount(0);
 });
 
 test('without a motion sensor, the trainer says so', async ({ page }) => {

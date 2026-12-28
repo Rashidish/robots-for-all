@@ -67,7 +67,7 @@
   import { senderProgram, takeForCode, starterProgram } from '../ai/to-code';
   import { DEFAULT_PROFILE, modulesFor } from '../code/robot';
   import type { ControllerProfile } from '../lab/controllers';
-  import Simulator from './Simulator.svelte';
+  import type Simulator from './Simulator.svelte';
   import BoardSetup from './BoardSetup.svelte';
   import { delivers } from '../code/radio';
   import { CHANNEL, joinTabs } from '../code/radio-tabs';
@@ -196,7 +196,7 @@
   }
   function tryNuggetMap(id: string) {
     shownWorld = id;
-    sim?.showWorld(id);
+    showWorldSoon(id);
   }
   const checkLabel = (c: LessonCheck) =>
     c.check === 'number'
@@ -211,6 +211,204 @@
    * program loads, so a link that opens a robot world finds it.
    */
   let simReady = $state(false);
+  /** The simulator's component, loaded on the first Run or when the robot world first opens (CE-13). */
+  let SimulatorView = $state<typeof import('./Simulator.svelte').default | null>(null);
+  let simLoading: Promise<void> | null = null;
+  /** A robot world a link or a Nugget asked for before the simulator was loaded. */
+  let pendingWorld: string | null = null;
+  function loadSim(): Promise<void> {
+    simLoading ??= import('./Simulator.svelte').then(async (mod) => {
+      SimulatorView = mod.default;
+      simReady = true;
+      await tick();
+      if (pendingWorld) sim?.showWorld(pendingWorld);
+      pendingWorld = null;
+    });
+    return simLoading;
+  }
+  /** Shows a robot world now, or once the simulator has loaded. */
+  function showWorldSoon(id: string) {
+    if (sim) sim.showWorld(id);
+    else pendingWorld = id;
+  }
+
+  // Code editor redesign (spec docs/specs/code-editor-redesign.md, CE-R1): the robot world and
+  // More open as bottom sheets; the block categories sit in a drawer bar under the workspace.
+  let sheet = $state<'robot' | 'more' | null>(null);
+  let robotSheet: HTMLDialogElement | undefined = $state();
+  let moreSheet: HTMLDialogElement | undefined = $state();
+  /** The last run, for the robot world's title: null before a run, then running, ok or a problem. */
+  let runState = $state<'running' | 'ok' | 'problem' | null>(null);
+  let canUndo = $state(false);
+  let canRedo = $state(false);
+  interface Chip {
+    key: string;
+    id: string;
+    name: string;
+    colour: string;
+  }
+  /** The toolbox's categories as chips (CE-6), in today's colours. */
+  let chips = $state<Chip[]>([]);
+  /** The chip whose blocks are open in the drawer, 'all' for Show all, or null. */
+  let drawer = $state<string | null>(null);
+
+  function openSheet(which: 'robot' | 'more') {
+    const el = which === 'robot' ? robotSheet : moreSheet;
+    const other = which === 'robot' ? moreSheet : robotSheet;
+    if (other?.open) other.close();
+    // The robot world doesn't dim the page: the top of the program stays in view and in reach
+    // (CE-8). More is modal: it keeps the focus until it closes.
+    if (el && !el.open) {
+      if (which === 'robot') el.show();
+      else el.showModal();
+    }
+    sheet = which;
+    if (which === 'robot')
+      void tick().then(() => el?.querySelector<HTMLElement>('.to-blocks')?.focus());
+  }
+  function closeSheet() {
+    robotSheet?.close();
+    moreSheet?.close();
+    sheet = null;
+  }
+  async function openRobot() {
+    await loadSim();
+    openSheet('robot');
+  }
+  /** The gold Run (CE-5): loads the simulator the first time, opens the robot world and runs. */
+  async function runNow() {
+    closeDrawer();
+    await loadSim();
+    openSheet('robot');
+    await tick();
+    sim?.run();
+  }
+  /** Sends the program to the board, or downloads it where this browser can't send. */
+  function sendNow() {
+    if (serialBoard && (hasSerial || hasUsb) && featureOn('send_to_microbit')) void sendSerial();
+    else if (!serialBoard && hasUsb && featureOn('send_to_microbit')) void send();
+    else void download();
+  }
+  function goBack(event: MouseEvent) {
+    if (history.length < 2) return;
+    event.preventDefault();
+    history.back();
+  }
+  /** Ctrl+Enter (or Cmd+Enter) runs, from anywhere in the editor (CE-13). */
+  function onEditorKey(event: KeyboardEvent) {
+    if (event.key === 'Escape' && sheet === 'robot') closeSheet();
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      void runNow();
+    }
+  }
+  /** A tap on the dimmed background closes the sheet. */
+  function onSheetClick(event: MouseEvent) {
+    if (event.target === event.currentTarget) closeSheet();
+  }
+  /** A swipe down on a sheet's handle or title closes it. */
+  function swipeToClose(node: HTMLElement) {
+    let from: number | null = null;
+    const down = (e: PointerEvent) => (from = e.clientY);
+    const up = (e: PointerEvent) => {
+      if (from !== null && e.clientY - from > 60) closeSheet();
+      from = null;
+    };
+    node.addEventListener('pointerdown', down);
+    node.addEventListener('pointerup', up);
+    return {
+      destroy() {
+        node.removeEventListener('pointerdown', down);
+        node.removeEventListener('pointerup', up);
+      }
+    };
+  }
+  /** Paints a chip's colour square from the toolbox's colour (the page's CSP has no inline styles). */
+  function paint(node: HTMLElement, colour: string) {
+    node.style.backgroundColor = colour;
+    return { update: (c: string) => (node.style.backgroundColor = c) };
+  }
+  /** Puts the page's own help (intro, Nuggets link, video guide) into the More sheet's Help. */
+  function adopt(node: HTMLElement) {
+    const extra = document.getElementById('code-help-extra');
+    if (extra) {
+      node.append(extra);
+      extra.hidden = false;
+    }
+  }
+  function moreThen(action: () => void) {
+    closeSheet();
+    action();
+  }
+  function openHelp() {
+    closeSheet();
+    editorRoot?.querySelector<HTMLButtonElement>('.guide-row button')?.click();
+  }
+  function renameNow() {
+    closeSheet();
+    const input = editorRoot?.querySelector<HTMLInputElement>('#program-name');
+    input?.focus();
+    input?.select();
+  }
+  async function showSensors() {
+    await openRobot();
+    await tick();
+    robotSheet?.querySelector('.gestures')?.scrollIntoView({ block: 'start' });
+  }
+  async function testSoundNow() {
+    await openRobot();
+    await tick();
+    sim?.testSound();
+  }
+
+  /** The toolbox's categories (and Advanced's own), read after it's built. */
+  function readChips() {
+    const box = workspace?.getToolbox() as Blockly.Toolbox | null;
+    chips = (box?.getToolboxItems() ?? []).flatMap((item) => {
+      if (!(item instanceof Blockly.ToolboxCategory) || !item.isSelectable()) return [];
+      const contents = item.getContents();
+      if (Array.isArray(contents) && contents.length === 0) return [];
+      const row = item.getDiv()?.querySelector('[class*="rfaCategory-"]')?.className ?? '';
+      const id = /rfaCategory-([a-z]+)/.exec(row)?.[1] ?? item.getId();
+      return [{ key: item.getId(), id, name: item.getName(), colour: item.getColour() }];
+    });
+  }
+  /** Opens a category's blocks in the drawer, or closes it if it's open (CE-6). */
+  function openChip(chip: Chip) {
+    const box = workspace?.getToolbox() as Blockly.Toolbox | null;
+    if (!box) return;
+    if (drawer === chip.key) {
+      closeDrawer();
+      return;
+    }
+    const item = box.getToolboxItemById(chip.key) as Blockly.ISelectableToolboxItem | null;
+    box.setSelectedItem(item);
+    drawer = chip.key;
+  }
+  function showAll() {
+    const box = workspace?.getToolbox() as Blockly.Toolbox | null;
+    box?.clearSelection();
+    box
+      ?.getFlyout()
+      ?.show(
+        searchable().map((s) => s.item) as unknown as Blockly.utils.toolbox.FlyoutItemInfoArray
+      );
+    drawer = 'all';
+  }
+  function closeDrawer() {
+    const box = workspace?.getToolbox() as Blockly.Toolbox | null;
+    box?.clearSelection();
+    box?.getFlyout()?.hide();
+    drawer = null;
+  }
+  const drawerTitle = $derived(
+    drawer === 'all'
+      ? t('code_drawer_all')
+      : t('code_drawer_title').replace('{n}', chips.find((c) => c.key === drawer)?.name ?? '')
+  );
+  function undo(redo: boolean) {
+    workspace?.undo(redo);
+  }
 
   // Two micro:bits (sim-radio spec SR-1 to SR-7): each has its own program. The workspace shows
   // the one being edited; the other is kept as its blocks (and typed Python, if any).
@@ -671,6 +869,7 @@
       toolbox(extensions, showAi) as unknown as Blockly.utils.toolbox.ToolboxDefinition
     );
     toolboxBuilt = key;
+    readChips();
   }
 
   function load(saved: SavedProgram | undefined, fallback: Program = NEW_PROGRAM) {
@@ -871,6 +1070,8 @@
         sounds: false,
         comments: false,
         trashcan: true,
+        // The dotted grey workspace of the redesign (CE-4): a dot every 20 px, no snapping.
+        grid: { spacing: 20, length: 1, colour: '#d5dddf', snap: false }, // real colour
         zoom: { controls: true, startScale: 0.75 },
         move: { scrollbars: true, drag: true, wheel: false }
       })
@@ -930,9 +1131,6 @@
     extensions = usedExtensions(first);
     buildToolbox();
     await pause();
-    simReady = true;
-    await tick();
-    await pause();
     load(first);
     if (!store.current) save();
     // A room QR code (BT-2) opens the editor with ?room=…: join it, then tidy the address. The
@@ -964,6 +1162,15 @@
         (event as Blockly.Events.Click).targetType === 'block'
       )
         sayBlock(ws, (event as Blockly.Events.Click).blockId);
+      if (event.type === Blockly.Events.TOOLBOX_ITEM_SELECT) {
+        const picked = (event as Blockly.Events.ToolboxItemSelect).newItem;
+        // The event names the category (its name, or its id): the chip is found by either.
+        if (picked)
+          drawer = chips.find((c) => c.key === picked || c.name === picked)?.key ?? picked;
+        else if (drawer !== 'all') drawer = null;
+      }
+      canUndo = ws.getUndoStack().length > 0;
+      canRedo = ws.getRedoStack().length > 0;
       if (event.isUiEvent) return;
       refresh();
       scheduleLiveShare();
@@ -1060,6 +1267,8 @@
   }
 
   async function download() {
+    // A maze or posts on screen are written into the program (NG-14): they need the simulator.
+    if (nugget?.givenMap || nugget?.givenPosts) await loadSim();
     if (serialBoard) {
       // A Pico or ESP32 runs main.py as it is; Thonny or any file copy puts it on the board.
       downloadText(givenIn(typed), 'main.py', 'text/x-python');
@@ -1383,7 +1592,7 @@
     if (mission?.[1]) {
       const id = mission[1];
       history.replaceState(null, '', window.location.pathname);
-      void tick().then(() => sim?.showWorld(id));
+      showWorldSoon(id);
       return;
     }
     const match =
@@ -1394,7 +1603,7 @@
     // A lesson with a robot world opens it in the Robot view (M4 spec FR-8).
     if (match[2]) {
       shownWorld = match[2];
-      void tick().then(() => sim?.showWorld(match[2] ?? ''));
+      showWorldSoon(match[2]);
     }
     // A lesson whose motor turns a Try it machine (TI-16): the machine shows beside the micro:bit.
     if (match[6]) void loadMachine(match[6]);
@@ -1417,6 +1626,9 @@
       const found = nuggetsOn && match[7] && match[2] ? readNuggetParam(match[7], match[2]) : null;
       if (found && checks.length > 0) {
         nugget = found;
+        // Its maze or posts are written into the program sent to a board (NG-14): the simulator
+        // that shows them loads now, so Send needs no wait (a wait loses the tap USB needs).
+        if (found.givenMap || found.givenPosts) void loadSim();
         nuggetResult = readResults(storage() ?? null)[found.id] ?? {
           tries: 0,
           works: false,
@@ -1463,48 +1675,140 @@
   }
 </script>
 
+<svelte:window onkeydown={onEditorKey} />
+
 <div class="editor light-only" bind:this={editorRoot}>
-  <div class="tabs">
-    <label class="search" hidden={tab !== 'blocks'} data-guide="code-search">
-      <span class="visually-hidden">{t('code_search')}</span>
-      <input
-        type="search"
-        placeholder={`${t('code_search')}…`}
-        bind:value={search}
-        oninput={onSearch}
-      />
-    </label>
-    <div class="tablist" role="tablist" aria-label={t('code_title')} data-guide="code-tabs">
-      <button
-        type="button"
-        role="tab"
-        id="tab-blocks"
-        hidden={stage >= 3}
-        aria-selected={tab === 'blocks'}
-        aria-controls="panel-blocks"
-        onclick={() => showTab('blocks')}
-      >
-        {t('code_tab_blocks')}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="tab-python"
-        aria-selected={tab === 'python'}
-        aria-controls="panel-python"
-        onclick={() => showTab('python')}
-      >
-        {t('code_tab_python')}
-      </button>
+  <!-- The toolbar (CE-2): back, the program's name (tap to rename), send, and More. -->
+  <header class="toolbar">
+    <a class="tb-button" href={`${langPrefix}/`} onclick={goBack} aria-label={t('code_back')}>
+      <span aria-hidden="true">←</span>
+    </a>
+    <div class="tb-name" data-guide="code-name">
+      <label>
+        <span class="visually-hidden">{t('code_program_name')}</span>
+        <input
+          id="program-name"
+          type="text"
+          bind:value={name}
+          oninput={rename}
+          maxlength="60"
+          autocomplete="off"
+        />
+      </label>
+      <span class="tb-saved"><span aria-hidden="true">✓</span> {t('code_saved_phone')}</span>
     </div>
-    <!-- Junior (Grades R–2) is its own page, so this is a link, not a tab (ADR-0019). -->
-    <a class="junior-link" href={juniorHref}>{t('code_tab_junior')}</a>
-    {#if stage}
-      <p class="stage-note">{t(`code_stage_${STAGE_NAMES[stage]}`)}</p>
+    {#if serialBoard && (hasSerial || hasUsb) && featureOn('send_to_microbit')}
+      <button
+        type="button"
+        class="tb-button tb-send"
+        onclick={sendNow}
+        aria-label={t('code_send_board').replace('{n}', boardName)}
+        data-guide="code-actions"
+      >
+        {t('code_send_short')}
+      </button>
+    {:else if !serialBoard && hasUsb && featureOn('send_to_microbit')}
+      <button
+        type="button"
+        class="tb-button tb-send"
+        onclick={sendNow}
+        aria-label={t('code_send')}
+        data-guide="code-actions"
+      >
+        {t('code_send_short')}
+      </button>
     {/if}
-  </div>
+    <button
+      type="button"
+      class="tb-button tb-more"
+      aria-haspopup="dialog"
+      aria-label={t('code_more')}
+      onclick={() => openSheet('more')}
+      data-guide="code-programs"
+    >
+      <span aria-hidden="true">⋯</span>
+    </button>
+  </header>
+
+  {#if together}
+    {@const Panel = together}
+    <div class="together-strip">
+      <Panel
+        {labels}
+        workspace={() => workspace}
+        newCopy={() => newProgram(NEW_PROGRAM, t('rooms_copy_name'))}
+        run={() => void loadSim().then(() => sim?.flash(true))}
+        changed={() => {
+          refresh();
+          scheduleSave();
+          scheduleSimulator();
+        }}
+        qr={roomQr}
+        onclose={() => (together = null)}
+      />
+    </div>
+  {/if}
 
   <div class={['main', stage === 1 && 'side']}>
+    <!-- The Blocks | Python switch (CE-4), top right of the workspace. -->
+    <div class="top-right">
+      {#if GuideHelp && codeHelp && codeHelp.howTo.length}
+        <div class="guide-row">
+          <GuideHelp
+            tool="code"
+            guides={codeHelp.howTo}
+            words={codeHelp.howToWords}
+            tour={false}
+            counts={codeHelp.counts}
+            scope={editorRoot}
+            voice={codeHelp.voice}
+          />
+        </div>
+      {/if}
+      <div class="tablist" role="tablist" aria-label={t('code_title')} data-guide="code-tabs">
+        <button
+          type="button"
+          role="tab"
+          id="tab-blocks"
+          hidden={stage >= 3}
+          aria-selected={tab === 'blocks'}
+          aria-controls="panel-blocks"
+          onclick={() => showTab('blocks')}
+        >
+          {t('code_tab_blocks')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-python"
+          aria-selected={tab === 'python'}
+          aria-controls="panel-python"
+          onclick={() => showTab('python')}
+        >
+          {t('code_tab_python')}
+        </button>
+      </div>
+    </div>
+    <div class="top-left">
+      {#if two}
+        <div class="boards" role="group" aria-label={t('code_microbits')}>
+          {#each [1, 2] as const as n (n)}
+            <button
+              type="button"
+              class="board-tab"
+              aria-pressed={active === n}
+              onclick={() => switchTo(n)}
+            >
+              {t('code_microbit_n').replace('{n}', String(n))}
+            </button>
+          {/each}
+        </div>
+      {/if}
+    </div>
+    {#if progress !== null}
+      <progress max="100" value={progress} aria-label={t('code_progress')}>{progress}%</progress>
+    {/if}
+    <p class="status" role="status">{status}{progress !== null ? ` ${progress}%` : ''}</p>
     <div
       id="panel-blocks"
       class="workspace"
@@ -1662,42 +1966,118 @@
         </div>
       {/if}
     </div>
+    <!-- Floating controls (CE-5): Undo and Redo bottom left, the gold Run bottom right. -->
+    <div class="float-left" hidden={tab !== 'blocks' || drawer !== null}>
+      <button
+        type="button"
+        class="float-button"
+        onclick={() => undo(false)}
+        disabled={!canUndo}
+        aria-label={t('code_undo')}
+      >
+        <span aria-hidden="true">↶</span>
+      </button>
+      <button
+        type="button"
+        class="float-button"
+        onclick={() => undo(true)}
+        disabled={!canRedo}
+        aria-label={t('code_redo')}
+      >
+        <span aria-hidden="true">↷</span>
+      </button>
+    </div>
+    <button
+      type="button"
+      class="run"
+      hidden={sheet === 'robot' || drawer !== null}
+      onclick={() => void runNow()}
+      onpointerdown={() => void loadSim()}
+      data-testid="run-gold"
+    >
+      <span aria-hidden="true">▶</span>
+      {t('code_run')}
+    </button>
   </div>
 
-  <div class="side">
-    <p class="running-what" aria-live="polite">
-      {mode === 'python' ? t('code_runs_python') : t('code_runs_blocks')}
-    </p>
-    {#if two}
-      <div class="boards" role="group" aria-label={t('code_microbits')}>
-        {#each [1, 2] as const as n (n)}
-          <button
-            type="button"
-            class="board-tab"
-            aria-pressed={active === n}
-            onclick={() => switchTo(n)}
-          >
-            {t('code_microbit_n').replace('{n}', String(n))}
-          </button>
-        {/each}
+  <!-- The drawer bar (CE-6): search, then a chip per block category in today's colours. -->
+  <div class="drawer-bar" hidden={tab !== 'blocks'}>
+    {#if drawer !== null}
+      <div class="drawer-head">
+        <strong>{drawerTitle}</strong>
+        {#if drawer !== 'all'}
+          <button type="button" class="plain" onclick={showAll}>{t('code_drawer_show_all')}</button>
+        {/if}
+        <button
+          type="button"
+          class="sheet-close"
+          onclick={closeDrawer}
+          aria-label={t('code_close')}
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
       </div>
     {/if}
-    {#if GuideHelp && ((codeHelp && codeHelp.howTo.length) || (simReady && simHelp && simHelp.howTo.length))}
-      <!-- The editor's Help and the simulator's in one row (guides GD-d1, GD-d2): both menus
-           open from the row's end, over the simulator, and the simulator stays where it was. -->
-      <div class="guide-row">
-        {#if codeHelp && codeHelp.howTo.length}
-          <GuideHelp
-            tool="code"
-            guides={codeHelp.howTo}
-            words={codeHelp.howToWords}
-            tour={false}
-            counts={codeHelp.counts}
-            scope={editorRoot}
-            voice={codeHelp.voice}
-          />
-        {/if}
-        {#if simReady && simHelp && simHelp.howTo.length}
+    <div class="chips" role="group" aria-label={t('code_drawer_label')}>
+      <label class="search" data-guide="code-search">
+        <span class="visually-hidden">{t('code_search')}</span>
+        <input
+          type="search"
+          placeholder={`${t('code_search')}…`}
+          bind:value={search}
+          oninput={onSearch}
+        />
+      </label>
+      {#each chips as chip (chip.key)}
+        <button
+          type="button"
+          class={['chip', `rfaCategory-${chip.id}`]}
+          aria-pressed={drawer === chip.key}
+          onclick={() => openChip(chip)}
+          data-category={chip.id}
+        >
+          <span class="chip-colour" use:paint={chip.colour} aria-hidden="true"></span>
+          <span class="rfaLabel">{chip.name}</span>
+        </button>
+      {/each}
+    </div>
+  </div>
+
+  <!-- The robot world (CE-8): slides up on Run, with the simulator and the run's result. -->
+  <dialog
+    bind:this={robotSheet}
+    class="sheet robot-sheet light-only"
+    aria-labelledby="robot-title"
+    onclose={() => (sheet = null)}
+    onclick={onSheetClick}
+  >
+    <div class="sheet-body">
+      <div class="sheet-head" use:swipeToClose>
+        <span class="sheet-handle" aria-hidden="true"></span>
+        <div class="sheet-titles">
+          <p class="kicker">{t('code_world_kicker')}</p>
+          <h2 id="robot-title">
+            {t(
+              runState === 'running'
+                ? 'code_world_running'
+                : runState === 'ok'
+                  ? 'code_world_ok'
+                  : runState === 'problem'
+                    ? 'code_world_problem'
+                    : 'code_world_ready'
+            )}
+          </h2>
+        </div>
+        <button type="button" class="secondary to-blocks" onclick={closeSheet}>
+          <span aria-hidden="true">⌄</span>
+          {t('code_world_blocks')}
+        </button>
+      </div>
+      <p class="running-what" aria-live="polite">
+        {mode === 'python' ? t('code_runs_python') : t('code_runs_blocks')}
+      </p>
+      {#if GuideHelp && simReady && simHelp && simHelp.howTo.length}
+        <div class="guide-row">
           <GuideHelp
             tool="sim"
             guides={simHelp.howTo}
@@ -1708,275 +2088,404 @@
             scope={simArea}
             voice={simHelp.voice}
           />
-        {/if}
-      </div>
-    {/if}
-    {#if simReady}
-      <div class="sim-area" bind:this={simArea}>
-        <Simulator
-          bind:this={sim}
+        </div>
+      {/if}
+      {#if SimulatorView}
+        <div class="sim-area" bind:this={simArea}>
+          <SimulatorView
+            bind:this={sim}
+            src={simulatorSrc}
+            {labels}
+            bigRun
+            files={() => filesOf(1)}
+            check={() => blocker(1)}
+            onevent={checks.length ? onCheckEvent : undefined}
+            onradio={(d) => relay(1, d)}
+            onrun={() => {
+              runState = 'running';
+              sim2?.flash(true);
+            }}
+            onstop={() => {
+              runState = null;
+              sim2?.stop();
+            }}
+            onresult={(ok) => {
+              runState = ok ? 'ok' : 'problem';
+              recordRun(ok);
+            }}
+            machine={drivenMachine}
+            onboard={liveShare ? shareBoard : undefined}
+            speak={robotSpeak}
+            onproblem={nugget ? (p) => (runProblem = p) : undefined}
+          />
+        </div>
+      {:else}
+        <div class="sim-wait" aria-hidden="true"></div>
+      {/if}
+      {#if two && SimulatorView}
+        <p class="second-title">{t('code_microbit_n').replace('{n}', '2')}</p>
+        <SimulatorView
+          bind:this={sim2}
           src={simulatorSrc}
           {labels}
-          files={() => filesOf(1)}
-          check={() => blocker(1)}
-          onevent={checks.length ? onCheckEvent : undefined}
-          onradio={(d) => relay(1, d)}
-          onrun={() => sim2?.flash(true)}
-          onstop={() => sim2?.stop()}
-          onresult={recordRun}
-          machine={drivenMachine}
-          onboard={liveShare ? shareBoard : undefined}
+          second
+          files={() => filesOf(2)}
+          check={() => blocker(2)}
+          onradio={(d) => relay(2, d)}
+          onrun={() => sim?.flash(true)}
+          onstop={() => sim?.stop()}
           speak={robotSpeak}
-          onproblem={nugget ? (p) => (runProblem = p) : undefined}
         />
+      {/if}
+      <div class="sheet-actions">
+        <button type="button" class="secondary" onclick={sendNow}>
+          {t('code_on_microbit')}
+        </button>
       </div>
-    {:else}
-      <div class="sim-wait" aria-hidden="true"></div>
-    {/if}
-    {#if checks.length}
-      <section class="lesson-checks" aria-labelledby="lesson-checks-title">
-        <h2 id="lesson-checks-title">{t('code_checks_title')}</h2>
-        <ul>
-          {#each checks as c (checkKey(c))}
-            {@const done = ticked.includes(checkKey(c))}
-            <li data-done={done}>
-              <span aria-hidden="true">{done ? '✓' : '○'}</span>
-              <span>{checkLabel(c)}</span>
-              <span class="visually-hidden">
-                {t(done ? 'code_check_passed' : 'code_check_not_yet')}
-              </span>
-            </li>
-          {/each}
-        </ul>
-        <p role="status">{allTicked ? t('code_checks_all') : ''}</p>
-      </section>
-    {/if}
-    {#if nugget && nuggetResult && nuggetGoals}
-      {@const goals = [
-        { id: 'works', done: nuggetGoals.works, words: t('code_nugget_works') },
-        {
-          id: 'short',
-          done: nuggetGoals.short,
-          words: t('code_nugget_short').replace('{n}', String(nugget.short))
-        },
-        { id: 'every', done: nuggetGoals.everyMap, words: t('code_nugget_every_map') }
-      ]}
-      <section class="lesson-checks" aria-labelledby="nugget-title" data-testid="nugget-panel">
-        <h2 id="nugget-title">{t('code_nugget_title')}</h2>
-        {#if !nugget.ticks}
-          {@const n = starsOf(nuggetResult, nugget)}
-          <p class="nugget-stars" data-testid="nugget-stars" data-count={n}>
-            <span aria-hidden="true">{'★'.repeat(n)}{'☆'.repeat(3 - n)}</span>
-            {t('code_nugget_stars').replace('{n}', String(n))}
-          </p>
-        {/if}
-        <ul>
-          {#each goals as g (g.id)}
-            <li data-done={g.done} data-goal={g.id}>
-              <span aria-hidden="true">{g.done ? '✓' : '○'}</span>
-              <span>{g.words}</span>
-              <span class="visually-hidden">
-                {t(g.done ? 'code_nugget_done' : 'code_nugget_not_yet')}
-              </span>
-            </li>
-          {/each}
-        </ul>
-        {#if bonaTip}
-          <p class="nugget-bona" data-testid="nugget-bona">
-            <strong>{t('code_nugget_bona')}:</strong>
-            {bonaTip}
-          </p>
-        {/if}
-        <p class="nugget-maps">{t('code_nugget_maps')}</p>
-        <div class="nugget-map-buttons">
-          {#each [nugget.world, ...nugget.maps] as w (w)}
-            <button
-              type="button"
-              aria-pressed={shownWorld === w}
-              onclick={() => tryNuggetMap(w)}
-              data-testid="nugget-map"
-            >
-              {t(`world_${w.replace(/-/g, '_')}_name`)}
-              {nuggetResult.maps.includes(w) ? ' ✓' : ''}
-            </button>
-          {/each}
-        </div>
-        <div class="nugget-clock" data-testid="nugget-clock">
-          <p>{t('code_nugget_clock_intro')}</p>
-          <button
-            type="button"
-            class="secondary"
-            onclick={startClock}
-            data-testid="nugget-clock-start"
-          >
-            {t('code_nugget_clock')}
-          </button>
-          <p role="status">
-            {#if clockStart !== null}
-              {t('code_nugget_clock_running')}
-            {:else if clockTime !== null}
-              {t('code_nugget_clock_time').replace('{t}', timeSaid(clockTime))}
-            {/if}
-          </p>
-          {#if clockBest !== null}
-            <p data-testid="nugget-clock-best">
-              {t('code_nugget_clock_best').replace('{t}', timeSaid(clockBest))}
+      {#if checks.length}
+        <section class="lesson-checks" aria-labelledby="lesson-checks-title">
+          <h2 id="lesson-checks-title">{t('code_checks_title')}</h2>
+          <ul>
+            {#each checks as c (checkKey(c))}
+              {@const done = ticked.includes(checkKey(c))}
+              <li data-done={done}>
+                <span aria-hidden="true">{done ? '✓' : '○'}</span>
+                <span>{checkLabel(c)}</span>
+                <span class="visually-hidden">
+                  {t(done ? 'code_check_passed' : 'code_check_not_yet')}
+                </span>
+              </li>
+            {/each}
+          </ul>
+          <p role="status">{allTicked ? t('code_checks_all') : ''}</p>
+        </section>
+      {/if}
+      {#if nugget && nuggetResult && nuggetGoals}
+        {@const goals = [
+          { id: 'works', done: nuggetGoals.works, words: t('code_nugget_works') },
+          {
+            id: 'short',
+            done: nuggetGoals.short,
+            words: t('code_nugget_short').replace('{n}', String(nugget.short))
+          },
+          { id: 'every', done: nuggetGoals.everyMap, words: t('code_nugget_every_map') }
+        ]}
+        <section class="lesson-checks" aria-labelledby="nugget-title" data-testid="nugget-panel">
+          <h2 id="nugget-title">{t('code_nugget_title')}</h2>
+          {#if !nugget.ticks}
+            {@const n = starsOf(nuggetResult, nugget)}
+            <p class="nugget-stars" data-testid="nugget-stars" data-count={n}>
+              <span aria-hidden="true">{'★'.repeat(n)}{'☆'.repeat(3 - n)}</span>
+              {t('code_nugget_stars').replace('{n}', String(n))}
             </p>
           {/if}
-        </div>
-        <div class="nugget-board" data-testid="nugget-board">
-          <h3>{t('code_nugget_board_title')}</h3>
-          <p>{t('code_nugget_board_intro')}</p>
-          {#if nugget.givenMap || nugget.givenPosts}
-            <p>{t(nugget.givenMap ? 'code_nugget_board_maze' : 'code_nugget_board_posts')}</p>
-          {/if}
-          <p>{t('code_nugget_board_timing')}</p>
-          {#if boardDone}
-            <p data-testid="nugget-board-done">
-              <span aria-hidden="true">✓</span>
-              {t('code_nugget_board_done')}
+          <ul>
+            {#each goals as g (g.id)}
+              <li data-done={g.done} data-goal={g.id}>
+                <span aria-hidden="true">{g.done ? '✓' : '○'}</span>
+                <span>{g.words}</span>
+                <span class="visually-hidden">
+                  {t(g.done ? 'code_nugget_done' : 'code_nugget_not_yet')}
+                </span>
+              </li>
+            {/each}
+          </ul>
+          {#if bonaTip}
+            <p class="nugget-bona" data-testid="nugget-bona">
+              <strong>{t('code_nugget_bona')}:</strong>
+              {bonaTip}
             </p>
-          {:else}
+          {/if}
+          <p class="nugget-maps">{t('code_nugget_maps')}</p>
+          <div class="nugget-map-buttons">
+            {#each [nugget.world, ...nugget.maps] as w (w)}
+              <button
+                type="button"
+                aria-pressed={shownWorld === w}
+                onclick={() => tryNuggetMap(w)}
+                data-testid="nugget-map"
+              >
+                {t(`world_${w.replace(/-/g, '_')}_name`)}
+                {nuggetResult.maps.includes(w) ? ' ✓' : ''}
+              </button>
+            {/each}
+          </div>
+          <div class="nugget-clock" data-testid="nugget-clock">
+            <p>{t('code_nugget_clock_intro')}</p>
             <button
               type="button"
               class="secondary"
-              onclick={() => {
-                if (!nugget) return;
-                markBoardDone(storage() ?? null, nugget.id);
-                boardDone = true;
-              }}
-              data-testid="nugget-board-mark"
+              onclick={startClock}
+              data-testid="nugget-clock-start"
             >
-              {t('code_nugget_board_mark')}
+              {t('code_nugget_clock')}
             </button>
-          {/if}
-        </div>
-        <p>
-          <!-- A class's own Nugget (NG-h1, ids cn-…) has no page of its own: back to /nuggets/. -->
-          <a
-            href={nugget.id.startsWith('cn-')
-              ? `${langPrefix}/nuggets/`
-              : `${langPrefix}/nuggets/${nugget.id}/`}
-          >
-            {t('code_nugget_back')}
-          </a>
-        </p>
-      </section>
-    {/if}
-    {#if two}
-      <p class="second-title">{t('code_microbit_n').replace('{n}', '2')}</p>
-      <Simulator
-        bind:this={sim2}
-        src={simulatorSrc}
-        {labels}
-        second
-        files={() => filesOf(2)}
-        check={() => blocker(2)}
-        onradio={(d) => relay(2, d)}
-        onrun={() => sim?.flash(true)}
-        onstop={() => sim?.stop()}
-        speak={robotSpeak}
-      />
-      <button type="button" class="plain" onclick={removeSecond}>{t('code_second_remove')}</button>
-    {:else}
-      <button type="button" class="plain" onclick={addSecond}>{t('code_second_add')}</button>
-    {/if}
-    <label class="name" data-guide="code-name">
-      <span>{t('code_program_name')}</span>
-      <input type="text" bind:value={name} oninput={rename} maxlength="60" />
-    </label>
-    <label class="talk-tabs">
-      <input
-        type="checkbox"
-        checked={talkTabs}
-        onchange={(e) => setTalkTabs(e.currentTarget.checked)}
-      />
-      {t('code_radio_tabs')}
-    </label>
-    {#if !voiceOff && voice.available}
-      <label class="talk-tabs">
-        <input
-          type="checkbox"
-          checked={sayBlocks}
-          onchange={(e) => setSayBlocks(e.currentTarget.checked)}
-        />
-        {t('code_say_blocks')}
-      </label>
-    {/if}
-    {#if two}
-      <fieldset class="target">
-        <legend>{t('code_which_microbit')}</legend>
-        {#each [1, 2] as const as n (n)}
-          <label>
-            <input type="radio" name="target" value={n} bind:group={target} />
-            {t('code_microbit_n').replace('{n}', String(n))}
-          </label>
-        {/each}
-      </fieldset>
-    {/if}
-    <div class="actions" data-guide="code-actions">
-      <button type="button" class="primary" onclick={download} data-guide="code-download">
-        {t(serialBoard ? 'code_download_main' : 'code_download_hex')}
-      </button>
-      {#if serialBoard}
-        {#if (hasSerial || hasUsb) && featureOn('send_to_microbit')}
-          <button type="button" class="secondary" onclick={sendSerial}>
-            {t('code_send_board').replace('{n}', boardName)}
-          </button>
-        {/if}
-      {:else if hasUsb && featureOn('send_to_microbit')}
-        <button type="button" class="secondary" onclick={send}>{t('code_send')}</button>
-      {/if}
-      <button type="button" class="plain" onclick={openDialog} data-guide="code-programs">
-        {t('code_programs')}
-      </button>
-      {#if handInLesson}
-        <button type="button" class="secondary" onclick={handIn}>{t('code_hand_in')}</button>
+            <p role="status">
+              {#if clockStart !== null}
+                {t('code_nugget_clock_running')}
+              {:else if clockTime !== null}
+                {t('code_nugget_clock_time').replace('{t}', timeSaid(clockTime))}
+              {/if}
+            </p>
+            {#if clockBest !== null}
+              <p data-testid="nugget-clock-best">
+                {t('code_nugget_clock_best').replace('{t}', timeSaid(clockBest))}
+              </p>
+            {/if}
+          </div>
+          <div class="nugget-board" data-testid="nugget-board">
+            <h3>{t('code_nugget_board_title')}</h3>
+            <p>{t('code_nugget_board_intro')}</p>
+            {#if nugget.givenMap || nugget.givenPosts}
+              <p>{t(nugget.givenMap ? 'code_nugget_board_maze' : 'code_nugget_board_posts')}</p>
+            {/if}
+            <p>{t('code_nugget_board_timing')}</p>
+            {#if boardDone}
+              <p data-testid="nugget-board-done">
+                <span aria-hidden="true">✓</span>
+                {t('code_nugget_board_done')}
+              </p>
+            {:else}
+              <button
+                type="button"
+                class="secondary"
+                onclick={() => {
+                  if (!nugget) return;
+                  markBoardDone(storage() ?? null, nugget.id);
+                  boardDone = true;
+                }}
+                data-testid="nugget-board-mark"
+              >
+                {t('code_nugget_board_mark')}
+              </button>
+            {/if}
+          </div>
+          <p>
+            <!-- A class's own Nugget (NG-h1, ids cn-…) has no page of its own: back to /nuggets/. -->
+            <a
+              href={nugget.id.startsWith('cn-')
+                ? `${langPrefix}/nuggets/`
+                : `${langPrefix}/nuggets/${nugget.id}/`}
+            >
+              {t('code_nugget_back')}
+            </a>
+          </p>
+        </section>
       {/if}
     </div>
-    {#if together}
-      {@const Panel = together}
-      <Panel
-        {labels}
-        workspace={() => workspace}
-        newCopy={() => newProgram(NEW_PROGRAM, t('rooms_copy_name'))}
-        run={() => sim?.flash(true)}
-        changed={() => {
-          refresh();
-          scheduleSave();
-          scheduleSimulator();
-        }}
-        qr={roomQr}
-        onclose={() => (together = null)}
-      />
-    {:else if canBuildTogether}
-      <button type="button" class="secondary together-open" onclick={() => openTogether()}>
-        {t('rooms_title')}
-      </button>
-    {/if}
-    {#if studioNear}
-      <label class="live-share">
-        <input type="checkbox" bind:checked={liveShare} onchange={() => shareLive()} />
-        {t('code_live_share')}
-      </label>
-    {/if}
-    {#if !hasUsb}
-      <p class="note">{t('code_no_usb')}</p>
-    {/if}
-    {#if aiLab && aiPhoneOnly}
-      <p class="note" data-testid="ai-phone-only">{t('code_ai_phone_only')}</p>
-    {/if}
-    {#if progress !== null}
-      <progress max="100" value={progress} aria-label={t('code_progress')}>{progress}%</progress>
-    {/if}
-    <p class="status" role="status">{status}{progress !== null ? ` ${progress}%` : ''}</p>
-    {#if boardTag}
-      <p class="note" data-testid="board-label">{t('code_board_tag').replace('{n}', boardTag)}</p>
-    {/if}
-    {#if serialBoard && (hasSerial || hasUsb) && featureOn('send_to_microbit')}
-      <BoardSetup {labels} profile={serialBoard} />
-    {/if}
-  </div>
+  </dialog>
+
+  <!-- More (CE-9): every other control on the page, nothing dropped. -->
+  <dialog
+    bind:this={moreSheet}
+    class="sheet more-sheet light-only"
+    aria-labelledby="more-title"
+    onclose={() => (sheet = null)}
+    onclick={onSheetClick}
+  >
+    <div class="sheet-body">
+      <div class="sheet-head" use:swipeToClose>
+        <span class="sheet-handle" aria-hidden="true"></span>
+        <h2 id="more-title">{t('code_more')}</h2>
+        <button type="button" class="sheet-close" onclick={closeSheet} aria-label={t('code_close')}>
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      {#if stage}
+        <p class="stage-note">{t(`code_stage_${STAGE_NAMES[stage]}`)}</p>
+      {/if}
+      <ul class="rows">
+        <li>
+          <button
+            type="button"
+            class="row"
+            aria-labelledby="more-row-1"
+            aria-describedby="more-row-1-sub"
+            onclick={() => moreThen(openDialog)}
+          >
+            <span class="row-title" id="more-row-1">{t('code_programs')}</span>
+            <span class="row-sub" id="more-row-1-sub">{t('code_more_programs_sub')}</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="row"
+            aria-labelledby="more-row-2"
+            aria-describedby="more-row-2-sub"
+            onclick={renameNow}
+          >
+            <span class="row-title" id="more-row-2">{t('code_rename')}</span>
+            <span class="row-sub" id="more-row-2-sub">{name}</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="row"
+            aria-labelledby="more-row-3"
+            aria-describedby="more-row-3-sub"
+            onclick={download}
+            data-guide="code-download"
+          >
+            <span class="row-title" id="more-row-3">
+              {t(serialBoard ? 'code_download_main' : 'code_download_hex')}
+            </span>
+            <span class="row-sub" id="more-row-3-sub">{t('code_more_download_sub')}</span>
+          </button>
+        </li>
+        {#if handInLesson}
+          <li>
+            <button
+              type="button"
+              class="row"
+              aria-labelledby="more-row-4"
+              onclick={() => moreThen(handIn)}
+            >
+              <span class="row-title" id="more-row-4">{t('code_hand_in')}</span>
+            </button>
+          </li>
+        {/if}
+        <li>
+          <button
+            type="button"
+            class="row"
+            aria-labelledby="more-row-5"
+            aria-describedby="more-row-5-sub"
+            onclick={() => void moreThen(() => void openRobot())}
+          >
+            <span class="row-title" id="more-row-5">{t('code_more_world')}</span>
+            <span class="row-sub" id="more-row-5-sub">{t('code_more_world_sub')}</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="row"
+            aria-labelledby="more-row-6"
+            aria-describedby="more-row-6-sub"
+            onclick={() => void moreThen(() => void showSensors())}
+          >
+            <span class="row-title" id="more-row-6">{t('code_more_sensors')}</span>
+            <span class="row-sub" id="more-row-6-sub">{t('code_more_sensors_sub')}</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="row"
+            aria-labelledby="more-row-7"
+            onclick={() => void moreThen(() => void testSoundNow())}
+          >
+            <span class="row-title" id="more-row-7">{t('code_more_sound')}</span>
+          </button>
+        </li>
+        <li>
+          {#if two}
+            <button type="button" class="row" aria-labelledby="more-row-8" onclick={removeSecond}>
+              <span class="row-title" id="more-row-8">{t('code_second_remove')}</span>
+            </button>
+          {:else}
+            <button
+              type="button"
+              class="row"
+              aria-labelledby="more-row-9"
+              aria-describedby="more-row-9-sub"
+              onclick={addSecond}
+            >
+              <span class="row-title" id="more-row-9">{t('code_second_add')}</span>
+              <span class="row-sub" id="more-row-9-sub">{t('code_more_second_sub')}</span>
+            </button>
+          {/if}
+        </li>
+        {#if canBuildTogether && !together}
+          <li>
+            <button
+              type="button"
+              class="row together-open"
+              aria-labelledby="more-row-10"
+              aria-describedby="more-row-10-sub"
+              onclick={() => moreThen(() => openTogether())}
+            >
+              <span class="row-title" id="more-row-10">{t('rooms_title')}</span>
+              <span class="row-sub" id="more-row-10-sub">{t('code_more_together_sub')}</span>
+            </button>
+          </li>
+        {/if}
+        {#if GuideHelp && codeHelp && codeHelp.howTo.length}
+          <li>
+            <button type="button" class="row" aria-labelledby="more-row-11" onclick={openHelp}>
+              <span class="row-title" id="more-row-11">{t('code_more_help')}</span>
+            </button>
+          </li>
+        {/if}
+        <li>
+          <a
+            class="row"
+            aria-labelledby="more-row-12"
+            aria-describedby="more-row-12-sub"
+            href={juniorHref}
+          >
+            <span class="row-title" id="more-row-12">{t('code_tab_junior')}</span>
+            <span class="row-sub" id="more-row-12-sub">{t('code_more_junior_sub')}</span>
+          </a>
+        </li>
+      </ul>
+      <div class="toggles">
+        <label class="talk-tabs">
+          <input
+            type="checkbox"
+            checked={talkTabs}
+            onchange={(e) => setTalkTabs(e.currentTarget.checked)}
+          />
+          {t('code_radio_tabs')}
+        </label>
+        {#if !voiceOff && voice.available}
+          <label class="talk-tabs">
+            <input
+              type="checkbox"
+              checked={sayBlocks}
+              onchange={(e) => setSayBlocks(e.currentTarget.checked)}
+            />
+            {t('code_say_blocks')}
+          </label>
+        {/if}
+        {#if studioNear}
+          <label class="live-share">
+            <input type="checkbox" bind:checked={liveShare} onchange={() => shareLive()} />
+            {t('code_live_share')}
+          </label>
+        {/if}
+      </div>
+      {#if two}
+        <fieldset class="target">
+          <legend>{t('code_which_microbit')}</legend>
+          {#each [1, 2] as const as n (n)}
+            <label>
+              <input type="radio" name="target" value={n} bind:group={target} />
+              {t('code_microbit_n').replace('{n}', String(n))}
+            </label>
+          {/each}
+        </fieldset>
+      {/if}
+      {#if !hasUsb}
+        <p class="note">{t('code_no_usb')}</p>
+      {/if}
+      {#if aiLab && aiPhoneOnly}
+        <p class="note" data-testid="ai-phone-only">{t('code_ai_phone_only')}</p>
+      {/if}
+      {#if boardTag}
+        <p class="note" data-testid="board-label">{t('code_board_tag').replace('{n}', boardTag)}</p>
+      {/if}
+      {#if serialBoard && (hasSerial || hasUsb) && featureOn('send_to_microbit')}
+        <BoardSetup {labels} profile={serialBoard} />
+      {/if}
+      <section class="help-extra" aria-labelledby="help-extra-title">
+        <h3 id="help-extra-title">{t('code_more_about')}</h3>
+        <div use:adopt></div>
+      </section>
+    </div>
+  </dialog>
 </div>
 
 <dialog bind:this={dialog} class="light-only" aria-labelledby="programs-title">
@@ -2012,70 +2521,421 @@
 </dialog>
 
 <style>
-  /* Layout follows MakeCode for micro:bit (spec §5), in brand colours: grey workspace,
-     Blocks/Python switch at the top, petrol Download button on the left on wide screens and
-     under the blocks on phones. */
+  /* The code editor as a full-screen tool (code editor redesign CE-1 to CE-9, mock-up "Editor
+     redesign: try it"): a petrol toolbar, the workspace on dotted grey with the floating Run,
+     the drawer bar of block categories, and bottom sheets. Light only; the blocks keep their
+     MakeCode-style category colours (owner decision 2026-11-22) until CE-14 is confirmed. */
   .editor {
-    display: grid;
-    grid-template-areas: 'tabs' 'main' 'side';
-    grid-template-rows: auto minmax(22rem, 1fr) auto;
-    /* Grows on phones so the buttons under the blocks never spill over the page footer. */
-    min-block-size: max(32rem, calc(100dvh - 11rem));
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
     background: var(--color-bg);
     color: var(--color-text);
   }
-  @media (min-width: 48rem) {
-    .editor {
-      grid-template-areas: 'side tabs' 'side main';
-      grid-template-columns: 19rem 1fr;
-      grid-template-rows: auto 1fr;
-      block-size: max(32rem, calc(100dvh - 11rem));
-    }
-    .side {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      border-block-start: none !important;
-      border-inline-end: 1px solid var(--color-border);
-    }
-  }
-  .tabs {
-    grid-area: tabs;
+  .toolbar {
+    flex: none;
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 3.5rem;
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-banner-schools);
+    color: var(--color-on-banner);
+  }
+  .tb-button {
+    flex: none;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem 0.75rem;
-    padding: 0.375rem;
-    background: var(--color-surface-2);
+    min-inline-size: var(--tap);
+    min-block-size: var(--tap);
+    padding-inline: var(--space-2);
+    border: none;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--color-on-banner) 12%, transparent);
+    color: var(--color-on-banner);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .tb-send {
+    font-size: var(--text-sm);
+  }
+  .tb-button:focus-visible,
+  .tb-name input:focus-visible {
+    outline: 3px solid var(--color-on-banner);
+    outline-offset: 2px;
+  }
+  .tb-name {
+    flex: 1;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .tb-name input {
+    inline-size: 100%;
+    min-block-size: 1.75rem;
+    padding: 0 var(--space-1);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-on-banner);
+    font: inherit;
+    font-weight: 700;
+    text-overflow: ellipsis;
+  }
+  .tb-name input:hover {
+    border-color: color-mix(in srgb, var(--color-on-banner) 40%, transparent);
+  }
+  .tb-saved {
+    padding-inline: var(--space-1);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  .together-strip {
+    flex: none;
+    max-block-size: 45dvh;
+    overflow-y: auto;
+    padding: var(--space-2) var(--space-4);
     border-block-end: 1px solid var(--color-border);
   }
-  .tabs button {
-    min-block-size: 36px;
-    padding-inline: 1.25rem;
+  .main {
+    flex: 1;
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .top-right {
+    position: absolute;
+    z-index: 5;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .tablist {
+    display: flex;
+  }
+  .tablist button {
+    min-block-size: 2.25rem;
+    padding-inline: var(--space-4);
     border: 1px solid var(--color-accent);
     background: var(--color-surface);
     color: var(--color-link);
     font: inherit;
-    font-weight: 600;
+    font-size: var(--text-sm);
+    font-weight: 700;
     cursor: pointer;
   }
-  .tabs button:first-child {
-    border-radius: 18px 0 0 18px;
+  .tablist button:first-child {
+    border-radius: var(--radius) 0 0 var(--radius);
   }
-  .tabs button:last-child {
-    border-radius: 0 18px 18px 0;
+  .tablist button:last-child {
+    border-radius: 0 var(--radius) var(--radius) 0;
   }
-  .tabs button[aria-selected='true'] {
+  .tablist button:only-child,
+  .tablist button[hidden] + button {
+    border-radius: var(--radius);
+  }
+  .tablist button[aria-selected='true'] {
     background: var(--color-accent);
     color: var(--color-on-accent);
   }
-  .main {
-    grid-area: main;
-    position: relative;
+  .top-left {
+    position: absolute;
+    z-index: 5;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  /* Messages (saved, sent, a problem) sit under the switch, over the workspace. */
+  .main > .status,
+  .main > progress {
+    position: absolute;
+    z-index: 6;
+    inset-inline: var(--space-2);
+    inset-block-start: 3.25rem;
+    margin: 0;
+  }
+  .main > .status {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-ink) 18%, transparent);
+  }
+  .main > progress + .status {
+    inset-block-start: 4.25rem;
+  }
+  .float-left {
+    position: absolute;
+    z-index: 5;
+    inset-inline-start: var(--space-3);
+    inset-block-end: var(--space-3);
+    display: flex;
+    gap: var(--space-2);
+  }
+  .float-left[hidden],
+  .run[hidden],
+  .drawer-bar[hidden] {
+    display: none;
+  }
+  .float-button {
+    inline-size: 3rem;
+    block-size: 3rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 1.375rem;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-ink) 15%, transparent);
+    cursor: pointer;
+  }
+  .float-button:disabled {
+    color: var(--color-muted);
+    box-shadow: none;
+    cursor: default;
+  }
+  .run {
+    position: absolute;
+    z-index: 5;
+    inset-inline-end: var(--space-4);
+    inset-block-end: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 3.75rem;
+    padding: 0 var(--space-6);
+    border: none;
+    border-radius: 1.125rem;
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 800;
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--color-on-gold) 35%, transparent);
+    cursor: pointer;
+  }
+  .run:focus-visible,
+  .float-button:focus-visible,
+  .chip:focus-visible,
+  .row:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .drawer-bar {
+    flex: none;
+    background: var(--color-surface);
+    border-block-start: 1px solid var(--color-border);
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2) 0 var(--space-4);
+  }
+  .drawer-head strong {
+    flex: 1;
+  }
+  .chips {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 4.75rem;
+    padding: var(--space-2) var(--space-3);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .search {
+    flex: none;
+    inline-size: 9rem;
+  }
+  .search input {
+    inline-size: 100%;
+    min-block-size: 2.875rem;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-card);
+    font: inherit;
+    font-size: var(--text-sm);
+  }
+  .search input:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+  .chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 2.875rem;
+    padding: 0 var(--space-3);
+    border: 2px solid transparent;
+    border-radius: var(--radius-card);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-tint);
+  }
+  .chip-colour {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border-radius: 4px;
+  }
+  /* The category column Blockly draws stays hidden: the drawer bar's chips open its blocks. */
+  :global(.editor .blocklyToolbox) {
+    display: none !important;
+  }
+  /* Bottom sheets (CE-8, CE-9): slide up, a handle to swipe down, ✕, and the dimmed page. */
+  dialog.sheet {
+    inline-size: 100%;
+    max-inline-size: 40rem;
+    max-block-size: min(88dvh, 100%);
+    margin: auto auto 0;
+    padding: 0;
+    border-radius: 1.375rem 1.375rem 0 0;
+  }
+  dialog.robot-sheet {
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    block-size: min(27rem, 70dvh);
+    overflow-y: auto;
+    border-block-start: 1px solid var(--color-border);
+    box-shadow: 0 -8px 24px color-mix(in srgb, var(--color-ink) 18%, transparent);
+  }
+  dialog.sheet::backdrop {
+    background: color-mix(in srgb, var(--color-screen-bg) 45%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.sheet[open] {
+      animation: sheet-up 0.2s ease-out;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  .sheet-body {
+    padding: 0 var(--space-4) var(--space-6);
+  }
+  .sheet-head {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-4) var(--space-2);
+    background: var(--color-bg);
+    touch-action: none;
+  }
+  .sheet-handle {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-start: calc(50% - 1.375rem);
+    inline-size: 2.75rem;
+    block-size: 0.3125rem;
+    border-radius: 3px;
+    background: var(--color-border);
+  }
+  .sheet-head h2 {
+    flex: 1;
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+  .sheet-titles {
+    flex: 1;
     min-inline-size: 0;
-    min-block-size: 0;
+  }
+  .sheet-titles h2 {
+    font-size: 1.125rem;
+  }
+  .kicker {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .sheet-close {
+    inline-size: var(--tap);
+    block-size: var(--tap);
+    border: none;
+    border-radius: var(--radius);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+  .sheet-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block: var(--space-3);
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .row {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    inline-size: 100%;
+    min-block-size: 3.375rem;
+    padding: var(--space-2) var(--space-3);
+    border: none;
+    border-block-end: 1px solid var(--color-border);
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .row-title {
+    font-weight: 700;
+  }
+  .row-sub {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+  .toggles {
+    margin-block: var(--space-3);
+  }
+  .stage-note {
+    margin: 0 0 var(--space-2);
+    font-size: 0.875rem;
+  }
+  /* The Help and Blocks | Python row floats over the top of the workspace and the Python view:
+     their own content starts below it, and the Python view ends above the Run button. */
+  .python {
+    padding-block: 3.5rem 6rem !important;
+  }
+  .workspace > .notice {
+    padding-block-start: 3.5rem;
+  }
+  .help-extra h3 {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: 1rem;
   }
   .workspace,
   .python {
@@ -2089,12 +2949,6 @@
   .main.side .python {
     inset: 55% 0 0 0;
     border-top: 1px solid var(--color-border);
-  }
-  .stage-note {
-    flex-basis: 100%;
-    margin: 0;
-    font-size: 0.875rem;
-    text-align: center;
   }
   .workspace[hidden],
   .python[hidden] {
@@ -2110,42 +2964,6 @@
     inline-size: 100%;
     background: var(--color-surface-2);
   }
-  /* Search sits in the top bar, beside the Blocks / Python switch, so the blocks can never
-     cover it (it used to float over the toolbox). */
-  .search {
-    flex: 0 1 11rem;
-    min-inline-size: 8rem;
-  }
-  .tablist {
-    display: flex;
-  }
-  .junior-link {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
-    padding-inline: 0.75rem;
-    font-weight: 700;
-    color: var(--color-on-gold);
-    background: var(--color-gold);
-    border-radius: 6px;
-    text-decoration: none;
-  }
-  .search[hidden] {
-    display: none;
-  }
-  .search input {
-    inline-size: 100%;
-    min-block-size: 36px;
-    padding-inline: 0.5rem;
-    border: 1px solid var(--color-control);
-    border-radius: 6px;
-    font: inherit;
-    font-size: 0.875rem;
-  }
-  .search input:focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 1px;
-  }
   progress {
     inline-size: 100%;
     block-size: 0.75rem;
@@ -2158,23 +2976,6 @@
     block-size: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-  }
-  /* MakeCode-style toolbox: white, a coloured bar, an icon and a coloured name per category. */
-  :global(.blocklyToolbox) {
-    background: var(--color-surface);
-  }
-  :global(.rfaCategory) {
-    min-block-size: 2.5rem;
-  }
-  :global(.rfaIcon) {
-    display: inline-block;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    margin-inline: 0.25rem 0.5rem;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: contain;
-    vertical-align: middle;
   }
   :global(.rfaLabel) {
     font-weight: 600;
@@ -2343,34 +3144,12 @@
   .sim-wait {
     min-block-size: 15rem;
   }
-  .side {
-    grid-area: side;
-    /* Never wider than the screen on small phones. */
-    min-inline-size: 0;
-    max-inline-size: 100vw;
-    padding: var(--space-2, 0.5rem) var(--space-4, 1rem);
-    border-block-start: 1px solid var(--color-border);
-  }
   .talk-tabs {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 44px;
     font-size: 0.9rem;
-  }
-  .name {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    margin-block-end: var(--space-2, 0.5rem);
-    font-size: 0.875rem;
-  }
-  .name input {
-    min-block-size: 40px;
-    padding-inline: 0.5rem;
-    border: 1px solid var(--color-control);
-    border-radius: 6px;
-    font: inherit;
   }
   .actions {
     display: flex;
@@ -2426,10 +3205,6 @@
     outline-offset: 2px;
   }
   button:focus-visible,
-  .name input:focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
-  }
   .note,
   .status {
     margin: var(--space-2, 0.5rem) 0 0;

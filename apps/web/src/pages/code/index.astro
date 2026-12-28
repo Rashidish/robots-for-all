@@ -26,9 +26,11 @@ const help = {
 import VideoGuide from '../../components/VideoGuide.astro';
 ---
 
-<BaseLayout title={m.code_title()} wide>
-  <div class="app-bar light-only">
-    <h1>{m.code_title()}</h1>
+<BaseLayout title={m.code_title()} tool>
+  <!-- A full-screen tool (code editor redesign CE-1): no site header, footer or bottom menu. The
+       intro, the Nuggets link and the video guide move into the editor's More sheet, under Help. -->
+  <h1 class="visually-hidden">{m.code_title()}</h1>
+  <div id="code-help-extra" class="help-extra" hidden>
     <p>{m.code_intro()}</p>
     {nuggetsShown() && (
       <p>
@@ -43,39 +45,16 @@ import VideoGuide from '../../components/VideoGuide.astro';
 </BaseLayout>
 
 <style>
-  /* The editor's frame in brand colours (brand v1.10); the blocks keep their MakeCode-style
-     category colours (owner decision 2026-11-22, orange replaced 2026-12-07). Light only. */
-  .app-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--space-4);
-    padding: var(--space-2) var(--space-4);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-  .app-bar h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    color: var(--color-on-accent);
-  }
-  .app-bar p {
-    margin: 0;
-    font-size: 0.875rem;
-  }
-  @media (max-width: 47.99rem) {
-    .app-bar p {
-      display: none;
-    }
-  }
-  /* Room for the editor before it loads (the same height it takes), so the footer doesn't jump
-     when it appears: a layout shift that cost the page its Lighthouse score. A full screen at
-     least, so the footer starts out of sight under the shorter header with the bottom menu. */
+  /* Room for the editor before it loads (the same height it takes, the whole screen), so nothing
+     moves when it appears: a layout shift would cost the page its Lighthouse score. */
   #code-editor {
-    min-block-size: max(32rem, 100dvh);
+    min-block-size: 100dvh;
   }
   .loading {
     padding: var(--space-4);
+  }
+  .help-extra p {
+    margin: 0 0 var(--space-2);
   }
 </style>
 

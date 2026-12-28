@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, sim } from './fixtures';
 
 // Controller profiles on screen (ADR-0030, electronics lab EL-j2b1): a typed Pico or ESP32 program
 // runs on the on-screen micro:bit through the machine shim, and what the screen can't stand in for
@@ -14,7 +14,7 @@ async function pythonFor(page: Page, board: string) {
   await page.getByLabel('Board').selectOption({ label: board });
 }
 
-const run = (page: Page) => page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+const run = async (page: Page) => (await sim(page)).getByRole('button', { name: 'Run' }).click();
 
 test.describe('a Pico or ESP32 program on screen', () => {
   test('the Pico pin the program sets lights on the on-screen pin', async ({ page }) => {

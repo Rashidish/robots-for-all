@@ -85,6 +85,8 @@
     speak?: (words: string) => void;
     /** The MicroPython error a run stopped on, or null once it's gone, for Bona's tip in a Nugget (NG-13). */
     onproblem?: (problem: PyProblem | null) => void;
+    /** Run and Restart as the code editor's big gold button (code editor redesign CE-8). */
+    bigRun?: boolean;
   }
   let {
     src,
@@ -100,7 +102,8 @@
     machine = null,
     onboard,
     speak,
-    onproblem
+    onproblem,
+    bigRun = false
   }: Props = $props();
   /** The robot's last phrase (VO-S), shown under the outputs and read to screen readers. */
   let says = $state('');
@@ -381,7 +384,12 @@
    * Plays a short beep straight from this page and switches the micro:bit's sound on, so a
    * learner can tell "my speakers are off" apart from "the micro:bit is silent".
    */
-  function testSound() {
+  /** Run, as the Run button does: checked first, then both micro:bits start (the editor's gold Run, CE-5). */
+  export function run(): void {
+    runTapped();
+  }
+
+  export function testSound() {
     try {
       editorAudio ??= new AudioContext({ sampleRate: 44100 });
       void editorAudio.resume();
@@ -617,11 +625,11 @@
       >
         {t('sim_stop')}
       </button>
-      <button type="button" class="plain" onclick={runTapped}>
+      <button type="button" class={bigRun ? 'run-big' : 'plain'} onclick={runTapped}>
         {t('sim_restart')}
       </button>
     {:else}
-      <button type="button" class="secondary" onclick={runTapped}>
+      <button type="button" class={bigRun ? 'run-big' : 'secondary'} onclick={runTapped}>
         {t('code_run')}
       </button>
     {/if}
@@ -719,6 +727,23 @@
 </div>
 
 <style>
+  /* The code editor's gold Run (code editor redesign CE-8): big, the same gold as its toolbar's. */
+  .run-big {
+    min-block-size: 3.25rem;
+    padding: 0 var(--space-6);
+    border: none;
+    border-radius: var(--radius-card);
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .run-big:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
   .simulator {
     min-inline-size: 0;
     display: flex;

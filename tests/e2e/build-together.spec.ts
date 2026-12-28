@@ -2,6 +2,7 @@
 // one room. The room is the real room code (apps/rooms/src/room.ts) running in the test, behind
 // a mocked WebSocket; the database and ticket calls are mocked too.
 import { expect, test, type Browser, type Page, type WebSocketRoute } from '@playwright/test';
+import { inMore } from './fixtures';
 import { Room } from '../../apps/rooms/src/room';
 
 const ROOM = '11111111-1111-4111-8111-111111111111';
@@ -119,7 +120,7 @@ async function phone(browser: Browser, who: Who, s: ReturnType<typeof server>): 
   });
   await page.goto('/code/');
   await expect(page.locator('.blocklySvg').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Build together' }).click();
+  await (await inMore(page, 'Build together')).click();
   return page;
 }
 

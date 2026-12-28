@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { devices, type Page } from '@playwright/test';
-import { test, expect, waitForServiceWorker } from './fixtures';
+import { test, expect, waitForServiceWorker, inMore, sim } from './fixtures';
 
 const CODE = '/code/';
 
@@ -31,7 +31,7 @@ async function openEditor(page: Page) {
 }
 
 async function importHeart(page: Page) {
-  await page.getByRole('button', { name: 'My programs' }).click();
+  await (await inMore(page, 'My programs')).click();
   await page.getByLabel('Open a file').setInputFiles({
     name: 'heart.rfa.json',
     mimeType: 'application/json',
@@ -56,11 +56,10 @@ test.describe('code editor (M3)', () => {
       'Variables',
       'Math',
       'Motors',
-      'Extensions',
-      'Advanced'
+      'Extensions'
     ]) {
       await expect(
-        page.locator('.blocklyToolboxCategoryLabel', { hasText: category })
+        page.locator('.drawer-bar .chip .rfaLabel', { hasText: category })
       ).toBeVisible();
     }
     await expect(
@@ -69,7 +68,7 @@ test.describe('code editor (M3)', () => {
     await expect(
       page.locator('.blocklyWorkspace .blocklyText', { hasText: 'forever' }).first()
     ).toBeVisible();
-    await page.locator('.blocklyToolboxCategory', { hasText: 'Basic' }).click();
+    await page.locator('.drawer-bar .chip', { hasText: 'Basic' }).click();
     await expect(
       page.locator('.blocklyFlyout .blocklyText', { hasText: 'show icon' })
     ).toBeVisible();
@@ -113,7 +112,7 @@ test.describe('code editor (M3)', () => {
 
   test('a file that is not a program is refused', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await inMore(page, 'My programs')).click();
     await page.getByLabel('Open a file').setInputFiles({
       name: 'bad.json',
       mimeType: 'application/json',
@@ -125,7 +124,7 @@ test.describe('code editor (M3)', () => {
   test('My programs lists, saves to file and starts new programs', async ({ page }) => {
     await openEditor(page);
     await importHeart(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await inMore(page, 'My programs')).click();
     const dialog = page.getByRole('dialog', { name: 'My programs' });
     await expect(dialog.getByText('Heart test')).toBeVisible();
     const [file] = await Promise.all([
@@ -138,7 +137,7 @@ test.describe('code editor (M3)', () => {
     page.once('dialog', (prompt) => void prompt.accept('Robot dance'));
     await dialog.getByRole('button', { name: 'New' }).click();
     await expect(page.getByLabel('Program name')).toHaveValue('Robot dance');
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await inMore(page, 'My programs')).click();
     // The first empty program, the opened file, and the new one.
     await expect(dialog.getByRole('listitem')).toHaveCount(3);
   });
@@ -166,7 +165,7 @@ test.describe('code editor (M3)', () => {
       const response = await page.goto(CODE);
       const policy = (await response?.headerValue('content-security-policy')) ?? '';
       await expect(page.locator('.blocklySvg').first()).toBeVisible();
-      await page.locator('.blocklyToolboxCategory', { hasText: 'Basic' }).click();
+      await page.locator('.drawer-bar .chip', { hasText: 'Basic' }).click();
       const styles = await page.evaluate(() =>
         [...document.querySelectorAll('style')].map((s) => s.textContent ?? '')
       );
@@ -201,14 +200,16 @@ test.describe('code editor (M3)', () => {
       const page = await context.newPage();
       await page.goto(CODE);
       await expect(page.locator('.blocklySvg').first()).toBeVisible();
-      await page.locator('.blocklyToolboxCategory', { hasText: 'Basic' }).click();
-      for (const label of ['Download .hex', 'Send to micro:bit', 'My programs']) {
-        const button = page.getByRole('button', { name: label });
-        await button.scrollIntoViewIfNeeded();
+      await page.locator('.drawer-bar .chip', { hasText: 'Basic' }).click();
+      // The redesign (CE-5): Run, Send and More stay on top of the blocks and the drawer.
+      await page.locator('.drawer-head').getByRole('button', { name: 'Close' }).click();
+      for (const label of ['Run', 'Send to micro:bit', 'More']) {
+        const button = page.getByRole('button', { name: label, exact: true });
         await expect(button).toBeInViewport({ ratio: 0.9 });
         const onTop = await button.evaluate((el) => {
           const r = el.getBoundingClientRect();
-          return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return hit === el || el.contains(hit);
         });
         expect(onTop, `${label} is covered`).toBe(true);
       }
@@ -229,7 +230,7 @@ test.describe('code editor (M3)', () => {
     await importHeart(page);
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download .hex' }).click()
+      (await inMore(page, 'Download .hex')).click()
     ]);
     expect(download.suggestedFilename()).toBe('Heart-test.hex');
     await expect(page.locator('p.status')).toContainText('Downloaded');
@@ -249,14 +250,14 @@ test.describe('code editor (M3)', () => {
     // The first download stores the firmware.
     await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download .hex' }).click()
+      (await inMore(page, 'Download .hex')).click()
     ]);
     await context.setOffline(true);
     await page.reload();
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
     await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download .hex' }).click()
+      (await inMore(page, 'Download .hex')).click()
     ]);
     await expect(page.locator('p.status')).toContainText('Downloaded');
   });
@@ -277,23 +278,25 @@ test.describe('MakeCode-style toolbox (M3 step 4b)', () => {
 
   test('Advanced opens Functions, Text, Pins, Serial and Control', async ({ page }) => {
     await openEditor(page);
-    await page.locator('.blocklyToolboxCategory', { hasText: 'Advanced' }).first().click();
+    // The drawer bar (CE-6) has a chip for each of Advanced's categories.
     for (const category of ['Functions', 'Text', 'Pins', 'Serial', 'Control']) {
       await expect(
-        page.locator('.blocklyToolboxCategoryLabel', { hasText: category })
+        page.locator('.drawer-bar .chip .rfaLabel', { hasText: category })
       ).toBeVisible();
     }
+    await page.locator('.drawer-bar .chip', { hasText: 'Functions' }).click();
+    await expect(page.getByText('Functions blocks')).toBeVisible();
   });
 
   test('the RGB LEDs extension adds its blocks', async ({ page }) => {
     await openEditor(page);
-    await expect(page.locator('.blocklyToolboxCategoryLabel', { hasText: 'RGB LEDs' })).toHaveCount(
+    await expect(page.locator('.drawer-bar .chip .rfaLabel', { hasText: 'RGB LEDs' })).toHaveCount(
       0
     );
-    await page.locator('.blocklyToolboxCategory', { hasText: 'Extensions' }).click();
+    await page.locator('.drawer-bar .chip', { hasText: 'Extensions' }).click();
     await page.locator('.blocklyFlyout .blocklyFlyoutButton', { hasText: 'RGB LEDs' }).click();
     await expect(
-      page.locator('.blocklyToolboxCategoryLabel', { hasText: 'RGB LEDs' })
+      page.locator('.drawer-bar .chip .rfaLabel', { hasText: 'RGB LEDs' })
     ).toBeVisible();
   });
 });
@@ -343,7 +346,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
       );
   const openPair = async (page: Page, group: number) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await inMore(page, 'My programs')).click();
     await page.getByLabel('Open a file').setInputFiles({
       name: 'radio.rfa.json',
       mimeType: 'application/json',
@@ -354,7 +357,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
 
   test('add and remove a second micro:bit; each keeps its own program', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'Add a second micro:bit' }).click();
+    await (await inMore(page, 'Add a second micro:bit')).click();
     const one = page.getByRole('button', { name: 'micro:bit 1', exact: true });
     const two = page.getByRole('button', { name: 'micro:bit 2', exact: true });
     await expect(one).toHaveAttribute('aria-pressed', 'true');
@@ -365,7 +368,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     page.once('dialog', (d) => void d.accept());
     await page.getByRole('button', { name: 'Remove micro:bit 2' }).click();
     await expect(page.locator('iframe[title="On-screen micro:bit 2"]')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Add a second micro:bit' })).toBeVisible();
+    await expect(await inMore(page, 'Add a second micro:bit')).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
   });
@@ -400,7 +403,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
       .getByLabel('micro:bit 2')
       .check();
     const hex = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Download .hex' }).click();
+    await (await inMore(page, 'Download .hex')).click();
     expect((await hex).suggestedFilename()).toBe('Radio-pair-1-microbit-2.hex');
   });
 
@@ -680,7 +683,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
 
   test('shows the motor turning from the robot calls the program makes', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await inMore(page, 'My programs')).click();
     const motorFile = JSON.stringify({
       format: 'robot-for-all-program',
       version: 1,
@@ -701,7 +704,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
 
   test('motor driver extension: two motors with speed', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await inMore(page, 'My programs')).click();
     const drive = (motor: string, dir: string, speed: number) => ({
       type: 'x_drive',
       motor,
@@ -726,8 +729,8 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       )
     });
     // The extension's category appears because the program uses its blocks.
-    await expect(page.locator('.blocklyToolboxCategory', { hasText: 'Robot' })).toBeVisible();
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await expect(page.locator('.drawer-bar .chip', { hasText: 'Robot' })).toBeVisible();
+    await (await sim(page)).getByRole('button', { name: 'Run' }).click();
     await expect(page.locator('.motor')).toHaveText('forward', { timeout: 15_000 });
     await expect(page.locator('.outputs .speed').first()).toHaveText('75%');
     await expect(page.locator('.motor-b')).toHaveText('backward');
@@ -754,7 +757,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
           ''
         ].join('\n')
       );
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await (await sim(page)).getByRole('button', { name: 'Run' }).click();
     await expect(page.locator('.motor')).toHaveText('forward', { timeout: 15_000 });
     await expect(page.locator('.outputs .speed').first()).toHaveText('60%');
     await page.getByText('Robot sensors').click();
@@ -773,7 +776,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
     const page = await context.newPage();
     await openEditor(page);
     await importHeart(page);
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await (await sim(page)).getByRole('button', { name: 'Run' }).click();
     const state = () =>
       page
         .frameLocator('iframe[title="On-screen micro:bit"]')
@@ -812,7 +815,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       };
     });
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await inMore(page, 'My programs')).click();
     await page.getByLabel('Open a file').setInputFiles({
       name: 'tune.rfa.json',
       mimeType: 'application/json',
@@ -827,7 +830,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
         })
       )
     });
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await (await sim(page)).getByRole('button', { name: 'Run' }).click();
     const sounds = () =>
       page.evaluate(() => (window as unknown as { rfaSounds?: string[] }).rfaSounds ?? []);
     await expect
@@ -842,7 +845,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
   test('Run switches the sound on (browsers only allow it after a tap)', async ({ page }) => {
     await openEditor(page);
     await importHeart(page);
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await (await sim(page)).getByRole('button', { name: 'Run' }).click();
     const state = () =>
       page
         .frameLocator('iframe[title="On-screen micro:bit"]')
@@ -863,7 +866,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
 
   test('the Shake button shakes the on-screen micro:bit', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await inMore(page, 'My programs')).click();
     const shakeFile = JSON.stringify({
       format: 'robot-for-all-program',
       version: 1,
@@ -880,7 +883,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(shakeFile)
     });
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await (await sim(page)).getByRole('button', { name: 'Run' }).click();
     await page.waitForTimeout(500);
     expect(await litLeds(page)).toBe(0);
     // On a slow machine the program may still be starting when Shake is first pressed, and a
@@ -894,7 +897,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
 
   test('Game blocks run on screen (game.py is added for them)', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await inMore(page, 'My programs')).click();
     const gameFile = JSON.stringify({
       format: 'robot-for-all-program',
       version: 1,
@@ -933,7 +936,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(gameFile)
     });
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await (await sim(page)).getByRole('button', { name: 'Run' }).click();
     await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBe(2);
   });
 
@@ -947,7 +950,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
         void (dialog.type() === 'prompt' ? dialog.accept('Square in Python') : dialog.accept())
     );
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await inMore(page, 'My programs')).click();
     const happyFile = JSON.stringify({
       format: 'robot-for-all-program',
       version: 1,
@@ -967,7 +970,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
     await page
       .getByLabel('Your MicroPython program')
       .fill('from microbit import *\ndisplay.show(Image.SQUARE)\n');
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await (await sim(page)).getByRole('button', { name: 'Run' }).click();
     await expect(page.getByText('Running: your typed Python')).toBeVisible();
     await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBe(16);
     // The Blocks tab switches back to the blocks: the happy face (7 LEDs) runs again.
@@ -975,7 +978,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
     await expect(page.getByText('Running: your blocks')).toBeVisible();
     await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBe(7);
     // The running simulator keeps the page busy; a direct click event avoids scroll races.
-    await page.getByRole('button', { name: 'My programs' }).dispatchEvent('click');
+    await (await inMore(page, 'My programs')).dispatchEvent('click');
     await expect(page.getByRole('dialog').getByText('Square in Python')).toBeVisible();
   });
 
@@ -989,7 +992,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       .fill(
         'from microbit import *\nimport rfa_robot\nrfa_robot.motor("left", -100)\ndisplay.show(Image.SQUARE)\n'
       );
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await (await sim(page)).getByRole('button', { name: 'Run' }).click();
     await expect(page.locator('.motor')).toHaveText('backward', { timeout: 15_000 });
     await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBe(16);
     // Typed Python is kept after a reload.
@@ -1063,7 +1066,7 @@ test.describe('simulator and block voices (VO-S)', () => {
     });
     await page.goto(`/code/#open=${Buffer.from(file).toString('base64url')}`);
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await (await sim(page)).getByRole('button', { name: 'Run' }).click();
     await expect(page.locator('.simulator .says')).toHaveText('🔊 Too close!', {
       timeout: 15_000
     });
