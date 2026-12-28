@@ -1513,7 +1513,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **NG-i2: Nuggets in Machines, Cyber and AI Lab** (NG-1): a Machines Try it challenge, a Cyber or AI Lab quiz as the check.
     - [x] **NG-i2a: Nuggets in Machines** (NG-1, NG-3): `"tool": "machines"` names a topic's Try it challenge; its page opens the topic with the challenge's target set (the class link, TI-10); the three goals are the Try it's own stars; five levels. (2026-12-27, #933)
     - [x] **NG-i2b: Nuggets in Cyber and AI Lab** (NG-1, NG-3): `"tool": "cyber"` or `"ai"` is a short quiz (2–3 questions, words in `content/i18n`) about one topic, played on the Nugget page with a link to read the topic; goals: every answer right, right at the first go, right again with the choices mixed up; four levels (owner, 2026-12-27: new quiz words, reviewed like other content). (2026-12-27, #936)
-  - [x] **NG-i3: teacher course Nuggets** (NG-8): practice only until SACE confirms. (2026-12-28, #PR)
+  - [x] **NG-i3: teacher course Nuggets** (NG-8): practice only until SACE confirms. (2026-12-28, #943)
 - [ ] **NG-j: Junior chapter** (NG-19; after the Junior tab).
 
 ### Allowances (spec `docs/specs/allowances.md` v0.1, private, approved in principle 2026-12-26)
