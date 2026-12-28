@@ -1556,6 +1556,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **AL-d: back-office allowances screen** (AL-12 to AL-14, AL-16; Lane C): preview, usage report, audit.
   - [x] **AL-d1: the allowances screen and its preview** (built 2026-12-28, #958; migration 0554, private) (AL-12, AL-13, AL-16): *Modules → Allowances* lists every value set by school type, quintile, province, district or for one organisation, with dates and grace, cleared with a reason; a new value is previewed (who it reaches, who is already over it) and needs a second tick when it lowers the value for many; every change audited.
   - [ ] **AL-d2: the usage report** (AL-14): counts only, organisations at or over their allowance by kind, school type, province and grade; requests to upgrade and to be sponsored (with AL-c).
+    - [x] **AL-d2a: the usage report's counts** (built 2026-12-28, #960; migration 0555, private) (AL-14): *Modules → Allowances → Usage*: for each allowance, schools and clubs at it and over it by kind, school type, province and grade, counts only; worked out as if allowances were on.
+    - [ ] **AL-d2b: requests in the report** (AL-14): requests to upgrade and to be sponsored, once AL-c (Lane D) records them.
 - [ ] **AL-e: sponsor deals** (AL-15; Lane C): deals from the funders register, with their impact reports.
 - [ ] ⏸ **AL-f: prices on packages** (waits for the owner's pricing).
 

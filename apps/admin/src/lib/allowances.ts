@@ -208,3 +208,58 @@ export function needsSecondConfirm(value: number, p: AllowancePreview): boolean 
   const now = p.set_now ?? p.platform;
   return now !== null && value < now;
 }
+
+// --- The usage report (AL-d2a, AL-14; migration 0555) ------------------------------------------
+
+export const USAGE_BY = ['kind', 'school_type', 'province', 'grade'] as const;
+export type UsageBy = (typeof USAGE_BY)[number];
+export const USAGE_BY_WORDS: Record<UsageBy, string> = {
+  kind: 'By kind',
+  school_type: 'By school type',
+  province: 'By province',
+  grade: 'By grade (a school or club counts in each grade it teaches)'
+};
+
+/** One group in the report: counts of schools and clubs only, never names. */
+export interface UsageRow {
+  limit: string;
+  by: string;
+  group: string;
+  organisations: number;
+  at: number;
+  over: number;
+}
+
+const GROUP_WORDS: Record<string, string> = {
+  school: 'Schools',
+  club: 'Clubs',
+  no_fee: 'No-fee (quintiles 1 to 3)',
+  fee_paying: 'Fee-paying (quintiles 4 and 5)',
+  not_a_school: 'Clubs (not a school)',
+  unknown: 'Not given'
+};
+
+/** A group's name in plain words: a grade band as "Grades 3–4", a club's ages as they are. */
+export function groupWords(by: string, group: string): string {
+  if (by === 'grade') {
+    if (group.startsWith('ages ')) return `Ages ${group.slice(5).replace('-', '–')}`;
+    if (group === 'R-2') return 'Grades R–2';
+    return `Grades ${group.replace('-', '–')}`;
+  }
+  return GROUP_WORDS[group] ?? group;
+}
+
+/** The share of a group at or over its allowance, as a whole percentage. */
+export function atOrOverShare(r: UsageRow): number {
+  return r.organisations === 0 ? 0 : Math.round(((r.at + r.over) / r.organisations) * 100);
+}
+
+/** The report's rows for one allowance, grouped by USAGE_BY in order, groups by size. */
+export function usageFor(rows: UsageRow[], limit: string): { by: UsageBy; rows: UsageRow[] }[] {
+  return USAGE_BY.map((by) => ({
+    by,
+    rows: rows
+      .filter((r) => r.limit === limit && r.by === by)
+      .sort((a, b) => b.organisations - a.organisations || a.group.localeCompare(b.group))
+  })).filter((g) => g.rows.length > 0);
+}
