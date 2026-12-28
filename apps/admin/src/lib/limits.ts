@@ -25,9 +25,9 @@ export const LIMIT_HELP: Record<string, string> = {
   'ai_helper_children.questions_per_child_day':
     'Questions a child may ask in a day (safety: never above 5).',
   'ai_helper.questions_per_person_minute':
-    'Questions an adult may ask the AI helper in one minute (1 to 60; MOD-g4bj), for the platform. Past it the helper says to wait a minute; nothing is counted.',
+    'Questions an adult may ask the AI helper in one minute (1 to 60; MOD-g4bk), for the platform. Past it the helper says to wait a minute; nothing is counted.',
   'ai_helper_children.questions_per_child_minute':
-    "Questions a child may ask the AI helper in one minute (safety: never above 10; MOD-g4bk), the tightest of the child's classes. Past it the helper says to wait a minute; nothing is counted.",
+    "Questions a child may ask the AI helper in one minute (safety: never above 10; MOD-g4bl), the tightest of the child's classes. Past it the helper says to wait a minute; nothing is counted.",
   'parent_whatsapp.messages_platform_month': 'WhatsApp messages to parents in a month.',
   'parent_whatsapp.rand_platform_month': 'What WhatsApp messages may cost in a month.',
   'parent_sms.messages_platform_month': 'SMS messages to parents in a month.',

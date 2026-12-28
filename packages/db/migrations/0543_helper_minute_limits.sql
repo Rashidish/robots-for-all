@@ -1,12 +1,12 @@
--- Modules MOD-g4bj and MOD-g4bk (docs/specs/modules.md §5.8, AI helper (adults) and AI helper
+-- Modules MOD-g4bk and MOD-g4bl (docs/specs/modules.md §5.8, AI helper (adults) and AI helper
 -- (children)): questions per minute. Until now only the helper service's address limit (10 a
 -- minute from one address, apps/helper wrangler.jsonc) slowed a quick run of questions, and a
 -- class on one school connection shares that. Questions per minute are now limits in the
 -- register, counted per person:
---   * ai_helper.questions_per_person_minute (MOD-g4bj): an adult's questions in one minute, a rate
+--   * ai_helper.questions_per_person_minute (MOD-g4bk): an adult's questions in one minute, a rate
 --     for the platform only (an adult may work in several organisations, as their daily cap),
 --     between 1 and 60, default 10 (the address limit), so nothing changes today.
---   * ai_helper_children.questions_per_child_minute (MOD-g4bk): a child's questions in one
+--   * ai_helper_children.questions_per_child_minute (MOD-g4bl): a child's questions in one
 --     minute, a safety rate (only tightened) for the platform, a kind, the organisation and the
 --     class, the tightest of the child's classes, between 1 and 10, default 10. A child asks at
 --     most 5 a day, so nothing changes today; a school can set 1 a minute for a class.
@@ -32,7 +32,7 @@ create table public.helper_minute (
 alter table public.helper_minute enable row level security;
 -- No policies: read and written only by helper_take below.
 
-/** A person's questions in one minute (MOD-g4bj, MOD-g4bk): the tightest value that applies. */
+/** A person's questions in one minute (MOD-g4bk, MOD-g4bl): the tightest value that applies. */
 create or replace function public.helper_minute_cap(p_adult uuid, p_learner uuid)
 returns bigint
 language plpgsql stable security definer
@@ -62,7 +62,7 @@ revoke all on function public.helper_minute_cap(uuid, uuid) from public, anon, a
 
 /**
  * One question (M6 FR-6 to FR-9): the module, the adult's place to ask, questions per minute
- * (MOD-g4bj, MOD-g4bk), then the helper's checks.
+ * (MOD-g4bk, MOD-g4bl), then the helper's checks.
  */
 create or replace function public.helper_take(p_adult uuid, p_learner uuid, p_on_lesson boolean)
 returns table (allowed boolean, reason text, audience text, grade_band text, names text[])
@@ -98,7 +98,7 @@ begin
     return query select false, 'lessons_off'::text, 'adult'::text, null::text, null::text[];
     return;
   end if;
-  -- Questions per minute (MOD-g4bj, MOD-g4bk): past it, nothing else is counted.
+  -- Questions per minute (MOD-g4bk, MOD-g4bl): past it, nothing else is counted.
   if (p_adult is null) <> (p_learner is null)
      and exists (select 1 from public.helper_minute h
                   where h.subject = v_subject and h.minute = v_now

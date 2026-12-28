@@ -113,7 +113,7 @@ describe('the helper’s caps through the module limits (MOD-f3a)', () => {
   });
 });
 
-describe('questions per minute (MOD-g4bj, MOD-g4bk)', () => {
+describe('questions per minute (MOD-g4bk, MOD-g4bl)', () => {
   const platformLimit = (id: string, value: number) =>
     t.as(
       OWNER,

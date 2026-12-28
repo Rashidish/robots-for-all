@@ -231,7 +231,7 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'helper_settings.child_daily'
   },
   {
-    // MOD-g4bj: an adult's questions in one minute (the address limit was the only one).
+    // MOD-g4bk: an adult's questions in one minute (the address limit was the only one).
     id: 'ai_helper.questions_per_person_minute',
     module: 'ai_helper',
     kind: 'rate',
@@ -246,7 +246,7 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'helper_take (0543)'
   },
   {
-    // MOD-g4bk: a child's questions in one minute, the tightest of their classes (safety).
+    // MOD-g4bl: a child's questions in one minute, the tightest of their classes (safety).
     id: 'ai_helper_children.questions_per_child_minute',
     module: 'ai_helper_children',
     kind: 'rate',
