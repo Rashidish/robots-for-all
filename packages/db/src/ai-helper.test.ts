@@ -73,7 +73,11 @@ describe('asking (migration 0028)', () => {
     expect(first.names).toEqual(['Thandi R']);
     expect((await take(PARENT, null)).names).toEqual(['Thandi R']);
     expect((await take(STRANGER, null)).names).toEqual([]);
-    for (let i = 1; i < 20; i++) await take(TEACHER, null);
+    for (let i = 1; i < 20; i++) {
+      // A new minute each time: questions per minute (MOD-g4bk) is not what this checks.
+      await t.owner(`delete from public.helper_minute`);
+      await take(TEACHER, null);
+    }
     expect(await take(TEACHER, null)).toMatchObject({ allowed: false, reason: 'daily_cap' });
     // Tomorrow it works again.
     await t.owner(`update public.helper_usage set day = day - 1`);
