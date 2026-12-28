@@ -15,6 +15,7 @@
   import ParentInbox from './ParentInbox.svelte';
   import ParentLiveReminders from './ParentLiveReminders.svelte';
   import ParentProjects from './ParentProjects.svelte';
+  import ParentWall from './ParentWall.svelte';
   import type { WeeklyVoice } from '../voice/weekly-voice';
 
   interface Props {
@@ -73,6 +74,7 @@
   {#if inbox}
     <ParentProjects {client} {labels} />
     <ParentBoards {client} {labels} />
+    <ParentWall {client} {labels} />
     <ParentInbox {client} {labels} {lang} voice={weeklyVoice} />
     {#if slot && (slot.teams || slot.count > 0)}
       <EventSlotNotices {client} {labels} off={slot.off} email={slot.email} />

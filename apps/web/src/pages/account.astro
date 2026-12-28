@@ -58,6 +58,8 @@ const labels = Object.fromEntries(
         /^nuggets_stuck_[a-z]+$/.test(key) ||
         // NG-h1: the Nugget builder in the class console.
         /^nuggets_builder_[a-z_]+$/.test(key) ||
+        // NG-e2b: the wall of fame in the class console and the parent's page, with its words.
+        /^nuggets_wall_[a-z_]+$/.test(key) ||
         // EV-FO-b2: a followed team's notes in the inbox name it as the leaderboard does.
         /^comp_board_(team|team_from|points|not_finished)$/.test(key) ||
         key === 'comp_follow_team_penalties' ||

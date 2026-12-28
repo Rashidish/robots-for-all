@@ -16,11 +16,21 @@ import {
   nuggetWord
 } from '../../nuggets/load';
 import { bandName, usesTicks } from '../../nuggets/words';
+import { WALL_ADJECTIVES, WALL_ANIMALS } from '../../nuggets/wall';
 import { BANDS } from '../../nuggets/schema';
 import { LAB_OWN, LAB_TIDY } from '../../nuggets/lab';
 import { QUIZ_MIXED, QUIZ_OWN } from '../../nuggets/quiz';
 
 const open = nuggetsShown();
+// NG-e2b: the wall of fame's words, read from the messages by key.
+const word = (key: string): string =>
+  ((m as unknown as Record<string, (i?: Record<string, string>) => string>)[key]?.({
+    n: '{n}',
+    name: '{name}',
+    place: '{place}',
+    class: '{class}'
+  }) ?? key) as string;
+const wallNumbers = Array.from({ length: 99 }, (_, i) => i + 1);
 // The simulator's Nuggets, the lab's (NG-i1) and Machines' (NG-i2) in one list: the lab's goals
 // are read like a world (it works) and a map (it's tidy), Machines' from the Try it's own stars.
 const nuggets = (
@@ -96,6 +106,63 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
           <ul class="nuggets" />
         </section>
       )}
+      <section
+        aria-labelledby="wall"
+        data-wall
+        data-testid="wall"
+        data-you={m.nuggets_wall_you()}
+        data-stars={word('nuggets_wall_stars')}
+        data-board={word('nuggets_wall_board')}
+        data-taking-part={word('nuggets_wall_taking_part')}
+        data-small={m.nuggets_wall_small()}
+        data-your-stars={word('nuggets_wall_your_stars')}
+        data-your-place={word('nuggets_wall_your_place')}
+        data-yours={word('nuggets_wall_yours')}
+        data-none={m.nuggets_wall_none()}
+        data-no-boards={m.nuggets_wall_no_boards()}
+        data-saved={m.nuggets_wall_saved()}
+        data-error={m.nuggets_wall_error()}
+        hidden
+      >
+        <h2 id="wall">{m.nuggets_wall_title()}</h2>
+        <p>{m.nuggets_wall_about()}</p>
+        <p data-wall-yours data-testid="wall-yours" />
+        <form class="wall-pick">
+          <label>
+            {m.nuggets_wall_adjective()}
+            <select name="adjective">
+              {WALL_ADJECTIVES.map((a) => (
+                <option value={a} data-key={`nuggets_wall_adjective_${a}`}>
+                  {word(`nuggets_wall_adjective_${a}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {m.nuggets_wall_animal()}
+            <select name="animal">
+              {WALL_ANIMALS.map((a) => (
+                <option value={a} data-key={`nuggets_wall_animal_${a}`}>
+                  {word(`nuggets_wall_animal_${a}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {m.nuggets_wall_number()}
+            <select name="number">
+              {wallNumbers.map((n) => (
+                <option value={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" class="button" data-testid="wall-keep">
+            {m.nuggets_wall_save()}
+          </button>
+        </form>
+        <p role="status" data-wall-status />
+        <div data-wall-boards />
+      </section>
       {chapters.length > 0 && (
         <section aria-labelledby="adventure">
           <h2 id="adventure">{m.nuggets_adventure()}</h2>
@@ -171,6 +238,7 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
 <script>
   import '../../nuggets/stars-start';
   import '../../nuggets/class-start';
+  import '../../nuggets/wall-start';
 </script>
 
 <style>
@@ -205,6 +273,49 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
 
   .nuggets a {
     font-weight: 600;
+  }
+
+  .wall-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: end;
+  }
+
+  .wall-pick label {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .wall-pick select,
+  .wall-pick button {
+    min-height: 44px;
+  }
+
+  [data-wall-boards] :global(.wall-board) {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  [data-wall-boards] :global(.wall-board li) {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  [data-wall-boards] :global(li[data-me]) {
+    font-weight: 700;
+  }
+
+  [data-wall-boards] :global(.place) {
+    min-width: 2ch;
+    font-weight: 700;
+  }
+
+  [data-wall-boards] :global(.wall-stars) {
+    margin-left: auto;
   }
 
   .stars:empty {

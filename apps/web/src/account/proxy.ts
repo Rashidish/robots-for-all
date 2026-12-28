@@ -38,6 +38,13 @@ export const RPC = new Set([
   'record_nugget_tries',
   // NG-e2a (migration 0551): a learner's best stars for the wall of fame's class boards.
   'record_nugget_stars',
+  // NG-e2b (migrations 0551, 0552): wall names, the parent's switch and the class boards.
+  'my_nuggets_wall',
+  'set_nuggets_wall_name',
+  'my_children_walls',
+  'set_nuggets_wall_hidden',
+  'set_class_nuggets_board',
+  'nuggets_class_board',
   // NG-d2: the class's Where my class is stuck panel (counts only).
   'nuggets_class_stuck',
   // NG-h1 (migration 0544): the Nugget builder and the class's own Nuggets.

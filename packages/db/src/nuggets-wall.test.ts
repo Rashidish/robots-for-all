@@ -299,3 +299,53 @@ describe('class boards (NG-31, NG-35, NG-38)', () => {
     ).toEqual([{ is_on: false }]);
   });
 });
+
+describe('what the pages read (NG-e2b, migration 0552)', () => {
+  const wall = (learner: string) =>
+    one(asLearner<{ w: unknown }>(learner, `select public.my_nuggets_wall() as w`)).then(
+      (r) => r.w
+    );
+
+  it("a learner sees their wall name and only the boards their class's teacher opened", async () => {
+    const { cls, learners } = await classWith(1);
+    const [kid] = learners as [string];
+    expect(await wall(kid)).toEqual({ adjective: null, animal: null, number: null, classes: [] });
+    await name(kid, 'brave', 'kudu', 7);
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [cls]);
+    expect(await wall(kid)).toEqual({
+      adjective: 'brave',
+      animal: 'kudu',
+      number: 7,
+      classes: [{ id: cls, name: 'Grade 5A' }]
+    });
+    await t.owner(`update public.module_switches set is_on = false where module = 'nuggets_wall'`);
+    expect(await wall(kid)).toMatchObject({ classes: [] });
+    await expect(t.as(PARENT, `select public.my_nuggets_wall()`)).rejects.toThrow(
+      /signed-in learner/
+    );
+  });
+
+  it("a parent sees their own children's wall names and switch; a teacher sees none", async () => {
+    const { learners } = await classWith(1);
+    const [kid] = learners as [string];
+    await name(kid, 'swift', 'rhino', 42);
+    await t.as(PARENT, `select public.set_nuggets_wall_hidden($1, true)`, [kid]);
+    expect(
+      await one(t.as<{ w: unknown }>(PARENT, `select public.my_children_walls() as w`))
+    ).toEqual({
+      w: [
+        {
+          learner: kid,
+          nickname: 'Kida',
+          adjective: 'swift',
+          animal: 'rhino',
+          number: 42,
+          hidden: true
+        }
+      ]
+    });
+    expect(
+      await one(t.as<{ w: unknown }>(TEACHER, `select public.my_children_walls() as w`))
+    ).toEqual({ w: [] });
+  });
+});
