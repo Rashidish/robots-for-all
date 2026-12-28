@@ -1528,6 +1528,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ### Allowances (spec `docs/specs/allowances.md` v0.1, private, approved in principle 2026-12-26)
 
 - [ ] **AL-a: allowance limits and the server's checks** (AL-1 to AL-4, AL-9, AL-11, AL-17; Lane C): limits on the classes module, refused in the database past the allowance, EMIS unique, nothing deleted or locked, behind `allowances` (off).
+  - [x] **AL-a1: the six limits, the switch and the database's checks** (built 2026-12-28, #944; migration 0538, public) (AL-1 to AL-4, AL-9, AL-11, AL-17): teachers, grades, teachers per grade, classes per teacher, learners per class and per organisation on the accounts module (defaults 1, 1, 1, 1, 40, 40); the `allowances` switch (off, owner only, on Modules → Limits); triggers refuse new classes, teachers on classes, learners and waiting enrolments past the value at schools and clubs, and a grade change past it; nothing deleted or locked; EMIS already unique.
+  - [ ] **AL-a2: which grades may be chosen, and offline** (AL-2, AL-11): the grades a school or club may choose, and a class made offline waiting until it is allowed, with the reason shown.
 - [ ] **AL-b: allowance levels** (AL-5 to AL-8; Lane C): school type, province, district, package, sponsor deal and exception, with dates and grace.
 - [ ] **AL-c: messages and requests** (AL-10; Lane D): plain words, *Upgrade* and *Ask a sponsor*.
 - [ ] **AL-d: back-office allowances screen** (AL-12 to AL-14, AL-16; Lane C): preview, usage report, audit.

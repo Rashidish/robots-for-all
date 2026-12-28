@@ -46,6 +46,18 @@ export const LIMIT_HELP: Record<string, string> = {
     'The most competitions and events one organisation may have open at once (1 to 1 000; MOD-g4ax). Past it, opening one more is refused until one ends or is cancelled; events already open stay open. Official events are not counted.',
   'community_projects.shares_per_week':
     'New projects one maker may share to the community library in 7 days (0 to 50; MOD-g4ay), read for the organisation the share is credited to. A re-share after changes were asked for is never counted. Past it, the share is refused in plain words; projects already shared stay.',
+  'accounts.teachers_per_organisation':
+    'Allowance: teachers who may teach a class at one school or club (AL-2; default 1). Checked only while allowances are switched on; teachers already teaching keep their classes.',
+  'accounts.grades_per_organisation':
+    'Allowance: grades (grade bands; a club’s age range) one school or club may teach (AL-2; default 1). A new grade, or a class moved to one, waits past it; nothing is deleted.',
+  'accounts.teachers_per_grade':
+    'Allowance: teachers per grade at one school or club (AL-2; default 1).',
+  'accounts.classes_per_teacher':
+    'Allowance: classes one teacher may teach at a school or club (AL-2; default 1). The organisation’s admin can narrow it for a teacher.',
+  'accounts.learners_per_class':
+    'Allowance: learners in one class, waiting enrolments included (AL-2; default 40). The organisation’s admin can narrow it for a class; learners already in it stay.',
+  'accounts.learners_per_organisation':
+    'Allowance: learners at one school or club (AL-2; default 40). Past it, new learners wait; learners already there keep their work and progress.',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
   'build_together.rooms_at_once':
@@ -268,6 +280,36 @@ export const ENFORCED: Record<
     levels: ['platform'],
     file: 'packages/db/migrations/0516_library_judge_runs_limit.sql',
     find: /public\.module_limit_value\('community_projects\.judge_runs_day'\)/
+  },
+  'accounts.teachers_per_organisation': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0538_allowances.sql',
+    find: /public\.module_limit_value\('accounts\.teachers_per_organisation'/
+  },
+  'accounts.grades_per_organisation': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0538_allowances.sql',
+    find: /public\.module_limit_value\('accounts\.grades_per_organisation'/
+  },
+  'accounts.teachers_per_grade': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0538_allowances.sql',
+    find: /public\.module_limit_value\('accounts\.teachers_per_grade'/
+  },
+  'accounts.classes_per_teacher': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0538_allowances.sql',
+    find: /public\.module_limit_value\('accounts\.classes_per_teacher'/
+  },
+  'accounts.learners_per_class': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0538_allowances.sql',
+    find: /public\.module_limit_value\('accounts\.learners_per_class'/
+  },
+  'accounts.learners_per_organisation': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0538_allowances.sql',
+    find: /public\.module_limit_value\('accounts\.learners_per_organisation'/
   },
   'competitions.teams_per_event': {
     levels: ['platform', 'kind', 'organisation'],

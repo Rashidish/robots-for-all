@@ -555,6 +555,86 @@ export const LIMITS: readonly LimitDef[] = [
     levels: ['platform'],
     source: 'packages/circuit MAX_VOLTS'
   },
+  // Allowances AL-a1 (docs/specs/allowances.md AL-2, AL-3; migration 0538): what a school or club
+  // teaches free, checked by the database only while the platform switch allowances is on.
+  {
+    id: 'accounts.teachers_per_organisation',
+    module: 'accounts',
+    kind: 'size',
+    unit: 'people',
+    per: 'organisation',
+    direction: 'max',
+    default: 1,
+    floor: 1,
+    ceiling: 100_000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'allowances (AL-2)'
+  },
+  {
+    id: 'accounts.grades_per_organisation',
+    module: 'accounts',
+    kind: 'size',
+    unit: 'count',
+    per: 'organisation',
+    direction: 'max',
+    default: 1,
+    floor: 1,
+    ceiling: 100,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'allowances (AL-2)'
+  },
+  {
+    id: 'accounts.teachers_per_grade',
+    module: 'accounts',
+    kind: 'size',
+    unit: 'people',
+    per: 'organisation',
+    direction: 'max',
+    default: 1,
+    floor: 1,
+    ceiling: 100_000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'allowances (AL-2)'
+  },
+  {
+    id: 'accounts.classes_per_teacher',
+    module: 'accounts',
+    kind: 'size',
+    unit: 'count',
+    per: 'person',
+    direction: 'max',
+    default: 1,
+    floor: 1,
+    ceiling: 1_000,
+    levels: ALL_LEVELS,
+    source: 'allowances (AL-2)'
+  },
+  {
+    id: 'accounts.learners_per_class',
+    module: 'accounts',
+    kind: 'size',
+    unit: 'people',
+    per: 'class',
+    direction: 'max',
+    default: 40,
+    floor: 1,
+    ceiling: 1_000,
+    levels: ALL_LEVELS,
+    source: 'allowances (AL-2)'
+  },
+  {
+    id: 'accounts.learners_per_organisation',
+    module: 'accounts',
+    kind: 'size',
+    unit: 'people',
+    per: 'organisation',
+    direction: 'max',
+    default: 40,
+    floor: 1,
+    ceiling: 10_000_000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'allowances (AL-2)'
+  },
   {
     id: 'impact_reports.min_group',
     module: 'impact_reports',

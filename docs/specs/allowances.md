@@ -1,6 +1,6 @@
 # Spec: Allowances: what schools and clubs get free, and what they pay or are sponsored for
 
-> **Version:** 0.1 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-26, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-28 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-26, planning chat)
 > Builds on: modules, sub-switches and limits (`docs/specs/modules.md` §5.7, MOD-21 to MOD-32), packages (MOD-18, MOD-19), organisations and classes (M5), access tiers (`docs/specs/access-and-profile.md`), foundations, the funders register, impact reporting.
 
 ## 1. Purpose
@@ -81,6 +81,8 @@ Owner (2026-12-26): *"Robots For All is a business. It will need money to surviv
 ## 6. Work plan
 
 - **AL-a:** the allowance limits in the register and database; the server's checks on class, teacher and learner creation; the `allowances` switch (AL-1 to AL-4, AL-9, AL-11, AL-17).
+  - **AL-a1 (as built, migration 0538, public):** six limits on the accounts module in the register (`packages/modules/src/limits.ts`): `accounts.teachers_per_organisation`, `accounts.grades_per_organisation`, `accounts.teachers_per_grade`, `accounts.classes_per_teacher` (also set by the organisation's admin for one teacher), `accounts.learners_per_class` (also for one class) and `accounts.learners_per_organisation`, defaults 1, 1, 1, 1, 40 and 40. A *grade* is a class's grade band, or a club group's age range. A *teacher* is an adult on a class's staff (an admin who teaches no class is not counted). The platform switch `allowances` (`allowance_settings`, off; `set_allowances_on`, owner only with a reason, audited) is on Modules → Limits. While on, triggers on `classes` (insert, and a grade change for a term move), `class_staff`, `class_learners` and `pending_enrolments` refuse what is past the value in use, in plain words (error 54000), for schools and clubs only; waiting enrolments count towards learners, so a confirmed one always fits. Only inserts and grade changes are checked, so nothing already there is deleted or locked (AL-9). EMIS was already unique (migration 0010). Values follow MOD-24 for now (a level narrows the one above), so raising one school above the platform's value comes with AL-b's *most specific wins*.
+  - **AL-a2:** *which grades may be chosen* (AL-2) and the offline case (AL-11: a class made on the phone waits and syncs only if allowed, with the reason shown).
 - **AL-b:** the levels (school type, province, district, package, sponsor, exception) with dates and grace (AL-5 to AL-8).
 - **AL-c:** the messages, *Upgrade* and *Ask a sponsor* requests (AL-10).
 - **AL-d:** the back-office allowances screen, preview and usage report (AL-12 to AL-14, AL-16).
