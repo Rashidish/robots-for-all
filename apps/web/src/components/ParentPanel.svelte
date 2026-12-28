@@ -16,6 +16,7 @@
   import ParentLiveReminders from './ParentLiveReminders.svelte';
   import ParentProjects from './ParentProjects.svelte';
   import ParentWall from './ParentWall.svelte';
+  import { nuggetsWallShown } from '../site';
   import type { WeeklyVoice } from '../voice/weekly-voice';
 
   interface Props {
@@ -38,6 +39,8 @@
     live = false,
     weeklyVoice = null
   }: Props = $props();
+  // The Nuggets wall of fame (NG-e2b) while its module is on for the site.
+  const wallOn = nuggetsWallShown();
   let settings = $state<ParentSettings | null>(null);
   // EV-FO-b2: an adult who follows a team at an event gets its notes in the inbox, parent or not.
   let follows = $state(0);
@@ -74,7 +77,7 @@
   {#if inbox}
     <ParentProjects {client} {labels} />
     <ParentBoards {client} {labels} />
-    <ParentWall {client} {labels} />
+    {#if wallOn}<ParentWall {client} {labels} />{/if}
     <ParentInbox {client} {labels} {lang} voice={weeklyVoice} />
     {#if slot && (slot.teams || slot.count > 0)}
       <EventSlotNotices {client} {labels} off={slot.off} email={slot.email} />
