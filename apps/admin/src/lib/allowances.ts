@@ -3,6 +3,7 @@
 // district, one organisation), with dates and grace, previewed before saving. Back office only
 // (private class). The database checks everything again and writes the audit log.
 import { LIMIT_BY_ID, type LimitDef } from './limits';
+import { TEMPLATES } from './reports';
 
 /** The six allowance limits, in the order the screen shows them (AL-2). */
 export const ALLOWANCE_LIMITS = [
@@ -414,4 +415,19 @@ export function dealValuesWords(values: Record<string, number>): string {
   return ALLOWANCE_LIMITS.filter((l) => values[l] !== undefined)
     .map((l) => `${ALLOWANCE_WORDS[l]}: ${values[l]}`)
     .join('; ');
+}
+
+/**
+ * The address of a deal's impact report for its sponsor (AL-e3): the funder template in Reports,
+ * on the deal's report scope, for a month. Reports hides every cell under the minimum group size.
+ */
+export function dealReportHref(scopeId: string, month: string): string {
+  const t = TEMPLATES.funder;
+  const q = new URLSearchParams();
+  for (const m of t.measures) q.append('measure', m);
+  t.splits.forEach((s, i) => q.set(`split${i + 1}`, s));
+  q.set('scope', scopeId);
+  q.set('period', 'month');
+  q.set('value', month);
+  return `/reports/?${q.toString()}`;
 }

@@ -6,6 +6,7 @@ import {
   ALLOWANCE_WORDS,
   atOrOverShare,
   datesWords,
+  dealReportHref,
   dealRuleWords,
   dealValuesWords,
   groupWords,
@@ -286,5 +287,17 @@ describe('sponsor deal by a rule (AL-e2)', () => {
         max: 5
       })
     ).toBe('Verified clubs in Gauteng, up to 5');
+  });
+});
+
+describe('the sponsor’s impact report (AL-e3)', () => {
+  it('opens the funder report on the deal’s scope for a month', () => {
+    const href = dealReportHref('44444444-4444-4444-8444-444444444444', '2027-03');
+    const q = new URLSearchParams(href.split('?')[1]);
+    expect(href.startsWith('/reports/?')).toBe(true);
+    expect(q.getAll('measure')).toContain('learners_enrolled');
+    expect(q.get('scope')).toBe('44444444-4444-4444-8444-444444444444');
+    expect(q.get('period')).toBe('month');
+    expect(q.get('value')).toBe('2027-03');
   });
 });

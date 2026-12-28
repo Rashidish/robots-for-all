@@ -6,12 +6,14 @@
 // the level above applies again. Owners only; the database checks everything again and writes the
 // audit log. A deal names its schools and clubs or gives a rule (AL-e2, migration 0559: verified
 // schools and clubs that match, the first to join first, up to the most), previewed before saving
-// and worked out again with Recheck. The sponsor's impact report comes with AL-e3.
+// and worked out again with Recheck. Each deal keeps a report scope of its schools and clubs, and
+// links to the funder report on it in Reports (AL-e3; cells under 10 hidden there).
 import Admin from '../../layouts/Admin.astro';
 import {
   ALLOWANCE_LIMITS,
   ALLOWANCE_WORDS,
   type DealRule,
+  dealReportHref,
   dealRuleWords,
   dealValuesWords,
   readDeal,
@@ -29,6 +31,7 @@ interface Deal {
   sponsor: string;
   values: Record<string, number>;
   rule: DealRule | null;
+  report_scope_id: string | null;
   organisations: { id: string; name: string }[];
   starts_on: string | null;
   ends_on: string;
@@ -389,7 +392,16 @@ const state = (d: Deal) => {
               <td>
                 <a href={`/modules/allowance-deals/?edit=${d.id}`}>{d.name}</a>
               </td>
-              <td>{d.sponsor}</td>
+              <td>
+                {d.sponsor}
+                {d.report_scope_id && (
+                  <p>
+                    <a href={dealReportHref(d.report_scope_id, today.slice(0, 7))}>
+                      Impact report for the sponsor
+                    </a>
+                  </p>
+                )}
+              </td>
               <td>{dealValuesWords(d.values)}</td>
               <td>
                 {d.rule && <p>{dealRuleWords(d.rule)}:</p>}

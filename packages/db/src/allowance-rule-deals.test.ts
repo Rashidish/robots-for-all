@@ -184,4 +184,45 @@ describe('sponsor deals by a rule (AL-e2)', () => {
       t.as(ADMIN, `select public.allowance_rule_preview($1::jsonb, null)`, [JSON.stringify(RULE)])
     ).rejects.toThrow(/only an owner/);
   });
+
+  it('keep a report scope for the sponsor’s impact report in step with the deal (AL-e3)', async () => {
+    const first = await org({ name: 'Ha-Mutsha Primary', daysAgo: 30 });
+    const id = await saveRule(RULE);
+    const scope = async () =>
+      one(
+        t.owner<{ id: string; name: string; orgs: string[] }>(
+          `select s.id, s.name, s.organisation_ids::text[] as orgs
+             from public.allowance_deals d join public.report_scopes s on s.id = d.report_scope_id
+            where d.id = $1`,
+          [id]
+        )
+      );
+    const before = await scope();
+    expect(before.name).toMatch(/^Sponsor deal: Vhembe no-fee schools · /);
+    expect(before.orgs).toEqual([first]);
+    const second = await org({ name: 'Tshilidzini Primary', daysAgo: 20 });
+    await t.as(
+      ROOT,
+      `select public.recheck_allowance_rule_deal($1, 'Monthly recheck of the rule')`,
+      [id]
+    );
+    const after = await scope();
+    expect(after.id).toBe(before.id);
+    expect(after.orgs.sort()).toEqual([first, second].sort());
+    // The list gives the scope; the reports role sees it among the scopes.
+    const list = await one(
+      t.as<{ l: { deals: { report_scope_id: string }[] } }>(
+        ROOT,
+        `select public.allowance_deals_list() as l`
+      )
+    );
+    expect(list.l.deals[0]?.report_scope_id).toBe(before.id);
+    // Ending the deal keeps the scope for the sponsor's last report.
+    await t.as(ROOT, `select public.end_allowance_deal($1, 'The sponsor’s year is over')`, [id]);
+    const kept = await t.owner<{ n: string }>(
+      `select count(*)::text as n from public.report_scopes where id = $1`,
+      [before.id]
+    );
+    expect(kept[0]?.n).toBe('1');
+  });
 });

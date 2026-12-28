@@ -247,7 +247,7 @@ begin
   return jsonb_build_object(
     'deals', coalesce((select jsonb_agg(jsonb_build_object('id', d.id, 'name', d.name,
         'sponsor_id', d.sponsor_id, 'sponsor', f.name, 'values', d.limit_values,
-        'rule', d.rule,
+        'rule', d.rule, 'report_scope_id', d.report_scope_id,
         'organisations', (select coalesce(jsonb_agg(jsonb_build_object('id', o.id,
              'name', o.name) order by o.name), '[]'::jsonb)
              from public.organisations o where o.id = any (d.organisation_ids)),
@@ -260,3 +260,42 @@ begin
        where f.card <> 'rejected'), '[]'::jsonb));
 end
 $$;
+
+-- Allowances AL-e3 (AL-15): the sponsor's impact report. Every deal keeps a report scope (the
+-- report builder's named group of schools and clubs, impact reporting §6, migration 0040) in step
+-- with its schools and clubs, so the report for those schools runs in Reports from the deal, with
+-- every cell under the minimum group size hidden as in any report. The scope stays when the deal
+-- ends, for the sponsor's last report. Sending the report is a person's step.
+
+alter table public.allowance_deals
+  add column report_scope_id uuid references public.report_scopes (id) on delete set null;
+
+-- Replaces the rule trigger above with one that also keeps the deal's report scope.
+create or replace function public.allowance_deals_rule() returns trigger
+language plpgsql security definer
+set search_path = ''
+as $$
+declare v_name text;
+begin
+  new.rule := nullif(current_setting('rfa.allowance_deal_rule', true), '')::jsonb;
+  v_name := left('Sponsor deal: ' || btrim(new.name), 69) || ' · ' || left(new.id::text, 8);
+  if new.report_scope_id is not null then
+    update public.report_scopes set name = v_name, organisation_ids = new.organisation_ids,
+      updated_at = now()
+     where id = new.report_scope_id;
+    if not found then new.report_scope_id := null; end if;
+  end if;
+  if new.report_scope_id is null then
+    insert into public.report_scopes (name, organisation_ids, created_by)
+    values (v_name, new.organisation_ids, auth.uid())
+    on conflict (name) do update set organisation_ids = excluded.organisation_ids,
+      updated_at = now()
+    returning id into new.report_scope_id;
+  end if;
+  return new;
+end
+$$;
+revoke all on function public.allowance_deals_rule() from public, anon, authenticated;
+
+-- Deals saved before this migration get their scope now (none has a rule yet).
+update public.allowance_deals set report_scope_id = report_scope_id;
