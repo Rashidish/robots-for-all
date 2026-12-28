@@ -605,6 +605,58 @@ describe('photos in hand-ins as a sub-switch (migration 0465, modules MOD-g4aj)'
   });
 });
 
+describe('photos per hand-in as a module limit (migration 0546, modules MOD-g4bj)', () => {
+  const ticket = (position: number, who = learner, id = ID) =>
+    asLearner<{ ticket: string }>(
+      who,
+      `select public.begin_upload($1, 'photo', $2, 'image/webp', 900, $3, $4::jsonb) as ticket`,
+      [id, position, SHA, JSON.stringify({ face_check: 'passed', description: 'The robot' })]
+    );
+  const limit = (level: string, org: string | null, value: number) =>
+    t.as(
+      ROOT,
+      `select public.set_module_limit('submissions.photos_per_hand_in', $1, null, $2, null, null, $3, 'Less data on phones')`,
+      [level, org, value]
+    );
+  const rules = (who: string) =>
+    asLearner<{ max_photos: number }>(who, `select max_photos from public.my_photo_rules()`);
+
+  beforeEach(async () => {
+    await t.owner(`insert into public.admin_roles (user_id, role) values ($1, 'owner')`, [ROOT]);
+  });
+
+  it('five by default; the school’s tighter value stops one more photo and the phone is told', async () => {
+    expect(await rules(learner)).toEqual([{ max_photos: 5 }]);
+    const { org } = await one(
+      t.owner<{ org: string }>(`select organisation_id as org from public.learner_school($1)`, [
+        learner
+      ])
+    );
+    await limit('organisation', org, 2);
+    expect(await rules(learner)).toEqual([{ max_photos: 2 }]);
+    // Another school's learner keeps the platform's five.
+    expect(await rules(other)).toEqual([{ max_photos: 5 }]);
+    await handIn(learner, ID, 3);
+    expect(await ticket(8)).toHaveLength(1);
+    expect(await ticket(9)).toHaveLength(1);
+    // The same photo sent again to its place is not one more.
+    expect(await ticket(9)).toHaveLength(1);
+    await expect(ticket(10)).rejects.toThrow(/photos: at most 2 in one hand-in/);
+    // The program still goes.
+    expect(await begin(learner)).toHaveLength(1);
+  });
+
+  it('the platform value applies everywhere, and the bounds are kept', async () => {
+    await limit('platform', null, 1);
+    expect(await rules(other)).toEqual([{ max_photos: 1 }]);
+    await handIn(other, ID, 2);
+    expect(await ticket(8, other)).toHaveLength(1);
+    await expect(ticket(9, other)).rejects.toThrow(/at most 1/);
+    await expect(limit('platform', null, 0)).rejects.toThrow();
+    await expect(limit('platform', null, 6)).rejects.toThrow();
+  });
+});
+
 describe('submissions as a module (migration 0182, modules MOD-14, MOD-15)', () => {
   it('a school with submissions off refuses new hand-ins and keeps the old ones', async () => {
     const { class_id: cls } = await one(

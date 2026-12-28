@@ -529,6 +529,20 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'begin_upload (0084), begin_video_upload (0541)'
   },
   {
+    // MOD-g4bj: photos in one of a learner's own lesson hand-ins (formal tasks set their own).
+    id: 'submissions.photos_per_hand_in',
+    module: 'submissions',
+    kind: 'size',
+    unit: 'count',
+    per: 'organisation',
+    direction: 'max',
+    default: 5,
+    floor: 1,
+    ceiling: 5,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'lesson evidence photos.max (ADR-0004)'
+  },
+  {
     // MOD-g4az: "Most learners" when a session is scheduled; replaces live_settings.max_learners.
     id: 'live_sessions.people_per_session',
     module: 'live_sessions',
