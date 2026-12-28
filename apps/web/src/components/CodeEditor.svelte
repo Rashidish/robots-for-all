@@ -23,7 +23,10 @@
     type CheckEvent,
     type LessonCheck
   } from '../code/lesson-checks';
+  import { countForLearner } from '../nuggets/account';
+  import { goalsOf } from '../nuggets/sync';
   import {
+    addRun as addNuggetRun,
     blockCount,
     goalsReached,
     pythonLines,
@@ -167,11 +170,14 @@
     if (!nugget || !world) return;
     const own = world === nugget.world;
     const works = own ? checks.every((c) => ticked.includes(checkKey(c))) : done;
-    nuggetResult = recordNuggetRun(
-      storage() ?? null,
-      nugget.id,
-      { world, works, size: programSize() },
-      nugget
+    const run = { world, works, size: programSize() };
+    const link = nugget;
+    nuggetResult = recordNuggetRun(storage() ?? null, link.id, run, link);
+    // A signed-in learner's tries go to their account too (NG-d1).
+    void countForLearner(
+      link.id,
+      (prev) => addNuggetRun(prev, run, link),
+      (r) => goalsOf(r, link.world, link.maps)
     );
     // The clock stops once the program works on the Nugget's own map (NG-16).
     if (own && works && clockStart !== null) {
