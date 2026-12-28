@@ -10,6 +10,9 @@ export function getStaticPaths() {
   return featureOn('store') || __RFA_SHOW_DRAFTS__ ? [{ params: { store: 'store' } }] : [];
 }
 
+// Modules MOD-g4br: checkout is a sub-switch of the kit store; off, the page says paying is paused
+// and loads nothing (the database makes no new order either).
+const checkoutOn = featureOn('store_checkout');
 const holes = Object.fromEntries(['reference', 'reason'].map((v) => [v, `{${v}}`]));
 const labels = Object.fromEntries(
   Object.entries(m)
@@ -23,10 +26,17 @@ const labels = Object.fromEntries(
 ---
 
 <BaseLayout title={m.checkout_title()}>
-  <div id="checkout" data-labels={JSON.stringify(labels)} data-language={pageLang()}>
-    <h1>{m.checkout_title()}</h1>
-    <p>{m.checkout_loading()}</p>
-  </div>
+  {checkoutOn ? (
+    <div id="checkout" data-labels={JSON.stringify(labels)} data-language={pageLang()}>
+      <h1>{m.checkout_title()}</h1>
+      <p>{m.checkout_loading()}</p>
+    </div>
+  ) : (
+    <>
+      <h1>{m.checkout_title()}</h1>
+      <p data-testid="checkout-off">{m.store_checkout_off()}</p>
+    </>
+  )}
 </BaseLayout>
 
 <script>

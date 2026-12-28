@@ -5045,6 +5045,7 @@
   "store_checkout_sign_in": "Sign in to order",
   "store_orders": "Your orders",
   "store_order_quote": "Order this quote",
+  "store_checkout_off": "Ordering kits is paused for now. You can still ask for a quote, and orders already placed are still paid and delivered.",
   "store_sponsor_link": "Sponsor kits for a no-fee school",
   "kitreq_title": "Ask sponsors for kits for your school",
   "kitreq_intro": "No-fee schools can ask for kits. Once we have checked your request, sponsors see your school's name, province, the kits and your reason, and can pay for them. Your address is never shown.",

@@ -299,7 +299,12 @@ export const FEATURES = [
   // Landing page LP-10 (docs/specs/landing-redesign.md): the home page's featured makers strip,
   // "shown by school and team", a sub-switch of the community projects module; off until the owner
   // records the lawyer's answer on lawyer review §3.22. Off, the strip isn't in the page at all.
-  'home_featured_makers'
+  'home_featured_makers',
+  // Modules MOD-g4br (§5.8): checkout in the kit store (kit store KS-2), a sub-switch of the kit
+  // store module, on, read for the platform. Off, the store hides Check out and Order this quote,
+  // /store/checkout/ and /sponsor/kits/ say paying is paused, and the database makes no new order;
+  // quotes, orders already placed, their payment and delivery carry on.
+  'store_checkout'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
