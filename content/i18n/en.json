@@ -10644,6 +10644,8 @@
   "nugget_night_boss_tip": "Write a drive(left, right) function. Both sensors on a line is a post: count it and drive over it.",
   "nugget_chapter_night_title": "The night patrol",
   "nugget_chapter_night_setting": "It's night on the reserve and the rangers need Mpho. Now you type his program in Python, like real coders do. Bona keeps watch from his back.",
+  "nugget_chapter_dawn_to_dusk_title": "From dawn to dusk",
+  "nugget_chapter_dawn_to_dusk_setting": "Mpho has harder jobs now. His program is given a map or a row of numbered posts, and your code plans his route. Bona keeps an eye on the clock.",
   "badge_night_name": "Night Ranger",
   "badge_night_about": "Got every level of The night patrol working in typed Python in the coding adventure.",
   "nugget_light_it_safely_title": "Light it safely",
