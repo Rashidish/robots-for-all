@@ -1569,6 +1569,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] **AL-d2a: the usage report's counts** (built 2026-12-28, #960; migration 0555, private) (AL-14): *Modules → Allowances → Usage*: for each allowance, schools and clubs at it and over it by kind, school type, province and grade, counts only; worked out as if allowances were on.
     - [ ] **AL-d2b: requests in the report** (AL-14): requests to upgrade and to be sponsored, once AL-c (Lane D) records them.
 - [ ] **AL-e: sponsor deals** (AL-15; Lane C): deals from the funders register, with their impact reports.
+  - [x] **AL-e1: deals for named schools and clubs** (built 2026-12-28, #961; migrations 0556 public, 0557 private) (AL-15, AL-16): *Modules → Allowances → Sponsor deals*: the sponsor from the funders register, the values, 1 to 500 named schools and clubs, dates and grace, audited; `allowance_grants` read at the sponsor deal level (below an exception, above district), the larger of two deals.
+  - [ ] **AL-e2: deals by a rule** (AL-15): for example quintile 1 to 3 schools in one district, up to 20.
+  - [ ] **AL-e3: the sponsor's impact report** (AL-15): the impact report for a deal's schools and clubs to its sponsor (impact reporting, groups of 10 or more).
 - [ ] ⏸ **AL-f: prices on packages** (waits for the owner's pricing).
 
 ### Landing page redesign and hero card (spec `docs/specs/landing-redesign.md` v0.1, hand-off `docs/design/landing-page.md`, owner approved 2026-12-27)
