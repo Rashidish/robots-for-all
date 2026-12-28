@@ -15,7 +15,7 @@ const en = JSON.parse(
 
 describe('Content → Worlds & courses', () => {
   it('reads every world: the initial set is published, courses are marked', () => {
-    expect(files).toHaveLength(119);
+    expect(files).toHaveLength(122);
     for (const f of files) {
       const w = summariseWorld(f.replace('.json', ''), read(f), en);
       expect(w.title, f).not.toBe(w.id);
@@ -29,7 +29,8 @@ describe('Content → Worlds & courses', () => {
         f.startsWith('maze-') ||
         f.startsWith('posts-') ||
         f.startsWith('six-posts-') ||
-        f.startsWith('seven-posts-')
+        f.startsWith('seven-posts-') ||
+        f.startsWith('torch-at-the-')
       ) {
         expect(w.status, f).toBe('in_review');
         expect(w.reviewedBy, f).toBeNull();

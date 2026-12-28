@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nuggetKey, nuggetProblems, nuggetSchema, type NuggetKnown } from './schema';
+import { nuggetKey, nuggetListed, nuggetProblems, nuggetSchema, type NuggetKnown } from './schema';
 import { allNuggetProblems } from './load';
 
 const good = {
@@ -80,6 +80,14 @@ describe('the Nugget format (NG-1)', () => {
   it('has nothing that could lock a Nugget (NG-5: never a gate)', () => {
     const fields = Object.keys(nuggetSchema.shape);
     for (const f of fields) expect(f).not.toMatch(/lock|gate|unlock|requires|prerequisite/);
+  });
+});
+
+describe('a level that trains a model is behind the AI Lab switches (NG-14)', () => {
+  it('is listed only where the AI Lab is shown', () => {
+    expect(nuggetListed({ ai_lab: true }, false)).toBe(false);
+    expect(nuggetListed({ ai_lab: true }, true)).toBe(true);
+    expect(nuggetListed({ ai_lab: false }, false)).toBe(true);
   });
 });
 

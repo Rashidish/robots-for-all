@@ -8,9 +8,17 @@ import { encodeChecks } from '../code/lesson-checks';
 import { fromFile, toFile } from '../code/files';
 import type { Program } from '../../../../packages/blocks/src/index';
 import { m } from '../i18n';
+import { moduleShown } from '../site';
 import { givenPosts, type PostsWorld } from './given-posts';
 import { nuggetParam } from './progress';
-import { BANDS, nuggetKey, nuggetProblems, nuggetSchema, type Nugget } from './schema';
+import {
+  BANDS,
+  nuggetKey,
+  nuggetListed,
+  nuggetProblems,
+  nuggetSchema,
+  type Nugget
+} from './schema';
 import { isLabFile, labNuggetProblems, labNuggetSchema, type LabNugget } from './lab';
 import { circuitFacts } from '../lab/circuits';
 import {
@@ -209,6 +217,8 @@ export function getNuggets(): Nugget[] {
     .filter((raw) => !isLabFile(raw) && !isMachinesFile(raw) && !isQuizFile(raw))
     .map((raw) => nuggetSchema.parse(raw))
     .filter((n) => n.status === 'published' || showDrafts)
+    // A level that trains a model (NG-14) is behind the AI Lab's switches.
+    .filter((n) => nuggetListed(n, showDrafts || moduleShown('ai_lab')))
     .sort(byBandThenTitle);
   return loaded;
 }

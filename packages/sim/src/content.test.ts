@@ -113,6 +113,9 @@ describe('content/worlds', () => {
         'six-posts-at-dawn',
         'six-posts-at-dusk',
         'six-posts-at-noon',
+        'torch-at-the-dam',
+        'torch-at-the-hill',
+        'torch-at-the-river',
         'twisty-line',
         // The Grades 3–4 Nuggets chapter (nuggets NG-b1): each level's world and its wider map.
         'waterhole-big-square-wide',

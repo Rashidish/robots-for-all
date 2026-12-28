@@ -446,3 +446,38 @@ describe.skipIf(!built)('fewer looks can be solved on the firmware (NG-14)', () 
     expect(pythonLines(FEWER_LOOKS)).toBeLessThanOrEqual(n.short);
   });
 });
+
+// Torch or moonlight (Advanced, NG-14, the AI Lab tie-in): the program trains a small model in the
+// simulator. Each night the first spot has a torch and the second only moonlight, then five spots
+// with one torch. The light differs every night, so a fixed number works on one night only; keeping
+// an example of each and picking the closer one (how the AI Lab's models learn) works every night.
+const TORCH_OR_MOONLIGHT =
+  'from microbit import *\nimport rfa_robot\n\ndef step():\n    rfa_robot.motor("left", 100)\n    rfa_robot.motor("right", 100)\n    sleep(1500)\n    rfa_robot.stop()\n\ndef look():\n    total = 0\n    for i in range(5):\n        total += display.read_light_level()\n        sleep(20)\n    return total / 5\n\nexamples = {}\nstep()\nexamples["torch"] = look()\nstep()\nexamples["moonlight"] = look()\n\nfor spot in range(5):\n    step()\n    seen = look()\n    if abs(examples["torch"] - seen) < abs(examples["moonlight"] - seen):\n        break\n';
+const DRIVE_FOUR =
+  'from microbit import *\nimport rfa_robot\n\ndef step():\n    rfa_robot.motor("left", 100)\n    rfa_robot.motor("right", 100)\n    sleep(1500)\n    rfa_robot.stop()\n\ndef look():\n    total = 0\n    for i in range(5):\n        total += display.read_light_level()\n        sleep(20)\n    return total / 5\n\nfor spot in range(6):\n    step()\n';
+
+describe.skipIf(!built)('torch or moonlight can be solved on the firmware (NG-14)', () => {
+  const n = nuggetSchema.parse(json('content/nuggets/torch-or-moonlight/nugget.json'));
+  const start =
+    fromFile(readFileSync(join(root, 'content/nuggets/torch-or-moonlight/start.rfa.json'), 'utf8'))
+      .python ?? '';
+
+  it.each([n.world, ...n.maps])(
+    'on %s: learning from the two examples gets there',
+    async (world) => {
+      expect(await reachesWith(world, TORCH_OR_MOONLIGHT)).toBe(true);
+    },
+    120_000
+  );
+
+  it('the fixed number works on the first night only, and so does a fixed spot', async () => {
+    expect(await reachesWith(n.world, start)).toBe(true);
+    for (const world of n.maps) expect(await reachesWith(world, start)).toBe(false);
+    const results = await Promise.all([n.world, ...n.maps].map((w) => reachesWith(w, DRIVE_FOUR)));
+    expect(results.filter(Boolean).length).toBeLessThanOrEqual(1);
+  }, 120_000);
+
+  it('fits the short star', () => {
+    expect(pythonLines(TORCH_OR_MOONLIGHT)).toBeLessThanOrEqual(n.short);
+  });
+});

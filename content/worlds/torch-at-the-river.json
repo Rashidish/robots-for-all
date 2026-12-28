@@ -1,0 +1,88 @@
+{
+  "id": "torch-at-the-river",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_torch_at_the_river_challenge",
+  "size": {
+    "w": 2700,
+    "h": 600
+  },
+  "light": 180,
+  "areas": [
+    {
+      "id": "camp",
+      "x": 0,
+      "y": 150,
+      "w": 300,
+      "h": 300,
+      "light": 60
+    },
+    {
+      "id": "torch-sample",
+      "x": 300,
+      "y": 150,
+      "w": 300,
+      "h": 300,
+      "pattern": "dots"
+    },
+    {
+      "id": "moon-sample",
+      "x": 600,
+      "y": 150,
+      "w": 300,
+      "h": 300,
+      "light": 60,
+      "pattern": "dots"
+    },
+    {
+      "id": "spot-one",
+      "x": 900,
+      "y": 150,
+      "w": 300,
+      "h": 300,
+      "light": 60
+    },
+    {
+      "id": "spot-two",
+      "x": 1200,
+      "y": 150,
+      "w": 300,
+      "h": 300,
+      "light": 60
+    },
+    {
+      "id": "spot-three",
+      "x": 1500,
+      "y": 150,
+      "w": 300,
+      "h": 300,
+      "light": 60
+    },
+    {
+      "id": "spot-four",
+      "x": 1800,
+      "y": 150,
+      "w": 300,
+      "h": 300
+    },
+    {
+      "id": "spot-five",
+      "x": 2100,
+      "y": 150,
+      "w": 300,
+      "h": 300,
+      "light": 60
+    }
+  ],
+  "start": {
+    "x": 150,
+    "y": 300,
+    "heading": 0
+  },
+  "goal": {
+    "stopInside": "spot-four"
+  },
+  "timeLimitMs": 16000
+}

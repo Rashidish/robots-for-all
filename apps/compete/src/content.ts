@@ -121,6 +121,9 @@ import w_six_posts_at_dusk from '../../../content/worlds/six-posts-at-dusk.json'
 import w_seven_posts_by_the_fire from '../../../content/worlds/seven-posts-by-the-fire.json';
 import w_seven_posts_by_the_baobab from '../../../content/worlds/seven-posts-by-the-baobab.json';
 import w_seven_posts_by_the_gate from '../../../content/worlds/seven-posts-by-the-gate.json';
+import w_torch_at_the_river from '../../../content/worlds/torch-at-the-river.json';
+import w_torch_at_the_dam from '../../../content/worlds/torch-at-the-dam.json';
+import w_torch_at_the_hill from '../../../content/worlds/torch-at-the-hill.json';
 import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
 import t_bearing from '../../../content/machines/bearing/try-it.json';
 import t_bushing from '../../../content/machines/bushing/try-it.json';
@@ -265,7 +268,10 @@ export const WORLD_SPECS: Record<string, unknown> = {
   'six-posts-at-dusk': w_six_posts_at_dusk,
   'seven-posts-by-the-fire': w_seven_posts_by_the_fire,
   'seven-posts-by-the-baobab': w_seven_posts_by_the_baobab,
-  'seven-posts-by-the-gate': w_seven_posts_by_the_gate
+  'seven-posts-by-the-gate': w_seven_posts_by_the_gate,
+  'torch-at-the-river': w_torch_at_the_river,
+  'torch-at-the-dam': w_torch_at_the_dam,
+  'torch-at-the-hill': w_torch_at_the_hill
 };
 
 export const SEASON_SPECS: Record<string, unknown> = {

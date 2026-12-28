@@ -1,0 +1,22 @@
+{
+  "id": "torch-or-moonlight",
+  "tool": "simulator",
+  "world": "torch-at-the-river",
+  "maps": ["torch-at-the-dam", "torch-at-the-hill"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 24,
+  "band": "advanced",
+  "ai_lab": true,
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
