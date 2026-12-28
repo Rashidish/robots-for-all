@@ -21,7 +21,8 @@ for (const path of ['/', '/lessons/']) {
     await expect(door).toHaveText('');
     await expect(door).toHaveAccessibleName('Junior, for Grades R to 2');
     await door.click();
-    await expect(page).toHaveURL(new RegExp(`${path.replace(/\//g, '\\/')}$`));
+    const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    await expect(page).toHaveURL(new RegExp(`${escaped}$`));
     await expect(door).toHaveClass(/armed/);
     expect(await page.evaluate(() => (window as unknown as { said: string[] }).said)).toEqual([
       'Junior'
