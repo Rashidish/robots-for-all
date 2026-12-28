@@ -320,6 +320,15 @@ export const MEASURES: readonly Measure[] = [
     splits: ['item', 'kind', ...LEARNER_SPLITS],
     counting: 'month'
   },
+  // Nuggets (NG-d3, migration 0537): learners who played each Nugget while signed in.
+  {
+    id: 'nugget_learners',
+    label: 'Nuggets: learners who played, got it working and reached every goal',
+    definition:
+      'Learners who played a Nugget while signed in during the month, per Nugget (Item), and of those how many got it working and how many reached all three goals (Kind: tried, working or every goal). Only learners whose parent agreed to keep records. As on the last night of the month.',
+    splits: ['item', 'kind', ...LEARNER_SPLITS],
+    counting: 'month'
+  },
   // Where people are and how the tools are used (IR-8d2, migration 0349): counts with no person
   // behind them, rolled up nightly. Kind is the country (za, na…); Province only for South Africa.
   {

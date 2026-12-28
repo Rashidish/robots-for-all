@@ -54,6 +54,8 @@ const labels = Object.fromEntries(
         // AP-c2: a Junior learner's picture name, for parents and teachers.
         /^learner_name_pic_[a-z]+$/.test(key) ||
         /^tryit_ch_[a-z_]+_name$/.test(key) ||
+        // NG-d2: the class's Where my class is stuck panel.
+        /^nuggets_stuck_[a-z]+$/.test(key) ||
         // EV-FO-b2: a followed team's notes in the inbox name it as the leaderboard does.
         /^comp_board_(team|team_from|points|not_finished)$/.test(key) ||
         key === 'comp_follow_team_penalties' ||
@@ -115,7 +117,9 @@ const labels = Object.fromEntries(
         day: '{day}',
         // AP-c4: the I forgot notices.
         nickname: '{nickname}',
-        class: '{class}'
+        class: '{class}',
+        // NG-d2: the goal most of a class is stuck at.
+        goal: '{goal}'
       })
     ])
 );

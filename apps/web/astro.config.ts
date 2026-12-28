@@ -143,6 +143,20 @@ export default defineConfig({
                 test: (id: string) => /[\\/]src[\\/]impact[\\/](use|actions|boards)\.ts$/.test(id)
               },
               {
+                // Who is signed in on this phone and the Nugget results (nuggets NG-d1): shared by
+                // the editor, Try it, Me, the event reminders and the Nugget pages. Their own
+                // chunks, so no page outside the editor pulls the editor's chunk in with them.
+                name: 'learner-sessions',
+                priority: 14,
+                test: (id: string) => /[\\/]src[\\/]learner[\\/]sessions\.ts$/.test(id)
+              },
+              {
+                name: 'nugget-results',
+                priority: 14,
+                test: (id: string) =>
+                  /[\\/]src[\\/]nuggets[\\/](progress|sync|account)\.ts$/.test(id)
+              },
+              {
                 name: 'controllers',
                 priority: 14,
                 test: (id: string) => /[\\/]src[\\/]lab[\\/](controllers|profiles)\.ts$/.test(id)

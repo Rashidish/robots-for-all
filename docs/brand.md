@@ -117,7 +117,7 @@ The reference is `brand/layouts/RFA_app_layouts_v1.1.png` (and its HTML page): t
 - **Clear space:** 2x on every side, x = the antenna ball's diameter. **Minimum size:** horizontal 30 mm / 120 px, stacked 20 mm / 80 px, mark 8 mm / 24 px.
 - **Don't:** stretch, rotate, recolour, outline, shadow or animate it (no motion spec yet); let the hands touch the ring; put it straight on a photo (use a white or petrol panel); use orange.
 - **Files** (`brand/logo/`, from the owner): `RFA_logo_horizontal_{color|reverse|mono_dark|mono_white}[_no-tagline].svg/.png`, `RFA_logo_stacked_…` (same variants), `RFA_mark_{color|reverse|mono_dark|mono_white}.svg/.png`, `RFA_app_icon_{1024|512|192|180|64|32}.png`, `RFA_brand_sheet_v1.1.pdf`. Transparent files use true cut-outs (eyes, hand gaps and holes show the background). The site serves the SVGs from our own domain.
-- Branding rules from `docs/kit-design-rules.md` still apply: Robots For All the only brand; "brick-system compatible", never "LEGO"; "micro:bit" as a word, never its logo.
+- Branding rules from `docs/kit-design-rules.md` still apply: Robots For All and its kit name Sakha the only brands; "brick-system compatible", never "LEGO"; "micro:bit" as a word, never its logo.
 
 **Print values (CMYK, calculated; proof on coated stock, FOGRA39):** petrol 94 9 0 45 · petrol link 94 9 0 58 · banner petrol 71 7 0 39 · deep petrol 89 16 0 53 · families teal 87 0 3 56 · soft teal 1 53 5 0 32 · soft teal 2 39 2 0 26 · soft-fill ink 78 10 0 80 · gold 0 22 89 3 · gold ink 0 22 92 77 · gold tint 0 9 36 0 · ink 32 5 0 83 · ink 2 13 5 0 59 · line grey 2 1 0 10 · light grey 1 0 0 3.
 
