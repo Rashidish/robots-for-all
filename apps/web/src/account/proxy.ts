@@ -36,6 +36,8 @@ export const RPC = new Set([
   'record_challenge_stars',
   // Nuggets NG-d1 (migration 0536): a learner's tries at a Nugget, sent from the phone.
   'record_nugget_tries',
+  // NG-e2a (migration 0556): a learner's best stars for the wall of fame's class boards.
+  'record_nugget_stars',
   // NG-d2: the class's Where my class is stuck panel (counts only).
   'nuggets_class_stuck',
   // NG-h1 (migration 0544): the Nugget builder and the class's own Nuggets.
