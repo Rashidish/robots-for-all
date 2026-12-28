@@ -36,6 +36,8 @@ export const RPC = new Set([
   'record_challenge_stars',
   // Nuggets NG-d1 (migration 0536): a learner's tries at a Nugget, sent from the phone.
   'record_nugget_tries',
+  // NG-d2: the class's Where my class is stuck panel (counts only).
+  'nuggets_class_stuck',
   // Foundations FO-a2 (migration 0161): the Foundation console.
   'my_foundations',
   'foundation_audit',
