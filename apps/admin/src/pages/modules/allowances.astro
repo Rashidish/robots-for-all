@@ -1,0 +1,350 @@
+---
+// Configuration → Modules → Allowances (docs/specs/allowances.md AL-12, AL-13, AL-16; migrations
+// 0553, 0554): every allowance value set at a level of AL-5 (school type, quintile, province,
+// district, one organisation), with its dates and grace. An owner sets one after a preview (who
+// it reaches, who is already over the new value), with a second confirm when it lowers the value
+// for many, and clears one with a reason. The platform's and kind's values stay on Limits. The
+// database checks all of this again and writes the audit log.
+import Admin from '../../layouts/Admin.astro';
+import {
+  ALLOWANCE_LEVELS,
+  ALLOWANCE_LIMITS,
+  ALLOWANCE_WORDS,
+  type AllowanceDraft,
+  type AllowancePreview,
+  type AllowanceValue,
+  datesWords,
+  isAllowanceLimit,
+  LEVEL_WORDS,
+  needsSecondConfirm,
+  placeWords,
+  previewWords,
+  PROVINCES,
+  readDraft
+} from '../../lib/allowances';
+import { LIMIT_HELP } from '../../lib/limits';
+import { canManagePeople } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let notice = '';
+let error = '';
+let draft: AllowanceDraft | null = null;
+let preview: AllowancePreview | null = null;
+let confirm = false;
+let fields: Record<string, string> = {};
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
+  const action = fields.action ?? '';
+  if (action === 'clear') {
+    const id = fields.id ?? '';
+    const reason = (fields.reason ?? '').trim();
+    if (!UUID.test(id)) error = 'That value isn’t there any more.';
+    else if (reason.length < 10 || reason.length > 300)
+      error = 'Give a reason (10 to 300 characters).';
+    else {
+      const { error: ce } = await supabase.rpc('clear_allowance_value', {
+        p_id: id,
+        p_reason: reason
+      });
+      if (ce) error = ce.message;
+      else notice = 'The value is cleared: the level above applies again.';
+    }
+  } else if (action === 'preview' || action === 'save') {
+    const d = readDraft(fields);
+    if ('problem' in d) error = d.problem;
+    else {
+      const { data, error: pe } = await supabase.rpc('allowance_value_preview', {
+        p_limit: d.limit,
+        p_level: d.level,
+        p_place: d.place,
+        p_org: d.org,
+        p_value: d.value
+      });
+      const p = data as AllowancePreview | null;
+      if (pe || !p) error = pe?.message ?? 'The preview didn’t load.';
+      else {
+        confirm = needsSecondConfirm(d.value, p);
+        if (action === 'save' && (!confirm || fields.confirm === 'yes')) {
+          const { error: se } = await supabase.rpc('set_allowance_value', {
+            p_limit: d.limit,
+            p_level: d.level,
+            p_place: d.place,
+            p_org: d.org,
+            p_value: d.value,
+            p_starts: d.starts,
+            p_ends: d.ends,
+            p_grace: d.grace,
+            p_reason: d.reason
+          });
+          if (se) error = se.message;
+          else {
+            notice = `${ALLOWANCE_WORDS[d.limit]}: now ${d.value} at that level. ${previewWords(p)}`;
+            fields = {};
+          }
+        } else {
+          if (action === 'save')
+            error = 'Tick that you mean it: this lowers the allowance for many.';
+          draft = d;
+          preview = p;
+        }
+      }
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data: allowancesData } = await supabase.rpc('allowances_on');
+const allowancesOn = allowancesData === true;
+const { data: valuesData, error: readError } = await supabase.rpc('allowance_values_list');
+const values = (valuesData as AllowanceValue[] | null) ?? [];
+const byLimit = ALLOWANCE_LIMITS.map((id) => ({
+  id,
+  rows: values.filter((v) => v.limit_id === id)
+}));
+const f = (k: string, d = '') => fields[k] ?? d;
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+const live = (v: AllowanceValue) => {
+  const today = new Date().toISOString().slice(0, 10);
+  if (v.starts_on && today < v.starts_on) return 'not started';
+  if (v.ends_on) {
+    const end = new Date(`${v.ends_on}T00:00:00Z`);
+    end.setUTCDate(end.getUTCDate() + v.grace_days);
+    const last = end.toISOString().slice(0, 10);
+    if (today > last) return 'ended';
+    if (today > v.ends_on) return 'in grace';
+  }
+  return 'in use';
+};
+---
+
+<Admin title="Allowances">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">Modules</a> · <a href="/modules/limits/">Limits</a> · Allowances (AL-5 to
+    AL-7, AL-12): what a school or club teaches free, set by school type, quintile, province,
+    district or for one organisation. The most specific level set and in its dates wins, wider or
+    narrower than the platform’s value, inside the bounds; an organisation’s own values still only
+    narrow. The platform’s and each kind’s values are on <a href="/modules/limits/">Limits</a>.
+  </p>
+  <p>
+    <strong>Allowances are {allowancesOn ? 'on' : 'off'}.</strong>
+    {allowancesOn
+      ? ' These values apply to schools and clubs now.'
+      : ' Nothing here applies until they are switched on (on Limits).'}
+  </p>
+
+  <section aria-labelledby="set">
+    <h2 id="set">Set a value</h2>
+    <form method="post">
+      <p>
+        <label>
+          Allowance
+          <select name="limit" required>
+            {ALLOWANCE_LIMITS.map((id) => (
+              <option value={id} selected={f('limit') === id}>
+                {ALLOWANCE_WORDS[id]}
+              </option>
+            ))}
+          </select>
+        </label>
+      </p>
+      <fieldset>
+        <legend>Level</legend>
+        {ALLOWANCE_LEVELS.map((lv) => (
+          <label>
+            <input
+              type="radio"
+              name="level"
+              value={lv}
+              checked={f('level', 'school_type') === lv}
+              required
+            />
+            {LEVEL_WORDS[lv]}
+          </label>
+        ))}
+      </fieldset>
+      <p>
+        <label>
+          School type (for School type)
+          <select name="school_type">
+            <option value="no_fee" selected={f('school_type') !== 'fee_paying'}>
+              No-fee (quintiles 1 to 3)
+            </option>
+            <option value="fee_paying" selected={f('school_type') === 'fee_paying'}>
+              Fee-paying (quintiles 4 and 5)
+            </option>
+          </select>
+        </label>
+      </p>
+      <p>
+        <label>
+          Quintile (for Quintile)
+          <select name="quintile">
+            {['1', '2', '3', '4', '5'].map((q) => (
+              <option value={q} selected={f('quintile') === q}>
+                {q}
+              </option>
+            ))}
+          </select>
+        </label>
+      </p>
+      <p>
+        <label>
+          Province (for Province and District)
+          <select name="province">
+            {PROVINCES.map((p) => (
+              <option value={p} selected={f('province') === p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+      </p>
+      <p>
+        <label>
+          District (for District, as the school’s admin names it)
+          <input name="district" maxlength="60" value={f('district')} />
+        </label>
+      </p>
+      <p>
+        <label>
+          Organisation id (for One organisation)
+          <input name="organisation" value={f('organisation')} />
+        </label>
+      </p>
+      <p>
+        <label>
+          Value
+          <input name="value" inputmode="numeric" required value={f('value')} />
+        </label>
+      </p>
+      <p>
+        <label>
+          Starts (optional)
+          <input type="date" name="starts" value={f('starts')} />
+        </label>
+        <label>
+          Ends (needed for one organisation)
+          <input type="date" name="ends" value={f('ends')} />
+        </label>
+        <label>
+          Grace after the end, in days
+          <input name="grace" inputmode="numeric" value={f('grace', '30')} />
+        </label>
+      </p>
+      <p>
+        <label>
+          Reason (in the audit log)
+          <input name="reason" required minlength="10" maxlength="300" value={f('reason')} />
+        </label>
+      </p>
+      {draft && preview && (
+        <div class="preview" role="status">
+          <p>
+            <strong>{previewWords(preview)}</strong> Set there now:{' '}
+            {preview.set_now ?? 'nothing (the level above applies)'}; the platform’s value:{' '}
+            {preview.platform ?? 'none'}.
+          </p>
+          {preview.over_list.length > 0 && (
+            <>
+              <p>Already over the new value (they keep what they have; nothing is deleted):</p>
+              <ul>
+                {preview.over_list.map((o) => (
+                  <li>
+                    {o.name}: {o.used}
+                  </li>
+                ))}
+              </ul>
+              {preview.over > preview.over_list.length && (
+                <p>…and {preview.over - preview.over_list.length} more.</p>
+              )}
+            </>
+          )}
+          {confirm && (
+            <p>
+              <label>
+                <input type="checkbox" name="confirm" value="yes" />I mean it: this lowers the
+                allowance for {preview.organisations} schools and clubs.
+              </label>
+            </p>
+          )}
+        </div>
+      )}
+      <p>
+        <button type="submit" name="action" value="preview">
+          Preview
+        </button>
+        {draft && preview && (
+          <button type="submit" name="action" value="save">
+            Save
+          </button>
+        )}
+      </p>
+    </form>
+  </section>
+
+  <section aria-labelledby="values">
+    <h2 id="values">Values set</h2>
+    {byLimit.map((g) => (
+      <section aria-labelledby={`l-${g.id}`}>
+        <h3 id={`l-${g.id}`}>{isAllowanceLimit(g.id) ? ALLOWANCE_WORDS[g.id] : g.id}</h3>
+        <p>{LIMIT_HELP[g.id]}</p>
+        {g.rows.length === 0 ? (
+          <p>Nothing set at these levels: the platform’s and kind’s value applies.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Where</th>
+                <th scope="col">Value</th>
+                <th scope="col">Dates</th>
+                <th scope="col">Now</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Set</th>
+                <th scope="col">Clear</th>
+              </tr>
+            </thead>
+            <tbody>
+              {g.rows.map((v) => (
+                <tr>
+                  <td>{placeWords(v)}</td>
+                  <td>{v.value}</td>
+                  <td>{datesWords(v)}</td>
+                  <td>{live(v)}</td>
+                  <td>{v.reason}</td>
+                  <td>{when(v.set_at)}</td>
+                  <td>
+                    <form method="post">
+                      <input type="hidden" name="action" value="clear" />
+                      <input type="hidden" name="id" value={v.id} />
+                      <label>
+                        Reason
+                        <input name="reason" required minlength="10" maxlength="300" />
+                      </label>
+                      <button type="submit">Clear</button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    ))}
+  </section>
+</Admin>
