@@ -112,7 +112,6 @@ LP-a to LP-e first (landing page redesign, owner approved 2026-12-27; Claude Cod
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
 
-- **Landing page and hero card queued** (2026-12-27; spec `docs/specs/landing-redesign.md`, hand-off `docs/design/landing-page.md`): reviewed against the platform. All seven badges and the gear train topic exist but are still drafts, and the starter car template is new; the page goes live only after they are reviewed and build-tested. The hero stage colours `#061a1d` and `#09292e` are added to `docs/brand.md`. The featured makers strip stays hidden until the owner and the lawyer confirm (lawyer review §3.22). Please send the 7 loops and posters (and the reel) for the repo, exported as H.264 MP4 under 400 KB each, posters under 40 KB.
 
 ## CLAUDE.md changes to log
 
