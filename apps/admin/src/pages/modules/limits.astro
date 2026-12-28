@@ -71,7 +71,20 @@ if (Astro.request.method === 'POST') {
   const kind = level === 'kind' && isKind(kindText) ? kindText : null;
   const org = level === 'organisation' && UUID.test(orgText) ? orgText.toLowerCase() : null;
   const parsed = text === '' ? { value: null, problem: null } : l ? parseLimitValue(l, text) : null;
-  if (!l || !settableLevels(l).includes(level)) error = 'This limit isn’t set at that level here.';
+  // Allowances AL-a1 (migration 0538): the platform switch, owner only, with a reason.
+  if (action === 'allowances') {
+    const on = form.get('on') === 'yes';
+    if (reason.length < 10 || reason.length > 300) error = 'Give a reason (10 to 300 characters).';
+    else {
+      const { error: ae } = await supabase.rpc('set_allowances_on', { p_on: on, p_reason: reason });
+      if (ae) error = ae.message;
+      else
+        notice = on
+          ? 'Allowances are on: new classes, teachers and learners at schools and clubs are checked.'
+          : 'Allowances are off: classes behave as before, with no limit.';
+    }
+  } else if (!l || !settableLevels(l).includes(level))
+    error = 'This limit isn’t set at that level here.';
   else if (level === 'kind' && !kind) error = 'Choose a kind of organisation.';
   else if (level === 'organisation' && !org) error = 'Give the organisation’s id.';
   else if (reason.length < 10 || reason.length > 300)
@@ -130,6 +143,8 @@ interface SetValue {
   reason: string | null;
   set_at: string;
 }
+const { data: allowancesData } = await supabase.rpc('allowances_on');
+const allowancesOn = allowancesData === true;
 const { data: setData, error: readError } = await supabase.rpc('module_settings_values');
 const set = ((setData as SetValue[] | null) ?? []).filter((v) => v.what === 'limit');
 
@@ -194,6 +209,30 @@ const when = (iso: string) =>
     for a kind of organisation, the organisation, and inside it (set by its admin). A cap with its
     own screen keeps its platform value there. Leave the value empty to clear it.
   </p>
+
+  <section aria-labelledby="allowances">
+    <h2 id="allowances">Allowances</h2>
+    <p>
+      What a school or club teaches free (allowances AL-2): the six <em>Allowance</em> limits under
+      Accounts below. They are checked by the database only while this switch is on; families,
+      personal learners, foundations’ centres and event organisers have none. Turning them on or
+      down deletes and locks nothing: only new classes, teachers and learners wait.
+    </p>
+    <p>
+      <strong>Allowances are {allowancesOn ? 'on' : 'off'}.</strong>
+    </p>
+    <form method="post">
+      <input type="hidden" name="action" value="allowances" />
+      <input type="hidden" name="on" value={allowancesOn ? 'no' : 'yes'} />
+      <label>
+        Reason
+        <input type="text" name="reason" minlength="10" maxlength="300" required />
+      </label>
+      <button type="submit">
+        {allowancesOn ? 'Switch allowances off' : 'Switch allowances on'}
+      </button>
+    </form>
+  </section>
 
   <section aria-labelledby="near">
     <h2 id="near">Near a limit</h2>
