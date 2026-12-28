@@ -1531,6 +1531,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [ ] **NG-g2c: a maze Mpho explores with its sensors** (NG-14, owner 2026-12-27: later, after NG-g2a): no map given; finding the way through an unknown maze as it drives.
   - [x] **NG-g3: team levels** (NG-17): levels marked for two in Build together (driver and navigator), with its voice and consent rules. (2026-12-27, #930)
 - [ ] **NG-h: Nugget builder and community levels** (NG-7, NG-18; Lane C).
+  - [x] **NG-h1: the builder for a class** (2026-12-28, #952; migration 0544, public) (NG-7, NG-50): the `nuggets_builder` module and site switch (off); *Make a Nugget for this class* in the class console (the simulator template: a world, one or two other maps, the goal, the short star, a name and Bona's tip, words checked); the class's learners play them from *From your class* on `/nuggets/` at once; nobody outside the class sees them.
+  - [ ] **NG-h2: our review before others play one** (NG-7): the maker asks for review; reviewed under the project library rules before anyone outside the class may play it.
+  - [ ] **NG-h3: community levels** (NG-18): *Design your own level* for learners and adults, through the community project library's review (AI judge and publish rules) before others play them.
 - [x] **NG-i: Nuggets in the other tools** (NG-1, NG-8; Lane D). (2026-12-28, #943)
   - [x] **NG-i1: Nuggets in the electronics lab** (NG-1, NG-3): `"tool": "lab"` names a starting circuit with a goal; the lab on the Nugget's page; stars for working, wires and no warnings; five levels from the lab lessons. (2026-12-27, #932)
   - [x] **NG-i2: Nuggets in Machines, Cyber and AI Lab** (NG-1): a Machines Try it challenge, a Cyber or AI Lab quiz as the check.
