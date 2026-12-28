@@ -260,6 +260,21 @@ export const LIMITS: readonly LimitDef[] = [
       source: `channel_settings.month_budget_cents (${ch.slice(7)})`
     }
   ]),
+  // MOD-g4bm: a school's or club's messages in a month on each paid channel (email costs nothing).
+  ...(['parent_whatsapp', 'parent_sms'] as const).map((ch): LimitDef => ({
+    id: `${ch}.messages_org_month`,
+    module: ch,
+    kind: 'quota',
+    unit: 'count',
+    per: 'organisation',
+    window: 'month',
+    direction: 'max',
+    default: 10_000_000,
+    floor: 0,
+    ceiling: 10_000_000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'notify_due (0189)'
+  })),
   {
     id: 'parent_engagement.messages_per_parent_week',
     module: 'parent_engagement',
