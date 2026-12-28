@@ -318,7 +318,7 @@ export const ENFORCED: Record<
   },
   'submissions.photos_per_hand_in': {
     levels: ['platform', 'kind', 'organisation'],
-    file: 'packages/db/migrations/0536_photos_per_hand_in_limit.sql',
+    file: 'packages/db/migrations/0538_photos_per_hand_in_limit.sql',
     find: /public\.module_limit_value\('submissions\.photos_per_hand_in', o\.id\)/
   },
   'submissions.file_bytes': {
