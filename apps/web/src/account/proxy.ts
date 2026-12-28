@@ -38,6 +38,12 @@ export const RPC = new Set([
   'record_nugget_tries',
   // NG-d2: the class's Where my class is stuck panel (counts only).
   'nuggets_class_stuck',
+  // NG-e2a (migrations 0540, 0541): stars for the wall of fame, wall names and the parent's switch.
+  'record_nugget_stars',
+  'set_nuggets_wall_name',
+  'set_nuggets_wall_hidden',
+  'my_children_nuggets_wall',
+  'my_nuggets_wall',
   // Foundations FO-a2 (migration 0161): the Foundation console.
   'my_foundations',
   'foundation_audit',

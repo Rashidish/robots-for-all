@@ -299,3 +299,63 @@ describe('class boards (NG-31, NG-35, NG-38)', () => {
     ).toEqual([{ is_on: false }]);
   });
 });
+
+describe('what the parent and the learner read (NG-e2a, migration 0541)', () => {
+  interface Child {
+    learner: string;
+    nickname: string;
+    adjective: string | null;
+    animal: string | null;
+    number: number | null;
+    hidden: boolean;
+  }
+  const children = async (adult: string) =>
+    (await one(t.as<{ v: Child[] }>(adult, `select public.my_children_nuggets_wall() as v`))).v;
+  const mine = async (learner: string) =>
+    (
+      await one(
+        asLearner<{ v: Record<string, unknown> | null }>(
+          learner,
+          `select public.my_nuggets_wall() as v`
+        )
+      )
+    ).v;
+
+  it("lists the parent's own children with their wall names and the switch, and no one else's", async () => {
+    const { learners } = await classWith(2);
+    const [a, b] = learners as [string, string];
+    await name(a, 'swift', 'rhino', 42);
+    await t.as(PARENT, `select public.set_nuggets_wall_hidden($1, true)`, [b]);
+    const list = await children(PARENT);
+    expect(list).toHaveLength(2);
+    expect(list.find((c) => c.learner === a)).toMatchObject({
+      adjective: 'swift',
+      animal: 'rhino',
+      number: 42,
+      hidden: false
+    });
+    expect(list.find((c) => c.learner === b)).toMatchObject({ adjective: null, hidden: true });
+    expect(await children(TEACHER)).toEqual([]);
+  });
+
+  it('gives the learner their own wall name only', async () => {
+    const { learners } = await classWith(1);
+    const [a] = learners as [string];
+    expect(await mine(a)).toMatchObject({ adjective: null, number: null, hidden: false });
+    await name(a, 'brave', 'kudu', 7);
+    expect(await mine(a)).toMatchObject({ adjective: 'brave', animal: 'kudu', number: 7 });
+    expect(
+      await one(t.as<{ v: unknown }>(TEACHER, `select public.my_nuggets_wall() as v`))
+    ).toEqual({
+      v: null
+    });
+  });
+
+  it('shows nothing while the wall of fame is switched off', async () => {
+    const { learners } = await classWith(1);
+    const [a] = learners as [string];
+    await t.owner(`update public.module_switches set is_on = false where module = 'nuggets_wall'`);
+    expect(await children(PARENT)).toEqual([]);
+    expect(await mine(a)).toBeNull();
+  });
+});

@@ -26,10 +26,10 @@ describe('Nugget tries for a signed-in learner (NG-d1)', () => {
     noteRun(s, 'amy', 'drive-to-gate', sim('gate', true), simGoals);
     noteRun(s, 'ben', 'drive-to-gate', sim('gate', true, 9), simGoals);
     expect(pendingTries(s, 'amy')).toEqual([
-      { nugget: 'drive-to-gate', tries: 2, goals: [true, true, false] }
+      { nugget: 'drive-to-gate', tries: 2, goals: [true, true, false], stars: 2, size: 3 }
     ]);
     expect(pendingTries(s, 'ben')).toEqual([
-      { nugget: 'drive-to-gate', tries: 1, goals: [true, false, false] }
+      { nugget: 'drive-to-gate', tries: 1, goals: [true, false, false], stars: 1, size: 9 }
     ]);
   });
 
@@ -71,6 +71,12 @@ describe('Nugget tries for a signed-in learner (NG-d1)', () => {
           p_goal_2: true,
           p_goal_3: false
         }
+      },
+      {
+        // NG-e2a: the stars for the wall of fame, once the tries are kept.
+        url: '/db/rest/v1/rpc/record_nugget_stars',
+        auth: 'Bearer tok',
+        body: { p_nugget: 'drive-to-gate', p_stars: 2, p_size: 3, p_solved_at: null }
       }
     ]);
     expect(pendingTries(s, 'amy')).toEqual([]);
@@ -78,8 +84,31 @@ describe('Nugget tries for a signed-in learner (NG-d1)', () => {
     // Another run waits again, with the new total.
     noteRun(s, 'amy', 'drive-to-gate', sim('gate-wide', true), simGoals);
     expect(pendingTries(s, 'amy')).toEqual([
-      { nugget: 'drive-to-gate', tries: 2, goals: [true, true, true] }
+      { nugget: 'drive-to-gate', tries: 2, goals: [true, true, true], stars: 3, size: 3 }
     ]);
+  });
+
+  it('sends no stars before a goal is reached, and keeps the tally when the stars are refused', async () => {
+    const s = memory();
+    noteRun(s, 'amy', 'drive-to-gate', sim('gate', false), simGoals);
+    const urls: string[] = [];
+    const ok = (async (url: string) => {
+      urls.push(url);
+      return new Response('1', { status: 200 });
+    }) as unknown as typeof fetch;
+    expect(await sendTries(s, 'amy', 'tok', ok)).toEqual({ sent: 1, left: 0, signedOut: false });
+    expect(urls).toEqual(['/db/rest/v1/rpc/record_nugget_tries']);
+    noteRun(s, 'amy', 'drive-to-gate', sim('gate', true), simGoals);
+    const noStars = (async (url: string) =>
+      new Response('', {
+        status: url.endsWith('record_nugget_stars') ? 403 : 200
+      })) as unknown as typeof fetch;
+    expect(await sendTries(s, 'amy', 'tok', noStars)).toEqual({
+      sent: 0,
+      left: 1,
+      signedOut: false
+    });
+    expect(pendingTries(s, 'amy')).toHaveLength(1);
   });
 
   it('keeps tallies waiting offline, on a refusal, and asks to sign in again on 401', async () => {

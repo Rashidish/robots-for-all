@@ -1,7 +1,8 @@
 <script lang="ts">
   // The parent's part of their account (parent engagement PE-b): project shares waiting for their
-  // yes (project library PL-2), whether their child shows on the top makers boards (PL-16), the
-  // in-app inbox, badges (PE-f) and how to get the weekly question.
+  // yes (project library PL-2), whether their child shows on the top makers boards (PL-16), their
+  // child's wall name and wall of fame switch (nuggets NG-36, NG-37), the in-app inbox, badges
+  // (PE-f) and how to get the weekly question.
   // Shown only to parents and guardians; at enrolment, only the choices. An adult who follows a
   // team at an event (EV-FO-b2) and isn't a parent sees the inbox alone, as does a teacher or
   // coach who gets a team's slot notices (EV-ME-c1), with the switch to turn those off.
@@ -10,6 +11,7 @@
   import type { ParentSettings } from '../account/parent';
   import ParentBadges from './ParentBadges.svelte';
   import ParentBoards from './ParentBoards.svelte';
+  import ParentWall from './ParentWall.svelte';
   import ParentChannels from './ParentChannels.svelte';
   import EventSlotNotices from './EventSlotNotices.svelte';
   import ParentInbox from './ParentInbox.svelte';
@@ -73,6 +75,7 @@
   {#if inbox}
     <ParentProjects {client} {labels} />
     <ParentBoards {client} {labels} />
+    <ParentWall {client} {labels} />
     <ParentInbox {client} {labels} {lang} voice={weeklyVoice} />
     {#if slot && (slot.teams || slot.count > 0)}
       <EventSlotNotices {client} {labels} off={slot.off} email={slot.email} />

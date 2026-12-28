@@ -4,6 +4,8 @@
 // it is sent with their own session, so it works offline and never lands under another learner.
 // Only the Nugget, the tries and which of its three goals were reached: no program, no times.
 // The tally is a running total, so sending it twice, or late, changes nothing on the server.
+// NG-e2a (migration 0540): the learner's stars (one per goal reached) and the fewest blocks or
+// lines of a working program go with it, for the class's wall of fame; the server keeps the best.
 import { EMPTY, goalsReached, type NuggetResult } from './progress';
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -101,13 +103,26 @@ export interface PendingTries {
   nugget: string;
   tries: number;
   goals: Goals;
+  /** Stars earned (one per goal reached, 0–3): sent for the wall of fame when 1 or more. */
+  stars: number;
+  /** The fewest blocks or lines of a program that worked, when one did. */
+  size: number | null;
 }
+
+const sizeOf = (best: number | null): number | null =>
+  best !== null && Number.isInteger(best) && best >= 1 && best <= 999 ? best : null;
 
 /** The learner's tallies not yet sent. */
 export function pendingTries(store: Store | null, learnerId: string): PendingTries[] {
   return Object.entries(read(store)[learnerId] ?? {})
     .filter(([, t]) => !t.sent && t.result.tries > 0)
-    .map(([nugget, t]) => ({ nugget, tries: t.result.tries, goals: t.goals }));
+    .map(([nugget, t]) => ({
+      nugget,
+      tries: t.result.tries,
+      goals: t.goals,
+      stars: t.goals.filter(Boolean).length,
+      size: sizeOf(t.result.best)
+    }));
 }
 
 function markSent(store: Store | null, learnerId: string, p: PendingTries): void {
@@ -133,20 +148,30 @@ export async function sendTries(
 ): Promise<TriesSent> {
   const waiting = pendingTries(store, learnerId);
   let sent = 0;
+  const post = (fn: string, body: Record<string, unknown>) =>
+    doFetch(`/db/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    });
   for (const p of waiting) {
     let res: Response;
     try {
-      res = await doFetch('/db/rest/v1/rpc/record_nugget_tries', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          p_nugget: p.nugget,
-          p_tries: p.tries,
-          p_goal_1: p.goals[0],
-          p_goal_2: p.goals[1],
-          p_goal_3: p.goals[2]
-        })
+      res = await post('record_nugget_tries', {
+        p_nugget: p.nugget,
+        p_tries: p.tries,
+        p_goal_1: p.goals[0],
+        p_goal_2: p.goals[1],
+        p_goal_3: p.goals[2]
       });
+      // The stars only once the tries are kept: both are best-so-far, so sending again is safe.
+      if (res.ok && p.stars > 0)
+        res = await post('record_nugget_stars', {
+          p_nugget: p.nugget,
+          p_stars: p.stars,
+          p_size: p.size,
+          p_solved_at: null
+        });
     } catch {
       break;
     }
