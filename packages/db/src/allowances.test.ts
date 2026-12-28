@@ -147,7 +147,8 @@ describe('allowances (AL-a1)', () => {
     await expect(makeClass(SECOND, 'Grade 4C', '3-4')).rejects.toThrow(
       /allowance is 1 teacher per grade/
     );
-    // Until AL-b, a level narrows the one above (MOD-24): raising is the platform's.
+    // On Modules → Limits a level narrows the one above (MOD-24); raising one school is an
+    // allowance level (AL-b1).
     await expect(setLimit('accounts.teachers_per_grade', 'organisation', 2)).rejects.toThrow(
       /no looser/
     );
@@ -299,5 +300,192 @@ describe('allowances: grades that may be chosen, and clubs (AL-a2)', () => {
     await group('Robot Club A', 8, 12);
     await group('Robot Club B', 8, 12);
     await expect(group('Robot Club C', 13, 15)).rejects.toThrow(/allowance is 1 grade:/);
+  });
+});
+
+describe('allowance levels, dates and grace (AL-b1)', () => {
+  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Johannesburg' }));
+  const day = (offset: number) => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const setLevel = (
+    level: string,
+    match: string | null,
+    value: number,
+    opts: { starts?: string; ends?: string; grace?: number; who?: string; limit?: string } = {}
+  ) =>
+    one(
+      t.as<{ id: string }>(
+        opts.who ?? ROOT,
+        `select public.set_allowance_value($1, $2, $3, $4, $5, $6, $7, $8, 'Allowance level for the pilot') as id`,
+        [
+          opts.limit ?? 'accounts.learners_per_class',
+          level,
+          level === 'organisation' ? null : match,
+          level === 'organisation' ? org : null,
+          value,
+          opts.starts ?? null,
+          opts.ends ?? null,
+          opts.grace ?? null
+        ]
+      )
+    ).then((r) => r.id);
+  const value = async (limit = 'accounts.learners_per_class', unit?: [string, string]) =>
+    Number(
+      (
+        await one(
+          t.owner<{ v: string }>(`select public.module_limit_value($1, $2, $3, $4) as v`, [
+            limit,
+            org,
+            unit?.[0] ?? null,
+            unit?.[1] ?? null
+          ])
+        )
+      ).v
+    );
+  const facts = (noFee: boolean | null, district: string | null) =>
+    t.as(ROOT, `select public.set_organisation_school_facts($1, $2, $3, 'From the EMIS record')`, [
+      org,
+      noFee,
+      district
+    ]);
+
+  it('the most specific level in force wins, and may raise or lower (AL-6, acceptance 4)', async () => {
+    await t.owner(`update public.organisations set quintile = 2 where id = $1`, [org]);
+    await facts(true, 'Vhembe');
+    expect(await value()).toBe(40);
+    await setLevel('kind', 'school', 35);
+    expect(await value()).toBe(35);
+    await setLevel('school_type', 'no_fee', 45);
+    expect(await value()).toBe(45);
+    // Two values at one level: the more generous.
+    await setLevel('school_type', 'q2', 50);
+    expect(await value()).toBe(50);
+    await setLevel('province', 'limpopo', 55);
+    expect(await value()).toBe(55);
+    await setLevel('district', 'Vhembe', 30);
+    expect(await value()).toBe(30);
+    await setLevel('package', 'programme', 60);
+    expect(await value()).toBe(30);
+    await t.owner(
+      `insert into public.organisation_packages (organisation_id, package_id, reason)
+       values ($1, 'programme', 'The pilot programme')`,
+      [org]
+    );
+    expect(await value()).toBe(60);
+    await setLevel('organisation', null, 70, { ends: day(90) });
+    expect(await value()).toBe(70);
+    // A school in another district and province, or fee-paying, doesn't match those levels.
+    await facts(false, 'Capricorn');
+    await t.owner(`delete from public.organisation_packages where organisation_id = $1`, [org]);
+    await t.owner(`delete from public.allowance_values where level = 'organisation'`);
+    await t.owner(
+      `update public.organisations set quintile = 4, province = 'Gauteng' where id = $1`,
+      [org]
+    );
+    expect(await value()).toBe(35);
+  });
+
+  it('always inside the bounds in code, and the admin narrows but never widens (acceptance 5)', async () => {
+    await expect(setLevel('kind', 'school', 5000)).rejects.toThrow(/between 1 and 1000/);
+    await setLevel('organisation', null, 80, { ends: day(30) });
+    expect(await value()).toBe(80);
+    await t.as(
+      ADMIN,
+      `select public.set_module_limit('accounts.learners_per_class', 'unit', null, $1, 'class', $2, 60, 'Our classroom has 60 desks')`,
+      [org, cls]
+    );
+    expect(await value('accounts.learners_per_class', ['class', cls])).toBe(60);
+    await expect(
+      t.as(
+        ADMIN,
+        `select public.set_module_limit('accounts.learners_per_class', 'unit', null, $1, 'class', $2, 90, 'More than the exception')`,
+        [org, cls]
+      )
+    ).rejects.toThrow(/no looser than the level above \(80\)/);
+  });
+
+  it('a raised value lets the server take more, then the grace, then the level above (AL-7, acceptance 3)', async () => {
+    await switchOn();
+    await setLevel('organisation', null, 2, {
+      limit: 'accounts.grades_per_organisation',
+      ends: day(10)
+    });
+    await setLevel('organisation', null, 2, {
+      limit: 'accounts.classes_per_teacher',
+      ends: day(10)
+    });
+    await makeClass(ADMIN, 'Grade 5A', '5-6');
+    // Ended 10 days ago, with 30 days' grace: still in force.
+    await t.owner(
+      `update public.allowance_values set ends_on = $1 where limit_id = 'accounts.grades_per_organisation'`,
+      [day(-10)]
+    );
+    expect(await value('accounts.grades_per_organisation')).toBe(2);
+    // Past the grace: the level above again; the second grade's class is kept (AL-9).
+    await t.owner(
+      `update public.allowance_values set ends_on = $1, grace_days = 5 where limit_id = 'accounts.grades_per_organisation'`,
+      [day(-10)]
+    );
+    expect(await value('accounts.grades_per_organisation')).toBe(1);
+    await expect(makeClass(ADMIN, 'Grade 7A', '7-9')).rejects.toThrow(/allowance is 1 grade:/);
+    expect(
+      await t.owner(`select id from public.classes where organisation_id = $1`, [org])
+    ).toHaveLength(2);
+  });
+
+  it('a value that starts later is not in force yet', async () => {
+    await setLevel('kind', 'school', 25, { starts: day(5), ends: day(100) });
+    expect(await value()).toBe(40);
+    await setLevel('kind', 'school', 30, { starts: day(-5), ends: day(4) });
+    expect(await value()).toBe(30);
+  });
+
+  it('only owners, with a reason, the right matches; every change audited (AL-16)', async () => {
+    await expect(setLevel('kind', 'school', 30, { who: ADMIN })).rejects.toThrow(/only an owner/);
+    await expect(setLevel('kind', 'family', 30)).rejects.toThrow(/schools and clubs/);
+    await expect(setLevel('school_type', 'q9', 30)).rejects.toThrow(/school type/);
+    await expect(setLevel('package', 'nope', 30)).rejects.toThrow(/no such package/);
+    await expect(setLevel('organisation', null, 30)).rejects.toThrow(/end date/);
+    await expect(
+      setLevel('kind', 'school', 30, { limit: 'ai_helper.questions_per_person_day' })
+    ).rejects.toThrow(/not an allowance/);
+    await expect(
+      t.as(ADMIN, `select public.set_organisation_school_facts($1, true, 'Vhembe', 'From EMIS')`, [
+        org
+      ])
+    ).rejects.toThrow(/only an owner/);
+    const id = await setLevel('kind', 'school', 30);
+    const again = await setLevel('kind', 'school', 32);
+    expect(again).toBe(id);
+    const list = await t.as<{ value: number; in_force: boolean }>(
+      ROOT,
+      `select value, in_force from public.allowance_values_list()`
+    );
+    expect(list).toEqual([{ value: 32, in_force: true }]);
+    await expect(t.as(ADMIN, `select * from public.allowance_values_list()`)).rejects.toThrow(
+      /only an owner/
+    );
+    await t.as(ROOT, `select public.clear_allowance_value($1, 'The trial term is over')`, [id]);
+    expect(await value()).toBe(40);
+    const audit = await t.owner<{ before: unknown; after: unknown }>(
+      `select before, after from public.audit_log where action = 'allowances.value' order by at`
+    );
+    expect(audit).toHaveLength(3);
+    expect(audit[1]?.before).toMatchObject({ value: 30 });
+    expect(audit[2]?.after).toBeNull();
+  });
+
+  it('other limits keep narrowing level by level (MOD-24)', async () => {
+    await t
+      .as(
+        ROOT,
+        `select public.set_module_limit('ai_helper.questions_per_person_day', 'organisation', null, $1, null, null, 50, 'Try a looser value')`,
+        [org]
+      )
+      .catch(() => undefined);
+    expect(await value('ai_helper.questions_per_person_day')).toBe(20);
   });
 });

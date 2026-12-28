@@ -28,12 +28,20 @@ import {
   usageWords,
   valueProblem
 } from '../../lib/limits';
+import {
+  ALLOWANCE_LEVEL_WORDS,
+  ALLOWANCE_LEVELS,
+  allowanceWhen,
+  allowanceWhere,
+  parseAllowanceLevel
+} from '../../lib/allowance-levels';
 import { isKind, KIND_LABELS, moduleLabel, ORG_KINDS, type OrgKind } from '../../lib/modules';
 import { canManagePeople } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
 if (!canManagePeople(roles)) return Astro.redirect('/', 303);
 
+const ALLOWANCE_IDS = LIMITS.filter((x) => x.source === 'allowances (AL-2)').map((x) => x.id);
 const GRADE_BANDS = ['R-2', '3-4', '5-6', '7-9', '10-12', 'mixed'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LEVEL_WORDS: Record<LimitLevel, string> = {
@@ -112,6 +120,67 @@ if (Astro.request.method === 'POST') {
           ? 'The list is cleared: every grade may be chosen at that level.'
           : `Schools may choose ${bands.join(', ')} at that level. Classes already in other grades keep them.`;
     }
+  } else if (action === 'allowance-level') {
+    // Allowances AL-b1 (migration 0549): a value at one level, with dates and grace, owner only.
+    const allowance = LIMIT_BY_ID.get(id);
+    const parsedLevel = parseAllowanceLevel({
+      level: String(form.get('alevel') ?? ''),
+      match: String(form.get('match') ?? ''),
+      org: orgText,
+      value: text,
+      starts: String(form.get('starts') ?? ''),
+      ends: String(form.get('ends') ?? ''),
+      grace: String(form.get('grace') ?? '')
+    });
+    if (!allowance || !ALLOWANCE_IDS.includes(id)) error = 'Choose an allowance.';
+    else if ('problem' in parsedLevel) error = parsedLevel.problem;
+    else if (reason.length < 10 || reason.length > 300)
+      error = 'Give a reason (10 to 300 characters).';
+    else {
+      const a = parsedLevel.input;
+      const { error: le } = await supabase.rpc('set_allowance_value', {
+        p_limit: id,
+        p_level: a.level,
+        p_match: a.match,
+        p_org: a.org,
+        p_value: a.value,
+        p_starts: a.starts,
+        p_ends: a.ends,
+        p_grace: a.grace,
+        p_reason: reason
+      });
+      if (le) error = le.message;
+      else notice = `${LIMIT_HELP[id]} Now ${formatLimit(allowance, a.value)} at that level.`;
+    }
+  } else if (action === 'allowance-clear') {
+    const valueId = String(form.get('id') ?? '');
+    if (!UUID.test(valueId)) error = 'That value isn’t there.';
+    else if (reason.length < 10 || reason.length > 300)
+      error = 'Give a reason (10 to 300 characters).';
+    else {
+      const { error: ce } = await supabase.rpc('clear_allowance_value', {
+        p_id: valueId,
+        p_reason: reason
+      });
+      if (ce) error = ce.message;
+      else notice = 'The value is taken away: the level above applies again.';
+    }
+  } else if (action === 'school-facts') {
+    // AL-b1: a school's no-fee status and district, for the levels.
+    const noFee = String(form.get('no_fee') ?? '');
+    if (!UUID.test(orgText)) error = 'Give the school’s id.';
+    else if (reason.length < 10 || reason.length > 300)
+      error = 'Give a reason (10 to 300 characters).';
+    else {
+      const { error: fe } = await supabase.rpc('set_organisation_school_facts', {
+        p_org: orgText.toLowerCase(),
+        p_no_fee: noFee === 'yes' ? true : noFee === 'no' ? false : null,
+        p_district: String(form.get('district') ?? '').trim() || null,
+        p_reason: reason
+      });
+      if (fe) error = fe.message;
+      else notice = 'The school’s type and district are saved.';
+    }
   } else if (!l || !settableLevels(l).includes(level))
     error = 'This limit isn’t set at that level here.';
   else if (level === 'kind' && !kind) error = 'Choose a kind of organisation.';
@@ -183,6 +252,22 @@ interface GradeList {
 }
 const { data: gradesData } = await supabase.rpc('allowance_grades_values');
 const gradeLists = (gradesData as GradeList[] | null) ?? [];
+interface AllowanceValue {
+  id: string;
+  limit_id: string;
+  level: string;
+  match: string | null;
+  organisation_id: string | null;
+  organisation: string | null;
+  value: number;
+  starts_on: string | null;
+  ends_on: string | null;
+  grace_days: number;
+  in_force: boolean;
+  reason: string;
+}
+const { data: levelData } = await supabase.rpc('allowance_values_list');
+const levelValues = (levelData as AllowanceValue[] | null) ?? [];
 const { data: setData, error: readError } = await supabase.rpc('module_settings_values');
 const set = ((setData as SetValue[] | null) ?? []).filter((v) => v.what === 'limit');
 
@@ -324,6 +409,125 @@ const when = (iso: string) =>
         <input type="text" name="reason" minlength="10" maxlength="300" required />
       </label>
       <button type="submit">Save the grades</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="allowance-levels">
+    <h2 id="allowance-levels">Allowance levels</h2>
+    <p>
+      Allowances AL-5 to AL-7: an allowance for schools or clubs, a school type, a province, a
+      district, a package or one school or club (an exception, with an end date). The most specific
+      level with a value in force wins, and may raise or lower the value below; with none, the
+      values below apply. Two values at one level: the more generous. After its end date a value
+      stays in force for its grace period (30 days unless set). The organisation’s admin can still
+      narrow a class or a teacher, never widen. Nothing is deleted or locked when a value ends.
+    </p>
+    {levelValues.length === 0 ? (
+      <p>No allowance levels are set.</p>
+    ) : (
+      <ul>
+        {levelValues.map((v) => {
+          const al = LIMIT_BY_ID.get(v.limit_id);
+          return (
+            <li>
+              <strong>{allowanceWhere(v)}</strong>: {LIMIT_HELP[v.limit_id]?.split(' (')[0]}{' '}
+              {al ? formatLimit(al, v.value) : v.value}, {allowanceWhen(v)}
+              {v.in_force ? ' (in force)' : ' (not in force today)'}. {v.reason}
+              <form method="post">
+                <input type="hidden" name="action" value="allowance-clear" />
+                <input type="hidden" name="id" value={v.id} />
+                <label>
+                  Reason
+                  <input type="text" name="reason" minlength="10" maxlength="300" required />
+                </label>
+                <button type="submit">Take away</button>
+              </form>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+    <form method="post">
+      <input type="hidden" name="action" value="allowance-level" />
+      <label>
+        Allowance
+        <select name="limit" required>
+          {ALLOWANCE_IDS.map((a) => (
+            <option value={a}>{LIMIT_HELP[a]?.split(' (')[0]}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Level
+        <select name="alevel" required>
+          {ALLOWANCE_LEVELS.map((x) => (
+            <option value={x}>{ALLOWANCE_LEVEL_WORDS[x]}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Which one (school or club; no_fee, fee_paying or q1 to q5; the province, district or package
+        id)
+        <input type="text" name="match" maxlength="60" />
+      </label>
+      <label>
+        School or club id (an exception)
+        <input type="text" name="organisation" />
+      </label>
+      <label>
+        Value
+        <input type="text" name="value" inputmode="numeric" required />
+      </label>
+      <label>
+        Starts (YYYY-MM-DD, empty for now)
+        <input type="date" name="starts" />
+      </label>
+      <label>
+        Ends (YYYY-MM-DD, empty for no end)
+        <input type="date" name="ends" />
+      </label>
+      <label>
+        Grace in days (empty for 30)
+        <input type="text" name="grace" inputmode="numeric" />
+      </label>
+      <label>
+        Reason
+        <input type="text" name="reason" minlength="10" maxlength="300" required />
+      </label>
+      <button type="submit">Save the allowance level</button>
+    </form>
+    <h3>A school’s type and district</h3>
+    <p>
+      For the school type and district levels: whether a school is no-fee, and its district.
+      Province and quintile come from the school’s registration.
+    </p>
+    <form method="post">
+      <input type="hidden" name="action" value="school-facts" />
+      <label>
+        School id
+        <input type="text" name="organisation" required />
+      </label>
+      <fieldset>
+        <legend>No-fee school</legend>
+        <label>
+          <input type="radio" name="no_fee" value="yes" /> Yes
+        </label>
+        <label>
+          <input type="radio" name="no_fee" value="no" /> No, fee-paying
+        </label>
+        <label>
+          <input type="radio" name="no_fee" value="" checked /> Not known
+        </label>
+      </fieldset>
+      <label>
+        District
+        <input type="text" name="district" maxlength="60" />
+      </label>
+      <label>
+        Reason
+        <input type="text" name="reason" minlength="10" maxlength="300" required />
+      </label>
+      <button type="submit">Save the school’s type and district</button>
     </form>
   </section>
 
