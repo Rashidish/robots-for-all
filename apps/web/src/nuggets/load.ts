@@ -8,6 +8,7 @@ import { encodeChecks } from '../code/lesson-checks';
 import { fromFile, toFile } from '../code/files';
 import type { Program } from '../../../../packages/blocks/src/index';
 import { m } from '../i18n';
+import { givenPosts, type PostsWorld } from './given-posts';
 import { nuggetParam } from './progress';
 import { BANDS, nuggetKey, nuggetProblems, nuggetSchema, type Nugget } from './schema';
 import { isLabFile, labNuggetProblems, labNuggetSchema, type LabNugget } from './lab';
@@ -102,13 +103,14 @@ function startOf(folder: string): {
 }
 
 /** Every world: whether it's published (a published Nugget only uses published worlds). */
-function worlds(): Map<string, { published: boolean; maze: boolean }> {
+function worlds(): Map<string, { published: boolean; maze: boolean; posts: boolean }> {
   return new Map(
     Object.values(worldFiles).map((spec) => [
       String((spec as { id?: unknown }).id),
       {
         published: worldReview(spec).status === 'published',
-        maze: typeof (spec as { maze?: unknown }).maze === 'object'
+        maze: typeof (spec as { maze?: unknown }).maze === 'object',
+        posts: givenPosts(spec as PostsWorld) !== null
       }
     ])
   );
@@ -271,7 +273,8 @@ export function nuggetLink(n: Nugget): string {
     short: n.short,
     ticks,
     maps: n.maps,
-    ...(n.given_map ? { givenMap: true } : {})
+    ...(n.given_map ? { givenMap: true } : {}),
+    ...(n.given_posts ? { givenPosts: true } : {})
   });
   return `/code/#open=${open}&world=${n.world}&checks=${encodeChecks(n.checks)}&nugget=${nugget}`;
 }

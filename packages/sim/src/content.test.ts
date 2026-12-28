@@ -67,6 +67,10 @@ describe('content/worlds', () => {
         'night-zigzag-wide',
         'night-zigzag',
         'open-floor',
+        // The sorting Nuggets (nuggets NG-14): rows of posts, their numbers given in the program.
+        'posts-by-the-dam',
+        'posts-by-the-hill',
+        'posts-by-the-river',
         // The Grades 5–6 Nuggets chapter (nuggets NG-c1): each level's world and its wider map.
         'reserve-box-wide',
         'reserve-box',
@@ -103,6 +107,9 @@ describe('content/worlds', () => {
         'rhino-patrol-senior',
         'rhino-patrol',
         'simple-maze',
+        'six-posts-at-dawn',
+        'six-posts-at-dusk',
+        'six-posts-at-noon',
         'twisty-line',
         // The Grades 3–4 Nuggets chapter (nuggets NG-b1): each level's world and its wider map.
         'waterhole-big-square-wide',

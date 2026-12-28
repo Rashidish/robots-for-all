@@ -1,0 +1,22 @@
+{
+  "id": "six-posts",
+  "tool": "simulator",
+  "world": "six-posts-at-dawn",
+  "maps": ["six-posts-at-noon", "six-posts-at-dusk"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 22,
+  "band": "advanced",
+  "given_posts": true,
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

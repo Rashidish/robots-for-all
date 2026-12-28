@@ -77,6 +77,12 @@ export const nuggetSchema = z
      * `MAZE = []` line is filled with the maze shown before each run (given-map.ts).
      */
     given_map: z.boolean().default(false),
+    /**
+     * The posts given in the program (NG-14, sorting): every world is a row of numbered posts, and
+     * the starting program's `POSTS = []` line is filled with their numbers before each run
+     * (given-posts.ts).
+     */
+    given_posts: z.boolean().default(false),
     /** CAPS codes where they fit, read with the band's grades (none for adults and teachers). */
     caps: z.array(z.string()).default([]),
     status: z.enum(['draft', 'in_review', 'published']),
@@ -96,7 +102,7 @@ export const nuggetKey = (id: string, word: 'title' | 'goal' | 'tip'): string =>
 export interface NuggetKnown {
   folder: string;
   /** Every world: whether it's published, and whether it's a maze course. */
-  worlds: ReadonlyMap<string, { published: boolean; maze?: boolean }>;
+  worlds: ReadonlyMap<string, { published: boolean; maze?: boolean; posts?: boolean }>;
   /** The English words (content/i18n/en.json). */
   words: Readonly<Record<string, string>>;
   /** Whether the folder has start.rfa.json, its problem if it doesn't open, its typed Python. */
@@ -136,6 +142,18 @@ export function nuggetProblems(raw: unknown, known: NuggetKnown): string[] {
         problems.push(`${at}: given_map needs maze worlds ("${id}" isn't a maze course)`);
     if (!known.start.code || !/^MAZE[ \t]*=/m.test(known.start.code))
       problems.push(`${at}: given_map needs a starting program in Python with a "MAZE = []" line`);
+  }
+  if (n.given_posts) {
+    if (n.given_map) problems.push(`${at}: a Nugget gives the map or the posts, not both`);
+    for (const id of all)
+      if (known.worlds.get(id) && !known.worlds.get(id)?.posts)
+        problems.push(
+          `${at}: given_posts needs sorting worlds ("${id}" isn't a row of posts that its goal visits, then stops in)`
+        );
+    if (!known.start.code || !/^POSTS[ \t]*=/m.test(known.start.code))
+      problems.push(
+        `${at}: given_posts needs a starting program in Python with a "POSTS = []" line`
+      );
   }
   const grades = BAND_GRADES[n.band];
   if (n.caps.length > 0 && grades.length === 0)

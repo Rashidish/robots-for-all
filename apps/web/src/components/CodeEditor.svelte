@@ -39,6 +39,7 @@
   } from '../nuggets/progress';
   import { readTimes, recordTime, timeWords } from '../nuggets/replay';
   import { withGivenMap } from '../nuggets/given-map';
+  import { withGivenPosts } from '../nuggets/given-posts';
   import { onMount, tick } from 'svelte';
   import type { ToolHelp } from '../guides/page';
   import * as Blockly from 'blockly/core';
@@ -456,7 +457,12 @@
     const typedCode = codeFor(n);
     if (typedCode === null) return null;
     // A pathfinding Nugget (NG-14) gives the program the maze on screen in its MAZE line.
-    const code = nugget?.givenMap ? withGivenMap(typedCode, sim?.mazeShown() ?? null) : typedCode;
+    // A sorting Nugget gives it the numbers on the posts on screen in its POSTS line.
+    const code = nugget?.givenMap
+      ? withGivenMap(typedCode, sim?.mazeShown() ?? null)
+      : nugget?.givenPosts
+        ? withGivenPosts(typedCode, sim?.postsShown() ?? null)
+        : typedCode;
     const files = filesFor(code, modulesFor('screen'));
     return boardProfile && kit && mode === 'python'
       ? kit.shim.withShim(boardProfile, files)
