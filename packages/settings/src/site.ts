@@ -119,6 +119,9 @@ export const FEATURES = [
   // editor (the nuggets module's platform switch on the site; off until the first Nuggets are
   // reviewed; the drafts preview shows them).
   'nuggets',
+  // NG-h1 (NG-7): the Nugget builder in the class console and the class's own Nuggets on
+  // /nuggets/ (the nuggets_builder module's platform switch on the site; off).
+  'nuggets_builder',
   // Open designs OD-4 (docs/specs/open-designs.md): the library pages /open-designs/ (the
   // open_designs module's platform switch on the site; off until the lawyer signs off). The
   // public register /open-designs/register/ is always on.

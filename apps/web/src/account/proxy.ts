@@ -38,6 +38,10 @@ export const RPC = new Set([
   'record_nugget_tries',
   // NG-d2: the class's Where my class is stuck panel (counts only).
   'nuggets_class_stuck',
+  // NG-h1 (migration 0544): the Nugget builder and the class's own Nuggets.
+  'save_class_nugget',
+  'delete_class_nugget',
+  'my_class_nuggets',
   // Foundations FO-a2 (migration 0161): the Foundation console.
   'my_foundations',
   'foundation_audit',
@@ -972,6 +976,8 @@ export const TABLES = new Set([
   'junior_checks',
   'class_story_sets',
   'class_challenge_sets',
+  // NG-h1: a class's own Nuggets (row-level security: its staff only).
+  'class_nuggets',
   'taught_on_paper',
   'course_module_passes',
   'course_final_checks',

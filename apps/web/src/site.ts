@@ -20,3 +20,6 @@ export const competitionsShown = (): boolean => moduleShown('competitions') || _
 export const aiLabShown = (): boolean => moduleShown('ai_lab') || __RFA_SHOW_DRAFTS__;
 /** Nuggets (NG-50): their pages and the editor's three goals follow the switch; drafts show them. */
 export const nuggetsShown = (): boolean => moduleShown('nuggets') || __RFA_SHOW_DRAFTS__;
+/** The Nugget builder (NG-7): the class console's builder and the class's own Nuggets. */
+export const nuggetsBuilderShown = (): boolean =>
+  moduleShown('nuggets_builder') || __RFA_SHOW_DRAFTS__;

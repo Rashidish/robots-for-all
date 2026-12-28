@@ -1,6 +1,6 @@
 # Spec: Nuggets, the Mpho and Bona coding adventure, and the wall of fame
 
-> **Version:** 0.1 · **Date:** 2026-12-26 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-26, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-28 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-26, planning chat)
 > Builds on: the block editor and Python view (M3), the simulator and robot worlds (M4, `content/worlds`), program checks (Python pathway PY-b2), the AI helper (M6, five questions per lesson), Junior (`docs/specs/junior.md`), competitions (`docs/specs/competitions.md`), Build together, the community project library (review rules), badges, impact reporting, newsletter, modules.
 
 > **Built:** NG-a (2026-12-26): `content/nuggets/<id>/nugget.json` (simulator Nuggets first: world, other maps, checks, block budget, band, CAPS), checked at build (`apps/web/src/nuggets`); `/nuggets/` and `/nuggets/<id>/`; the three goals in the code editor, kept on the phone; the `nuggets` site switch and module (migration 0512), off until the first Nuggets are reviewed. Results stay on the phone until NG-d and NG-e send them.
@@ -47,6 +47,8 @@
 > **Built:** NG-d2 (2026-12-28): *Where my class is stuck* (NG-6) in each class of the teacher's and coach's console (*Your account*, while Nuggets are on the site): per Nugget the class played while signed in, its title, how many tried, how many got it working and the median tries, and *Most are stuck at:* the goal most of them haven't reached yet in that Nugget's own words (the simulator's, the lab's or the quiz's), or *Everyone who tried reached every goal*. A Nugget fewer than 10 of the class tried shows only *Fewer than 10 tried*. Counts only, never a name. The titles and goals come from `/nuggets-class.json`, in the site's first language.
 
 > **Built:** NG-d3 (2026-12-28): Nugget counts in impact reporting (NG-40, migration 0537). The nightly stats add `nugget_learners`: per month and per Nugget (Item), learners who played it while signed in that month (Kind *tried*), and of those how many got it working (*working*) and reached every goal (*every goal*), with the usual learner splits (grade, so grade band, province, gender and the rest), read in the report builder with the minimum group of 10. Not yet: per chapter, most improved and weekly Nugget players (NG-d3b): the server doesn't know a Nugget's chapter or this week's Nugget (both worked out from the site's build), and "most improved" needs a definition.
+
+> **Built:** NG-h1 (2026-12-28): the Nugget builder for a class (NG-7; migration 0544, public). The `nuggets_builder` module (Core, needs `nuggets` and `accounts`; on by default for schools, clubs and foundations, off for families, event organisers and people with none) and its site switch `nuggets_builder` (off). In each class of the console, *Make a Nugget for this class*: the simulator template (a published world, one or two other maps for the every-map star, whether the robot must reach the world's goal, the short star's size), a name of at most 60 and Bona's tip of at most 200 characters; at most 30 a class. The words are a teacher's shown to children, so the page runs the automatic safety check (`packages/safety`) and the database refuses links, email addresses, runs of 7 or more digits and control characters. The class's learners find their classes' Nuggets on `/nuggets/` under *From your class* (kept on the phone for offline) and open them in the editor with the same link a built Nugget has, under the id `cn-` and the row's id in letters, so stars and tries (NG-d1) work as for any Nugget; the editor's back link goes to `/nuggets/`. Nobody outside the class sees them: our review before anyone else may play one (the project library rules) is NG-h2; community levels (NG-18) are NG-h3.
 
 ## 1. Purpose
 
@@ -157,6 +159,6 @@ Two parts:
 - **NG-e:** wall of fame: class and club boards, nickname checks, parent switch, small-board rule, modules and switches (NG-31 to NG-39 without national boards).
 - **NG-f:** ⏸ national boards with children (NG-30) after the lawyer's sign-off on §3.21; server rerun of scores.
 - **NG-g:** Advanced chapter, replay modes, weekly Nugget, team levels (NG-14, NG-16, NG-17).
-- **NG-h:** Nugget builder and community levels (NG-7, NG-18).
+- **NG-h:** Nugget builder and community levels (NG-7, NG-18). NG-h1 *(built)*: the builder for a class and the class's own Nuggets; NG-h2: asking for our review (the project library rules) before others may play one; NG-h3: community levels in *Design your own level* (NG-18).
 - **NG-i:** Nuggets in the other tools (lab, Machines, Cyber, AI Lab, courses) (NG-1, NG-8).
 - **NG-j:** Junior chapter (NG-19), after the Junior tab.
