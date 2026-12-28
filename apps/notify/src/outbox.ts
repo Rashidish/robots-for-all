@@ -37,7 +37,10 @@ export function hasTracking(text: string): boolean {
   );
 }
 
-const REPLY_RE = /^outbox\+[0-9a-f]{32}@[a-z0-9.-]+\.robotsforall\.org\.za$/;
+// The reply domain as migration 0534 allows it: robotsforall.co.za or a subdomain (EMAIL-ROUTE), or a
+// subdomain of robotsforall.org.za, never the main domain itself.
+const REPLY_RE =
+  /^outbox\+[0-9a-f]{32}@(([a-z0-9-]+\.)*robotsforall\.co\.za|([a-z0-9-]+\.)+robotsforall\.org\.za)$/;
 
 /** The email as sent, or null when its text carries tracking (it then stays queued for a person). */
 export function outboxEmail(d: OutboxDue): Email | null {

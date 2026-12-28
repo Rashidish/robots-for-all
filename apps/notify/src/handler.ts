@@ -3,7 +3,7 @@
 //   Every five minutes (cron): asks the database for queued deliveries (notify_due), sends each by
 //   its channel and reports back (notify_result). The database decides retries and fallback
 //   (PE-12): one more try, then the parent's next channel, then only the in-app inbox.
-//   Email (alerts@alerts.robotsforall.org.za, RS-g4a): Cloudflare's alert emails, checked in
+//   Email (alerts@robotsforall.co.za, RS-g4a): Cloudflare's alert emails, checked in
 //        intake.ts and recorded as telemetry alerts for the owners (intake_alert).
 //   POST /notify/auth/code  Supabase Auth's Send SMS hook (AP-b4a): an adult's one-time code by
 //        WhatsApp, only while the accounts.whatsapp_code switch is on (auth-code.ts).
@@ -50,6 +50,7 @@ import { actionPage, parentEmail, readActionLink } from './parent-email';
 import { type FoundationExitDue, foundationExitBody } from './foundation-exit';
 import { type EnquiryDue, enquiryEmail } from './enquiry';
 import { type RoomReportDue, roomReportEmail } from './room-report';
+import { type ServiceMailDue, mailQueueKey, openServiceMail } from './service-mail';
 import { type SlotMailDue, slotEmail } from './slot-mail';
 import { type TicketMailDue, ticketEmail } from './ticket-mail';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
@@ -114,6 +115,8 @@ export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv, EmailEnv {
   WHATSAPP_ADMIN_CODE_TEMPLATE?: string;
   /** The keep-or-delete utility template for phone-only parents (AP-b4b2a); empty sends nothing. */
   WHATSAPP_FOUNDATION_EXIT_TEMPLATE?: string;
+  /** Secret: opens the certificate service's sealed emails (EMAIL-CERT); the same value as apps/cert's. */
+  MAIL_QUEUE_KEY?: string;
 }
 
 export interface Deps {
@@ -392,7 +395,7 @@ export async function sendDistrictMail(env: Env, deps: Deps, now = new Date()): 
 }
 
 /**
- * One email on the alerts subdomain. To a mailbox (funding@, FR-b2b): checked in `inbox.ts` and
+ * One email on robotsforall.co.za (Email Routing, EMAIL-ROUTE). To a mailbox (funding@, FR-b2b): checked in `inbox.ts` and
  * kept with `mail_inbox_receive`. Otherwise an alert email from Cloudflare (RS-g4a): checked and
  * cleaned in `intake.ts`, recorded with `intake_alert`, which turns it into a telemetry alert for
  * the owners.
@@ -598,6 +601,28 @@ export async function sendRoomReportMail(env: Env, deps: Deps): Promise<number> 
     (d) => send({ to: d.email, ...roomReportEmail(d, admin) }),
     (d) => rpc(env, deps, 'room_report_mailed', { p_id: d.id })
   );
+}
+
+/**
+ * The certificate service's emails (EMAIL-CERT, migration 0535): opened with MAIL_QUEUE_KEY and sent
+ * like every other email, then deleted; one that can't be opened is deleted unsent. Without the key
+ * nothing is read and the emails wait (at most 14 days). Returns how many were sent.
+ */
+export async function sendServiceMail(env: Env, deps: Deps): Promise<number> {
+  const key = await mailQueueKey(env.MAIL_QUEUE_KEY);
+  if (!key) return 0;
+  const due = await rpc<ServiceMailDue[]>(env, deps, 'service_mail_due', {
+    p_limit: MAIL_PER_RUN
+  });
+  const done = (d: { id: string }) => rpc(env, deps, 'service_mail_sent', { p_id: d.id });
+  const open: { id: string; email: Email }[] = [];
+  for (const d of due ?? []) {
+    const email = await openServiceMail(key, d.sealed);
+    if (email) open.push({ id: d.id, email });
+    else await done(d);
+  }
+  const send = deps.email ?? (() => sendEmail(env));
+  return drainMail(open, (d) => send(d.email), done);
 }
 
 /**

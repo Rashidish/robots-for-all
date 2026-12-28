@@ -72,7 +72,7 @@ const count = async (env: Env, deps: Deps, fn: string) => {
 };
 
 export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
-  const mailer = deps.mailer === undefined ? mailerFrom(env) : deps.mailer;
+  const mailer = deps.mailer === undefined ? mailerFrom(env, deps.fetch) : deps.mailer;
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   const keys = await loadKeys(env.NAME_KEYS);
   const report: DailyReport = {
