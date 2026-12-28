@@ -1,4 +1,4 @@
-// Allowances AL-a1 (migration 0538; docs/specs/allowances.md AL-1 to AL-4, AL-9, AL-11, AL-17):
+// Allowances AL-a1 and AL-a2 (migrations 0538, 0539; docs/specs/allowances.md AL-1 to AL-4, AL-9, AL-11, AL-17):
 // what a school or club teaches free, as limits on the accounts module, refused by the database
 // while the platform switch is on; nothing deleted or locked.
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -212,5 +212,92 @@ describe('allowances (AL-a1)', () => {
       `select action from public.audit_log where action = 'allowances.switch'`
     );
     expect(audit).toHaveLength(1);
+  });
+});
+
+describe('allowances: grades that may be chosen, and clubs (AL-a2)', () => {
+  const setGrades = (level: string, bands: string[] | null, who = ROOT, at = org) =>
+    t.as(who, `select public.set_allowance_grades($1, $2, $3, 'Grades for the pilot term')`, [
+      level,
+      level === 'platform' ? null : at,
+      bands
+    ]);
+  const allowed = async (at = org) =>
+    (await one(t.owner<{ b: string[] }>(`select public.allowance_grades_for($1) as b`, [at]))).b;
+
+  it('every grade until a list is set; the platform and school lists both apply', async () => {
+    expect(await allowed()).toEqual(['R-2', '3-4', '5-6', '7-9', '10-12', 'mixed']);
+    await setGrades('platform', ['3-4', '5-6', '7-9']);
+    await setGrades('organisation', ['5-6', '7-9', '10-12']);
+    expect(await allowed()).toEqual(['5-6', '7-9']);
+    await setGrades('organisation', null);
+    expect(await allowed()).toEqual(['3-4', '5-6', '7-9']);
+  });
+
+  it('a class outside the list is refused while allowances are on; nothing is taken away', async () => {
+    await setGrades('platform', ['5-6']);
+    await t.owner(`delete from public.class_staff where class_id = $1`, [cls]);
+    await setLimit('accounts.grades_per_organisation', 'platform', 3);
+    // Off: as today.
+    const b = await makeClass(ADMIN, 'Grade 7A', '7-9');
+    await t.owner(`delete from public.class_staff where class_id = $1`, [b]);
+    await switchOn();
+    await expect(makeClass(ADMIN, 'Grade 4B', '3-4')).rejects.toThrow(
+      /allowance doesn't include grades 3-4/
+    );
+    // Classes already in a band off the list keep it (AL-9); a term move into it is refused.
+    expect(
+      await t.owner(`select id from public.classes where organisation_id = $1`, [org])
+    ).toHaveLength(2);
+    await expect(
+      t.owner(`update public.classes set grade_band = '10-12' where id = $1`, [b])
+    ).rejects.toThrow(/doesn't include grades 10-12/);
+    await makeClass(ADMIN, 'Grade 5A', '5-6');
+  });
+
+  it('only an owner sets grades, for the platform or a school, with real bands, audited', async () => {
+    await expect(setGrades('platform', ['5-6'], ADMIN)).rejects.toThrow(/only an owner/);
+    await expect(setGrades('platform', ['8-9'])).rejects.toThrow(/no such grade/);
+    await expect(setGrades('platform', [])).rejects.toThrow(/at least one/);
+    await expect(setGrades('kind', ['5-6'])).rejects.toThrow(/platform or one school/);
+    await setGrades('platform', ['5-6', '3-4', '5-6']);
+    expect(await allowed()).toEqual(['3-4', '5-6']);
+    const audit = await t.owner(
+      `select 1 from public.audit_log where action = 'allowances.grades'`
+    );
+    expect(audit).toHaveLength(1);
+    const rows = await t.as<{ level: string }>(
+      ROOT,
+      `select level from public.allowance_grades_values()`
+    );
+    expect(rows).toEqual([{ level: 'platform' }]);
+    await expect(t.as(ADMIN, `select * from public.allowance_grades_values()`)).rejects.toThrow(
+      /only an owner/
+    );
+  });
+
+  it("a club's second group of the same ages fits one grade; new ages wait", async () => {
+    const { id: club } = await one(
+      t.as<{ id: string }>(
+        ADMIN,
+        `select public.register_organisation('club', 'Sizwe Robot Club', 'Limpopo', null, null) as id`
+      )
+    );
+    await t.as(ROOT, `select public.verify_organisation($1, 'official_phone')`, [club]);
+    await switchOn();
+    await setLimit('accounts.classes_per_teacher', 'platform', 3);
+    await setGrades('platform', ['5-6']);
+    const group = async (name: string, from: number, to: number) => {
+      const { id } = await one(
+        t.as<{ id: string }>(ADMIN, `select public.create_class($1, $2, 'mixed', 'en') as id`, [
+          club,
+          name
+        ])
+      );
+      await t.as(ADMIN, `select public.set_class_ages($1, $2, $3)`, [id, from, to]);
+    };
+    await group('Robot Club A', 8, 12);
+    await group('Robot Club B', 8, 12);
+    await expect(group('Robot Club C', 13, 15)).rejects.toThrow(/allowance is 1 grade:/);
   });
 });
