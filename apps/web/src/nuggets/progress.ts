@@ -137,23 +137,31 @@ export interface NuggetLink extends NuggetGoals {
   ticks: boolean;
   /** The maze shown is written into the program's MAZE line before each run (NG-14). */
   givenMap?: boolean;
+  /** The numbers on the posts shown are written into the program's POSTS line (NG-14). */
+  givenPosts?: boolean;
 }
 
 const ID = /^[a-z]+(-[a-z]+)*$/;
 
 /**
  * The link's Nugget part: id~short~look~map~map (the world comes from the link's world). The look
- * is s (stars) or t (ticks), with m after it when the map is given in the program (NG-14).
+ * is s (stars) or t (ticks), with m after it when the map is given in the program, or p when the
+ * posts are (NG-14).
  */
 export const nuggetParam = (n: Omit<NuggetLink, 'world'>): string =>
-  [n.id, String(n.short), (n.ticks ? 't' : 's') + (n.givenMap ? 'm' : ''), ...n.maps].join('~');
+  [
+    n.id,
+    String(n.short),
+    (n.ticks ? 't' : 's') + (n.givenMap ? 'm' : n.givenPosts ? 'p' : ''),
+    ...n.maps
+  ].join('~');
 
 /** Reads the link's Nugget part back, or null if it isn't one. */
 export function readNuggetParam(param: string, world: string): NuggetLink | null {
   const [id = '', short = '', look = '', ...maps] = param.split('~');
   const size = Number(short);
   if (!ID.test(id) || !ID.test(world) || !/^[1-9]\d{0,2}$/.test(short)) return null;
-  if (!/^[st]m?$/.test(look) || maps.length < 1 || maps.length > 3) return null;
+  if (!/^[st][mp]?$/.test(look) || maps.length < 1 || maps.length > 3) return null;
   if (!maps.every((m) => ID.test(m) && m !== world)) return null;
   return {
     id,
@@ -161,6 +169,7 @@ export function readNuggetParam(param: string, world: string): NuggetLink | null
     maps,
     short: size,
     ticks: look.startsWith('t'),
-    ...(look.endsWith('m') ? { givenMap: true } : {})
+    ...(look.endsWith('m') ? { givenMap: true } : {}),
+    ...(look.endsWith('p') ? { givenPosts: true } : {})
   };
 }

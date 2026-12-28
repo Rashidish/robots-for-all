@@ -1,0 +1,19 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Line up the posts",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": []
+      },
+      {
+        "type": "forever",
+        "body": []
+      }
+    ]
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\n# The numbers on the posts, left to right. When it runs, this line is filled in.\nPOSTS = []\n\n# Where Mpho is: -1 is the start, 0 the first post, 1 the next…\nhere = -1\n\ndef go_to(post):\n    # Drive straight to a post and stop in it (posts are 1.5 seconds apart).\n    global here\n    speed = 100 if post > here else -100\n    rfa_robot.motor(\"left\", speed)\n    rfa_robot.motor(\"right\", speed)\n    sleep(1500 * abs(post - here))\n    rfa_robot.stop()\n    here = post\n\n# Your turn: sort the post places by their numbers, then go_to each, smallest first.\n"
+}

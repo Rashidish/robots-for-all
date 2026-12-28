@@ -112,6 +112,12 @@ import w_night_round_hills from '../../../content/worlds/night-round-hills.json'
 import w_maze_at_dawn from '../../../content/worlds/maze-at-dawn.json';
 import w_maze_at_dusk from '../../../content/worlds/maze-at-dusk.json';
 import w_maze_by_moonlight from '../../../content/worlds/maze-by-moonlight.json';
+import w_posts_by_the_river from '../../../content/worlds/posts-by-the-river.json';
+import w_posts_by_the_dam from '../../../content/worlds/posts-by-the-dam.json';
+import w_posts_by_the_hill from '../../../content/worlds/posts-by-the-hill.json';
+import w_six_posts_at_dawn from '../../../content/worlds/six-posts-at-dawn.json';
+import w_six_posts_at_noon from '../../../content/worlds/six-posts-at-noon.json';
+import w_six_posts_at_dusk from '../../../content/worlds/six-posts-at-dusk.json';
 import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
 import t_bearing from '../../../content/machines/bearing/try-it.json';
 import t_bushing from '../../../content/machines/bushing/try-it.json';
@@ -247,7 +253,13 @@ export const WORLD_SPECS: Record<string, unknown> = {
   'night-round-hills': w_night_round_hills,
   'maze-at-dawn': w_maze_at_dawn,
   'maze-at-dusk': w_maze_at_dusk,
-  'maze-by-moonlight': w_maze_by_moonlight
+  'maze-by-moonlight': w_maze_by_moonlight,
+  'posts-by-the-river': w_posts_by_the_river,
+  'posts-by-the-dam': w_posts_by_the_dam,
+  'posts-by-the-hill': w_posts_by_the_hill,
+  'six-posts-at-dawn': w_six_posts_at_dawn,
+  'six-posts-at-noon': w_six_posts_at_noon,
+  'six-posts-at-dusk': w_six_posts_at_dusk
 };
 
 export const SEASON_SPECS: Record<string, unknown> = {

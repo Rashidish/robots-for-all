@@ -1,0 +1,72 @@
+{
+  "id": "six-posts-at-noon",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_six_posts_at_noon_challenge",
+  "size": {
+    "w": 2100,
+    "h": 600
+  },
+  "areas": [
+    {
+      "id": "a",
+      "x": 390,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "b",
+      "x": 690,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "c",
+      "x": 990,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "d",
+      "x": 1290,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "e",
+      "x": 1590,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    },
+    {
+      "id": "f",
+      "x": 1890,
+      "y": 180,
+      "w": 120,
+      "h": 240,
+      "pattern": "dots"
+    }
+  ],
+  "start": {
+    "x": 150,
+    "y": 300,
+    "heading": 0
+  },
+  "timeLimitMs": 25500,
+  "goal": {
+    "visit": ["c", "b", "f", "d", "e"],
+    "stopInside": "a"
+  }
+}

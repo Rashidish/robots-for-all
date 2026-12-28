@@ -8,8 +8,10 @@ import {
   type Area,
   type Sim,
   WHISKER_AHEAD_MM,
-  WHISKER_SIDE_MM
+  WHISKER_SIDE_MM,
+  type World
 } from '../../../../packages/sim/src/index';
+import { givenPosts } from '../nuggets/given-posts';
 
 /** Colours pass contrast on the white floor (WCAG 2.2 AA, non-text 3:1; world-draw.test.ts).
  *  The robot and its trail are petrol (brand §2.1, never orange); walls, zones, the pen and
@@ -119,6 +121,7 @@ export function drawWorld(ctx: CanvasRenderingContext2D, sim: Sim, opts: DrawOpt
     ctx.lineWidth = 2 / s;
     ctx.strokeRect(a.x, a.y, a.w, a.h);
   }
+  drawPostNumbers(ctx, w, s);
 
   ctx.strokeStyle = C.line;
   ctx.lineCap = 'round';
@@ -182,6 +185,28 @@ export function drawWorld(ctx: CanvasRenderingContext2D, sim: Sim, opts: DrawOpt
   }
   if (opts.grid) drawGridLabels(ctx, opts.grid, s / (opts.dpr ?? 1));
   ctx.restore();
+}
+
+/**
+ * A sorting world's post numbers (nuggets NG-14), in the middle of each post, 20 CSS px high: the
+ * same numbers the program is given in its POSTS line, so a learner can check the order by eye.
+ */
+function drawPostNumbers(ctx: CanvasRenderingContext2D, w: World, s: number) {
+  const numbers = givenPosts(w);
+  if (!numbers) return;
+  const posts = [...w.areas].sort((a, b) => a.x - b.x);
+  ctx.font = `700 ${20 / s}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4 / s;
+  ctx.strokeStyle = C.floor;
+  ctx.fillStyle = C.gridLabel;
+  posts.forEach((a, i) => {
+    const text = String(numbers[i]);
+    ctx.strokeText(text, a.x + a.w / 2, a.y + a.h / 2);
+    ctx.fillText(text, a.x + a.w / 2, a.y + a.h / 2);
+  });
+  ctx.textAlign = 'start';
 }
 
 /** Column letters along the top and row numbers down the left, 12 CSS px high (`s`: CSS px per mm). */

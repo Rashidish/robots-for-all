@@ -6,6 +6,7 @@
   import type { RobotCall } from '../../../../packages/robots/src/index';
   import type { World } from '../../../../packages/sim/src/index';
   import { drawWorld } from '../code/world-draw';
+  import { givenPosts } from '../nuggets/given-posts';
   import {
     GRAPH_SAMPLES,
     graphRange,
@@ -468,6 +469,11 @@
   /** The maze on screen (its number and size), or null when the world isn't a maze course. */
   export function mazeShown(): { size: number; seed: number } | null {
     return world?.maze ? { size: world.maze.size, seed: world.maze.seed } : null;
+  }
+
+  /** The numbers on the posts shown, left to right, or null when it isn't a sorting world. */
+  export function postsShown(): number[] | null {
+    return world ? givenPosts(world) : null;
   }
 
   $effect(() => {

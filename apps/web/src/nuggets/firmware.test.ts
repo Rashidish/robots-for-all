@@ -17,6 +17,7 @@ import { chapterSchema } from './chapters';
 import { blockCount, pythonLines } from './progress';
 import { nuggetSchema } from './schema';
 import { type MazeShape, withGivenMap } from './given-map';
+import { givenPosts, type PostsWorld, withGivenPosts } from './given-posts';
 
 const root = join(import.meta.dirname, '../../../..');
 const json = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));
@@ -369,5 +370,46 @@ describe.skipIf(!built)('the pathfinding level can be solved on the firmware (NG
 
   it('fits the short star', () => {
     expect(pythonLines(FIND_THE_WAY)).toBeLessThanOrEqual(n.short);
+  });
+});
+
+// The sorting levels (Advanced, NG-14): each post's number is given in the program, its POSTS
+// line filled with the numbers of the row on screen before each run (given-posts.ts). The
+// reference sorts the post places by number and drives only the gap from one post to the next,
+// on its world and every map, in time. Left empty, POSTS gives nothing to sort. Stopping at every
+// post back and forth, without sorting, gets there in the end but runs out of time, and so does
+// the slow starting program of Six posts before dark (back to the start after each post).
+const SORT_POSTS =
+  'from microbit import *\nimport rfa_robot\n\nPOSTS = []\n\nhere = -1\n\ndef go_to(post):\n    global here\n    speed = 100 if post > here else -100\n    rfa_robot.motor("left", speed)\n    rfa_robot.motor("right", speed)\n    sleep(1500 * abs(post - here))\n    rfa_robot.stop()\n    here = post\n\nfor p in sorted(range(len(POSTS)), key=lambda i: POSTS[i]):\n    go_to(p)\n';
+const EVERY_POST =
+  'from microbit import *\nimport rfa_robot\n\nPOSTS = []\n\ndef step(speed):\n    rfa_robot.motor("left", speed)\n    rfa_robot.motor("right", speed)\n    sleep(1500)\n    rfa_robot.stop()\n    sleep(40)\n\nfor post in range(len(POSTS)):\n    step(100)\nfor sweep in range(10):\n    for post in range(len(POSTS) - 1):\n        step(-100 if sweep % 2 == 0 else 100)\n';
+
+describe.skipIf(!built)('the sorting levels can be solved on the firmware (NG-14)', () => {
+  const ids = ['line-up-the-posts', 'six-posts'];
+  const worlds = ids.flatMap((id) => {
+    const n = nuggetSchema.parse(json(`content/nuggets/${id}/nugget.json`));
+    return [n.world, ...n.maps].map((world) => [id, world] as const);
+  });
+  const posts = (world: string) => givenPosts(json(`content/worlds/${world}.json`) as PostsWorld);
+
+  it.each(worlds)(
+    '%s on %s: sorting the posts given gets there in time; nothing else does',
+    async (id, world) => {
+      expect(await reachesWith(world, withGivenPosts(SORT_POSTS, posts(world)))).toBe(true);
+      expect(await reachesWith(world, SORT_POSTS)).toBe(false);
+      expect(await reachesWith(world, withGivenPosts(EVERY_POST, posts(world)))).toBe(false);
+      const start = fromFile(
+        readFileSync(join(root, `content/nuggets/${id}/start.rfa.json`), 'utf8')
+      ).python;
+      expect(await reachesWith(world, withGivenPosts(start ?? '', posts(world)))).toBe(false);
+    },
+    120_000
+  );
+
+  it('fits the short star', () => {
+    for (const id of ids) {
+      const n = nuggetSchema.parse(json(`content/nuggets/${id}/nugget.json`));
+      expect(pythonLines(SORT_POSTS)).toBeLessThanOrEqual(n.short);
+    }
   });
 });

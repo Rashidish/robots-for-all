@@ -1,0 +1,22 @@
+{
+  "id": "line-up-the-posts",
+  "tool": "simulator",
+  "world": "posts-by-the-river",
+  "maps": ["posts-by-the-dam", "posts-by-the-hill"],
+  "start": "start",
+  "checks": [
+    {
+      "check": "runs"
+    },
+    {
+      "check": "goal"
+    }
+  ],
+  "short": 20,
+  "band": "advanced",
+  "given_posts": true,
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

@@ -264,7 +264,13 @@ const ORDER = [
   'night-round-hills',
   'maze-at-dawn',
   'maze-at-dusk',
-  'maze-by-moonlight'
+  'maze-by-moonlight',
+  'posts-by-the-river',
+  'posts-by-the-dam',
+  'posts-by-the-hill',
+  'six-posts-at-dawn',
+  'six-posts-at-noon',
+  'six-posts-at-dusk'
 ];
 
 /** Run reports are kept on this device only, the latest per world (spec §2, §6.1, §7). */

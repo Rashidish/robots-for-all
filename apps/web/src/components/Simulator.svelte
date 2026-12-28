@@ -415,6 +415,11 @@
     return robotWorld?.mazeShown() ?? null;
   }
 
+  /** The numbers on the posts the robot world shows, for a sorting program (NG-14). */
+  export function postsShown(): number[] | null {
+    return robotWorld?.postsShown() ?? null;
+  }
+
   export function stop(): void {
     post({ kind: 'stop' });
     radio = RADIO_OFF;

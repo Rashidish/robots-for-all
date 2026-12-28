@@ -1,0 +1,19 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Six posts before dark",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": []
+      },
+      {
+        "type": "forever",
+        "body": []
+      }
+    ]
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\n# The numbers on the posts, left to right. When it runs, this line is filled in.\nPOSTS = []\n\ndef visit(post):\n    # Drive from the start to a post, stop in it, then drive back to the start.\n    rfa_robot.motor(\"left\", 100)\n    rfa_robot.motor(\"right\", 100)\n    sleep(1500 * (post + 1))\n    rfa_robot.stop()\n    rfa_robot.motor(\"left\", -100)\n    rfa_robot.motor(\"right\", -100)\n    sleep(1500 * (post + 1))\n    rfa_robot.stop()\n\n# This works, but it is too slow for six posts before dark. Sort the posts, then drive\n# only the gap from each post to the next one.\norder = sorted(range(len(POSTS)), key=lambda i: POSTS[i])\nfor p in order:\n    visit(p)\n"
+}

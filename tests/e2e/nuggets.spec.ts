@@ -25,7 +25,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(66);
+  await expect(links).toHaveCount(68);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -452,6 +452,30 @@ test('the pathfinding level: the map is given in the program and the search find
   await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
   // What the learner typed is kept as typed: the map isn't written into their program.
   await expect(code).toHaveValue(/^MAZE = \[\]$/m);
+});
+
+// The sorting level's reference (as in firmware.test.ts), typed by the learner.
+const SORT_POSTS =
+  'from microbit import *\nimport rfa_robot\n\nPOSTS = []\n\nhere = -1\n\ndef go_to(post):\n    global here\n    speed = 100 if post > here else -100\n    rfa_robot.motor("left", speed)\n    rfa_robot.motor("right", speed)\n    sleep(1500 * abs(post - here))\n    rfa_robot.stop()\n    here = post\n\nfor p in sorted(range(len(POSTS)), key=lambda i: POSTS[i]):\n    go_to(p)\n';
+
+test('a sorting level: the posts are given in the program and sorting them gets there (NG-14)', async ({
+  page
+}) => {
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.goto('/nuggets/line-up-the-posts/');
+  await expect(page.getByTestId('nugget-band')).toContainText('Advanced');
+  await fits(page);
+  await page.getByTestId('nugget-start').click();
+  // The starting program leaves the numbers empty: they are filled in when it runs.
+  const code = page.getByLabel('Your MicroPython program');
+  await expect(code).toHaveValue(/^POSTS = \[\]$/m);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(0);
+  await code.fill(SORT_POSTS);
+  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
+  await expect(code).toHaveValue(/^POSTS = \[\]$/m);
 });
 
 test('a quiz Nugget in Cyber: answers marked, three stars at the first go then mixed up (NG-i2b)', async ({
