@@ -12,11 +12,13 @@ import {
   getLabNuggets,
   getMachineNuggets,
   getNuggets,
+  getQuizNuggets,
   nuggetWord
 } from '../../nuggets/load';
 import { bandName, usesTicks } from '../../nuggets/words';
 import { BANDS } from '../../nuggets/schema';
 import { LAB_OWN, LAB_TIDY } from '../../nuggets/lab';
+import { QUIZ_MIXED, QUIZ_OWN } from '../../nuggets/quiz';
 
 const open = nuggetsShown();
 // The simulator's Nuggets, the lab's (NG-i1) and Machines' (NG-i2) in one list: the lab's goals
@@ -38,6 +40,14 @@ const nuggets = (
           maps: [] as string[],
           lab: false,
           tryit: n.challenge
+        })),
+        ...getQuizNuggets().map((n) => ({
+          ...n,
+          world: QUIZ_OWN,
+          maps: [QUIZ_MIXED],
+          lab: false,
+          tryit: undefined,
+          quiz: n.tool
         }))
       ]
     : []
@@ -105,6 +115,11 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
                 {n.lab && (
                   <span class="chip" data-testid="lab-chip">
                     {m.nuggets_in_lab()}
+                  </span>
+                )}
+                {'quiz' in n && n.quiz && (
+                  <span class="chip" data-testid="quiz-chip">
+                    {n.quiz === 'cyber' ? m.nuggets_in_cyber() : m.nuggets_in_ai()}
                   </span>
                 )}
                 {n.tryit && (
