@@ -30,6 +30,8 @@
 
 > **Built:** NG-i2b (2026-12-27): Nuggets in Cyber and AI Lab (NG-1). Their topics have no questions of their own, so (owner, 2026-12-27) each Nugget brings a short new quiz: `"tool": "cyber"` or `"tool": "ai"` names a topic and gives 2–3 questions (how many choices, which is right); the questions and choices are words in `content/i18n` (`nugget_<id>_q_one`, `…_q_one_choice_two`), reviewed with the Nugget. The build fails on a missing topic or word, an answer that isn't a choice, or a published quiz on an unpublished topic. The quiz is played on the Nugget page, with *Read the topic first* (the AI Lab link only where AI Lab is on). The three goals (NG-3): every answer right; right at the first go on this phone; right again after *Mix it up* puts the choices in a new order. Results are kept with the other Nuggets' on the phone. Four levels (in review): *Spot the fake giveaway*, *A friend asks for a code*, *When to check AI* and *Teach it shapes*.
 
+> **Built:** NG-d1 (2026-12-28): Nugget tries on the server (NG-2, NG-6; migration 0536, public). When a learner is signed in on the phone, each run of a Nugget (in the editor, the lab or a quiz) is also counted in that learner's own tally on the phone, apart from the phone's stars, which anyone sharing the phone earns; it waits there and is sent with the learner's own session when there is a connection (from the Nugget page, the editor and *Me*). Only the Nugget, the running total of tries and which of its three goals were reached: no program, no times. `record_nugget_tries` keeps the most tries and every goal reached (a repeat or late send changes nothing), only with the parent's *record* consent and while `nuggets` is on for the learner; read by the learner, the parent and the class's staff. `nuggets_class_stuck(class)` gives the class's teachers and coaches, per Nugget, how many tried and finished, the median tries and the goal most often not yet reached (each learner's first unreached goal; a tie goes to the earlier goal), counts only; a Nugget fewer than 10 of the class tried gives only "fewer than 10". Machines Nuggets aren't counted: their Try it keeps stars, not tries (TI-14). The console page is NG-d2, the impact counts NG-d3.
+
 ## 1. Purpose
 
 Owner (2026-12-26): learners need a game-like way to practise coding, like a coding adventure, with enough levels and depth for everyone (learners alone, classes, clubs, adults) and a wall of fame where everyone can race to the top. It must give good impact data and stories for newsletters.
@@ -135,7 +137,7 @@ Two parts:
 - **NG-a:** Nugget file format, checks at build, player shell (offline), stars and ticks, Bona's tip (NG-1 to NG-5).
 - **NG-b:** chapter map and the Grades 3–4 chapter with placeholder art (NG-10, NG-11 part, NG-20, NG-21).
 - **NG-c:** Grades 5–6 and 7–9 chapters, typed Python, fix-it levels, error tips (NG-11, NG-12, NG-13, NG-15).
-- **NG-d:** *Where my class is stuck* (NG-6) and the impact counts (NG-40).
+- **NG-d:** *Where my class is stuck* (NG-6) and the impact counts (NG-40). NG-d1 *(built)*: tries on the server and the class figures; NG-d2: the console page; NG-d3: the impact counts.
 - **NG-e:** wall of fame: class and club boards, nickname checks, parent switch, small-board rule, modules and switches (NG-31 to NG-39 without national boards).
 - **NG-f:** ⏸ national boards with children (NG-30) after the lawyer's sign-off on §3.21; server rerun of scores.
 - **NG-g:** Advanced chapter, replay modes, weekly Nugget, team levels (NG-14, NG-16, NG-17).

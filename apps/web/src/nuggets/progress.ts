@@ -1,7 +1,7 @@
 // A Nugget's result on this phone (NG-2, NG-3): kept in local storage, so it works offline. The
-// editor records each run; the Nugget page and the list read the stars. Results stay on the
-// device for now: the teacher's "Where my class is stuck" view (NG-d) and the boards (NG-e) send
-// them to the server when they come.
+// editor records each run; the Nugget page and the list read the stars. These stars are the
+// phone's, whoever plays; a signed-in learner's own tries are also counted apart and sent to
+// their account for the teacher's "Where my class is stuck" view (sync.ts, NG-d1).
 //
 // Three goals, the same for children and adults (NG-3): it works (every check passed on the
 // Nugget's own world), it's short (it works in no more than the Nugget's blocks or Python lines)
