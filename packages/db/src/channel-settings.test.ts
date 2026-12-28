@@ -200,6 +200,53 @@ describe('channel settings (PE-13, PE-17)', () => {
     ).rejects.toThrow();
   });
 
+  it('a channel past its rate this minute holds the rest queued, in order (MOD-g4bo)', async () => {
+    await update(null, { per_parent_week: 2 });
+    await update('email', { enabled: true, month_messages: 100 });
+    await t.as(
+      ROOT,
+      `select public.set_module_limit('parent_email.messages_per_minute', 'platform', null, null,
+         null, null, 1, 'One email a minute')`
+    );
+    const first = await post();
+    const second = await post();
+    const due = await t.service<{ message_id: string }>(
+      `select message_id from public.notify_due(50)`
+    );
+    expect(due.map((d) => d.message_id)).toEqual([first]);
+    await sendAll();
+    // The minute's one is sent: the second waits, still queued and never skipped.
+    expect(await t.service(`select id from public.notify_due(50)`)).toHaveLength(0);
+    const held = await t.owner<{ status: string }>(
+      `select d.status from public.parent_deliveries d where d.message_id = $1`,
+      [second]
+    );
+    expect(held).toEqual([{ status: 'queued' }]);
+    // A minute later it goes.
+    await t.owner(
+      `update public.parent_deliveries set sent_at = now() - interval '2 minutes'
+        where sent_at is not null`
+    );
+    const later = await t.service<{ message_id: string }>(
+      `select message_id from public.notify_due(50)`
+    );
+    expect(later.map((d) => d.message_id)).toEqual([second]);
+    await expect(
+      t.as(
+        ROOT,
+        `select public.set_module_limit('parent_sms.messages_per_minute', 'organisation', null,
+           null, null, null, 5, 'Not for one school')`
+      )
+    ).rejects.toThrow();
+    await expect(
+      t.as(
+        ROOT,
+        `select public.set_module_limit('parent_whatsapp.messages_per_minute', 'platform', null,
+           null, null, null, 1001, 'Above the ceiling')`
+      )
+    ).rejects.toThrow();
+  });
+
   it('the dashboard counts by day and channel, opt-outs and parents reached', async () => {
     await update('email', { enabled: true, month_messages: 100, cost_cents: 30 });
     await post();

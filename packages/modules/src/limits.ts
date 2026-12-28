@@ -306,6 +306,21 @@ export const LIMITS: readonly LimitDef[] = [
     levels: ['platform', 'kind', 'organisation'],
     source: 'notify_due (0189)'
   })),
+  // MOD-g4bo: each channel's sending rate; past it the rest wait queued for the next run.
+  ...(['parent_whatsapp', 'parent_sms', 'parent_email'] as const).map((ch): LimitDef => ({
+    id: `${ch}.messages_per_minute`,
+    module: ch,
+    kind: 'rate',
+    unit: 'count',
+    per: 'platform',
+    window: 'minute',
+    direction: 'max',
+    default: 1000,
+    floor: 1,
+    ceiling: 1000,
+    levels: ['platform'],
+    source: 'notify_due (0189)'
+  })),
   {
     id: 'parent_engagement.messages_per_parent_week',
     module: 'parent_engagement',
@@ -687,6 +702,35 @@ export const LIMITS: readonly LimitDef[] = [
     safety: true,
     levels: ['platform'],
     source: 'packages/circuit MAX_VOLTS'
+  },
+  {
+    // MOD-g4bq: the parts in one circuit, fixed in packages/circuit until a service reads it.
+    id: 'electronics_lab.parts_per_circuit',
+    module: 'electronics_lab',
+    kind: 'size',
+    unit: 'count',
+    per: 'platform',
+    direction: 'max',
+    default: 40,
+    floor: 40,
+    ceiling: 40,
+    levels: ['platform'],
+    source: 'packages/circuit LIMITS.parts'
+  },
+  {
+    // MOD-g4bp: a child's recorded story line, on the phone only; fixed, and never longer.
+    id: 'junior.voice_seconds',
+    module: 'junior',
+    kind: 'size',
+    unit: 'seconds',
+    per: 'child',
+    direction: 'max',
+    default: 5,
+    floor: 5,
+    ceiling: 5,
+    safety: true,
+    levels: ['platform'],
+    source: 'apps/web junior/voices MAX_MS'
   },
   // Allowances AL-a1 (docs/specs/allowances.md AL-2, AL-3; migration 0538): what a school or club
   // teaches free, checked by the database only while the platform switch allowances is on.

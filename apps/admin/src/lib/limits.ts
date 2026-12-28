@@ -38,6 +38,12 @@ export const LIMIT_HELP: Record<string, string> = {
   'parent_sms.messages_org_month':
     "SMS messages about one school's or club's learners in a month (0 to 10 000 000; MOD-g4bm). Past it, the message goes to the parent's next channel or the in-app inbox; the platform's month still applies.",
   'parent_email.rand_platform_month': 'What emails to parents may cost in a month.',
+  'parent_whatsapp.messages_per_minute':
+    'WhatsApp messages to parents sent in one minute (1 to 1 000; MOD-g4bo), for the platform. Past it, the rest stay queued in order and go at the next run, every five minutes; nothing is skipped or sent another way, and the in-app inbox already has them.',
+  'parent_sms.messages_per_minute':
+    'SMS messages to parents sent in one minute (1 to 1 000; MOD-g4bo), for the platform. Past it, the rest stay queued in order and go at the next run, every five minutes; nothing is skipped or sent another way, and the in-app inbox already has them.',
+  'parent_email.messages_per_minute':
+    'Emails to parents sent in one minute (1 to 1 000; MOD-g4bo), for the platform. Past it, the rest stay queued in order and go at the next run, every five minutes; nothing is skipped or sent another way, and the in-app inbox already has them.',
   'parent_engagement.messages_per_parent_week':
     'Messages one parent gets in a week on a paid channel; more go to the in-app inbox only.',
   'kit_store.orders_per_person_day':
@@ -100,6 +106,10 @@ export const LIMIT_HELP: Record<string, string> = {
   'ai_drafting.rand_per_month':
     "What one foundation's AI drafts may cost in a month, in cents (0 to R100 000; MOD-g4bg). Once this month's drafts have cost that much, asking for one more is refused in plain words; a draft already waiting is still made.",
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
+  'electronics_lab.parts_per_circuit':
+    'The most parts in one electronics lab circuit (fixed at 40; MOD-g4bq). A circuit with more is refused when it is opened, saved or handed in.',
+  'junior.voice_seconds':
+    'The longest line a child records in Junior stories, in seconds (safety, fixed at 5; MOD-g4bp). The phone stops recording there; the line is filtered to a cartoon voice and kept only on that phone.',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
 };
 
@@ -266,6 +276,16 @@ export const ENFORCED: Record<
     file: 'packages/db/migrations/0543_helper_minute_limits.sql',
     find: /'ai_helper_children\.questions_per_child_minute',\s+c\.organisation_id, 'class', c\.id\)/
   },
+  ...Object.fromEntries(
+    ['whatsapp', 'sms', 'email'].map((ch) => [
+      `parent_${ch}.messages_per_minute`,
+      {
+        levels: ['platform'] as const,
+        file: 'packages/db/migrations/0549_channel_minute_limit.sql',
+        find: /public\.module_limit_value\('parent_' \|\| p_channel::text \|\| '\.messages_per_minute'\)/
+      }
+    ])
+  ),
   ...Object.fromEntries(
     ['whatsapp', 'sms'].map((ch) => [
       `parent_${ch}.messages_org_month`,
@@ -460,6 +480,16 @@ export const ENFORCED: Record<
     levels: [],
     file: 'packages/circuit/src/parts.ts',
     find: /export const MAX_VOLTS = 6;/
+  },
+  'electronics_lab.parts_per_circuit': {
+    levels: [],
+    file: 'packages/circuit/src/model.ts',
+    find: /export const LIMITS = \{ parts: 40, wires: 120 \} as const;/
+  },
+  'junior.voice_seconds': {
+    levels: [],
+    file: 'apps/web/src/junior/voices.ts',
+    find: /export const MAX_MS = 5000;/
   },
   'impact_reports.min_group': {
     levels: ['platform'],
