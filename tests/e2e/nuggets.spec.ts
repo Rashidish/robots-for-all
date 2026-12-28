@@ -24,8 +24,9 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 5–6' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Teachers' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(61);
+  await expect(links).toHaveCount(65);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -491,4 +492,32 @@ test('a quiz Nugget in AI Lab links to its topic and gives three stars at the fi
   await quiz.getByLabel('Show it new examples it has never seen').check();
   await quiz.getByRole('button', { name: 'Check my answers' }).click();
   await expect(page.locator('[data-stars]')).toContainText('★★★');
+});
+
+test('a teacher course Nugget: practice with no SACE points, linked both ways with its module, done ticks (NG-i3, NG-8)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  const item = page.locator('[data-nugget="debug-the-maze-robot"]');
+  await expect(item.getByTestId('quiz-chip')).toHaveText('In a teacher course');
+  await page.goto('/nuggets/debug-the-maze-robot/');
+  await expect(page.getByTestId('nugget-band')).toHaveText('Teachers');
+  await expect(page.getByTestId('nugget-practice')).toContainText('no SACE PD points');
+  await expect(page.locator('[data-stars]')).toHaveCount(0);
+  const read = page.getByTestId('nugget-topic');
+  await expect(read).toHaveText('Read the course module first');
+  await expect(read).toHaveAttribute('href', '/courses/crr-intermediate/virtual-robot/');
+  const quiz = page.getByTestId('nugget-quiz');
+  await quiz.getByLabel('Run it slowly and watch which block runs when it goes wrong').check();
+  await quiz.getByLabel('Can you make it shorter with a repeat?').check();
+  await quiz.getByLabel('Pairs or small groups share a phone, planning on paper first').check();
+  await quiz.getByRole('button', { name: 'Check my answers' }).click();
+  await expect(page.locator('[data-goal="works"]')).toHaveAttribute('data-done', 'true');
+  await page.goto('/courses/crr-intermediate/virtual-robot/');
+  const list = page.getByTestId('module-nuggets');
+  await expect(list).toContainText('no SACE PD points');
+  await expect(list.getByRole('link', { name: 'The robot hits the wall' })).toHaveAttribute(
+    'href',
+    '/nuggets/debug-the-maze-robot/'
+  );
 });

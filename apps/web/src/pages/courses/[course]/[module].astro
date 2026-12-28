@@ -115,7 +115,7 @@ const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c
   </section>
   {practice.length > 0 && (
     <section aria-labelledby="practice-title" data-testid="module-nuggets">
-      <h2 id="practice-title">{m.course_nuggets_title()}</h2>
+      <h2 id="practice-title">{m.nuggets_course_title()}</h2>
       <p class="muted">{m.nuggets_course_practice()}</p>
       <ul>
         {practice.map((q) => (
