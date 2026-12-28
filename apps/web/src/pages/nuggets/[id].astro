@@ -21,6 +21,7 @@ import {
   quizWord,
   machineChallenge,
   machineLink,
+  moduleCourse,
   nuggetLink,
   nuggetWord
 } from '../../nuggets/load';
@@ -51,12 +52,18 @@ const props = Astro.props;
 const nugget = props.nugget ?? props.lab ?? props.machine ?? props.quiz;
 const quiz = props.quiz ?? null;
 // The quiz's topic page, where the topic is on this site (AI Lab has its own switch).
+// A course Nugget (NG-i3) links to its module in the first course shown that lists it.
+const courseId = quiz?.tool === 'course' ? moduleCourse(quiz.topic) : null;
 const topicHref = quiz
   ? quiz.tool === 'cyber'
     ? localHref(`/cyber/${quiz.topic}/`)
-    : aiLabShown()
-      ? localHref(`/ai/topics/${quiz.topic}/`)
-      : null
+    : quiz.tool === 'course'
+      ? courseId
+        ? localHref(`/courses/${courseId}/${quiz.topic}/`)
+        : null
+      : aiLabShown()
+        ? localHref(`/ai/topics/${quiz.topic}/`)
+        : null
   : null;
 const machine = props.machine ?? null;
 const lab = props.lab ?? null;
@@ -152,10 +159,15 @@ const goals = [
     )}
     {quiz && (
       <form class="quiz" data-quiz data-testid="nugget-quiz">
+        {quiz.tool === 'course' && (
+          <p class="practice" data-testid="nugget-practice">
+            {m.nuggets_course_practice()}
+          </p>
+        )}
         {topicHref && (
           <p>
             <a href={topicHref} data-testid="nugget-topic">
-              {m.nuggets_quiz_read()}
+              {quiz.tool === 'course' ? m.nuggets_course_read() : m.nuggets_quiz_read()}
             </a>
           </p>
         )}

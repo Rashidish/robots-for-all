@@ -25,6 +25,7 @@ import {
   isQuizFile,
   quizNuggetProblems,
   quizNuggetSchema,
+  sameQuestion,
   type QuizNugget,
   type QuizTool
 } from './quiz';
@@ -57,9 +58,22 @@ const lessonFiles = import.meta.glob<string>('../../../../content/lessons/*/inde
   import: 'default'
 });
 const topicFiles = import.meta.glob<string>(
-  ['../../../../content/cyber/*/index.md', '../../../../content/ai/*/index.md'],
+  [
+    '../../../../content/cyber/*/index.md',
+    '../../../../content/ai/*/index.md',
+    '../../../../content/courses/modules/*/index.md'
+  ],
   { eager: true, query: '?raw', import: 'default' }
 );
+// Teacher courses (NG-i3): which courses list a module, and the final-check banks.
+const courseFiles = import.meta.glob<unknown>('../../../../content/courses/*/course.json', {
+  eager: true,
+  import: 'default'
+});
+const bankFiles = import.meta.glob<unknown>('../../../../content/courses/*/questions.json', {
+  eager: true,
+  import: 'default'
+});
 const worldFiles = import.meta.glob<unknown>('../../../../content/worlds/*.json', {
   eager: true,
   import: 'default'
@@ -108,7 +122,13 @@ export function allNuggetProblems(): string[] {
   const topics = quizTopics();
   const problems = Object.entries(jsonFiles).flatMap(([file, raw]) =>
     isQuizFile(raw)
-      ? quizNuggetProblems(raw, { ...known, topics, folder: folderOf(file) })
+      ? quizNuggetProblems(raw, {
+          ...known,
+          topics,
+          inPublishedCourse: (id) => coursesListing(id).some((c) => c.status === 'published'),
+          marked: markedQuestions(),
+          folder: folderOf(file)
+        })
       : isLabFile(raw)
         ? labNuggetProblems(raw, { ...known, circuits, folder: folderOf(file) })
         : isMachinesFile(raw)
@@ -297,11 +317,12 @@ export const machineLink = (n: MachineNugget): string => machineNuggetHref(n, ma
 function quizTopics(): Record<QuizTool, Map<string, { published: boolean }>> {
   const out: Record<QuizTool, Map<string, { published: boolean }>> = {
     cyber: new Map(),
-    ai: new Map()
+    ai: new Map(),
+    course: new Map()
   };
   for (const [path, md] of Object.entries(topicFiles)) {
     const parts = path.split('/');
-    const tool = parts.at(-3) as QuizTool;
+    const tool = (parts.at(-3) === 'modules' ? 'course' : parts.at(-3)) as QuizTool;
     const id = parts.at(-2) ?? '';
     const status = /^status:\s*(\w+)/m.exec(md)?.[1];
     out[tool]?.set(id, { published: status === 'published' });
@@ -309,9 +330,43 @@ function quizTopics(): Record<QuizTool, Map<string, { published: boolean }>> {
   return out;
 }
 
+interface CourseFacts {
+  id: string;
+  status: string;
+  modules: string[];
+}
+
+/** The courses that list a module, by id (content/courses/<id>/course.json). */
+function coursesListing(module: string): CourseFacts[] {
+  return Object.values(courseFiles)
+    .map((raw) => raw as Partial<CourseFacts>)
+    .filter((c): c is CourseFacts => typeof c.id === 'string' && Array.isArray(c.modules))
+    .filter((c) => c.modules.includes(module))
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** The course a course Nugget's module is read in on this site: the first one shown. */
+export function moduleCourse(module: string): string | null {
+  return coursesListing(module).find((c) => c.status === 'published' || showDrafts)?.id ?? null;
+}
+
+/** Every question teachers are marked on: module checks and final-check banks (NG-i3). */
+function markedQuestions(): Set<string> {
+  const out = new Set<string>();
+  for (const [path, md] of Object.entries(topicFiles)) {
+    if (!path.includes('/courses/modules/')) continue;
+    for (const match of md.matchAll(/^\s*-\s*q:\s*(.+)$/gm)) out.add(sameQuestion(match[1] ?? ''));
+  }
+  for (const bank of Object.values(bankFiles))
+    if (Array.isArray(bank))
+      for (const q of bank as { q?: unknown }[])
+        if (typeof q.q === 'string') out.add(sameQuestion(q.q));
+  return out;
+}
+
 let quizLoaded: QuizNugget[] | undefined;
 
-/** The Cyber and AI Lab quiz Nuggets visible in this build (NG-i2b), checked by getNuggets. */
+/** The Cyber, AI Lab and course quiz Nuggets visible in this build (NG-i2b), checked by getNuggets. */
 export function getQuizNuggets(): QuizNugget[] {
   if (quizLoaded) return quizLoaded;
   getNuggets();

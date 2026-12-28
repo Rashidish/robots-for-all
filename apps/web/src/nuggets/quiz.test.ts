@@ -11,6 +11,7 @@ import {
   QUIZ_MIXED,
   QUIZ_OWN,
   recordQuizRun,
+  sameQuestion,
   type QuizNuggetKnown
 } from './quiz';
 import { EMPTY, goalsReached, starsOf } from './progress';
@@ -48,7 +49,8 @@ const known: QuizNuggetKnown = {
   folder: 'spot-it',
   topics: {
     cyber: new Map([['fake-giveaways', { published: false }]]),
-    ai: new Map()
+    ai: new Map(),
+    course: new Map([['cardboard-mechanisms', { published: true }]])
   },
   words,
   caps: () => []
@@ -159,5 +161,46 @@ describe('the quiz Nuggets in content/nuggets', () => {
     const all = getQuizNuggets();
     expect(all.filter((n) => n.tool === 'cyber').length).toBeGreaterThanOrEqual(2);
     expect(all.filter((n) => n.tool === 'ai').length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('teacher course Nuggets (NG-8, NG-i3)', () => {
+  const course = { ...good, tool: 'course', topic: 'cardboard-mechanisms', band: 'teachers' };
+
+  it('accepts a practice quiz on a course module, for teachers', () => {
+    expect(isQuizFile(course)).toBe(true);
+    expect(quizNuggetProblems(course, known)).toEqual([]);
+  });
+
+  it('is for teachers only, and a teachers quiz is a course one', () => {
+    expect(quizNuggetProblems({ ...course, band: 'adults' }, known).join()).toMatch(/for teachers/);
+    expect(quizNuggetProblems({ ...good, band: 'teachers' }, known).join()).toMatch(
+      /course Nugget/
+    );
+  });
+
+  it('names a module that exists, in a published course once it is published', () => {
+    expect(quizNuggetProblems({ ...course, topic: 'no-such' }, known).join()).toMatch(
+      /content\/courses\/modules/
+    );
+    const published = { ...course, status: 'published', reviewed_by: 'A Reviewer' };
+    expect(quizNuggetProblems(published, known).join()).toMatch(/published course/);
+    expect(quizNuggetProblems(published, { ...known, inPublishedCourse: () => true })).toEqual([]);
+  });
+
+  it('never repeats a question teachers are marked on', () => {
+    const marked = new Set([sameQuestion('question')]);
+    expect(quizNuggetProblems(course, { ...known, marked }).join()).toMatch(/marked on/);
+    // The same words with other capitals and marks still match.
+    expect(sameQuestion('Who uses the craft knife?')).toBe(
+      sameQuestion('who uses the CRAFT knife')
+    );
+  });
+
+  it('has course Nuggets in content/nuggets, each on a teacher module', () => {
+    const courses = getQuizNuggets().filter((n) => n.tool === 'course');
+    expect(courses.length).toBeGreaterThanOrEqual(4);
+    for (const n of courses) expect(n.band).toBe('teachers');
+    expect(allNuggetProblems()).toEqual([]);
   });
 });
