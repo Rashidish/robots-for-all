@@ -1,0 +1,24 @@
+{
+  "id": "debug-the-maze-robot",
+  "tool": "course",
+  "topic": "virtual-robot",
+  "questions": [
+    {
+      "choices": 3,
+      "answer": 2
+    },
+    {
+      "choices": 3,
+      "answer": 0
+    },
+    {
+      "choices": 2,
+      "answer": 1
+    }
+  ],
+  "band": "teachers",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

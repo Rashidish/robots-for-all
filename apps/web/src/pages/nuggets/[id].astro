@@ -6,7 +6,9 @@
 // a child's Nugget page is not a lesson page, so it has no helper. A lab Nugget (NG-i1) has the
 // electronics lab on the page itself, opened with its starting circuit and the circuit's goal; a
 // Machines Nugget (NG-i2) opens its topic's Try it with the challenge's target set; a Cyber or AI
-// Lab Nugget (NG-i2b) is a short quiz played here, with a link to read the topic first.
+// Lab Nugget (NG-i2b) is a short quiz played here, with a link to read the topic first; a teacher
+// course Nugget (NG-i3) is the same quiz about a course module, shown as practice that counts
+// towards no SACE PD points until SACE confirms (NG-8).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
 import '../../styles/components.css';
@@ -18,6 +20,7 @@ import {
   getMachineNuggets,
   getNuggets,
   getQuizNuggets,
+  courseModuleHref,
   quizWord,
   machineChallenge,
   machineLink,
@@ -25,7 +28,13 @@ import {
   nuggetWord
 } from '../../nuggets/load';
 import type { MachineNugget } from '../../nuggets/machines';
-import { QUIZ_MIXED, QUIZ_OWN, quizKey, type QuizNugget } from '../../nuggets/quiz';
+import {
+  QUIZ_MIXED,
+  QUIZ_OWN,
+  countsForPoints,
+  quizKey,
+  type QuizNugget
+} from '../../nuggets/quiz';
 import { bandName, usesTicks } from '../../nuggets/words';
 import type { Nugget } from '../../nuggets/schema';
 import { LAB_OWN, LAB_TIDY, type LabNugget } from '../../nuggets/lab';
@@ -50,14 +59,19 @@ type Props =
 const props = Astro.props;
 const nugget = props.nugget ?? props.lab ?? props.machine ?? props.quiz;
 const quiz = props.quiz ?? null;
-// The quiz's topic page, where the topic is on this site (AI Lab has its own switch).
+// The quiz's topic page, where the topic is on this site (AI Lab has its own switch); a course
+// Nugget's module in the first course that lists it.
+const modulePage = quiz?.tool === 'course' ? courseModuleHref(quiz.topic) : null;
 const topicHref = quiz
   ? quiz.tool === 'cyber'
     ? localHref(`/cyber/${quiz.topic}/`)
-    : aiLabShown()
-      ? localHref(`/ai/topics/${quiz.topic}/`)
-      : null
+    : quiz.tool === 'course'
+      ? modulePage && localHref(modulePage)
+      : aiLabShown()
+        ? localHref(`/ai/topics/${quiz.topic}/`)
+        : null
   : null;
+const practice = quiz !== null && !countsForPoints(quiz);
 const machine = props.machine ?? null;
 const lab = props.lab ?? null;
 const circuit = lab ? startingCircuit(lab.circuit, __RFA_SHOW_DRAFTS__) : null;
@@ -106,6 +120,11 @@ const goals = [
     {bandName(nugget.band)}
   </p>
   {nugget.status !== 'published' && <p class="draft">{m.nuggets_draft()}</p>}
+  {practice && (
+    <p class="chip" data-testid="nugget-practice">
+      {m.nuggets_course_practice()}
+    </p>
+  )}
   <div
     data-nugget={nugget.id}
     data-world={world}
@@ -155,7 +174,7 @@ const goals = [
         {topicHref && (
           <p>
             <a href={topicHref} data-testid="nugget-topic">
-              {m.nuggets_quiz_read()}
+              {practice ? m.nuggets_quiz_read_module() : m.nuggets_quiz_read()}
             </a>
           </p>
         )}

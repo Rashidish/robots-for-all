@@ -1,8 +1,9 @@
-// Quiz Nuggets in Cyber and AI Lab (nuggets NG-i2b): the format and its refusals, the three goals
+// Quiz Nuggets in Cyber, AI Lab and teacher courses (nuggets NG-i2b, NG-i3): the format and its refusals, the three goals
 // for a quiz, the mixed-up order, and every quiz Nugget in content/nuggets being complete.
 import { describe, expect, it } from 'vitest';
 import {
   addQuizRun,
+  countsForPoints,
   isQuizFile,
   mixed,
   quizKey,
@@ -14,7 +15,7 @@ import {
   type QuizNuggetKnown
 } from './quiz';
 import { EMPTY, goalsReached, starsOf } from './progress';
-import { allNuggetProblems, getQuizNuggets } from './load';
+import { allNuggetProblems, courseModuleLists, getQuizNuggets } from './load';
 
 const good = {
   id: 'spot-it',
@@ -48,7 +49,14 @@ const known: QuizNuggetKnown = {
   folder: 'spot-it',
   topics: {
     cyber: new Map([['fake-giveaways', { published: false }]]),
-    ai: new Map()
+    ai: new Map(),
+    course: new Map([
+      [
+        'virtual-robot',
+        { published: true, courses: [{ id: 'crr-intermediate', published: false }] }
+      ],
+      ['not-in-a-course', { published: false, courses: [] }]
+    ])
   },
   words,
   caps: () => []
@@ -111,6 +119,33 @@ describe('the quiz Nugget format (NG-1, NG-i2b)', () => {
   });
 });
 
+describe('course Nuggets for teachers (NG-8, NG-i3)', () => {
+  const course = { ...good, tool: 'course', topic: 'virtual-robot', band: 'teachers' };
+
+  it('accepts a quiz about a course module, for teachers', () => {
+    expect(quizNuggetProblems(course, known)).toEqual([]);
+    expect(isQuizFile(course)).toBe(true);
+  });
+
+  it.each([
+    ['a module that does not exist', { ...course, topic: 'nowhere' }, 'content/courses/modules'],
+    ['a band other than teachers', { ...course, band: '5-6' }, 'band must be "teachers"'],
+    ['a module in no course', { ...course, topic: 'not-in-a-course' }, 'in no course'],
+    [
+      'a published one whose module is in no published course',
+      { ...course, status: 'published', reviewed_by: 'A Reviewer' },
+      'in a published course'
+    ]
+  ])('refuses %s', (_name, raw, problem) => {
+    expect(quizNuggetProblems(raw, known).join('\n')).toContain(problem);
+  });
+
+  it('is practice: never counts towards SACE PD points until SACE confirms (NG-8)', () => {
+    expect(countsForPoints({ tool: 'course' })).toBe(false);
+    for (const f of Object.keys(quizNuggetSchema.shape)) expect(f).not.toMatch(/point|sace|pd/);
+  });
+});
+
 describe('the three goals of a quiz (NG-3)', () => {
   const goals = { world: QUIZ_OWN, maps: [QUIZ_MIXED] };
 
@@ -159,5 +194,23 @@ describe('the quiz Nuggets in content/nuggets', () => {
     const all = getQuizNuggets();
     expect(all.filter((n) => n.tool === 'cyber').length).toBeGreaterThanOrEqual(2);
     expect(all.filter((n) => n.tool === 'ai').length).toBeGreaterThanOrEqual(2);
+    const course = all.filter((n) => n.tool === 'course');
+    expect(course.length).toBeGreaterThanOrEqual(4);
+    for (const n of course) expect(n.band).toBe('teachers');
+  });
+
+  it('every course has a practice Nugget about one of its modules', () => {
+    const modules = new Set(
+      getQuizNuggets()
+        .filter((n) => n.tool === 'course')
+        .map((n) => n.topic)
+    );
+    for (const id of ['crr-foundation', 'crr-intermediate', 'crr-senior', 'ai-robotics']) {
+      const listed = courseModuleLists()[id] ?? [];
+      expect(
+        listed.some((m) => modules.has(m)),
+        id
+      ).toBe(true);
+    }
   });
 });

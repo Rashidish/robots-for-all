@@ -1,7 +1,10 @@
-// Quiz Nuggets in Cyber and AI Lab (docs/specs/nuggets.md NG-1, NG-i2b): a Nugget with
-// `"tool": "cyber"` or `"tool": "ai"` is a short quiz (2 or 3 questions) about one topic, played on
-// the Nugget's own page, with a link to read the topic first. Its words (each question and its
-// choices) live in content/i18n like every Nugget's: nugget_<id>_q_one, nugget_<id>_q_one_choice_two…
+// Quiz Nuggets in Cyber, AI Lab and teacher courses (docs/specs/nuggets.md NG-1, NG-8, NG-i2b,
+// NG-i3): a Nugget with `"tool": "cyber"`, `"ai"` or `"course"` is a short quiz (2 or 3 questions)
+// about one topic or course module, played on the Nugget's own page, with a link to read it first.
+// A course Nugget is for teachers only and is practice: it counts towards no SACE PD points until
+// SACE confirms (NG-8); a course's points come from its certificate, never from a Nugget. Its words
+// (each question and its choices) live in content/i18n like every Nugget's: nugget_<id>_q_one,
+// nugget_<id>_q_one_choice_two…
 // The three goals (NG-3), read for a quiz: every answer right; right at the first go; and right
 // again with the choices mixed up (the "changed input"). Results are kept on the phone with the
 // other Nuggets' (progress.ts).
@@ -12,14 +15,14 @@ import { EMPTY, NUGGETS_KEY, readResults, type NuggetResult } from './progress';
 /** Words for numbers in i18n keys, which take letters only. */
 export const NUMBER_WORDS = ['one', 'two', 'three', 'four'] as const;
 
-export const QUIZ_TOOLS = ['cyber', 'ai'] as const;
+export const QUIZ_TOOLS = ['cyber', 'ai', 'course'] as const;
 export type QuizTool = (typeof QUIZ_TOOLS)[number];
 
 export const quizNuggetSchema = z
   .object({
     id: z.string().regex(NUGGET_ID, 'Nugget ids are lower-case words joined by "-", no numbers'),
     tool: z.enum(QUIZ_TOOLS),
-    /** The topic it's about: content/cyber/<id> or content/ai/<id>. */
+    /** What it's about: content/cyber/<id>, content/ai/<id> or content/courses/modules/<id>. */
     topic: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
     /** Each question: how many choices it has, and which is right (from 0). */
     questions: z
@@ -58,10 +61,27 @@ export function quizKey(id: string, question: number, choice: number | null): st
   return choice === null ? q : `${q}_choice_${NUMBER_WORDS[choice] ?? 'one'}`;
 }
 
-export interface QuizNuggetKnown extends Pick<NuggetKnown, 'folder' | 'words' | 'caps'> {
-  /** Every Cyber and AI Lab topic: whether it's published. */
-  topics: Readonly<Record<QuizTool, ReadonlyMap<string, { published: boolean }>>>;
+/** A topic or course module a quiz can be about. */
+export interface QuizTopicFact {
+  published: boolean;
+  /** A course module only: the courses that list it, and whether each is published. */
+  courses?: readonly { id: string; published: boolean }[];
 }
+
+export interface QuizNuggetKnown extends Pick<NuggetKnown, 'folder' | 'words' | 'caps'> {
+  /** Every Cyber and AI Lab topic and course module: whether it's published. */
+  topics: Readonly<Record<QuizTool, ReadonlyMap<string, QuizTopicFact>>>;
+}
+
+/** Where each tool's topics live, for the build's messages. */
+const TOPIC_FOLDER: Record<QuizTool, string> = {
+  cyber: 'content/cyber',
+  ai: 'content/ai',
+  course: 'content/courses/modules'
+};
+
+/** Practice only (NG-8): a course Nugget never counts towards SACE PD points until SACE confirms. */
+export const countsForPoints = (n: Pick<QuizNugget, 'tool'>): boolean => n.tool !== 'course';
 
 /** Problems that fail the build for one quiz Nugget (raw JSON from its folder). */
 export function quizNuggetProblems(raw: unknown, known: QuizNuggetKnown): string[] {
@@ -72,9 +92,20 @@ export function quizNuggetProblems(raw: unknown, known: QuizNuggetKnown): string
   const n = parsed.data;
   const problems: string[] = [];
   const topic = known.topics[n.tool].get(n.topic);
-  if (!topic) problems.push(`${at}: topic "${n.topic}" not found in content/${n.tool}`);
+  if (!topic) problems.push(`${at}: topic "${n.topic}" not found in ${TOPIC_FOLDER[n.tool]}`);
   else if (n.status === 'published' && !topic.published)
     problems.push(`${at}: a published Nugget can only use a published topic ("${n.topic}" is not)`);
+  if (n.tool === 'course') {
+    if (n.band !== 'teachers')
+      problems.push(`${at}: a course Nugget is for teachers: its band must be "teachers"`);
+    const courses = topic?.courses ?? [];
+    if (topic && courses.length === 0)
+      problems.push(
+        `${at}: module "${n.topic}" is in no course, so the Nugget has no page to link to`
+      );
+    else if (topic && n.status === 'published' && !courses.some((c) => c.published))
+      problems.push(`${at}: a published course Nugget needs its module in a published course`);
+  }
   n.questions.forEach((q, i) => {
     for (const choice of [null, ...Array.from({ length: q.choices }, (_, c) => c)]) {
       const key = quizKey(n.id, i, choice);

@@ -26,7 +26,8 @@ import {
   quizNuggetProblems,
   quizNuggetSchema,
   type QuizNugget,
-  type QuizTool
+  type QuizTool,
+  type QuizTopicFact
 } from './quiz';
 import {
   RESERVED_IDS,
@@ -60,6 +61,15 @@ const topicFiles = import.meta.glob<string>(
   ['../../../../content/cyber/*/index.md', '../../../../content/ai/*/index.md'],
   { eager: true, query: '?raw', import: 'default' }
 );
+const moduleFiles = import.meta.glob<string>('../../../../content/courses/modules/*/index.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default'
+});
+const courseFiles = import.meta.glob<unknown>('../../../../content/courses/*/course.json', {
+  eager: true,
+  import: 'default'
+});
 const worldFiles = import.meta.glob<unknown>('../../../../content/worlds/*.json', {
   eager: true,
   import: 'default'
@@ -282,25 +292,64 @@ export function machineChallenge(n: MachineNugget): ChallengeFact {
 /** The link that opens a Machines Nugget on its topic page. */
 export const machineLink = (n: MachineNugget): string => machineNuggetHref(n, machineChallenge(n));
 
-/** Every Cyber and AI Lab topic (content/cyber, content/ai): whether it's published. */
-function quizTopics(): Record<QuizTool, Map<string, { published: boolean }>> {
-  const out: Record<QuizTool, Map<string, { published: boolean }>> = {
+/** Every teacher course (content/courses/<id>/course.json): its module ids and whether it's published. */
+function courses(): { id: string; modules: string[]; published: boolean }[] {
+  return Object.values(courseFiles)
+    .map((raw) => {
+      const c = raw as { id?: unknown; modules?: unknown; status?: unknown };
+      return {
+        id: String(c.id),
+        modules: Array.isArray(c.modules) ? c.modules.map(String) : [],
+        published: c.status === 'published'
+      };
+    })
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Each course's module ids, by course id (the courses' own checks are in courses/load.ts). */
+export function courseModuleLists(): Record<string, string[]> {
+  return Object.fromEntries(courses().map((c) => [c.id, c.modules]));
+}
+
+/**
+ * The page a course Nugget links to (NG-i3): its module in the first course that lists it and is
+ * in this build (published, or every one on the drafts preview), or null when none is.
+ */
+export function courseModuleHref(module: string): string | null {
+  const course = courses().find((c) => c.modules.includes(module) && (c.published || showDrafts));
+  return course ? `/courses/${course.id}/${module}/` : null;
+}
+
+/** Every Cyber and AI Lab topic and course module: whether it's published (and its courses). */
+function quizTopics(): Record<QuizTool, Map<string, QuizTopicFact>> {
+  const out: Record<QuizTool, Map<string, QuizTopicFact>> = {
     cyber: new Map(),
-    ai: new Map()
+    ai: new Map(),
+    course: new Map()
   };
+  const statusOf = (md: string) => /^status:\s*(\w+)/m.exec(md)?.[1];
   for (const [path, md] of Object.entries(topicFiles)) {
     const parts = path.split('/');
     const tool = parts.at(-3) as QuizTool;
     const id = parts.at(-2) ?? '';
-    const status = /^status:\s*(\w+)/m.exec(md)?.[1];
-    out[tool]?.set(id, { published: status === 'published' });
+    out[tool]?.set(id, { published: statusOf(md) === 'published' });
+  }
+  const all = courses();
+  for (const [path, md] of Object.entries(moduleFiles)) {
+    const id = folderOf(path);
+    out.course.set(id, {
+      published: statusOf(md) === 'published',
+      courses: all
+        .filter((c) => c.modules.includes(id))
+        .map((c) => ({ id: c.id, published: c.published }))
+    });
   }
   return out;
 }
 
 let quizLoaded: QuizNugget[] | undefined;
 
-/** The Cyber and AI Lab quiz Nuggets visible in this build (NG-i2b), checked by getNuggets. */
+/** The Cyber, AI Lab and course quiz Nuggets in this build (NG-i2b, NG-i3), checked by getNuggets. */
 export function getQuizNuggets(): QuizNugget[] {
   if (quizLoaded) return quizLoaded;
   getNuggets();

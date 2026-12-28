@@ -11,6 +11,8 @@ import { narrationFor } from '../../../read/narration';
 import { localHref, m } from '../../../i18n';
 import { getCourses, type LoadedCourse, type ModuleEntry } from '../../../courses/load';
 import { checkLabels } from '../../../courses/labels';
+import { nuggetsShown } from '../../../site';
+import { getQuizNuggets, nuggetWord } from '../../../nuggets/load';
 
 export async function getStaticPaths() {
   return (await getCourses()).flatMap((c) =>
@@ -42,6 +44,11 @@ const tryPast = pastTries(
   entry.id,
   loaded.modules.map((e) => e.id)
 );
+// Practice Nuggets about this module (nuggets NG-i3), where Nuggets are on: practice only, no
+// SACE PD points (NG-8).
+const practice = nuggetsShown()
+  ? getQuizNuggets().filter((q) => q.tool === 'course' && q.topic === entry.id)
+  : [];
 const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c.id, c.title]));
 ---
 
@@ -106,6 +113,19 @@ const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c
       <p class="muted">{m.course_check_loading()}</p>
     </div>
   </section>
+  {practice.length > 0 && (
+    <section aria-labelledby="practice-title" data-testid="module-nuggets">
+      <h2 id="practice-title">{m.course_nuggets_title()}</h2>
+      <p class="muted">{m.nuggets_course_practice()}</p>
+      <ul>
+        {practice.map((q) => (
+          <li>
+            <a href={localHref(`/nuggets/${q.id}/`)}>{nuggetWord(q.id, 'title')}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </BaseLayout>
 
 <script>

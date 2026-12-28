@@ -119,7 +119,11 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
                 )}
                 {'quiz' in n && n.quiz && (
                   <span class="chip" data-testid="quiz-chip">
-                    {n.quiz === 'cyber' ? m.nuggets_in_cyber() : m.nuggets_in_ai()}
+                    {n.quiz === 'cyber'
+                      ? m.nuggets_in_cyber()
+                      : n.quiz === 'course'
+                        ? m.nuggets_in_course()
+                        : m.nuggets_in_ai()}
                   </span>
                 )}
                 {n.tryit && (

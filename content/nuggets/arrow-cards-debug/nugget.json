@@ -1,0 +1,24 @@
+{
+  "id": "arrow-cards-debug",
+  "tool": "course",
+  "topic": "ct-unplugged",
+  "questions": [
+    {
+      "choices": 3,
+      "answer": 1
+    },
+    {
+      "choices": 2,
+      "answer": 0
+    },
+    {
+      "choices": 3,
+      "answer": 2
+    }
+  ],
+  "band": "teachers",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
