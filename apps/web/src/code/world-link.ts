@@ -261,7 +261,10 @@ const ORDER = [
   'night-patrol-wide',
   'night-round',
   'night-round-wide',
-  'night-round-hills'
+  'night-round-hills',
+  'maze-at-dawn',
+  'maze-at-dusk',
+  'maze-by-moonlight'
 ];
 
 /** Run reports are kept on this device only, the latest per world (spec §2, §6.1, §7). */

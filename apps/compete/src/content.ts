@@ -109,6 +109,9 @@ import w_night_patrol_wide from '../../../content/worlds/night-patrol-wide.json'
 import w_night_round from '../../../content/worlds/night-round.json';
 import w_night_round_wide from '../../../content/worlds/night-round-wide.json';
 import w_night_round_hills from '../../../content/worlds/night-round-hills.json';
+import w_maze_at_dawn from '../../../content/worlds/maze-at-dawn.json';
+import w_maze_at_dusk from '../../../content/worlds/maze-at-dusk.json';
+import w_maze_by_moonlight from '../../../content/worlds/maze-by-moonlight.json';
 import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
 import t_bearing from '../../../content/machines/bearing/try-it.json';
 import t_bushing from '../../../content/machines/bushing/try-it.json';
@@ -241,7 +244,10 @@ export const WORLD_SPECS: Record<string, unknown> = {
   'night-patrol-wide': w_night_patrol_wide,
   'night-round': w_night_round,
   'night-round-wide': w_night_round_wide,
-  'night-round-hills': w_night_round_hills
+  'night-round-hills': w_night_round_hills,
+  'maze-at-dawn': w_maze_at_dawn,
+  'maze-at-dusk': w_maze_at_dusk,
+  'maze-by-moonlight': w_maze_by_moonlight
 };
 
 export const SEASON_SPECS: Record<string, unknown> = {
