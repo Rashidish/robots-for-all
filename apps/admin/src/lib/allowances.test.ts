@@ -6,12 +6,14 @@ import {
   ALLOWANCE_WORDS,
   atOrOverShare,
   datesWords,
+  dealRuleWords,
   dealValuesWords,
   groupWords,
   needsSecondConfirm,
   placeWords,
   previewWords,
   readDeal,
+  readDealRule,
   readDraft,
   type UsageRow,
   usageFor
@@ -218,5 +220,71 @@ describe('sponsor deal form (AL-e1)', () => {
     ).toBe(
       `${ALLOWANCE_WORDS['accounts.teachers_per_organisation']}: 2; ${ALLOWANCE_WORDS['accounts.learners_per_class']}: 80`
     );
+  });
+});
+
+describe('sponsor deal by a rule (AL-e2)', () => {
+  const SP = '11111111-1111-4111-8111-111111111111';
+  const base = {
+    sponsor: SP,
+    name: 'Vhembe no-fee schools',
+    'value_accounts.learners_per_class': '80',
+    who: 'rule',
+    rule_q1: 'on',
+    rule_q2: 'on',
+    rule_q3: 'on',
+    rule_province: 'Limpopo',
+    rule_district: ' Vhembe ',
+    rule_max: '20',
+    ends: '2027-12-31',
+    reason: 'Sponsor pays for bigger classes'
+  };
+
+  it('reads the rule instead of named schools', () => {
+    expect(readDeal(base)).toMatchObject({
+      orgs: [],
+      rule: {
+        kind: 'school',
+        school_type: null,
+        quintiles: [1, 2, 3],
+        province: 'Limpopo',
+        district: 'Vhembe',
+        max: 20
+      }
+    });
+    expect(readDeal({ ...base, who: '', organisations: SP })).toMatchObject({ rule: null });
+  });
+
+  it('refuses what the database would refuse', () => {
+    expect(readDealRule({ ...base, rule_max: '0' })).toHaveProperty('problem');
+    expect(readDealRule({ ...base, rule_max: '501' })).toHaveProperty('problem');
+    expect(readDealRule({ ...base, rule_school_type: 'no_fee' })).toEqual({
+      problem: 'Choose a school type or quintiles, not both.'
+    });
+    expect(readDealRule({ ...base, rule_kind: 'club' })).toEqual({
+      problem: 'School types and quintiles are for schools.'
+    });
+    expect(readDealRule({ rule_district: 'Vhembe', rule_kind: 'school', rule_max: '5' })).toEqual({
+      problem: 'Name the district’s province too.'
+    });
+    expect(readDealRule({ rule_max: '5' })).toHaveProperty('problem');
+  });
+
+  it('puts a rule in words', () => {
+    const r = readDealRule(base);
+    if ('problem' in r) throw new Error(r.problem);
+    expect(dealRuleWords(r)).toBe(
+      'Verified quintile 1, 2, 3 schools in Vhembe (Limpopo), up to 20'
+    );
+    expect(
+      dealRuleWords({
+        kind: 'club',
+        school_type: null,
+        quintiles: null,
+        province: 'Gauteng',
+        district: null,
+        max: 5
+      })
+    ).toBe('Verified clubs in Gauteng, up to 5');
   });
 });

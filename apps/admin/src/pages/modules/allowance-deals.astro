@@ -4,9 +4,19 @@
 // clubs it pays for, the allowance values it gives them and its dates. While it is live (its
 // grace period included) its values are those schools' allowance at the sponsor deal level; then
 // the level above applies again. Owners only; the database checks everything again and writes the
-// audit log. Deals by a rule and the sponsor's impact report come with AL-e2 and AL-e3.
+// audit log. A deal names its schools and clubs or gives a rule (AL-e2, migration 0559: verified
+// schools and clubs that match, the first to join first, up to the most), previewed before saving
+// and worked out again with Recheck. The sponsor's impact report comes with AL-e3.
 import Admin from '../../layouts/Admin.astro';
-import { ALLOWANCE_LIMITS, ALLOWANCE_WORDS, dealValuesWords, readDeal } from '../../lib/allowances';
+import {
+  ALLOWANCE_LIMITS,
+  ALLOWANCE_WORDS,
+  type DealRule,
+  dealRuleWords,
+  dealValuesWords,
+  readDeal,
+  readDealRule
+} from '../../lib/allowances';
 import { canManagePeople } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -18,6 +28,7 @@ interface Deal {
   sponsor_id: string;
   sponsor: string;
   values: Record<string, number>;
+  rule: DealRule | null;
   organisations: { id: string; name: string }[];
   starts_on: string | null;
   ends_on: string;
@@ -30,6 +41,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let notice = '';
 let error = '';
 let fields: Record<string, string> = {};
+interface Preview {
+  matched: number;
+  chosen: { id: string; name: string }[];
+  beyond: number;
+}
+let preview = null as Preview | null;
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -47,6 +64,53 @@ if (Astro.request.method === 'POST') {
       });
       if (ee) error = ee.message;
       else notice = 'The deal is ended: those schools and clubs have the level above again.';
+    }
+  } else if (fields.action === 'recheck') {
+    const id = fields.id ?? '';
+    const reason = (fields.reason ?? '').trim();
+    if (!UUID.test(id)) error = 'That deal isn’t there any more.';
+    else if (reason.length < 10 || reason.length > 300)
+      error = 'Give a reason (10 to 300 characters).';
+    else {
+      const { error: re } = await supabase.rpc('recheck_allowance_rule_deal', {
+        p_id: id,
+        p_reason: reason
+      });
+      if (re) error = re.message;
+      else notice = 'The rule is worked out again: the deal’s schools and clubs are up to date.';
+    }
+  } else if (fields.action === 'preview') {
+    const r = readDealRule(fields);
+    const id = (fields.id ?? '').trim();
+    if ('problem' in r) error = r.problem;
+    else {
+      const { data: p, error: pe } = await supabase.rpc('allowance_rule_preview', {
+        p_rule: r,
+        p_id: UUID.test(id) ? id : null
+      });
+      if (pe) error = pe.message;
+      else preview = p as Preview;
+    }
+  } else if (fields.action === 'save' && fields.who === 'rule') {
+    const d = readDeal(fields);
+    if ('problem' in d) error = d.problem;
+    else {
+      const { error: se } = await supabase.rpc('save_allowance_rule_deal', {
+        p_id: d.id,
+        p_sponsor: d.sponsor,
+        p_name: d.name,
+        p_values: d.values,
+        p_rule: d.rule,
+        p_starts: d.starts,
+        p_ends: d.ends,
+        p_grace: d.grace,
+        p_reason: d.reason
+      });
+      if (se) error = se.message;
+      else {
+        notice = 'The deal is saved: its rule is worked out for the schools and clubs that match.';
+        fields = {};
+      }
     }
   } else if (fields.action === 'save') {
     const d = readDeal(fields);
@@ -82,6 +146,21 @@ const f = (k: string, fallback = '') => fields[k] ?? fallback;
 const initial = (k: string): string => {
   if (!editing) return f(k);
   if (k === 'organisations') return editing.organisations.map((o) => o.id).join('\n');
+  if (k === 'who') return f(k, editing.rule ? 'rule' : 'names');
+  if (k.startsWith('rule_')) {
+    const r = editing.rule;
+    if (!r) return f(k);
+    const q = /^rule_q([1-5])$/.exec(k);
+    if (q) return f(k, r.quintiles?.includes(Number(q[1])) ? 'on' : '');
+    const map: Record<string, string> = {
+      rule_kind: r.kind ?? '',
+      rule_school_type: r.school_type ?? '',
+      rule_province: r.province ?? '',
+      rule_district: r.district ?? '',
+      rule_max: String(r.max)
+    };
+    return f(k, map[k] ?? '');
+  }
   if (k.startsWith('value_')) return String(editing.values[k.slice(6)] ?? '');
   const map: Record<string, string> = {
     id: editing.id,
@@ -128,7 +207,6 @@ const state = (d: Deal) => {
       </p>
     ) : (
       <form method="post">
-        <input type="hidden" name="action" value="save" />
         <input type="hidden" name="id" value={initial('id')} />
         <p>
           <label>
@@ -159,14 +237,105 @@ const state = (d: Deal) => {
             </p>
           ))}
         </fieldset>
-        <p>
-          <label>
-            Schools and clubs (their ids, one per line)
-            <textarea name="organisations" rows="5" required>
-              {initial('organisations')}
-            </textarea>
-          </label>
-        </p>
+        <fieldset>
+          <legend>Which schools and clubs</legend>
+          <p>
+            <label>
+              <input type="radio" name="who" value="names" checked={initial('who') !== 'rule'} />
+              Named (their ids, one per line)
+            </label>
+          </p>
+          <p>
+            <label>
+              Schools and clubs
+              <textarea name="organisations" rows="5">
+                {initial('organisations')}
+              </textarea>
+            </label>
+          </p>
+          <p>
+            <label>
+              <input type="radio" name="who" value="rule" checked={initial('who') === 'rule'} />
+              By a rule (AL-e2): verified schools and clubs that match, the first to join first, up
+              to the most. Worked out when you save and when you recheck; schools already in the
+              deal keep their places while they still match.
+            </label>
+          </p>
+          <p>
+            <label>
+              Kind
+              <select name="rule_kind">
+                <option value="" selected={initial('rule_kind') === ''}>
+                  Schools and clubs
+                </option>
+                <option value="school" selected={initial('rule_kind') === 'school'}>
+                  Schools
+                </option>
+                <option value="club" selected={initial('rule_kind') === 'club'}>
+                  Clubs
+                </option>
+              </select>
+            </label>
+            <label>
+              School type
+              <select name="rule_school_type">
+                <option value="" selected={initial('rule_school_type') === ''}>
+                  Any
+                </option>
+                <option value="no_fee" selected={initial('rule_school_type') === 'no_fee'}>
+                  No-fee (quintiles 1 to 3)
+                </option>
+                <option value="fee_paying" selected={initial('rule_school_type') === 'fee_paying'}>
+                  Fee-paying (quintiles 4 and 5)
+                </option>
+              </select>
+            </label>
+          </p>
+          <p>
+            Or quintiles:
+            {[1, 2, 3, 4, 5].map((q) => (
+              <label>
+                <input type="checkbox" name={`rule_q${q}`} checked={initial(`rule_q${q}`) !== ''} />
+                {q}
+              </label>
+            ))}
+          </p>
+          <p>
+            <label>
+              Province
+              <input name="rule_province" maxlength="40" value={initial('rule_province')} />
+            </label>
+            <label>
+              District
+              <input name="rule_district" maxlength="60" value={initial('rule_district')} />
+            </label>
+            <label>
+              At most
+              <input name="rule_max" inputmode="numeric" value={initial('rule_max')} />
+            </label>
+          </p>
+          <p>
+            <button type="submit" name="action" value="preview" formnovalidate>
+              Preview the rule
+            </button>
+          </p>
+          {preview && (
+            <div role="status">
+              <p>
+                {preview.matched} verified schools and clubs match; {preview.chosen.length} would
+                get places
+                {preview.beyond > 0 && `, ${preview.beyond} more match beyond the most`}.
+              </p>
+              {preview.chosen.length > 0 && (
+                <ol>
+                  {preview.chosen.map((o) => (
+                    <li>{o.name}</li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )}
+        </fieldset>
         <p>
           <label>
             Starts (optional)
@@ -188,7 +357,9 @@ const state = (d: Deal) => {
           </label>
         </p>
         <p>
-          <button type="submit">Save the deal</button>
+          <button type="submit" name="action" value="save">
+            Save the deal
+          </button>
           {editing && <a href="/modules/allowance-deals/">Cancel</a>}
         </p>
       </form>
@@ -220,7 +391,21 @@ const state = (d: Deal) => {
               </td>
               <td>{d.sponsor}</td>
               <td>{dealValuesWords(d.values)}</td>
-              <td>{d.organisations.map((o) => o.name).join(', ')}</td>
+              <td>
+                {d.rule && <p>{dealRuleWords(d.rule)}:</p>}
+                {d.organisations.map((o) => o.name).join(', ')}
+                {d.rule && (
+                  <form method="post">
+                    <input type="hidden" name="action" value="recheck" />
+                    <input type="hidden" name="id" value={d.id} />
+                    <label>
+                      Reason
+                      <input name="reason" required minlength="10" maxlength="300" />
+                    </label>
+                    <button type="submit">Recheck the rule</button>
+                  </form>
+                )}
+              </td>
               <td>
                 {d.starts_on ?? 'now'} to {d.ends_on}, then {d.grace_days} days’ grace
               </td>
