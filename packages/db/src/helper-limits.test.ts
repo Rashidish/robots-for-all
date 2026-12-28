@@ -112,3 +112,57 @@ describe('the helper’s caps through the module limits (MOD-f3a)', () => {
     expect(await take(null, kid)).toMatchObject({ allowed: false, reason: 'daily_cap' });
   });
 });
+
+describe('questions per minute (MOD-g4bj, MOD-g4bk)', () => {
+  const platformLimit = (id: string, value: number) =>
+    t.as(
+      OWNER,
+      `select public.set_module_limit($1, 'platform', null, null, null, null, $2, 'Fewer questions a minute for now')`,
+      [id, value]
+    );
+
+  it('lets an adult ask 10 a minute by default, then says to slow down', async () => {
+    await settings({ enabled: true, adult_daily: 50 });
+    await asks(STRANGER, null, 10);
+    expect(await take(STRANGER, null)).toMatchObject({ allowed: false, reason: 'slow_down' });
+    // Nothing else was counted: the day's count stays at 10.
+    const [u] = await t.owner<{ asked: number }>(
+      `select asked from public.helper_usage where subject = $1`,
+      [STRANGER]
+    );
+    expect(u?.asked).toBe(10);
+  });
+
+  it('uses the platform value for adults, and a new minute starts again', async () => {
+    await settings({ enabled: true });
+    await platformLimit('ai_helper.questions_per_person_minute', 2);
+    await asks(STRANGER, null, 2);
+    expect(await take(STRANGER, null)).toMatchObject({ reason: 'slow_down' });
+    // Another adult has their own minute.
+    expect((await take(TEACHER, null)).allowed).toBe(true);
+    await t.owner(`update public.helper_minute set minute = minute - interval '1 minute'`);
+    expect((await take(STRANGER, null)).allowed).toBe(true);
+  });
+
+  it('refuses an adult value above 60', async () => {
+    await expect(platformLimit('ai_helper.questions_per_person_minute', 61)).rejects.toThrow();
+  });
+
+  it('uses a class’s tighter value for its children, and never loosens it (safety)', async () => {
+    await settings({ enabled: true, children_enabled: true });
+    await classLimit('ai_helper_children.questions_per_child_minute', 1);
+    await asks(null, kid, 1);
+    expect(await take(null, kid)).toMatchObject({ allowed: false, reason: 'slow_down' });
+    await expect(
+      platformLimit('ai_helper_children.questions_per_child_minute', 11)
+    ).rejects.toThrow();
+  });
+
+  it('counts only questions the helper takes', async () => {
+    await settings({ enabled: true, adult_daily: 1 });
+    await platformLimit('ai_helper.questions_per_person_minute', 2);
+    await asks(STRANGER, null, 1);
+    expect(await take(STRANGER, null)).toMatchObject({ reason: 'daily_cap' });
+    expect(await take(STRANGER, null)).toMatchObject({ reason: 'daily_cap' });
+  });
+});
