@@ -4,6 +4,9 @@
 // it is sent with their own session, so it works offline and never lands under another learner.
 // Only the Nugget, the tries and which of its three goals were reached: no program, no times.
 // The tally is a running total, so sending it twice, or late, changes nothing on the server.
+// With the tries go the learner's stars for the wall of fame's class and club boards (NG-e2a,
+// NG-31: migration 0551): how many goals were reached, the fewest blocks or lines of a program
+// that worked and when the stars last went up. The server keeps the best, so a resend is harmless.
 import { EMPTY, goalsReached, type NuggetResult } from './progress';
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -18,6 +21,8 @@ export interface Tally {
   goals: Goals;
   /** The tries and goals the server has already been sent. */
   sent: boolean;
+  /** When this learner's stars last went up on this phone (ISO time); kept for the wall. */
+  starsAt?: string;
 }
 
 type Box = Record<string, Record<string, Tally>>;
@@ -32,6 +37,7 @@ function isTally(v: unknown): v is Tally {
     typeof t === 'object' &&
     t !== null &&
     typeof t.sent === 'boolean' &&
+    (t.starsAt === undefined || (typeof t.starsAt === 'string' && !isNaN(Date.parse(t.starsAt)))) &&
     Array.isArray(t.goals) &&
     t.goals.length === 3 &&
     t.goals.every((g) => typeof g === 'boolean') &&
@@ -84,30 +90,57 @@ export function noteRun(
   learnerId: string,
   id: string,
   add: (prev: NuggetResult) => NuggetResult,
-  goals: (r: NuggetResult) => Goals
+  goals: (r: NuggetResult) => Goals,
+  now: Date = new Date()
 ): Tally | null {
   if (!ID.test(id)) return null;
   const box = read(store);
   const mine = (box[learnerId] ??= {});
-  const result = add(mine[id]?.result ?? EMPTY);
-  if (result.tries > MAX_TRIES) return mine[id] ?? null;
-  const next: Tally = { result, goals: goals(result), sent: false };
+  const prev = mine[id];
+  const result = add(prev?.result ?? EMPTY);
+  if (result.tries > MAX_TRIES) return prev ?? null;
+  const reached = goals(result);
+  const up = starsOf(reached) > (prev ? starsOf(prev.goals) : 0);
+  const starsAt = up ? now.toISOString() : prev?.starsAt;
+  const next: Tally = {
+    result,
+    goals: reached,
+    sent: false,
+    ...(starsAt === undefined ? {} : { starsAt })
+  };
   mine[id] = next;
   write(store, box);
   return next;
 }
 
+/** Stars on the wall: one for each goal reached (NG-3). */
+export const starsOf = (g: Goals): number => g.filter(Boolean).length;
+
+/** The size the server keeps (1–999 blocks or lines); anything else is sent as unknown. */
+const wallSize = (best: number | null): number | null =>
+  best !== null && Number.isInteger(best) && best >= 1 && best <= 999 ? best : null;
+
 export interface PendingTries {
   nugget: string;
   tries: number;
   goals: Goals;
+  /** The fewest blocks or lines of a program that worked, for the wall (null: none known). */
+  size: number | null;
+  /** When the stars last went up (null: not known, the server uses the time it receives them). */
+  starsAt: string | null;
 }
 
 /** The learner's tallies not yet sent. */
 export function pendingTries(store: Store | null, learnerId: string): PendingTries[] {
   return Object.entries(read(store)[learnerId] ?? {})
     .filter(([, t]) => !t.sent && t.result.tries > 0)
-    .map(([nugget, t]) => ({ nugget, tries: t.result.tries, goals: t.goals }));
+    .map(([nugget, t]) => ({
+      nugget,
+      tries: t.result.tries,
+      goals: t.goals,
+      size: wallSize(t.result.best),
+      starsAt: t.starsAt ?? null
+    }));
 }
 
 function markSent(store: Store | null, learnerId: string, p: PendingTries): void {
@@ -121,9 +154,17 @@ function markSent(store: Store | null, learnerId: string, p: PendingTries): void
 
 export type TriesSent = { sent: number; left: number; signedOut: boolean };
 
+const post = (doFetch: typeof fetch, fn: string, token: string, body: unknown) =>
+  doFetch(`/db/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+
 /**
- * Sends one learner's waiting tallies with their own session. Stops at the first failure; a
- * refused session (401) means the learner must sign in again.
+ * Sends one learner's waiting tallies with their own session: the tries, then the stars when at
+ * least one goal is reached. Stops at the first failure; a refused session (401) means the
+ * learner must sign in again.
  */
 export async function sendTries(
   store: Store | null,
@@ -136,22 +177,27 @@ export async function sendTries(
   for (const p of waiting) {
     let res: Response;
     try {
-      res = await doFetch('/db/rest/v1/rpc/record_nugget_tries', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          p_nugget: p.nugget,
-          p_tries: p.tries,
-          p_goal_1: p.goals[0],
-          p_goal_2: p.goals[1],
-          p_goal_3: p.goals[2]
-        })
+      res = await post(doFetch, 'record_nugget_tries', token, {
+        p_nugget: p.nugget,
+        p_tries: p.tries,
+        p_goal_1: p.goals[0],
+        p_goal_2: p.goals[1],
+        p_goal_3: p.goals[2]
       });
+      const stars = starsOf(p.goals);
+      if (res.ok && stars > 0)
+        res = await post(doFetch, 'record_nugget_stars', token, {
+          p_nugget: p.nugget,
+          p_stars: stars,
+          p_size: p.size,
+          p_solved_at: p.starsAt
+        });
     } catch {
       break;
     }
     // A refused session means signing in again; a refusal for consent or a module switched off
-    // (403) keeps the tally waiting, as it is.
+    // (403) keeps the tally waiting, as it is (the tries are a running total and the stars the
+    // best, so sending both again later changes nothing).
     if (res.status === 401) return { sent, left: waiting.length - sent, signedOut: true };
     if (!res.ok) break;
     markSent(store, learnerId, p);
