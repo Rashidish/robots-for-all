@@ -22,6 +22,13 @@ import {
 } from './machines';
 import { topicTryIt, tryItTopics } from '../tryit/load';
 import {
+  isQuizFile,
+  quizNuggetProblems,
+  quizNuggetSchema,
+  type QuizNugget,
+  type QuizTool
+} from './quiz';
+import {
   RESERVED_IDS,
   chapterKey,
   chapterProblems,
@@ -49,6 +56,10 @@ const lessonFiles = import.meta.glob<string>('../../../../content/lessons/*/inde
   query: '?raw',
   import: 'default'
 });
+const topicFiles = import.meta.glob<string>(
+  ['../../../../content/cyber/*/index.md', '../../../../content/ai/*/index.md'],
+  { eager: true, query: '?raw', import: 'default' }
+);
 const worldFiles = import.meta.glob<unknown>('../../../../content/worlds/*.json', {
   eager: true,
   import: 'default'
@@ -94,12 +105,19 @@ export function allNuggetProblems(): string[] {
   const known = { worlds: worlds(), words: en as Record<string, string>, caps: capsProblems };
   const circuits = circuitFacts();
   const challenges = challengeFacts();
+  const topics = quizTopics();
   const problems = Object.entries(jsonFiles).flatMap(([file, raw]) =>
-    isLabFile(raw)
-      ? labNuggetProblems(raw, { ...known, circuits, folder: folderOf(file) })
-      : isMachinesFile(raw)
-        ? machineNuggetProblems(raw, { ...known, challenges, folder: folderOf(file) })
-        : nuggetProblems(raw, { ...known, folder: folderOf(file), start: startOf(folderOf(file)) })
+    isQuizFile(raw)
+      ? quizNuggetProblems(raw, { ...known, topics, folder: folderOf(file) })
+      : isLabFile(raw)
+        ? labNuggetProblems(raw, { ...known, circuits, folder: folderOf(file) })
+        : isMachinesFile(raw)
+          ? machineNuggetProblems(raw, { ...known, challenges, folder: folderOf(file) })
+          : nuggetProblems(raw, {
+              ...known,
+              folder: folderOf(file),
+              start: startOf(folderOf(file))
+            })
   );
   for (const file of Object.keys(jsonFiles))
     if ((RESERVED_IDS as readonly string[]).includes(folderOf(file)))
@@ -166,7 +184,7 @@ export function getNuggets(): Nugget[] {
   const problems = allNuggetProblems();
   if (problems.length > 0) throw new Error(`Nugget problems:\n- ${problems.join('\n- ')}`);
   loaded = Object.values(jsonFiles)
-    .filter((raw) => !isLabFile(raw) && !isMachinesFile(raw))
+    .filter((raw) => !isLabFile(raw) && !isMachinesFile(raw) && !isQuizFile(raw))
     .map((raw) => nuggetSchema.parse(raw))
     .filter((n) => n.status === 'published' || showDrafts)
     .sort(byBandThenTitle);
@@ -274,3 +292,38 @@ export function machineChallenge(n: MachineNugget): ChallengeFact {
 
 /** The link that opens a Machines Nugget on its topic page. */
 export const machineLink = (n: MachineNugget): string => machineNuggetHref(n, machineChallenge(n));
+
+/** Every Cyber and AI Lab topic (content/cyber, content/ai): whether it's published. */
+function quizTopics(): Record<QuizTool, Map<string, { published: boolean }>> {
+  const out: Record<QuizTool, Map<string, { published: boolean }>> = {
+    cyber: new Map(),
+    ai: new Map()
+  };
+  for (const [path, md] of Object.entries(topicFiles)) {
+    const parts = path.split('/');
+    const tool = parts.at(-3) as QuizTool;
+    const id = parts.at(-2) ?? '';
+    const status = /^status:\s*(\w+)/m.exec(md)?.[1];
+    out[tool]?.set(id, { published: status === 'published' });
+  }
+  return out;
+}
+
+let quizLoaded: QuizNugget[] | undefined;
+
+/** The Cyber and AI Lab quiz Nuggets visible in this build (NG-i2b), checked by getNuggets. */
+export function getQuizNuggets(): QuizNugget[] {
+  if (quizLoaded) return quizLoaded;
+  getNuggets();
+  quizLoaded = Object.values(jsonFiles)
+    .filter(isQuizFile)
+    .map((raw) => quizNuggetSchema.parse(raw))
+    .filter((n) => n.status === 'published' || showDrafts)
+    .sort(byBandThenTitle);
+  return quizLoaded;
+}
+
+/** One of a quiz Nugget's words (a question or a choice) in the page's language. */
+export function quizWord(key: string): string {
+  return (m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? key;
+}

@@ -494,6 +494,33 @@ describe('AI first moderation, reliability and cost (ASM-8c1)', () => {
     expect(await take()).toHaveLength(1);
   });
 
+  it('stops at the school’s AI moderations per term, the tightest of the limit and the cap (MOD-g4bd)', async () => {
+    await requested();
+    const limit = (value: number) =>
+      t.as(
+        ROOT,
+        `select public.set_module_limit('ai_moderator.moderations_per_term', 'organisation', null, $1, null, null, $2, 'Testing the term')`,
+        [school, value]
+      );
+    await limit(0);
+    expect(await take()).toEqual([]);
+    await limit(1);
+    const [first] = await t.service<{ run_id: string }>(
+      `select * from public.ai_marking_take(1, 'mark-1')`
+    );
+    await record(first?.run_id);
+    expect(await take()).toEqual([]);
+    // The owner's term cap can't loosen the limit; the limit can't loosen the cap.
+    await settings({ school_term_cap: 50 });
+    expect(await take()).toEqual([]);
+    await limit(100000);
+    expect(await take()).toHaveLength(1);
+    await t.owner(`delete from public.mark_ai_runs where id <> $1`, [first?.run_id]);
+    await settings({ school_term_cap: 1 });
+    expect(await take()).toEqual([]);
+    await expect(limit(100001)).rejects.toThrow();
+  });
+
   it('sends scanned pages as their own evidence, behind both switches (ASM-9c)', async () => {
     const { alloc, k1 } = await requested();
     const page = `scan/${'a'.repeat(32)}/77777777-7777-4777-8777-777777777771`;

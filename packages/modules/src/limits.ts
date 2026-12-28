@@ -47,7 +47,7 @@ export interface LimitDef {
   unit: 'count' | 'cents' | 'bytes' | 'minutes' | 'people' | 'volts';
   per: LimitPer;
   /** The period for rates and quotas. */
-  window?: 'minute' | 'hour' | 'day' | 'week' | 'month';
+  window?: 'minute' | 'hour' | 'day' | 'week' | 'month' | 'term';
   /** `max`: the value is a most (lower is tighter); `min`: a least (higher is tighter). */
   direction: 'max' | 'min';
   default: number;
@@ -415,6 +415,20 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'apps/rooms ROOM_MS'
   },
   {
+    // MOD-g4bc: rooms one organisation has open at the same time (not closed, under 2 hours old).
+    id: 'build_together.rooms_at_once',
+    module: 'build_together',
+    kind: 'at_once',
+    unit: 'count',
+    per: 'organisation',
+    direction: 'max',
+    default: 1000,
+    floor: 1,
+    ceiling: 1000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'room_join (0432)'
+  },
+  {
     id: 'build_together_voice.minutes_per_room',
     module: 'build_together_voice',
     kind: 'size',
@@ -496,6 +510,36 @@ export const LIMITS: readonly LimitDef[] = [
     ceiling: 180,
     levels: ['platform', 'kind', 'organisation'],
     source: 'live_sessions.duration_minutes (0236)'
+  },
+  {
+    // MOD-g4bd: a school's AI moderations this term (calendar quarter); tightest with the owner's cap.
+    id: 'ai_moderator.moderations_per_term',
+    module: 'ai_moderator',
+    kind: 'quota',
+    unit: 'count',
+    per: 'organisation',
+    window: 'term',
+    direction: 'max',
+    default: 100000,
+    floor: 0,
+    ceiling: 100000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'ai_school_under_cap (0230)'
+  },
+  {
+    // MOD-g4be: a month's published issues (the regular one and its specials, 0 to 6).
+    id: 'newsletter.issues_per_month',
+    module: 'newsletter',
+    kind: 'quota',
+    unit: 'count',
+    per: 'platform',
+    window: 'month',
+    direction: 'max',
+    default: 7,
+    floor: 1,
+    ceiling: 7,
+    levels: ['platform'],
+    source: 'newsletter_issue_publish (0326)'
   },
   {
     id: 'electronics_lab.volts',

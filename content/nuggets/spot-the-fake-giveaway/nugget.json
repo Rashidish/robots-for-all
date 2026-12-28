@@ -1,0 +1,24 @@
+{
+  "id": "spot-the-fake-giveaway",
+  "tool": "cyber",
+  "topic": "fake-giveaways",
+  "questions": [
+    {
+      "choices": 3,
+      "answer": 1
+    },
+    {
+      "choices": 3,
+      "answer": 2
+    },
+    {
+      "choices": 3,
+      "answer": 0
+    }
+  ],
+  "band": "3-4",
+  "caps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
