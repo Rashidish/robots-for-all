@@ -520,3 +520,14 @@ test('a quiz Nugget in AI Lab links to its topic and gives three stars at the fi
   await quiz.getByRole('button', { name: 'Check my answers' }).click();
   await expect(page.locator('[data-stars]')).toContainText('★★★');
 });
+
+test('the wall of fame: linked from the list, asks a signed-out phone to sign in (NG-e2a)', async ({
+  page
+}) => {
+  await page.goto('/nuggets/');
+  await page.getByTestId('nuggets-wall-link').click();
+  await expect(page).toHaveURL(/\/nuggets\/wall\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wall of fame');
+  await expect(page.getByTestId('nuggets-wall-sign-in')).toBeVisible();
+  await fits(page);
+});

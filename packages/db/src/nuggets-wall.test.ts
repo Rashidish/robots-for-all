@@ -299,3 +299,52 @@ describe('class boards (NG-31, NG-35, NG-38)', () => {
     ).toEqual([{ is_on: false }]);
   });
 });
+
+describe("the learner's own boards (NG-e2a, migration 0538)", () => {
+  const mine = (learner: string) =>
+    asLearner<{ class_id: string; name: string }>(
+      learner,
+      `select * from public.my_nuggets_boards()`
+    );
+
+  it('lists a class only once the teacher shows its board to the class, with nothing else', async () => {
+    const { cls, learners } = await classWith(2);
+    const [kid] = learners as [string];
+    expect(await mine(kid)).toEqual([]);
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [cls]);
+    expect(await mine(kid)).toEqual([{ class_id: cls, name: 'Grade 5A' }]);
+  });
+
+  it('never lists another class, and stops when the wall is switched off', async () => {
+    const { cls, learners } = await classWith(1);
+    const { id: org } = await one(
+      t.as<{ id: string }>(
+        OTHER_TEACHER,
+        `select public.register_organisation('club', 'Robot Club', 'Gauteng', null, null) as id`
+      )
+    );
+    const { id: other } = await one(
+      t.as<{ id: string }>(
+        OTHER_TEACHER,
+        `select public.create_class($1, 'Club 1', '5-6', 'en') as id`,
+        [org]
+      )
+    );
+    await t.as(OTHER_TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [other]);
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [cls]);
+    expect(await mine(learners[0] as string)).toEqual([{ class_id: cls, name: 'Grade 5A' }]);
+    await t.owner(`update public.module_switches set is_on = false where module = 'nuggets_wall'`);
+    expect(await mine(learners[0] as string)).toEqual([]);
+  });
+
+  it('is for signed-in sessions only', async () => {
+    await t.db.exec('set role anon');
+    try {
+      await expect(t.db.query(`select * from public.my_nuggets_boards()`)).rejects.toThrow(
+        /permission denied/
+      );
+    } finally {
+      await t.db.exec('reset role');
+    }
+  });
+});

@@ -933,7 +933,13 @@ export const RPC = new Set([
   'my_inventory_store',
   'my_inventory_put',
   'my_inventory_remove',
-  'my_inventory_keep_on_phone'
+  'my_inventory_keep_on_phone',
+  // The wall of fame's class boards (nuggets NG-e2a; migrations 0537, 0538): wall names from the
+  // word list, a class's board and who sees it, the learner's own boards.
+  'set_nuggets_wall_name',
+  'set_class_nuggets_board',
+  'nuggets_class_board',
+  'my_nuggets_boards'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

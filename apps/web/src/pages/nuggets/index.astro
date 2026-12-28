@@ -5,7 +5,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/components.css';
 import { localHref, m } from '../../i18n';
-import { nuggetsShown } from '../../site';
+import { featureOn, moduleShown, nuggetsShown } from '../../site';
 import {
   chapterWord,
   getChapters,
@@ -53,6 +53,9 @@ const nuggets = (
     : []
 ).sort((a, b) => nuggetWord(a.id, 'title').localeCompare(nuggetWord(b.id, 'title')));
 const chapters = open ? getChapters() : [];
+// The wall of fame's class boards (NG-e2a): for signed-in learners, teachers and coaches.
+const wall =
+  open && ((moduleShown('nuggets_wall') && featureOn('accounts')) || __RFA_SHOW_DRAFTS__);
 // The weekly Nugget (NG-16): one for everyone, picked on the phone from this list (any but the
 // teachers' own), so it turns over every Monday without a new build.
 const weekly = nuggets.filter((n) => n.band !== 'teachers');
@@ -66,6 +69,13 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
   {open ? (
     <>
       <p>{m.nuggets_intro()}</p>
+      {wall && (
+        <p>
+          <a href={localHref('/nuggets/wall/')} data-testid="nuggets-wall-link">
+            {m.nuggets_wall_link()}
+          </a>
+        </p>
+      )}
       {weekly.length > 0 && (
         <section aria-labelledby="weekly" data-weekly hidden data-testid="weekly">
           <h2 id="weekly">{m.nuggets_weekly()}</h2>

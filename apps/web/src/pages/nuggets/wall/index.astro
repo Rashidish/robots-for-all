@@ -1,0 +1,41 @@
+---
+// The wall of fame's class boards (docs/specs/nuggets.md NG-31, NG-35 to NG-38; NG-e2a): a
+// learner's wall name and their class boards, a teacher's or coach's boards and who sees them.
+// Needs Nuggets, the wall of fame and accounts; the drafts preview shows it. Everything on the
+// page comes from the signed-in session through /db/; nothing is built into the page.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../styles/components.css';
+import { m } from '../../../i18n';
+import { featureOn, moduleShown, nuggetsShown } from '../../../site';
+
+const open =
+  (nuggetsShown() && moduleShown('nuggets_wall') && featureOn('accounts')) || __RFA_SHOW_DRAFTS__;
+const holes = Object.fromEntries(['n', 'name'].map((v) => [v, `{${v}}`]));
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('nuggets_wall_'))
+    .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
+);
+---
+
+<BaseLayout title={m.nuggets_wall_title()}>
+  <h1>{m.nuggets_wall_title()}</h1>
+  {open ? (
+    <>
+      <p>{m.nuggets_wall_intro()}</p>
+      <div id="nuggets-wall" data-wall={JSON.stringify({ labels })}>
+        <p class="muted">{m.nuggets_wall_loading()}</p>
+      </div>
+    </>
+  ) : (
+    <p data-testid="nuggets-wall-off">{m.nuggets_wall_off()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('nuggets-wall');
+  if (target) {
+    const data = JSON.parse(target.dataset['wall'] ?? '{}') as Record<string, unknown>;
+    void import('../../../nuggets/wall-start').then(({ start }) => start(target, data));
+  }
+</script>
