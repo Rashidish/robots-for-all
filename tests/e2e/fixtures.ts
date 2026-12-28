@@ -102,6 +102,9 @@ export async function waitForServiceWorker(page: import('@playwright/test').Page
  * the More sheet. Opens it (if it isn't open already) and returns it.
  */
 export async function openMore(page: import('@playwright/test').Page) {
+  await expect(page.locator('[data-testid="code-editor"][data-ready]')).toBeAttached({
+    timeout: 15_000
+  });
   const sheet = page.getByRole('dialog', { name: 'More', exact: true });
   const button = page.getByTestId('toolbar-more');
   // The button says whether More is open: the sheet can still be sliding away.
@@ -112,6 +115,10 @@ export async function openMore(page: import('@playwright/test').Page) {
 
 /** Runs the program with the editor's gold Run (CE-5): the robot world panel opens with it. */
 export async function runProgram(page: import('@playwright/test').Page) {
+  // Wait until the editor has opened what its link asked for (it may open the robot world).
+  await expect(page.locator('[data-testid="code-editor"][data-ready]')).toBeAttached({
+    timeout: 15_000
+  });
   // More (a modal sheet) closes first; the robot world panel isn't modal and stays.
   if ((await page.getByTestId('toolbar-more').getAttribute('aria-expanded')) === 'true')
     await page.keyboard.press('Escape');

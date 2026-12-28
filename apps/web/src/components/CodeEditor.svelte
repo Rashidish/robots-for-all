@@ -317,6 +317,8 @@
     event.preventDefault();
   }
 
+  /** The editor has started and opened what its link asked for (read by the browser tests). */
+  let ready = $state(false);
   // Undo and Redo (CE-5), for the blocks.
   let canUndo = $state(false);
   let canRedo = $state(false);
@@ -1156,6 +1158,7 @@
       history.replaceState(null, '', window.location.pathname);
       openTogether(room);
     }
+    ready = true;
     void import('../voice/module')
       .then((m) => m.voiceOffForMe(localStorage, sessionStorage, fetch, (off) => (voiceOff = off)))
       .catch(() => (voiceOff = false));
@@ -1775,7 +1778,12 @@
 
 <!-- The editor as a full-screen tool (code editor redesign CE-R1): the toolbar, the workspace with
      Undo, Redo and the gold Run floating over it, the drawer bar, and the sheets. -->
-<div class="editor tool light-only" bind:this={editorRoot} data-testid="code-editor">
+<div
+  class="editor tool light-only"
+  bind:this={editorRoot}
+  data-testid="code-editor"
+  data-ready={ready ? '' : undefined}
+>
   <header class="toolbar">
     {#if !inLab}
       <a class="tb-button" href={`${langPrefix}/`} onclick={goBack} aria-label={t('code_back')}>
@@ -1831,7 +1839,7 @@
     </div>
   {/if}
 
-  <div class={['main', stage === 1 && 'side']}>
+  <div class={['main', stage === 1 && 'side', (panelOpen || togetherOpen) && 'under-panel']}>
     <div
       id="panel-blocks"
       class="workspace"
@@ -2111,8 +2119,9 @@
   </div>
 
   <!-- The drawer bar (CE-6): a chip per category; a chip opens its blocks in the drawer. -->
-  <nav
+  <div
     class="drawer-bar"
+    role="group"
     aria-label={t('code_drawer_bar')}
     hidden={tab !== 'blocks' || mode !== 'blocks'}
   >
@@ -2138,7 +2147,7 @@
         {t(chip.label)}
       </button>
     {/each}
-  </nav>
+  </div>
 
   <!-- The robot world panel (CE-8): opens with Run; the simulator loads the first time. -->
   <div data-sheet="robot" class="sheet-host">
@@ -2487,8 +2496,7 @@
       </section>
 
       {#if canBuildTogether}
-        <section class="more-group" aria-labelledby="more-together">
-          <h3 id="more-together">{t('rooms_title')}</h3>
+        <section class="more-group">
           <button
             type="button"
             class="secondary together-open"
@@ -2551,6 +2559,7 @@
         id="together"
         size="panel"
         modal={false}
+        titleHidden
         open={togetherOpen}
         title={t('rooms_title')}
         closeLabel={t('code_close')}
@@ -3234,6 +3243,14 @@
   }
   .python .actions {
     margin-block-start: 0.5rem;
+  }
+  /* The Python scrolls clear of the floating Run (CE-5), and of the robot world panel (CE-8). */
+  .main .python {
+    padding-block-end: 6rem;
+  }
+  /* With the robot world panel up, the Python can still be scrolled clear of it (CE-8). */
+  .under-panel .python {
+    padding-block-end: calc(min(430px, 85dvh) + 1rem);
   }
   .python {
     overflow: auto;

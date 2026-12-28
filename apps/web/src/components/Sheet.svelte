@@ -21,6 +21,8 @@
      * top of the program stays visible and usable above it (CE-8).
      */
     modal?: boolean;
+    /** The content has its own heading (Build together's panel): the title only names the sheet. */
+    titleHidden?: boolean;
     /** Words beside the title (the robot world's result), read out when they change. */
     heading?: Snippet;
     children: Snippet;
@@ -33,6 +35,7 @@
     size = 'menu',
     id,
     modal = true,
+    titleHidden = false,
     heading,
     children
   }: Props = $props();
@@ -105,7 +108,8 @@
     class={['sheet', size]}
     role="dialog"
     aria-modal={modal}
-    aria-labelledby={`sheet-${id}-title`}
+    aria-labelledby={titleHidden ? undefined : `sheet-${id}-title`}
+    aria-label={titleHidden ? title : undefined}
     tabindex="-1"
     inert={!open}
     {onkeydown}
@@ -122,9 +126,13 @@
       }}
     >
       <span class="handle" aria-hidden="true"></span>
-      <h2 id={`sheet-${id}-title`}>
-        {#if heading}{@render heading()}{:else}{title}{/if}
-      </h2>
+      {#if titleHidden}
+        <span class="spacer"></span>
+      {:else}
+        <h2 id={`sheet-${id}-title`}>
+          {#if heading}{@render heading()}{:else}{title}{/if}
+        </h2>
+      {/if}
       <button type="button" class="close" aria-label={closeLabel} onclick={onclose}>
         <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
         {@html editorIcon('close', 22)}
@@ -214,7 +222,8 @@
     border-radius: 2px;
     background: var(--color-control);
   }
-  h2 {
+  h2,
+  .spacer {
     flex: 1;
     margin: 0;
     font-size: 1.05rem;

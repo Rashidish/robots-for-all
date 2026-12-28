@@ -205,7 +205,7 @@ test.describe('MicroPython on the board once (EL-j2d)', () => {
   test('the Pico: the drive steps and our .uf2; none for the micro:bit', async ({ page }) => {
     await pretendBoard(page);
     await pythonFor(page, 'Raspberry Pi Pico');
-    const setup = page.getByTestId('board-setup');
+    const setup = (await openMore(page)).getByTestId('board-setup');
     await setup.getByText('First time? Put MicroPython on the Raspberry Pi Pico').click();
     await expect(page.getByTestId('board-setup-steps')).toContainText('RPI-RP2');
     await expect(page.getByTestId('board-setup-steps')).toContainText(
@@ -235,7 +235,7 @@ test.describe('MicroPython on the board once (EL-j2d)', () => {
       });
     });
     await pythonFor(page, 'ESP32 development board');
-    const setup = page.getByTestId('board-setup');
+    const setup = (await openMore(page)).getByTestId('board-setup');
     await setup.getByText('First time? Put MicroPython on the ESP32 development board').click();
     await expect(page.getByTestId('board-setup-steps')).toContainText(
       'esptool.py --chip esp32 write_flash -z 0x1000 esp32-micropython-1.29.0.bin'

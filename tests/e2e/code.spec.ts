@@ -46,7 +46,7 @@ test.describe('code editor (M3)', () => {
     await openEditor(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Code editor');
     // The drawer bar (code editor redesign CE-6): a chip per category, Advanced's own included.
-    const bar = page.getByRole('navigation', { name: 'Blocks to add' });
+    const bar = page.getByRole('group', { name: 'Blocks to add' });
     for (const category of [
       'Basic',
       'Input',
@@ -284,7 +284,7 @@ test.describe('MakeCode-style toolbox (M3 step 4b)', () => {
   test('search finds blocks in any category', async ({ page }) => {
     await openEditor(page);
     await page
-      .getByRole('navigation', { name: 'Blocks to add' })
+      .getByRole('group', { name: 'Blocks to add' })
       .getByRole('button', { name: 'Search blocks' })
       .click();
     await page.getByPlaceholder('Search blocks…').fill('tone');
@@ -1113,6 +1113,8 @@ test.describe('simulator and block voices (VO-S)', () => {
       .getByLabel("Say blocks out loud when I tap them (phone's voice)")
       .check();
     await page.keyboard.press('Escape');
+    // Back to the whole workspace: the robot world panel closes with its ✕.
+    await page.getByTestId('sheet-robot').getByRole('button', { name: 'Close' }).click();
     // Tap the block's "say" label, not its middle, which is the phrase's dropdown.
     await page
       .locator('.blocklyWorkspace .blocklyDraggable')
