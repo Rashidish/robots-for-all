@@ -4,6 +4,7 @@ title: 'Two motors: turning'
 phase: 2
 grades: [6, 7]
 mechanism: motor-control
+art: car
 history: "Tracked vehicles have steered by turning their two sides at different speeds since the early 1900s, like a two-wheel robot."
 home_question: "How does a robot with two wheels turn a corner?"
 machines: [wheel-and-axle]

@@ -4,6 +4,7 @@ title: Bouncing animal box
 phase: 1
 grades: [4, 5]
 mechanism: cam
+art: mpho
 history: "Music boxes from the 1700s use a turning drum with pins, working like cams, to play a tune."
 home_question: "How does a cam turn a round-and-round movement into an up-and-down one?"
 machines: [cam, crank, bushing]
