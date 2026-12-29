@@ -8,11 +8,11 @@ for (const width of [360, 1280]) {
   test(`the visitor Home shows every block at ${String(width)} px (APR-11)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
-    // The video hero under the floating slim header, with Sign in, step 1's poster and caption.
+    // The video hero under the slim header (owner's mock-up), with Sign in, step 1's poster and caption.
     const video = page.getByTestId('home-video');
     await expect(video.locator('img[data-poster]')).toHaveAttribute('src', '/video/home/1-cut.jpg');
-    await expect(video.locator('[data-chip]')).toHaveText(/^\d · /);
-    expect((await video.boundingBox())?.y).toBe(0);
+    await expect(video.locator('[data-chip-caption]')).toHaveText(/^\d · /);
+    expect((await video.boundingBox())?.y).toBe(56);
     expect((await page.getByTestId('site-header').boundingBox())?.height).toBe(56);
     await expect(
       page.getByTestId('site-header').getByRole('link', { name: 'Sign in' })
@@ -103,7 +103,7 @@ test.describe('the video hero (APR-11)', () => {
     await expect(video).toHaveAttribute('muted', '');
     await video.evaluate((v) => v.dispatchEvent(new Event('ended')));
     await expect(video).toHaveAttribute('src', '/video/home/2-build.mp4');
-    await expect(hero.locator('[data-chip]')).toHaveText('2 · Put it together');
+    await expect(hero.locator('[data-chip-caption]')).toHaveText('2 · Put it together');
     await hero.getByRole('button', { name: 'Pause' }).click();
     await expect(hero.getByRole('button', { name: 'Play' })).toBeVisible();
     await video.evaluate((v) => v.dispatchEvent(new Event('ended')));
@@ -175,7 +175,7 @@ test('a learner signed in on this phone gets their own Home (APR-12)', async ({ 
         const tx = req.result.transaction('sessions', 'readwrite');
         tx.objectStore('sessions').put({
           learnerId,
-          nickname: 'Thandi R',
+          nickname: 'Rhino Ranger',
           avatar: 'rocket',
           token: 'learner.token.sig',
           expiresAt: Math.floor(Date.now() / 1000) + 86400
@@ -189,7 +189,7 @@ test('a learner signed in on this phone gets their own Home (APR-12)', async ({ 
   const me = page.getByTestId('home-me');
   await expect(me).toBeVisible();
   await expect(page.getByTestId('home-video')).toBeHidden();
-  await expect(me.getByRole('heading', { level: 1 })).toHaveText('Hi, Thandi R');
+  await expect(me.getByRole('heading', { level: 1 })).toHaveText('Hi, Rhino Ranger');
   const go = page.getByTestId('home-continue');
   await expect(go).toContainText('Crank-powered waving rhino');
   await expect(go).toContainText('Step 3 of 9');

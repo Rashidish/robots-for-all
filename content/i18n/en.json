@@ -10928,15 +10928,16 @@
   "home_door_foundation_button": "I am a foundation",
   "home_me_label": "Welcome back",
   "home_me_hi": "Hi, {nickname}",
-  "home_me_continue_label": "Build ticket · Continue",
+  "home_me_continue_label": "Build ticket",
   "home_me_continue_title": "Continue where you left off",
   "home_me_step": "Step {n} of {total}",
   "home_me_continue": "Continue",
-  "home_me_nugget_label": "Today's Nugget",
+  "home_me_nugget_label": "Nugget · 2–5 min",
   "home_me_nugget_play": "Play today's Nugget",
   "home_me_badges": "Your badges",
   "home_me_badges_none": "Finish a lesson to earn your first badge.",
   "home_me_badges_next": "Your next badge",
+  "home_me_badges_next_short": "Next",
   "home_me_badges_all": "See all",
   "home_me_tools": "Your tools"
 }
