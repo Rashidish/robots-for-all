@@ -158,9 +158,20 @@ const places = stage
     height: 1.75rem; /* 28 px */
   }
 
+  /* An outlined button, not an underlined link (owner's mock-up, 2026-12-29). */
   .glass-head .sign-in {
-    min-height: 3rem;
+    min-height: var(--tap);
+    margin-top: 0.125rem;
+    padding-inline: var(--space-4);
+    border: 1.5px solid rgb(255 255 255 / 70%);
+    border-radius: var(--radius-button);
     color: var(--color-on-glass);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .glass-head .sign-in:hover {
+    background: rgb(255 255 255 / 12%);
   }
 
   .head-titles {

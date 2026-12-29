@@ -22,7 +22,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg);
+  /* The light petrol-grey page with white cards (owner's mock-up, 2026-12-29). */
+  background: var(--color-page);
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--text-base);
