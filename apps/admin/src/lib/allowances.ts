@@ -279,15 +279,10 @@ export interface DealDraft {
   reason: string;
 }
 
-/** Read the deal form: values in fields `value_<allowance>` (blank leaves one out). */
-export function readDeal(f: Record<string, string>): DealDraft | { problem: string } {
-  const id = (f.id ?? '').trim() || null;
-  if (id && !UUID.test(id)) return { problem: 'That deal isn’t there any more.' };
-  const sponsor = (f.sponsor ?? '').trim();
-  if (!UUID.test(sponsor)) return { problem: 'Choose the sponsor from the funders register.' };
-  const name = (f.name ?? '').trim();
-  if (name.length < 3 || name.length > 120)
-    return { problem: 'Name the deal (3 to 120 characters).' };
+/** Read allowance values from fields `value_<allowance>` (blank leaves one out). */
+export function readValues(
+  f: Record<string, string>
+): { values: Partial<Record<AllowanceLimit, number>> } | { problem: string } {
   const values: Partial<Record<AllowanceLimit, number>> = {};
   for (const limit of ALLOWANCE_LIMITS) {
     const text = (f[`value_${limit}`] ?? '').trim();
@@ -302,6 +297,21 @@ export function readDeal(f: Record<string, string>): DealDraft | { problem: stri
       };
     values[limit] = value;
   }
+  return { values };
+}
+
+/** Read the deal form: values in fields `value_<allowance>` (blank leaves one out). */
+export function readDeal(f: Record<string, string>): DealDraft | { problem: string } {
+  const id = (f.id ?? '').trim() || null;
+  if (id && !UUID.test(id)) return { problem: 'That deal isn’t there any more.' };
+  const sponsor = (f.sponsor ?? '').trim();
+  if (!UUID.test(sponsor)) return { problem: 'Choose the sponsor from the funders register.' };
+  const name = (f.name ?? '').trim();
+  if (name.length < 3 || name.length > 120)
+    return { problem: 'Name the deal (3 to 120 characters).' };
+  const read = readValues(f);
+  if ('problem' in read) return read;
+  const values = read.values;
   if (Object.keys(values).length === 0) return { problem: 'Give the deal at least one value.' };
   const ids = (f.organisations ?? '').split(/[\s,]+/).filter(Boolean);
   if (ids.length === 0 || ids.length > 500)
@@ -329,4 +339,27 @@ export function dealValuesWords(values: Record<string, number>): string {
   return ALLOWANCE_LIMITS.filter((l) => values[l] !== undefined)
     .map((l) => `${ALLOWANCE_WORDS[l]}: ${values[l]}`)
     .join('; ');
+}
+
+// --- Package allowances (AL-b2, AL-5, AL-6; migrations 0559, 0560) ------------------------------
+
+/** A package's allowance values as the form gives them; no values clears them. */
+export interface PackageValuesDraft {
+  package: string;
+  values: Partial<Record<AllowanceLimit, number>>;
+  reason: string;
+}
+
+/** Read one package's form: its id, values in `value_<allowance>` and a reason. */
+export function readPackageValues(
+  f: Record<string, string>
+): PackageValuesDraft | { problem: string } {
+  const pkg = (f.package ?? '').trim();
+  if (!/^[a-z][a-z0-9-]{1,39}$/.test(pkg)) return { problem: 'That package isn’t there any more.' };
+  const read = readValues(f);
+  if ('problem' in read) return read;
+  const reason = (f.reason ?? '').trim();
+  if (reason.length < 10 || reason.length > 300)
+    return { problem: 'Give a reason (10 to 300 characters).' };
+  return { package: pkg, values: read.values, reason };
 }

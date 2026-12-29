@@ -12,6 +12,7 @@ import {
   placeWords,
   previewWords,
   readDeal,
+  readPackageValues,
   readDraft,
   type UsageRow,
   usageFor
@@ -218,5 +219,32 @@ describe('sponsor deal form (AL-e1)', () => {
     ).toBe(
       `${ALLOWANCE_WORDS['accounts.teachers_per_organisation']}: 2; ${ALLOWANCE_WORDS['accounts.learners_per_class']}: 80`
     );
+  });
+});
+
+describe('package allowances (AL-b2)', () => {
+  const base = {
+    package: 'programme',
+    'value_accounts.learners_per_class': '60',
+    reason: 'Programme schools teach more'
+  };
+
+  it('reads a package’s values, and none clears them', () => {
+    expect(readPackageValues(base)).toEqual({
+      package: 'programme',
+      values: { 'accounts.learners_per_class': 60 },
+      reason: 'Programme schools teach more'
+    });
+    expect(readPackageValues({ ...base, 'value_accounts.learners_per_class': '' })).toMatchObject({
+      values: {}
+    });
+  });
+
+  it('refuses what the database would refuse', () => {
+    expect(readPackageValues({ ...base, package: 'Bad id!' })).toHaveProperty('problem');
+    expect(readPackageValues({ ...base, 'value_accounts.learners_per_class': 'x' })).toHaveProperty(
+      'problem'
+    );
+    expect(readPackageValues({ ...base, reason: 'short' })).toHaveProperty('problem');
   });
 });
