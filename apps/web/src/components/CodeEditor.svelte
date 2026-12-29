@@ -312,6 +312,10 @@
     bona = null;
     await ensureSim();
     if (!sim) return;
+    // Run starts both micro:bits with the program as it is now, so a restart still waiting from
+    // a change just before (scheduleSimulator) would only start them again a moment later and
+    // lose what the learner did in between (a button pressed, a radio message sent).
+    clearTimeout(simTimer);
     runState = sim.run() ? 'running' : 'blocked';
     // A typed program that can't start: Bona says why, in plain words (CE-7).
     if (runState === 'blocked' && mode === 'python' && problem && !problem.tip)
