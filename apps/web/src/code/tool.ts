@@ -100,3 +100,112 @@ export function nextRunState(
   if (now === 'goal' || now === 'missed') return now;
   return event.ok ? 'works' : 'stopped';
 }
+
+/**
+ * The lesson-only blocks filter (CE-6): the categories and block types a lesson's program uses,
+ * read from its Blockly workspace JSON. Shadows (the number in "repeat 4") don't count.
+ */
+export interface Focus {
+  categories: string[];
+  types: string[];
+}
+
+export function lessonFocus(workspace: unknown, box: { contents: unknown[] }): Focus | null {
+  const types = new Set<string>();
+  const walk = (v: unknown) => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object') {
+      for (const [key, value] of Object.entries(v as Record<string, unknown>)) {
+        if (key === 'shadow') continue;
+        if (key === 'type' && typeof value === 'string' && value.startsWith('rfa_'))
+          types.add(value);
+        else walk(value);
+      }
+    }
+  };
+  walk(workspace);
+  const where = categoryOfTypes(box);
+  const categories = new Set<string>();
+  for (const type of types) {
+    const id = /^rfa_var_/.test(type) ? 'variables' : where.get(type);
+    if (id) categories.add(id);
+  }
+  // Every program has its hats (on start, forever), from Basic: that alone isn't a lesson's focus.
+  if (categories.size === 0) return null;
+  return { categories: [...categories], types: [...types] };
+}
+
+/** Each block type's category id, the first one it is in (a few blocks are in two). */
+function categoryOfTypes(box: { contents: unknown[] }): Map<string, string> {
+  const out = new Map<string, string>();
+  const walk = (items: ToolboxNode[]) => {
+    for (const item of items) {
+      if (item.kind !== 'category') continue;
+      const id = /rfaCategory-([a-z0-9_]+)/.exec(item.cssconfig?.row ?? '')?.[1];
+      for (const c of item.contents ?? []) {
+        const type = (c as { type?: string }).type;
+        if (c.kind === 'block' && type && id && !out.has(type)) out.set(type, id);
+      }
+      walk((item.contents ?? []).filter((c) => c.kind === 'category'));
+    }
+  };
+  walk(box.contents as ToolboxNode[]);
+  return out;
+}
+
+/** A category's blocks for the drawer with the filter on: only the lesson's own block types. */
+export function focusedContents(
+  box: { contents: unknown[] },
+  category: string,
+  focus: Focus
+): unknown[] | null {
+  let found: ToolboxNode | null = null;
+  const walk = (items: ToolboxNode[]) => {
+    for (const item of items) {
+      if (item.kind !== 'category') continue;
+      if (new RegExp(`rfaCategory-${category}(\\s|$)`).test(item.cssconfig?.row ?? ''))
+        found = item;
+      else walk(item.contents ?? []);
+    }
+  };
+  walk(box.contents as ToolboxNode[]);
+  const node = found as ToolboxNode | null;
+  if (!node?.contents || node.custom) return null;
+  const blocks = node.contents.filter(
+    (c) => c.kind === 'block' && focus.types.includes((c as { type?: string }).type ?? '')
+  );
+  return blocks.length ? blocks : null;
+}
+
+/** Steps of the send-to-micro:bit sheet (CE-10), each ticked off as it finishes. */
+export type SendStep = 'plug' | 'connect' | 'sending' | 'done';
+export const SEND_STEPS: readonly SendStep[] = ['plug', 'connect', 'sending', 'done'];
+
+/** A failed send in plain words (CE-10): the key of the words for the error's code. */
+export function sendErrorKey(error: unknown): string {
+  const code = (error as { code?: unknown } | null)?.code;
+  const known: Record<string, string> = {
+    'no-device-selected': 'code_send_err_none',
+    'device-in-use': 'code_send_err_in_use',
+    'device-disconnected': 'code_send_err_unplugged',
+    timeout: 'code_send_err_timeout',
+    'firmware-update-required': 'code_send_err_firmware',
+    'not-connected': 'code_send_err_unplugged'
+  };
+  if (typeof code === 'string' && known[code]) return known[code];
+  // The browser's own words when no device was chosen (before the library names it).
+  if (error instanceof Error && /No device selected/i.test(error.message))
+    return 'code_send_err_none';
+  return 'code_send_err_other';
+}
+
+/**
+ * The mission strip's goal (CE-3): the words keys to try, in order: the Nugget's goal, then the
+ * robot world's challenge. With none found, the program's name stands in.
+ */
+export function missionGoals(from: { nugget?: string | null; world?: string | null }): string[] {
+  const keys: string[] = [];
+  if (from.nugget) keys.push(`nugget_${from.nugget.replace(/-/g, '_')}_goal`);
+  if (from.world) keys.push(`world_${from.world.replace(/-/g, '_')}_challenge`);
+  return keys;
+}

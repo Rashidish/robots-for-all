@@ -13,7 +13,8 @@ function opened(link: string) {
 describe('starter program links', () => {
   it('open the lesson program as written, with its world', () => {
     const link = starterLink('p2-art-01', 'draw-a-square', 'art-floor') ?? '';
-    expect(link).toMatch(/^\/code\/#open=[A-Za-z0-9_-]+&world=art-floor$/);
+    // The editor knows a lesson opened it (mission strip and lesson filter, CE-3, CE-6).
+    expect(link).toMatch(/^\/code\/#open=[A-Za-z0-9_-]+&from=p2-art-01&world=art-floor$/);
     expect(opened(link).name).toBe('Draw a square');
   });
 
