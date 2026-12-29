@@ -85,7 +85,7 @@ test('an entered run reruns headless to the same robot calls', async ({ page }) 
 
   await page.goto('/lessons/p2-robot-01/');
   await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
-  await expect(page.getByLabel('World', { exact: true })).toHaveValue('dark-tunnel');
+  await expect((await sim(page)).getByLabel('World', { exact: true })).toHaveValue('dark-tunnel');
   await (await sim(page)).getByRole('button', { name: 'Run' }).click();
   const a = simulator(page).locator('#ButtonA');
   await expect(a).toBeAttached({ timeout: 15_000 });
@@ -93,7 +93,7 @@ test('an entered run reruns headless to the same robot calls', async ({ page }) 
   await a.dispatchEvent('mousedown');
   await page.waitForTimeout(150);
   await a.dispatchEvent('mouseup');
-  await expect(page.locator('.robot-world .result')).toHaveText(/Challenge done!/, {
+  await expect((await sim(page)).locator('.robot-world .result')).toHaveText(/Challenge done!/, {
     timeout: 20_000
   });
   const panel = page.getByRole('region', { name: 'Enter a competition' });

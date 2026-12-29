@@ -107,12 +107,11 @@
     menuOpen = false;
     finished = false;
     // Steps for controls the tool isn't showing at this stage are left out (GD-7).
-    // A control in a closed sheet or panel (the code editor's More, CE-9) isn't showing either.
-    const places = g.steps.flatMap((s, i) =>
-      (scope?.querySelector(`[data-guide="${s.control}"]`)?.getClientRects().length ?? 0) > 0
-        ? [i]
-        : []
-    );
+    // A control in a closed sheet (the code editor's More, CE-9) isn't showing either.
+    const places = g.steps.flatMap((s, i) => {
+      const control = scope?.querySelector(`[data-guide="${s.control}"]`);
+      return control && !control.closest('dialog:not([open])') ? [i] : [];
+    });
     const here = places.flatMap((i) => g.steps[i] ?? []);
     guide = here.length ? { ...g, steps: here } : g;
     run = startRun(guide.steps.length);

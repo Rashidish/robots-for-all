@@ -242,6 +242,14 @@
     pushSensors();
   }
 
+  /**
+   * The on-screen micro:bit has said it's ready: a program sent before then can be lost, so Run
+   * pressed while it is still loading (it loads on the first Run, code editor redesign CE-13)
+   * sends the program once it's ready, and only then.
+   */
+  let frameReady = false;
+  let flashWhenReady = false;
+
   function post(message: Record<string, unknown>) {
     frame?.contentWindow?.postMessage(message, window.location.origin);
   }
@@ -290,7 +298,8 @@
     pixels = [];
     serial = '';
     pushSensors();
-    post({ kind: 'flash', filesystem });
+    if (frameReady) post({ kind: 'flash', filesystem });
+    else flashWhenReady = true;
     running = true;
     startedAt = Date.now();
     reported = false;
@@ -462,6 +471,19 @@
     switch (data['kind']) {
       case 'ready': {
         sensors = sensorsFrom(data['state']);
+        frameReady = true;
+        if (flashWhenReady && running) {
+          flashWhenReady = false;
+          try {
+            const frameWindow = frame?.contentWindow as unknown as {
+              rfaStartAudio?: (context?: AudioContext) => void;
+            } | null;
+            if (editorAudio) frameWindow?.rfaStartAudio?.(editorAudio);
+          } catch {
+            // No sound on this browser; it still runs.
+          }
+          flash();
+        }
         break;
       }
       case 'request_flash':

@@ -144,6 +144,8 @@ test('Bona’s tip in the Nugget panel: the editor’s plain words, with the lin
   const panel = await inWorld(page, 'nugget-panel');
   await expect(panel).toBeVisible();
   await expect(panel.getByTestId('nugget-bona')).toHaveCount(0);
+  // The robot world sheet steps aside for typing; the panel keeps up behind it.
+  await page.keyboard.press('Escape');
   await page.getByRole('tab', { name: 'Python' }).click();
   await page.getByRole('button', { name: 'Edit as Python' }).click();
   const code = page.getByLabel('Your MicroPython program');
@@ -510,7 +512,8 @@ test('a sorting level: the posts are given in the program and sorting them gets 
   expect(sent).toMatch(/^POSTS = \[\d+, \d+, \d+, \d+\]$/m);
   expect(sent.replace(/^POSTS = .*$/m, 'POSTS = []')).toBe(SORT_POSTS);
   // Mpho did it: the learner's own say, kept on this phone; it never gates anything (NG-5).
-  await board.getByTestId('nugget-board-mark').click();
+  await page.keyboard.press('Escape');
+  await (await inWorld(page, 'nugget-board')).getByTestId('nugget-board-mark').click();
   await expect(board.getByTestId('nugget-board-done')).toHaveText(/Done on a real Mpho/);
   expect(await page.evaluate(() => localStorage.getItem('rfa-nugget-board'))).toBe(
     '["line-up-the-posts"]'

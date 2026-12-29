@@ -2,6 +2,7 @@
 // program opened with stage 1 shows the Python beside the blocks; stage 2 types Python with the
 // blocks kept as a picture; stages 3 and 4 are Python only.
 import { expect, test, type Page } from '@playwright/test';
+import { openRobotWorld, sim } from './fixtures';
 
 // Board care first (board-care BC-3): these lessons open only after Board care.
 test.beforeEach(async ({ page }) => {
@@ -120,7 +121,7 @@ test('a lesson’s checks tick as the program does them (PY-5)', async ({ page }
     .getByRole('link', { name: 'Open the starter program in the code editor' })
     .getAttribute('href');
   await page.goto(`${href ?? ''}&stage=3&checks=runs.number-1-6`);
-  const checks = page.getByRole('region', { name: 'Checks' });
+  const checks = (await openRobotWorld(page)).getByRole('region', { name: 'Checks' });
   await expect(checks.getByRole('listitem')).toHaveText([
     /It runs without an error\s*not yet/,
     /The display shows a number: 1–6\s*not yet/
@@ -157,7 +158,7 @@ test('a stage 1 lesson opens the editor in Read with its check (PY-c)', async ({
   await link.click();
   await expect(page.getByText(/stage 1 \(Read\)/)).toBeVisible();
   await expect(page.locator('#panel-python pre')).toContainText('display.scroll("Hi!")');
-  await expect(page.getByRole('region', { name: 'Checks' })).toContainText(
+  await expect((await openRobotWorld(page)).getByRole('region', { name: 'Checks' })).toContainText(
     'It runs without an error'
   );
 });
@@ -168,8 +169,8 @@ test('the dice lesson: a scrolling number is not a shown number (PY-c2)', async 
   await expect(page.getByText(/stage 2 \(Edit\)/)).toBeVisible();
   const code = page.getByLabel('Your MicroPython program');
   await expect(code).toHaveValue(/display\.scroll\(_number\(roll\)\)/);
-  const checks = page.getByRole('region', { name: 'Checks' });
-  const microbit = page.frameLocator('iframe[title="On-screen micro:bit"]');
+  const checks = (await openRobotWorld(page)).getByRole('region', { name: 'Checks' });
+  const microbit = (await sim(page)).frameLocator('iframe[title="On-screen micro:bit"]');
   await page.getByRole('button', { name: 'Run', exact: true }).first().click();
   await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
   await microbit.locator('#ButtonA').click();
@@ -215,7 +216,7 @@ test('a stage 3 lesson starts from a near-empty file and the written robot reach
       ''
     ].join('\n')
   );
-  const checks = page.getByRole('region', { name: 'Checks' });
+  const checks = (await openRobotWorld(page)).getByRole('region', { name: 'Checks' });
   await page.getByRole('button', { name: 'Run', exact: true }).first().click();
   await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
   await expect(checks.getByRole('listitem').nth(1)).toContainText('passed', { timeout: 15_000 });
@@ -232,7 +233,7 @@ test('a stage 4 lesson opens two empty micro:bit files to build from (PY-c4)', a
   await expect(code).toHaveValue('from microbit import *\nimport radio\n\n');
   await page.getByRole('button', { name: 'micro:bit 2', exact: true }).click();
   await expect(code).toHaveValue('from microbit import *\nimport radio\n\n');
-  await expect(page.getByRole('region', { name: 'Checks' })).toContainText(
+  await expect((await openRobotWorld(page)).getByRole('region', { name: 'Checks' })).toContainText(
     'It runs without an error'
   );
 });

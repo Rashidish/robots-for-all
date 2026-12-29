@@ -1,6 +1,6 @@
 # Spec: Code editor redesign (CE-R)
 
-> **Version:** 1.0 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-29 00:18: "Top priority, starting now")
+> **Version:** 1.1 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-29 00:18: "Top priority, starting now")
 > Written by the RaF Marketing chat; queued by the planning chat. Mock-up (design canvas, private to the owner): https://claude.ai/artifact/EWQcsuCUtunAFkQB6Zhg3g (boards "Editor redesign: try it", "Editor: after Run", "Editor: block drawer", "Editor: More sheet", "Editor: send to micro:bit", "Editor redesign on a laptop").
 > **Owner instructions for Slice 1 (2026-12-29):** build it tonight and put it on the drafts site for review in the morning; keep every current feature; **keep today's block colours** until the owner confirms the new ones (§7); measure the page's data size before and after, and report both.
 
@@ -96,6 +96,7 @@ Measured on main (812cef72), compressed: the `/code/` first visit downloads abou
 ## 9. Order of work
 
 1. **Slice 1 (CE-R1, tonight):** tool mode with no chrome (CE-1); the toolbar (CE-2); the gold Run button and Undo/Redo (CE-5); the robot world panel, loaded on the first Run (CE-8 and the simulator part of CE-13); the drawer bar and block drawer (CE-6, without the lesson filter); the More sheet with every existing control (CE-9). On the drafts site.
+   **Built 2026-12-29 (CE-R1).** Changes from the text above, for the owner's review: Sensors and motors, Test sound and the motor readout stay inside the simulator in the robot world panel, and their More rows open that panel and go to them; the block drawer is Blockly's own flyout beside the chips, with a title, Show all and ✕ (the 400 px sheet of full-size blocks comes with tap to add in Slice 2); the lesson's checks and the Nugget panel sit in the robot world panel until the mission strip (CE-3); Help for the code editor sits beside the Blocks | Python switch, and More → Help opens it; the robot world panel doesn't dim the page, so the program stays in reach behind it; the toolbar's Back goes back to the page the editor was opened from, so the site's own back link isn't added above it; Run pressed while the on-screen micro:bit is still loading sends the program once it is ready, so the first Run is never lost. Block colours unchanged (§7).
 2. **Slice 2 (CE-R2):** tap to add with the long-press menu (CE-11); the send-to-micro:bit sheet (CE-10); the mission strip wired to the program checks (CE-3); Bona's tips (CE-7); the lesson-only blocks filter (CE-6).
 3. **Slice 3 (CE-R3):** the laptop and tablet layout (CE-12); the rest of deferred loading with the size check in CI (CE-13, CE-15); the lite-mode notice; the new block colours once the owner says yes (CE-14).
 
@@ -119,4 +120,5 @@ No new data, accounts, uploads or messaging. Program names and programs stay on 
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-12-29 | Slice 1 built (CE-R1): what differs from the text, §9 |
 | 1.0 | 2026-12-29 | From RaF Marketing's spec (project doc `claude/code-editor-redesign_v1.0.md`): phone and laptop layout, tap to add, sheets, send steps, data limits, order of work; block colours waiting on the owner; Slice 1 approved to build now |

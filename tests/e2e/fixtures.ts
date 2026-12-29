@@ -115,6 +115,8 @@ export async function openMore(page: import('@playwright/test').Page) {
 
 /** A button that is in the code editor's More sheet: opens the sheet first on the editor's page. */
 export async function inMore(page: import('@playwright/test').Page, name: string | RegExp) {
+  const button = page.getByRole('button', { name });
+  await page.locator('dialog.more-sheet').or(button).first().waitFor({ state: 'attached' });
   if (await page.locator('dialog.more-sheet').count()) await openMore(page);
   return page.getByRole('button', { name });
 }
@@ -134,12 +136,17 @@ export async function openRobotWorld(page: import('@playwright/test').Page) {
 
 /** The on-screen simulator in the code editor: opens the robot world first (CE-8, CE-13). */
 export async function sim(page: import('@playwright/test').Page) {
+  await page.locator('dialog.robot-sheet, .simulator').first().waitFor({ state: 'attached' });
   if (await page.locator('dialog.robot-sheet').count()) await openRobotWorld(page);
   return page.locator('.simulator');
 }
 
 /** Something in the code editor's robot world (the Nugget panel, the lesson's checks). */
 export async function inWorld(page: import('@playwright/test').Page, testId: string) {
+  await page
+    .locator(`dialog.robot-sheet, [data-testid="${testId}"]`)
+    .first()
+    .waitFor({ state: 'attached' });
   if (await page.locator('dialog.robot-sheet').count()) await openRobotWorld(page);
   return page.getByTestId(testId);
 }

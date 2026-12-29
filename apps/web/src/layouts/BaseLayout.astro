@@ -134,7 +134,9 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     const nav = performance.getEntriesByType('navigation')[0] as
       PerformanceNavigationTiming | undefined;
     const from = cameFrom(store, here, (nav?.type ?? 'navigate') as NavType);
-    setupBack(document, from, document.body.dataset['backLabel'] ?? '{page}', history.length > 1);
+    // A full-screen tool's own Back goes back the same way: no link above it (CE-R1).
+    if (document.body.dataset['tool'] === undefined)
+      setupBack(document, from, document.body.dataset['backLabel'] ?? '{page}', history.length > 1);
   }
   // The back button again at the bottom of the page; a full-screen tool has Back in its toolbar.
   if (!juniorScreen && document.body.dataset['tool'] === undefined) addBottomBack(document);

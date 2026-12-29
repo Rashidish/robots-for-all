@@ -2,7 +2,7 @@
 // lessons of the Lessons list open; the 6th shows Register free to keep going and hides the lesson;
 // someone registered on the phone sees it whole. The switch is off on this build, so the test sets
 // the owner's preview flag of the drafts site.
-import { expect, test } from './fixtures';
+import { expect, test, sim } from './fixtures';
 
 const lessonLinks = async (page: import('@playwright/test').Page) => {
   await page.goto('/lessons/');
@@ -254,15 +254,15 @@ test('the World list: the first five worlds open, the 6th asks to register (AP-a
 }) => {
   await page.goto('/code/');
   await expect(page.locator('.blocklySvg').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Robot', exact: true }).click();
-  const pick = page.getByLabel('World', { exact: true });
+  await (await sim(page)).getByRole('button', { name: 'Robot', exact: true }).click();
+  const pick = (await sim(page)).getByLabel('World', { exact: true });
   const worlds = await pick
     .locator('option')
     .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
   expect(worlds.length).toBeGreaterThan(5);
   await pick.selectOption(worlds[4] ?? '');
   await expect(page.getByTestId('world-try-gate')).toHaveCount(0);
-  await expect(page.locator('.robot-world canvas')).toBeVisible();
+  await expect((await sim(page)).locator('.robot-world canvas')).toBeVisible();
   await pick.selectOption(worlds[5] ?? '');
   const gate = page.getByTestId('world-try-gate');
   await expect(gate.getByRole('heading', { name: 'Register free to keep going' })).toBeVisible();
@@ -270,7 +270,7 @@ test('the World list: the first five worlds open, the 6th asks to register (AP-a
     'href',
     '/account/'
   );
-  await expect(page.locator('.robot-world canvas')).toBeHidden();
+  await expect((await sim(page)).locator('.robot-world canvas')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
 
@@ -280,10 +280,10 @@ test('someone registered on the phone has every world (AP-a2b3)', async ({ page 
   );
   await page.goto('/code/');
   await expect(page.locator('.blocklySvg').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Robot', exact: true }).click();
-  const pick = page.getByLabel('World', { exact: true });
+  await (await sim(page)).getByRole('button', { name: 'Robot', exact: true }).click();
+  const pick = (await sim(page)).getByLabel('World', { exact: true });
   const last = await pick.locator('option').last().getAttribute('value');
   await pick.selectOption(last ?? '');
-  await expect(page.locator('.robot-world canvas')).toBeVisible();
+  await expect((await sim(page)).locator('.robot-world canvas')).toBeVisible();
   await expect(page.getByTestId('world-try-gate')).toHaveCount(0);
 });

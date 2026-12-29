@@ -197,7 +197,7 @@ test('a learner sees that a run is being checked, never why', async ({ page }) =
   await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
   await (await sim(page)).getByRole('button', { name: 'Run' }).click();
   await expect(
-    page.frameLocator('iframe[title="On-screen micro:bit"]').locator('#ButtonA')
+    (await sim(page)).frameLocator('iframe[title="On-screen micro:bit"]').locator('#ButtonA')
   ).toBeAttached({ timeout: 15_000 });
   await page.waitForTimeout(1500);
   await (await sim(page)).getByRole('button', { name: 'Stop' }).click();

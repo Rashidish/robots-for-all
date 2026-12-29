@@ -364,8 +364,18 @@
   /** The toolbox's categories (and Advanced's own), read after it's built. */
   function readChips() {
     const box = workspace?.getToolbox() as Blockly.Toolbox | null;
-    chips = (box?.getToolboxItems() ?? []).flatMap((item) => {
-      if (!(item instanceof Blockly.ToolboxCategory) || !item.isSelectable()) return [];
+    // Advanced's categories (Functions, Text, Pins…) are chips of their own, with no folder to
+    // open, so Advanced stays unfolded in Blockly's own (hidden) list: its categories can open.
+    const items = box?.getToolboxItems() ?? [];
+    for (const item of items)
+      if (item instanceof Blockly.CollapsibleToolboxCategory) item.setExpanded(true);
+    chips = items.flatMap((item) => {
+      if (
+        !(item instanceof Blockly.ToolboxCategory) ||
+        item instanceof Blockly.CollapsibleToolboxCategory ||
+        item.getDiv()?.style.display === 'none'
+      )
+        return [];
       const contents = item.getContents();
       if (Array.isArray(contents) && contents.length === 0) return [];
       const row = item.getDiv()?.querySelector('[class*="rfaCategory-"]')?.className ?? '';
@@ -1842,6 +1852,9 @@
       aria-labelledby="tab-python"
       hidden={tab !== 'python' && stage !== 1}
     >
+      {#if stage}
+        <p class="stage-note">{t(`code_stage_${STAGE_NAMES[stage]}`)}</p>
+      {/if}
       {#if mode === 'python'}
         {#if boards.length > 1}
           <p class="board">
@@ -2103,6 +2116,8 @@
             onradio={(d) => relay(1, d)}
             onrun={() => {
               runState = 'running';
+              // This run has the latest program: no restart for a change made just before it.
+              clearTimeout(simTimer);
               sim2?.flash(true);
             }}
             onstop={() => {
@@ -2291,9 +2306,6 @@
           <span aria-hidden="true">✕</span>
         </button>
       </div>
-      {#if stage}
-        <p class="stage-note">{t(`code_stage_${STAGE_NAMES[stage]}`)}</p>
-      {/if}
       <ul class="rows">
         <li>
           <button

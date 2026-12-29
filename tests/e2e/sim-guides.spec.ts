@@ -1,9 +1,11 @@
-import { expect, test } from './fixtures';
+import { expect, openRobotWorld, test } from './fixtures';
 
 // How-to guides in the simulator on /code/ (guides GD-14, GD-d1) on a 360 px phone: Help next to
 // the on-screen micro:bit lists its How do I…? tasks, and a step points at the real control.
 test('Help by the simulator walks through running a program', async ({ page }) => {
   await page.goto('/code/');
+  // The simulator is in the robot world sheet (code editor redesign CE-8).
+  await openRobotWorld(page);
   const sim = page.locator('.sim-area');
   await expect(sim.locator('[data-guide="sim-run"]')).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Simulator help' }).click();
@@ -52,6 +54,7 @@ test.describe('the on-screen micro:bit tour', () => {
 
   test('starts once, is remembered when skipped and replays from Help', async ({ page }) => {
     await page.goto('/code/');
+    await openRobotWorld(page);
     const bubble = page.getByTestId('guide-bubble');
     const screen = page.locator('.sim-area [data-guide="sim-screen"]');
     await expect(screen).toBeVisible({ timeout: 15_000 });
@@ -66,6 +69,7 @@ test.describe('the on-screen micro:bit tour', () => {
     expect(await page.evaluate(() => localStorage.getItem('rfa-guide-tour:sim'))).toBe('1');
 
     await page.reload();
+    await openRobotWorld(page);
     await expect(page.locator('.sim-area [data-guide="sim-run"]')).toBeVisible({
       timeout: 15_000
     });

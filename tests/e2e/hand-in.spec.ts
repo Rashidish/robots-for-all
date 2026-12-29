@@ -70,7 +70,7 @@ test('a learner hands in their program and notes offline; sent when back online'
   await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
   await (await sim(page)).getByRole('button', { name: 'Run' }).click();
   await expect(
-    page.frameLocator('iframe[title="On-screen micro:bit"]').locator('#ButtonA')
+    (await sim(page)).frameLocator('iframe[title="On-screen micro:bit"]').locator('#ButtonA')
   ).toBeAttached({ timeout: 15_000 });
   await page.waitForTimeout(4000); // the run check: 3 s without an error
   await (await inMore(page, 'Hand in')).click();

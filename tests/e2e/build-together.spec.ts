@@ -146,7 +146,7 @@ test('two phones build one program: the driver’s blocks appear on the other, t
   await expect(sipho.getByLabel('Program name')).toHaveValue('Built together');
 
   // Thandi opens a program file: Sipho's copy follows (BT-6).
-  await thandi.getByRole('button', { name: 'My programs' }).click();
+  await (await inMore(thandi, 'My programs')).click();
   await thandi.getByLabel('Open a file').setInputFiles({
     name: 'heart.rfa.json',
     mimeType: 'application/json',
