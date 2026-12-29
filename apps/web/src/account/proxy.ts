@@ -47,6 +47,9 @@ export const RPC = new Set([
   'my_nuggets_boards',
   // NG-e3a (migration 0565): a class board on a way and a time view.
   'nuggets_class_board_by',
+  // NG-e3b1 (migration 0569): a learner's best time this week, and the fastest this week.
+  'record_nugget_time',
+  'nuggets_class_fastest',
   // NG-d2: the class's Where my class is stuck panel (counts only).
   'nuggets_class_stuck',
   // NG-h1 (migration 0544): the Nugget builder and the class's own Nuggets.

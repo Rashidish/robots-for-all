@@ -10,6 +10,9 @@
 //   * Ways and time views (NG-32, NG-33; NG-e3a, migration 0565): most stars (all time, this week,
 //     this term), shortest solutions (all time) and most improved this term, one choice at a time
 //     (nuggets_class_board_by).
+//   * Fastest this week (NG-16, NG-32; NG-e3b1, migration 0569): the smallest times this week on
+//     this week's Nugget, worked out on the phone from the build's list (replay.ts), so the page
+//     asks the server for that Nugget only (nuggets_class_fastest).
 
 export const WALL_ADJECTIVES = [
   'swift',
@@ -94,6 +97,8 @@ export interface BoardRow {
   number: number | null;
   score?: number | null;
   stars?: number | null;
+  /** The best time this week, in milliseconds (nuggets_class_fastest). */
+  ms?: number | null;
   me: boolean;
   taking_part: number;
 }
@@ -102,13 +107,16 @@ export interface BoardEntry {
   /** Null on your own row when the board is small or your parent hid you from others. */
   place: number | null;
   name: WallName | null;
-  /** Stars, Nuggets solved with the smallest program, or stars gained, by the board's way. */
+  /**
+   * Stars, Nuggets solved with the smallest program, stars gained, or the best time in
+   * milliseconds, by the board's way.
+   */
   score: number;
   me: boolean;
 }
 
 /** How a board ranks (NG-33). */
-export type BoardWay = 'stars' | 'shortest' | 'improved';
+export type BoardWay = 'stars' | 'shortest' | 'improved' | 'fastest';
 /** Since when (NG-32): all time, since Monday (the weekly Nugget's turn) or this term. */
 export type BoardTime = 'all' | 'week' | 'term';
 
@@ -130,8 +138,17 @@ export const BOARD_CHOICES: readonly BoardChoice[] = [
   { id: 'improved-term', way: 'improved', time: 'term' }
 ];
 
-export const boardChoice = (id: unknown): BoardChoice =>
-  BOARD_CHOICES.find((c) => c.id === id) ?? (BOARD_CHOICES[0] as BoardChoice);
+/** Fastest this week on this week's Nugget (NG-e3b1): offered where the page knows the Nugget. */
+export const FASTEST_CHOICE: BoardChoice = { id: 'fastest-week', way: 'fastest', time: 'week' };
+
+/** The boards a page offers: with this week's Nugget known, Fastest this week too. */
+export const boardChoices = (weekly: string | null): readonly BoardChoice[] =>
+  weekly ? [...BOARD_CHOICES, FASTEST_CHOICE] : BOARD_CHOICES;
+
+export const boardChoice = (
+  id: unknown,
+  choices: readonly BoardChoice[] = BOARD_CHOICES
+): BoardChoice => choices.find((c) => c.id === id) ?? (choices[0] as BoardChoice);
 
 /** Why a board couldn't load, from the database's words. */
 export function boardProblem(error: unknown): 'off' | 'no-term' | 'error' {
@@ -163,7 +180,14 @@ export function readBoard(raw: unknown): BoardView {
   const entry = (r: BoardRow): BoardEntry => ({
     place: small ? null : typeof r.place === 'number' ? r.place : null,
     name: readWallName(r.adjective, r.animal, r.number),
-    score: typeof r.score === 'number' ? r.score : typeof r.stars === 'number' ? r.stars : 0,
+    score:
+      typeof r.score === 'number'
+        ? r.score
+        : typeof r.stars === 'number'
+          ? r.stars
+          : typeof r.ms === 'number'
+            ? r.ms
+            : 0,
     me: r.me === true
   });
   const top = small

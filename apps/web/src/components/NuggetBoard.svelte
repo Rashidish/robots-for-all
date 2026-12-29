@@ -1,7 +1,9 @@
 <script lang="ts">
   // One class or club board of the wall of fame (nuggets NG-33, NG-35, NG-38; NG-e2b, NG-e3a):
   // the top 10 on the board's way and your own row, by wall names only; with fewer than 10 on
-  // it, only how many take part. Shown by NuggetBoardChooser.
+  // it, only how many take part; Fastest this week shows times (NG-e3b1). Shown by
+  // NuggetBoardChooser.
+  import { timeWords } from '../nuggets/replay';
   import { type BoardView, type BoardWay, wallNameWords } from '../nuggets/wall';
 
   interface Props {
@@ -14,6 +16,14 @@
   const mineKey = $derived(
     way === 'stars' ? 'nuggets_wall_board_mine' : `nuggets_wall_board_mine_${way}`
   );
+  /** A score in words: a time on Fastest this week, else the number. */
+  const said = (value: number): string => {
+    if (way !== 'fastest') return String(value);
+    const w = timeWords(value);
+    return w.minutes > 0
+      ? t('nuggets_wall_board_minutes').replace('{m}', String(w.minutes)).replace('{s}', w.seconds)
+      : t('nuggets_wall_board_seconds').replace('{s}', w.seconds);
+  };
   const n = (key: string, value: number) => t(key).replace('{n}', String(value));
 </script>
 
@@ -39,7 +49,7 @@
           <tr data-testid="nugget-board-row">
             <td>{entry.place}</td>
             <td>{entry.name ? wallNameWords(entry.name, t) : ''}</td>
-            <td>{entry.score}</td>
+            <td>{said(entry.score)}</td>
           </tr>
         {/each}
       </tbody>
@@ -50,7 +60,7 @@
       <strong>
         {t('nuggets_wall_board_you')}{view.mine.name ? `: ${wallNameWords(view.mine.name, t)}` : ''}
       </strong>
-      <span>{n(mineKey, view.mine.score)}</span>
+      <span>{t(mineKey).replace('{n}', said(view.mine.score))}</span>
       {#if view.mine.place !== null}
         <span>{n('nuggets_wall_board_my_place', view.mine.place)}</span>
       {/if}

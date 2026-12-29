@@ -7,8 +7,12 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '../../../styles/components.css';
 import { m } from '../../../i18n';
 import { nuggetsWallShown } from '../../../site';
+import { weeklyNuggetIds } from '../../../nuggets/load';
 
 const open = nuggetsWallShown();
+// This week's Nugget is picked on the phone from the same list as /nuggets/ (NG-16), for the
+// boards' Fastest this week (NG-e3b1).
+const weekly = open ? weeklyNuggetIds() : [];
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => key.startsWith('nuggets_wall_'))
@@ -24,7 +28,11 @@ const labels = Object.fromEntries(
   {open ? (
     <>
       <p>{m.nuggets_wall_intro()}</p>
-      <div class="nugget-wall-root" data-labels={JSON.stringify(labels)}>
+      <div
+        class="nugget-wall-root"
+        data-labels={JSON.stringify(labels)}
+        data-weekly={JSON.stringify(weekly)}
+      >
         <p class="muted">{m.nuggets_wall_signin()}</p>
       </div>
     </>
@@ -34,13 +42,16 @@ const labels = Object.fromEntries(
 </BaseLayout>
 
 <script>
+  import { weeklyNugget } from '../../../nuggets/replay';
   const target = document.querySelector<HTMLElement>('.nugget-wall-root');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const ids = JSON.parse(target.dataset['weekly'] ?? '[]') as string[];
+    const weekly = weeklyNugget(ids, Date.now());
     void Promise.all([import('svelte'), import('../../../components/NuggetWall.svelte')]).then(
       ([{ mount }, { default: NuggetWall }]) => {
         target.replaceChildren();
-        mount(NuggetWall, { target, props: { labels } });
+        mount(NuggetWall, { target, props: { labels, weekly } });
       }
     );
   }
