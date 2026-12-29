@@ -1,6 +1,6 @@
 # Spec: Code editor redesign (CE-R)
 
-> **Version:** 1.0 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-29 00:18: "Top priority, starting now")
+> **Version:** 1.1 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-29 00:18: "Top priority, starting now")
 > Written by the RaF Marketing chat; queued by the planning chat. Mock-up (design canvas, private to the owner): https://claude.ai/artifact/EWQcsuCUtunAFkQB6Zhg3g (boards "Editor redesign: try it", "Editor: after Run", "Editor: block drawer", "Editor: More sheet", "Editor: send to micro:bit", "Editor redesign on a laptop").
 > **Owner instructions for Slice 1 (2026-12-29):** build it tonight and put it on the drafts site for review in the morning; keep every current feature; **keep today's block colours** until the owner confirms the new ones (§7); measure the page's data size before and after, and report both.
 
@@ -119,4 +119,5 @@ No new data, accounts, uploads or messaging. Program names and programs stay on 
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-12-29 | Slice 1 built (CE-R1, #964). As built: the robot world panel and the Build together panel are not modal (no dim; the top of the program stays usable above them), More and the block drawer are; a link that names a robot world or a Try it machine (lessons, Nuggets, missions) opens the robot world panel, so the simulator loads then; adding a second micro:bit loads it too; the block drawer is Blockly's own flyout drawn full width under the drawer's title bar (search, Show all, ✕), so blocks still drag in until tap to add (Slice 2); Help bubbles show over the page and a guide step opens the sheet its control is in; the electronics lab's code panel gets the same layout without Back; nine Lucide icons added to the icon map (brand v1.33). `/code/` first visit: 361 KB over 57 files before, 322 KB over 30 after (gzip, service worker blocked); the CI budget's count, which follows every dynamic import, 409 → 417 KB |
 | 1.0 | 2026-12-29 | From RaF Marketing's spec (project doc `claude/code-editor-redesign_v1.0.md`): phone and laptop layout, tap to add, sheets, send steps, data limits, order of work; block colours waiting on the owner; Slice 1 approved to build now |
