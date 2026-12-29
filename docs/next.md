@@ -1566,7 +1566,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **AL-a2: which grades may be chosen, and offline** (built 2026-12-28, #947; migration 0539, public) (AL-2, AL-11): a list of grade bands for the platform and for one school (owner only, audited, on Modules → Limits), a school's new class or term move outside it refused while allowances are on, classes already there kept; clubs choose ages, and a club's new group is now checked when its ages are set (a second group of the same ages fits one grade); classes are made online only, so every one reaches the database's check and the page shows its reason.
 - [ ] **AL-b: allowance levels** (AL-5 to AL-8; Lane C): school type, province, district, package, sponsor deal and exception, with dates and grace.
   - [x] **AL-b1: school type, quintile, province, district and exception, with dates and grace** (built 2026-12-28, #957; migration 0553, public) (AL-5 to AL-7): `allowance_values` per level with start, end and grace; the most specific live level wins, inside the bounds, the organisation still only narrows; owner-only set and clear, audited.
-  - [ ] **AL-b2: package and sponsor deal levels** (AL-5, AL-6): with the packages' private tables (one class per migration) and AL-e's deals.
+  - [x] **AL-b2: package and sponsor deal levels** (built 2026-12-29, #965; migrations 0559 public, 0560 private) (AL-5, AL-6): *Modules → Allowances → Packages*: a package (a tier) gives allowance values to its schools and clubs, as grants ranked below an exception and a sponsor deal and above district; the sponsor deal level came with AL-e1.
   - [ ] **AL-b3: term dates for term moves** (AL-8): a class's grade changes at the start of a term (term dates a setting).
 - [ ] **AL-c: messages and requests** (AL-10; Lane D): plain words, *Upgrade* and *Ask a sponsor*.
 - [ ] **AL-d: back-office allowances screen** (AL-12 to AL-14, AL-16; Lane C): preview, usage report, audit.
@@ -1574,10 +1574,10 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [ ] **AL-d2: the usage report** (AL-14): counts only, organisations at or over their allowance by kind, school type, province and grade; requests to upgrade and to be sponsored (with AL-c).
     - [x] **AL-d2a: the usage report's counts** (built 2026-12-28, #960; migration 0555, private) (AL-14): *Modules → Allowances → Usage*: for each allowance, schools and clubs at it and over it by kind, school type, province and grade, counts only; worked out as if allowances were on.
     - [ ] **AL-d2b: requests in the report** (AL-14): requests to upgrade and to be sponsored, once AL-c (Lane D) records them.
-- [ ] **AL-e: sponsor deals** (AL-15; Lane C): deals from the funders register, with their impact reports.
+- [x] **AL-e: sponsor deals** (2026-12-29, AL-e1 #961, AL-e2 and AL-e3 #965) (AL-15; Lane C): deals from the funders register, with their impact reports.
   - [x] **AL-e1: deals for named schools and clubs** (built 2026-12-28, #961; migrations 0557 public, 0558 private) (AL-15, AL-16): *Modules → Allowances → Sponsor deals*: the sponsor from the funders register, the values, 1 to 500 named schools and clubs, dates and grace, audited; `allowance_grants` read at the sponsor deal level (below an exception, above district), the larger of two deals.
-  - [ ] **AL-e2: deals by a rule** (AL-15): for example quintile 1 to 3 schools in one district, up to 20.
-  - [ ] **AL-e3: the sponsor's impact report** (AL-15): the impact report for a deal's schools and clubs to its sponsor (impact reporting, groups of 10 or more).
+  - [x] **AL-e2: deals by a rule** (built 2026-12-29, #965; migration 0561, private) (AL-15): for example quintile 1 to 3 schools in one district, up to 20: places go to matching verified schools and clubs, first verified first, kept for the deal's dates; *Fill free places* adds new matches.
+  - [x] **AL-e3: the sponsor's impact report** (built 2026-12-29, #965; migration 0562, private) (AL-15): each deal's own report scope, following its schools, opens the report builder for the sponsor (impact reporting, groups of 10 or more).
 - [ ] ⏸ **AL-f: prices on packages** (waits for the owner's pricing).
 
 ### Landing page redesign and hero card (spec `docs/specs/landing-redesign.md` v0.1, hand-off `docs/design/landing-page.md`, owner approved 2026-12-27)

@@ -3,6 +3,7 @@
 // district, one organisation), with dates and grace, previewed before saving. Back office only
 // (private class). The database checks everything again and writes the audit log.
 import { LIMIT_BY_ID, type LimitDef } from './limits';
+import { specToQuery, TEMPLATES } from './reports';
 
 /** The six allowance limits, in the order the screen shows them (AL-2). */
 export const ALLOWANCE_LIMITS = [
@@ -273,21 +274,65 @@ export interface DealDraft {
   name: string;
   values: Partial<Record<AllowanceLimit, number>>;
   orgs: string[];
+  /** A deal by a rule (AL-e2): the rule and its places, with no named schools. */
+  rule: DealRule | null;
+  places: number | null;
   starts: string | null;
   ends: string;
   grace: number;
   reason: string;
 }
 
-/** Read the deal form: values in fields `value_<allowance>` (blank leaves one out). */
-export function readDeal(f: Record<string, string>): DealDraft | { problem: string } {
-  const id = (f.id ?? '').trim() || null;
-  if (id && !UUID.test(id)) return { problem: 'That deal isn’t there any more.' };
-  const sponsor = (f.sponsor ?? '').trim();
-  if (!UUID.test(sponsor)) return { problem: 'Choose the sponsor from the funders register.' };
-  const name = (f.name ?? '').trim();
-  if (name.length < 3 || name.length > 120)
-    return { problem: 'Name the deal (3 to 120 characters).' };
+/** A deal's rule (AL-e2, migration 0561): every part optional, at least one given. */
+export interface DealRule {
+  kind?: 'school' | 'club';
+  school_type?: 'no_fee' | 'fee_paying';
+  quintiles?: number[];
+  province?: string;
+  district?: string;
+}
+
+/** Read the rule part of the deal form: rule_kind, rule_school_type, rule_q1..5, rule_province, rule_district. */
+export function readRule(f: Record<string, string>): DealRule | { problem: string } {
+  const rule: DealRule = {};
+  const kind = (f.rule_kind ?? '').trim();
+  if (kind === 'school' || kind === 'club') rule.kind = kind;
+  else if (kind !== '') return { problem: 'A rule’s kind is school or club.' };
+  const type = (f.rule_school_type ?? '').trim();
+  if (type === 'no_fee' || type === 'fee_paying') rule.school_type = type;
+  else if (type !== '') return { problem: 'A school type is no-fee or fee-paying.' };
+  const quintiles = [1, 2, 3, 4, 5].filter((q) => f[`rule_q${q}`] === 'on');
+  if (quintiles.length > 0) rule.quintiles = quintiles;
+  if ((rule.school_type || rule.quintiles) && rule.kind === 'club')
+    return { problem: 'School types and quintiles are for schools.' };
+  const province = (f.rule_province ?? '').trim();
+  if (province) rule.province = province;
+  const district = (f.rule_district ?? '').trim();
+  if (district) {
+    if (!province) return { problem: 'A district comes with its province.' };
+    if (district.length < 2 || district.length > 60)
+      return { problem: 'Name the district (2 to 60 characters).' };
+    rule.district = district;
+  }
+  if (Object.keys(rule).length === 0) return { problem: 'Give the rule at least one part.' };
+  return rule;
+}
+
+/** A deal's rule in words, for the list. */
+export function ruleWords(rule: DealRule): string {
+  const kind =
+    rule.kind === 'club' ? 'clubs' : rule.kind === 'school' ? 'schools' : 'schools and clubs';
+  const parts: string[] = [];
+  if (rule.school_type) parts.push(rule.school_type === 'no_fee' ? 'no-fee' : 'fee-paying');
+  if (rule.quintiles) parts.push(`quintile ${rule.quintiles.join(', ')}`);
+  const where = [rule.district, rule.province].filter(Boolean).join(', ');
+  return `${parts.length ? parts.join(', ') + ' ' : ''}${kind}${where ? ` in ${where}` : ''}`;
+}
+
+/** Read allowance values from fields `value_<allowance>` (blank leaves one out). */
+export function readValues(
+  f: Record<string, string>
+): { values: Partial<Record<AllowanceLimit, number>> } | { problem: string } {
   const values: Partial<Record<AllowanceLimit, number>> = {};
   for (const limit of ALLOWANCE_LIMITS) {
     const text = (f[`value_${limit}`] ?? '').trim();
@@ -302,13 +347,40 @@ export function readDeal(f: Record<string, string>): DealDraft | { problem: stri
       };
     values[limit] = value;
   }
+  return { values };
+}
+
+/** Read the deal form: values in fields `value_<allowance>` (blank leaves one out). */
+export function readDeal(f: Record<string, string>): DealDraft | { problem: string } {
+  const id = (f.id ?? '').trim() || null;
+  if (id && !UUID.test(id)) return { problem: 'That deal isn’t there any more.' };
+  const sponsor = (f.sponsor ?? '').trim();
+  if (!UUID.test(sponsor)) return { problem: 'Choose the sponsor from the funders register.' };
+  const name = (f.name ?? '').trim();
+  if (name.length < 3 || name.length > 120)
+    return { problem: 'Name the deal (3 to 120 characters).' };
+  const read = readValues(f);
+  if ('problem' in read) return read;
+  const values = read.values;
   if (Object.keys(values).length === 0) return { problem: 'Give the deal at least one value.' };
-  const ids = (f.organisations ?? '').split(/[\s,]+/).filter(Boolean);
-  if (ids.length === 0 || ids.length > 500)
-    return { problem: 'Give 1 to 500 school or club ids, one per line.' };
-  const bad = ids.find((x) => !UUID.test(x));
-  if (bad) return { problem: `Not an organisation id: ${bad.slice(0, 40)}` };
-  const orgs = [...new Set(ids.map((x) => x.toLowerCase()))];
+  let orgs: string[] = [];
+  let rule: DealRule | null = null;
+  let places: number | null = null;
+  if (f.who === 'rule') {
+    const r = readRule(f);
+    if ('problem' in r) return r;
+    rule = r;
+    places = Number((f.places ?? '').trim());
+    if (!Number.isInteger(places) || places < 1 || places > 500)
+      return { problem: 'A deal by a rule has 1 to 500 places.' };
+  } else {
+    const ids = (f.organisations ?? '').split(/[\s,]+/).filter(Boolean);
+    if (ids.length === 0 || ids.length > 500)
+      return { problem: 'Give 1 to 500 school or club ids, one per line.' };
+    const bad = ids.find((x) => !UUID.test(x));
+    if (bad) return { problem: `Not an organisation id: ${bad.slice(0, 40)}` };
+    orgs = [...new Set(ids.map((x) => x.toLowerCase()))];
+  }
   const starts = (f.starts ?? '').trim() || null;
   const ends = (f.ends ?? '').trim();
   if ((starts && !DATE.test(starts)) || !DATE.test(ends))
@@ -321,7 +393,7 @@ export function readDeal(f: Record<string, string>): DealDraft | { problem: stri
   const reason = (f.reason ?? '').trim();
   if (reason.length < 10 || reason.length > 300)
     return { problem: 'Give a reason (10 to 300 characters).' };
-  return { id, sponsor, name, values, orgs, starts, ends, grace, reason };
+  return { id, sponsor, name, values, orgs, rule, places, starts, ends, grace, reason };
 }
 
 /** A deal's values in words, in the register's order. */
@@ -329,4 +401,49 @@ export function dealValuesWords(values: Record<string, number>): string {
   return ALLOWANCE_LIMITS.filter((l) => values[l] !== undefined)
     .map((l) => `${ALLOWANCE_WORDS[l]}: ${values[l]}`)
     .join('; ');
+}
+
+// --- Package allowances (AL-b2, AL-5, AL-6; migrations 0559, 0560) ------------------------------
+
+/** A package's allowance values as the form gives them; no values clears them. */
+export interface PackageValuesDraft {
+  package: string;
+  values: Partial<Record<AllowanceLimit, number>>;
+  reason: string;
+}
+
+/** Read one package's form: its id, values in `value_<allowance>` and a reason. */
+export function readPackageValues(
+  f: Record<string, string>
+): PackageValuesDraft | { problem: string } {
+  const pkg = (f.package ?? '').trim();
+  if (!/^[a-z][a-z0-9-]{1,39}$/.test(pkg)) return { problem: 'That package isn’t there any more.' };
+  const read = readValues(f);
+  if ('problem' in read) return read;
+  const reason = (f.reason ?? '').trim();
+  if (reason.length < 10 || reason.length > 300)
+    return { problem: 'Give a reason (10 to 300 characters).' };
+  return { package: pkg, values: read.values, reason };
+}
+
+// --- The sponsor's impact report (AL-e3, AL-15; migration 0562) --------------------------------
+
+/**
+ * The report builder's address for a deal's report: the funder template's measures, no splits
+ * (the builder refuses splits that narrow a small scope to a few people), the deal's scope, from
+ * the deal's start (or when it was set) to today.
+ */
+export function dealReportHref(scope: string, from: string, today: string): string {
+  const start = from <= today ? from : today;
+  return `/reports/?${specToQuery({
+    measures: TEMPLATES.funder.measures,
+    splits: [],
+    filters: {},
+    scope,
+    period: 'custom',
+    value: '',
+    from: start,
+    to: today,
+    compare: 'none'
+  })}`;
 }

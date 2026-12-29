@@ -1,0 +1,123 @@
+---
+// Configuration → Modules → Allowances → Packages (docs/specs/allowances.md AL-5, AL-6, AL-16;
+// migrations 0559, 0560): the allowance values a package (an organisation's tier) gives the
+// schools and clubs that have it. The package level ranks below an exception and a sponsor deal
+// and above district, province, quintile and school type. Owners only; the database checks
+// everything again and writes the audit log. Packages themselves are set on Modules → Packages.
+import Admin from '../../layouts/Admin.astro';
+import {
+  ALLOWANCE_LIMITS,
+  ALLOWANCE_WORDS,
+  dealValuesWords,
+  readPackageValues
+} from '../../lib/allowances';
+import { canManagePeople } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+interface PackageAllowances {
+  id: string;
+  name: string;
+  role: string;
+  values: Record<string, number>;
+  organisations: number;
+}
+
+let notice = '';
+let error = '';
+let fields: Record<string, string> = {};
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
+  const d = readPackageValues(fields);
+  if ('problem' in d) error = d.problem;
+  else {
+    const { error: se } = await supabase.rpc('set_package_allowances', {
+      p_package: d.package,
+      p_values: d.values,
+      p_reason: d.reason
+    });
+    if (se) error = se.message;
+    else {
+      notice =
+        Object.keys(d.values).length === 0
+          ? 'The package gives no allowance now: its schools and clubs have the level above.'
+          : 'The package’s allowances are saved; its schools and clubs have them now.';
+      fields = {};
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('package_allowances_list');
+const packages = (data as PackageAllowances[] | null) ?? [];
+const value = (p: PackageAllowances, id: string) =>
+  fields.package === p.id ? (fields[`value_${id}`] ?? '') : String(p.values[id] ?? '');
+---
+
+<Admin title="Package allowances">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">Modules</a> · <a href="/modules/allowances/">Allowances</a> · Packages
+    (AL-5, AL-6): what a school or club teaches free through its package (its tier). A package ranks
+    below an exception for one organisation and a sponsor deal, and above district, province,
+    quintile and school type. Leave a value blank to leave it to the level above. Add-ons give no
+    allowance. Packages are given on <a href="/modules/packages/">Packages</a>.
+  </p>
+
+  {packages.length === 0 ? (
+    <p>No packages yet.</p>
+  ) : (
+    packages.map((p) => (
+      <section aria-labelledby={`pkg-${p.id}`}>
+        <h2 id={`pkg-${p.id}`}>{p.name}</h2>
+        <p>
+          {p.organisations} schools and clubs have it.{' '}
+          {Object.keys(p.values).length === 0
+            ? 'It gives no allowance yet.'
+            : `Now: ${dealValuesWords(p.values)}.`}
+        </p>
+        <form method="post">
+          <input type="hidden" name="package" value={p.id} />
+          <fieldset>
+            <legend>Allowance values for {p.name}</legend>
+            {ALLOWANCE_LIMITS.map((id) => (
+              <p>
+                <label>
+                  {ALLOWANCE_WORDS[id]}
+                  <input name={`value_${id}`} inputmode="numeric" value={value(p, id)} />
+                </label>
+              </p>
+            ))}
+          </fieldset>
+          <p>
+            <label>
+              Reason (in the audit log)
+              <input
+                name="reason"
+                required
+                minlength="10"
+                maxlength="300"
+                value={fields.package === p.id ? (fields.reason ?? '') : ''}
+              />
+            </label>
+          </p>
+          <p>
+            <button type="submit">Save {p.name}’s allowances</button>
+          </p>
+        </form>
+      </section>
+    ))
+  )}
+</Admin>
