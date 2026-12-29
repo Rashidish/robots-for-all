@@ -33,7 +33,7 @@ describe('the header label (APR-1)', () => {
 });
 
 describe('the line-art set (APR v1.1, docs/design/revamp/art)', () => {
-  it('has the kit\'s five pictures, copied exactly from the kit', () => {
+  it("has the kit's five pictures, copied exactly from the kit", () => {
     expect([...LINE_ART_NAMES]).toEqual(['car', 'mpho', 'follower', 'nugget', 'gears']);
     for (const name of LINE_ART_NAMES) {
       const kit = readFileSync(join(ROOT, `docs/design/revamp/art/${name}.svg`), 'utf8');
@@ -46,7 +46,7 @@ describe('the line-art set (APR v1.1, docs/design/revamp/art)', () => {
     }
   });
 
-  it('keeps the line follower\'s dashed track out of the draw-in (its own dashes stay)', () => {
+  it("keeps the line follower's dashed track out of the draw-in (its own dashes stay)", () => {
     const track = /<path[^>]*stroke-dasharray[^>]*>/.exec(lineArt('follower').inner)?.[0] ?? '';
     expect(track).not.toBe('');
     expect(track).not.toContain('pathLength');

@@ -62,7 +62,8 @@ export function svgCount(text: string): number {
  * SVG in one component so they cost no request. Allowed one <svg> each, and nothing else.
  */
 export const LINE_ART: Record<string, number> = {
-  'apps/web/src/components/LineArt.astro': 1,
+  'apps/web/src/components/LineArt.astro': 2,
+  'apps/web/src/components/LineArtSprite.astro': 1,
   // The revamp kit's own small icons (docs/design/revamp, v1.1), copied with its paths.
   'apps/web/src/components/RevampIcon.astro': 1
 };

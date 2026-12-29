@@ -15,15 +15,18 @@ interface Props {
   /** Set when the title is in another language than the page. */
   titleLang?: string | undefined;
   partItems?: readonly string[] | undefined;
+  /** Draw the art from the page's sprite (far down the list). */
+  artUse?: boolean;
 }
 
 const { data } = Astro.props.lesson;
-const { title = data.title, titleLang, partItems } = Astro.props;
+const { artUse = false, title = data.title, titleLang, partItems } = Astro.props;
 ---
 
 <BuildTicket
   {...lessonTicket(data, partItems)}
   class="lesson-ticket"
+  artUse={artUse}
   title={title}
   titleLang={titleLang}
   heading={2}

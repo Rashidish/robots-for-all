@@ -18,20 +18,46 @@ interface Props {
   width?: number;
   height?: number;
   glow?: boolean;
+  /** Point at the page's LineArtSprite instead of drawing the shapes again (long lists: fewer
+      bytes; no draw-in). */
+  use?: boolean;
   class?: string;
 }
-const { name, draw = false, inView = false, width, height, glow = false, class: extra } = Astro.props;
+const {
+  name,
+  draw = false,
+  inView = false,
+  width,
+  height,
+  glow = false,
+  use = false,
+  class: extra
+} = Astro.props;
 const art = lineArt(name);
 ---
 
-<svg
-  viewBox={art.viewBox}
-  width={width}
-  height={height}
-  class:list={['rfa-art', 'line-art', { 'rfa-draw': draw, 'rfa-art--glow': glow }, extra]}
-  data-art={name}
-  data-draw={inView ? 'done' : undefined}
-  aria-hidden="true"
-  focusable="false"
-  set:html={art.inner}
-/>
+{use ? (
+  <svg
+    viewBox={art.viewBox}
+    width={width}
+    height={height}
+    class:list={['rfa-art', 'line-art', { 'rfa-art--glow': glow }, extra]}
+    data-art={name}
+    aria-hidden="true"
+    focusable="false"
+  >
+    <use href={`#rfa-art-${name}`} />
+  </svg>
+) : (
+  <svg
+    viewBox={art.viewBox}
+    width={width}
+    height={height}
+    class:list={['rfa-art', 'line-art', { 'rfa-draw': draw, 'rfa-art--glow': glow }, extra]}
+    data-art={name}
+    data-draw={inView ? 'done' : undefined}
+    aria-hidden="true"
+    focusable="false"
+    set:html={art.inner}
+  />
+)}

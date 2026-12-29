@@ -23,7 +23,9 @@ function lessons() {
       id: card.dataset['youLesson'] ?? '',
       level: (card.closest<HTMLElement>('[data-level]')?.dataset['level'] ?? 'explorer') as Level,
       kit: (JSON.parse(card.dataset['youFacts'] ?? '{}') as YouFacts).kit,
-      link: card.querySelector<HTMLAnchorElement>('h3 a')
+      // The whole build ticket is the link; its title is the words (app pages revamp v1.1).
+      link: card instanceof HTMLAnchorElement ? card : card.querySelector<HTMLAnchorElement>('a'),
+      title: card.querySelector<HTMLElement>('.rfa-ticket__title')?.textContent
     })
   );
 }
@@ -46,7 +48,7 @@ if (box) {
       firstLine.hidden = !first?.link;
       if (first?.link) {
         link.href = first.link.href;
-        link.textContent = first.link.textContent?.trim() ?? '';
+        link.textContent = (first.title ?? first.link.textContent)?.trim() ?? '';
       }
     }
     const junior = result.querySelector<HTMLElement>('[data-start-junior]');

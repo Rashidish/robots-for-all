@@ -203,7 +203,9 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
 
       {/* The doors right under the explainers (docs/design/revamp B1). */}
       <section class="doors-block" aria-labelledby="doors-title">
-        <h2 id="doors-title" class="visually-hidden">{m.landing_doors_title()}</h2>
+        <h2 id="doors-title" class="visually-hidden">
+          {m.landing_doors_title()}
+        </h2>
         <ul class="doors rfa-scope">
           {doors.map((d) => (
             <li class={d.kind}>
@@ -283,7 +285,6 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
           </div>
         )}
       </section>
-
 
       <HomeStairs />
 

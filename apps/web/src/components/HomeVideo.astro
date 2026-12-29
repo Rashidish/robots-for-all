@@ -212,15 +212,15 @@ const first = steps[0];
     display: none;
   }
 
-  .vhero-play {
+  :global(.vhero-play) {
     display: none;
   }
 
-  [data-state='play'] .vhero-pause {
+  [data-state='play'] :global(.vhero-pause) {
     display: none;
   }
 
-  [data-state='play'] .vhero-play {
+  [data-state='play'] :global(.vhero-play) {
     display: block;
   }
 

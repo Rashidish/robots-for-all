@@ -1,0 +1,25 @@
+---
+// The gold line art once per page as <symbol>s (LineArt.astro with `use` points at them), so a
+// long list of build tickets carries each drawing once. Hidden; decoration only.
+import { lineArt, type LineArtName } from '../line-art';
+
+interface Props {
+  names: readonly LineArtName[];
+}
+const names = [...new Set(Astro.props.names)];
+---
+
+<svg class="rfa-art-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  {names.map((n) => (
+    <symbol id={`rfa-art-${n}`} viewBox={lineArt(n).viewBox} set:html={lineArt(n).inner} />
+  ))}
+</svg>
+
+<style>
+  .rfa-art-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+</style>

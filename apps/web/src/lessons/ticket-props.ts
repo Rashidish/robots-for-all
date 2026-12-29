@@ -18,7 +18,10 @@ export function lessonTicket(
     journey: ticketJourney(data.journey, level),
     facts: [
       { label: m.lesson_ticket_level(), value: level },
-      { label: m.lesson_ticket_time(), value: m.lesson_ticket_minutes({ minutes: data.duration_minutes }) }
+      {
+        label: m.lesson_ticket_time(),
+        value: m.lesson_ticket_minutes({ minutes: data.duration_minutes })
+      }
     ],
     art: ticketArt(data),
     need: needLine(partItems, pageLang()),

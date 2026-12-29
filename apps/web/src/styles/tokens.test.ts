@@ -198,7 +198,18 @@ const BRAND = new Set([
   '#fff6d6',
   // Errors only (brand §2.6), light and dark.
   '#b3261e',
-  '#f2b8b5'
+  '#f2b8b5',
+  // The app pages revamp kit v1.1 (docs/design/revamp/README.md §2, owner 2026-12-29).
+  '#0a5866',
+  '#0d5b6b',
+  '#0f3e44',
+  '#13697a',
+  '#1d7887',
+  '#2a8296',
+  '#9cc7cc',
+  '#d7eef0',
+  '#e6f1f2',
+  '#eef5f6'
 ]);
 describe('brand colours', () => {
   it("uses only the corporate identity's colours", () => {

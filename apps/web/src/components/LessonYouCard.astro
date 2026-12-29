@@ -14,17 +14,32 @@ interface Props {
   title?: string;
   titleLang?: string | undefined;
   partItems?: readonly string[] | undefined;
+  /** Draw the art from the page's sprite (far down the list). */
+  artUse?: boolean;
   /** What For You's filters read (LW-12). */
   facts: YouFacts;
 }
 
 const { data } = Astro.props.lesson;
-const { title = data.title, titleLang, partItems, facts } = Astro.props;
+const { artUse = false, title = data.title, titleLang, partItems, facts } = Astro.props;
+// For You's "what you need" line: the kit a learner needs and the cost (LW-6), never a grade.
+const needs =
+  data.hardware === 'microbit-motor'
+    ? m.lessons_you_needs_motor()
+    : data.hardware === 'microbit'
+      ? m.lessons_you_needs_microbit()
+      : m.lessons_you_needs_none();
+const cost =
+  data.cost_estimate_zar > 0
+    ? m.lessons_you_cost({ cost: String(data.cost_estimate_zar) })
+    : m.lessons_you_free();
 ---
 
 <BuildTicket
   {...lessonTicket(data, partItems)}
+  need={`${needs} · ${cost}`}
   class="lesson-ticket"
+  artUse={artUse}
   title={title}
   titleLang={titleLang}
   heading={3}

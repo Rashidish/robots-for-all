@@ -266,7 +266,12 @@
 
 .rfa-stairs-title {
   margin: 6px 0 16px;
-  font: 800 22px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font:
+    800 22px/1.2 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   color: var(--rfa-ink);
 }
 

@@ -28,8 +28,10 @@ export function parseArt(svg: string): LineArtSvg {
     .replace(/^[\s\S]*?<svg[^>]*>/, '')
     .replace(/<\/svg>\s*$/, '')
     .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(path|circle|ellipse|rect)\b([^>]*?)(\/?)>/g, (all, tag: string, attrs: string, end: string) =>
-      /stroke-dasharray/.test(attrs) ? all : `<${tag}${attrs} pathLength="1"${end}>`
+    .replace(
+      /<(path|circle|ellipse|rect)\b([^>]*?)(\/?)>/g,
+      (all, tag: string, attrs: string, end: string) =>
+        /stroke-dasharray/.test(attrs) ? all : `<${tag}${attrs} pathLength="1"${end}>`
     );
   return { viewBox, inner };
 }

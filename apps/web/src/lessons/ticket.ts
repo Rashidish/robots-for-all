@@ -27,9 +27,12 @@ export function ticketJourney(journey: string | null | undefined, levelName: str
   return journey?.trim() || levelName.toLocaleUpperCase('en');
 }
 
-/** The "what you need" line: the lesson's first three parts, as a sentence. */
+/** The "what you need" line: the lesson's first two parts, without their notes in brackets. */
 export function needLine(items: readonly string[], lang = 'en'): string {
-  const first = items.slice(0, 3).map((s) => s.trim()).filter(Boolean);
+  const first = items
+    .slice(0, 2)
+    .map((s) => s.replace(/\s*\([^)]*\)/g, '').trim())
+    .filter(Boolean);
   if (first.length === 0) return '';
   // South African English has no comma before "and" (en-GB style).
   const locale = lang === 'en' ? 'en-GB' : lang;

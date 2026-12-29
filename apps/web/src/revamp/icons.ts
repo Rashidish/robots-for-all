@@ -19,10 +19,21 @@ export const REVAMP_ICONS = {
     inner:
       '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
   },
-  play: { mode: 'fill', inner: '<path d="M7 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 7 5.5z"/>' },
-  search: { mode: 'stroke', width: 2, inner: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>' },
+  play: {
+    mode: 'fill',
+    inner: '<path d="M7 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 7 5.5z"/>'
+  },
+  search: {
+    mode: 'stroke',
+    width: 2,
+    inner: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'
+  },
   // The four explainers (stroke-width 1.8).
-  phone: { mode: 'stroke', width: 1.8, inner: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>' },
+  phone: {
+    mode: 'stroke',
+    width: 1.8,
+    inner: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'
+  },
   offline: {
     mode: 'stroke',
     width: 1.8,
@@ -36,7 +47,11 @@ export const REVAMP_ICONS = {
     inner: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M9 12l2 2 4-4"/>'
   },
   // The doors.
-  learner: { mode: 'stroke', width: 1.8, inner: '<circle cx="12" cy="6" r="3"/><path d="M6 21v-5a6 6 0 0 1 12 0v5"/>' },
+  learner: {
+    mode: 'stroke',
+    width: 1.8,
+    inner: '<circle cx="12" cy="6" r="3"/><path d="M6 21v-5a6 6 0 0 1 12 0v5"/>'
+  },
   // The staircase's gold line along the tops of the bars (drawn in with pathLength).
   'stairs-line': {
     mode: 'stroke',

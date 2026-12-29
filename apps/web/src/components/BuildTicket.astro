@@ -19,6 +19,8 @@ interface Props {
   /** The LEVEL / TIME row. */
   facts?: { label: string; value: string }[];
   art?: LineArtName | undefined;
+  /** Draw the art from the page's LineArtSprite (tickets far down a long list). */
+  artUse?: boolean | undefined;
   /** The title under the tear line. */
   title?: string | undefined;
   titleLang?: string | undefined;
@@ -40,6 +42,7 @@ const {
   journey,
   facts = [],
   art,
+  artUse = false,
   title,
   titleLang,
   heading,
@@ -71,7 +74,7 @@ const hasBody = Boolean(title || need || steps.length || draft || Astro.slots.ha
         ))}
       </dl>
     )}
-    {art && <LineArt name={art} inView class="rfa-ticket__art" />}
+    {art && <LineArt name={art} inView={!artUse} use={artUse} class="rfa-ticket__art" />}
   </div>
   {hasBody && (
     <>
@@ -85,9 +88,9 @@ const hasBody = Boolean(title || need || steps.length || draft || Astro.slots.ha
           )}
           {need && <div class="rfa-ticket__need">{need}</div>}
           {steps.length > 0 && (
-            <div class="rfa-ticket__steps" role="list" aria-label={stepsLabel}>
+            <div class="rfa-ticket__steps" aria-label={stepsLabel} role="group">
               {steps.map((s) => (
-                <span role="listitem">{s}</span>
+                <span>{s}</span>
               ))}
             </div>
           )}

@@ -88,17 +88,24 @@ describe('lesson tickets (app pages revamp v1.1)', () => {
     expect(ticketJourney('  ', 'Maker')).toBe('MAKER');
   });
 
-  it('prefers the lesson\'s own art, then works one out', async () => {
+  it("prefers the lesson's own art, then works one out", async () => {
     const { ticketArt } = await import('./ticket');
-    const base = { id: 'p1-x-01', phase: 1, mechanism: 'lever', machines: [], world: null, hardware: 'none' };
+    const base = {
+      id: 'p1-x-01',
+      phase: 1,
+      mechanism: 'lever',
+      machines: [],
+      world: null,
+      hardware: 'none'
+    };
     expect(ticketArt({ ...base, art: 'gears' })).toBe('gears');
     expect(ticketArt(base)).toBe('mpho');
     expect(ticketArt({ ...base, world: 'line' })).toBe('follower');
   });
 
-  it('says what you need from the first three parts', async () => {
+  it('says what you need from the first two parts, without their notes', async () => {
     const { needLine } = await import('./ticket');
-    expect(needLine(['cardboard A4', 'straw', 'glue', 'tape'])).toBe('Cardboard A4, straw and glue');
+    expect(needLine(['small box (tea box)', 'straw', 'glue'])).toBe('Small box and straw');
     expect(needLine(['a cardboard box'])).toBe('A cardboard box');
     expect(needLine([])).toBe('');
   });

@@ -393,7 +393,7 @@ test.describe('a second language (more content spec §2.5)', () => {
     );
     // The interface is in isiZulu (any missing word would fall back to English).
     await expect(page.locator('h1')).toHaveText('Izifundo');
-    const card = page.locator('article.lesson-ticket a').first();
+    const card = page.locator('a.lesson-ticket').first();
     await expect(card).toHaveAttribute('href', /^\/zu\/lessons\//);
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
       'href',

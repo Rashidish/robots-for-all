@@ -282,7 +282,10 @@ import VideoGuide from '../../components/VideoGuide.astro';
   {/* The compact ticket header (all pages revamp APR-14); Junior lessons keep their frame. */}
   {data.phase !== 0 ? (
     <BuildTicket
-      {...lessonTicket(data, local.data.parts.map((p) => p.item))}
+      {...lessonTicket(
+        data,
+        local.data.parts.map((p) => p.item)
+      )}
       class="lesson-head"
       draft={undefined}
       testid="lesson-ticket"

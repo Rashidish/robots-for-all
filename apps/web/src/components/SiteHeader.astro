@@ -134,7 +134,8 @@ const places = stage
     height: 28px;
   }
 
-  .rfa-topbar__signin {
+  .rfa-topbar .rfa-topbar__signin {
+    min-height: 0;
     height: 40px;
     padding: 0 16px;
     border-radius: 10px;
@@ -148,7 +149,7 @@ const places = stage
     text-decoration: none;
   }
 
-  .rfa-topbar__signin[hidden] {
+  .rfa-topbar .rfa-topbar__signin[hidden] {
     display: none;
   }
 
@@ -247,7 +248,7 @@ const places = stage
     position: absolute;
     left: 0;
     right: 3.5rem;
-    bottom: var(--space-3);
+    bottom: 15.6px; /* the kit's title top 70 px in the 112 px header (A1) */
     margin: 0;
     line-height: 1.2;
     transition: transform 0.2s ease;

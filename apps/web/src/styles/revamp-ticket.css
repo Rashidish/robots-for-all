@@ -27,7 +27,8 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: var(--rfa-gold);
+  /* The site's light gold for small text on petrol: the kit's gold is 4.06 : 1 here, under AA. */
+  color: var(--color-on-ticket-label);
   text-transform: uppercase;
 }
 
@@ -51,7 +52,8 @@
 .rfa-ticket__facts dt {
   font-size: 9px;
   letter-spacing: 0.14em;
-  color: var(--rfa-label-on-deep);
+  /* The kit's body text on petrol: its #9CC7CC label colour is 3.69 : 1 here, under AA. */
+  color: var(--rfa-text-on-deep);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -151,4 +153,9 @@ a.rfa-ticket:focus-visible {
   .rfa-ticket__facts dd {
     color: inherit;
   }
+}
+
+/* Filters hide tickets with the hidden attribute. */
+.rfa-ticket[hidden] {
+  display: none;
 }
