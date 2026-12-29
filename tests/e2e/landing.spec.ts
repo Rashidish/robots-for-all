@@ -38,6 +38,19 @@ for (const width of [360, 1280]) {
       'href',
       '/code/'
     );
+    // Two tools across on a phone, and the Junior door under them (owner, 2026-12-29).
+    if (width === 360) {
+      const cards = tools.locator('.tools li');
+      const [one, two, three] = await Promise.all(
+        [0, 1, 2].map(async (i) => (await cards.nth(i).boundingBox())!)
+      );
+      expect(two.y).toBe(one.y);
+      expect(two.x).toBeGreaterThan(one.x + one.width);
+      expect(three.y).toBeGreaterThan(one.y);
+      const toolsBottom = (await tools.boundingBox())!;
+      const door = (await page.getByTestId('junior-door').boundingBox())!;
+      expect(door.y).toBeGreaterThanOrEqual(toolsBottom.y + toolsBottom.height);
+    }
     // The badges are a sample in the hand-off's order (LP-9): five earned, one next, one coming.
     const badges = page.getByRole('list', { name: "An example of a learner's badges" });
     await expect(badges.locator('li')).toHaveCount(7);
@@ -53,6 +66,15 @@ for (const width of [360, 1280]) {
       'Run an event or club',
       'Fund learners and see the impact'
     ]);
+    // Two doors across on a phone, the odd fifth one the full width (owner, 2026-12-29).
+    if (width === 360) {
+      const cards = doors.locator('.doors li');
+      const [one, two, five] = await Promise.all(
+        [0, 1, 4].map(async (i) => (await cards.nth(i).boundingBox())!)
+      );
+      expect(two.y).toBe(one.y);
+      expect(five.width).toBeGreaterThan(one.width * 1.8);
+    }
     await expect(doors.getByRole('link', { name: /I am a foundation/ })).toHaveAttribute(
       'href',
       '/for-foundations/'
