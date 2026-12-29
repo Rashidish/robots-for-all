@@ -44,7 +44,7 @@ export function precacheList(distFiles: readonly string[]): string[] {
         (f.startsWith('_astro/') && !EDITOR_ASSET.test(f) && !NARRATION_AUDIO.test(f)) ||
         f.startsWith('icons/') ||
         f === 'favicon.svg' ||
-        /^video\/home\/[a-z0-9-]+\.jpg$/.test(f) ||
+        /^video\/home\/[a-z0-9-]+\.webp$/.test(f) || // the posters the hero shows
         LANDING_FILES.has(f) ||
         f === 'manifest.webmanifest' ||
         // Answer sheet codes, so learners can record a sheet offline (answer-sheets Part B).

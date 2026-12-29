@@ -1,6 +1,6 @@
 # Home hero loops (landing page LP-c)
 
-Cut from the owner's reel (720 × 440, 30 fps, 65 s) on 2026-12-27: seven silent H.264 loops (`-crf 30`, faststart, no sound track) and one poster each (JPEG). All are within LP-7's budget (each loop ≤ 400 KB, each poster ≤ 40 KB).
+Cut from the owner's reel (720 × 440, 30 fps, 65 s) on 2026-12-27: seven silent H.264 loops (`-crf 30`, faststart, no sound track) and one poster each (JPEG). Each poster also has a WebP copy (quality 70, 2026-12-29), which the home video hero shows first so the page's first screen stays under its lite-mode budget (APR-10). All are within LP-7's budget (each loop ≤ 400 KB, each poster ≤ 40 KB).
 
 | Step | Loop | Poster | From the reel |
 |---|---|---|---|
