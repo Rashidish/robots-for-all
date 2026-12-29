@@ -4,6 +4,7 @@ title: 'Idler gears: same way round'
 phase: 1
 grades: [5, 6, 7]
 mechanism: gear
+art: gears
 history: "Cathedral clocks from the 1300s used trains of iron gears to turn their hands and ring their bells."
 home_question: "Why does adding a third gear in the middle change the direction?"
 machines: [gear-train, bushing]

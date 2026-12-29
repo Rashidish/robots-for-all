@@ -4,6 +4,7 @@ title: Edit a line follower in Python
 phase: 2
 grades: [7, 8, 9]
 mechanism: sensor-control
+art: follower
 history: "Factories used robot carts that followed painted lines on the floor from the 1950s."
 home_question: "What did your robot do when the left sensor saw the line?"
 electronics: [microcontroller, ir-proximity-sensor, dc-motor, motor-driver]

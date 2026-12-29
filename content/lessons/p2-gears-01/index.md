@@ -4,6 +4,7 @@ title: Gears your code turns
 phase: 2
 grades: [7]
 mechanism: gear
+art: gears
 history: "In 1781 James Watt patented the sun and planet gear, which turned a steam engine's rocking beam into turning motion."
 home_question: "How many turns did the gears make when the motor ran for 3 seconds?"
 machines: [gear-train]

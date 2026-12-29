@@ -1,0 +1,32 @@
+---
+// An icon from the revamp kit's markup (revamp/icons.ts), inline in the current text colour and
+// hidden from screen readers. On the brand checks' allow-list (scripts/brand-ci.test.ts).
+import { REVAMP_ICONS, type RevampIconDef, type RevampIconName } from '../revamp/icons';
+
+interface Props {
+  name: RevampIconName;
+  size?: number;
+  /** Width and height when the icon is not square (the staircase line). */
+  width?: number;
+  height?: number;
+  class?: string;
+}
+const { name, size = 24, width, height, class: extra } = Astro.props;
+const icon: RevampIconDef = REVAMP_ICONS[name];
+const stroke = icon.mode === 'stroke';
+---
+
+<svg
+  width={width ?? size}
+  height={height ?? size}
+  viewBox={icon.viewBox ?? '0 0 24 24'}
+  fill={stroke ? 'none' : 'currentColor'}
+  stroke={stroke ? 'currentColor' : undefined}
+  stroke-width={stroke ? icon.width : undefined}
+  stroke-linecap={stroke ? 'round' : undefined}
+  stroke-linejoin={stroke ? 'round' : undefined}
+  class={extra}
+  aria-hidden="true"
+  focusable="false"
+  set:html={icon.inner}
+/>

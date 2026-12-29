@@ -4,6 +4,7 @@ title: Rolling cardboard cart
 phase: 1
 grades: [3, 4]
 mechanism: wheel and axle
+art: car
 history: "The oldest known wooden wheel and axle, found in a marsh in Slovenia, is about 5,000 years old."
 home_question: "Why does a cart roll more easily when the wheels turn freely?"
 machines: [wheel-and-axle, bushing]
