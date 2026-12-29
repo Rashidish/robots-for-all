@@ -273,6 +273,8 @@ export const RPC = new Set([
   // Paths for groups (LW-c3, migration 0313): a group's learning path.
   'set_class_path',
   'set_class_ages',
+  // Term moves (allowances AL-b3, migration 0563): a school class moves to its new grade.
+  'move_class_grade',
   // Foundation page Talk to us (migration 0315): anyone, while its legal switch is on.
   'submit_partner_enquiry',
   // Pilot interest page (PILOT-1, migration 0428): anyone, while its legal switch is on.
