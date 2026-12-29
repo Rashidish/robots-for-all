@@ -62,7 +62,8 @@ test("a lesson: the kit's ticket, then the slim bar with the step and Next (APR-
   await expect(ticket).toBeVisible();
   await expect(ticket.locator('.rfa-ticket__kind')).toHaveText(/^Build ticket · /);
   const height = (await ticket.locator('.rfa-ticket__head').boundingBox())?.height ?? 0;
-  expect(height).toBeLessThan(140);
+  // "About 150 px" (spec §3.4); fonts differ a little from phone to phone.
+  expect(height).toBeLessThanOrEqual(160);
   const next = page.getByTestId('header-next');
   await expect(next).toBeHidden();
   await page.evaluate(() => window.scrollTo(0, 1200));
