@@ -170,8 +170,16 @@
    * the screen or the learner presses Run, so the editor is ready sooner on cheap phones. Once
    * loaded it asks for the program itself ("request_flash"), so nothing is lost by waiting.
    */
-  let wanted = $state(false);
+  // In the editor's robot world panel the simulator itself loads only on the first Run or when
+  // the panel opens (code editor redesign CE-13), so its micro:bit loads straight away then.
+  let wanted = $state(untrack(() => tool));
   const frameSrc = $derived(wanted ? src : undefined);
+  /**
+   * The on-screen micro:bit's page says "ready" once it can take a program. A Run before that (the
+   * first Run loads it) is kept and sent then, with the sound the tap switched on.
+   */
+  let frameReady = false;
+  let queued = false;
   function nearScreen(node: HTMLElement) {
     if (typeof IntersectionObserver === 'undefined') {
       wanted = true;
@@ -307,6 +315,7 @@
       // No sound on this browser, or the simulator page isn't ready yet; it still runs.
     }
     if (fromTap) setTimeout(checkSound, 800);
+    if (!frameReady) queued = true;
     const encoder = new TextEncoder();
     const filesystem = Object.fromEntries(
       Object.entries(current).map(([name, text]) => [name, encoder.encode(text)])
@@ -486,6 +495,19 @@
     switch (data['kind']) {
       case 'ready': {
         sensors = sensorsFrom(data['state']);
+        frameReady = true;
+        if (queued) {
+          queued = false;
+          flash();
+          try {
+            const sim = frame?.contentWindow as unknown as {
+              rfaStartAudio?: (context?: AudioContext) => void;
+            } | null;
+            if (editorAudio) sim?.rfaStartAudio?.(editorAudio);
+          } catch {
+            // No sound on this browser; it still runs.
+          }
+        }
         break;
       }
       case 'request_flash':

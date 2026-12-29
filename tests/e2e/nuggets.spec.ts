@@ -506,6 +506,7 @@ test('a sorting level: the posts are given in the program and sorting them gets 
     page.waitForEvent('download'),
     (await openMore(page)).getByRole('button', { name: 'Download main.py' }).click()
   ]);
+  await page.keyboard.press('Escape');
   const sent = readFileSync(await file.path(), 'utf8');
   expect(sent).toMatch(/^POSTS = \[\d+, \d+, \d+, \d+\]$/m);
   expect(sent.replace(/^POSTS = .*$/m, 'POSTS = []')).toBe(SORT_POSTS);

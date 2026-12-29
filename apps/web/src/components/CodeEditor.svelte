@@ -2709,15 +2709,18 @@
     font-size: 0.875rem;
   }
   /* The workspace fills the rest of the screen; the switch and the buttons float over it. */
+  /* Its own layer: Blockly's scrollbars (z 20) and flyout (25, 30) stay under the floating
+     controls, and the whole workspace stays under the sheets. */
   .main {
     grid-row: 3;
     position: relative;
+    isolation: isolate;
     min-inline-size: 0;
     min-block-size: 0;
   }
   .switch {
     position: absolute;
-    z-index: 4;
+    z-index: 50;
     inset-block-start: 0.5rem;
     inset-inline-end: 0.5rem;
     display: flex;
@@ -2750,7 +2753,7 @@
   }
   .floating {
     position: absolute;
-    z-index: 4;
+    z-index: 50;
     inset-inline: 0.75rem;
     inset-block-end: 0.75rem;
     display: flex;
@@ -2814,13 +2817,13 @@
   }
   .toast {
     position: absolute;
-    z-index: 5;
+    z-index: 51;
     inset-inline: 1rem;
     inset-block-end: 5.5rem;
   }
   .status {
     position: absolute;
-    z-index: 5;
+    z-index: 51;
     inset-inline: 1rem;
     inset-block-end: 5rem;
     margin: 0;
@@ -2879,14 +2882,14 @@
   /* The block drawer's top; Blockly's flyout is its lower part (CE-6). */
   .drawer-dim {
     position: absolute;
-    z-index: 6;
+    z-index: 50;
     inset-inline: 0;
     inset-block-start: 0;
     background: color-mix(in srgb, var(--color-on-soft) 40%, transparent);
   }
   .drawer-head {
     position: absolute;
-    z-index: 6;
+    z-index: 50;
     inset-inline: 0;
     display: flex;
     flex-wrap: wrap;

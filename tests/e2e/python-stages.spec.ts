@@ -6,7 +6,11 @@ import { openMore, openWorld, runProgram } from './fixtures';
 
 // Board care first (board-care BC-3): these lessons open only after Board care.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('rfa-board-care-done', '1'));
+  await page.addInitScript(() => {
+    localStorage.setItem('rfa-board-care-done', '1');
+    // The on-screen micro:bit's first-time tour would cover the editor (as in fixtures.ts).
+    localStorage.setItem('rfa-guide-tour:sim', '1');
+  });
 });
 
 async function openAt(page: Page, stage: number) {
