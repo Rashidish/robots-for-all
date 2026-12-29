@@ -135,7 +135,7 @@ EMAIL-SMTP first (owner, 2026-12-27: platform email), then FR-a, FR-b, FR-d and 
 
 ### Fix first
 - [ ] **APR: all pages revamp** (owner, 2026-12-29 10:19: high priority, finish today; spec `docs/specs/app-pages-revamp.md` v1.0; built by its **own session**, not a lane, so lanes (Lane D included) skip it and avoid restyling pages meanwhile; keep only built features; report each page's first-screen size before and after; preview link after each slice):
-  - [ ] **APR-a: Slice A, the shared frame** (APR-1 to APR-10): floating glass header that shrinks from 112 to 56 px, glass bottom menu, lite mode without blur, no angles anywhere, the build ticket component, the gold line-art set with draw-in, the size check; `docs/brand.md` updated with the owner's words. On drafts by the evening of 2026-12-29.
+  - [x] **APR-a: Slice A, the shared frame** (built 2026-12-29, #970; first screens a little smaller: `/lessons/` 40.7 → 39.9 KB, a lesson 87.6 → 86.8 KB) (APR-1 to APR-10): floating glass header that shrinks from 112 to 56 px, glass bottom menu, lite mode without blur, no angles anywhere, the build ticket component, the gold line-art set with draw-in, the size check; `docs/brand.md` updated with the owner's words. On drafts by the evening of 2026-12-29.
   - [ ] **APR-b: Slice B, Home** (APR-11, APR-12): visitor Home with the video hero, explainers' cross lines, five doors and the animated staircase with Mpho; signed-in Home. On drafts by the evening of 2026-12-29.
   - [ ] **APR-c: Slice C, Lessons** (APR-13, APR-14): lessons as build tickets and the collapsing lesson ticket. On drafts by the evening of 2026-12-29.
   - [ ] **APR-d: Slice D** (APR-15, APR-16, APR-18): Machines and topic pages, Compete, Menu, My page.
