@@ -1,0 +1,374 @@
+/* App pages revamp v1.1, APR-15: Machines and Electronics. The kit has no Machines mock-up, so
+   these parts are the kit's own (docs/design/revamp/code/rfa-revamp.css, as built in Slices A to
+   C): the ticket's deep petrol head, 16 px card corners and the card shadow, the gold line art,
+   the 14 px gap, white cards on the page colour, labels 10 px 700 with 0.16em spacing, titles
+   800 and the big line 300. Only kit tokens; no new colours or shapes. */
+
+/* The list: a two-column grid of topic tiles (deep petrol top with the gold drawing, white
+   bottom with the title and the card line). */
+.rfa-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.rfa-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--rfa-white);
+  box-shadow: var(--rfa-shadow);
+}
+
+.rfa-tile[hidden] {
+  display: none;
+}
+
+.rfa-tile__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88px;
+  background: var(--rfa-deep);
+}
+
+.rfa-tile__art .rfa-art {
+  width: 104px;
+  height: 66px;
+}
+
+.rfa-tile__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px 12px;
+}
+
+.rfa-tile__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--rfa-ink);
+}
+
+.rfa-tile .rfa-tile__title a {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole tile is the title's link (one link, named by the title). */
+.rfa-tile__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+
+.rfa-tile__title a:focus-visible {
+  outline: none;
+}
+
+.rfa-tile__title a:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+.rfa-tile__card {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--rfa-muted);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.rfa-tile__meta {
+  margin: auto 0 0;
+  padding-top: 4px;
+  font-size: 11px;
+  color: var(--rfa-muted);
+}
+
+/* The topic page: the hero card (the ticket's deep petrol head, the title in the journey's
+   300 weight, the gold drawing drawn in). */
+.rfa-hero {
+  overflow: hidden;
+  margin: 0 0 14px;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  background: var(--rfa-deep);
+  box-shadow: var(--rfa-shadow);
+  color: var(--rfa-white);
+}
+
+.rfa-hero__kind {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--color-on-ticket-label);
+  text-transform: uppercase;
+}
+
+.rfa-hero__title {
+  margin: 6px 0 0;
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--rfa-white);
+}
+
+.rfa-hero__card {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--rfa-text-on-deep);
+}
+
+.rfa-hero__facts {
+  display: flex;
+  gap: 22px;
+  margin: 12px 0 0;
+}
+
+.rfa-hero__facts dt {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--rfa-text-on-deep);
+  text-transform: uppercase;
+}
+
+.rfa-hero__facts dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rfa-white);
+}
+
+.rfa-hero__art {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.rfa-hero__art .rfa-art {
+  width: 192px;
+  height: 120px;
+}
+
+/* White cards on the page colour, 16 px corners and the kit's shadow. */
+.rfa-card {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--rfa-white);
+  box-shadow: var(--rfa-shadow);
+  color: var(--rfa-ink);
+}
+
+.rfa-card > :first-child {
+  margin-top: 0;
+}
+
+.rfa-card > :last-child {
+  margin-bottom: 0;
+}
+
+/* Small petrol label over a card's words (the kit's kicker). */
+.rfa-kicker {
+  margin: 0 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--rfa-petrol);
+  text-transform: uppercase;
+}
+
+/* Cheap stand-in beside Real part. */
+.rfa-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 14px;
+}
+
+.rfa-pair .rfa-card {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.rfa-pair ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rfa-pair li + li {
+  margin-top: 6px;
+}
+
+.rfa-pair .rfa-pair__note {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--rfa-muted);
+}
+
+/* The Read to me bar: a white card, the deep Read to me button and the voice label beside it
+   (Voice made with AI on a recording that is). The other controls show while it reads. */
+.rfa-read .read-aloud.read-aloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+}
+
+.rfa-read .read-aloud .ra-controls {
+  order: 1;
+}
+
+.rfa-read .read-aloud .ra-credit {
+  order: 2;
+  margin: 0;
+  font-size: 12px;
+  color: var(--rfa-muted);
+}
+
+.rfa-read .read-aloud .ra-save-row {
+  order: 3;
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.rfa-read .read-aloud .ra-note {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.rfa-read .read-aloud[data-playing='false'] .ra-controls > :not(.ra-play) {
+  display: none;
+}
+
+.rfa-read .read-aloud .ra-play {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--rfa-deep);
+  color: var(--rfa-white);
+  font-weight: 700;
+}
+
+/* Challenges with stars (the kit's star, gold on deep petrol when earned). */
+.rfa-challenges ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rfa-challenges li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--rfa-deep);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rfa-white);
+}
+
+.rfa-stars {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  color: var(--rfa-white-55);
+}
+
+.rfa-stars [data-on] {
+  color: var(--rfa-gold);
+}
+
+/* The Try it ticket's body: the predict question, then the gold Start. */
+.rfa-tryit .rfa-ticket__head {
+  min-height: 0;
+  padding-right: 16px;
+}
+
+.rfa-tryit .rfa-ticket__journey {
+  margin-bottom: 4px;
+}
+
+.rfa-tryit__question {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--rfa-ink);
+}
+
+.rfa-tryit__about {
+  margin: 4px 0 10px;
+  font-size: 12px;
+  color: var(--rfa-muted);
+}
+
+.rfa-tryit .tryit-open {
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--rfa-gold);
+  color: var(--rfa-gold-ink);
+  font-weight: 700;
+}
+
+@media print {
+  .rfa-hero,
+  .rfa-tile__art {
+    background: none;
+    color: inherit;
+  }
+
+  .rfa-hero__title,
+  .rfa-hero__card,
+  .rfa-hero__facts dd {
+    color: inherit;
+  }
+}
+
+.rfa-tryit h2.rfa-ticket__kind {
+  margin: 0;
+  line-height: normal;
+}
+
+.rfa-challenges h2,
+.rfa-stand-ins h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--rfa-ink);
+}
+
+.rfa-stand-ins h2 {
+  margin-top: 4px;
+}

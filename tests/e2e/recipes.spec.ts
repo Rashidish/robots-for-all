@@ -59,21 +59,20 @@ test.describe('Robot recipes', () => {
       page.getByRole('heading', { level: 2, name: 'Shintsha ingxenye eyodwa' })
     ).toBeVisible();
   });
-  test('the grades filter sits under the recipes heading and filters recipes and topics (RP-6)', async ({
+  test('the grades filter sits above the topic tiles and filters recipes and topics (RP-6, APR-15)', async ({
     page
   }) => {
     for (const path of ['/machines/', '/electronics/']) {
       await page.goto(path);
       const recipes = page.getByRole('region', { name: "Robots and how they're made" });
-      const grade = recipes.getByLabel('Grade');
+      const grade = page.getByLabel('Grade');
       await expect(grade).toBeVisible();
-      // Directly under the heading and its line, before the first recipe.
-      const intro = await recipes
-        .getByText('Each robot is a recipe: a few parts working together.')
-        .boundingBox();
+      // The revamp (APR-15) puts the tiles first: the filter is above the first tile, and the
+      // recipes come after the tiles.
       const filter = await grade.boundingBox();
+      const tile = await page.locator('[data-machine]').first().boundingBox();
       const first = await recipes.getByRole('listitem').first().boundingBox();
-      expect((intro?.y ?? 0) < (filter?.y ?? 0) && (filter?.y ?? 0) < (first?.y ?? 0)).toBe(true);
+      expect((filter?.y ?? 0) < (tile?.y ?? 0) && (tile?.y ?? 0) < (first?.y ?? 0)).toBe(true);
       // A grade the page offers: recipes (and topics) for other grades hide.
       const value = await grade.locator('option').nth(1).getAttribute('value');
       await grade.selectOption(value ?? '');

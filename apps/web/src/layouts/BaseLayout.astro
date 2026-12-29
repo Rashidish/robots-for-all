@@ -51,6 +51,8 @@ interface Props {
   heading?: string;
   /** A lesson page (APR-14): the slim header keeps the step read and a gold Next. */
   lessonBar?: boolean;
+  /** Save for offline in the header (APR-15: Machines and Electronics topics). */
+  offline?: boolean;
 }
 
 const {
@@ -67,7 +69,8 @@ const {
   label,
   hero = false,
   heading,
-  lessonBar = false
+  lessonBar = false,
+  offline = false
 } = Astro.props;
 const chrome = !bare && !junior && !tool;
 
@@ -144,6 +147,7 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
         label={headerLabel}
         title={headerTitle}
         lessonBar={lessonBar}
+        offline={offline}
         float={hero}
       />
     )}

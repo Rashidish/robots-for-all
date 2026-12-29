@@ -7,14 +7,33 @@
 import { type Challenge, KIND_DEFS, type Machine } from '../../../../packages/sim/src/tryit';
 import { localHref, m } from '../i18n';
 import { toolHelp } from '../guides/page';
-import { machineKey, measureKey, sliderKey } from '../tryit/view';
+import { changeKey, machineKey, measureKey, questionKey, sliderKey } from '../tryit/view';
+import RevampIcon from './RevampIcon.astro';
 
 interface Props {
   machines: readonly Machine[];
   /** The named challenges of these machines' topics (TI-9); each goes with its machine. */
   challenges?: readonly Challenge[];
+  /** A Machines topic page (all pages revamp APR-15): Try it as a ticket, PREDICT → SPIN with the
+      first machine's predict question, then its challenges with the stars kept on this phone. */
+  ticket?: boolean;
 }
-const { machines, challenges = [] } = Astro.props;
+const { machines, challenges = [], ticket = false } = Astro.props;
+const say = (key: string): string => (m as unknown as Record<string, () => string>)[key]?.() ?? '';
+// The predict question the machine asks first (as TryIt.svelte words it).
+const first = machines[0];
+const question = (() => {
+  if (!first) return '';
+  const q = say(questionKey(first.predict));
+  const change = changeKey(first);
+  if (!change || !first.change) return q;
+  const slider = say(sliderKey(first.change.slider))
+    .replace(/ \(.*\)$/, '')
+    .toLowerCase();
+  return say('tryit_q_with_change')
+    .replace('{change}', say(change).replace('{slider}', slider))
+    .replace('{n}', q);
+})();
 // How do I…? on each machine (guides GD-d3): none when the Guides switch is off.
 const tools = toolHelp('tryit');
 // Named for the machine, so it isn't mixed up with another tool's Help on a lesson page.
@@ -63,36 +82,104 @@ const labels = Object.fromEntries(
 ---
 
 <section
-  class="tryit-embed"
+  class:list={['tryit-embed', { 'rfa-ticket rfa-tryit rfa-scope': ticket }]}
   aria-labelledby="tryit-title"
   data-labels={JSON.stringify(labels)}
   data-print={localHref('/machines/print/')}
   data-help={help.howTo.length ? JSON.stringify(help) : undefined}
 >
-  <h2 id="tryit-title">{m.tryit_title()}</h2>
-  <p>{m.tryit_about()}</p>
-  {machines.map((machine) => (
-    <div
-      class="tryit-target"
-      data-machine={JSON.stringify(machine)}
-      data-challenges={JSON.stringify(challenges.filter((c) => c.machine === machine.id))}
-    >
-      <button type="button" class="button tryit-open">
-        {m.tryit_open()}
-        {machines.length > 1 && (
-          <>
-            :{' '}
-            {(m as unknown as Record<string, () => string>)[
-              `tryit_machine_${machine.kind.replace(/-/g, '_')}`
-            ]?.() ?? machine.kind}
-          </>
-        )}
-      </button>
+  {ticket ? (
+    <>
+      <div class="rfa-ticket__head">
+        <h2 class="rfa-ticket__kind" id="tryit-title">
+          {m.tryit_title()}
+        </h2>
+        <div class="rfa-ticket__journey" aria-hidden="true">
+          {m.tryit_ticket_journey()}
+        </div>
+      </div>
+      <div class="rfa-ticket__tear" />
+    </>
+  ) : (
+    <>
+      <h2 id="tryit-title">{m.tryit_title()}</h2>
+      <p>{m.tryit_about()}</p>
+    </>
+  )}
+  <div class:list={{ 'rfa-ticket__body rfa-tryit__body': ticket }}>
+    <div class:list={{ 'rfa-ticket__words': ticket }}>
+      {ticket && question && <p class="rfa-tryit__question">{question}</p>}
+      {ticket && <p class="rfa-tryit__about">{m.tryit_about()}</p>}
+      {machines.map((machine) => (
+        <div
+          class="tryit-target"
+          data-machine={JSON.stringify(machine)}
+          data-challenges={JSON.stringify(challenges.filter((c) => c.machine === machine.id))}
+        >
+          <button type="button" class="button tryit-open">
+            {m.tryit_open()}
+            {machines.length > 1 && (
+              <>
+                :{' '}
+                {(m as unknown as Record<string, () => string>)[
+                  `tryit_machine_${machine.kind.replace(/-/g, '_')}`
+                ]?.() ?? machine.kind}
+              </>
+            )}
+          </button>
+        </div>
+      ))}
     </div>
-  ))}
+  </div>
 </section>
 
+{ticket && challenges.length > 0 && (
+  <section
+    class="rfa-card rfa-challenges rfa-scope"
+    aria-labelledby="tryit-challenges-title"
+    data-testid="topic-challenges"
+  >
+    <h2 id="tryit-challenges-title">{m.tryit_challenges()}</h2>
+    <ul>
+      {challenges.map((c) => (
+        <li data-stars-for={c.id}>
+          <span>{say(`tryit_ch_${c.id.replace(/-/g, '_')}_name`) || c.id}</span>
+          <span class="rfa-stars" data-stars-words={m.tryit_stars({ n: '{n}' })}>
+            <span class="visually-hidden" data-stars-said>
+              {m.tryit_stars({ n: '0' })}
+            </span>
+            {[1, 2, 3].map((n) => (
+              <span data-star={n}>
+                <RevampIcon name="star" size={18} />
+              </span>
+            ))}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
 <script>
+  import { readStars } from '../tryit/challenge';
+
+  // The stars this phone has earned (TI-12), shown on the Challenges card (APR-15).
+  const kept = (() => {
+    try {
+      return readStars(window.localStorage);
+    } catch {
+      return {};
+    }
+  })();
+  for (const row of document.querySelectorAll<HTMLElement>('[data-stars-for]')) {
+    const n = kept[row.dataset['starsFor'] ?? ''] ?? 0;
+    for (const star of row.querySelectorAll<HTMLElement>('[data-star]'))
+      star.toggleAttribute('data-on', Number(star.dataset['star']) <= n);
+    const said = row.querySelector<HTMLElement>('[data-stars-said]');
+    const words = row.querySelector<HTMLElement>('[data-stars-words]')?.dataset['starsWords'];
+    if (said && words) said.textContent = words.replace('{n}', String(n));
+  }
+
   for (const target of document.querySelectorAll<HTMLElement>('.tryit-target')) {
     target.querySelector('.tryit-open')?.addEventListener('click', () => {
       const section = target.closest<HTMLElement>('.tryit-embed');

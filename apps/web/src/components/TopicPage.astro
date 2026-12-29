@@ -21,6 +21,12 @@ import HistoryFact from './HistoryFact.astro';
 import TryGate from './TryGate.astro';
 import { pastTries } from '../access/tiers';
 import { CARE_TOPIC } from '../topics/care-poster';
+import { isRevampKind, topicArt } from '../topics/tile-art';
+import LineArt from './LineArt.astro';
+import SaveOffline from './SaveOffline.astro';
+import '../styles/tokens-revamp.css';
+import '../styles/revamp-ticket.css';
+import '../styles/revamp-topics.css';
 
 interface Props {
   kind: TopicKind;
@@ -69,9 +75,16 @@ const emoji = familyEmoji(kind, data.family);
 // Cyber topics are in no robot.
 const robots =
   kind === 'cyber' || kind === 'ai' ? [] : recipesUsing(kind, topic.id, await getRecipes());
+// Machines and Electronics (all pages revamp APR-15): the hero card with the kit's gold drawing
+// drawn in, the Read to me bar, How it works in a card, Cheap stand-in beside Real part, and
+// Save for offline in the header. Cyber and AI topics keep their pages.
+const revamp = isRevampKind(kind);
+const art = topicArt(kind, data.family) ?? 'gears';
+const reader = (await Astro.slots.render('reader')).trim();
 ---
 
-<BaseLayout title={data.title}>
+<BaseLayout title={data.title} offline={revamp}>
+  {revamp && <SaveOffline />}
   <p class="back">
     <a href={localHref(route)}>← {libraryWords(kind).back}</a>
   </p>
@@ -98,15 +111,46 @@ const robots =
     </p>
   )}
 
-  <h1 lang={textLang}>{data.title}</h1>
+  {revamp ? (
+    <section class="rfa-hero rfa-scope" aria-labelledby="topic-title" data-testid="topic-hero">
+      <p class="rfa-hero__kind">
+        {kind === 'machines' ? m.nav_machines() : m.nav_electronics()} ·{' '}
+        {familyName(kind, data.family)}
+      </p>
+      <h1 class="rfa-hero__title" id="topic-title" lang={textLang}>
+        {data.title}
+      </h1>
+      <p class="rfa-hero__card" lang={textLang}>
+        {data.card}
+      </p>
+      <dl class="rfa-hero__facts">
+        <div>
+          <dt>{m.topic_hero_grades()}</dt>
+          <dd>{gradeRange(data.grades)}</dd>
+        </div>
+      </dl>
+      <div class="rfa-hero__art">
+        <LineArt name={art} draw />
+      </div>
+    </section>
+  ) : (
+    <>
+      <h1 lang={textLang}>{data.title}</h1>
+      <ul class="facts">
+        <li>
+          {emoji && <span aria-hidden="true">{emoji} </span>}
+          {familyName(kind, data.family)}
+        </li>
+        <li>{m.lesson_grades({ grades: gradeRange(data.grades) })}</li>
+      </ul>
+    </>
+  )}
 
-  <ul class="facts">
-    <li>
-      {emoji && <span aria-hidden="true">{emoji} </span>}
-      {familyName(kind, data.family)}
-    </li>
-    <li>{m.lesson_grades({ grades: gradeRange(data.grades) })}</li>
-  </ul>
+  {revamp && reader && (
+    <div class="rfa-card rfa-read rfa-scope">
+      <Fragment set:html={reader} />
+    </div>
+  )}
 
   {boxFirst && (
     <section
@@ -128,32 +172,36 @@ const robots =
 
   {tryPast && <TryGate past />}
 
-  <figure class="picture" lang={textLang}>
-    <div role="img" aria-label={data.picture_alt}>
-      <Fragment set:html={svg} />
-    </div>
-    {hasCallouts(data.picture_alt) && (
-      <figcaption class="key" aria-hidden="true" data-testid="picture-key">
-        <strong>{m.topic_picture_key()}:</strong>{' '}
-        {pictureKey(data.picture_alt).map((part) =>
-          'text' in part ? (
-            part.text
-          ) : (
-            <>
-              {' '}
-              {part.numbers.map((n) => (
-                <span class="mark">{n}</span>
-              ))}
-            </>
-          )
-        )}
-      </figcaption>
-    )}
-  </figure>
+  {!revamp && (
+    <figure class="picture" lang={textLang}>
+      <div role="img" aria-label={data.picture_alt}>
+        <Fragment set:html={svg} />
+      </div>
+      {hasCallouts(data.picture_alt) && (
+        <figcaption class="key" aria-hidden="true" data-testid="picture-key">
+          <strong>{m.topic_picture_key()}:</strong>{' '}
+          {pictureKey(data.picture_alt).map((part) =>
+            'text' in part ? (
+              part.text
+            ) : (
+              <>
+                {' '}
+                {part.numbers.map((n) => (
+                  <span class="mark">{n}</span>
+                ))}
+              </>
+            )
+          )}
+        </figcaption>
+      )}
+    </figure>
+  )}
 
-  <p class="card-text" lang={textLang}>
-    {data.card}
-  </p>
+  {!revamp && (
+    <p class="card-text" lang={textLang}>
+      {data.card}
+    </p>
+  )}
 
   <HistoryFact fact={data.history} lang={textLang} />
 
@@ -187,7 +235,60 @@ const robots =
     </section>
   )}
 
-  {'stand_ins' in data && (
+  {revamp && (
+    <section class="rfa-card rfa-scope how" aria-label={m.topic_how_label()}>
+      <figure class="picture" lang={textLang}>
+        <div role="img" aria-label={data.picture_alt}>
+          <Fragment set:html={svg} />
+        </div>
+        {hasCallouts(data.picture_alt) && (
+          <figcaption class="key" aria-hidden="true" data-testid="picture-key">
+            <strong>{m.topic_picture_key()}:</strong>{' '}
+            {pictureKey(data.picture_alt).map((part) =>
+              'text' in part ? (
+                part.text
+              ) : (
+                <>
+                  {' '}
+                  {part.numbers.map((n) => (
+                    <span class="mark">{n}</span>
+                  ))}
+                </>
+              )
+            )}
+          </figcaption>
+        )}
+      </figure>
+      <div class="topic-body" lang={textLang}>
+        <Content />
+      </div>
+    </section>
+  )}
+
+  {revamp && 'stand_ins' in data && (
+    <section class="rfa-stand-ins" aria-labelledby="stand-ins-title">
+      <h2 id="stand-ins-title">{m.machine_stand_ins_title()}</h2>
+      <div class="rfa-pair rfa-scope">
+        <div class="rfa-card">
+          <p class="rfa-kicker">{m.machine_stand_in_kicker()}</p>
+          <ul lang={textLang}>
+            {data.stand_ins.map((s) => (
+              <li>
+                {s.item}
+                {s.note && <span class="rfa-pair__note"> ({s.note})</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="rfa-card">
+          <p class="rfa-kicker">{m.machine_real_part_kicker()}</p>
+          <p lang={textLang}>{data.real_part}</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {!revamp && 'stand_ins' in data && (
     <section class="stand-ins" aria-labelledby="stand-ins-title">
       <h2 id="stand-ins-title">{m.machine_stand_ins_title()}</h2>
       <p>{m.machine_stand_ins_intro()}</p>
@@ -204,11 +305,13 @@ const robots =
   )}
 
   {/* Read to me (cyber CY-6; Machines and Electronics, voice VO-d3), passed in by each page. */}
-  <slot name="reader" />
+  {!revamp && <Fragment set:html={reader} />}
 
-  <div class="topic-body" lang={textLang}>
-    <Content />
-  </div>
+  {!revamp && (
+    <div class="topic-body" lang={textLang}>
+      <Content />
+    </div>
+  )}
 
   {electronics && electronics.boards.length > 0 && (
     <section class="boards" aria-labelledby="boards-title">
