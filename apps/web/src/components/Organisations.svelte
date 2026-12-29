@@ -34,7 +34,7 @@
   import PayAccount from './PayAccount.svelte';
   import { registerOpen, setRegister, tickText } from '../partners/register';
   import { badgeSwitchOn } from '../account/badge-switches';
-  import { nuggetsBuilderShown, nuggetsShown } from '../site';
+  import { nuggetsBuilderShown, nuggetsShown, nuggetsWallShown } from '../site';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -76,6 +76,7 @@
   const collectOn = badgeSwitchOn('collect');
   // Where my class is stuck (nuggets NG-d2) while Nuggets are on the site.
   const nuggetsOn = nuggetsShown();
+  const wallOn = nuggetsWallShown();
   // The Nugget builder (NG-h1): for schools', clubs' and foundations' classes, not family groups.
   const builderOn = nuggetsBuilderShown();
   // Teachers creating learner accounts is a sub-switch of accounts (MOD-g4ag, site switch
@@ -739,7 +740,7 @@
             <StorySets {client} {labels} classId={c.id} />
             <ClassChallenges {client} {labels} classId={c.id} />
             {#if nuggetsOn}<ClassNuggets {client} {labels} classId={c.id} />{/if}
-            {#if nuggetsOn && org.kind !== 'family'}
+            {#if wallOn && org.kind !== 'family'}
               <ClassNuggetBoard {client} {labels} classId={c.id} />
             {/if}
             {#if builderOn && org.kind !== 'family'}

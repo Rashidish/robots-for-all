@@ -8,7 +8,7 @@
   import ParentBadgeWall from './ParentBadgeWall.svelte';
   import ChildWall from './ChildWall.svelte';
   import { readWallName } from '../nuggets/wall';
-  import { nuggetsShown } from '../site';
+  import { nuggetsWallShown } from '../site';
   import { certBand, certTitle } from '../competitions/awards';
   import type { AccountClient } from '../account/client';
   import ModuleNotice from './ModuleNotice.svelte';
@@ -41,7 +41,7 @@
   let { client, labels, helper = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   // NG-e2b: the Nugget wall of fame control, with the Nuggets pages.
-  const nuggetsOn = nuggetsShown();
+  const wallOn = nuggetsWallShown();
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
 
   let children = $state<Child[]>([]);
@@ -868,7 +868,7 @@
             {t('children_board_hide')}
           </label>
         </details>
-        {#if nuggetsOn}
+        {#if wallOn}
           <ChildWall
             {client}
             {labels}

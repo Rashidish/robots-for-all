@@ -6,9 +6,9 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '../../../styles/components.css';
 import { m } from '../../../i18n';
-import { nuggetsShown } from '../../../site';
+import { nuggetsWallShown } from '../../../site';
 
-const open = nuggetsShown();
+const open = nuggetsWallShown();
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => key.startsWith('nuggets_wall_'))
