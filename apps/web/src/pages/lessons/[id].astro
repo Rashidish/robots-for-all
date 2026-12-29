@@ -273,7 +273,7 @@ import VideoGuide from '../../components/VideoGuide.astro';
     </p>
   )}
 
-  <h1 lang={textLang} data-last-lesson={lesson.id}>
+  <h1 class="lesson-title" lang={textLang} data-last-lesson={lesson.id}>
     {data.title}
   </h1>
 
@@ -641,6 +641,13 @@ import VideoGuide from '../../components/VideoGuide.astro';
 </script>
 
 <style>
+  /* The lesson's own title stays on the page (APR-14): ink, not a banner. */
+  .lesson-title {
+    margin: 0 0 var(--space-3);
+    font-size: 1.75rem;
+    font-weight: 600;
+  }
+
   /* Each sheet link and its download link are full touch targets, even when a long
      (translated) title wraps onto two lines (WCAG 2.2 target size). */
   .templates a {

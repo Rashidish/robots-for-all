@@ -1,13 +1,17 @@
 ---
-// The landing page (landing redesign v0.1, LP-1, LP-2, LP-9, LP-12; hand-off
-// docs/design/landing-page.md §3), phone first, the hero split in two from 60rem. It shows on the
-// drafts preview until go-live (LP-g). Every door and card follows today's switches: a feature
-// that is off shows no card. The hero card is its own component (HeroCard, LP-b).
-// The badges are a sample (LP-9): the same states for everyone, never the visitor's own.
+// The home page for visitors (all pages revamp APR-11, §4), in place of the landing page's layout
+// but with its content and assets (landing redesign LP-1, LP-9, LP-12): the video hero under the
+// floating header, the flat petrol hero block, the four explainers divided by hairlines, the
+// tools and badges, five "Who are you?" cards, the animated staircase and the dark close. A
+// learner signed in on this phone gets their own Home instead (HomeMe, APR-12). It shows on the
+// drafts preview until go-live (LP-g stays paused). Every door and card follows today's switches:
+// a feature that is off shows no card. The badges are a sample (LP-9), never the visitor's own.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/components.css';
 import '../styles/tokens-stage.css';
-import HeroCard from './HeroCard.astro';
+import HomeMe from './HomeMe.astro';
+import HomeStairs from './HomeStairs.astro';
+import HomeVideo from './HomeVideo.astro';
 import JuniorDoor from './JuniorDoor.astro';
 import Icon from './Icon.astro';
 import type { IconName } from '../brand-icons';
@@ -91,6 +95,7 @@ const stateWord: Record<LandingBadgeState, string> = {
 };
 
 const teacherHref = moduleShown('teacher_courses') ? '/courses/' : '/lessons/';
+// Five doors, all the same card (APR-11): Organiser only while competitions are on.
 const doors: {
   kind: string;
   icon: IconName;
@@ -126,24 +131,45 @@ const doors: {
     text: m.landing_door_teacher_text(),
     button: m.landing_door_teacher_button(),
     href: teacherHref
+  },
+  ...(competitionsShown()
+    ? [
+        {
+          kind: 'organiser',
+          icon: 'organiser' as const,
+          who: m.home_door_organiser_who(),
+          title: m.home_door_organiser_title(),
+          text: m.home_door_organiser_text(),
+          button: m.home_door_organiser_button(),
+          href: '/competitions/'
+        }
+      ]
+    : []),
+  {
+    kind: 'foundation',
+    icon: 'foundation',
+    who: m.home_door_foundation_who(),
+    title: m.home_door_foundation_title(),
+    text: m.home_door_foundation_text(),
+    button: m.home_door_foundation_button(),
+    href: '/for-foundations/'
   }
 ];
 
-const levels = [
-  [m.level_explorer_name(), m.landing_level_explorer_line()],
-  [m.level_builder_name(), m.landing_level_builder_line()],
-  [m.level_maker_name(), m.landing_level_maker_line()],
-  [m.level_innovator_name(), m.landing_level_innovator_line()],
-  [m.level_entrepreneur_name(), m.landing_level_entrepreneur_line()]
-];
-const start = localHref('/lessons/');
+const lessons = localHref('/lessons/');
+// Start free: registering is free (CLAUDE.md §2.6); before accounts are on, the lessons.
+const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account/' : '/lessons/');
 ---
 
-<BaseLayout signIn stage>
+<BaseLayout signIn hero>
   <div class="landing">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-row">
-        <div class="hero-words">
+    <HomeMe />
+
+    <div data-home-visitor>
+      <HomeVideo />
+
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap">
           <span class="chip">{m.landing_hero_chip()}</span>
           <h1 id="hero-title">
             {m.landing_hero_title()} <span class="gold">{m.landing_hero_title_gold()}</span>
@@ -151,209 +177,123 @@ const start = localHref('/lessons/');
           <p class="lead">{m.landing_hero_lead()}</p>
           <p class="actions">
             <a class="go" href={start}>
-              {m.landing_hero_start()}
+              {m.landing_hero_start()} <span aria-hidden="true">→</span>
             </a>
-            <a class="outline" href="#how">
-              {m.landing_hero_how()}
+            <a class="outline" href={lessons}>
+              {m.home_hero_lessons()}
             </a>
           </p>
         </div>
-        <HeroCard badges={badges} />
-      </div>
-    </section>
-
-    {/* The picture door to Junior (JT-13), for a child who can't read. */}
-    <div class="wrap">
-      <JuniorDoor />
-    </div>
-
-    <section class="band" aria-label={m.landing_band_label()}>
-      <ul class="wrap band-list">
-        {band.map((b) => (
-          <li>
-            <Icon name={b.icon} size={28} />
-            <b>{b.title}</b>
-            <span>{b.text}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="wrap block" aria-labelledby="tools-title">
-      <p class="kicker">{m.landing_tools_kicker()}</p>
-      <h2 id="tools-title">{m.landing_tools_title()}</h2>
-      <ul class="tools">
-        {tools.map((t) => (
-          <li>
-            <a href={localHref(t.href)}>
-              <Icon name={t.icon} size={28} />
-              <b>{t.title}</b>
-              <span>{t.text}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p>
-        <a class="more" href={localHref('/what-we-offer/')}>
-          {m.landing_tools_more()} →
-        </a>
-      </p>
-    </section>
-
-    <section class="wrap block" aria-labelledby="badges-title">
-      <h2 id="badges-title">
-        {m.landing_badges_title()} <span class="accent">{m.landing_badges_title_accent()}</span>
-      </h2>
-      <p>{m.landing_badges_text()}</p>
-      <ul class="badges" aria-label={m.landing_badges_sample()}>
-        {badges.map((b) => (
-          <li class={b.state}>
-            <span class="ring">
-              <img src={`/badges/${b.id}.svg`} alt="" width="108" height="108" loading="lazy" />
-            </span>
-            <b>{b.name}</b>
-            <span class="pill">{stateWord[b.state]}</span>
-            <span class="line">{b.line}</span>
-          </li>
-        ))}
-      </ul>
-      {featuredMakers && (
-        <div class="featured">
-          <img src="/badges/featured-maker.svg" alt="" width="64" height="64" loading="lazy" />
-          <p>
-            <b>
-              {m.landing_featured_title()}{' '}
-              <span class="accent">{m.landing_featured_title_accent()}</span>
-            </b>
-            <span>{m.landing_featured_text()}</span>
-          </p>
-        </div>
-      )}
-    </section>
-
-    <section class="wrap block" aria-labelledby="doors-title">
-      <p class="kicker">{m.landing_doors_kicker()}</p>
-      <h2 id="doors-title">{m.landing_doors_title()}</h2>
-      <ul class="doors">
-        {doors.map((d) => (
-          <li class={d.kind}>
-            <span class="who">
-              <Icon name={d.icon} />
-              {d.who}
-            </span>
-            <h3>{d.title}</h3>
-            <p>{d.text}</p>
-            <a href={localHref(d.href)}>{d.button}</a>
-          </li>
-        ))}
-      </ul>
-      <p class="also">
-        {competitionsShown() && (
-          <span>
-            {m.landing_doors_event()}{' '}
-            <a href={localHref('/competitions/')}>{m.landing_doors_organisers()}</a>
-          </span>
-        )}
-        <span>
-          {m.landing_doors_funding()}{' '}
-          <a href={localHref('/for-foundations/')}>{m.landing_doors_foundations()}</a>
-        </span>
-      </p>
-    </section>
-
-    <div class="wrap duo">
-      <section class="schools" aria-labelledby="schools-title">
-        <h2 id="schools-title">{m.landing_duo_schools_title()}</h2>
-        <p>{m.landing_duo_schools_text()}</p>
-        <a href={localHref(teacherHref)}>{m.landing_door_teacher_button()}</a>
       </section>
-      <section class="families" aria-labelledby="families-title">
-        <h2 id="families-title">{m.landing_duo_families_title()}</h2>
-        <p>{m.landing_duo_families_text()}</p>
-        <a href={localHref('/help-at-home/')}>{m.landing_door_parent_button()}</a>
-      </section>
-    </div>
 
-    <section class="stairs-block" aria-labelledby="stairs-title">
-      <div class="wrap">
-        <p class="kicker">{m.landing_stairs_kicker()}</p>
-        <h2 id="stairs-title">{m.landing_stairs_title()}</h2>
-        <p>{m.landing_stairs_text()}</p>
-        <div class="stairs" aria-hidden="true">
-          {levels.map((_, i) => (
-            <span class={`step s${String(i + 1)}`}>{i + 1}</span>
-          ))}
-        </div>
-        <ol class="levels">
-          {levels.map(([name, line]) => (
+      <section class="band" aria-label={m.landing_band_label()}>
+        <ul class="wrap band-list">
+          {band.map((b) => (
             <li>
-              <b>{name}</b>
-              <span>{line}</span>
+              <span class="band-tile">
+                <Icon name={b.icon} size={20} />
+              </span>
+              <span class="band-words">
+                <b>{b.title}</b>
+                <span>{b.text}</span>
+              </span>
             </li>
           ))}
-        </ol>
-      </div>
-    </section>
+        </ul>
+      </section>
 
-    <section class="close" aria-labelledby="close-title">
-      <div class="wrap">
-        <h2 id="close-title">{m.landing_close_title()}</h2>
-        <p>{m.landing_close_text()}</p>
-        <a class="go" href={start}>
-          {m.landing_hero_start()}
-        </a>
+      {/* The picture door to Junior (JT-13), for a child who can't read: right after the
+          explainers, as in the owner's mock-up (2026-12-29). */}
+      <div class="wrap door-wrap">
+        <JuniorDoor />
       </div>
-    </section>
+
+      <section class="wrap block" aria-labelledby="tools-title">
+        <p class="kicker">{m.landing_tools_kicker()}</p>
+        <h2 id="tools-title">{m.landing_tools_title()}</h2>
+        <ul class="tools">
+          {tools.map((t) => (
+            <li>
+              <a href={localHref(t.href)}>
+                <Icon name={t.icon} size={28} />
+                <b>{t.title}</b>
+                <span>{t.text}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <a class="more" href={localHref('/what-we-offer/')}>
+            {m.landing_tools_more()} →
+          </a>
+        </p>
+      </section>
+
+      <section class="wrap block" aria-labelledby="badges-title">
+        <h2 id="badges-title">
+          {m.landing_badges_title()} <span class="accent">{m.landing_badges_title_accent()}</span>
+        </h2>
+        <p>{m.landing_badges_text()}</p>
+        <ul class="badges" aria-label={m.landing_badges_sample()}>
+          {badges.map((b) => (
+            <li class={b.state}>
+              <span class="ring">
+                <img src={`/badges/${b.id}.svg`} alt="" width="108" height="108" loading="lazy" />
+              </span>
+              <b>{b.name}</b>
+              <span class="pill">{stateWord[b.state]}</span>
+              <span class="line">{b.line}</span>
+            </li>
+          ))}
+        </ul>
+        {featuredMakers && (
+          <div class="featured">
+            <img src="/badges/featured-maker.svg" alt="" width="64" height="64" loading="lazy" />
+            <p>
+              <b>
+                {m.landing_featured_title()}{' '}
+                <span class="accent">{m.landing_featured_title_accent()}</span>
+              </b>
+              <span>{m.landing_featured_text()}</span>
+            </p>
+          </div>
+        )}
+      </section>
+
+      <section class="wrap block" aria-labelledby="doors-title">
+        <p class="kicker">{m.landing_doors_kicker()}</p>
+        <h2 id="doors-title">{m.landing_doors_title()}</h2>
+        <ul class="doors">
+          {doors.map((d) => (
+            <li class={d.kind}>
+              <span class="door-icon" aria-hidden="true">
+                <Icon name={d.icon} size={24} />
+              </span>
+              <span class="who">{d.who}</span>
+              <h3>{d.title}</h3>
+              <p>{d.text}</p>
+              <a href={localHref(d.href)}>{d.button} →</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <HomeStairs />
+
+      <section class="close" aria-labelledby="close-title">
+        <div class="wrap">
+          <h2 id="close-title">{m.landing_close_title()}</h2>
+          <p>{m.landing_close_text()}</p>
+          <a class="go" href={start}>
+            {m.landing_hero_start()}
+          </a>
+        </div>
+      </section>
+    </div>
   </div>
 </BaseLayout>
 
 <style>
-  /* The stage header (LP-2): stage-top, white and gold text only. Here, not in SiteHeader, so no
-     other page carries it (the Junior pages' size budget). */
-  :global(header.site-header.stage) {
-    gap: var(--space-4);
-    border-bottom-color: var(--color-stage-top);
-    background: var(--color-stage-top);
-  }
-
-  :global(.site-header.stage .sign-in) {
-    color: var(--color-on-stage-gold);
-  }
-
-  :global(.site-header .places) {
-    display: none;
-    margin-inline-start: auto;
-  }
-
-  :global(.site-header .places ul) {
-    display: flex;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  :global(.site-header .places a) {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding-inline: var(--space-2);
-    color: var(--color-on-stage-muted);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  :global(.site-header .places a:hover) {
-    color: var(--color-on-stage);
-    text-decoration: underline;
-  }
-
-  @media (min-width: 60rem) {
-    :global(.site-header .places) {
-      display: block;
-    }
-  }
-
   .wrap {
     max-width: 70rem;
     margin-inline: auto;
@@ -364,8 +304,7 @@ const start = localHref('/lessons/');
     padding-block: var(--space-8) 0;
   }
 
-  .block > h2,
-  .stairs-block h2 {
+  .block > h2 {
     margin-top: 0;
   }
 
@@ -385,7 +324,7 @@ const start = localHref('/lessons/');
     list-style: none;
   }
 
-  /* Buttons: gold with gold ink, and outline on the stage; 44 px and up (LP-2). */
+  /* Buttons (APR-4, APR-5): gold for the one main action, an outline beside it; 44 px and up. */
   .go,
   .outline {
     display: inline-flex;
@@ -393,7 +332,7 @@ const start = localHref('/lessons/');
     justify-content: center;
     min-height: var(--tap);
     padding: var(--space-2) var(--space-5);
-    border-radius: var(--radius);
+    border-radius: var(--radius-button);
     font-weight: 700;
     text-decoration: none;
   }
@@ -404,47 +343,46 @@ const start = localHref('/lessons/');
   }
 
   .outline {
-    border: 2px solid var(--color-stage-edge);
-    color: var(--color-on-stage);
+    border: 2px solid var(--color-on-glass);
+    color: var(--color-on-glass);
   }
 
-  /* The hero stage (LP-2): flat, white and gold text. */
+  /* The flat petrol hero block (APR-11 §2) in the owner's mock-up's type scale (2026-12-29):
+     a 30 px headline, 15 px text, the brighter deep petrol. */
   .hero {
-    padding-block: var(--space-6) var(--space-8);
-    background: var(--color-stage);
-    color: var(--color-on-stage);
-  }
-
-  .hero-row {
-    display: grid;
-    gap: var(--space-6);
+    padding-block: var(--space-5) var(--space-6);
+    background: var(--color-ticket);
+    color: var(--color-on-glass);
+    font-size: 0.9375rem; /* 15 px */
+    line-height: 1.55;
   }
 
   .chip {
     display: inline-block;
-    padding: var(--space-1) var(--space-3);
+    padding: 0.125rem var(--space-3);
     border-radius: 999px;
     background: var(--color-gold);
     color: var(--color-on-gold);
-    font-size: var(--text-sm);
+    font-size: 0.8125rem; /* 13 px */
     font-weight: 700;
   }
 
   .hero h1 {
-    margin: var(--space-4) 0 var(--space-3);
-    color: var(--color-on-stage);
-    font-size: 2.25rem;
-    line-height: 1.12;
+    margin: var(--space-3) 0 var(--space-2);
+    color: var(--color-on-glass);
+    font-size: 1.875rem; /* 30 px */
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
   }
 
+  /* Big text (30 px bold), so brand gold passes AA on the deep petrol (4.1 : 1, large text). */
   .gold {
-    color: var(--color-on-stage-gold);
+    color: var(--color-gold);
   }
 
   .lead {
     margin: 0;
-    color: var(--color-on-stage-muted);
-    font-size: var(--text-base);
   }
 
   .actions {
@@ -454,30 +392,87 @@ const start = localHref('/lessons/');
     margin: var(--space-5) 0 0;
   }
 
-  /* The petrol band: four points. */
+  .hero .go,
+  .hero .outline {
+    gap: var(--space-2);
+    min-height: 2.875rem;
+    font-size: 0.9375rem;
+  }
+
+  .hero .outline {
+    border-width: 1.5px;
+    border-color: var(--glass-outline);
+  }
+
+  /* The four explainers on deep petrol, 2 × 2, divided by a hairline cross (APR-11 §3): each
+     icon in a small rounded tile on the left, the title and two lines of text on the right. */
   .band {
-    padding-block: var(--space-6);
-    background: var(--color-brand);
-    color: var(--color-on-banner);
+    border-top: 1px solid var(--hairline-on-dark);
+    background: var(--color-glass-2);
+    color: var(--color-on-glass);
   }
 
   .band-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-4);
   }
 
   .band-list li {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-2);
+    align-items: flex-start;
+    min-width: 0;
+    padding: var(--space-4) var(--space-2);
   }
 
-  .band-list span {
-    font-size: var(--text-sm);
+  .band-list li:nth-child(odd) {
+    padding-left: 0;
+    border-right: 1px solid var(--hairline-on-dark);
   }
 
-  /* Real tools: dark cards. */
+  .band-list li:nth-child(even) {
+    padding-left: var(--space-3);
+    padding-right: 0;
+  }
+
+  .band-list li:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--hairline-on-dark);
+  }
+
+  .band-tile {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.625rem;
+    background: var(--glass-tile);
+    color: var(--color-on-glass-label);
+  }
+
+  .band-words {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .band-list b {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .band-words span {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .door-wrap {
+    padding-top: var(--space-5);
+  }
+
+  /* Real tools: cards. */
   .tools {
     display: grid;
     gap: var(--space-3);
@@ -490,14 +485,17 @@ const start = localHref('/lessons/');
     height: 100%;
     min-height: var(--tap);
     padding: var(--space-5);
-    border-radius: var(--radius-card);
-    background: var(--color-stage-top);
-    color: var(--color-on-stage-muted);
+    border-radius: var(--radius-ticket);
+    background: var(--color-ticket);
+    color: var(--color-on-glass);
     text-decoration: none;
   }
 
+  .tools a :global(svg) {
+    color: var(--color-on-glass-label);
+  }
+
   .tools b {
-    color: var(--color-on-stage);
     font-size: var(--text-lg);
   }
 
@@ -515,7 +513,7 @@ const start = localHref('/lessons/');
 
   /* Badges: a sample, three across on a phone and seven on a wide screen (LP-9). */
   .accent {
-    color: var(--color-accent);
+    color: var(--color-link);
   }
 
   .badges {
@@ -578,7 +576,7 @@ const start = localHref('/lessons/');
   }
 
   .next .pill {
-    color: var(--color-accent);
+    color: var(--color-link);
   }
 
   .coming .pill {
@@ -620,7 +618,7 @@ const start = localHref('/lessons/');
     font-size: var(--text-sm);
   }
 
-  /* Who are you? Three doors in flat fills. */
+  /* Who are you? Five doors, the same card each (APR-11 §5): icon circle, label, title, link. */
   .doors {
     display: grid;
     gap: var(--space-3);
@@ -629,183 +627,54 @@ const start = localHref('/lessons/');
   .doors li {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-5);
-    border-radius: var(--radius-card);
-    color: var(--color-on-banner);
+    gap: var(--space-1);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-ticket);
+    background: var(--color-surface);
   }
 
-  .doors .learner {
-    background: var(--color-brand);
-  }
-
-  .doors .parent {
-    background: var(--color-banner-families);
-  }
-
-  .doors .teacher {
-    background: var(--color-banner-clubs);
+  .door-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: var(--space-1);
+    border-radius: 50%;
+    background: var(--color-tint);
+    color: var(--color-on-tint);
   }
 
   .who {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
     font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   .doors h3 {
     margin: 0;
-    color: var(--color-on-banner);
+    font-size: var(--text-lg);
   }
 
   .doors p {
     flex: 1;
     margin: 0;
+    color: var(--color-muted);
   }
 
-  .doors a,
-  .duo a {
+  .doors a {
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
     min-height: var(--tap);
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .also {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
-    margin: var(--space-4) 0 0;
-  }
-
-  .also a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    font-weight: 600;
-  }
-
-  /* For schools and for families. */
-  .duo {
-    display: grid;
-    gap: var(--space-3);
-    padding-block: var(--space-8);
-  }
-
-  .duo section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-5);
-    border-radius: var(--radius-card);
-  }
-
-  .duo h2 {
-    margin: 0;
-  }
-
-  .duo p {
-    flex: 1;
-    margin: 0;
-  }
-
-  .schools {
-    background: var(--color-banner-schools);
-    color: var(--color-on-banner);
-  }
-
-  .schools h2 {
-    color: var(--color-on-banner);
-  }
-
-  .families {
-    background: var(--color-ink);
-    color: var(--color-on-ink);
-  }
-
-  .families h2 {
-    color: var(--color-on-ink);
-  }
-
-  /* Learn your way: the staircase, step heights 50 % + i × 12.5 % (LP-2: white on every step). */
-  .stairs-block {
-    padding-block: var(--space-8);
-    background: var(--color-surface-2);
-  }
-
-  .stairs {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-1);
-    height: 8.75rem;
-    margin-top: var(--space-5);
-  }
-
-  .step {
-    flex: 1;
-    padding: var(--space-2);
-    border-radius: var(--radius) var(--radius) 0 0;
-    color: var(--color-on-stage);
-    font-size: 1.5rem;
     font-weight: 700;
   }
 
-  .s1 {
-    height: 50%;
-    background: var(--color-stair-1);
-  }
-
-  .s2 {
-    height: 62.5%;
-    background: var(--color-stair-2);
-  }
-
-  .s3 {
-    height: 75%;
-    background: var(--color-stair-3);
-  }
-
-  .s4 {
-    height: 87.5%;
-    background: var(--color-stair-4);
-  }
-
-  .s5 {
-    height: 100%;
-    background: var(--color-stair-5);
-  }
-
-  .levels {
-    display: grid;
-    gap: var(--space-3);
-    margin-top: var(--space-4);
-    counter-reset: level;
-  }
-
-  .levels li {
-    display: flex;
-    flex-direction: column;
-    counter-increment: level;
-  }
-
-  .levels b::before {
-    content: counter(level) '. ';
-  }
-
-  .levels span {
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-  }
-
-  /* The close, back on the stage. */
+  /* The close, on the dark stage. */
   .close {
+    margin-top: 0;
     padding-block: var(--space-8);
     background: var(--color-stage);
     color: var(--color-on-stage-muted);
@@ -822,42 +691,39 @@ const start = localHref('/lessons/');
   }
 
   @media (min-width: 40rem) {
-    .band-list,
-    .tools {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .duo {
+    .tools,
+    .doors {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (min-width: 60rem) {
-    .hero {
-      padding-block: var(--space-8);
-    }
-
-    .hero-row {
-      grid-template-columns: 1fr 1fr;
-      align-items: center;
-      gap: var(--space-8);
-    }
-
     .hero h1 {
-      font-size: 3.125rem;
+      font-size: 3rem;
     }
 
-    .lead {
-      font-size: 1.125rem;
+    .band-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .band-list,
+    .band-list li,
+    .band-list li:nth-child(odd),
+    .band-list li:nth-child(even) {
+      padding: var(--space-5) var(--space-4);
+      border-right: 1px solid var(--hairline-on-dark);
+      border-bottom: 0;
+    }
+
+    .band-list li:last-child {
+      border-right: 0;
+    }
+
     .tools {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .doors {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
     .badges {
@@ -872,14 +738,6 @@ const start = localHref('/lessons/');
     .ring img {
       width: 6.75rem;
       height: 6.75rem;
-    }
-
-    .stairs {
-      height: 13.75rem;
-    }
-
-    .levels {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
 </style>

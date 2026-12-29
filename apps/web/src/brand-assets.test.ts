@@ -52,8 +52,8 @@ describe('brand files', () => {
   });
 
   it('shows the logo file in the header, not typed text', () => {
+    // The header is petrol glass on every page (all pages revamp APR-1): the reverse logo.
     const header = read('apps/web/src/components/SiteHeader.astro').toString();
-    expect(header).toContain('/icons/logo-color.svg');
     expect(header).toContain('/icons/logo-reverse.svg');
     expect(header).not.toMatch(/<span>\{m\.app_name\(\)\}<\/span>/);
   });

@@ -1,0 +1,506 @@
+---
+// Home for a learner signed in on this phone (all pages revamp APR-12): "Hi, {nickname}" (the
+// nickname only), Continue where you left off as a build ticket, Today's Nugget, the badges
+// strip and four tool tiles, each following its module switch. Everything comes from what this
+// phone already keeps (the learner's session, the lesson last opened, the badge wall's copy):
+// no request, nothing sent. The visitor's page shows until the script finds a learner.
+import BuildTicket from './BuildTicket.astro';
+import Icon from './Icon.astro';
+import LineArt from './LineArt.astro';
+import type { IconName } from '../brand-icons';
+import { localHref, m } from '../i18n';
+import { badgeKey, liveBadges } from '../lessons/badges';
+import { showDrafts } from '../lessons/load';
+import { getNuggets, nuggetWord } from '../nuggets/load';
+import { aiLabShown, featureOn, moduleShown, nuggetsShown } from '../site';
+
+const tools: { icon: IconName; href: string; label: string }[] = [
+  { icon: 'code', href: '/code/', label: m.landing_tool_code_title() },
+  ...(featureOn('robot_world')
+    ? [{ icon: 'simulate' as const, href: '/code/', label: m.landing_tool_sim_title() }]
+    : []),
+  ...(moduleShown('electronics_lab')
+    ? [{ icon: 'electronics' as const, href: '/electronics/lab/', label: m.nav_electronics() }]
+    : []),
+  ...(aiLabShown() ? [{ icon: 'ai lab' as const, href: '/ai/', label: m.nav_ai_lab() }] : [])
+];
+// Today's Nugget: one of the first fourteen, by the day (the script picks it).
+const nuggets = nuggetsShown()
+  ? getNuggets()
+      .slice(0, 14)
+      .map((n) => ({ t: nuggetWord(n.id, 'title'), h: localHref(`/nuggets/${n.id}/`) }))
+  : [];
+// Badge names for the strip's pictures (live badges only).
+const words = m as unknown as Record<string, (() => string) | undefined>;
+const badgeNames = Object.fromEntries(
+  liveBadges(showDrafts).map((b) => [b.id, words[`badge_${badgeKey(b.id)}_name`]?.() ?? b.id])
+);
+---
+
+<section
+  class="me"
+  data-home-me
+  data-hi={m.home_me_hi({ nickname: '{nickname}' })}
+  data-step={m.home_me_step({ n: '{n}', total: '{total}' })}
+  data-nuggets={JSON.stringify(nuggets)}
+  data-badges={JSON.stringify(badgeNames)}
+  data-testid="home-me"
+  hidden
+>
+  <div class="me-head">
+    <p class="me-label">{m.home_me_label()}</p>
+    <h1 class="me-hi" data-me-hi>
+      {m.home_me_label()}
+    </h1>
+  </div>
+
+  <div class="wrap me-body">
+    <section class="me-section" data-me-continue aria-labelledby="me-continue-title" hidden>
+      <h2 class="me-kicker" id="me-continue-title">
+        {m.home_me_continue_title()}
+      </h2>
+      <BuildTicket
+        label={m.home_me_continue_label()}
+        title={m.home_me_continue_title()}
+        art="car"
+        href={localHref('/lessons/')}
+        button={m.home_me_continue()}
+        level={3}
+        testid="home-continue"
+      >
+        <p class="me-step" data-me-step-text></p>
+        <progress class="me-progress" data-me-progress max="1" value="0"></progress>
+      </BuildTicket>
+    </section>
+
+    {nuggets.length > 0 && (
+      <a class="me-nugget" href={nuggets[0]?.h} data-me-nugget data-testid="home-nugget">
+        <LineArt name="mpho" width={72} />
+        <span class="me-nugget-words">
+          <span class="me-nugget-label">{m.home_me_nugget_label()}</span>
+          <span class="me-nugget-title" data-me-nugget-title>
+            {nuggets[0]?.t}
+          </span>
+        </span>
+        <span class="me-play" aria-hidden="true">
+          <span class="me-play-icon"></span>
+        </span>
+        <span class="visually-hidden">{m.home_me_nugget_play()}</span>
+      </a>
+    )}
+
+    <section class="me-section" aria-labelledby="me-badges-title">
+      <div class="me-row">
+        <h2 class="me-kicker" id="me-badges-title">
+          {m.home_me_badges()}
+        </h2>
+        <a class="me-all" href={localHref('/me/')}>
+          {m.home_me_badges_all()}
+        </a>
+      </div>
+      <div class="me-card">
+        <ul class="me-badges" data-me-badges>
+          <li class="next">
+            <span class="ring" aria-hidden="true">
+              <Icon name="badges" size={22} />
+            </span>
+            <span class="me-badge-name" aria-hidden="true">
+              {m.home_me_badges_next_short()}
+            </span>
+            <span class="visually-hidden">{m.home_me_badges_next()}</span>
+          </li>
+        </ul>
+        <p class="muted me-none" data-me-badges-none>
+          {m.home_me_badges_none()}
+        </p>
+      </div>
+    </section>
+
+    <section class="me-section" aria-labelledby="me-tools-title">
+      <h2 class="me-kicker" id="me-tools-title">
+        {m.home_me_tools()}
+      </h2>
+      <ul class="me-tools">
+        {tools.map((t) => (
+          <li>
+            <a href={localHref(t.href)}>
+              <span class="me-tile" aria-hidden="true">
+                <Icon name={t.icon} size={22} />
+              </span>
+              <span>{t.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</section>
+
+<script>
+  import { readCopy } from '../learner/badge-wall';
+  import { browserStore, currentLearner, liveSessions } from '../learner/sessions';
+  import { browserStorage, readLastLesson } from '../lessons/last-lesson';
+
+  const me = document.querySelector<HTMLElement>('[data-home-me]');
+  const visitor = document.querySelectorAll<HTMLElement>('[data-home-visitor]');
+  const local = browserStorage();
+
+  const learnerId = (() => {
+    try {
+      return currentLearner(sessionStorage, Date.now());
+    } catch {
+      return null;
+    }
+  })();
+
+  async function show(panel: HTMLElement, id: string) {
+    const all = await liveSessions(browserStore(), Math.floor(Date.now() / 1000));
+    const learner = all.find((s) => s.learnerId === id);
+    if (!learner) return;
+    const q = <T extends HTMLElement>(sel: string) => panel.querySelector<T>(sel);
+    const hi = q('[data-me-hi]');
+    if (hi) hi.textContent = (panel.dataset['hi'] ?? '').replace('{nickname}', learner.nickname);
+
+    // Continue where you left off (the lesson last opened on this phone).
+    const last = readLastLesson(local);
+    const box = q('[data-me-continue]');
+    if (last && box) {
+      const title = box.querySelector<HTMLElement>('.ticket-title');
+      if (title) title.textContent = last.title;
+      const go = box.querySelector<HTMLAnchorElement>('a.ticket-go');
+      if (go) go.href = `/lessons/${last.id}/${last.step ? 'slides/' : ''}`;
+      const stepText = q('[data-me-step-text]');
+      const bar = q<HTMLProgressElement>('[data-me-progress]');
+      if (last.step && last.steps) {
+        if (stepText)
+          stepText.textContent = (panel.dataset['step'] ?? '')
+            .replace('{n}', String(last.step))
+            .replace('{total}', String(last.steps));
+        if (bar) {
+          bar.max = last.steps;
+          bar.value = last.step;
+        }
+      } else {
+        stepText?.remove();
+        bar?.remove();
+      }
+      box.hidden = false;
+    }
+
+    // Today's Nugget: one a day from the list.
+    const list = JSON.parse(panel.dataset['nuggets'] ?? '[]') as { t: string; h: string }[];
+    const nugget = q<HTMLAnchorElement>('[data-me-nugget]');
+    const today = list[Math.floor(Date.now() / 86_400_000) % Math.max(list.length, 1)];
+    if (nugget && today) {
+      nugget.href = today.h;
+      const t = q('[data-me-nugget-title]');
+      if (t) t.textContent = today.t;
+    }
+
+    // Badges earned, from the badge wall's copy on this phone (newest first, five at most).
+    const names = JSON.parse(panel.dataset['badges'] ?? '{}') as Record<string, string>;
+    const earned = readCopy(local, id)
+      .awards.filter((a) => /^[a-z0-9-]{1,60}$/.test(a.badge_id) && names[a.badge_id])
+      .sort((a, b) => b.awarded_at.localeCompare(a.awarded_at))
+      .slice(0, 5);
+    const strip = q('[data-me-badges]');
+    if (earned.length && strip) {
+      q('[data-me-badges-none]')?.remove();
+      for (const a of earned.reverse()) {
+        const li = document.createElement('li');
+        li.className = 'earned';
+        const ring = document.createElement('span');
+        ring.className = 'ring';
+        const img = document.createElement('img');
+        img.src = `/badges/${a.badge_id}.svg`;
+        img.alt = names[a.badge_id] ?? '';
+        img.width = 48;
+        img.height = 48;
+        ring.append(img);
+        const name = document.createElement('span');
+        name.className = 'me-badge-name';
+        name.setAttribute('aria-hidden', 'true');
+        name.textContent = names[a.badge_id] ?? '';
+        li.append(ring, name);
+        strip.prepend(li);
+      }
+    }
+
+    visitor.forEach((v) => (v.hidden = true));
+    // Signed in already: no Sign in in the header.
+    document.querySelector<HTMLElement>('[data-site-header] .sign-in')?.setAttribute('hidden', '');
+    panel.hidden = false;
+  }
+
+  if (me && learnerId) void show(me, learnerId);
+</script>
+
+<style>
+  /* Signed-in Home as the owner's mock-up (2026-12-29): the petrol head with WELCOME BACK and
+     "Hi, {nickname}", then white cards on the light petrol-grey page, 15 px text. */
+  .me {
+    font-size: 0.9375rem;
+  }
+
+  .me-head {
+    padding: var(--space-3) var(--space-4) var(--space-5);
+    background: linear-gradient(135deg, var(--color-glass), var(--color-glass-2));
+    color: var(--color-on-glass);
+  }
+
+  .me-label {
+    max-width: 70rem;
+    margin: 0 auto 0.125rem;
+    color: var(--color-on-glass-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .me-hi {
+    max-width: 70rem;
+    margin: 0 auto;
+    color: var(--color-on-glass);
+    font-size: 1.375rem; /* 22 px */
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .wrap {
+    max-width: 70rem;
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+  }
+
+  .me-body {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-4) var(--space-8);
+  }
+
+  /* Section labels: small petrol capitals (the mock-up's CONTINUE WHERE YOU LEFT OFF). */
+  .me-section .me-kicker {
+    margin: 0 0 var(--space-2);
+    color: var(--color-link);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .me-section :global(.ticket-title) {
+    font-size: 1.375rem;
+  }
+
+  .me-step {
+    margin: 0 0 var(--space-2);
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+
+  .me-progress {
+    display: block;
+    width: 100%;
+    height: 0.375rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-track);
+    accent-color: var(--color-gold);
+    appearance: none;
+  }
+
+  .me-progress::-webkit-progress-bar {
+    border-radius: 999px;
+    background: var(--color-track);
+  }
+
+  .me-progress::-webkit-progress-value {
+    border-radius: 999px;
+    background: var(--color-gold);
+  }
+
+  .me-progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: var(--color-gold);
+  }
+
+  /* Today's Nugget: deep petrol, Mpho line art, a gold play button. */
+  .me-nugget {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-ticket);
+    background: linear-gradient(135deg, var(--color-ticket), var(--color-ticket-2));
+    color: var(--color-on-glass);
+    text-decoration: none;
+  }
+
+  .me-nugget-words {
+    flex: 1;
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .me-nugget-label {
+    color: var(--color-on-ticket-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .me-nugget-title {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .me-nugget:hover .me-nugget-title {
+    text-decoration: underline;
+  }
+
+  .me-play {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-button);
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+  }
+
+  .me-play-icon {
+    width: 0;
+    height: 0;
+    border-block: 0.4375rem solid transparent;
+    border-left: 0.6875rem solid currentcolor;
+    margin-left: 0.1875rem;
+  }
+
+  .me-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .me-all {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .me-row .me-kicker {
+    margin: 0;
+  }
+
+  .me-card {
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-ticket);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card-sm);
+  }
+
+  .me-badges {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .me-badges :global(li) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+    text-align: center;
+  }
+
+  .me-badges :global(.ring) {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 3px solid var(--color-gold);
+    border-radius: 50%;
+    background: var(--color-ticket);
+  }
+
+  .me-badges :global(.ring img) {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .me-badges .next .ring {
+    border: 2px dashed var(--color-accent);
+    background: transparent;
+    color: var(--color-accent);
+  }
+
+  .me-badges :global(.me-badge-name) {
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    overflow-wrap: normal;
+  }
+
+  .me-none {
+    margin: var(--space-2) 0 0;
+    font-size: 0.8125rem;
+  }
+
+  /* Your tools: a 2 × 2 grid of white cards, each with a petrol icon tile. */
+  .me-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .me-tools a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 3.5rem;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card-sm);
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .me-tools a:hover span:last-child {
+    text-decoration: underline;
+  }
+
+  .me-tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.625rem;
+    background: var(--color-ticket);
+    color: var(--color-on-glass);
+  }
+
+  @media (min-width: 40rem) {
+    .me-tools {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

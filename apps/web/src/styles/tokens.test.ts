@@ -62,6 +62,29 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['on-tint-clubs', 'tint-clubs', 4.5],
   ['on-tint-courses', 'tint-courses', 4.5],
   ['on-tint-junior', 'tint-junior', 4.5],
+  // The shared frame (all pages revamp APR-1, APR-7, APR-9): the gold label and white title on the
+  // header glass (both stops), on the ticket, and ink on the Start here strip.
+  ['on-glass-label', 'glass', 4.5],
+  ['on-glass-label', 'glass-2', 4.5],
+  ['on-glass', 'glass', 4.5],
+  ['on-glass', 'glass-2', 4.5],
+  ['on-ticket-label', 'ticket', 4.5],
+  ['on-ticket-label', 'ticket-2', 4.5],
+  ['on-glass-label', 'stage', 4.5],
+  ['on-glass', 'stage', 4.5],
+  // The light petrol-grey page (owner's mock-up): body text, muted text, links and errors.
+  ['text', 'page', 4.5],
+  ['muted', 'page', 4.5],
+  ['link', 'page', 4.5],
+  ['error', 'page', 4.5],
+  ['on-glass', 'ticket', 4.5],
+  ['text', 'start-strip', 4.5],
+  // Text on the light petrol-grey page (owner's mock-up): petrol, links, muted and body text.
+  ['accent', 'page', 4.5],
+  ['link', 'page', 4.5],
+  ['muted', 'page', 4.5],
+  ['text', 'page', 4.5],
+  ['ink', 'start-strip', 4.5],
   // The big screen (big screen CI v1.1 §1), always dark.
   ['screen-text', 'screen-bg', 4.5],
   ['screen-text', 'screen-card', 4.5],
@@ -166,6 +189,15 @@ const BRAND = new Set([
   '#156876',
   '#0d5a66',
   '#084b55',
+  // The shared frame (all pages revamp APR-1, APR-5, APR-7, brand §12): the header glass, the
+  // ticket's tear line and the Start here strip.
+  '#085560',
+  '#f5f9fa',
+  '#eef4f5', // the page (owner's mock-up, 2026-12-29)
+  '#0a5c6c', // the header gradient's second stop (APR-1)
+  '#ffcf33', // light gold: small gold text on petrol (AA)
+  '#c9dde0',
+  '#fff6d6',
   // Errors only (brand §2.6), light and dark.
   '#b3261e',
   '#f2b8b5'

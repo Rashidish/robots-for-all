@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.34 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.36 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -172,10 +172,28 @@ The template (`Robots For All template.potx`, 7 layouts: Cover, Section, Split, 
 - **The rhino** is the open-back cardboard kit rhino with the micro:bit standing in its back (3D model `rhino-floor.blend`); the realistic 2D rhino is retired. The Sakha car appears on the *Our answer* slide only.
 - Laptop and phone mock-ups on one platform slide only. No stock photos, prices, partner names, surnames, invented numbers or testimonials. Calibri throughout (titles 36–50 pt, body 14–19 pt).
 
+## 12. The app frame: all pages revamp (owner, 2026-12-29; spec `docs/specs/app-pages-revamp.md`)
+
+**The owner's words** (approved through the mock-up, 2026-12-28 and 29): "no angles at all in the app"; small rounded corners on cards and buttons "make it more premium"; slim headers on phones; the video scrolls under the header; dividing lines on the four explainers; Organiser and Foundation cards the same as the others; animated steps, with Mpho. The aim: one shared frame and one set of parts on every page, luxury EdTech that is still light on data. Where this section and §3, §5 and §5b differ, **this section wins** in the app; print, slides and marketing keep theirs.
+
+- **Header (APR-1):** floats over the page, which scrolls under it. Petrol glass (`--glass-header`, blur 14 px, saturate 1.4), the reverse logo (28 px), a small **gold label** naming the part of the site (12 px capitals, letter-spacing .16em) and the page's title in white (22 px; two smaller lines when long). It is the page's title banner now: the page keeps its `<h1>` for screen readers and print. 112 px tall; after 48 px of scroll 56 px, the title in the bar and the logo and label hidden; back at the top the full header returns. Reduce motion: no animation. Owner's review (2026-12-29 13:48, mock-up photos in `docs/design/apr-mockup/`): the glass is the spec's brighter deep petrol, `#0D6477` to `#0A5C6C` at 96% and 94%. Small gold text on it (the label, ticket labels) is the **light gold `#FFCF33`** (4.6 : 1 and 5.2 : 1, AA); big gold text (24 px and up) stays `#F7C11A` (4.1 : 1, AA for large text). Sign in in the header is an outlined button. Pages sit on the **light petrol-grey `#EEF4F5`** (`--color-page`) with white cards.
+- **Bottom menu (APR-2):** the same items, on glass: white at 90% with the header's blur and a 1 px top line. The current item petrol with a short gold bar under it.
+- **Lite mode (APR-3):** with Save-Data or a slow connection, no blur anywhere (the same colours) and posters instead of video.
+- **Shapes (APR-4):** **no angles or diagonal edges anywhere in the app**, no clip-path slants (print and marketing only). Cards 16–20 px corners (`--radius-card` 16, `--radius-ticket` 18), buttons 10–14 px (`--radius-button` 12). No decorative curves, no hexagons.
+- **Colour (APR-5):** petrol `#087E8B`, deep `#0D6477`, petrol 1 `#2D919C`, ink `#1E2A2C`, gold `#F7C11A` (text on gold `#3B2E05`), grey 50 `#F6F7F8`. **Gold for the one main action on a screen** (a gold button with gold-ink text) **and for small labels on petrol**, which the rule in §2.1 now allows on the header glass and the ticket. No orange.
+- **Pictures (APR-6):** **gold line art as inline SVG**, not renders or photos: Mpho (the open-back rhino with the micro:bit in its back), the starter car, gears, the line follower and a nugget (`LineArt.astro`, the brand checks' one allowed picture file). Always decoration with words beside it. A picture may draw itself in on Home, a topic's hero card, Junior and empty states only; never under reduce motion or in lite mode.
+- **Build ticket (APR-7):** the house card for anything you build or do (lessons, challenges, the event pass, Continue): a deep petrol block (`#0D6477` to `#0A5C6C`) with a light gold label (BUILD TICKET · BUILDER), a big light journey title (BOX → CAR), a subtitle and line art; a 2 px dashed tear line `#C9DDE0`; then the details and one gold button.
+- **Type and icons (APR-8):** system fonts, Lucide through `Icon`, every string through i18n.
+- **Accessibility (APR-9):** touch targets 44 px or more; WCAG 2.2 AA, the small gold labels on glass included (tests check every pair); real buttons and links.
+- **Data (APR-10):** a page's first screen about 150 KB or less, 50 KB or less in lite mode, checked in CI (`scripts/first-screen.mjs`); the home video loads after the first screen, never in lite mode.
+- **The code editor** keeps its full-screen tool frame (code editor redesign), with no shared header or bottom menu.
+
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 1.36 | 2026-12-29 | One icon for Home's Who are you? (all pages revamp APR-b): Organiser = `flag`; 53 icons (Claude Code) |
+| 1.35 | 2026-12-29 | §12 the app frame from the all pages revamp (APR-a, owner's words recorded): the floating petrol-glass header with gold label and title that shrinks from 112 to 56 px, the glass bottom menu with a gold bar, lite mode, no angles, corner radii, gold for the one main action and small labels on petrol, gold line art, the build ticket, the first-screen size check (Claude Code) |
 | 1.34 | 2026-12-29 | Gold wash `#FFF6D6` (`--color-gold-wash`, gold-ink text) for the code editor's mission strip only (code editor redesign CE-3, CE-R2); the selected block's gold ring in the editor |
 | 1.33 | 2026-12-29 | Nine Lucide icons for the code editor redesign (CE-R1): Back, More, Send to micro:bit, Undo, Redo, Run, Close, Search, Down; the editor's toolbar is petrol 2 `#0D6477` (the schools banner token) with white text and its Run gold with gold-ink text |
 | 1.32 | 2026-12-28 | §11 the PowerPoint template from RaF Marketing (owner approved): petrol gradients on openings only, the open-back cardboard rhino, gold one highlight a slide, devices on one slide; the realistic 2D rhino and near-black gradient retired |

@@ -3,7 +3,7 @@ import { expect, LESSON, SLIDES, TEMPLATE, TEMPLATE_SVG, test } from './fixtures
 test.describe('pages on a 360 px phone', () => {
   test('home page shows the promise and links to lessons', async ({ page }) => {
     await page.goto('/');
-    // The landing page redesign (LP-a) on the drafts preview, which the browser tests build.
+    // The visitor Home (all pages revamp APR-11) on the drafts preview, which the tests build.
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Build a robot from cardboard. Code it on your phone.'
     );
@@ -16,10 +16,10 @@ test.describe('pages on a 360 px phone', () => {
       'href',
       '/help-at-home/'
     );
-    // See how it works jumps to the hero card.
-    await expect(page.getByRole('link', { name: 'See how it works' })).toHaveAttribute(
+    // See the lessons, beside Start free in the hero block.
+    await expect(page.getByRole('link', { name: 'See the lessons' })).toHaveAttribute(
       'href',
-      '#how'
+      '/lessons/'
     );
     // The ink footer (HP-2): About, Privacy and the other languages on every page.
     const footer = page

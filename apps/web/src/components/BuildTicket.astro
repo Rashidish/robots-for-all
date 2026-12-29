@@ -1,0 +1,140 @@
+---
+// The build ticket (all pages revamp APR-7, brand §12): the house card for anything you build or
+// do (lessons, challenges, the event pass, Continue). A petrol header block with a small gold
+// label (BUILD TICKET · BUILDER), a big light journey title (BOX → CAR), a subtitle and gold line
+// art; a dashed tear line; then the details (the slot) and one gold button.
+import LineArt from './LineArt.astro';
+import type { LineArtName } from '../line-art';
+
+interface Props {
+  /** The small gold label, e.g. "Build ticket · Builder" (shown in capitals). */
+  label: string;
+  /** The journey title, e.g. "Box → car". */
+  title: string;
+  subtitle?: string;
+  art?: LineArtName;
+  /** Draw the line art in once (Home and empty states only, APR-6). */
+  draw?: boolean;
+  /** Where the gold button goes, and its words. */
+  href?: string;
+  button?: string;
+  /** The title's heading level in the page. */
+  level?: 2 | 3;
+  /** A test id for the ticket. */
+  testid?: string;
+}
+const { label, title, subtitle, art, draw = false, href, button, level = 3, testid } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
+---
+
+<article class="ticket" data-testid={testid}>
+  <div class="ticket-head">
+    <div class="ticket-words">
+      <p class="ticket-label">{label}</p>
+      <Heading class="ticket-title">{title}</Heading>
+      {subtitle && <p class="ticket-sub">{subtitle}</p>}
+    </div>
+    {art && <LineArt name={art} width={88} draw={draw} class="ticket-art" />}
+  </div>
+  <div class="ticket-tear" aria-hidden="true"></div>
+  <div class="ticket-body">
+    <slot />
+    {href && button && (
+      <a class="ticket-go" href={href}>
+        {button} <span aria-hidden="true">→</span>
+      </a>
+    )}
+  </div>
+</article>
+
+<style>
+  /* A white card on the light petrol-grey page, no outline (owner's mock-up, 2026-12-29). */
+  .ticket {
+    overflow: hidden;
+    border-radius: var(--radius-ticket);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .ticket-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: linear-gradient(135deg, var(--color-ticket), var(--color-ticket-2));
+    color: var(--color-on-glass);
+  }
+
+  .ticket-words {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ticket-label {
+    margin: 0 0 var(--space-1);
+    color: var(--color-on-ticket-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .ticket-title {
+    margin: 0;
+    color: var(--color-on-glass);
+    font-size: 1.5rem;
+    font-weight: 300;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .ticket-sub {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+  }
+
+  .ticket-tear {
+    height: 0;
+    margin: 0 var(--space-4);
+    border-top: 2px dashed var(--color-tear);
+  }
+
+  .ticket-body {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .ticket-body > :global(:first-child) {
+    margin-top: 0;
+  }
+
+  .ticket-go {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tap);
+    margin-top: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-button);
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .ticket-go:focus-visible {
+    outline-offset: 3px;
+  }
+
+  @media print {
+    .ticket-head {
+      background: none;
+      color: inherit;
+    }
+
+    .ticket-title,
+    .ticket-label {
+      color: inherit;
+    }
+  }
+</style>
