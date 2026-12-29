@@ -30,6 +30,8 @@
   import OrgBoards from './OrgBoards.svelte';
   import OrgModules from './OrgModules.svelte';
   import ClassModules from './ClassModules.svelte';
+  import AllowanceRefusal from './AllowanceRefusal.svelte';
+  import { allowanceRefusal, type Refusal } from '../account/allowance';
   import PartnerRegister from './PartnerRegister.svelte';
   import PayAccount from './PayAccount.svelte';
   import { registerOpen, setRegister, tickText } from '../partners/register';
@@ -148,6 +150,9 @@
   let message = $state('');
   let error = $state('');
   let copied = $state('');
+  // Allowances AL-c: a refusal past the allowance, shown under the form that met it (a make a
+  // class form is keyed by its organisation, an enrolment form by its class).
+  let refusal = $state<{ at: string; org: string; admin: boolean; why: Refusal } | null>(null);
 
   // Staff of each organisation (step 3d), loaded when its Staff section is opened.
   interface StaffRow {
@@ -235,11 +240,16 @@
   const day = (iso: string) =>
     new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
+  const classPlace = (c: ClassRow): Place => ({
+    at: c.id,
+    org: c.organisation_id,
+    admin: orgs.some((o) => o.id === c.organisation_id && o.role === 'admin')
+  });
   const sendEnrolment = (e: SubmitEvent, c: ClassRow) => {
     e.preventDefault();
     const rows = rowsFor(c.id);
     return run(async () => {
-      let r: { sent: number; failed: number[] };
+      let r: { sent: number; failed: number[]; stopped?: string };
       try {
         r = await client.cert('enrol', {
           class: c.id,
@@ -265,7 +275,9 @@
       message =
         `${t('account_enrol_sent')} ${r.sent}.` +
         (kept.length ? ` ${t('account_enrol_failed')}` : '');
-    });
+      // The rest stopped at the allowance (AL-c): say which, with the buttons.
+      if (r.stopped) refuse(classPlace(c), r.stopped);
+    }, classPlace(c));
   };
 
   const cancelPending = (id: string) =>
@@ -398,16 +410,31 @@
     });
   };
 
-  async function run(work: () => Promise<void>) {
+  /** Where an allowance refusal is shown, and for which organisation (AL-c). */
+  interface Place {
+    at: string;
+    org: string;
+    admin: boolean;
+  }
+  /** An allowance refusal shown at its place; anything else is the page's error. */
+  function refuse(place: Place, text: string): boolean {
+    const why = allowanceRefusal(text);
+    if (why) refusal = { ...place, why };
+    return why !== null;
+  }
+
+  async function run(work: () => Promise<void>, place?: Place) {
     busy = true;
     error = '';
     message = '';
+    refusal = null;
     try {
       await work();
       await load();
     } catch (err) {
       // The database explains what's wrong in plain words (e.g. the trial limits).
-      error = err instanceof Error && err.message ? err.message : t('account_error');
+      const text = err instanceof Error && err.message ? err.message : '';
+      if (!(place && refuse(place, text))) error = text || t('account_error');
     } finally {
       busy = false;
     }
@@ -440,23 +467,26 @@
 
   const makeClass = (e: SubmitEvent, org: OrgView) => {
     e.preventDefault();
-    return run(async () => {
-      // Clubs say the ages a group is for, not a grade (LW-19).
-      const club = org.kind !== 'school';
-      const id = await client.rpc<string>('create_class', {
-        p_org: org.id,
-        p_name: org.form.name.trim(),
-        p_grade_band: club ? 'mixed' : org.form.band,
-        p_language: org.form.language
-      });
-      if (club && id)
-        await client.rpc('set_class_ages', {
-          p_class: id,
-          p_from: org.form.ageFrom,
-          p_to: Math.max(org.form.ageFrom, org.form.ageTo)
+    return run(
+      async () => {
+        // Clubs say the ages a group is for, not a grade (LW-19).
+        const club = org.kind !== 'school';
+        const id = await client.rpc<string>('create_class', {
+          p_org: org.id,
+          p_name: org.form.name.trim(),
+          p_grade_band: club ? 'mixed' : org.form.band,
+          p_language: org.form.language
         });
-      org.form.name = '';
-    });
+        if (club && id)
+          await client.rpc('set_class_ages', {
+            p_class: id,
+            p_from: org.form.ageFrom,
+            p_to: Math.max(org.form.ageFrom, org.form.ageTo)
+          });
+        org.form.name = '';
+      },
+      { at: org.id, org: org.id, admin: org.role === 'admin' }
+    );
   };
 
   const endClass = (id: string) => {
@@ -805,6 +835,13 @@
                     </button>
                   </p>
                 </form>
+                {#if refusal?.at === c.id}<AllowanceRefusal
+                    {client}
+                    {labels}
+                    orgId={refusal.org}
+                    admin={refusal.admin}
+                    refusal={refusal.why}
+                  />{/if}
               {/if}
               {#if pending.some((p) => p.class_id === c.id)}
                 <h4>{t('account_enrol_waiting')}</h4>
@@ -986,6 +1023,13 @@
               {t('account_class_create')}
             </button>
           </form>
+          {#if refusal?.at === org.id}<AllowanceRefusal
+              {client}
+              {labels}
+              orgId={refusal.org}
+              admin={refusal.admin}
+              refusal={refusal.why}
+            />{/if}
         {/if}
       </article>
     {/each}

@@ -421,6 +421,8 @@ async function enrol(
 
   let sent = 0;
   const failed: number[] = [];
+  // Why the rest stopped (allowances AL-c): the database's words, for the page's buttons.
+  let stopped: string | undefined;
   for (const [i, row] of rows.entries()) {
     const token = hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
     const hash = await tokenHash(token);
@@ -447,6 +449,7 @@ async function enrol(
       // Not this class's teacher, or the trial limit: stop and say so.
       if (sent === 0) return fail(made.status, made.message);
       failed.push(...rows.slice(i).map((_, j) => i + j));
+      stopped = made.message;
       break;
     }
     const values = {
@@ -467,7 +470,7 @@ async function enrol(
       failed.push(i);
     }
   }
-  return reply(200, { sent, failed });
+  return reply(200, stopped ? { sent, failed, stopped } : { sent, failed });
 }
 
 /** The parent confirms: the database makes or links the profile as them; the name is re-locked. */
