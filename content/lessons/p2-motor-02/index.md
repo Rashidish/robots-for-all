@@ -4,6 +4,7 @@ title: Forward, stop, reverse
 phase: 2
 grades: [6, 7]
 mechanism: motor-control
+art: car
 history: "Electric trams from the 1880s needed motors that could run forwards and backwards, just like your robot."
 home_question: "How did you make the motor turn backwards?"
 electronics: [microcontroller, dc-motor, motor-driver, battery-pack, wires-connectors]

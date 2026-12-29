@@ -8,10 +8,11 @@ const REVIEW_LINES = /^(status|reviewed_by|build_tested_by|ai_generated):.*$/gm;
 
 /**
  * The Machines and Electronics topics a lesson uses (machines FR-5, electronics EL-4) and its
- * interests (learn your way LW-13): facts with no words to translate. The whole line goes, so
+ * interests (learn your way LW-13) and its ticket art (app pages revamp v1.1): facts with no words
+ * to translate. The whole line goes, so
  * tagging a lesson leaves its hash exactly as before.
  */
-const FACT_LINES = /^(?:machines|electronics|interests):.*\n/gm;
+const FACT_LINES = /^(?:machines|electronics|interests|art):.*\n/gm;
 
 /** The English lesson text a translation depends on: everything except the review lines. */
 export function translationSource(englishFile: string): string {

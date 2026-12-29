@@ -8,19 +8,19 @@ for (const width of [360, 1280]) {
   test(`the visitor Home shows every block at ${String(width)} px (APR-11)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
-    // The video hero under the slim header (owner's mock-up), with Sign in, step 1's poster and caption.
+    // The video hero under the slim topbar floating over it (docs/design/revamp B1).
     const video = page.getByTestId('home-video');
     await expect(video.locator('img[data-poster]')).toHaveAttribute(
       'src',
       '/video/home/1-cut.webp'
     );
     await expect(video.locator('[data-chip-caption]')).toHaveText(/^\d · /);
-    expect((await video.boundingBox())?.y).toBe(56);
+    expect((await video.boundingBox())?.y).toBe(0);
     expect((await page.getByTestId('site-header').boundingBox())?.height).toBe(56);
     await expect(
       page.getByTestId('site-header').getByRole('link', { name: 'Sign in' })
     ).toBeVisible();
-    await expect(page.locator('.hero .chip')).toHaveText('Free to register');
+    await expect(page.locator('.rfa-hero__pill')).toHaveText('Free to register');
     await expect(page.getByRole('link', { name: 'Start free' }).first()).toHaveAttribute(
       'href',
       '/account/'
@@ -29,7 +29,7 @@ for (const width of [360, 1280]) {
       'href',
       '/lessons/'
     );
-    const band = page.getByRole('region', { name: 'Made for learners everywhere' });
+    const band = page.getByRole('list', { name: 'Made for learners everywhere' });
     for (const name of ['Low-cost phones', 'Works offline', 'Very little data', 'Built for CAPS']) {
       await expect(band.getByText(name)).toBeVisible();
     }
@@ -64,7 +64,7 @@ for (const width of [360, 1280]) {
     const stairs = page.getByRole('region', {
       name: 'From cardboard to innovation, one step at a time'
     });
-    await expect(stairs.locator('.levels li')).toHaveCount(5);
+    await expect(stairs.locator('.rfa-stairs__names li')).toHaveCount(5);
     await expect(
       page.getByRole('heading', { name: 'Start free. Take your first step today.' })
     ).toBeVisible();
@@ -77,11 +77,11 @@ for (const width of [360, 1280]) {
   });
 }
 
-test('the four explainers are divided by a hairline cross, no text cut off (APR-11)', async ({
+test('the four explainers are divided by cross lines, no text cut off (v1.1 B1)', async ({
   page
 }) => {
   await page.goto('/');
-  const items = page.locator('.band-list li');
+  const items = page.locator('.rfa-explainers > li');
   await expect(items.nth(0)).toHaveCSS('border-right-style', 'solid');
   await expect(items.nth(0)).toHaveCSS('border-bottom-style', 'solid');
   await expect(items.nth(3)).toHaveCSS('border-right-style', 'none');
@@ -140,16 +140,18 @@ test('the staircase plays once in view, and is finished with reduce motion (APR-
 }) => {
   await page.goto('/');
   const stairs = page.getByTestId('stairs');
-  await expect(stairs).toHaveClass(/armed/);
+  await expect(stairs).toHaveClass(/is-waiting/);
   await stairs.scrollIntoViewIfNeeded();
-  await expect(stairs).toHaveClass(/play/);
+  await expect(stairs).toHaveClass(/is-playing/);
+  // The kit's timings (docs/design/revamp B2): the star pops at 5.5 s.
+  await expect(stairs.locator('.rfa-stairs__star')).toHaveCSS('animation-delay', '5.5s');
 
   const still = await page.context().newPage();
   await still.emulateMedia({ reducedMotion: 'reduce' });
   await still.goto('/');
   const done = still.getByTestId('stairs');
-  await expect(done).not.toHaveClass(/armed|play/);
-  await expect(done.locator('.stairs-mpho')).toHaveCSS('opacity', '1');
+  await expect(done).not.toHaveClass(/is-waiting|is-playing/);
+  await expect(done.locator('.rfa-stairs__mpho')).toHaveCSS('opacity', '1');
 });
 
 test('a learner signed in on this phone gets their own Home (APR-12)', async ({ page }) => {
@@ -196,10 +198,9 @@ test('a learner signed in on this phone gets their own Home (APR-12)', async ({ 
   const go = page.getByTestId('home-continue');
   await expect(go).toContainText('Crank-powered waving rhino');
   await expect(go).toContainText('Step 3 of 9');
-  await expect(go.getByRole('link', { name: 'Continue' })).toHaveAttribute(
-    'href',
-    '/lessons/p1-crank-01/slides/'
-  );
+  // The whole build ticket is the link (app pages revamp v1.1).
+  await expect(go).toHaveAttribute('href', '/lessons/p1-crank-01/slides/');
+  await expect(go).toContainText('CONTINUE');
   await expect(page.getByTestId('home-nugget')).toHaveAttribute(
     'href',
     /^\/nuggets\/[a-z0-9-]+\/$/

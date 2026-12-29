@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LessonCard from '../../components/LessonCard.astro';
+import LineArtSprite from '../../components/LineArtSprite.astro';
+import { ticketArt } from '../../lessons/ticket';
 import LessonFilters from '../../components/LessonFilters.astro';
 import LessonYouCard from '../../components/LessonYouCard.astro';
 import JuniorDoor from '../../components/JuniorDoor.astro';
@@ -11,6 +13,8 @@ import { getMachines } from '../../machines/load';
 import { featureOn, moduleShown } from '../../site';
 import { isJuniorLesson } from '../../junior/tab';
 import { byLevel } from '../../lessons/way';
+import '../../styles/tokens-revamp.css';
+import '../../styles/revamp-lessons.css';
 import WaySwitch from '../../components/WaySwitch.astro';
 import YouFilters from '../../components/YouFilters.astro';
 import StartQuiz from '../../components/StartQuiz.astro';
@@ -50,6 +54,9 @@ const youFacts = new Map<string, YouFacts>(
 );
 // Learning paths (LW-14), shown under their level in For You.
 const paths = await getPaths();
+// The first tickets draw their art in place (and draw in as they come into view); the rest point
+// at the page's sprite, so the list stays inside its first-screen budget (APR-10).
+const INLINE_ART = 4;
 const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
   explorer: { name: m.level_explorer_name(), line: m.level_explorer_line() },
   builder: { name: m.level_builder_name(), line: m.level_builder_line() },
@@ -59,29 +66,54 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
 };
 ---
 
-<BaseLayout title={m.lessons_title()}>
+<BaseLayout title={m.lessons_title()} heading={m.lessons_header_title()}>
   <h1>{m.lessons_title()}</h1>
-  <p>{m.lessons_intro()}</p>
-  {/* The picture door to Junior (JT-13), for a child who can't read. */}
-  <JuniorDoor />
+  {lessons.length > 0 && <LineArtSprite names={lessons.map((l) => ticketArt(l.data))} />}
   {lessons.length > 0 && (
-    <WaySwitch
-      label={m.lessons_way_label()}
-      school={{
-        name: m.lessons_way_school(),
-        line: m.lessons_way_school_line(),
-        href: '#for-school',
-        icon: 'lessons'
-      }}
-      you={{
-        name: m.lessons_way_you(),
-        line: m.lessons_way_you_line(),
-        href: '#for-you',
-        icon: 'together'
-      }}
-    />
+    <>
+      {/* Level chips and the start strip (app pages revamp v1.1, docs/design/revamp C1): All is
+          this list; each level opens For You at its level. */}
+      <nav class="rfa-levels-wrap" aria-label={m.lessons_levels_label()} data-level-chips>
+        <div class="rfa-levels rfa-scope">
+          <a href="#for-school" aria-current="true" data-to-school>
+            {m.lessons_level_all()}
+          </a>
+          {levels.map((g) => (
+            <a href={`#level-${g.level}`} data-to-you>
+              {LEVEL_WORDS[g.level].name}
+            </a>
+          ))}
+        </div>
+      </nav>
+      <a
+        class="rfa-start-strip rfa-scope"
+        href="#for-you"
+        data-to-you
+        data-start-here
+        data-testid="start-here"
+      >
+        {m.lessons_start_here()} <span>{m.lessons_start_here_link()} →</span>
+      </a>
+    </>
   )}
   <section id="for-school" data-way-list="school" aria-label={m.lessons_way_school()}>
+    {lessons.length === 0 ? (
+      <p class="muted">{m.lessons_empty()}</p>
+    ) : (
+      lessons.map((lesson, i) => {
+        const view = local[i];
+        return (
+          <LessonCard
+            lesson={lesson}
+            artUse={i >= INLINE_ART}
+            partItems={view?.data.parts.map((p) => p.item)}
+            title={view?.data.title ?? lesson.data.title}
+            titleLang={view && view.lang !== pageLang() ? view.lang : undefined}
+          />
+        );
+      })
+    )}
+    {/* Below the tickets, so the first screen is the kit's C1: chips, start strip, ticket. */}
     {lessons.length > 0 && <LessonFilters lessons={lessons} machines={machines} />}
     <div class="goto" role="group" aria-label={m.lessons_more_label()}>
       {moduleShown('class_kits') && (
@@ -105,20 +137,6 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
         </a>
       )}
     </div>
-    {lessons.length === 0 ? (
-      <p class="muted">{m.lessons_empty()}</p>
-    ) : (
-      lessons.map((lesson, i) => {
-        const view = local[i];
-        return (
-          <LessonCard
-            lesson={lesson}
-            title={view?.data.title ?? lesson.data.title}
-            titleLang={view && view.lang !== pageLang() ? view.lang : undefined}
-          />
-        );
-      })
-    )}
   </section>
   {lessons.length > 0 && (
     <section
@@ -200,6 +218,8 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
             return (
               <LessonYouCard
                 lesson={l.entry}
+                artUse
+                partItems={view?.data.parts.map((p) => p.item)}
                 title={view?.data.title ?? l.entry.data.title}
                 titleLang={view && view.lang !== pageLang() ? view.lang : undefined}
                 facts={
@@ -217,9 +237,79 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
       ))}
     </section>
   )}
+  {/* The picture door to Junior (JT-13), for a child who can't read. */}
+  <JuniorDoor />
+  {lessons.length > 0 && (
+    <WaySwitch
+      label={m.lessons_way_label()}
+      school={{
+        name: m.lessons_way_school(),
+        line: m.lessons_way_school_line(),
+        href: '#for-school',
+        icon: 'lessons'
+      }}
+      you={{
+        name: m.lessons_way_you(),
+        line: m.lessons_way_you_line(),
+        href: '#for-you',
+        icon: 'together'
+      }}
+    />
+  )}
+  <p class="intro">{m.lessons_intro()}</p>
 </BaseLayout>
 
+<script>
+  // Level chips and Start here (APR-13) open For You first, then go to their place; Start here
+  // opens the start quiz.
+  // The chip shown as current follows the one tapped (All is For School).
+  const chips = [...document.querySelectorAll<HTMLAnchorElement>('[data-level-chips] a')];
+  const current = (link: HTMLAnchorElement) => {
+    if (!link.closest('[data-level-chips]')) return;
+    for (const c of chips) c.toggleAttribute('aria-current', c === link);
+    if (link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'true');
+  };
+  document.querySelector<HTMLAnchorElement>('[data-to-school]')?.addEventListener('click', (e) => {
+    const school = document.querySelector<HTMLElement>('[data-ways] [data-way="school"]');
+    if (!school) return;
+    e.preventDefault();
+    current(e.currentTarget as HTMLAnchorElement);
+    school.click();
+    document.getElementById('for-school')?.scrollIntoView({ block: 'start' });
+  });
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-to-you]')) {
+    link.addEventListener('click', (e) => {
+      current(link);
+      const you = document.querySelector<HTMLElement>('[data-ways] [data-way="you"]');
+      const target = document.querySelector<HTMLElement>(link.hash);
+      if (!you || !target) return;
+      e.preventDefault();
+      you.click();
+      const quiz = link.dataset['startHere'] !== undefined;
+      const open = document.querySelector<HTMLButtonElement>('[data-start-open]');
+      if (quiz && open && !open.closest('[hidden]')) {
+        open.scrollIntoView({ block: 'center' });
+        open.focus();
+      } else target.scrollIntoView({ block: 'start' });
+    });
+  }
+</script>
+
 <style>
+  /* The mock-up's type scale (owner's review 2026-12-29): body about 15 px. */
+  :global(main) {
+    font-size: 0.9375rem;
+  }
+
+  /* The tickets one under another, 14 px apart (the reference's grid gap). */
+  :global(.lesson-ticket) {
+    margin-bottom: 14px;
+  }
+
+  .intro {
+    margin-top: var(--space-6);
+  }
+
   .goto {
     display: grid;
     gap: var(--space-2);

@@ -4,6 +4,7 @@ title: Crank-powered waving rhino
 phase: 1
 grades: [3, 4]
 mechanism: crank
+art: mpho
 history: "Cars were started by turning a hand crank until the electric starter arrived in 1912."
 home_question: "What did the crank do to make the rhino's head nod?"
 machines: [crank, bushing, pin-and-key]

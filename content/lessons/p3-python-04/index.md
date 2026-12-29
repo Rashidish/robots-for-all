@@ -4,6 +4,7 @@ title: A rhino tracker collar in Python
 phase: 3
 grades: [7, 8, 9]
 mechanism: radio
+art: mpho
 history: "In the 1960s the Craighead brothers fitted grizzly bears in Yellowstone with some of the first radio tracking collars."
 home_question: "What did the collar send to the ranger, and what did the ranger's micro:bit do with it?"
 electronics: [microcontroller, temperature-sensor, motion-sensor, radio-bluetooth, buzzer-speaker, battery-pack]

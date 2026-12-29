@@ -1,0 +1,48 @@
+/* App pages revamp v1.1, Slice C: Lessons. Copied from docs/design/revamp/code/rfa-revamp.css;
+   the margins between the parts are the reference's 14 px grid gap. */
+.rfa-levels {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.rfa-levels a {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--rfa-white);
+  border: 1.5px solid var(--rfa-tear);
+  color: var(--rfa-deep);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.rfa-levels a[aria-current='true'] {
+  background: var(--rfa-deep);
+  border-color: var(--rfa-deep);
+  color: var(--rfa-white);
+}
+
+.rfa-start-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--rfa-start-strip);
+  color: var(--rfa-gold-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rfa-levels-wrap,
+.rfa-start-strip {
+  margin-bottom: 14px;
+}

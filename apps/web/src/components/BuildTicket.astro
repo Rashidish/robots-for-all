@@ -1,140 +1,113 @@
 ---
-// The build ticket (all pages revamp APR-7, brand §12): the house card for anything you build or
-// do (lessons, challenges, the event pass, Continue). A petrol header block with a small gold
-// label (BUILD TICKET · BUILDER), a big light journey title (BOX → CAR), a subtitle and gold line
-// art; a dashed tear line; then the details (the slot) and one gold button.
+// The build ticket (app pages revamp v1.1, docs/design/revamp/reference.html A3): the house card
+// for anything you build. A deep petrol head with the small gold kind (BUILD TICKET · BUILDER),
+// the journey in 26 px weight 300 (BOX → CAR), the LEVEL / TIME facts and the gold line art; a
+// dashed tear line; then the title in 16 px 800, the "what you need" line, the small PRIMM chips,
+// the draft note and a 44 px gold arrow tile. With `href` the whole ticket is one link.
+// Markup, sizes and colours as the kit; the kit's inline styles are classes (no style attributes
+// under the content security policy).
+import '../styles/tokens-revamp.css';
+import '../styles/revamp-ticket.css';
 import LineArt from './LineArt.astro';
+import RevampIcon from './RevampIcon.astro';
 import type { LineArtName } from '../line-art';
 
 interface Props {
   /** The small gold label, e.g. "Build ticket · Builder" (shown in capitals). */
-  label: string;
-  /** The journey title, e.g. "Box → car". */
-  title: string;
-  subtitle?: string;
-  art?: LineArtName;
-  /** Draw the line art in once (Home and empty states only, APR-6). */
-  draw?: boolean;
-  /** Where the gold button goes, and its words. */
-  href?: string;
-  button?: string;
-  /** The title's heading level in the page. */
-  level?: 2 | 3;
-  /** A test id for the ticket. */
-  testid?: string;
+  kind: string;
+  /** The journey, e.g. "BOX → CAR" (a level name in capitals until a lesson has one). */
+  journey: string;
+  /** The LEVEL / TIME row. */
+  facts?: { label: string; value: string }[];
+  art?: LineArtName | undefined;
+  /** Draw the art from the page's LineArtSprite (tickets far down a long list). */
+  artUse?: boolean | undefined;
+  /** The title under the tear line. */
+  title?: string | undefined;
+  titleLang?: string | undefined;
+  /** The title as a heading of this level (a list of tickets); a plain line otherwise. */
+  heading?: 2 | 3 | undefined;
+  need?: string | undefined;
+  steps?: string[] | undefined;
+  stepsLabel?: string | undefined;
+  draft?: string | undefined;
+  /** The whole ticket is a link here. */
+  href?: string | undefined;
+  testid?: string | undefined;
+  /** Attributes for the ticket itself (data-* that filters read). */
+  attrs?: Record<string, string | undefined>;
+  class?: string | undefined;
 }
-const { label, title, subtitle, art, draw = false, href, button, level = 3, testid } = Astro.props;
-const Heading = level === 2 ? 'h2' : 'h3';
+const {
+  kind,
+  journey,
+  facts = [],
+  art,
+  artUse = false,
+  title,
+  titleLang,
+  heading,
+  need,
+  steps = [],
+  stepsLabel,
+  draft,
+  href,
+  testid,
+  attrs = {},
+  class: extra
+} = Astro.props;
+const Tag = href ? 'a' : 'article';
+const Title = heading === 2 ? 'h2' : heading === 3 ? 'h3' : 'div';
+const hasBody = Boolean(title || need || steps.length || draft || Astro.slots.has('default'));
 ---
 
-<article class="ticket" data-testid={testid}>
-  <div class="ticket-head">
-    <div class="ticket-words">
-      <p class="ticket-label">{label}</p>
-      <Heading class="ticket-title">{title}</Heading>
-      {subtitle && <p class="ticket-sub">{subtitle}</p>}
-    </div>
-    {art && <LineArt name={art} width={88} draw={draw} class="ticket-art" />}
-  </div>
-  <div class="ticket-tear" aria-hidden="true"></div>
-  <div class="ticket-body">
-    <slot />
-    {href && button && (
-      <a class="ticket-go" href={href}>
-        {button} <span aria-hidden="true">→</span>
-      </a>
+<Tag class:list={['rfa-ticket', 'rfa-scope', extra]} href={href} data-testid={testid} {...attrs}>
+  <div class="rfa-ticket__head">
+    <div class="rfa-ticket__kind">{kind}</div>
+    <div class="rfa-ticket__journey">{journey}</div>
+    {facts.length > 0 && (
+      <dl class="rfa-ticket__facts">
+        {facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
     )}
+    {art && <LineArt name={art} inView={!artUse} use={artUse} class="rfa-ticket__art" />}
   </div>
-</article>
+  {hasBody && (
+    <>
+      <div class="rfa-ticket__tear" />
+      <div class="rfa-ticket__body">
+        <div class="rfa-ticket__words">
+          {title && (
+            <Title class="rfa-ticket__title" lang={titleLang}>
+              {title}
+            </Title>
+          )}
+          {need && <div class="rfa-ticket__need">{need}</div>}
+          {steps.length > 0 && (
+            <div class="rfa-ticket__steps" aria-label={stepsLabel} role="group">
+              {steps.map((s) => (
+                <span>{s}</span>
+              ))}
+            </div>
+          )}
+          {draft && <div class="rfa-ticket__draft">{draft}</div>}
+          <slot />
+        </div>
+        {href && (
+          <span class="rfa-ticket__go" aria-hidden="true">
+            <RevampIcon name="arrow" size={18} />
+          </span>
+        )}
+      </div>
+    </>
+  )}
+</Tag>
 
-<style>
-  /* A white card on the light petrol-grey page, no outline (owner's mock-up, 2026-12-29). */
-  .ticket {
-    overflow: hidden;
-    border-radius: var(--radius-ticket);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-card);
-  }
-
-  .ticket-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    background: linear-gradient(135deg, var(--color-ticket), var(--color-ticket-2));
-    color: var(--color-on-glass);
-  }
-
-  .ticket-words {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .ticket-label {
-    margin: 0 0 var(--space-1);
-    color: var(--color-on-ticket-label);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-
-  .ticket-title {
-    margin: 0;
-    color: var(--color-on-glass);
-    font-size: 1.5rem;
-    font-weight: 300;
-    line-height: 1.2;
-    overflow-wrap: anywhere;
-  }
-
-  .ticket-sub {
-    margin: var(--space-1) 0 0;
-    font-size: var(--text-sm);
-  }
-
-  .ticket-tear {
-    height: 0;
-    margin: 0 var(--space-4);
-    border-top: 2px dashed var(--color-tear);
-  }
-
-  .ticket-body {
-    padding: var(--space-3) var(--space-4) var(--space-4);
-  }
-
-  .ticket-body > :global(:first-child) {
-    margin-top: 0;
-  }
-
-  .ticket-go {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    justify-content: center;
-    min-height: var(--tap);
-    margin-top: var(--space-3);
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-button);
-    background: var(--color-gold);
-    color: var(--color-on-gold);
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .ticket-go:focus-visible {
-    outline-offset: 3px;
-  }
-
-  @media print {
-    .ticket-head {
-      background: none;
-      color: inherit;
-    }
-
-    .ticket-title,
-    .ticket-label {
-      color: inherit;
-    }
-  }
-</style>
+<script>
+  import '../lessons/ticket-draw-start';
+</script>
