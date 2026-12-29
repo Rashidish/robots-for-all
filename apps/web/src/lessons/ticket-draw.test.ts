@@ -20,8 +20,11 @@ function fakeArt() {
 
 type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 function fakeObserver() {
-  const made: { callback: Callback; options?: IntersectionObserverInit; watched: Set<Element> }[] =
-    [];
+  const made: {
+    callback: Callback;
+    options: IntersectionObserverInit | undefined;
+    watched: Set<Element>;
+  }[] = [];
   class Observer {
     record: (typeof made)[number];
     constructor(callback: Callback, options?: IntersectionObserverInit) {
