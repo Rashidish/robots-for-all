@@ -183,6 +183,9 @@ const labels = Object.fromEntries(
   for (const target of document.querySelectorAll<HTMLElement>('.tryit-target')) {
     target.querySelector('.tryit-open')?.addEventListener('click', () => {
       const section = target.closest<HTMLElement>('.tryit-embed');
+      // The ticket's predict question gives way to the machine's own (APR-15).
+      for (const el of section?.querySelectorAll('.rfa-tryit__question, .rfa-tryit__about') ?? [])
+        el.remove();
       const labels = JSON.parse(section?.dataset['labels'] ?? '{}') as Record<string, string>;
       const machine = JSON.parse(target.dataset['machine'] ?? 'null') as unknown;
       const challenges = JSON.parse(target.dataset['challenges'] ?? '[]') as unknown;
