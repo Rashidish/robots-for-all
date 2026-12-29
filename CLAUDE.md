@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.32 (draft) · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail
+> **Version:** 1.33 (draft) · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -216,6 +216,8 @@ family: null             # a family project: { younger: [1–4 jobs], older: [1�
 cyber: []                # Cyber topics it uses (content/cyber/<id>); not words
 ai: []                   # AI Lab topics and trainers it uses (content/ai/<id>); not words
 level: null              # optional: explorer | builder | maker | innovator | entrepreneur; left out, the build works it out (learn your way LW-8)
+journey: null            # optional: the build ticket's journey, e.g. "BOX → CAR" (words; the planning chat writes them); left out, the ticket shows the level in capitals (app pages revamp v1.1)
+art: null                # optional: the build ticket's gold line art, car | mpho | follower | nugget | gears (docs/design/revamp/art; a fact, not words)
 interests: []            # For You filters, from a checked list (animals, games, music, home, transport, space, nature)
 syllabus_links:          # CAPS topic references
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -502,4 +504,5 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.29 | 2026-12-25 | Logged from the planning chat: §8 back office "AI drafting for proposals and content" (spec `docs/specs/growth-engine.md`) |
 | 1.30 | 2026-12-26 | Logged from the planning chat: §2.6 free at the core, schools and clubs teach classes free within an allowance (by default one teacher, one grade, up to 40 learners), more paid or sponsored (spec `docs/specs/allowances.md`); §3 front office "Nuggets" line; §6 repo layout `content/nuggets` (spec `docs/specs/nuggets.md`). NG-a built: the Nugget format checked at build, the `/nuggets/` pages, the three goals in the code editor, the `nuggets` switch and module (migration 0512) |
 | 1.31 | 2026-12-27 | Owner decision: Sakha is part of Robots For All, so the kit name may show on renders, kit pictures and public pages (§10; `docs/kit-design-rules.md` §3) |
-| 1.32 | 2026-12-29 | Logged from the planning chat (#984): §3 back office "Team" line (staff identity kit and employee onboarding, existing Back-office roles; spec `docs/specs/staff-kit.md`); §7 "Full names": adult staff's full names on their Hello page, card, signature and letterhead, consent in the employment contract. SK-1 built: staff profiles (migration 0570, private), `content/site/staff.json`, Rashid's Hello page at `/rashid` with its vCard |
+| 1.32 | 2026-12-29 | Lesson format: optional `journey` and `art` for the build ticket (app pages revamp v1.1, `docs/design/revamp/README.md` §1); `art` is a fact, left out of `translated_from` |
+| 1.33 | 2026-12-29 | Logged from the planning chat (#984): §3 back office "Team" line (staff identity kit and employee onboarding, existing Back-office roles; spec `docs/specs/staff-kit.md`); §7 "Full names": adult staff's full names on their Hello page, card, signature and letterhead, consent in the employment contract. SK-1 built: staff profiles (migration 0570, private), `content/site/staff.json`, Rashid's Hello page at `/rashid` with its vCard |

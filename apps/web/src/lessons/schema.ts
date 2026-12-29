@@ -9,6 +9,7 @@ import { machineId } from '../machines/schema';
 import { historyField } from '../topics/schema';
 import { HOME_STEP, JUNIOR_PHASE, JUNIOR_STEPS, PRIMM_STEPS, stepsFor } from './steps';
 import { LEVELS } from './levels';
+import { LINE_ART_NAMES } from '../line-art-names';
 import { INTERESTS } from './you-filters';
 
 /** The lesson steps live in ./steps (pages' scripts use them without the schema). */
@@ -120,6 +121,13 @@ export const lessonSchema = z
      * set it only to override the rule, reviewed like other fields.
      */
     level: z.enum(LEVELS).nullable().optional(),
+    /**
+     * The build ticket's journey (app pages revamp v1.1), e.g. "BOX → CAR": words, written by the
+     * planning chat. Left out, the ticket shows the level's name in capitals.
+     */
+    journey: z.string().trim().min(3).max(24).nullable().optional(),
+    /** The build ticket's gold line art (docs/design/revamp/art): a fact, not words. */
+    art: z.enum(LINE_ART_NAMES).nullable().optional(),
     // What the lesson is about, for For You's interest filter (learn your way LW-13).
     interests: z.array(z.enum(INTERESTS)).default([]),
     /** A family project (LW-18): the younger and the older role, shown together. Words. */

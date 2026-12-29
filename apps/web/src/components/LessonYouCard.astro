@@ -1,8 +1,11 @@
 ---
-// A lesson in For You (learn your way LW-4, LW-6): time, cost and what you need; never a grade
-// or CAPS. Not a [data-lesson] card, so the For School filters (grade, CAPS) never touch it.
-import { localHref, m } from '../i18n';
+// A lesson in For You (learn your way LW-4, LW-6) as a build ticket (app pages revamp v1.1): the
+// same ticket as For School; never a grade or CAPS. Not a [data-lesson] card, so the For School
+// filters (grade, CAPS) never touch it.
+import BuildTicket from './BuildTicket.astro';
 import '../styles/components.css';
+import { localHref, m } from '../i18n';
+import { lessonTicket } from '../lessons/ticket-props';
 import type { LessonEntry } from '../lessons/load';
 import type { YouFacts } from '../lessons/you-filters';
 
@@ -10,12 +13,16 @@ interface Props {
   lesson: LessonEntry;
   title?: string;
   titleLang?: string | undefined;
+  partItems?: readonly string[] | undefined;
+  /** Draw the art from the page's sprite (far down the list). */
+  artUse?: boolean;
   /** What For You's filters read (LW-12). */
   facts: YouFacts;
 }
 
 const { data } = Astro.props.lesson;
-const { title = data.title, titleLang, facts } = Astro.props;
+const { artUse = false, title = data.title, titleLang, partItems, facts } = Astro.props;
+// For You's "what you need" line: the kit a learner needs and the cost (LW-6), never a grade.
 const needs =
   data.hardware === 'microbit-motor'
     ? m.lessons_you_needs_motor()
@@ -28,55 +35,26 @@ const cost =
     : m.lessons_you_free();
 ---
 
-<article class="card" data-you-lesson={data.id} data-you-facts={JSON.stringify(facts)}>
-  <h3>
-    <a href={localHref(`/lessons/${data.id}/`)} lang={titleLang}>
-      {title}
-    </a>
-  </h3>
-  <p class="meta">
-    {m.lesson_duration({ minutes: data.duration_minutes })} · {cost} · {needs}
-  </p>
+<BuildTicket
+  {...lessonTicket(data, partItems)}
+  need={`${needs} · ${cost}`}
+  class="lesson-ticket"
+  artUse={artUse}
+  title={title}
+  titleLang={titleLang}
+  heading={3}
+  href={localHref(`/lessons/${data.id}/`)}
+  attrs={{ 'data-you-lesson': data.id, 'data-you-facts': JSON.stringify(facts) }}
+>
   {data.family && (
-    <p class="tag">
+    <div class="family">
       <span class="chip">{m.lesson_family_tag()}</span>
-    </p>
+    </div>
   )}
-  {data.status !== 'published' && <p class="draft">{m.lesson_draft_notice()}</p>}
-</article>
+</BuildTicket>
 
 <style>
-  .card {
-    padding: var(--space-4);
-    margin-bottom: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-  }
-
-  h3 {
-    margin: 0 0 var(--space-2);
-  }
-
-  h3 a {
-    display: inline-block;
-    min-height: var(--tap);
-    padding-top: var(--space-1);
-  }
-
-  .meta,
-  .draft {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-  }
-
-  .tag {
-    margin: var(--space-2) 0 0;
-  }
-
-  .draft {
-    margin-top: var(--space-2);
-    font-weight: 600;
+  .family {
+    margin-top: 6px;
   }
 </style>

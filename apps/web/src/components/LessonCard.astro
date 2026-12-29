@@ -1,7 +1,12 @@
 ---
-import { gradesLabel, phaseLabel } from '../lessons/labels';
-import { localHref, m } from '../i18n';
+// A lesson in For School as a build ticket (app pages revamp v1.1, docs/design/revamp C1): the
+// whole ticket is one link to the lesson. The [data-lesson] facts are what the For School filters
+// read.
+import BuildTicket from './BuildTicket.astro';
+import { localHref } from '../i18n';
 import type { LessonEntry } from '../lessons/load';
+import { lessonLevel } from '../lessons/levels';
+import { lessonTicket } from '../lessons/ticket-props';
 
 interface Props {
   lesson: LessonEntry;
@@ -9,62 +14,31 @@ interface Props {
   title?: string;
   /** Set when the title is in another language than the page. */
   titleLang?: string | undefined;
+  partItems?: readonly string[] | undefined;
+  /** Draw the art from the page's sprite (far down the list). */
+  artUse?: boolean;
 }
 
 const { data } = Astro.props.lesson;
-const { title = data.title, titleLang } = Astro.props;
+const { artUse = false, title = data.title, titleLang, partItems } = Astro.props;
 ---
 
-<article
-  class="card"
-  data-lesson
-  data-grades={data.grades.join(' ')}
-  data-mechanism={data.mechanism}
-  data-machines={data.machines.join(' ')}
-  data-cost={data.cost_estimate_zar}
-  data-parts={data.parts.flatMap((p) => p.part ?? []).join(' ')}
-  data-caps={data.caps.join(' ')}
->
-  <h2>
-    <a href={localHref(`/lessons/${data.id}/`)} lang={titleLang}>
-      {title}
-    </a>
-  </h2>
-  <p class="meta">
-    {phaseLabel(data.phase)} · {gradesLabel(data.grades)} ·{' '}
-    {m.lesson_duration({ minutes: data.duration_minutes })}
-  </p>
-  {data.status !== 'published' && <p class="draft">{m.lesson_draft_notice()}</p>}
-</article>
-
-<style>
-  .card {
-    padding: var(--space-4);
-    margin-bottom: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-  }
-
-  h2 {
-    margin: 0 0 var(--space-2);
-  }
-
-  h2 a {
-    display: inline-block;
-    min-height: var(--tap);
-    padding-top: var(--space-1);
-  }
-
-  .meta,
-  .draft {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-  }
-
-  .draft {
-    margin-top: var(--space-2);
-    font-weight: 600;
-  }
-</style>
+<BuildTicket
+  {...lessonTicket(data, partItems)}
+  class="lesson-ticket"
+  artUse={artUse}
+  title={title}
+  titleLang={titleLang}
+  heading={2}
+  href={localHref(`/lessons/${data.id}/`)}
+  attrs={{
+    'data-lesson': '',
+    'data-grades': data.grades.join(' '),
+    'data-mechanism': data.mechanism,
+    'data-machines': data.machines.join(' '),
+    'data-cost': String(data.cost_estimate_zar),
+    'data-parts': data.parts.flatMap((p) => p.part ?? []).join(' '),
+    'data-caps': data.caps.join(' '),
+    'data-level': lessonLevel(data)
+  }}
+/>
