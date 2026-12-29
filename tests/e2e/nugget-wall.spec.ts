@@ -84,7 +84,7 @@ test('a teacher sees the class board and shows it to the whole class', async ({ 
       case '/db/rest/v1/class_learners':
         return route.fulfill(json([{ class_id: 'c1' }]));
       case '/db/rest/v1/rpc/nuggets_class_board_by': {
-        const body = route.request().postDataJSON() as { p_view: string };
+        const body = route.request().postDataJSON() as { p_view: string; p_way: string };
         if (body.p_view === 'term')
           return route.fulfill({
             status: 400,
@@ -99,7 +99,7 @@ test('a teacher sees the class board and shows it to the whole class', async ({ 
               adjective: week ? ADJ[11 - i] : a,
               animal: 'rhino',
               number: i + 1,
-              score: (week ? 10 : 30) - i,
+              score: body.p_way === 'fastest' ? 31540 + i * 1000 : (week ? 10 : 30) - i,
               me: false,
               taking_part: 12
             })).slice(0, 10)
@@ -130,6 +130,14 @@ test('a teacher sees the class board and shows it to the whole class', async ({ 
   await expect(panel.getByTestId('nugget-board-no-term')).toBeVisible();
   await panel.getByLabel('Show the board for').selectOption('shortest-all');
   await expect(panel.getByRole('columnheader', { name: 'Shortest' })).toBeVisible();
+  // Fastest this week (NG-e3b): times on this week's Nugget, in seconds.
+  await panel.getByLabel('Show the board for').selectOption('fastest-week');
+  await expect(panel.getByRole('columnheader', { name: 'Time' })).toBeVisible();
+  await expect(panel.getByTestId('nugget-board-row').first()).toContainText('31.5 s');
+  expect(calls).toContainEqual({
+    fn: 'nuggets_class_board_by',
+    body: { p_class: 'c1', p_way: 'fastest', p_view: 'week' }
+  });
   await expect(panel.getByTestId('nugget-board-who-staff')).toBeChecked();
   await panel.getByLabel('The whole class').check();
   await expect(panel.getByText('Saved: The whole class.')).toBeVisible();

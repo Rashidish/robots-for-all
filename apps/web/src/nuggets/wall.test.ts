@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BOARD_CHOICES,
   boardChoice,
+  scoreWords,
   boardProblem,
   randomWallName,
   readBoard,
@@ -144,14 +145,16 @@ describe('a class board (NG-35, NG-38)', () => {
 });
 
 describe('ways and time views (NG-32, NG-33)', () => {
-  it('offers most stars for all time, this week and this term, shortest and most improved', () => {
+  it('offers most stars for all time, this week and this term, shortest, most improved and fastest', () => {
     expect(BOARD_CHOICES.map((c) => c.id)).toEqual([
       'stars-all',
       'stars-week',
       'stars-term',
       'shortest-all',
-      'improved-term'
+      'improved-term',
+      'fastest-week'
     ]);
+    expect(BOARD_CHOICES.filter((c) => c.way === 'fastest').map((c) => c.time)).toEqual(['week']);
     expect(BOARD_CHOICES.filter((c) => c.way === 'shortest').map((c) => c.time)).toEqual(['all']);
     expect(boardChoice('improved-term')).toEqual({
       id: 'improved-term',
@@ -159,6 +162,11 @@ describe('ways and time views (NG-32, NG-33)', () => {
       time: 'term'
     });
     expect(boardChoice('nope').id).toBe('stars-all');
+  });
+
+  it('shows a fastest time in seconds and other scores as counts (NG-e3b)', () => {
+    expect(scoreWords('fastest', 31540)).toBe('31.5');
+    expect(scoreWords('stars', 12)).toBe('12');
   });
 
   it('tells a switched-off wall and a class with no term dates from other problems', () => {

@@ -23,7 +23,7 @@
     type CheckEvent,
     type LessonCheck
   } from '../code/lesson-checks';
-  import { countForLearner } from '../nuggets/account';
+  import { countForLearner, timeForLearner } from '../nuggets/account';
   import { goalsOf } from '../nuggets/sync';
   import {
     addRun as addNuggetRun,
@@ -37,7 +37,7 @@
     type NuggetLink,
     type NuggetResult
   } from '../nuggets/progress';
-  import { readTimes, recordTime, timeWords } from '../nuggets/replay';
+  import { readTimes, recordTime, timeWords, weeklyNugget } from '../nuggets/replay';
   import { markBoardDone, readBoardDone, withGiven } from '../nuggets/board';
   import { onMount, tick } from 'svelte';
   import type { ToolHelp } from '../guides/page';
@@ -111,13 +111,16 @@
     helpExtra?: HTMLElement | null;
     /** Inside the electronics lab's code panel (EL-27): no Back button, the lab has its own. */
     inLab?: boolean;
+    /** The ids the weekly Nugget is picked from (NG-16), for its class board time (NG-e3b). */
+    weeklyIds?: string[];
   }
   let {
     labels,
     simHelp = null,
     codeHelp = null,
     helpExtra = null,
-    inLab = false
+    inLab = false,
+    weeklyIds = []
   }: Props = $props();
   let editorRoot: HTMLDivElement | undefined = $state();
   let simArea: HTMLDivElement | undefined = $state();
@@ -162,6 +165,8 @@
    */
   let nugget = $state<NuggetLink | null>(null);
   let nuggetResult = $state<NuggetResult | null>(null);
+  /** The Nugget is this week's (NG-16), picked from the same list as /nuggets/. */
+  const isWeekly = $derived(nugget !== null && weeklyNugget(weeklyIds, Date.now()) === nugget.id);
   const nuggetGoals = $derived(nugget && nuggetResult ? goalsReached(nuggetResult, nugget) : null);
   /** The MicroPython error the last run stopped on (PY-4), for Bona's tip (NG-13). */
   let runProblem = $state<PyProblem | null>(null);
@@ -210,6 +215,8 @@
       clockTime = Date.now() - clockStart;
       clockStart = null;
       clockBest = recordTime(storage() ?? null, nugget.id, clockTime);
+      // This week's Nugget: a signed-in learner's time can go on the class board (NG-e3b).
+      if (isWeekly) void timeForLearner(nugget.id, clockTime);
     }
   }
   /** Blocks in the program, or lines of typed Python (the short goal, NG-3). */
@@ -2365,6 +2372,9 @@
           </div>
           <div class="nugget-clock" data-testid="nugget-clock">
             <p>{t('code_nugget_clock_intro')}</p>
+            {#if isWeekly}
+              <p data-testid="nugget-clock-weekly">{t('code_nugget_clock_weekly')}</p>
+            {/if}
             <button
               type="button"
               class="secondary"

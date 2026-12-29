@@ -10,6 +10,8 @@
 //   * Ways and time views (NG-32, NG-33; NG-e3a, migration 0565): most stars (all time, this week,
 //     this term), shortest solutions (all time) and most improved this term, one choice at a time
 //     (nuggets_class_board_by).
+//   * Fastest this week (NG-32; NG-e3b, migration 0566): the best times on this week's Nugget,
+//     the smallest first; the score is a time in milliseconds.
 
 export const WALL_ADJECTIVES = [
   'swift',
@@ -102,13 +104,16 @@ export interface BoardEntry {
   /** Null on your own row when the board is small or your parent hid you from others. */
   place: number | null;
   name: WallName | null;
-  /** Stars, Nuggets solved with the smallest program, or stars gained, by the board's way. */
+  /**
+   * Stars, Nuggets solved with the smallest program, stars gained, or a time in milliseconds,
+   * by the board's way.
+   */
   score: number;
   me: boolean;
 }
 
 /** How a board ranks (NG-33). */
-export type BoardWay = 'stars' | 'shortest' | 'improved';
+export type BoardWay = 'stars' | 'shortest' | 'improved' | 'fastest';
 /** Since when (NG-32): all time, since Monday (the weekly Nugget's turn) or this term. */
 export type BoardTime = 'all' | 'week' | 'term';
 
@@ -127,8 +132,13 @@ export const BOARD_CHOICES: readonly BoardChoice[] = [
   { id: 'stars-week', way: 'stars', time: 'week' },
   { id: 'stars-term', way: 'stars', time: 'term' },
   { id: 'shortest-all', way: 'shortest', time: 'all' },
-  { id: 'improved-term', way: 'improved', time: 'term' }
+  { id: 'improved-term', way: 'improved', time: 'term' },
+  { id: 'fastest-week', way: 'fastest', time: 'week' }
 ];
+
+/** A board's score as the page shows it: a time in seconds (one decimal) for Fastest this week. */
+export const scoreWords = (way: BoardWay, score: number): string =>
+  way === 'fastest' ? (score / 1000).toFixed(1) : String(score);
 
 export const boardChoice = (id: unknown): BoardChoice =>
   BOARD_CHOICES.find((c) => c.id === id) ?? (BOARD_CHOICES[0] as BoardChoice);

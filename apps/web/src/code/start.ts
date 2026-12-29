@@ -10,7 +10,7 @@ export function start(
   labels: Record<string, string>,
   help: { sim: ToolHelp; code: ToolHelp } | null = null,
   /** The page's own help for the More sheet (CE-1); `inLab` inside the lab's code panel (EL-27). */
-  place: { helpExtra?: HTMLElement | null; inLab?: boolean } = {}
+  place: { helpExtra?: HTMLElement | null; inLab?: boolean; weekly?: string[] } = {}
 ): void {
   target.replaceChildren();
   mount(CodeEditor, {
@@ -20,7 +20,8 @@ export function start(
       simHelp: help?.sim ?? null,
       codeHelp: help?.code ?? null,
       helpExtra: place.helpExtra ?? null,
-      inLab: place.inLab ?? false
+      inLab: place.inLab ?? false,
+      weeklyIds: place.weekly ?? []
     }
   });
 }

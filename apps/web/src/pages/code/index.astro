@@ -7,8 +7,11 @@ import { editorLabels } from '../../code/labels';
 import { localHref, m } from '../../i18n';
 import { nuggetsShown } from '../../site';
 import { toolHelp } from '../../guides/page';
+import { weeklyNuggetIds } from '../../nuggets/load';
 
 const labels = editorLabels(m);
+// The weekly Nugget's list (NG-16), so a timed try on it can go on the class board (NG-e3b).
+const weekly = nuggetsShown() ? weeklyNuggetIds() : [];
 // The simulator's and the editor's How do I…? guides (guides GD-14, GD-d1, GD-d2), only the
 // live ones. Two Help buttons on one page, so the simulator's says whose it is.
 const sim = toolHelp('sim');
@@ -38,7 +41,12 @@ import VideoGuide from '../../components/VideoGuide.astro';
     )}
     <VideoGuide place="editor" />
   </div>
-  <div id="code-editor" data-labels={JSON.stringify(labels)} data-help={JSON.stringify(help)}>
+  <div
+    id="code-editor"
+    data-labels={JSON.stringify(labels)}
+    data-help={JSON.stringify(help)}
+    data-weekly={JSON.stringify(weekly)}
+  >
     <p class="loading">{m.code_loading()}</p>
   </div>
 </BaseLayout>
@@ -74,7 +82,11 @@ import VideoGuide from '../../components/VideoGuide.astro';
     const { start } = await import('../../code/start');
     await pause();
     const help = JSON.parse(target.dataset['help'] ?? 'null') as unknown;
-    start(target, labels, help as never, { helpExtra: document.getElementById('code-help') });
+    const weekly = JSON.parse(target.dataset['weekly'] ?? '[]') as unknown;
+    start(target, labels, help as never, {
+      helpExtra: document.getElementById('code-help'),
+      weekly: Array.isArray(weekly) ? weekly.filter((id) => typeof id === 'string') : []
+    });
   };
   const whenIdle = () =>
     'requestIdleCallback' in window

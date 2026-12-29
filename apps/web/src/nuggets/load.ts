@@ -395,3 +395,13 @@ export function getQuizNuggets(): QuizNugget[] {
 export function quizWord(key: string): string {
   return (m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? key;
 }
+
+/**
+ * The ids the weekly Nugget is picked from (NG-16): every Nugget in this build, simulator, lab,
+ * Machines and quiz, but the teachers' own. /nuggets/ and the editor pick from the same list.
+ */
+export function weeklyNuggetIds(): string[] {
+  return [...getNuggets(), ...getLabNuggets(), ...getMachineNuggets(), ...getQuizNuggets()]
+    .filter((n) => n.band !== 'teachers')
+    .map((n) => n.id);
+}

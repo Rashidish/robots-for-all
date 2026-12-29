@@ -247,7 +247,7 @@ describe('ways and time views (NG-32, NG-33)', () => {
     expect(await board(cls, 'stars', 'week')).toEqual([
       expect.objectContaining({ place: null, taking_part: 9 })
     ]);
-    await expect(board(cls, 'most', 'all')).rejects.toThrow(/stars, shortest or improved/);
+    await expect(board(cls, 'most', 'all')).rejects.toThrow(/a board is by stars/);
     await expect(board(cls, 'stars', 'year')).rejects.toThrow(/all time, this week/);
   });
 

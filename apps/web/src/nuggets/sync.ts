@@ -2,12 +2,16 @@
 // learner is signed in on this phone, each run of a Nugget is also counted in this learner's own
 // tally, apart from the phone's stars (several learners can share a phone), and waits there until
 // it is sent with their own session, so it works offline and never lands under another learner.
-// Only the Nugget, the tries and which of its three goals were reached: no program, no times.
+// Only the Nugget, the tries and which of its three goals were reached: no program.
 // The tally is a running total, so sending it twice, or late, changes nothing on the server.
 // With the tries go the learner's stars for the wall of fame's class and club boards (NG-e2a,
 // NG-31: migration 0556): how many goals were reached, the fewest blocks or lines of a program
 // that worked and when the stars last went up. The server keeps the best, so a resend is harmless.
+// And a learner's best time on this week's Nugget (NG-e3b, NG-32: migration 0566), from the
+// editor's timed mode, for the class board's Fastest this week: one time per learner, for the
+// week it was made in; a time from an earlier week is dropped, not sent.
 import { EMPTY, goalsReached, type NuggetResult } from './progress';
+import { weekNumber } from './replay';
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -203,5 +207,154 @@ export async function sendTries(
     markSent(store, learnerId, p);
     sent += 1;
   }
+  // The week's time after the stars: the board's people are those with a star (migration 0556).
+  if (sent === waiting.length) {
+    const week = await sendWeekTime(store, learnerId, token, doFetch);
+    if (week.signedOut) return { sent, left: 0, signedOut: true };
+  }
   return { sent, left: waiting.length - sent, signedOut: false };
+}
+
+export const WEEK_TIME_KEY = 'rfa-nugget-week-time';
+
+/** A learner's best time this week on the weekly Nugget, waiting to be sent or already sent. */
+export interface WeekTime {
+  nugget: string;
+  week: number;
+  ms: number;
+  /** When the best was made (ISO time). */
+  at: string;
+  sent: boolean;
+}
+
+/** The server keeps 1 second to 1 hour (migration 0566). */
+export const MIN_WEEK_MS = 1000;
+export const MAX_WEEK_MS = 3600000;
+
+function isWeekTime(v: unknown): v is WeekTime {
+  const w = v as Partial<WeekTime> | null;
+  return (
+    typeof w === 'object' &&
+    w !== null &&
+    typeof w.nugget === 'string' &&
+    ID.test(w.nugget) &&
+    typeof w.week === 'number' &&
+    Number.isInteger(w.week) &&
+    typeof w.ms === 'number' &&
+    Number.isInteger(w.ms) &&
+    w.ms >= MIN_WEEK_MS &&
+    w.ms <= MAX_WEEK_MS &&
+    typeof w.at === 'string' &&
+    !isNaN(Date.parse(w.at)) &&
+    typeof w.sent === 'boolean'
+  );
+}
+
+function readWeekTimes(store: Store | null): Record<string, WeekTime> {
+  try {
+    const raw: unknown = JSON.parse(store?.getItem(WEEK_TIME_KEY) ?? '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    return Object.fromEntries(
+      Object.entries(raw as Record<string, unknown>).filter((e): e is [string, WeekTime] =>
+        isWeekTime(e[1])
+      )
+    );
+  } catch {
+    return {};
+  }
+}
+
+const without = (all: Record<string, WeekTime>, learnerId: string) =>
+  Object.fromEntries(Object.entries(all).filter(([id]) => id !== learnerId));
+
+function writeWeekTimes(store: Store | null, all: Record<string, WeekTime>): void {
+  try {
+    store?.setItem(WEEK_TIME_KEY, JSON.stringify(all));
+  } catch {
+    // Storage blocked or full: this time stays on the phone's own clock only.
+  }
+}
+
+/**
+ * Keeps a timed try on this week's Nugget for the learner: the best this week, replacing a time
+ * from another week or Nugget. Times outside 1 second to 1 hour are not kept.
+ */
+export function noteWeekTime(
+  store: Store | null,
+  learnerId: string,
+  nugget: string,
+  ms: number,
+  now: Date = new Date()
+): WeekTime | null {
+  const whole = Math.round(ms);
+  if (!ID.test(nugget) || whole < MIN_WEEK_MS || whole > MAX_WEEK_MS) return null;
+  const all = readWeekTimes(store);
+  const week = weekNumber(now.getTime());
+  const prev = all[learnerId];
+  if (prev && prev.week === week && prev.nugget === nugget && prev.ms <= whole) return prev;
+  const next: WeekTime = { nugget, week, ms: whole, at: now.toISOString(), sent: false };
+  all[learnerId] = next;
+  writeWeekTimes(store, all);
+  return next;
+}
+
+/** The learner's time waiting to be sent: this week's only (an older one is dropped). */
+export function pendingWeekTime(
+  store: Store | null,
+  learnerId: string,
+  now: Date = new Date()
+): WeekTime | null {
+  const all = readWeekTimes(store);
+  const w = all[learnerId];
+  if (!w) return null;
+  if (w.week !== weekNumber(now.getTime())) {
+    writeWeekTimes(store, without(all, learnerId));
+    return null;
+  }
+  return w.sent ? null : w;
+}
+
+function settleWeekTime(store: Store | null, learnerId: string, w: WeekTime, drop: boolean): void {
+  const all = readWeekTimes(store);
+  const now = all[learnerId];
+  // A better time made while sending waits for the next send.
+  if (!now || now.ms !== w.ms || now.week !== w.week || now.nugget !== w.nugget) return;
+  if (drop) {
+    writeWeekTimes(store, without(all, learnerId));
+    return;
+  }
+  now.sent = true;
+  writeWeekTimes(store, all);
+}
+
+/**
+ * Sends the learner's waiting time on this week's Nugget with their own session. True when
+ * nothing is left waiting. A refusal of the time itself (400: from another week, or odd) drops
+ * it; a refused session or a switch (401, 403) keeps it waiting.
+ */
+export async function sendWeekTime(
+  store: Store | null,
+  learnerId: string,
+  token: string,
+  doFetch: typeof fetch,
+  now: Date = new Date()
+): Promise<{ done: boolean; signedOut: boolean }> {
+  const w = pendingWeekTime(store, learnerId, now);
+  if (!w) return { done: true, signedOut: false };
+  let res: Response;
+  try {
+    res = await post(doFetch, 'record_nugget_week_time', token, {
+      p_nugget: w.nugget,
+      p_ms: w.ms,
+      p_timed_at: w.at
+    });
+  } catch {
+    return { done: false, signedOut: false };
+  }
+  if (res.status === 401) return { done: false, signedOut: true };
+  if (res.ok || res.status === 400) {
+    settleWeekTime(store, learnerId, w, !res.ok);
+    return { done: true, signedOut: false };
+  }
+  return { done: false, signedOut: false };
 }
