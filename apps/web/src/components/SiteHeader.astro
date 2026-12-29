@@ -65,7 +65,11 @@ const places = stage
 ) : (
   <>
     <header
-      class:list={['site-header', 'glass-head', { titled: !!title }]}
+      class:list={[
+        'site-header',
+        'glass-head',
+        { titled: !!title && !lessonBar, lesson: lessonBar }
+      ]}
       data-site-header
       data-testid="site-header"
     >
@@ -94,7 +98,9 @@ const places = stage
         )}
       </div>
     </header>
-    {!float && <div class:list={['head-space', { titled: !!title }]} aria-hidden="true" />}
+    {!float && (
+      <div class:list={['head-space', { titled: !!title && !lessonBar }]} aria-hidden="true" />
+    )}
   </>
 )}
 
@@ -283,6 +289,12 @@ const places = stage
 
   .glass-head[data-scrolled]:has(.head-next:not([hidden])) .head-titles {
     right: 6.5rem;
+  }
+
+  /* A lesson (APR-14): its title is on the page, over its ticket, so the header stays slim and
+     shows the title, the step and Next only once scrolled. */
+  .glass-head.lesson:not([data-scrolled]) .head-titles {
+    display: none;
   }
 
   .head-space {
