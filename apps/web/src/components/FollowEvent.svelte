@@ -521,7 +521,7 @@
     display: inline-block;
     min-inline-size: 3rem;
     font-weight: 700;
-    color: var(--color-brand);
+    color: var(--color-link); /* AA on the light petrol-grey page */
   }
   .board {
     list-style: none;
