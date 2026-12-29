@@ -15,8 +15,7 @@ import { chromium } from 'playwright';
 // Page, normal budget (KB), lite budget (KB). The spec's aim: about 150 KB, 50 KB in lite mode;
 // tools (the code editor) have their own budget (about 300 KB on first open).
 export const PAGES = [
-  // Home in lite mode carries the video's first poster as its picture (13.6 KB, APR-11).
-  ['/', 150, 55],
+  ['/', 150, 50],
   ['/lessons/', 150, 50],
   // A lesson's first screen carried 87.6 KB before the revamp (its slides, guide and voice code).
   ['/lessons/p1-crank-01/', 150, 100],
