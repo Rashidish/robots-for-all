@@ -6,6 +6,9 @@
   import PictureName from './PictureName.svelte';
   import { onMount } from 'svelte';
   import ParentBadgeWall from './ParentBadgeWall.svelte';
+  import ChildWall from './ChildWall.svelte';
+  import { readWallName } from '../nuggets/wall';
+  import { nuggetsShown } from '../site';
   import { certBand, certTitle } from '../competitions/awards';
   import type { AccountClient } from '../account/client';
   import ModuleNotice from './ModuleNotice.svelte';
@@ -37,6 +40,8 @@
   }
   let { client, labels, helper = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  // NG-e2b: the Nugget wall of fame control, with the Nuggets pages.
+  const nuggetsOn = nuggetsShown();
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
 
   let children = $state<Child[]>([]);
@@ -204,7 +209,7 @@
     const [kids, rows] = await Promise.all([
       client.select<Child>(
         'learners',
-        'id,nickname,grade,avatar,language,created_at,leaderboard_hidden,build_together_off,junior_landing'
+        'id,nickname,grade,avatar,language,created_at,leaderboard_hidden,build_together_off,junior_landing,wall_adjective,wall_animal,wall_number,nuggets_wall_hidden'
       ),
       client.rpc<ChildClass[] | null>('my_children_classes')
     ]);
@@ -863,6 +868,15 @@
             {t('children_board_hide')}
           </label>
         </details>
+        {#if nuggetsOn}
+          <ChildWall
+            {client}
+            {labels}
+            learner={child.id}
+            name={readWallName(child.wall_adjective, child.wall_animal, child.wall_number)}
+            hidden={child.nuggets_wall_hidden ?? false}
+          />
+        {/if}
         <details class="helper-control">
           <summary>
             {t('account_rooms_child_title')}:

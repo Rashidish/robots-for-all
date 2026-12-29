@@ -1,0 +1,47 @@
+---
+// The wall of fame (docs/specs/nuggets.md NG-31, NG-35 to NG-38; NG-e2b): a signed-in learner's
+// wall name and their classes' Nugget boards, when the teacher or coach shows the board to the
+// class. Class and club boards only; national boards wait for the lawyer (NG-30, NG-f). With the
+// Nuggets pages; the server checks the wall of fame module for each class.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../styles/components.css';
+import { m } from '../../../i18n';
+import { nuggetsShown } from '../../../site';
+
+const open = nuggetsShown();
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('nuggets_wall_'))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ n: '{n}', name: '{name}', who: '{who}' })
+    ])
+);
+---
+
+<BaseLayout title={m.nuggets_wall_title()}>
+  <h1>{m.nuggets_wall_title()}</h1>
+  {open ? (
+    <>
+      <p>{m.nuggets_wall_intro()}</p>
+      <div class="nugget-wall-root" data-labels={JSON.stringify(labels)}>
+        <p class="muted">{m.nuggets_wall_signin()}</p>
+      </div>
+    </>
+  ) : (
+    <p>{m.nuggets_off()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.querySelector<HTMLElement>('.nugget-wall-root');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([import('svelte'), import('../../../components/NuggetWall.svelte')]).then(
+      ([{ mount }, { default: NuggetWall }]) => {
+        target.replaceChildren();
+        mount(NuggetWall, { target, props: { labels } });
+      }
+    );
+  }
+</script>

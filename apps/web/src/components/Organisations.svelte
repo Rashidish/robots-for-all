@@ -20,6 +20,7 @@
   import StorySets from './StorySets.svelte';
   import ClassChallenges from './ClassChallenges.svelte';
   import ClassNuggets from './ClassNuggets.svelte';
+  import ClassNuggetBoard from './ClassNuggetBoard.svelte';
   import ClassNuggetBuilder from './ClassNuggetBuilder.svelte';
   import ClassHomeWeek from './ClassHomeWeek.svelte';
   import FormalEnrolment from './FormalEnrolment.svelte';
@@ -738,6 +739,9 @@
             <StorySets {client} {labels} classId={c.id} />
             <ClassChallenges {client} {labels} classId={c.id} />
             {#if nuggetsOn}<ClassNuggets {client} {labels} classId={c.id} />{/if}
+            {#if nuggetsOn && org.kind !== 'family'}
+              <ClassNuggetBoard {client} {labels} classId={c.id} />
+            {/if}
             {#if builderOn && org.kind !== 'family'}
               <ClassNuggetBuilder {client} {labels} classId={c.id} />
             {/if}

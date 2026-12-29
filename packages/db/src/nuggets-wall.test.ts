@@ -299,3 +299,33 @@ describe('class boards (NG-31, NG-35, NG-38)', () => {
     ).toEqual([{ is_on: false }]);
   });
 });
+
+describe('The boards a learner may open (NG-e2b, migration 0563)', () => {
+  const mine = (learner: string) =>
+    asLearner<{ class_id: string; class_name: string }>(
+      learner,
+      `select * from public.my_nuggets_boards()`
+    );
+
+  it('lists a class only once its teacher shows the board to the whole class', async () => {
+    const { cls, learners } = await classWith(1);
+    const [kid] = learners as [string];
+    expect(await mine(kid)).toEqual([]);
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [cls]);
+    expect(await mine(kid)).toEqual([{ class_id: cls, class_name: 'Grade 5A' }]);
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'staff')`, [cls]);
+    expect(await mine(kid)).toEqual([]);
+  });
+
+  it('lists nothing with the wall of fame or Nuggets switched off, nor for an adult', async () => {
+    const { cls, learners } = await classWith(1);
+    const [kid] = learners as [string];
+    await t.as(TEACHER, `select public.set_class_nuggets_board($1, 'class')`, [cls]);
+    expect(await t.as(TEACHER, `select * from public.my_nuggets_boards()`)).toEqual([]);
+    await t.owner(`update public.module_switches set is_on = false where module = 'nuggets_wall'`);
+    expect(await mine(kid)).toEqual([]);
+    await t.owner(`update public.module_switches set is_on = true where module = 'nuggets_wall'`);
+    await t.owner(`update public.module_switches set is_on = false where module = 'nuggets'`);
+    expect(await mine(kid)).toEqual([]);
+  });
+});
