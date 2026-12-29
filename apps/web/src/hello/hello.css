@@ -1,0 +1,646 @@
+/* The staff Hello page (staff kit SK-1, docs/specs/staff-kit.md §2): the CSS of
+ * docs/design/staff-kit/hello-page.html copied exactly. Its inline style="" attributes are the
+ * .skN classes below with the same values (our CSP allows no style attributes), its colours are
+ * the kit's own (styles/tokens-staff.css). The app's additions are at the end, marked. */
+
+/* --- From the reference's <style> block, unchanged --- */
+body {
+  margin: 0;
+  background: var(--sk-page);
+  display: flex;
+  justify-content: center;
+}
+
+body {
+  margin: 0;
+}
+a {
+  color: var(--sk-teal);
+}
+a:hover {
+  color: var(--sk-petrol);
+}
+.toast {
+  animation: toast 0.3s ease-out;
+}
+@keyframes toast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+.lg-ol {
+  animation: lg-hold 4.6s linear both;
+}
+@keyframes lg-hold {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.lg-ol [pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation-name: lg-draw;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  animation-fill-mode: backwards;
+}
+@keyframes lg-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.lg-lines {
+  animation: lg-lines 5s linear both;
+}
+@keyframes lg-lines {
+  0%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.lg-in {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation:
+    lg-draw 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.15s backwards,
+    lg-gone 0.9s linear 3.6s forwards;
+}
+@keyframes lg-gone {
+  to {
+    opacity: 0;
+  }
+}
+.lg-fill {
+  animation: lg-fade 0.9s ease-out 2.8s backwards;
+}
+@keyframes lg-fade {
+  from {
+    opacity: 0;
+  }
+}
+.lg-tag {
+  animation: lg-fade 0.8s ease-out 3.8s backwards;
+}
+.lg-hand {
+  animation: lg-hand 10s linear both;
+}
+@keyframes lg-hand {
+  0%,
+  37.9% {
+    opacity: 0;
+  }
+  38%,
+  93% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.lg-hand path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: lg-route 5.2s linear 3.8s backwards;
+}
+@keyframes lg-route {
+  0% {
+    stroke-dashoffset: 1;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  27% {
+    stroke-dashoffset: 0.868;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  65% {
+    stroke-dashoffset: 0.609;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+.lg-card {
+  animation: lg-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) 3.8s backwards;
+}
+@keyframes lg-rise {
+  from {
+    transform: translateY(12px);
+  }
+}
+.lg-shine {
+  animation: lg-shine 1s ease-in-out 9.1s backwards;
+}
+@keyframes lg-shine {
+  from {
+    transform: translateX(-120px);
+  }
+  to {
+    transform: translateX(420px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-ol,
+  .lg-ol [pathLength],
+  .lg-lines,
+  .lg-in,
+  .lg-fill,
+  .lg-tag,
+  .lg-hand,
+  .lg-hand path,
+  .lg-card,
+  .lg-shine {
+    animation: none;
+  }
+  .lg-ol,
+  .lg-lines,
+  .lg-hand {
+    display: none;
+  }
+}
+
+/* --- The reference's inline styles, one class each, unchanged --- */
+.sk1 {
+  width: 390px;
+  height: 844px;
+  position: relative;
+  overflow: hidden;
+  background: var(--sk-wash);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--sk-ink);
+}
+.sk2 {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sk3 {
+  height: 236px;
+  background: var(--sk-petrol);
+  border-radius: 0 0 28px 28px;
+  position: relative;
+  overflow: hidden;
+}
+.sk4 {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 390px;
+  height: 236px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.sk5 {
+  position: absolute;
+  left: 0;
+  top: 0;
+  fill: none;
+  stroke: var(--sk-gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px var(--sk-glow));
+  opacity: 0;
+}
+.sk6 {
+  position: absolute;
+  left: 133px;
+  top: 28px;
+  width: 124px;
+  height: auto;
+}
+.sk7 {
+  position: absolute;
+  left: 133px;
+  top: 28px;
+  fill: none;
+  stroke: var(--sk-gold);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px var(--sk-glow));
+  opacity: 0;
+}
+.sk8 {
+  animation-delay: 0.85s;
+  animation-duration: 0.6s;
+}
+.sk9 {
+  animation-delay: 1.2s;
+  animation-duration: 0.45s;
+}
+.sk10 {
+  animation-delay: 1.24s;
+  animation-duration: 0.45s;
+}
+.sk11 {
+  animation-delay: 1.28s;
+  animation-duration: 0.45s;
+}
+.sk12 {
+  animation-delay: 1.32s;
+  animation-duration: 0.45s;
+}
+.sk13 {
+  animation-delay: 1.36s;
+  animation-duration: 0.45s;
+}
+.sk14 {
+  animation-delay: 1.4s;
+  animation-duration: 0.45s;
+}
+.sk15 {
+  animation-delay: 1.44s;
+  animation-duration: 0.45s;
+}
+.sk16 {
+  animation-delay: 1.48s;
+  animation-duration: 0.45s;
+}
+.sk17 {
+  animation-delay: 1.52s;
+  animation-duration: 0.45s;
+}
+.sk18 {
+  animation-delay: 1.56s;
+  animation-duration: 0.45s;
+}
+.sk19 {
+  animation-delay: 1.6s;
+  animation-duration: 0.45s;
+}
+.sk20 {
+  animation-delay: 1.64s;
+  animation-duration: 0.45s;
+}
+.sk21 {
+  animation-delay: 1.68s;
+  animation-duration: 0.45s;
+}
+.sk22 {
+  animation-delay: 1.72s;
+  animation-duration: 0.45s;
+}
+.sk23 {
+  animation-delay: 1.7s;
+  animation-duration: 0.35s;
+}
+.sk24 {
+  animation-delay: 1.76s;
+  animation-duration: 0.35s;
+}
+.sk25 {
+  animation-delay: 1.82s;
+  animation-duration: 0.35s;
+}
+.sk26 {
+  animation-delay: 1.88s;
+  animation-duration: 0.35s;
+}
+.sk27 {
+  animation-delay: 1.94s;
+  animation-duration: 0.35s;
+}
+.sk28 {
+  animation-delay: 2s;
+  animation-duration: 0.35s;
+}
+.sk29 {
+  animation-delay: 2.06s;
+  animation-duration: 0.35s;
+}
+.sk30 {
+  animation-delay: 2.12s;
+  animation-duration: 0.35s;
+}
+.sk31 {
+  animation-delay: 2.18s;
+  animation-duration: 0.35s;
+}
+.sk32 {
+  animation-delay: 2.24s;
+  animation-duration: 0.35s;
+}
+.sk33 {
+  animation-delay: 2.3s;
+  animation-duration: 0.35s;
+}
+.sk34 {
+  animation-delay: 2.36s;
+  animation-duration: 0.35s;
+}
+.sk35 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 136px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--sk-gold);
+}
+.sk36 {
+  margin: -48px 16px 0;
+  position: relative;
+  background: var(--sk-white);
+  border-radius: 20px;
+  box-shadow: 0 10px 24px var(--sk-shadow-card);
+  padding: 0 20px 20px;
+  text-align: center;
+}
+.sk37 {
+  width: 88px;
+  height: 88px;
+  margin: -44px auto 0;
+  border-radius: 50%;
+  background: var(--sk-gold);
+  border: 4px solid var(--sk-white);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--sk-on-gold);
+  letter-spacing: 0.02em;
+}
+.sk38 {
+  margin: 12px 0 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+.sk39 {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--sk-muted);
+}
+.sk40 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+.sk41 {
+  position: relative;
+  overflow: hidden;
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sk-petrol);
+  color: var(--sk-white);
+  font:
+    800 16px system-ui,
+    sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  width: 100%;
+}
+.sk42 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 70px;
+  height: 52px;
+  background: linear-gradient(
+    100deg,
+    var(--sk-shine-clear) 0%,
+    var(--sk-shine) 50%,
+    var(--sk-shine-clear) 100%
+  );
+  transform: translateX(-120px);
+  pointer-events: none;
+}
+.sk43 {
+  height: 52px;
+  border: 2px solid var(--sk-petrol);
+  border-radius: 14px;
+  background: var(--sk-white);
+  color: var(--sk-petrol);
+  font:
+    800 16px system-ui,
+    sans-serif;
+  width: 100%;
+}
+.sk44 {
+  height: 52px;
+  border-radius: 14px;
+  background: var(--sk-gold);
+  color: var(--sk-on-gold);
+  font-weight: 800;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.sk45 {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--sk-muted);
+}
+.sk46 {
+  margin: 16px 16px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.sk47 {
+  height: 72px;
+  border-radius: 16px;
+  background: var(--sk-white);
+  box-shadow: 0 6px 16px var(--sk-shadow-tile);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--sk-petrol);
+  font-size: 12px;
+  font-weight: 800;
+}
+.sk48 {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--sk-petrol);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sk49 {
+  margin: 16px 16px 0;
+  background: var(--sk-petrol);
+  border-radius: 20px;
+  padding: 18px 18px 16px;
+}
+.sk50 {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--sk-gold);
+}
+.sk51 {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--sk-white);
+}
+.sk52 {
+  color: var(--sk-gold);
+}
+.sk53 {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--sk-on-petrol-soft);
+}
+.sk54 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.sk55 {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sk-gold);
+  flex: none;
+}
+.sk56 {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 2;
+  fill: none;
+  stroke: var(--sk-gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px var(--sk-glow));
+  opacity: 0;
+}
+.sk57 {
+  padding: 20px 16px 28px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--sk-muted);
+}
+.sk58 {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--sk-ink);
+  color: var(--sk-white);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* --- The app's additions (SK-1) --- */
+
+/* The reference is a 390 × 844 phone. On a real phone the page is the screen's height, and the
+ * inner part scrolls as in the reference. */
+.sk1 {
+  height: 100vh;
+  height: 100dvh;
+}
+/* Narrower phones (360 px and less): the whole 390 px design is drawn smaller, so the gold line
+ * still meets the logo and rings Save my contact exactly. */
+@media (max-width: 389px) {
+  .sk1 {
+    zoom: 0.923;
+    height: calc(100vh / 0.923);
+    height: calc(100dvh / 0.923);
+  }
+}
+@media (max-width: 359px) {
+  .sk1 {
+    zoom: 0.82;
+    height: calc(100vh / 0.82);
+    height: calc(100dvh / 0.82);
+  }
+}
+
+/* Save my contact is a link to the vCard, so it works before any script has loaded. */
+a.sk41,
+a.sk41:hover {
+  color: var(--sk-white);
+  text-decoration: none;
+}
+a.sk44:hover {
+  color: var(--sk-on-gold);
+}
+[hidden] {
+  display: none !important;
+}
+
+/* Tapping the logo replays the animation (src/hello/page.ts): off for one frame, then on. */
+.sk-replay *,
+.sk-replay *::before,
+.sk-replay *::after {
+  animation-name: none !important;
+}
+
+/* No work phone: the Call tile is left out (spec §1), Email and Website share the row. */
+.sk46.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Lite mode (APR-3: Save-Data or a slow connection): no animation, the finished page, as with
+ * reduce motion. */
+html[data-lite] .lg-ol,
+html[data-lite] .lg-ol [pathLength],
+html[data-lite] .lg-lines,
+html[data-lite] .lg-in,
+html[data-lite] .lg-fill,
+html[data-lite] .lg-tag,
+html[data-lite] .lg-hand,
+html[data-lite] .lg-hand path,
+html[data-lite] .lg-card,
+html[data-lite] .lg-shine,
+html[data-lite] .toast {
+  animation: none;
+}
+html[data-lite] .lg-ol,
+html[data-lite] .lg-lines,
+html[data-lite] .lg-hand {
+  display: none;
+}
+
+/* A leaver's page (spec §1): one message on the same card. */
+.sk-left {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--sk-ink);
+}

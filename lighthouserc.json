@@ -6,7 +6,8 @@
       "url": [
         "http://localhost:4322/",
         "http://localhost:4322/lessons/p1-crank-01/",
-        "http://localhost:4322/code/"
+        "http://localhost:4322/code/",
+        "http://localhost:4322/rashid/"
       ],
       "numberOfRuns": 3
     },

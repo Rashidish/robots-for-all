@@ -1,0 +1,13 @@
+{
+  "pages": [
+    {
+      "slug": "rashid",
+      "first_name": "Rashid",
+      "surname": "Ishmail",
+      "role": "Founder",
+      "work_email": "info@robotsforall.org.za",
+      "work_phone": null,
+      "status": "active"
+    }
+  ]
+}

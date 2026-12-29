@@ -208,6 +208,8 @@ export const RPC = new Set([
   'count_ai_models',
   // Guides GD-12 (migration 0269): guides opened, finished and skipped, counted anonymously.
   'count_guide_events',
+  // Staff kit SK-1 (migration 0570): a staff Hello page's visits, totals only, signed out.
+  'count_staff_page_view',
   // Impact reporting IR-8a (migration 0345): devices, lesson and tool use and learning actions,
   // counted anonymously (nothing while the use_counts switches are off).
   'count_use',

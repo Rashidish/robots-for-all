@@ -18,7 +18,8 @@ const types = {
   '.webp': 'image/webp',
   '.json': 'application/json',
   '.webmanifest': 'application/manifest+json',
-  '.wasm': 'application/wasm'
+  '.wasm': 'application/wasm',
+  '.vcf': 'text/vcard; charset=utf-8'
 };
 
 // Parse _headers: "path" lines followed by indented "Name: value" lines.
@@ -66,6 +67,8 @@ createServer((req, res) => {
       }
     }
   }
-  res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
+  // Like Cloudflare Pages: a Content-Type from _headers wins (the staff vCards, SK-1).
+  if (!res.hasHeader('Content-Type'))
+    res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
   res.writeHead(status).end(readFileSync(file));
 }).listen(port, () => console.log(`Serving apps/web/dist on http://localhost:${port}`));
