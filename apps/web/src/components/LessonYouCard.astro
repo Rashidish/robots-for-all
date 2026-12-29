@@ -1,8 +1,13 @@
 ---
-// A lesson in For You (learn your way LW-4, LW-6): time, cost and what you need; never a grade
-// or CAPS. Not a [data-lesson] card, so the For School filters (grade, CAPS) never touch it.
+// A lesson in For You (learn your way LW-4, LW-6) as a build ticket (all pages revamp APR-13):
+// time, cost and what you need; never a grade or CAPS. Not a [data-lesson] card, so the For
+// School filters (grade, CAPS) never touch it.
 import { localHref, m } from '../i18n';
 import '../styles/components.css';
+import BuildTicket from './BuildTicket.astro';
+import { lessonLevel } from '../lessons/levels';
+import { ticketArt } from '../lessons/ticket';
+import { levelName, primmSteps } from '../lessons/ticket-words';
 import type { LessonEntry } from '../lessons/load';
 import type { YouFacts } from '../lessons/you-filters';
 
@@ -26,42 +31,39 @@ const cost =
   data.cost_estimate_zar > 0
     ? m.lessons_you_cost({ cost: String(data.cost_estimate_zar) })
     : m.lessons_you_free();
+const href = localHref(`/lessons/${data.id}/`);
 ---
 
-<article class="card" data-you-lesson={data.id} data-you-facts={JSON.stringify(facts)}>
-  <h3>
-    <a href={localHref(`/lessons/${data.id}/`)} lang={titleLang}>
-      {title}
-    </a>
-  </h3>
+<BuildTicket
+  kind="lesson-ticket"
+  label={m.lesson_ticket_label({ level: levelName(lessonLevel(data)) })}
+  title={title}
+  titleHref={href}
+  titleLang={titleLang}
+  art={ticketArt(data)}
+  href={href}
+  button={m.lesson_ticket_start()}
+  attrs={{ 'data-you-lesson': data.id, 'data-you-facts': JSON.stringify(facts) }}
+>
   <p class="meta">
     {m.lesson_duration({ minutes: data.duration_minutes })} · {cost} · {needs}
   </p>
+  <ul class="primm" aria-label={m.primm_label()}>
+    {primmSteps().map((s) => (
+      <li>{s}</li>
+    ))}
+  </ul>
   {data.family && (
     <p class="tag">
       <span class="chip">{m.lesson_family_tag()}</span>
     </p>
   )}
   {data.status !== 'published' && <p class="draft">{m.lesson_draft_notice()}</p>}
-</article>
+</BuildTicket>
 
 <style>
-  .card {
-    padding: var(--space-4);
+  :global(.lesson-ticket) {
     margin-bottom: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-  }
-
-  h3 {
-    margin: 0 0 var(--space-2);
-  }
-
-  h3 a {
-    display: inline-block;
-    min-height: var(--tap);
-    padding-top: var(--space-1);
   }
 
   .meta,
@@ -69,6 +71,24 @@ const cost =
     margin: 0;
     font-size: var(--text-sm);
     color: var(--color-muted);
+  }
+
+  .primm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .primm li {
+    padding: 0 var(--space-2);
+    border-radius: 999px;
+    background: var(--color-tint);
+    color: var(--color-on-tint);
+    font-size: 0.8125rem;
+    font-weight: 600;
   }
 
   .tag {

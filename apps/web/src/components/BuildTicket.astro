@@ -22,16 +22,42 @@ interface Props {
   level?: 2 | 3;
   /** A test id for the ticket. */
   testid?: string;
+  /** False: the title is not a heading (the page has its own). */
+  heading?: boolean;
+  /** Attributes for the ticket itself (data-* that filters read). */
+  attrs?: Record<string, string | undefined>;
+  /** Make the title a link (a list of tickets). */
+  titleHref?: string;
+  titleLang?: string | undefined;
+  /** An extra class for the ticket, e.g. lesson-ticket. */
+  kind?: string;
 }
-const { label, title, subtitle, art, draw = false, href, button, level = 3, testid } = Astro.props;
-const Heading = level === 2 ? 'h2' : 'h3';
+const {
+  label,
+  title,
+  subtitle,
+  art,
+  draw = false,
+  href,
+  button,
+  level = 3,
+  testid,
+  heading = true,
+  attrs = {},
+  titleHref,
+  titleLang,
+  kind
+} = Astro.props;
+const Heading = !heading ? 'p' : level === 2 ? 'h2' : 'h3';
 ---
 
-<article class="ticket" data-testid={testid}>
+<article class:list={['ticket', kind]} data-testid={testid} {...attrs}>
   <div class="ticket-head">
     <div class="ticket-words">
       <p class="ticket-label">{label}</p>
-      <Heading class="ticket-title">{title}</Heading>
+      <Heading class="ticket-title" lang={titleLang}>
+        {titleHref ? <a href={titleHref}>{title}</a> : title}
+      </Heading>
       {subtitle && <p class="ticket-sub">{subtitle}</p>}
     </div>
     {art && <LineArt name={art} width={88} draw={draw} class="ticket-art" />}
@@ -85,6 +111,15 @@ const Heading = level === 2 ? 'h2' : 'h3';
     font-weight: 300;
     line-height: 1.2;
     overflow-wrap: anywhere;
+  }
+
+  .ticket-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ticket-title a:hover {
+    text-decoration: underline;
   }
 
   .ticket-sub {

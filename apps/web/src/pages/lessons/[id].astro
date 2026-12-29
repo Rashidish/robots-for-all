@@ -3,6 +3,10 @@ import { worldPublished } from '../../lessons/worlds';
 import { hidden, isOff } from '../../withdrawn';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BuildTicket from '../../components/BuildTicket.astro';
+import { lessonLevel } from '../../lessons/levels';
+import { ticketArt } from '../../lessons/ticket';
+import { levelName, primmSteps } from '../../lessons/ticket-words';
 import DownloadLesson from '../../components/DownloadLesson.astro';
 import JuniorParts from '../../components/JuniorParts.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
@@ -244,7 +248,7 @@ const juniorFrame =
 import VideoGuide from '../../components/VideoGuide.astro';
 ---
 
-<BaseLayout title={data.title} {...juniorFrame}>
+<BaseLayout title={data.title} lessonBar={data.phase !== 0} {...juniorFrame}>
   {data.phase !== 0 && (
     <p class="back">
       <a href={localHref('/lessons/')}>← {m.lesson_back()}</a>
@@ -277,13 +281,36 @@ import VideoGuide from '../../components/VideoGuide.astro';
     {data.title}
   </h1>
 
-  <ul class="facts">
-    <li>{phaseLabel(data.phase)}</li>
-    <li>{gradesLabel(data.grades)}</li>
-    <li>{m.lesson_duration({ minutes: data.duration_minutes })}</li>
-    <li>{m.lesson_cost({ amount: data.cost_estimate_zar })}</li>
-    <li>{m.lesson_mechanism({ mechanism: data.mechanism })}</li>
-  </ul>
+  {/* The compact ticket header (all pages revamp APR-14); Junior lessons keep their frame. */}
+  {data.phase !== 0 ? (
+    <BuildTicket
+      kind="lesson-head"
+      label={m.lesson_ticket_label({ level: levelName(lessonLevel(data)) })}
+      title={phaseLabel(data.phase)}
+      subtitle={`${gradesLabel(data.grades)} · ${m.lesson_duration({ minutes: data.duration_minutes })}`}
+      art={ticketArt(data)}
+      heading={false}
+      testid="lesson-ticket"
+    >
+      <ul class="facts">
+        <li>{m.lesson_cost({ amount: data.cost_estimate_zar })}</li>
+        <li>{m.lesson_mechanism({ mechanism: data.mechanism })}</li>
+      </ul>
+      <ul class="primm" aria-label={m.primm_label()}>
+        {primmSteps().map((step) => (
+          <li>{step}</li>
+        ))}
+      </ul>
+    </BuildTicket>
+  ) : (
+    <ul class="facts">
+      <li>{phaseLabel(data.phase)}</li>
+      <li>{gradesLabel(data.grades)}</li>
+      <li>{m.lesson_duration({ minutes: data.duration_minutes })}</li>
+      <li>{m.lesson_cost({ amount: data.cost_estimate_zar })}</li>
+      <li>{m.lesson_mechanism({ mechanism: data.mechanism })}</li>
+    </ul>
+  )}
 
   {tryPast && !junior && <TryGate past />}
   {tryPast && junior && <JuniorTryGate />}
@@ -640,11 +667,56 @@ import VideoGuide from '../../components/VideoGuide.astro';
   }
 </script>
 
+<script>
+  // The slim header on a lesson (all pages revamp APR-14): the step being read and a gold Next
+  // to the following step, from the lesson's own headings.
+  const next = document.querySelector<HTMLAnchorElement>('[data-head-next]');
+  const step = document.querySelector<HTMLElement>('[data-head-step]');
+  const heads = [...document.querySelectorAll<HTMLElement>('.lesson-body h2[id]')];
+  if (next && step && heads.length > 0) {
+    const update = () => {
+      let at = -1;
+      heads.forEach((h, i) => {
+        if (h.getBoundingClientRect().top <= 80) at = i;
+      });
+      step.textContent = at >= 0 ? (heads[at]?.textContent?.trim() ?? '') : '';
+      const following = heads[at + 1];
+      next.hidden = !following;
+      if (following) next.href = `#${following.id}`;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>
+
 <style>
   /* The lesson's own title stays on the page (APR-14): ink, not a banner. */
   .lesson-title {
     margin: 0 0 var(--space-3);
     font-size: 1.75rem;
+    font-weight: 600;
+  }
+
+  /* The compact ticket header (APR-14): its facts and the five steps as small chips. */
+  :global(.lesson-head) {
+    margin-bottom: var(--space-4);
+  }
+
+  .primm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .primm li {
+    padding: 0 var(--space-2);
+    border-radius: 999px;
+    background: var(--color-tint);
+    color: var(--color-on-tint);
+    font-size: 0.8125rem;
     font-weight: 600;
   }
 
@@ -672,8 +744,13 @@ import VideoGuide from '../../components/VideoGuide.astro';
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+    margin: 0 0 var(--space-4);
     padding: 0;
     list-style: none;
+  }
+
+  :global(.lesson-head) .facts {
+    margin: 0;
   }
 
   .facts li {
