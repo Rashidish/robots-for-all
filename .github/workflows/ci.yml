@@ -171,6 +171,9 @@ jobs:
           # 64 KB (was 63) since the shared frame (APR-a): the glass header, its label and title, and
           # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
           node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 64
+          # Staff Hello page (staff kit SK-1, spec §2): under 60 KB in all; tests/e2e/staff-hello.spec.ts
+          # also adds up every file it loads, uncompressed, logo included.
+          node scripts/measure-build.mjs apps/web/dist rashid staff-hello 60
           node scripts/measure-facecheck.mjs apps/web/dist 1024
           node scripts/measure-ontap.mjs apps/web/dist livekit-client 170
           node scripts/measure-ontap.mjs apps/web/dist esptool 120

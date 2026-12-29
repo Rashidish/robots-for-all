@@ -73,6 +73,10 @@ const ANON_FUNCTIONS = [
   'ticket_transfer_view',
   'transfer_ticket',
   'count_guide_events',
+  // Staff kit SK-1 (migration 0570): a staff Hello page's visits, totals only, and what one page
+  // needs to show (a leaver's page only the first name).
+  'count_staff_page_view',
+  'staff_page',
   // IR-8a: devices, lesson and tool use and learning actions, counted from signed-out phones.
   'count_use',
   'count_home_view',

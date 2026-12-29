@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import { serviceWorker } from './src/sw/integration';
 import { capsReference } from './src/caps/integration';
+import { staffHello } from './src/hello/integration';
 import languageList from '../../content/i18n/languages.json';
 import withdrawnList from '../../content/site/withdrawn.json';
 import { liveLanguages, type LanguageList } from '../../packages/settings/src/languages';
@@ -36,7 +37,12 @@ export default defineConfig({
     ) as Record<string, never>
   },
   trailingSlash: 'always',
-  integrations: [svelte(), serviceWorker(), capsReference(process.env['CAPS_GO_LIVE'] === 'true')],
+  integrations: [
+    svelte(),
+    serviceWorker(),
+    capsReference(process.env['CAPS_GO_LIVE'] === 'true'),
+    staffHello()
+  ],
   // No prefetching of other pages: it spends learners' data on pages they may never open.
   prefetch: false,
   build: {

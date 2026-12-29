@@ -1,7 +1,7 @@
 {
-  "about": "CI-1 ratchet (scripts/brand-ci.test.ts): colours written straight into each file, which may only go down, and pages outside the shared frame (print and projector views). Inline <svg> per file likewise (icons come from the icon map). Lower a number when a file loses colours; never raise one.",
+  "about": "CI-1 ratchet (scripts/brand-ci.test.ts): colours written straight into each file, which may only go down, and pages outside the shared frame (print and projector views, and the staff Hello page, which is the staff kit's own phone design, SK-1). Inline <svg> per file likewise (icons come from the icon map). Lower a number when a file loses colours; never raise one.",
   "colours": {},
-  "unframed": [],
+  "unframed": ["apps/web/src/pages/[hello].astro"],
   "svgs": {
     "apps/web/src/components/BottomNav.astro": 2,
     "apps/web/src/components/CircuitDiagram.svelte": 1,

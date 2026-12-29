@@ -1,0 +1,21 @@
+/* Staff kit colours (staff kit SK-1, docs/design/staff-kit/hello-page.html, approved by the owner
+ * 2026-12-29): the reference kit's own values, copied exactly, for the staff Hello pages only.
+ * Light only: the Hello page looks the same in dark mode, as the kit shows it. */
+:root {
+  --sk-page: #e6eced; /* around the phone-width page on wide screens */
+  --sk-wash: #eef5f6;
+  --sk-petrol: #0d6477;
+  --sk-teal: #087e8b;
+  --sk-gold: #f7c11a;
+  --sk-on-gold: #3b2e05;
+  --sk-ink: #1e2a2c;
+  --sk-muted: #5a6368;
+  --sk-white: #ffffff;
+  --sk-on-petrol-soft: #d7eef0;
+  --sk-glow: rgba(247, 193, 26, 0.6);
+  --sk-shadow-card: rgba(13, 100, 119, 0.14);
+  --sk-shadow-tile: rgba(13, 100, 119, 0.1);
+  --sk-shine: rgba(255, 246, 214, 0.6);
+  --sk-shine-clear: rgba(255, 255, 255, 0);
+  color-scheme: light;
+}

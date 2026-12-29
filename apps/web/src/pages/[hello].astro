@@ -1,0 +1,163 @@
+---
+// A staff member's Hello page (staff kit SK-1, docs/specs/staff-kit.md §2): the page their QR code
+// opens, at robotsforall.org.za/<slug>. Copied from docs/design/staff-kit/hello-page.html (CSS,
+// SVG, markup and timings; its inline styles are classes with the same values, hello/hello.css).
+// Its own page, not the shared frame: it is the kit's phone design, under 60 KB, and hidden from
+// search engines. The pages come from content/site/staff.json (src/hello/pages.ts). The work phone
+// is never page text: only the vCard (/<slug>.vcf) and the tel: link.
+import '../styles/tokens-staff.css';
+import '../hello/hello.css';
+import { m } from '../i18n';
+import { staffPages } from '../hello/pages';
+import { initials, type StaffPage } from '../../../../packages/settings/src/staff';
+import lineIn from '../hello/svg/line-in.svg?raw';
+import trace from '../hello/svg/trace.svg?raw';
+import iconSave from '../hello/svg/icon-save.svg?raw';
+import iconArrow from '../hello/svg/icon-arrow.svg?raw';
+import iconCall from '../hello/svg/icon-call.svg?raw';
+import iconEmail from '../hello/svg/icon-email.svg?raw';
+import iconWebsite from '../hello/svg/icon-website.svg?raw';
+import hand from '../hello/svg/hand.svg?raw';
+
+export function getStaticPaths() {
+  return staffPages().map((p) => ({ params: { hello: p.slug }, props: { page: p } }));
+}
+
+const { page } = Astro.props as { page: StaffPage };
+const name = `${page.first_name} ${page.surname}`;
+const active = page.status === 'active';
+const phone = active ? page.work_phone : null;
+// The phone's browser bar, the header's petrol.
+const BAR = '#0d6477'; // real colour: --sk-petrol (styles/tokens-staff.css)
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content={m.hello_description({ name, role: page.role })} />
+    <meta name="theme-color" content={BAR} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>{m.hello_page_title({ name })}</title>
+    <script is:inline src="/brand/staff/lite.js"></script>
+  </head>
+  <body data-slug={page.slug} data-saved={m.hello_saved_toast({ name })}>
+    <div class="sk1">
+      <main class="sk2">
+        <div class="sk3">
+          <button class="sk4" id="replay" aria-label={m.hello_replay()}>
+            <Fragment set:html={lineIn} />
+            <img
+              class="lg-fill sk6"
+              src="/icons/logo-stacked-reverse.svg"
+              alt={m.app_name()}
+              width="124"
+              height="93"
+            />
+            <Fragment set:html={trace} />
+            <div class="lg-tag sk35">{m.hello_tagline()}</div>
+          </button>
+        </div>
+
+        <div class="lg-card sk36">
+          <div class="sk37" aria-hidden="true">
+            {initials(page)}
+          </div>
+          <h1 class="sk38">{active ? name : page.first_name}</h1>
+          {active ? (
+            <>
+              <div class="sk39">{m.hello_role_line({ role: page.role })}</div>
+
+              <div class="sk40">
+                <a class="sk41" id="save" href={`/${page.slug}.vcf`} download={`${page.slug}.vcf`}>
+                  <Fragment set:html={iconSave} />
+                  {m.hello_save()}
+                  <span class="lg-shine sk42" aria-hidden="true" />
+                </a>
+                <button class="sk43" id="saved" hidden>
+                  {m.hello_saved()}
+                </button>
+                <a class="sk44" href="/" id="open">
+                  {m.hello_open()}
+                  <Fragment set:html={iconArrow} />
+                </a>
+              </div>
+              <div class="sk45">{m.hello_free()}</div>
+            </>
+          ) : (
+            <p class="sk-left">{m.hello_left({ first: page.first_name })}</p>
+          )}
+        </div>
+
+        {active && (
+          <div class:list={['sk46', { two: !phone }]}>
+            {phone && (
+              <a
+                class="sk47"
+                href={`tel:${phone}`}
+                aria-label={m.hello_call_label({ first: page.first_name })}
+              >
+                <span class="sk48">
+                  <Fragment set:html={iconCall} />
+                </span>
+                {m.hello_call()}
+              </a>
+            )}
+            <a
+              class="sk47"
+              href={`mailto:${page.work_email}`}
+              aria-label={m.hello_email_label({ first: page.first_name })}
+            >
+              <span class="sk48">
+                <Fragment set:html={iconEmail} />
+              </span>
+              {m.hello_email()}
+            </a>
+            <a class="sk47" href="/" aria-label={m.hello_website_label()}>
+              <span class="sk48">
+                <Fragment set:html={iconWebsite} />
+              </span>
+              {m.hello_website()}
+            </a>
+          </div>
+        )}
+
+        <div class="sk49">
+          <div class="sk50">{m.hello_what()}</div>
+          <div class="sk51">
+            {m.hello_headline()} <span class="sk52">{m.hello_headline_gold()}</span>
+          </div>
+          <div class="sk53">
+            <div class="sk54">
+              <span class="sk55"></span>
+              {m.hello_point_free()}
+            </div>
+            <div class="sk54">
+              <span class="sk55"></span>
+              {m.hello_point_offline()}
+            </div>
+            <div class="sk54">
+              <span class="sk55"></span>
+              {m.hello_point_caps()}
+            </div>
+          </div>
+        </div>
+
+        {active && <Fragment set:html={hand} />}
+
+        <div class="sk57">{m.hello_footer()}</div>
+      </main>
+
+      <div id="toast" class="toast sk58" role="status" hidden></div>
+    </div>
+  </body>
+</html>
+
+<script>
+  import { setupHello } from '../hello/page';
+  setupHello(document, window);
+</script>

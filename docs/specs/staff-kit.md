@@ -186,6 +186,15 @@ The phone number appears **only in the vCard and in the `tel:` link**, never as 
 - Reduce motion shows the finished page.
 - No animation in lite mode.
 
+**As built (SK-1, 2026-12-29):**
+
+- The reference's inline styles are classes with the same values (the CSP allows no style attributes), its colours are in `styles/tokens-staff.css`, its SVGs in `apps/web/src/hello/svg/`.
+- On phones narrower than 390 px the whole design is drawn smaller (`zoom`, 92% at 360 px), so the line still meets the logo ring and rings Save my contact exactly.
+- Save my contact is a link to `/<slug>.vcf`, so it works before any script loads.
+- Tapping the logo switches the page's animations off for one frame and on again: the reference's `getAnimations()` restart misses the parts that have already finished.
+- No work phone: the Call tile is left out and Email and Website share the row.
+- Pages come from `content/site/staff.json` (checked at build); the back office writes it from the staff profiles (migration 0570) in SK-2. Visits are counted as totals per page and day, signed out (`count_staff_page_view`).
+
 **Page rules:**
 
 - Hidden from search engines (`noindex`).
