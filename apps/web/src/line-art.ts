@@ -21,18 +21,27 @@ export interface LineArtSvg {
   inner: string;
 }
 
+/** The markup with every comment taken out, repeated until none is left (CodeQL: a single pass
+ * can leave a "<!--" behind when comments are nested or broken). */
+function withoutComments(markup: string): string {
+  let out = markup;
+  for (;;) {
+    const next = out.replace(/<!--[\s\S]*?-->/g, '').replace(/<!--/g, '');
+    if (next === out) return out;
+    out = next;
+  }
+}
+
 /** The viewBox and inner markup of a kit SVG, with pathLength="1" on each shape it may draw in. */
 export function parseArt(svg: string): LineArtSvg {
   const viewBox = /viewBox="([^"]+)"/.exec(svg)?.[1] ?? '0 0 240 150';
-  const inner = svg
-    .replace(/^[\s\S]*?<svg[^>]*>/, '')
-    .replace(/<\/svg>\s*$/, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(
-      /<(path|circle|ellipse|rect)\b([^>]*?)(\/?)>/g,
-      (all, tag: string, attrs: string, end: string) =>
-        /stroke-dasharray/.test(attrs) ? all : `<${tag}${attrs} pathLength="1"${end}>`
-    );
+  const inner = withoutComments(
+    svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
+  ).replace(
+    /<(path|circle|ellipse|rect)\b([^>]*?)(\/?)>/g,
+    (all, tag: string, attrs: string, end: string) =>
+      /stroke-dasharray/.test(attrs) ? all : `<${tag}${attrs} pathLength="1"${end}>`
+  );
   return { viewBox, inner };
 }
 
