@@ -6,6 +6,7 @@ import {
   ALLOWANCE_WORDS,
   atOrOverShare,
   datesWords,
+  dealReportHref,
   dealValuesWords,
   groupWords,
   needsSecondConfirm,
@@ -13,6 +14,7 @@ import {
   previewWords,
   readDeal,
   readPackageValues,
+  ruleWords,
   readDraft,
   type UsageRow,
   usageFor
@@ -210,6 +212,37 @@ describe('sponsor deal form (AL-e1)', () => {
     expect(readDeal({ ...base, reason: 'short' })).toHaveProperty('problem');
   });
 
+  it('reads a deal by a rule (AL-e2)', () => {
+    const d = readDeal({
+      ...base,
+      organisations: '',
+      who: 'rule',
+      rule_kind: 'school',
+      rule_q1: 'on',
+      rule_q3: 'on',
+      rule_province: 'Limpopo',
+      rule_district: 'Vhembe',
+      places: '20'
+    });
+    expect(d).toMatchObject({
+      orgs: [],
+      rule: { kind: 'school', quintiles: [1, 3], province: 'Limpopo', district: 'Vhembe' },
+      places: 20
+    });
+    if ('rule' in d && d.rule)
+      expect(ruleWords(d.rule)).toBe('quintile 1, 3 schools in Vhembe, Limpopo');
+    const rule = { ...base, who: 'rule', rule_province: 'Limpopo', places: '20' };
+    expect(readDeal({ ...rule, rule_province: '' })).toEqual({
+      problem: 'Give the rule at least one part.'
+    });
+    expect(readDeal({ ...rule, rule_province: '', rule_district: 'Vhembe' })).toEqual({
+      problem: 'A district comes with its province.'
+    });
+    expect(readDeal({ ...rule, rule_kind: 'club', rule_q1: 'on' })).toHaveProperty('problem');
+    expect(readDeal({ ...rule, places: '0' })).toHaveProperty('problem');
+    expect(readDeal({ ...rule, places: '501' })).toHaveProperty('problem');
+  });
+
   it('puts a deal’s values in words', () => {
     expect(
       dealValuesWords({
@@ -246,5 +279,21 @@ describe('package allowances (AL-b2)', () => {
       'problem'
     );
     expect(readPackageValues({ ...base, reason: 'short' })).toHaveProperty('problem');
+  });
+});
+
+describe('the sponsor’s impact report (AL-e3)', () => {
+  it('opens the report builder with the deal’s scope and dates', () => {
+    const href = dealReportHref('scope-1', '2027-01-15', '2027-06-30');
+    const q = new URLSearchParams(href.split('?')[1]);
+    expect(href.startsWith('/reports/?')).toBe(true);
+    expect(q.get('scope')).toBe('scope-1');
+    expect(q.get('period')).toBe('custom');
+    expect(q.get('from')).toBe('2027-01-15');
+    expect(q.get('to')).toBe('2027-06-30');
+    expect(q.getAll('measure').length).toBeGreaterThan(0);
+    expect(q.get('split1')).toBeNull();
+    // A deal that hasn't started yet: from today.
+    expect(dealReportHref('s', '2028-01-01', '2027-06-30')).toContain('from=2027-06-30');
   });
 });

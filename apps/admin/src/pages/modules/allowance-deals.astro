@@ -4,9 +4,21 @@
 // clubs it pays for, the allowance values it gives them and its dates. While it is live (its
 // grace period included) its values are those schools' allowance at the sponsor deal level; then
 // the level above applies again. Owners only; the database checks everything again and writes the
-// audit log. Deals by a rule and the sponsor's impact report come with AL-e2 and AL-e3.
+// audit log. A deal by a rule (AL-e2, migration 0561) gives its places to matching verified
+// schools and clubs, first verified first; members keep their places and free places are filled
+// on a save or with Fill free places. *Sponsor's impact report* (AL-e3, migration 0562) opens the
+// report builder with the deal's own report scope (counts only, groups of 10 or more).
 import Admin from '../../layouts/Admin.astro';
-import { ALLOWANCE_LIMITS, ALLOWANCE_WORDS, dealValuesWords, readDeal } from '../../lib/allowances';
+import {
+  ALLOWANCE_LIMITS,
+  ALLOWANCE_WORDS,
+  type DealRule,
+  dealReportHref,
+  dealValuesWords,
+  PROVINCES,
+  readDeal,
+  ruleWords
+} from '../../lib/allowances';
 import { canManagePeople } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -19,6 +31,10 @@ interface Deal {
   sponsor: string;
   values: Record<string, number>;
   organisations: { id: string; name: string }[];
+  rule: DealRule | null;
+  places: number | null;
+  waiting: number;
+  report_scope_id: string | null;
   starts_on: string | null;
   ends_on: string;
   grace_days: number;
@@ -48,6 +64,37 @@ if (Astro.request.method === 'POST') {
       if (ee) error = ee.message;
       else notice = 'The deal is ended: those schools and clubs have the level above again.';
     }
+  } else if (fields.action === 'report') {
+    const id = fields.id ?? '';
+    if (!UUID.test(id)) error = 'That deal isn’t there any more.';
+    else {
+      const { data: scope, error: re } = await supabase.rpc('allowance_deal_report_scope', {
+        p_id: id
+      });
+      if (re || typeof scope !== 'string') error = re?.message ?? 'The report could not be made.';
+      else {
+        const today = new Date().toISOString().slice(0, 10);
+        return Astro.redirect(dealReportHref(scope, (fields.from ?? '') || today, today), 303);
+      }
+    }
+  } else if (fields.action === 'fill') {
+    const id = fields.id ?? '';
+    const reason = (fields.reason ?? '').trim();
+    if (!UUID.test(id)) error = 'That deal isn’t there any more.';
+    else if (reason.length < 10 || reason.length > 300)
+      error = 'Give a reason (10 to 300 characters).';
+    else {
+      const { data: joined, error: fe } = await supabase.rpc('fill_allowance_deal', {
+        p_id: id,
+        p_reason: reason
+      });
+      if (fe) error = fe.message;
+      else
+        notice =
+          joined === 0
+            ? 'No free place could be filled: no other verified school or club matches yet.'
+            : `${joined} schools and clubs joined the deal.`;
+    }
   } else if (fields.action === 'save') {
     const d = readDeal(fields);
     if ('problem' in d) error = d.problem;
@@ -57,15 +104,19 @@ if (Astro.request.method === 'POST') {
         p_sponsor: d.sponsor,
         p_name: d.name,
         p_values: d.values,
-        p_orgs: d.orgs,
+        p_orgs: d.rule ? null : d.orgs,
         p_starts: d.starts,
         p_ends: d.ends,
         p_grace: d.grace,
-        p_reason: d.reason
+        p_reason: d.reason,
+        p_rule: d.rule,
+        p_places: d.places
       });
       if (se) error = se.message;
       else {
-        notice = `The deal is saved for ${d.orgs.length} schools and clubs.`;
+        notice = d.rule
+          ? 'The deal is saved: its places went to matching verified schools and clubs.'
+          : `The deal is saved for ${d.orgs.length} schools and clubs.`;
         fields = {};
       }
     }
@@ -81,7 +132,16 @@ const editing = deals.find((d) => d.id === Astro.url.searchParams.get('edit')) ?
 const f = (k: string, fallback = '') => fields[k] ?? fallback;
 const initial = (k: string): string => {
   if (!editing) return f(k);
-  if (k === 'organisations') return editing.organisations.map((o) => o.id).join('\n');
+  if (k === 'organisations')
+    return editing.rule ? '' : editing.organisations.map((o) => o.id).join('\n');
+  const rule = editing.rule ?? {};
+  if (k === 'who') return editing.rule ? 'rule' : 'named';
+  if (k === 'places') return String(editing.places ?? '');
+  if (k === 'rule_kind') return rule.kind ?? '';
+  if (k === 'rule_school_type') return rule.school_type ?? '';
+  if (k === 'rule_province') return rule.province ?? '';
+  if (k === 'rule_district') return rule.district ?? '';
+  if (/^rule_q[1-5]$/.test(k)) return rule.quintiles?.includes(Number(k.slice(6))) ? 'on' : '';
   if (k.startsWith('value_')) return String(editing.values[k.slice(6)] ?? '');
   const map: Record<string, string> = {
     id: editing.id,
@@ -159,14 +219,97 @@ const state = (d: Deal) => {
             </p>
           ))}
         </fieldset>
-        <p>
-          <label>
-            Schools and clubs (their ids, one per line)
-            <textarea name="organisations" rows="5" required>
-              {initial('organisations')}
-            </textarea>
-          </label>
-        </p>
+        <fieldset>
+          <legend>Which schools and clubs</legend>
+          <p>
+            <label>
+              <input type="radio" name="who" value="named" checked={initial('who') !== 'rule'} />
+              Named schools and clubs
+            </label>
+            <label>
+              <input type="radio" name="who" value="rule" checked={initial('who') === 'rule'} />
+              By a rule, up to a number of places
+            </label>
+          </p>
+          <p>
+            <label>
+              Named: their ids, one per line
+              <textarea name="organisations" rows="5">
+                {initial('organisations')}
+              </textarea>
+            </label>
+          </p>
+          <p>
+            By a rule (AL-e2): verified schools and clubs that match get the places, first verified
+            first; a member keeps its place for the deal’s dates.
+          </p>
+          <p>
+            <label>
+              Kind
+              <select name="rule_kind">
+                <option value="" selected={initial('rule_kind') === ''}>
+                  Schools and clubs
+                </option>
+                <option value="school" selected={initial('rule_kind') === 'school'}>
+                  Schools
+                </option>
+                <option value="club" selected={initial('rule_kind') === 'club'}>
+                  Clubs
+                </option>
+              </select>
+            </label>
+            <label>
+              School type
+              <select name="rule_school_type">
+                <option value="" selected={initial('rule_school_type') === ''}>
+                  Any
+                </option>
+                <option value="no_fee" selected={initial('rule_school_type') === 'no_fee'}>
+                  No-fee (quintile 1 to 3)
+                </option>
+                <option value="fee_paying" selected={initial('rule_school_type') === 'fee_paying'}>
+                  Fee-paying (quintile 4 and 5)
+                </option>
+              </select>
+            </label>
+          </p>
+          <fieldset>
+            <legend>Quintiles (none ticked: any)</legend>
+            {[1, 2, 3, 4, 5].map((q) => (
+              <label>
+                <input
+                  type="checkbox"
+                  name={`rule_q${q}`}
+                  checked={initial(`rule_q${q}`) === 'on'}
+                />
+                {q}
+              </label>
+            ))}
+          </fieldset>
+          <p>
+            <label>
+              Province
+              <select name="rule_province">
+                <option value="" selected={initial('rule_province') === ''}>
+                  Any
+                </option>
+                {PROVINCES.map((p) => (
+                  <option value={p} selected={initial('rule_province') === p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              District (with its province)
+              <input name="rule_district" maxlength="60" value={initial('rule_district')} />
+            </label>
+            <label>
+              Places
+              <input name="places" inputmode="numeric" value={initial('places')} />
+            </label>
+          </p>
+        </fieldset>
         <p>
           <label>
             Starts (optional)
@@ -209,7 +352,7 @@ const state = (d: Deal) => {
             <th scope="col">Schools and clubs</th>
             <th scope="col">Dates</th>
             <th scope="col">Now</th>
-            <th scope="col">End</th>
+            <th scope="col">Report and end</th>
           </tr>
         </thead>
         <tbody>
@@ -220,12 +363,26 @@ const state = (d: Deal) => {
               </td>
               <td>{d.sponsor}</td>
               <td>{dealValuesWords(d.values)}</td>
-              <td>{d.organisations.map((o) => o.name).join(', ')}</td>
+              <td>
+                {d.rule && (
+                  <p>
+                    By a rule: {ruleWords(d.rule)}; {d.organisations.length} of {d.places} places
+                    taken, {d.waiting} more match.
+                  </p>
+                )}
+                {d.organisations.map((o) => o.name).join(', ')}
+              </td>
               <td>
                 {d.starts_on ?? 'now'} to {d.ends_on}, then {d.grace_days} days’ grace
               </td>
               <td>{state(d)}</td>
               <td>
+                <form method="post">
+                  <input type="hidden" name="action" value="report" />
+                  <input type="hidden" name="id" value={d.id} />
+                  <input type="hidden" name="from" value={d.starts_on ?? d.set_at.slice(0, 10)} />
+                  <button type="submit">Sponsor’s impact report</button>
+                </form>
                 <form method="post">
                   <input type="hidden" name="action" value="end" />
                   <input type="hidden" name="id" value={d.id} />
@@ -235,6 +392,17 @@ const state = (d: Deal) => {
                   </label>
                   <button type="submit">End now</button>
                 </form>
+                {d.rule && (d.places ?? 0) > d.organisations.length && d.waiting > 0 && (
+                  <form method="post">
+                    <input type="hidden" name="action" value="fill" />
+                    <input type="hidden" name="id" value={d.id} />
+                    <label>
+                      Reason
+                      <input name="reason" required minlength="10" maxlength="300" />
+                    </label>
+                    <button type="submit">Fill free places</button>
+                  </form>
+                )}
               </td>
             </tr>
           ))}
