@@ -8,11 +8,19 @@ import CodeEditor from '../components/CodeEditor.svelte';
 export function start(
   target: HTMLElement,
   labels: Record<string, string>,
-  help: { sim: ToolHelp; code: ToolHelp } | null = null
+  help: { sim: ToolHelp; code: ToolHelp } | null = null,
+  /** The page's own help for the More sheet (CE-1); `inLab` inside the lab's code panel (EL-27). */
+  place: { helpExtra?: HTMLElement | null; inLab?: boolean } = {}
 ): void {
   target.replaceChildren();
   mount(CodeEditor, {
     target,
-    props: { labels: labels as never, simHelp: help?.sim ?? null, codeHelp: help?.code ?? null }
+    props: {
+      labels: labels as never,
+      simHelp: help?.sim ?? null,
+      codeHelp: help?.code ?? null,
+      helpExtra: place.helpExtra ?? null,
+      inLab: place.inLab ?? false
+    }
   });
 }

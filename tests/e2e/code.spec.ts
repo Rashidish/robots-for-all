@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { devices, type Page } from '@playwright/test';
-import { test, expect, waitForServiceWorker } from './fixtures';
+import { test, expect, waitForServiceWorker, openMore, runProgram, openWorld } from './fixtures';
 
 const CODE = '/code/';
 
@@ -31,7 +31,7 @@ async function openEditor(page: Page) {
 }
 
 async function importHeart(page: Page) {
-  await page.getByRole('button', { name: 'My programs' }).click();
+  await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
   await page.getByLabel('Open a file').setInputFiles({
     name: 'heart.rfa.json',
     mimeType: 'application/json',
@@ -45,6 +45,8 @@ test.describe('code editor (M3)', () => {
   }) => {
     await openEditor(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Code editor');
+    // The drawer bar (code editor redesign CE-6): a chip per category, Advanced's own included.
+    const bar = page.getByRole('group', { name: 'Blocks to add' });
     for (const category of [
       'Basic',
       'Input',
@@ -57,11 +59,9 @@ test.describe('code editor (M3)', () => {
       'Math',
       'Motors',
       'Extensions',
-      'Advanced'
+      'Functions'
     ]) {
-      await expect(
-        page.locator('.blocklyToolboxCategoryLabel', { hasText: category })
-      ).toBeVisible();
+      await expect(bar.getByRole('button', { name: category, exact: true })).toBeAttached();
     }
     await expect(
       page.locator('.blocklyWorkspace .blocklyText', { hasText: 'on start' }).first()
@@ -69,10 +69,14 @@ test.describe('code editor (M3)', () => {
     await expect(
       page.locator('.blocklyWorkspace .blocklyText', { hasText: 'forever' }).first()
     ).toBeVisible();
-    await page.locator('.blocklyToolboxCategory', { hasText: 'Basic' }).click();
+    await page.locator('[data-chip="basic"]').click();
     await expect(
       page.locator('.blocklyFlyout .blocklyText', { hasText: 'show icon' })
     ).toBeVisible();
+    // The drawer shows the blocks at full size, and closes with its ✕.
+    await expect(page.getByTestId('block-drawer')).toBeVisible();
+    await page.getByTestId('drawer-close').click();
+    await expect(page.getByTestId('block-drawer')).toBeHidden();
   });
 
   test('a program file opens, shows its Python, and is still there after a reload', async ({
@@ -113,7 +117,7 @@ test.describe('code editor (M3)', () => {
 
   test('a file that is not a program is refused', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
     await page.getByLabel('Open a file').setInputFiles({
       name: 'bad.json',
       mimeType: 'application/json',
@@ -125,7 +129,7 @@ test.describe('code editor (M3)', () => {
   test('My programs lists, saves to file and starts new programs', async ({ page }) => {
     await openEditor(page);
     await importHeart(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
     const dialog = page.getByRole('dialog', { name: 'My programs' });
     await expect(dialog.getByText('Heart test')).toBeVisible();
     const [file] = await Promise.all([
@@ -138,7 +142,7 @@ test.describe('code editor (M3)', () => {
     page.once('dialog', (prompt) => void prompt.accept('Robot dance'));
     await dialog.getByRole('button', { name: 'New' }).click();
     await expect(page.getByLabel('Program name')).toHaveValue('Robot dance');
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
     // The first empty program, the opened file, and the new one.
     await expect(dialog.getByRole('listitem')).toHaveCount(3);
   });
@@ -166,7 +170,7 @@ test.describe('code editor (M3)', () => {
       const response = await page.goto(CODE);
       const policy = (await response?.headerValue('content-security-policy')) ?? '';
       await expect(page.locator('.blocklySvg').first()).toBeVisible();
-      await page.locator('.blocklyToolboxCategory', { hasText: 'Basic' }).click();
+      await page.locator('[data-chip="basic"]').click();
       const styles = await page.evaluate(() =>
         [...document.querySelectorAll('style')].map((s) => s.textContent ?? '')
       );
@@ -201,16 +205,30 @@ test.describe('code editor (M3)', () => {
       const page = await context.newPage();
       await page.goto(CODE);
       await expect(page.locator('.blocklySvg').first()).toBeVisible();
-      await page.locator('.blocklyToolboxCategory', { hasText: 'Basic' }).click();
+      const onTop = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return at === el || el.contains(at);
+      };
+      // Run, Undo, Redo and the toolbar are on screen without scrolling, never under the blocks.
+      for (const button of [
+        page.getByTestId('run'),
+        page.getByRole('button', { name: 'Undo' }),
+        page.getByRole('button', { name: 'Redo' }),
+        page.getByTestId('toolbar-more')
+      ]) {
+        await expect(button).toBeInViewport({ ratio: 1 });
+        expect(await button.evaluate(onTop), 'covered').toBe(true);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(
+        await page.evaluate(() => innerHeight)
+      );
+      const more = await openMore(page);
       for (const label of ['Download .hex', 'Send to micro:bit', 'My programs']) {
-        const button = page.getByRole('button', { name: label });
+        const button = more.getByRole('button', { name: label });
         await button.scrollIntoViewIfNeeded();
         await expect(button).toBeInViewport({ ratio: 0.9 });
-        const onTop = await button.evaluate((el) => {
-          const r = el.getBoundingClientRect();
-          return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
-        });
-        expect(onTop, `${label} is covered`).toBe(true);
+        expect(await button.evaluate(onTop), `${label} is covered`).toBe(true);
       }
       await context.close();
     });
@@ -229,7 +247,7 @@ test.describe('code editor (M3)', () => {
     await importHeart(page);
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download .hex' }).click()
+      (await openMore(page)).getByRole('button', { name: 'Download .hex' }).click()
     ]);
     expect(download.suggestedFilename()).toBe('Heart-test.hex');
     await expect(page.locator('p.status')).toContainText('Downloaded');
@@ -249,14 +267,14 @@ test.describe('code editor (M3)', () => {
     // The first download stores the firmware.
     await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download .hex' }).click()
+      (await openMore(page)).getByRole('button', { name: 'Download .hex' }).click()
     ]);
     await context.setOffline(true);
     await page.reload();
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
     await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download .hex' }).click()
+      (await openMore(page)).getByRole('button', { name: 'Download .hex' }).click()
     ]);
     await expect(page.locator('p.status')).toContainText('Downloaded');
   });
@@ -265,6 +283,10 @@ test.describe('code editor (M3)', () => {
 test.describe('MakeCode-style toolbox (M3 step 4b)', () => {
   test('search finds blocks in any category', async ({ page }) => {
     await openEditor(page);
+    await page
+      .getByRole('group', { name: 'Blocks to add' })
+      .getByRole('button', { name: 'Search blocks' })
+      .click();
     await page.getByPlaceholder('Search blocks…').fill('tone');
     await expect(
       page.locator('.blocklyFlyout .blocklyText', { hasText: 'play tone' })
@@ -277,24 +299,24 @@ test.describe('MakeCode-style toolbox (M3 step 4b)', () => {
 
   test('Advanced opens Functions, Text, Pins, Serial and Control', async ({ page }) => {
     await openEditor(page);
-    await page.locator('.blocklyToolboxCategory', { hasText: 'Advanced' }).first().click();
+    // Advanced's categories have their own chips in the drawer bar (CE-6).
     for (const category of ['Functions', 'Text', 'Pins', 'Serial', 'Control']) {
-      await expect(
-        page.locator('.blocklyToolboxCategoryLabel', { hasText: category })
-      ).toBeVisible();
+      await page.locator(`[data-chip="${category.toLowerCase()}"]`).click();
+      const drawer = page.getByTestId('block-drawer');
+      await expect(drawer.getByRole('heading', { name: category, exact: true })).toBeVisible();
+      await expect(page.locator('.blocklyToolboxFlyout .blocklyDraggable').first()).toBeVisible();
     }
+    await page.locator('[data-chip="text"]').click();
+    await page.locator('[data-chip="text"]').click();
+    await expect(page.getByTestId('block-drawer')).toBeHidden();
   });
 
   test('the RGB LEDs extension adds its blocks', async ({ page }) => {
     await openEditor(page);
-    await expect(page.locator('.blocklyToolboxCategoryLabel', { hasText: 'RGB LEDs' })).toHaveCount(
-      0
-    );
-    await page.locator('.blocklyToolboxCategory', { hasText: 'Extensions' }).click();
+    await expect(page.locator('[data-chip="neopixel"]')).toHaveCount(0);
+    await page.locator('[data-chip="extensions"]').click();
     await page.locator('.blocklyFlyout .blocklyFlyoutButton', { hasText: 'RGB LEDs' }).click();
-    await expect(
-      page.locator('.blocklyToolboxCategoryLabel', { hasText: 'RGB LEDs' })
-    ).toBeVisible();
+    await expect(page.locator('[data-chip="neopixel"]')).toBeAttached();
   });
 });
 
@@ -343,18 +365,20 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
       );
   const openPair = async (page: Page, group: number) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
     await page.getByLabel('Open a file').setInputFiles({
       name: 'radio.rfa.json',
       mimeType: 'application/json',
       buffer: Buffer.from(radioPair(group))
     });
-    await expect(page.getByRole('button', { name: 'micro:bit 2', exact: true })).toBeVisible();
+    await expect(
+      (await openMore(page)).getByRole('button', { name: 'micro:bit 2', exact: true })
+    ).toBeVisible();
   };
 
   test('add and remove a second micro:bit; each keeps its own program', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'Add a second micro:bit' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'Add a second micro:bit' }).click();
     const one = page.getByRole('button', { name: 'micro:bit 1', exact: true });
     const two = page.getByRole('button', { name: 'micro:bit 2', exact: true });
     await expect(one).toHaveAttribute('aria-pressed', 'true');
@@ -363,7 +387,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     await expect(two).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('group', { name: "Which micro:bit's program?" })).toBeVisible();
     page.once('dialog', (d) => void d.accept());
-    await page.getByRole('button', { name: 'Remove micro:bit 2' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'Remove micro:bit 2' }).click();
     await expect(page.locator('iframe[title="On-screen micro:bit 2"]')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Add a second micro:bit' })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
@@ -373,7 +397,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
   test('button A on micro:bit 1 sends a number that micro:bit 2 shows', async ({ page }) => {
     test.setTimeout(45_000);
     await openPair(page, 1);
-    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await runProgram(page);
     await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(0);
     // micro:bit 1's program may still be starting when micro:bit 2 goes dark, and a press before
     // it runs is lost: press again each second until micro:bit 2 shows the number.
@@ -394,13 +418,15 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
   }) => {
     await openPair(page, 1);
     await page.reload();
-    await expect(page.getByRole('button', { name: 'micro:bit 2', exact: true })).toBeVisible();
+    await expect(
+      (await openMore(page)).getByRole('button', { name: 'micro:bit 2', exact: true })
+    ).toBeVisible();
     await page
       .getByRole('group', { name: "Which micro:bit's program?" })
       .getByLabel('micro:bit 2')
       .check();
     const hex = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Download .hex' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'Download .hex' }).click();
     expect((await hex).suggestedFilename()).toBe('Radio-pair-1-microbit-2.hex');
   });
 
@@ -410,8 +436,10 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     await page.goto('/lessons/p2-radio-01/');
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.getByLabel('Program name')).toHaveValue('Rhino collar and ranger');
-    await expect(page.getByRole('button', { name: 'micro:bit 2', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await expect(
+      (await openMore(page)).getByRole('button', { name: 'micro:bit 2', exact: true })
+    ).toBeVisible();
+    await runProgram(page);
     // The collar sends the temperature every 2 seconds; the ranger's micro:bit shows it.
     await expect.poll(() => lit(page, 2), { timeout: 20_000 }).toBeGreaterThan(0);
   });
@@ -424,7 +452,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     await page.goto('/lessons/p2-codekeeper-01/');
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.getByLabel('Program name')).toHaveValue('Code keeper');
-    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await runProgram(page);
     // The app makes a code and sends it; the phone shows it. On a slow machine the first press
     // can come before the program runs, so press again until a code arrives (a new code each time).
     await expect(async () => {
@@ -450,7 +478,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
   test('a message without the team code word is not trusted (CY-c1)', async ({ page }) => {
     await page.goto('/lessons/p2-whosent-01/');
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
-    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await runProgram(page);
     // The pretender (button B) sends GO without the code word: a confused face (7 lights) on
     // micro:bit 2. Pressed again until both micro:bits are running.
     await expect(async () => {
@@ -463,7 +491,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     await page.goto('/lessons/p2-redflag-01/');
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.getByLabel('Program name')).toHaveValue('Red-flag counter');
-    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await runProgram(page);
     // Question 1 scrolls once the micro:bit runs. Each answer waits for the last number to finish
     // scrolling, as two presses during one scroll count once. Yes, yes, no: two red flags, a cross
     // (9 lights).
@@ -484,7 +512,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     test.setTimeout(120_000);
     await page.goto('/lessons/p2-challenge-01/');
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
-    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await runProgram(page);
     // On a slow machine micro:bit 2 can still be starting, or a press can be lost: each round
     // starts again from an answer without a challenge, which always ends in a cross.
     await expect(async () => {
@@ -506,7 +534,7 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
   const openStarter = async (page: Page, lesson: string) => {
     await page.goto(`/lessons/${lesson}/`);
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
-    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await runProgram(page);
   };
 
   test('cancelling a payment request read to the end shows a cross at the bank (CY-c3)', async ({
@@ -618,14 +646,14 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     delete receiver['second'];
     const open = async (p: Page, file: unknown, fileName: string) => {
       await openEditor(p);
-      await p.getByRole('button', { name: 'My programs' }).click();
+      await (await openMore(p)).getByRole('button', { name: 'My programs' }).click();
       await p.getByLabel('Open a file').setInputFiles({
         name: fileName,
         mimeType: 'application/json',
         buffer: Buffer.from(JSON.stringify(file))
       });
-      await p.getByLabel(/Talk to my other tab/).check();
-      await p.getByRole('button', { name: 'Run', exact: true }).click();
+      await (await openMore(p)).getByLabel(/Talk to my other tab/).check();
+      await runProgram(p);
     };
     await open(page, sender, 'sender.rfa.json');
     const other = await context.newPage();
@@ -637,14 +665,14 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     await other.bringToFront();
     await expect.poll(() => lit(other, 1), { timeout: 15_000 }).toBeGreaterThan(0);
     // Switched off: the tabs no longer talk.
-    await other.getByLabel(/Talk to my other tab/).uncheck();
+    await (await openMore(other)).getByLabel(/Talk to my other tab/).uncheck();
     await other.reload();
     await expect(other.getByLabel(/Talk to my other tab/)).not.toBeChecked();
   });
 
   test('with different radio groups, nothing arrives', async ({ page }) => {
     await openPair(page, 2);
-    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await runProgram(page);
     await board(page, 1).locator('#ButtonA').click();
     await page.waitForTimeout(3000);
     expect(await lit(page, 2)).toBe(0);
@@ -663,6 +691,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
   test('runs the blocks and lights the LEDs', async ({ page }) => {
     await openEditor(page);
     await importHeart(page);
+    await openWorld(page);
     await simulator(page).locator('.play-button').click();
     await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBeGreaterThan(10);
   });
@@ -670,7 +699,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
   test('names the board parts the running program uses (MB-4)', async ({ page }) => {
     await openEditor(page);
     await importHeart(page);
-    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await runProgram(page);
     const inUse = page.getByRole('group', { name: 'In use' });
     await expect(inUse).toBeVisible({ timeout: 15_000 });
     await inUse.getByRole('button', { name: 'LED grid' }).click();
@@ -680,7 +709,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
 
   test('shows the motor turning from the robot calls the program makes', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
     const motorFile = JSON.stringify({
       format: 'robot-for-all-program',
       version: 1,
@@ -695,13 +724,14 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(motorFile)
     });
+    await openWorld(page);
     await simulator(page).locator('.play-button').click();
     await expect(page.locator('.motor')).toHaveText('forward', { timeout: 15_000 });
   });
 
   test('motor driver extension: two motors with speed', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
     const drive = (motor: string, dir: string, speed: number) => ({
       type: 'x_drive',
       motor,
@@ -726,8 +756,8 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       )
     });
     // The extension's category appears because the program uses its blocks.
-    await expect(page.locator('.blocklyToolboxCategory', { hasText: 'Robot' })).toBeVisible();
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await expect(page.locator('[data-chip="motordriver"]')).toBeAttached();
+    await runProgram(page);
     await expect(page.locator('.motor')).toHaveText('forward', { timeout: 15_000 });
     await expect(page.locator('.outputs .speed').first()).toHaveText('75%');
     await expect(page.locator('.motor-b')).toHaveText('backward');
@@ -754,13 +784,14 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
           ''
         ].join('\n')
       );
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(page.locator('.motor')).toHaveText('forward', { timeout: 15_000 });
     await expect(page.locator('.outputs .speed').first()).toHaveText('60%');
-    await page.getByText('Robot sensors').click();
-    await page.getByLabel('Left whisker pressed').check();
+    const more = await openMore(page);
+    await more.getByText('Robot sensors').click();
+    await more.getByLabel('Left whisker pressed').check();
     await expect(page.locator('.motor')).toHaveText('backward');
-    await page.getByLabel('Left whisker pressed').uncheck();
+    await more.getByLabel('Left whisker pressed').uncheck();
     await expect(page.locator('.motor')).toHaveText('forward');
   });
 
@@ -773,7 +804,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
     const page = await context.newPage();
     await openEditor(page);
     await importHeart(page);
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     const state = () =>
       page
         .frameLocator('iframe[title="On-screen micro:bit"]')
@@ -812,7 +843,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       };
     });
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
     await page.getByLabel('Open a file').setInputFiles({
       name: 'tune.rfa.json',
       mimeType: 'application/json',
@@ -827,14 +858,14 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
         })
       )
     });
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     const sounds = () =>
       page.evaluate(() => (window as unknown as { rfaSounds?: string[] }).rfaSounds ?? []);
     await expect
       .poll(async () => (await sounds()).includes('running'), { timeout: 15_000 })
       .toBe(true);
     // Test sound beeps from this page too.
-    await page.getByRole('button', { name: /Test sound/ }).click();
+    await (await openMore(page)).getByRole('button', { name: /Test sound/ }).click();
     await expect(page.locator('.sound-off')).toHaveCount(0);
     await desktop.close();
   });
@@ -842,7 +873,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
   test('Run switches the sound on (browsers only allow it after a tap)', async ({ page }) => {
     await openEditor(page);
     await importHeart(page);
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     const state = () =>
       page
         .frameLocator('iframe[title="On-screen micro:bit"]')
@@ -853,6 +884,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
 
   test('the search box is never covered by the blocks (phone)', async ({ page }) => {
     await openEditor(page);
+    await page.locator('.drawer-bar').getByRole('button', { name: 'Search blocks' }).click();
     const search = page.getByPlaceholder('Search blocks…');
     const onTop = await search.evaluate((el) => {
       const r = el.getBoundingClientRect();
@@ -863,7 +895,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
 
   test('the Shake button shakes the on-screen micro:bit', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
     const shakeFile = JSON.stringify({
       format: 'robot-for-all-program',
       version: 1,
@@ -880,21 +912,22 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(shakeFile)
     });
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await page.waitForTimeout(500);
     expect(await litLeds(page)).toBe(0);
     // On a slow machine the program may still be starting when Shake is first pressed, and a
     // shake it hasn't started listening for is lost. So shake again each second until the face
     // shows (HAPPY lights 7 LEDs): the handler shows the same face however often it runs.
+    const more = await openMore(page);
     await expect(async () => {
-      await page.getByRole('button', { name: 'shake', exact: true }).click();
+      await more.getByRole('button', { name: 'shake', exact: true }).click();
       expect(await litLeds(page)).toBe(7);
     }).toPass({ timeout: 20_000, intervals: [1_000] });
   });
 
   test('Game blocks run on screen (game.py is added for them)', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
     const gameFile = JSON.stringify({
       format: 'robot-for-all-program',
       version: 1,
@@ -933,7 +966,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(gameFile)
     });
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBe(2);
   });
 
@@ -947,7 +980,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
         void (dialog.type() === 'prompt' ? dialog.accept('Square in Python') : dialog.accept())
     );
     await openEditor(page);
-    await page.getByRole('button', { name: 'My programs' }).click();
+    await (await openMore(page)).getByRole('button', { name: 'My programs' }).click();
     const happyFile = JSON.stringify({
       format: 'robot-for-all-program',
       version: 1,
@@ -967,7 +1000,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
     await page
       .getByLabel('Your MicroPython program')
       .fill('from microbit import *\ndisplay.show(Image.SQUARE)\n');
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(page.getByText('Running: your typed Python')).toBeVisible();
     await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBe(16);
     // The Blocks tab switches back to the blocks: the happy face (7 LEDs) runs again.
@@ -975,7 +1008,11 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
     await expect(page.getByText('Running: your blocks')).toBeVisible();
     await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBe(7);
     // The running simulator keeps the page busy; a direct click event avoids scroll races.
-    await page.getByRole('button', { name: 'My programs' }).dispatchEvent('click');
+    await (
+      await openMore(page)
+    )
+      .getByRole('button', { name: 'My programs' })
+      .dispatchEvent('click');
     await expect(page.getByRole('dialog').getByText('Square in Python')).toBeVisible();
   });
 
@@ -989,7 +1026,7 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
       .fill(
         'from microbit import *\nimport rfa_robot\nrfa_robot.motor("left", -100)\ndisplay.show(Image.SQUARE)\n'
       );
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(page.locator('.motor')).toHaveText('backward', { timeout: 15_000 });
     await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBe(16);
     // Typed Python is kept after a reload.
@@ -1015,6 +1052,7 @@ test.describe('drive it with code (machines TI-16)', () => {
     const machine = page.getByRole('region', { name: 'Machine your motor turns' });
     await expect(machine).toBeVisible();
     await expect(machine.getByText('Stopped')).toBeVisible();
+    await openWorld(page);
     await page.frameLocator('iframe[title="On-screen micro:bit"]').locator('.play-button').click();
     await expect(machine.getByText(/Turning forwards at 60 turns a minute/)).toBeVisible({
       timeout: 15_000
@@ -1063,13 +1101,20 @@ test.describe('simulator and block voices (VO-S)', () => {
     });
     await page.goto(`/code/#open=${Buffer.from(file).toString('base64url')}`);
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(page.locator('.simulator .says')).toHaveText('🔊 Too close!', {
       timeout: 15_000
     });
     expect(await said(page)).toContain('Too close!');
     // Say blocks: a tapped block says its words.
-    await page.getByLabel("Say blocks out loud when I tap them (phone's voice)").check();
+    await (
+      await openMore(page)
+    )
+      .getByLabel("Say blocks out loud when I tap them (phone's voice)")
+      .check();
+    await page.keyboard.press('Escape');
+    // Back to the whole workspace: the robot world panel closes with its ✕.
+    await page.getByTestId('sheet-robot').getByRole('button', { name: 'Close' }).click();
     // Tap the block's "say" label, not its middle, which is the phrase's dropdown.
     await page
       .locator('.blocklyWorkspace .blocklyDraggable')
@@ -1078,5 +1123,88 @@ test.describe('simulator and block voices (VO-S)', () => {
     await expect.poll(async () => (await said(page)).at(-1)).toMatch(/say Too close!/);
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width).toBeLessThanOrEqual(360);
+  });
+});
+
+// The code editor as a full-screen tool (code editor redesign CE-R1).
+test.describe('the editor as a tool (CE-R1)', () => {
+  test('the simulator loads on the first Run, not with the page', async ({ page }) => {
+    const simulator: string[] = [];
+    page.on('request', (r) => {
+      const path = new URL(r.url()).pathname;
+      if (path.startsWith('/simulator/') || /\/Simulator\.[\w-]+\.js$/.test(path))
+        simulator.push(path);
+    });
+    await openEditor(page);
+    await expect(page.locator('[data-testid="code-editor"][data-ready]')).toBeAttached();
+    await page.waitForTimeout(1000);
+    expect(simulator).toEqual([]);
+    await expect(page.locator('.sim-area')).toHaveCount(0);
+    // Run is on screen without scrolling, gold, bottom right; no site menu around the tool.
+    await expect(page.getByTestId('run')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('footer')).toHaveCount(0);
+    await page.getByTestId('run').click();
+    await expect(page.getByTestId('sheet-robot').getByRole('dialog')).toBeVisible();
+    await expect(page.locator('.sim-area iframe')).toBeAttached({ timeout: 15_000 });
+    expect(simulator.length).toBeGreaterThan(0);
+    // ⌄ Blocks goes back to the whole workspace.
+    await page.getByTestId('sheet-robot').getByRole('button', { name: 'Blocks' }).click();
+    await expect(page.getByTestId('sheet-robot').getByRole('dialog')).toBeHidden();
+  });
+
+  test('every control of the old page is in More', async ({ page }) => {
+    await openEditor(page);
+    const more = await openMore(page);
+    for (const name of [
+      'My programs',
+      'Download .hex',
+      'Send to micro:bit',
+      'Open the robot world',
+      /Test sound/,
+      'Sensors and motors',
+      'Add a second micro:bit',
+      'Build together',
+      'Help'
+    ])
+      await expect(
+        more.getByRole('button', { name, exact: typeof name === 'string' })
+      ).toBeAttached();
+    await expect(more.getByLabel('Program name')).toBeAttached();
+    await expect(more.getByLabel(/Talk to my other tab/)).toBeAttached();
+    await expect(more.getByRole('link', { name: 'Junior' })).toBeAttached();
+    await expect(more.getByText(/Snap blocks together to make a program/)).toBeAttached();
+    // The sheet closes with Esc, and the ✕ and a tap on the dimmed page close it too.
+    await page.keyboard.press('Escape');
+    await expect(more).toBeHidden();
+    await openMore(page);
+    await more.getByRole('button', { name: 'Close' }).click();
+    await expect(more).toBeHidden();
+    await openMore(page);
+    await page.mouse.click(180, 60);
+    await expect(more).toBeHidden();
+  });
+
+  test('Undo and Redo take back a block and bring it again', async ({ page }) => {
+    await openEditor(page);
+    const blocks = page.locator(
+      '.blocklySvg > .blocklyWorkspace > .blocklyBlockCanvas > .blocklyDraggable'
+    );
+    const before = await blocks.count();
+    await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    await page.locator('[data-chip="basic"]').click();
+    const block = page.locator('.blocklyFlyout .blocklyDraggable').first();
+    const box = await block.boundingBox();
+    if (!box) throw new Error('no block in the drawer');
+    await page.mouse.move(box.x + 12, box.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40, box.y - 120, { steps: 8 });
+    await page.mouse.move(box.x + 60, 260, { steps: 8 });
+    await page.mouse.up();
+    await expect(blocks).toHaveCount(before + 1);
+    await expect(page.getByTestId('block-drawer')).toBeHidden();
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(blocks).toHaveCount(before);
+    await page.getByRole('button', { name: 'Redo' }).click();
+    await expect(blocks).toHaveCount(before + 1);
   });
 });

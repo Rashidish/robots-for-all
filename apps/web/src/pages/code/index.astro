@@ -26,9 +26,10 @@ const help = {
 import VideoGuide from '../../components/VideoGuide.astro';
 ---
 
-<BaseLayout title={m.code_title()} wide>
-  <div class="app-bar light-only">
-    <h1>{m.code_title()}</h1>
+<BaseLayout title={m.code_title()} tool>
+  <h1 class="visually-hidden">{m.code_title()}</h1>
+  <!-- The page's own help: shown under Help in the editor's More sheet (code editor redesign CE-1). -->
+  <div id="code-help" class="code-help" hidden>
     <p>{m.code_intro()}</p>
     {nuggetsShown() && (
       <p>
@@ -43,36 +44,14 @@ import VideoGuide from '../../components/VideoGuide.astro';
 </BaseLayout>
 
 <style>
-  /* The editor's frame in brand colours (brand v1.10); the blocks keep their MakeCode-style
-     category colours (owner decision 2026-11-22, orange replaced 2026-12-07). Light only. */
-  .app-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--space-4);
-    padding: var(--space-2) var(--space-4);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+  /* A full-screen tool (CE-1): the tool fills the screen, nothing scrolls behind it. Here rather
+     than in BaseLayout, which every page loads (CE-R1). */
+  :global(body[data-tool] main) {
+    min-block-size: 100dvh;
   }
-  .app-bar h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    color: var(--color-on-accent);
-  }
-  .app-bar p {
-    margin: 0;
-    font-size: 0.875rem;
-  }
-  @media (max-width: 47.99rem) {
-    .app-bar p {
-      display: none;
-    }
-  }
-  /* Room for the editor before it loads (the same height it takes), so the footer doesn't jump
-     when it appears: a layout shift that cost the page its Lighthouse score. A full screen at
-     least, so the footer starts out of sight under the shorter header with the bottom menu. */
+  /* The editor fills the screen (CE-1). Its room is kept before it loads, so nothing jumps. */
   #code-editor {
-    min-block-size: max(32rem, 100dvh);
+    block-size: 100dvh;
   }
   .loading {
     padding: var(--space-4);
@@ -80,7 +59,8 @@ import VideoGuide from '../../components/VideoGuide.astro';
 </style>
 
 <script>
-  // The editor (about 240 KB compressed) loads after the page itself, while the browser is idle.
+  // The editor loads after the page itself, while the browser is idle; the simulator only on the
+  // first Run (code editor redesign CE-13).
   // Starting it is split into steps with a pause between them (PERF-1), so a cheap phone never
   // does one long block of work: Blockly first, then the editor's own code, then the editor.
   const target = document.getElementById('code-editor');
@@ -94,7 +74,7 @@ import VideoGuide from '../../components/VideoGuide.astro';
     const { start } = await import('../../code/start');
     await pause();
     const help = JSON.parse(target.dataset['help'] ?? 'null') as unknown;
-    start(target, labels, help as never);
+    start(target, labels, help as never, { helpExtra: document.getElementById('code-help') });
   };
   const whenIdle = () =>
     'requestIdleCallback' in window

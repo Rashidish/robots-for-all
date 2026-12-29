@@ -2,7 +2,7 @@
 // gate panel on a timed run: the timing program opens in the code editor, the setup page is
 // linked, and a browser without WebUSB says to use the stopwatch. The serial lines it reads are
 // unit-tested (apps/web/src/competitions/timing.test.ts); a real gate is a people check (B113).
-import { expect, test } from './fixtures';
+import { expect, test, openMore } from './fixtures';
 
 const ID = '44444444-4444-4444-8444-444444444444';
 const event = {
@@ -75,6 +75,6 @@ test('the timing program opens both gates in the code editor', async ({ page }) 
   await page.getByRole('link', { name: 'Open the timing program (both gates)' }).click();
   const python = page.getByRole('textbox', { name: 'Your MicroPython program' });
   await expect(python).toHaveValue(/START gate \(micro:bit 1\)/, { timeout: 20_000 });
-  await page.getByRole('button', { name: 'micro:bit 2' }).first().click();
+  await (await openMore(page)).getByRole('button', { name: 'micro:bit 2' }).first().click();
   await expect(python).toHaveValue(/FINISH gate \(micro:bit 2\)/);
 });

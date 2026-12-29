@@ -1,10 +1,15 @@
 // M4 step 2: the Robot tab. The world is driven by the program running on the real MicroPython
 // on-screen micro:bit, through robot calls (ADR-0008), and it answers the robot's sensors.
 import { expect, test, type Page } from '@playwright/test';
+import { openWorld, runProgram } from './fixtures';
 
 // Board care first (board-care BC-3): these lessons open only after Board care.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('rfa-board-care-done', '1'));
+  await page.addInitScript(() => {
+    localStorage.setItem('rfa-board-care-done', '1');
+    // The on-screen micro:bit's first-time tour would cover the editor (as in fixtures.ts).
+    localStorage.setItem('rfa-guide-tour:sim', '1');
+  });
 });
 
 const simulator = (page: Page) => page.frameLocator('iframe[title="On-screen micro:bit"]');
@@ -30,7 +35,7 @@ test.describe('Robot tab (M4 step 2)', () => {
     );
     await expect(page.getByLabel('World', { exact: true })).toHaveValue('dark-tunnel');
     await expect(page.getByText('Drive into the dark tunnel and stop inside it.')).toBeVisible();
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(simulator(page).locator('#ButtonA')).toBeAttached({ timeout: 15_000 });
     // The program waits for button A, then drives while the light level is above 50.
     // The Monitor (FR-11) shows the light level as a table too, for screen readers.
@@ -84,6 +89,8 @@ test.describe('Robot tab (M4 step 2)', () => {
           ''
         ].join('\n')
       );
+    await openWorld(page);
+
     await page.getByRole('button', { name: 'Robot', exact: true }).click();
     await page.getByLabel('World', { exact: true }).selectOption('simple-maze');
     const box = await page.locator('.robot-world canvas').boundingBox();
@@ -92,7 +99,7 @@ test.describe('Robot tab (M4 step 2)', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     // Driving east, the whiskers reach the island wall and the program stops both motors.
     await expect(page.locator('.motor')).toHaveText('forward', { timeout: 15_000 });
     await expect(page.locator('.motor')).toHaveText('stop', { timeout: 15_000 });
@@ -104,6 +111,8 @@ test.describe('Robot tab (M4 step 2)', () => {
   }) => {
     await page.goto('/code/');
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
+    await openWorld(page);
+
     await page.getByRole('button', { name: 'Robot', exact: true }).click();
     await page.getByLabel('World', { exact: true }).selectOption('bump-maze');
     const canvas = page.locator('.robot-world canvas');
@@ -142,6 +151,8 @@ test.describe('Robot tab (M4 step 2)', () => {
         (window as unknown as { printed: boolean }).printed = true;
       };
     });
+    await openWorld(page);
+
     await page.getByRole('button', { name: 'Robot', exact: true }).click();
     await page.getByLabel('World', { exact: true }).selectOption('bump-maze');
     await page.getByLabel('Maze number').fill('4817');
@@ -166,7 +177,7 @@ test.describe('Robot tab (M4 step 2)', () => {
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
     await expect(page.getByLabel('World', { exact: true })).toHaveValue('open-floor');
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(simulator(page).locator('#ButtonA')).toBeAttached({ timeout: 15_000 });
     await page.waitForTimeout(1500);
     await page.locator('.monitor summary').click();
@@ -193,7 +204,7 @@ test.describe('Robot tab (M4 step 2)', () => {
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
     await expect(page.getByLabel('World', { exact: true })).toHaveValue('simple-maze');
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(page.locator('.robot-world .result')).toHaveText(/Challenge done!/, {
       timeout: 60_000
     });
@@ -207,7 +218,7 @@ test.describe('Robot tab (M4 step 2)', () => {
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
     await expect(page.getByLabel('World', { exact: true })).toHaveValue('follow-the-line');
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(page.locator('.robot-world .result')).toHaveText(/Challenge done!/, {
       timeout: 60_000
     });
@@ -219,7 +230,7 @@ test.describe('Robot tab (M4 step 2)', () => {
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
     await expect(page.getByLabel('World', { exact: true })).toHaveValue('bump-maze');
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(page.locator('.robot-world .result')).toHaveText(/Challenge done!/, {
       timeout: 120_000
     });
@@ -231,7 +242,7 @@ test.describe('Robot tab (M4 step 2)', () => {
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
     await expect(page.getByLabel('World', { exact: true })).toHaveValue('art-floor');
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(simulator(page).locator('#ButtonA')).toBeAttached({ timeout: 15_000 });
     await page.waitForTimeout(1500);
     await page.locator('.monitor summary').click();
@@ -254,7 +265,7 @@ test.describe('Robot tab (M4 step 2)', () => {
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.locator('.blocklySvg').first()).toBeVisible();
     await expect(page.getByLabel('World', { exact: true })).toHaveValue('line-maze');
-    await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+    await runProgram(page);
     await expect(page.locator('.robot-world .result')).toHaveText(/Challenge done!/, {
       timeout: 120_000
     });
@@ -262,6 +273,8 @@ test.describe('Robot tab (M4 step 2)', () => {
 
   test("switching worlds redraws the canvas in the new world's shape", async ({ page }) => {
     await page.goto('/code/');
+    await openWorld(page);
+
     await page.getByRole('button', { name: 'Robot', exact: true }).click();
     const canvas = page.locator('.robot-world canvas').first();
     const ratio = () => canvas.evaluate((c: HTMLCanvasElement) => c.height / c.width);
@@ -274,6 +287,8 @@ test.describe('Robot tab (M4 step 2)', () => {
 
   test('Season 1 courses are grouped in the picker and show the season badge', async ({ page }) => {
     await page.goto('/code/');
+    await openWorld(page);
+
     await page.getByRole('button', { name: 'Robot', exact: true }).click();
     const picker = page.getByLabel('World', { exact: true });
     const group = picker.locator('optgroup[label="Season 1: Rhino Patrol"] option');

@@ -79,7 +79,7 @@ test('a learner teaches the AI two shapes and tests it', async ({ page }) => {
   // Use it in code (AI-4): the editor opens a new program with the model and its own blocks.
   await trainer.getByRole('button', { name: 'Use it in code' }).click();
   await expect(page).toHaveURL(/\/code\/$/);
-  await expect(page.locator('.blocklyToolboxCategoryLabel', { hasText: /^AI$/ })).toBeVisible();
+  await expect(page.locator('[data-chip="ai"]')).toBeAttached();
   await expect(
     page.locator('.blocklyWorkspace .blocklyText', { hasText: 'when the AI sees' })
   ).toHaveCount(2);
@@ -90,6 +90,6 @@ test('a learner teaches the AI two shapes and tests it', async ({ page }) => {
   await expect(page.getByTestId('ai-phone-only')).toBeVisible();
   // The model is kept with the program on this phone.
   await page.reload();
-  await expect(page.locator('.blocklyToolboxCategoryLabel', { hasText: /^AI$/ })).toBeVisible();
+  await expect(page.locator('[data-chip="ai"]')).toBeAttached();
   expect(sent).toEqual([]);
 });

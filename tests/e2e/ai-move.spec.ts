@@ -80,7 +80,7 @@ test('a learner teaches the AI two moves with the phone and uses it in code', as
   // A movement AI runs on the micro:bit too: no note that it needs the phone.
   await trainer.getByRole('button', { name: 'Use it in code' }).click();
   await expect(page).toHaveURL(/\/code\/$/);
-  await expect(page.locator('.blocklyToolboxCategoryLabel', { hasText: /^AI$/ })).toBeVisible();
+  await expect(page.locator('[data-chip="ai"]')).toBeAttached();
   await expect(page.getByTestId('ai-phone-only')).toHaveCount(0);
 });
 

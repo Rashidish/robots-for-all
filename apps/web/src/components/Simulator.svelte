@@ -85,6 +85,15 @@
     speak?: (words: string) => void;
     /** The MicroPython error a run stopped on, or null once it's gone, for Bona's tip in a Nugget (NG-13). */
     onproblem?: (problem: PyProblem | null) => void;
+    /** The end of a robot world course, for the robot world panel's title (CE-8). */
+    ongoal?: (done: boolean) => void;
+    /**
+     * Where the sound test, the moves, the sensors and the motor readout go: the editor's More
+     * sheet (code editor redesign CE-9). Left out, they stay under the micro:bit.
+     */
+    extras?: HTMLElement | null;
+    /** In the editor's robot world panel the panel has its own Run again (CE-8): no Run here. */
+    tool?: boolean;
   }
   let {
     src,
@@ -100,18 +109,41 @@
     machine = null,
     onboard,
     speak,
-    onproblem
+    onproblem,
+    ongoal,
+    extras = null,
+    tool = false
   }: Props = $props();
   /** The robot's last phrase (VO-S), shown under the outputs and read to screen readers. */
   let says = $state('');
   /** Why Run did nothing: a mistake found before running. */
   let blocked = $state<string | null>(null);
-  /** Run from a tap: checked first, then both micro:bits start (SR-4). */
-  function runTapped() {
+  /** Run from a tap: checked first, then both micro:bits start (SR-4). False if a mistake stopped it. */
+  function runTapped(): boolean {
     blocked = check?.() ?? null;
-    if (blocked) return;
+    if (blocked) return false;
     flash(true);
     onrun?.();
+    return true;
+  }
+  /** Run from the editor's Run button (CE-5), as a tap on Run here. */
+  export function run(): boolean {
+    return runTapped();
+  }
+
+  /** Moves the controls into the editor's More sheet (CE-9); they come back if it goes. */
+  function portal(node: HTMLElement, target: HTMLElement | null) {
+    const home = node.parentNode;
+    const next = node.nextSibling;
+    const place = (to: HTMLElement | null) => {
+      if (to) to.append(node);
+      else if (home && node.parentNode !== home) home.insertBefore(node, next);
+    };
+    place(target);
+    return {
+      update: (to: HTMLElement | null) => place(to),
+      destroy: () => node.remove()
+    };
   }
   /** A MicroPython error, in friendly words (PY-4). */
   const traceback = $derived(explainTraceback(serial));
@@ -138,8 +170,16 @@
    * the screen or the learner presses Run, so the editor is ready sooner on cheap phones. Once
    * loaded it asks for the program itself ("request_flash"), so nothing is lost by waiting.
    */
-  let wanted = $state(false);
+  // In the editor's robot world panel the simulator itself loads only on the first Run or when
+  // the panel opens (code editor redesign CE-13), so its micro:bit loads straight away then.
+  let wanted = $state(untrack(() => tool));
   const frameSrc = $derived(wanted ? src : undefined);
+  /**
+   * The on-screen micro:bit's page says "ready" once it can take a program. A Run before that (the
+   * first Run loads it) is kept and sent then, with the sound the tap switched on.
+   */
+  let frameReady = false;
+  let queued = false;
   function nearScreen(node: HTMLElement) {
     if (typeof IntersectionObserver === 'undefined') {
       wanted = true;
@@ -275,6 +315,7 @@
       // No sound on this browser, or the simulator page isn't ready yet; it still runs.
     }
     if (fromTap) setTimeout(checkSound, 800);
+    if (!frameReady) queued = true;
     const encoder = new TextEncoder();
     const filesystem = Object.fromEntries(
       Object.entries(current).map(([name, text]) => [name, encoder.encode(text)])
@@ -381,7 +422,7 @@
    * Plays a short beep straight from this page and switches the micro:bit's sound on, so a
    * learner can tell "my speakers are off" apart from "the micro:bit is silent".
    */
-  function testSound() {
+  export function testSound(): void {
     try {
       editorAudio ??= new AudioContext({ sampleRate: 44100 });
       void editorAudio.resume();
@@ -454,6 +495,19 @@
     switch (data['kind']) {
       case 'ready': {
         sensors = sensorsFrom(data['state']);
+        frameReady = true;
+        if (queued) {
+          queued = false;
+          flash();
+          try {
+            const sim = frame?.contentWindow as unknown as {
+              rfaStartAudio?: (context?: AudioContext) => void;
+            } | null;
+            if (editorAudio) sim?.rfaStartAudio?.(editorAudio);
+          } catch {
+            // No sound on this browser; it still runs.
+          }
+        }
         break;
       }
       case 'request_flash':
@@ -569,7 +623,10 @@
         {labels}
         visible={view === 'robot'}
         push={worldPush}
-        onfinish={(done, world) => onevent?.({ kind: 'goal', done, world })}
+        onfinish={(done, world) => {
+          onevent?.({ kind: 'goal', done, world });
+          ongoal?.(done);
+        }}
       />
     </div>
   {/if}
@@ -620,70 +677,77 @@
       <button type="button" class="plain" onclick={runTapped}>
         {t('sim_restart')}
       </button>
-    {:else}
+    {:else if !tool}
       <button type="button" class="secondary" onclick={runTapped}>
         {t('code_run')}
       </button>
     {/if}
   </div>
 
-  <p class="sound">
-    <button type="button" class="plain" onclick={testSound}>🔊 {t('sim_sound_test')}</button>
-    {#if sound === 'off'}
-      <span class="sound-off" role="status">{t('sim_sound_off')}</span>
-    {/if}
-  </p>
+  <div class="extras" use:portal={extras}>
+    <p class="sound">
+      <button type="button" class="plain" onclick={testSound}>🔊 {t('sim_sound_test')}</button>
+      {#if sound === 'off'}
+        <span class="sound-off" role="status">{t('sim_sound_off')}</span>
+      {/if}
+    </p>
 
-  <div class="gestures" role="group" aria-label={t('sim_gesture')} data-guide="sim-gestures">
-    <button type="button" class="shake" onclick={() => gesture('shake')}>
-      {t('gesture_shake')}
-    </button>
-    <select
-      aria-label={t('sim_more_gestures')}
-      onchange={(e) => {
-        if (e.currentTarget.value) gesture(e.currentTarget.value);
-        e.currentTarget.value = '';
-      }}
-    >
-      <option value="">{t('sim_more_gestures')}</option>
-      {#each GESTURES.slice(1) as [value, key] (value)}
-        <option {value}>{t(key)}</option>
+    <div class="gestures" role="group" aria-label={t('sim_gesture')} data-guide="sim-gestures">
+      <button type="button" class="shake" onclick={() => gesture('shake')}>
+        {t('gesture_shake')}
+      </button>
+      <select
+        aria-label={t('sim_more_gestures')}
+        onchange={(e) => {
+          if (e.currentTarget.value) gesture(e.currentTarget.value);
+          e.currentTarget.value = '';
+        }}
+      >
+        <option value="">{t('sim_more_gestures')}</option>
+        {#each GESTURES.slice(1) as [value, key] (value)}
+          <option {value}>{t(key)}</option>
+        {/each}
+      </select>
+    </div>
+
+    <SimSensors {labels} {sensors} onset={setValue} />
+
+    <details class="sensors robot-sensors" hidden={view === 'robot'}>
+      <summary>{t('sim_robot_sensors')}</summary>
+      {#each SENSOR_NAMES as name (name)}
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={robotSensors[name] === 1}
+            onchange={(e) => setRobotSensor(name, e.currentTarget.checked)}
+          />
+          <span>{t(SENSOR_LABELS[name])}</span>
+        </label>
       {/each}
-    </select>
+    </details>
+
+    <div class="outputs readout-box" aria-label={t('sim_motor')} data-guide="sim-outputs">
+      <p class="readout">
+        <span class="tag">{hasMotorB ? t('sim_motor_left') : t('sim_motor')}</span>
+        <strong class="motor" data-motor={motor}>{motor}</strong>
+        {#if motorA.speed > 0 && motorA.speed < 100}<span class="speed">{motorA.speed}%</span>{/if}
+        {#if hasMotorB}
+          <span class="tag">{t('sim_motor_right')}</span>
+          <strong class="motor-b">{motorB.dir}</strong>
+          {#if motorB.speed > 0 && motorB.speed < 100}<span class="speed">
+              {motorB.speed}%
+            </span>{/if}
+        {/if}
+        <span class="pins">
+          {#each [0, 1, 2] as pin (pin)}
+            <span class="pin" class:on={(pins[pin] ?? 0) > 0}>P{pin} {pins[pin] ?? 0}</span>
+          {/each}
+        </span>
+      </p>
+    </div>
   </div>
 
-  <SimSensors {labels} {sensors} onset={setValue} />
-
-  <details class="sensors robot-sensors" hidden={view === 'robot'}>
-    <summary>{t('sim_robot_sensors')}</summary>
-    {#each SENSOR_NAMES as name (name)}
-      <label class="check">
-        <input
-          type="checkbox"
-          checked={robotSensors[name] === 1}
-          onchange={(e) => setRobotSensor(name, e.currentTarget.checked)}
-        />
-        <span>{t(SENSOR_LABELS[name])}</span>
-      </label>
-    {/each}
-  </details>
-
-  <div class="outputs" aria-label={t('sim_outputs')} data-guide="sim-outputs">
-    <p>
-      <span class="tag">{hasMotorB ? t('sim_motor_left') : t('sim_motor')}</span>
-      <strong class="motor" data-motor={motor}>{motor}</strong>
-      {#if motorA.speed > 0 && motorA.speed < 100}<span class="speed">{motorA.speed}%</span>{/if}
-      {#if hasMotorB}
-        <span class="tag">{t('sim_motor_right')}</span>
-        <strong class="motor-b">{motorB.dir}</strong>
-        {#if motorB.speed > 0 && motorB.speed < 100}<span class="speed">{motorB.speed}%</span>{/if}
-      {/if}
-      <span class="pins">
-        {#each [0, 1, 2] as pin (pin)}
-          <span class="pin" class:on={(pins[pin] ?? 0) > 0}>P{pin} {pins[pin] ?? 0}</span>
-        {/each}
-      </span>
-    </p>
+  <div class="outputs" aria-label={t('sim_outputs')}>
     {#if machine}<DrivenMachine {labels} {machine} percent={robot.left} />{/if}
     {#if robot.pen !== null}
       <p>

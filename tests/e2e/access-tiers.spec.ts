@@ -2,7 +2,7 @@
 // lessons of the Lessons list open; the 6th shows Register free to keep going and hides the lesson;
 // someone registered on the phone sees it whole. The switch is off on this build, so the test sets
 // the owner's preview flag of the drafts site.
-import { expect, test } from './fixtures';
+import { expect, test, openWorld } from './fixtures';
 
 const lessonLinks = async (page: import('@playwright/test').Page) => {
   await page.goto('/lessons/');
@@ -254,6 +254,7 @@ test('the World list: the first five worlds open, the 6th asks to register (AP-a
 }) => {
   await page.goto('/code/');
   await expect(page.locator('.blocklySvg').first()).toBeVisible();
+  await openWorld(page);
   await page.getByRole('button', { name: 'Robot', exact: true }).click();
   const pick = page.getByLabel('World', { exact: true });
   const worlds = await pick
@@ -280,6 +281,7 @@ test('someone registered on the phone has every world (AP-a2b3)', async ({ page 
   );
   await page.goto('/code/');
   await expect(page.locator('.blocklySvg').first()).toBeVisible();
+  await openWorld(page);
   await page.getByRole('button', { name: 'Robot', exact: true }).click();
   const pick = page.getByLabel('World', { exact: true });
   const last = await pick.locator('option').last().getAttribute('value');

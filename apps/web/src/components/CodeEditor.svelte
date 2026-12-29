@@ -67,7 +67,17 @@
   import { senderProgram, takeForCode, starterProgram } from '../ai/to-code';
   import { DEFAULT_PROFILE, modulesFor } from '../code/robot';
   import type { ControllerProfile } from '../lab/controllers';
-  import Simulator from './Simulator.svelte';
+  import type Simulator from './Simulator.svelte';
+  import Sheet from './Sheet.svelte';
+  import { editorIcon } from '../code/icons';
+  import {
+    chipsFrom,
+    nextRunState,
+    resultTitle,
+    showAllContents,
+    swipeCloses,
+    type RunState
+  } from '../code/tool';
   import BoardSetup from './BoardSetup.svelte';
   import { delivers } from '../code/radio';
   import { CHANNEL, joinTabs } from '../code/radio-tabs';
@@ -96,14 +106,27 @@
     simHelp?: ToolHelp | null;
     /** The code editor's How do I…? guides (guides GD-d2); null where Help isn't offered. */
     codeHelp?: ToolHelp | null;
+    /** The page's own help (its intro, the Nuggets link, the video guide), shown under Help (CE-1). */
+    helpExtra?: HTMLElement | null;
+    /** Inside the electronics lab's code panel (EL-27): no Back button, the lab has its own. */
+    inLab?: boolean;
   }
-  let { labels, simHelp = null, codeHelp = null }: Props = $props();
+  let {
+    labels,
+    simHelp = null,
+    codeHelp = null,
+    helpExtra = null,
+    inLab = false
+  }: Props = $props();
   let editorRoot: HTMLDivElement | undefined = $state();
   let simArea: HTMLDivElement | undefined = $state();
   // Help loads after the editor (GD-d1): a static import would put the guide engine, and the
   // voice code it shares with every page's Read aloud, in the editor's chunk.
   let GuideHelp = $state<typeof import('./GuideHelp.svelte').default | null>(null);
+  // It loads when More opens (Help is there, CE-9) or with the simulator (its tour waits for the
+  // first tap on it), not while the editor starts.
   $effect(() => {
+    if (!moreOpen && !simReady) return;
     if ((simHelp?.howTo.length || codeHelp?.howTo.length) && !GuideHelp)
       void import('./GuideHelp.svelte').then((m) => (GuideHelp = m.default));
   });
@@ -196,7 +219,7 @@
   }
   function tryNuggetMap(id: string) {
     shownWorld = id;
-    sim?.showWorld(id);
+    showWorldSoon(id);
   }
   const checkLabel = (c: LessonCheck) =>
     c.check === 'number'
@@ -206,11 +229,186 @@
   let typed = $state('');
   let sim: Simulator | undefined = $state();
   /**
-   * The simulator joins once Blockly's workspace is up, as its own step (PERF-1): mounting it
-   * with the editor made one long block of work on cheap phones. It still comes before the
-   * program loads, so a link that opens a robot world finds it.
+   * The simulator (the on-screen micro:bit and the robot world) loads on the first Run, or the
+   * first time the robot world panel opens (code editor redesign CE-8, CE-13), not with the page.
+   * A link that opens a robot world keeps the world until it has loaded.
    */
-  let simReady = $state(false);
+  let SimComp = $state<typeof import('./Simulator.svelte').default | null>(null);
+  const simReady = $derived(SimComp !== null);
+  let simLoad: Promise<void> | null = null;
+  let pendingWorld: string | null = null;
+  function ensureSim(): Promise<void> {
+    simLoad ??= import('./Simulator.svelte')
+      .then(async (m) => {
+        SimComp = m.default;
+        await tick();
+        if (pendingWorld) sim?.showWorld(pendingWorld);
+        pendingWorld = null;
+      })
+      .catch(() => {
+        simLoad = null;
+        status = t('code_failed');
+      });
+    return simLoad;
+  }
+  /** Shows a robot world now, or as soon as the simulator has loaded. */
+  function showWorldSoon(id: string) {
+    if (sim) sim.showWorld(id);
+    else pendingWorld = id;
+  }
+
+  /** Where the simulator's sound test, moves, sensors and motor readout go in More (CE-9). */
+  let extrasHost: HTMLDivElement | undefined = $state();
+  let extrasHost2: HTMLDivElement | undefined = $state();
+  // A guide's step can point at a control in a sheet (CE-9): see reveal(). These two are handed to
+  // GuideHelp so their code loads only with the editor, not with every tool's Help (CE-R1).
+  /** Sends a step's control the reveal event; when a sheet opened, waits for it to finish sliding. */
+  async function revealForGuide(el: HTMLElement) {
+    if (!el.dispatchEvent(new CustomEvent('rfa-guide-reveal', { bubbles: true, cancelable: true })))
+      await new Promise((resolve) => setTimeout(resolve, 320));
+  }
+  /** Puts a guide's scrim, ring and bubble on the page itself, and takes them away after. */
+  function guideOnBody(node: HTMLElement) {
+    document.body.append(node);
+    return { destroy: () => node.remove() };
+  }
+  $effect(() => {
+    const root = editorRoot;
+    if (!root) return;
+    root.addEventListener('rfa-guide-reveal', reveal);
+    return () => root.removeEventListener('rfa-guide-reveal', reveal);
+  });
+  // The sheets (CE-8, CE-9): the robot world panel, More, and Build together.
+  let panelOpen = $state(false);
+  let moreOpen = $state(false);
+  let togetherOpen = $state(false);
+  /** How the last run went, for the robot world panel's title. */
+  let runState = $state<RunState>('idle');
+  /** The gold Run (CE-5): opens the robot world panel and runs, loading the simulator first. */
+  async function runProgram() {
+    panelOpen = true;
+    closeDrawer();
+    await ensureSim();
+    if (!sim) return;
+    runState = sim.run() ? 'running' : 'blocked';
+  }
+  function openPanel() {
+    moreOpen = false;
+    panelOpen = true;
+    void ensureSim();
+  }
+  /** Ctrl+Enter runs (CE-13), from anywhere in the editor. */
+  function onKey(event: KeyboardEvent) {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      void runProgram();
+    }
+    // Esc closes the sheet on top, wherever the focus is (the sheet itself handles it first).
+    if (event.key === 'Escape') {
+      if (moreOpen) moreOpen = false;
+      else if (drawer !== null) closeDrawer();
+      else if (togetherOpen) togetherOpen = false;
+      else if (panelOpen) panelOpen = false;
+    }
+  }
+  /** A guide's step points at a control in a sheet: open that sheet, close the others (CE-9). */
+  function reveal(event: Event) {
+    const el = event.target instanceof Element ? event.target : null;
+    const where = el?.closest('[data-sheet]')?.getAttribute('data-sheet') ?? null;
+    if (where === 'search') {
+      openSearch();
+      event.preventDefault();
+      return;
+    }
+    const want = {
+      robot: where === 'robot',
+      more: where === 'more',
+      together: where === 'together'
+    };
+    if (
+      want.robot === panelOpen &&
+      want.more === moreOpen &&
+      want.together === togetherOpen &&
+      !drawer
+    )
+      return;
+    if (!where) closeDrawer();
+    panelOpen = want.robot;
+    moreOpen = want.more;
+    togetherOpen = want.together;
+    event.preventDefault();
+  }
+
+  /** The editor has started and opened what its link asked for (read by the browser tests). */
+  let ready = $state(false);
+  // Undo and Redo (CE-5), for the blocks.
+  let canUndo = $state(false);
+  let canRedo = $state(false);
+  function undo(redo: boolean) {
+    workspace?.undo(redo);
+  }
+
+  // The drawer bar and the block drawer (CE-6): Blockly's own toolbox is hidden, and its flyout
+  // opens as the drawer's lower part, under the drawer's title, search and Show all.
+  const chips = $derived(chipsFrom(toolbox(extensions, aiLab && aiModel !== null)));
+  /** The open drawer: a category's id, 'search' or 'all'; null when closed. */
+  let drawer = $state<string | null>(null);
+  let searchBox: HTMLInputElement | undefined = $state();
+  /** A swipe down on the drawer's title bar closes it (CE-6). */
+  let drawerPull: { y: number; at: number } | null = null;
+  const drawerTitle = $derived(
+    drawer === 'all'
+      ? t('code_drawer_all')
+      : drawer === 'search' || drawer === null
+        ? t('code_search')
+        : t(`category_${drawer}`)
+  );
+  const toolboxOf = () => (workspace?.getToolbox() as Blockly.Toolbox | null) ?? null;
+  function openChip(id: string) {
+    const box = toolboxOf();
+    const item = box?.getToolboxItemById(id);
+    if (!box || !item) return;
+    if (drawer === id) {
+      closeDrawer();
+      return;
+    }
+    search = '';
+    measureDrawer();
+    drawer = id;
+    // Selecting the same item again would close it: start from nothing selected.
+    box.clearSelection();
+    box.setSelectedItem(item);
+  }
+  function openSearch() {
+    measureDrawer();
+    toolboxOf()?.clearSelection();
+    drawer = 'search';
+    void tick().then(() => searchBox?.focus());
+  }
+  function showAll() {
+    const box = toolboxOf();
+    if (!box) return;
+    measureDrawer();
+    search = '';
+    box.clearSelection();
+    drawer = 'all';
+    box
+      .getFlyout()
+      ?.show(
+        showAllContents(
+          toolbox(extensions, aiLab && aiModel !== null),
+          t
+        ) as unknown as Blockly.utils.toolbox.FlyoutItemInfoArray
+      );
+  }
+  function closeDrawer() {
+    if (drawer === null) return;
+    drawer = null;
+    search = '';
+    const box = toolboxOf();
+    box?.clearSelection();
+    box?.getFlyout()?.hide();
+  }
 
   // Two micro:bits (sim-radio spec SR-1 to SR-7): each has its own program. The workspace shows
   // the one being edited; the other is kept as its blocks (and typed Python, if any).
@@ -325,6 +523,37 @@
   });
 
   const VARIABLE_NAME = /^[\p{L}\p{N}_ ]{1,30}$/u;
+
+  /** The height of the block drawer's lower part, where Blockly's flyout shows (CE-6). */
+  let drawerFlyout = $state(320);
+  function measureDrawer() {
+    const height = host?.clientHeight ?? 480;
+    drawerFlyout = Math.round(Math.max(160, Math.min(330, height - 150)));
+  }
+  /**
+   * Blockly's flyout as the block drawer's lower part (CE-6): the full width of the workspace at
+   * its bottom, blocks at full size (scale 1), instead of a column beside a category list.
+   */
+  class DrawerFlyout extends Blockly.VerticalFlyout {
+    override getFlyoutScale(): number {
+      return 1;
+    }
+    override getX(): number {
+      return 0;
+    }
+    override position(): void {
+      const target = this.targetWorkspace;
+      if (!this.isVisible() || !target?.isVisible()) return;
+      const view = target.getMetricsManager().getViewMetrics();
+      const height = Math.min(view.height, drawerFlyout);
+      this.height_ = height;
+      (this as unknown as { setBackgroundPath: (w: number, h: number) => void }).setBackgroundPath(
+        view.width - this.CORNER_RADIUS,
+        height - 2 * this.CORNER_RADIUS
+      );
+      this.positionAt_(view.width, height, 0, view.height - height);
+    }
+  }
 
   function setUpBlockly() {
     // Blockly's own interface text (menus, screen-reader labels), then our block text on top.
@@ -509,6 +738,8 @@
   }
 
   function addSecond() {
+    // The second micro:bit runs on screen beside the first: the simulator loads now (CE-13).
+    void ensureSim();
     two = true;
     other = { workspace: toBlockly(NEW_PROGRAM) };
     status = t('code_second_added');
@@ -671,6 +902,10 @@
       toolbox(extensions, showAi) as unknown as Blockly.utils.toolbox.ToolboxDefinition
     );
     toolboxBuilt = key;
+    // The toolbox itself is hidden (the drawer bar stands in for it, CE-6): Advanced stays open
+    // so its categories can be chosen from the drawer bar.
+    for (const item of (workspace.getToolbox() as Blockly.Toolbox | null)?.getToolboxItems() ?? [])
+      if (item.isCollapsible()) (item as Blockly.CollapsibleToolboxCategory).setExpanded(true);
   }
 
   function load(saved: SavedProgram | undefined, fallback: Program = NEW_PROGRAM) {
@@ -767,6 +1002,7 @@
   let roomQr = $state<string | null>(null);
   function openTogether(qr: string | null = null) {
     roomQr = qr;
+    togetherOpen = true;
     void import('./BuildTogether.svelte').then((m) => (together = m.default));
   }
 
@@ -862,6 +1098,7 @@
     hasSerial = 'serial' in navigator;
     workspace = quietly(() =>
       Blockly.inject(host, {
+        plugins: { flyoutsVerticalToolbox: DrawerFlyout },
         // An empty toolbox for now (PERF-1): the real one is built below for the first program's
         // extensions, so building it here as well was work done twice while the editor starts.
         toolbox: { kind: 'categoryToolbox', contents: [] },
@@ -872,6 +1109,8 @@
         comments: false,
         trashcan: true,
         zoom: { controls: true, startScale: 0.75 },
+        // The dotted grey workspace (CE-4): short grid marks read as dots.
+        grid: { spacing: 24, length: 2, colour: '#bfc7ca', snap: false }, // real colour: Blockly takes no tokens
         move: { scrollbars: true, drag: true, wheel: false }
       })
     );
@@ -923,15 +1162,12 @@
     }
 
     // Then one step each (PERF-1): the toolbox for the first program's extensions (load() then
-    // finds it built), the simulator, and the program itself.
+    // finds it built), and the program itself. The simulator waits for the first Run (CE-13).
     await pause();
     store = loadStore(storage());
     const first = store.current ? store.programs[store.current] : undefined;
     extensions = usedExtensions(first);
     buildToolbox();
-    await pause();
-    simReady = true;
-    await tick();
     await pause();
     load(first);
     if (!store.current) save();
@@ -946,6 +1182,7 @@
       history.replaceState(null, '', window.location.pathname);
       openTogether(room);
     }
+    ready = true;
     void import('../voice/module')
       .then((m) => m.voiceOffForMe(localStorage, sessionStorage, fetch, (off) => (voiceOff = off)))
       .catch(() => (voiceOff = false));
@@ -956,6 +1193,20 @@
         sayBlock(flyout, (event as Blockly.Events.Click).blockId);
     });
     ws.addChangeListener((event: Blockly.Events.Abstract) => {
+      canUndo = ws.getUndoStack().length > 0;
+      canRedo = ws.getRedoStack().length > 0;
+      // The drawer closes once a block is taken from it, or Blockly closes its flyout (CE-6).
+      if (
+        drawer !== null &&
+        ((event.type === Blockly.Events.BLOCK_DRAG &&
+          (event as Blockly.Events.BlockDrag).isStart) ||
+          // Events come a moment later: look at what is selected now, not at the event.
+          (event.type === Blockly.Events.TOOLBOX_ITEM_SELECT &&
+            !toolboxOf()?.getSelectedItem() &&
+            drawer !== 'all' &&
+            drawer !== 'search'))
+      )
+        closeDrawer();
       if (event.type === Blockly.Events.SELECTED)
         sayBlock(ws, (event as Blockly.Events.Selected).newElementId);
       // A tap on a block that is already selected says it again.
@@ -1034,6 +1285,83 @@
     scheduleSave();
   }
 
+  /** Tapping the program's name in the toolbar renames it (CE-2). */
+  function renameProgram() {
+    let question = t('code_rename_prompt');
+    let suggestion = name;
+    for (;;) {
+      const answer = window.prompt(question, suggestion);
+      if (answer === null) return;
+      const chosen = answer.trim().slice(0, 60);
+      const taken = Object.values(store.programs).some(
+        (p) => p.id !== store.current && p.name.toLowerCase() === chosen.toLowerCase()
+      );
+      if (chosen && !taken) {
+        name = chosen;
+        save();
+        return;
+      }
+      question = chosen ? t('code_name_taken') : t('code_name_needed');
+      suggestion = chosen;
+    }
+  }
+
+  /** Back (CE-2): to the page the editor was opened from, or the home page. */
+  function goBack(event: MouseEvent) {
+    save();
+    try {
+      const from = document.referrer ? new URL(document.referrer) : null;
+      if (from && from.origin === location.origin && history.length > 1) {
+        event.preventDefault();
+        history.back();
+      }
+    } catch {
+      // A referrer that isn't a web address: follow the link home.
+    }
+  }
+
+  /** "Saved on this phone", or "on this computer" with a mouse (CE-2, CE-13). */
+  const savedWords =
+    typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
+      ? 'code_saved_phone'
+      : 'code_saved_computer';
+  /** Send to micro:bit in the toolbar (CE-2), as today: only where this browser can send. */
+  const canSend = $derived(
+    featureOn('send_to_microbit') && (serialBoard ? hasSerial || hasUsb : hasUsb)
+  );
+  const sendLabel = $derived(
+    serialBoard ? t('code_send_board').replace('{n}', boardName) : t('code_send')
+  );
+  function sendNow() {
+    if (serialBoard) void sendSerial();
+    else void send();
+  }
+  /** On my micro:bit in the robot world panel: send it, or download it where sending can't work. */
+  function onMyMicrobit() {
+    if (canSend) sendNow();
+    else void download();
+  }
+  /** My programs, from the More sheet. */
+  function openPrograms() {
+    moreOpen = false;
+    openDialog();
+  }
+  /** The page's own help, moved under Help in the More sheet (CE-1). */
+  function helpHere(node: HTMLElement, extra: HTMLElement | null) {
+    if (extra) {
+      node.append(extra);
+      extra.hidden = false;
+    }
+  }
+  /** A status line fades after a while, unless a program is still being sent. */
+  let statusTimer: ReturnType<typeof setTimeout> | undefined;
+  $effect(() => {
+    if (!status || progress !== null) return;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => (status = ''), 8000);
+    return () => clearTimeout(statusTimer);
+  });
+
   function downloadText(text: string, file: string, type: string) {
     const url = URL.createObjectURL(new Blob([text], { type }));
     const a = document.createElement('a');
@@ -1045,6 +1373,8 @@
   }
 
   async function makeHex(): Promise<string | null> {
+    // A Nugget's maze or posts come from the robot world on screen (NG-14): load it first.
+    if (nugget?.givenMap || nugget?.givenPosts) await ensureSim();
     const code = two ? codeFor(target) : currentCode();
     if (code === null) return null;
     const stop = blocker(two ? target : 1);
@@ -1061,6 +1391,7 @@
 
   async function download() {
     if (serialBoard) {
+      if (nugget?.givenMap || nugget?.givenPosts) await ensureSim();
       // A Pico or ESP32 runs main.py as it is; Thonny or any file copy puts it on the board.
       downloadText(givenIn(typed), 'main.py', 'text/x-python');
       status = t('code_downloaded');
@@ -1121,6 +1452,7 @@
   /** Copies the typed program to a Pico or ESP32 as main.py and restarts it (EL-j2c). */
   async function sendSerial() {
     if (!serialBoard) return;
+    if (nugget?.givenMap || nugget?.givenPosts) await ensureSim();
     const stop = serialBlocker(typed);
     if (stop) {
       status = stop;
@@ -1383,7 +1715,8 @@
     if (mission?.[1]) {
       const id = mission[1];
       history.replaceState(null, '', window.location.pathname);
-      void tick().then(() => sim?.showWorld(id));
+      showWorldSoon(id);
+      openPanel();
       return;
     }
     const match =
@@ -1394,8 +1727,10 @@
     // A lesson with a robot world opens it in the Robot view (M4 spec FR-8).
     if (match[2]) {
       shownWorld = match[2];
-      void tick().then(() => sim?.showWorld(match[2] ?? ''));
+      showWorldSoon(match[2]);
     }
+    // A link that names a robot world or a machine opens the robot world panel with it (CE-8).
+    if (match[2] || match[6]) openPanel();
     // A lesson whose motor turns a Try it machine (TI-16): the machine shows beside the micro:bit.
     if (match[6]) void loadMachine(match[6]);
     history.replaceState(null, '', window.location.pathname);
@@ -1463,48 +1798,72 @@
   }
 </script>
 
-<div class="editor light-only" bind:this={editorRoot}>
-  <div class="tabs">
-    <label class="search" hidden={tab !== 'blocks'} data-guide="code-search">
-      <span class="visually-hidden">{t('code_search')}</span>
-      <input
-        type="search"
-        placeholder={`${t('code_search')}…`}
-        bind:value={search}
-        oninput={onSearch}
-      />
-    </label>
-    <div class="tablist" role="tablist" aria-label={t('code_title')} data-guide="code-tabs">
-      <button
-        type="button"
-        role="tab"
-        id="tab-blocks"
-        hidden={stage >= 3}
-        aria-selected={tab === 'blocks'}
-        aria-controls="panel-blocks"
-        onclick={() => showTab('blocks')}
-      >
-        {t('code_tab_blocks')}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="tab-python"
-        aria-selected={tab === 'python'}
-        aria-controls="panel-python"
-        onclick={() => showTab('python')}
-      >
-        {t('code_tab_python')}
-      </button>
-    </div>
-    <!-- Junior (Grades R–2) is its own page, so this is a link, not a tab (ADR-0019). -->
-    <a class="junior-link" href={juniorHref}>{t('code_tab_junior')}</a>
-    {#if stage}
-      <p class="stage-note">{t(`code_stage_${STAGE_NAMES[stage]}`)}</p>
-    {/if}
-  </div>
+<svelte:window onkeydown={onKey} />
 
-  <div class={['main', stage === 1 && 'side']}>
+<!-- The editor as a full-screen tool (code editor redesign CE-R1): the toolbar, the workspace with
+     Undo, Redo and the gold Run floating over it, the drawer bar, and the sheets. -->
+<div
+  class="editor tool light-only"
+  bind:this={editorRoot}
+  data-testid="code-editor"
+  data-ready={ready ? '' : undefined}
+>
+  <header class="toolbar">
+    {#if !inLab}
+      <a class="tb-button" href={`${langPrefix}/`} onclick={goBack} aria-label={t('code_back')}>
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+        {@html editorIcon('back', 24)}
+      </a>
+    {/if}
+    <button
+      type="button"
+      class="tb-name"
+      onclick={renameProgram}
+      aria-label={`${name}. ${t('code_rename')}`}
+      data-testid="toolbar-name"
+    >
+      <span class="tb-title">{name}</span>
+      <span class="tb-saved"><span aria-hidden="true">✓</span> {t(savedWords)}</span>
+    </button>
+    {#if canSend}
+      <button
+        type="button"
+        class="tb-button"
+        onclick={sendNow}
+        aria-label={sendLabel}
+        title={sendLabel}
+        data-testid="toolbar-send"
+      >
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+        {@html editorIcon('usb', 24)}
+      </button>
+    {/if}
+    <button
+      type="button"
+      class="tb-button"
+      aria-label={t('code_more')}
+      aria-haspopup="dialog"
+      aria-expanded={moreOpen}
+      onclick={() => (moreOpen = true)}
+      data-testid="toolbar-more"
+    >
+      <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+      {@html editorIcon('more', 24)}
+    </button>
+  </header>
+
+  {#if stage || (aiLab && aiPhoneOnly)}
+    <div class="notes">
+      {#if stage}
+        <p class="stage-note">{t(`code_stage_${STAGE_NAMES[stage]}`)}</p>
+      {/if}
+      {#if aiLab && aiPhoneOnly}
+        <p class="note" data-testid="ai-phone-only">{t('code_ai_phone_only')}</p>
+      {/if}
+    </div>
+  {/if}
+
+  <div class={['main', stage === 1 && 'side', (panelOpen || togetherOpen) && 'under-panel']}>
     <div
       id="panel-blocks"
       class="workspace"
@@ -1529,6 +1888,60 @@
         role="application"
         aria-label={t('code_workspace')}
       ></div>
+      <!-- The block drawer's top (CE-6): Blockly's flyout shows the blocks under it. -->
+      {#if drawer !== null}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <div class="drawer-dim" style:bottom={`${drawerFlyout + 64}px`} onclick={closeDrawer}></div>
+      {/if}
+      <div
+        class="drawer-head"
+        role="dialog"
+        aria-label={drawerTitle}
+        hidden={drawer === null}
+        style:bottom={`${drawerFlyout}px`}
+        data-sheet="search"
+        data-testid="block-drawer"
+        onkeydown={(e) => {
+          if (e.key === 'Escape') closeDrawer();
+        }}
+        onpointerdown={(e) => {
+          if (e.target === e.currentTarget || (e.target as Element).classList.contains('handle'))
+            drawerPull = { y: e.clientY, at: e.timeStamp };
+        }}
+        onpointerup={(e) => {
+          if (drawerPull && swipeCloses(e.clientY - drawerPull.y, e.timeStamp - drawerPull.at, 400))
+            closeDrawer();
+          drawerPull = null;
+        }}
+        onpointercancel={() => (drawerPull = null)}
+      >
+        <span class="handle" aria-hidden="true"></span>
+        <h2 class="drawer-title">{drawerTitle}</h2>
+        <label class="search" data-guide="code-search">
+          <span class="visually-hidden">{t('code_search')}</span>
+          <input
+            type="search"
+            placeholder={`${t('code_search')}…`}
+            bind:this={searchBox}
+            bind:value={search}
+            oninput={() => {
+              if (drawer !== 'search') drawer = 'search';
+              onSearch();
+            }}
+          />
+        </label>
+        <button type="button" class="chip-button" onclick={showAll}>{t('code_drawer_all')}</button>
+        <button
+          type="button"
+          class="round"
+          aria-label={t('code_close')}
+          onclick={closeDrawer}
+          data-testid="drawer-close"
+        >
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+          {@html editorIcon('close', 22)}
+        </button>
+      </div>
     </div>
     <div
       id="panel-python"
@@ -1662,321 +2075,551 @@
         </div>
       {/if}
     </div>
+    <div class="switch" role="tablist" aria-label={t('code_title')} data-guide="code-tabs">
+      <button
+        type="button"
+        role="tab"
+        id="tab-blocks"
+        hidden={stage >= 3}
+        aria-selected={tab === 'blocks'}
+        aria-controls="panel-blocks"
+        onclick={() => showTab('blocks')}
+      >
+        {t('code_tab_blocks')}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-python"
+        aria-selected={tab === 'python'}
+        aria-controls="panel-python"
+        onclick={() => showTab('python')}
+      >
+        {t('code_tab_python')}
+      </button>
+    </div>
+
+    <!-- Undo and Redo bottom left, Run bottom right, always in the same place (CE-5). -->
+    <div class="floating" hidden={drawer !== null}>
+      {#if tab === 'blocks' && mode === 'blocks'}
+        <button
+          type="button"
+          class="round-48"
+          aria-label={t('code_undo')}
+          disabled={!canUndo}
+          onclick={() => undo(false)}
+        >
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+          {@html editorIcon('undo', 24)}
+        </button>
+        <button
+          type="button"
+          class="round-48"
+          aria-label={t('code_redo')}
+          disabled={!canRedo}
+          onclick={() => undo(true)}
+        >
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+          {@html editorIcon('redo', 24)}
+        </button>
+      {/if}
+      <button
+        type="button"
+        class="run"
+        onclick={() => void runProgram()}
+        aria-keyshortcuts="Control+Enter"
+        data-testid="run"
+      >
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+        {@html editorIcon('run', 24)}
+        {t('code_run')}
+      </button>
+    </div>
+    {#if progress !== null || status || boardTag}
+      <div class="toast">
+        {#if progress !== null}
+          <progress max="100" value={progress} aria-label={t('code_progress')}>
+            {progress}%
+          </progress>
+        {/if}
+        {#if boardTag}
+          <p class="note" data-testid="board-label">
+            {t('code_board_tag').replace('{n}', boardTag)}
+          </p>
+        {/if}
+      </div>
+    {/if}
+    <p class="status" role="status">{status}{progress !== null ? ` ${progress}%` : ''}</p>
   </div>
 
-  <div class="side">
-    <p class="running-what" aria-live="polite">
-      {mode === 'python' ? t('code_runs_python') : t('code_runs_blocks')}
-    </p>
-    {#if two}
-      <div class="boards" role="group" aria-label={t('code_microbits')}>
-        {#each [1, 2] as const as n (n)}
-          <button
-            type="button"
-            class="board-tab"
-            aria-pressed={active === n}
-            onclick={() => switchTo(n)}
-          >
-            {t('code_microbit_n').replace('{n}', String(n))}
-          </button>
-        {/each}
+  <!-- The drawer bar (CE-6): a chip per category; a chip opens its blocks in the drawer. -->
+  <div
+    class="drawer-bar"
+    role="group"
+    aria-label={t('code_drawer_bar')}
+    hidden={tab !== 'blocks' || mode !== 'blocks'}
+  >
+    <button
+      type="button"
+      class="chip"
+      aria-pressed={drawer === 'search'}
+      onclick={() => (drawer === 'search' ? closeDrawer() : openSearch())}
+    >
+      <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+      {@html editorIcon('search', 18)}
+      {t('code_search')}
+    </button>
+    {#each chips as chip (chip.id)}
+      <button
+        type="button"
+        class="chip"
+        aria-pressed={drawer === chip.id}
+        onclick={() => openChip(chip.id)}
+        data-chip={chip.id}
+      >
+        <span class="swatch" aria-hidden="true" style:background-color={chip.colour}></span>
+        {t(chip.label)}
+      </button>
+    {/each}
+  </div>
+
+  <!-- The robot world panel (CE-8): opens with Run; the simulator loads the first time. -->
+  <div data-sheet="robot" class="sheet-host">
+    <Sheet
+      id="robot"
+      size="panel"
+      modal={false}
+      open={panelOpen}
+      title={t('code_result_idle')}
+      closeLabel={t('code_close')}
+      onclose={() => (panelOpen = false)}
+    >
+      {#snippet heading()}
+        <span data-testid="run-result">{t(resultTitle(runState, allTicked))}</span>
+      {/snippet}
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="run small"
+          onclick={() => void runProgram()}
+          data-testid="run-again"
+          data-guide="sim-run"
+        >
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+          {@html editorIcon('run', 20)}
+          {t('code_run_again')}
+        </button>
+        <button type="button" class="secondary" onclick={onMyMicrobit}>
+          {t('code_on_my_microbit')}
+        </button>
+        <button type="button" class="plain" onclick={() => (panelOpen = false)}>
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+          {@html editorIcon('down', 20)}
+          {t('code_tab_blocks')}
+        </button>
       </div>
-    {/if}
-    {#if GuideHelp && ((codeHelp && codeHelp.howTo.length) || (simReady && simHelp && simHelp.howTo.length))}
-      <!-- The editor's Help and the simulator's in one row (guides GD-d1, GD-d2): both menus
-           open from the row's end, over the simulator, and the simulator stays where it was. -->
-      <div class="guide-row">
-        {#if codeHelp && codeHelp.howTo.length}
-          <GuideHelp
-            tool="code"
-            guides={codeHelp.howTo}
-            words={codeHelp.howToWords}
-            tour={false}
-            counts={codeHelp.counts}
-            scope={editorRoot}
-            voice={codeHelp.voice}
+      <p class="running-what" aria-live="polite">
+        {mode === 'python' ? t('code_runs_python') : t('code_runs_blocks')}
+      </p>
+      {#if SimComp}
+        {@const Sim = SimComp}
+        <div class="sim-area" bind:this={simArea}>
+          <Sim
+            bind:this={sim}
+            src={simulatorSrc}
+            {labels}
+            tool
+            files={() => filesOf(1)}
+            check={() => blocker(1)}
+            onevent={checks.length ? onCheckEvent : undefined}
+            onradio={(d) => relay(1, d)}
+            onrun={() => sim2?.flash(true)}
+            onstop={() => {
+              sim2?.stop();
+              runState = 'idle';
+            }}
+            onresult={(ok) => {
+              recordRun(ok);
+              runState = nextRunState(runState, { kind: 'runs', ok });
+            }}
+            ongoal={(done) => (runState = nextRunState(runState, { kind: 'goal', done }))}
+            machine={drivenMachine}
+            onboard={liveShare ? shareBoard : undefined}
+            speak={robotSpeak}
+            onproblem={nugget ? (p) => (runProblem = p) : undefined}
+            extras={extrasHost ?? null}
+          />
+        </div>
+        {#if two}
+          <p class="second-title">{t('code_microbit_n').replace('{n}', '2')}</p>
+          <Sim
+            bind:this={sim2}
+            src={simulatorSrc}
+            {labels}
+            second
+            tool
+            files={() => filesOf(2)}
+            check={() => blocker(2)}
+            onradio={(d) => relay(2, d)}
+            onrun={() => sim?.flash(true)}
+            onstop={() => sim?.stop()}
+            speak={robotSpeak}
+            extras={extrasHost2 ?? null}
           />
         {/if}
-        {#if simReady && simHelp && simHelp.howTo.length}
-          <GuideHelp
-            tool="sim"
-            guides={simHelp.howTo}
-            words={simHelp.howToWords}
-            tour={simHelp.tour}
-            tourOnTouch
-            counts={simHelp.counts}
-            scope={simArea}
-            voice={simHelp.voice}
-          />
-        {/if}
-      </div>
-    {/if}
-    {#if simReady}
-      <div class="sim-area" bind:this={simArea}>
-        <Simulator
-          bind:this={sim}
-          src={simulatorSrc}
-          {labels}
-          files={() => filesOf(1)}
-          check={() => blocker(1)}
-          onevent={checks.length ? onCheckEvent : undefined}
-          onradio={(d) => relay(1, d)}
-          onrun={() => sim2?.flash(true)}
-          onstop={() => sim2?.stop()}
-          onresult={recordRun}
-          machine={drivenMachine}
-          onboard={liveShare ? shareBoard : undefined}
-          speak={robotSpeak}
-          onproblem={nugget ? (p) => (runProblem = p) : undefined}
-        />
-      </div>
-    {:else}
-      <div class="sim-wait" aria-hidden="true"></div>
-    {/if}
-    {#if checks.length}
-      <section class="lesson-checks" aria-labelledby="lesson-checks-title">
-        <h2 id="lesson-checks-title">{t('code_checks_title')}</h2>
-        <ul>
-          {#each checks as c (checkKey(c))}
-            {@const done = ticked.includes(checkKey(c))}
-            <li data-done={done}>
-              <span aria-hidden="true">{done ? '✓' : '○'}</span>
-              <span>{checkLabel(c)}</span>
-              <span class="visually-hidden">
-                {t(done ? 'code_check_passed' : 'code_check_not_yet')}
-              </span>
-            </li>
-          {/each}
-        </ul>
-        <p role="status">{allTicked ? t('code_checks_all') : ''}</p>
-      </section>
-    {/if}
-    {#if nugget && nuggetResult && nuggetGoals}
-      {@const goals = [
-        { id: 'works', done: nuggetGoals.works, words: t('code_nugget_works') },
-        {
-          id: 'short',
-          done: nuggetGoals.short,
-          words: t('code_nugget_short').replace('{n}', String(nugget.short))
-        },
-        { id: 'every', done: nuggetGoals.everyMap, words: t('code_nugget_every_map') }
-      ]}
-      <section class="lesson-checks" aria-labelledby="nugget-title" data-testid="nugget-panel">
-        <h2 id="nugget-title">{t('code_nugget_title')}</h2>
-        {#if !nugget.ticks}
-          {@const n = starsOf(nuggetResult, nugget)}
-          <p class="nugget-stars" data-testid="nugget-stars" data-count={n}>
-            <span aria-hidden="true">{'★'.repeat(n)}{'☆'.repeat(3 - n)}</span>
-            {t('code_nugget_stars').replace('{n}', String(n))}
-          </p>
-        {/if}
-        <ul>
-          {#each goals as g (g.id)}
-            <li data-done={g.done} data-goal={g.id}>
-              <span aria-hidden="true">{g.done ? '✓' : '○'}</span>
-              <span>{g.words}</span>
-              <span class="visually-hidden">
-                {t(g.done ? 'code_nugget_done' : 'code_nugget_not_yet')}
-              </span>
-            </li>
-          {/each}
-        </ul>
-        {#if bonaTip}
-          <p class="nugget-bona" data-testid="nugget-bona">
-            <strong>{t('code_nugget_bona')}:</strong>
-            {bonaTip}
-          </p>
-        {/if}
-        <p class="nugget-maps">{t('code_nugget_maps')}</p>
-        <div class="nugget-map-buttons">
-          {#each [nugget.world, ...nugget.maps] as w (w)}
-            <button
-              type="button"
-              aria-pressed={shownWorld === w}
-              onclick={() => tryNuggetMap(w)}
-              data-testid="nugget-map"
-            >
-              {t(`world_${w.replace(/-/g, '_')}_name`)}
-              {nuggetResult.maps.includes(w) ? ' ✓' : ''}
-            </button>
-          {/each}
-        </div>
-        <div class="nugget-clock" data-testid="nugget-clock">
-          <p>{t('code_nugget_clock_intro')}</p>
-          <button
-            type="button"
-            class="secondary"
-            onclick={startClock}
-            data-testid="nugget-clock-start"
-          >
-            {t('code_nugget_clock')}
-          </button>
-          <p role="status">
-            {#if clockStart !== null}
-              {t('code_nugget_clock_running')}
-            {:else if clockTime !== null}
-              {t('code_nugget_clock_time').replace('{t}', timeSaid(clockTime))}
-            {/if}
-          </p>
-          {#if clockBest !== null}
-            <p data-testid="nugget-clock-best">
-              {t('code_nugget_clock_best').replace('{t}', timeSaid(clockBest))}
+      {:else}
+        <p class="sim-wait">{t('code_world_loading')}</p>
+      {/if}
+      {#if checks.length}
+        <section class="lesson-checks" aria-labelledby="lesson-checks-title">
+          <h2 id="lesson-checks-title">{t('code_checks_title')}</h2>
+          <ul>
+            {#each checks as c (checkKey(c))}
+              {@const done = ticked.includes(checkKey(c))}
+              <li data-done={done}>
+                <span aria-hidden="true">{done ? '✓' : '○'}</span>
+                <span>{checkLabel(c)}</span>
+                <span class="visually-hidden">
+                  {t(done ? 'code_check_passed' : 'code_check_not_yet')}
+                </span>
+              </li>
+            {/each}
+          </ul>
+          <p role="status">{allTicked ? t('code_checks_all') : ''}</p>
+        </section>
+      {/if}
+      {#if nugget && nuggetResult && nuggetGoals}
+        {@const goals = [
+          { id: 'works', done: nuggetGoals.works, words: t('code_nugget_works') },
+          {
+            id: 'short',
+            done: nuggetGoals.short,
+            words: t('code_nugget_short').replace('{n}', String(nugget.short))
+          },
+          { id: 'every', done: nuggetGoals.everyMap, words: t('code_nugget_every_map') }
+        ]}
+        <section class="lesson-checks" aria-labelledby="nugget-title" data-testid="nugget-panel">
+          <h2 id="nugget-title">{t('code_nugget_title')}</h2>
+          {#if !nugget.ticks}
+            {@const n = starsOf(nuggetResult, nugget)}
+            <p class="nugget-stars" data-testid="nugget-stars" data-count={n}>
+              <span aria-hidden="true">{'★'.repeat(n)}{'☆'.repeat(3 - n)}</span>
+              {t('code_nugget_stars').replace('{n}', String(n))}
             </p>
           {/if}
-        </div>
-        <div class="nugget-board" data-testid="nugget-board">
-          <h3>{t('code_nugget_board_title')}</h3>
-          <p>{t('code_nugget_board_intro')}</p>
-          {#if nugget.givenMap || nugget.givenPosts}
-            <p>{t(nugget.givenMap ? 'code_nugget_board_maze' : 'code_nugget_board_posts')}</p>
-          {/if}
-          <p>{t('code_nugget_board_timing')}</p>
-          {#if boardDone}
-            <p data-testid="nugget-board-done">
-              <span aria-hidden="true">✓</span>
-              {t('code_nugget_board_done')}
+          <ul>
+            {#each goals as g (g.id)}
+              <li data-done={g.done} data-goal={g.id}>
+                <span aria-hidden="true">{g.done ? '✓' : '○'}</span>
+                <span>{g.words}</span>
+                <span class="visually-hidden">
+                  {t(g.done ? 'code_nugget_done' : 'code_nugget_not_yet')}
+                </span>
+              </li>
+            {/each}
+          </ul>
+          {#if bonaTip}
+            <p class="nugget-bona" data-testid="nugget-bona">
+              <strong>{t('code_nugget_bona')}:</strong>
+              {bonaTip}
             </p>
-          {:else}
+          {/if}
+          <p class="nugget-maps">{t('code_nugget_maps')}</p>
+          <div class="nugget-map-buttons">
+            {#each [nugget.world, ...nugget.maps] as w (w)}
+              <button
+                type="button"
+                aria-pressed={shownWorld === w}
+                onclick={() => tryNuggetMap(w)}
+                data-testid="nugget-map"
+              >
+                {t(`world_${w.replace(/-/g, '_')}_name`)}
+                {nuggetResult.maps.includes(w) ? ' ✓' : ''}
+              </button>
+            {/each}
+          </div>
+          <div class="nugget-clock" data-testid="nugget-clock">
+            <p>{t('code_nugget_clock_intro')}</p>
             <button
               type="button"
               class="secondary"
-              onclick={() => {
-                if (!nugget) return;
-                markBoardDone(storage() ?? null, nugget.id);
-                boardDone = true;
-              }}
-              data-testid="nugget-board-mark"
+              onclick={startClock}
+              data-testid="nugget-clock-start"
             >
-              {t('code_nugget_board_mark')}
+              {t('code_nugget_clock')}
             </button>
+            <p role="status">
+              {#if clockStart !== null}
+                {t('code_nugget_clock_running')}
+              {:else if clockTime !== null}
+                {t('code_nugget_clock_time').replace('{t}', timeSaid(clockTime))}
+              {/if}
+            </p>
+            {#if clockBest !== null}
+              <p data-testid="nugget-clock-best">
+                {t('code_nugget_clock_best').replace('{t}', timeSaid(clockBest))}
+              </p>
+            {/if}
+          </div>
+          <div class="nugget-board" data-testid="nugget-board">
+            <h3>{t('code_nugget_board_title')}</h3>
+            <p>{t('code_nugget_board_intro')}</p>
+            {#if nugget.givenMap || nugget.givenPosts}
+              <p>{t(nugget.givenMap ? 'code_nugget_board_maze' : 'code_nugget_board_posts')}</p>
+            {/if}
+            <p>{t('code_nugget_board_timing')}</p>
+            {#if boardDone}
+              <p data-testid="nugget-board-done">
+                <span aria-hidden="true">✓</span>
+                {t('code_nugget_board_done')}
+              </p>
+            {:else}
+              <button
+                type="button"
+                class="secondary"
+                onclick={() => {
+                  if (!nugget) return;
+                  markBoardDone(storage() ?? null, nugget.id);
+                  boardDone = true;
+                }}
+                data-testid="nugget-board-mark"
+              >
+                {t('code_nugget_board_mark')}
+              </button>
+            {/if}
+          </div>
+          <p>
+            <!-- A class's own Nugget (NG-h1, ids cn-…) has no page of its own: back to /nuggets/. -->
+            <a
+              href={nugget.id.startsWith('cn-')
+                ? `${langPrefix}/nuggets/`
+                : `${langPrefix}/nuggets/${nugget.id}/`}
+            >
+              {t('code_nugget_back')}
+            </a>
+          </p>
+        </section>
+      {/if}
+    </Sheet>
+  </div>
+
+  <!-- More (CE-9): every other control of the editor, nothing dropped. -->
+  <div data-sheet="more" class="sheet-host">
+    <Sheet
+      id="more"
+      open={moreOpen}
+      title={t('code_more')}
+      closeLabel={t('code_close')}
+      onclose={() => (moreOpen = false)}
+    >
+      <section class="more-group" aria-labelledby="more-program">
+        <h3 id="more-program">{t('code_more_program')}</h3>
+        <label class="name" data-guide="code-name">
+          <span>{t('code_program_name')}</span>
+          <input type="text" bind:value={name} oninput={rename} maxlength="60" />
+        </label>
+        <div class="actions" data-guide="code-actions">
+          <button type="button" class="plain" onclick={openPrograms} data-guide="code-programs">
+            {t('code_programs')}
+          </button>
+          <button type="button" class="primary" onclick={download} data-guide="code-download">
+            {t(serialBoard ? 'code_download_main' : 'code_download_hex')}
+          </button>
+          {#if canSend}
+            <button type="button" class="secondary" onclick={sendNow}>{sendLabel}</button>
+          {/if}
+          {#if handInLesson}
+            <button type="button" class="secondary" onclick={handIn}>{t('code_hand_in')}</button>
           {/if}
         </div>
-        <p>
-          <!-- A class's own Nugget (NG-h1, ids cn-…) has no page of its own: back to /nuggets/. -->
-          <a
-            href={nugget.id.startsWith('cn-')
-              ? `${langPrefix}/nuggets/`
-              : `${langPrefix}/nuggets/${nugget.id}/`}
-          >
-            {t('code_nugget_back')}
-          </a>
-        </p>
-      </section>
-    {/if}
-    {#if two}
-      <p class="second-title">{t('code_microbit_n').replace('{n}', '2')}</p>
-      <Simulator
-        bind:this={sim2}
-        src={simulatorSrc}
-        {labels}
-        second
-        files={() => filesOf(2)}
-        check={() => blocker(2)}
-        onradio={(d) => relay(2, d)}
-        onrun={() => sim?.flash(true)}
-        onstop={() => sim?.stop()}
-        speak={robotSpeak}
-      />
-      <button type="button" class="plain" onclick={removeSecond}>{t('code_second_remove')}</button>
-    {:else}
-      <button type="button" class="plain" onclick={addSecond}>{t('code_second_add')}</button>
-    {/if}
-    <label class="name" data-guide="code-name">
-      <span>{t('code_program_name')}</span>
-      <input type="text" bind:value={name} oninput={rename} maxlength="60" />
-    </label>
-    <label class="talk-tabs">
-      <input
-        type="checkbox"
-        checked={talkTabs}
-        onchange={(e) => setTalkTabs(e.currentTarget.checked)}
-      />
-      {t('code_radio_tabs')}
-    </label>
-    {#if !voiceOff && voice.available}
-      <label class="talk-tabs">
-        <input
-          type="checkbox"
-          checked={sayBlocks}
-          onchange={(e) => setSayBlocks(e.currentTarget.checked)}
-        />
-        {t('code_say_blocks')}
-      </label>
-    {/if}
-    {#if two}
-      <fieldset class="target">
-        <legend>{t('code_which_microbit')}</legend>
-        {#each [1, 2] as const as n (n)}
-          <label>
-            <input type="radio" name="target" value={n} bind:group={target} />
-            {t('code_microbit_n').replace('{n}', String(n))}
-          </label>
-        {/each}
-      </fieldset>
-    {/if}
-    <div class="actions" data-guide="code-actions">
-      <button type="button" class="primary" onclick={download} data-guide="code-download">
-        {t(serialBoard ? 'code_download_main' : 'code_download_hex')}
-      </button>
-      {#if serialBoard}
-        {#if (hasSerial || hasUsb) && featureOn('send_to_microbit')}
-          <button type="button" class="secondary" onclick={sendSerial}>
-            {t('code_send_board').replace('{n}', boardName)}
-          </button>
+        {#if !hasUsb}
+          <p class="note">{t('code_no_usb')}</p>
         {/if}
-      {:else if hasUsb && featureOn('send_to_microbit')}
-        <button type="button" class="secondary" onclick={send}>{t('code_send')}</button>
+        {#if serialBoard && (hasSerial || hasUsb) && featureOn('send_to_microbit')}
+          <BoardSetup {labels} profile={serialBoard} />
+        {/if}
+      </section>
+
+      <section class="more-group" aria-labelledby="more-world">
+        <h3 id="more-world">{t('code_more_world')}</h3>
+        <div class="actions">
+          <button type="button" class="secondary" onclick={openPanel}>
+            {t('code_open_world')}
+          </button>
+        </div>
+        {#if !SimComp}
+          <!-- Sound and the sensors come with the simulator, loaded when first used (CE-13). -->
+          <div class="actions">
+            <button
+              type="button"
+              class="plain"
+              onclick={() => void ensureSim().then(() => sim?.testSound())}
+            >
+              🔊 {t('sim_sound_test')}
+            </button>
+            <button type="button" class="plain" onclick={() => void ensureSim()}>
+              {t('code_show_sensors')}
+            </button>
+          </div>
+        {/if}
+        <div class="extras" bind:this={extrasHost} data-testid="more-sensors"></div>
+        {#if two}
+          <p class="second-title">{t('code_microbit_n').replace('{n}', '2')}</p>
+          <div class="extras" bind:this={extrasHost2}></div>
+        {/if}
+      </section>
+
+      <section class="more-group" aria-labelledby="more-microbits">
+        <h3 id="more-microbits">{t('code_microbits')}</h3>
+        {#if two}
+          <div class="boards" role="group" aria-label={t('code_microbits')}>
+            {#each [1, 2] as const as n (n)}
+              <button
+                type="button"
+                class="board-tab"
+                aria-pressed={active === n}
+                onclick={() => switchTo(n)}
+              >
+                {t('code_microbit_n').replace('{n}', String(n))}
+              </button>
+            {/each}
+          </div>
+          <fieldset class="target">
+            <legend>{t('code_which_microbit')}</legend>
+            {#each [1, 2] as const as n (n)}
+              <label>
+                <input type="radio" name="target" value={n} bind:group={target} />
+                {t('code_microbit_n').replace('{n}', String(n))}
+              </label>
+            {/each}
+          </fieldset>
+          <button type="button" class="plain" onclick={removeSecond}>
+            {t('code_second_remove')}
+          </button>
+        {:else}
+          <button type="button" class="plain" onclick={addSecond}>{t('code_second_add')}</button>
+        {/if}
+      </section>
+
+      <section class="more-group" aria-labelledby="more-settings">
+        <h3 id="more-settings">{t('code_more_settings')}</h3>
+        {#if !voiceOff && voice.available}
+          <label class="toggle">
+            <input
+              type="checkbox"
+              checked={sayBlocks}
+              onchange={(e) => setSayBlocks(e.currentTarget.checked)}
+            />
+            <span>{t('code_say_blocks')}</span>
+          </label>
+        {/if}
+        <label class="toggle">
+          <input
+            type="checkbox"
+            checked={talkTabs}
+            onchange={(e) => setTalkTabs(e.currentTarget.checked)}
+          />
+          <span>{t('code_radio_tabs')}</span>
+        </label>
+        {#if studioNear}
+          <label class="toggle">
+            <input type="checkbox" bind:checked={liveShare} onchange={() => shareLive()} />
+            <span>{t('code_live_share')}</span>
+          </label>
+        {/if}
+      </section>
+
+      {#if canBuildTogether}
+        <section class="more-group">
+          <button
+            type="button"
+            class="secondary together-open"
+            onclick={() => {
+              moreOpen = false;
+              togetherOpen = true;
+              if (!together) openTogether();
+            }}
+          >
+            {t('rooms_title')}
+          </button>
+        </section>
       {/if}
-      <button type="button" class="plain" onclick={openDialog} data-guide="code-programs">
-        {t('code_programs')}
-      </button>
-      {#if handInLesson}
-        <button type="button" class="secondary" onclick={handIn}>{t('code_hand_in')}</button>
-      {/if}
-    </div>
-    {#if together}
-      {@const Panel = together}
-      <Panel
-        {labels}
-        workspace={() => workspace}
-        newCopy={() => newProgram(NEW_PROGRAM, t('rooms_copy_name'))}
-        run={() => sim?.flash(true)}
-        changed={() => {
-          refresh();
-          scheduleSave();
-          scheduleSimulator();
-        }}
-        qr={roomQr}
-        onclose={() => (together = null)}
-      />
-    {:else if canBuildTogether}
-      <button type="button" class="secondary together-open" onclick={() => openTogether()}>
-        {t('rooms_title')}
-      </button>
-    {/if}
-    {#if studioNear}
-      <label class="live-share">
-        <input type="checkbox" bind:checked={liveShare} onchange={() => shareLive()} />
-        {t('code_live_share')}
-      </label>
-    {/if}
-    {#if !hasUsb}
-      <p class="note">{t('code_no_usb')}</p>
-    {/if}
-    {#if aiLab && aiPhoneOnly}
-      <p class="note" data-testid="ai-phone-only">{t('code_ai_phone_only')}</p>
-    {/if}
-    {#if progress !== null}
-      <progress max="100" value={progress} aria-label={t('code_progress')}>{progress}%</progress>
-    {/if}
-    <p class="status" role="status">{status}{progress !== null ? ` ${progress}%` : ''}</p>
-    {#if boardTag}
-      <p class="note" data-testid="board-label">{t('code_board_tag').replace('{n}', boardTag)}</p>
-    {/if}
-    {#if serialBoard && (hasSerial || hasUsb) && featureOn('send_to_microbit')}
-      <BoardSetup {labels} profile={serialBoard} />
-    {/if}
+
+      <section class="more-group" aria-labelledby="more-help">
+        <h3 id="more-help">{t('code_more_help')}</h3>
+        {#if GuideHelp && ((codeHelp && codeHelp.howTo.length) || (simReady && simHelp && simHelp.howTo.length))}
+          <!-- The editor's Help and the simulator's (guides GD-d1, GD-d2). Their bubbles go on the
+               page itself, as a step may close this sheet to show its control. -->
+          <div class="guide-row">
+            {#if codeHelp && codeHelp.howTo.length}
+              <GuideHelp
+                tool="code"
+                guides={codeHelp.howTo}
+                words={codeHelp.howToWords}
+                tour={false}
+                counts={codeHelp.counts}
+                scope={editorRoot}
+                reveal={revealForGuide}
+                layer={guideOnBody}
+                voice={codeHelp.voice}
+              />
+            {/if}
+            {#if simReady && simHelp && simHelp.howTo.length}
+              <GuideHelp
+                tool="sim"
+                guides={simHelp.howTo}
+                words={simHelp.howToWords}
+                tour={simHelp.tour}
+                tourOnTouch
+                counts={simHelp.counts}
+                scope={simArea}
+                find={editorRoot}
+                reveal={revealForGuide}
+                layer={guideOnBody}
+                voice={simHelp.voice}
+              />
+            {/if}
+          </div>
+        {/if}
+        <div class="help-extra" use:helpHere={helpExtra}></div>
+        <!-- Junior (Grades R–2) is its own page, so this is a link (ADR-0019). -->
+        <p><a class="junior-link" href={juniorHref}>{t('code_tab_junior')}</a></p>
+      </section>
+    </Sheet>
   </div>
+
+  {#if together}
+    {@const Panel = together}
+    <div data-sheet="together" class="sheet-host">
+      <Sheet
+        id="together"
+        size="panel"
+        modal={false}
+        titleHidden
+        open={togetherOpen}
+        title={t('rooms_title')}
+        closeLabel={t('code_close')}
+        onclose={() => (togetherOpen = false)}
+      >
+        <Panel
+          {labels}
+          workspace={() => workspace}
+          newCopy={() => newProgram(NEW_PROGRAM, t('rooms_copy_name'))}
+          run={() => void runProgram()}
+          changed={() => {
+            refresh();
+            scheduleSave();
+            scheduleSimulator();
+          }}
+          qr={roomQr}
+          onclose={() => {
+            together = null;
+            togetherOpen = false;
+          }}
+        />
+      </Sheet>
+    </div>
+  {/if}
 </div>
 
 <dialog bind:this={dialog} class="light-only" aria-labelledby="programs-title">
@@ -2012,70 +2655,428 @@
 </dialog>
 
 <style>
-  /* Layout follows MakeCode for micro:bit (spec §5), in brand colours: grey workspace,
-     Blocks/Python switch at the top, petrol Download button on the left on wide screens and
-     under the blocks on phones. */
+  /* The editor as a full-screen tool (code editor redesign CE-R1), in brand colours: a petrol
+     toolbar, the grey dotted workspace, the gold Run, white drawer bar. The blocks keep their
+     MakeCode-style category colours (owner decision 2026-11-22, orange replaced 2026-12-07). */
   .editor {
     display: grid;
-    grid-template-areas: 'tabs' 'main' 'side';
-    grid-template-rows: auto minmax(22rem, 1fr) auto;
-    /* Grows on phones so the buttons under the blocks never spill over the page footer. */
-    min-block-size: max(32rem, calc(100dvh - 11rem));
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    block-size: 100dvh;
+    overflow: hidden;
     background: var(--color-bg);
     color: var(--color-text);
   }
-  @media (min-width: 48rem) {
-    .editor {
-      grid-template-areas: 'side tabs' 'side main';
-      grid-template-columns: 19rem 1fr;
-      grid-template-rows: auto 1fr;
-      block-size: max(32rem, calc(100dvh - 11rem));
-    }
-    .side {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      border-block-start: none !important;
-      border-inline-end: 1px solid var(--color-border);
-    }
-  }
-  .tabs {
-    grid-area: tabs;
+  .toolbar {
+    grid-row: 1;
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    min-block-size: 56px;
+    padding-inline: 0.25rem;
+    background: var(--color-banner-schools);
+    color: var(--color-on-banner);
+  }
+  .tb-button,
+  .tb-name {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem 0.75rem;
-    padding: 0.375rem;
-    background: var(--color-surface-2);
-    border-block-end: 1px solid var(--color-border);
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
   }
-  .tabs button {
-    min-block-size: 36px;
-    padding-inline: 1.25rem;
+  .tb-name {
+    flex: 1;
+    min-inline-size: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-inline: 0.5rem;
+    line-height: 1.2;
+    text-align: start;
+  }
+  .tb-title {
+    max-inline-size: 100%;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tb-saved {
+    font-size: 0.75rem;
+  }
+  .tb-button:focus-visible,
+  .tb-name:focus-visible {
+    outline: 3px solid var(--color-on-banner);
+    outline-offset: -3px;
+  }
+  .run :global(svg polygon) {
+    fill: currentColor;
+  }
+  .notes {
+    grid-row: 2;
+    padding: 0.25rem 1rem;
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
+  }
+  .notes p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+  /* The workspace fills the rest of the screen; the switch and the buttons float over it. */
+  /* Its own layer: Blockly's scrollbars (z 20) and flyout (25, 30) stay under the floating
+     controls, and the whole workspace stays under the sheets. */
+  .main {
+    grid-row: 3;
+    position: relative;
+    isolation: isolate;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .switch {
+    position: absolute;
+    z-index: 50;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+    display: flex;
+    border-radius: 22px;
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--color-on-soft) 25%, transparent);
+  }
+  .switch button {
+    min-block-size: 44px;
+    padding-inline: 0.875rem;
     border: 1px solid var(--color-accent);
     background: var(--color-surface);
     color: var(--color-link);
     font: inherit;
+    font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
   }
-  .tabs button:first-child {
-    border-radius: 18px 0 0 18px;
+  .switch button:first-child {
+    border-radius: 22px 0 0 22px;
   }
-  .tabs button:last-child {
-    border-radius: 0 18px 18px 0;
+  .switch button:last-child {
+    border-radius: 0 22px 22px 0;
   }
-  .tabs button[aria-selected='true'] {
+  .switch button:only-child {
+    border-radius: 22px;
+  }
+  .switch button[aria-selected='true'] {
     background: var(--color-accent);
     color: var(--color-on-accent);
   }
-  .main {
-    grid-area: main;
-    position: relative;
-    min-inline-size: 0;
-    min-block-size: 0;
+  .floating {
+    position: absolute;
+    z-index: 50;
+    inset-inline: 0.75rem;
+    inset-block-end: 0.75rem;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+  .floating[hidden] {
+    display: none;
+  }
+  .floating > * {
+    pointer-events: auto;
+  }
+  .round-48 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 48px;
+    block-size: 48px;
+    border: 1px solid var(--color-border);
+    border-radius: 24px;
+    background: var(--color-surface);
+    color: var(--color-link);
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--color-on-soft) 25%, transparent);
+    cursor: pointer;
+  }
+  .round-48:disabled {
+    color: var(--color-muted);
+    cursor: default;
+  }
+  /* The gold Run, 60 px tall, always bottom right (CE-5). */
+  .run {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 60px;
+    margin-inline-start: auto;
+    padding-inline: 1.25rem 1.5rem;
+    border: none;
+    border-radius: 30px;
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 700;
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--color-on-soft) 30%, transparent);
+    cursor: pointer;
+  }
+  .run.small {
+    min-block-size: 48px;
+    margin-inline-start: 0;
+    font-size: 1rem;
+  }
+  .run:focus-visible,
+  .round-48:focus-visible,
+  .chip:focus-visible,
+  .round:focus-visible,
+  .chip-button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .toast {
+    position: absolute;
+    z-index: 51;
+    inset-inline: 1rem;
+    inset-block-end: 5.5rem;
+  }
+  .status {
+    position: absolute;
+    z-index: 51;
+    inset-inline: 1rem;
+    inset-block-end: 5rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+    font-size: 0.875rem;
+  }
+  .toast:has(+ .status:not(:empty)) {
+    inset-block-end: 8rem;
+  }
+  /* The drawer bar (CE-6): white, chips scrolling sideways. */
+  .drawer-bar {
+    grid-row: 4;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 76px;
+    padding-inline: 0.5rem;
+    overflow-x: auto;
+    border-block-start: 1px solid var(--color-border);
+    background: var(--color-surface);
+    scrollbar-width: thin;
+  }
+  .drawer-bar[hidden] {
+    display: none;
+  }
+  .chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 48px;
+    padding-inline: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 24px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-tint);
+    color: var(--color-on-tint);
+  }
+  .swatch {
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 4px;
+  }
+  /* The block drawer's top; Blockly's flyout is its lower part (CE-6). */
+  .drawer-dim {
+    position: absolute;
+    z-index: 50;
+    inset-inline: 0;
+    inset-block-start: 0;
+    background: color-mix(in srgb, var(--color-on-soft) 40%, transparent);
+  }
+  .drawer-head {
+    position: absolute;
+    z-index: 50;
+    inset-inline: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    min-block-size: 64px;
+    padding: 0.75rem 0.25rem 0.25rem 0.75rem;
+    border-radius: 16px 16px 0 0;
+    background: var(--color-surface);
+    box-shadow: 0 -4px 12px color-mix(in srgb, var(--color-on-soft) 20%, transparent);
+  }
+  .drawer-head[hidden] {
+    display: none;
+  }
+  .drawer-head .handle {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-start: calc(50% - 20px);
+    inline-size: 40px;
+    block-size: 4px;
+    border-radius: 2px;
+    background: var(--color-control);
+  }
+  .drawer-title {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .search {
+    flex: 1 1 8rem;
+    min-inline-size: 6rem;
+  }
+  .search input {
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--color-control);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.9rem;
+  }
+  .search input:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+  .chip-button {
+    min-block-size: 44px;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 22px;
+    background: var(--color-surface);
+    color: var(--color-link);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .round {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 48px;
+    block-size: 48px;
+    border: none;
+    border-radius: 24px;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  /* Blockly's own category list is hidden: the drawer bar stands in for it. */
+  .tool :global(.blocklyToolbox) {
+    display: none !important;
+  }
+  /* The bin and the zoom buttons sit above the floating Run (CE-5), not under it. */
+  .tool :global(.blocklyZoom),
+  .tool :global(.blocklyTrash) {
+    translate: 0 -76px;
+  }
+  .sheet-host {
+    display: contents;
+  }
+  .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-block-end: 0.5rem;
+  }
+  .panel-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-inline: 0.75rem;
+    font-size: 0.9rem;
+  }
+  .more-group {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .more-group:last-child {
+    border-block-end: none;
+  }
+  .more-group h3 {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 48px;
+    font-size: 0.95rem;
+  }
+  .toggle input {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    accent-color: var(--color-accent);
+  }
+  .boards {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .board-tab {
+    min-block-size: 44px;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-link);
+    font: inherit;
+    font-weight: 600;
+  }
+  .board-tab[aria-pressed='true'] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .target {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+  .target label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+  }
+  .junior-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.75rem;
+    font-weight: 700;
+    color: var(--color-on-gold);
+    background: var(--color-gold);
+    border-radius: 6px;
+    text-decoration: none;
+  }
+  .second-title {
+    margin: 0.5rem 0 0;
+    font-weight: 600;
+  }
+  .help-extra :global(p) {
+    margin: 0 0 0.5rem;
   }
   .workspace,
   .python {
@@ -2110,41 +3111,9 @@
     inline-size: 100%;
     background: var(--color-surface-2);
   }
-  /* Search sits in the top bar, beside the Blocks / Python switch, so the blocks can never
-     cover it (it used to float over the toolbox). */
-  .search {
-    flex: 0 1 11rem;
-    min-inline-size: 8rem;
-  }
-  .tablist {
-    display: flex;
-  }
-  .junior-link {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
-    padding-inline: 0.75rem;
-    font-weight: 700;
-    color: var(--color-on-gold);
-    background: var(--color-gold);
-    border-radius: 6px;
-    text-decoration: none;
-  }
-  .search[hidden] {
-    display: none;
-  }
-  .search input {
-    inline-size: 100%;
-    min-block-size: 36px;
-    padding-inline: 0.5rem;
-    border: 1px solid var(--color-control);
-    border-radius: 6px;
-    font: inherit;
-    font-size: 0.875rem;
-  }
-  .search input:focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 1px;
+  /* The dotted grey workspace (CE-4): Blockly's grid, drawn as dots. */
+  .tool :global(.blocklyMainBackground) {
+    stroke: none;
   }
   progress {
     inline-size: 100%;
@@ -2314,6 +3283,14 @@
   .python .actions {
     margin-block-start: 0.5rem;
   }
+  /* The Python scrolls clear of the floating Run (CE-5), and of the robot world panel (CE-8). */
+  .main .python {
+    padding-block-end: 6rem;
+  }
+  /* With the robot world panel up, the Python can still be scrolled clear of it (CE-8). */
+  .under-panel .python {
+    padding-block-end: calc(min(430px, 85dvh) + 1rem);
+  }
   .python {
     overflow: auto;
     padding: var(--space-4, 1rem);
@@ -2342,21 +3319,6 @@
   }
   .sim-wait {
     min-block-size: 15rem;
-  }
-  .side {
-    grid-area: side;
-    /* Never wider than the screen on small phones. */
-    min-inline-size: 0;
-    max-inline-size: 100vw;
-    padding: var(--space-2, 0.5rem) var(--space-4, 1rem);
-    border-block-start: 1px solid var(--color-border);
-  }
-  .talk-tabs {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    font-size: 0.9rem;
   }
   .name {
     display: flex;

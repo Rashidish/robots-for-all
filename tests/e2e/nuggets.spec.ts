@@ -3,7 +3,7 @@
 // Nugget opened in the code editor with its three goals, and the pages working with no signal.
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, waitForServiceWorker } from './fixtures';
+import { expect, test, waitForServiceWorker, openMore, runProgram } from './fixtures';
 
 const NUGGET = '/nuggets/fix-the-turn/';
 
@@ -157,7 +157,7 @@ test('Bona’s tip in the Nugget panel: the editor’s plain words, with the lin
   await expect(panel.getByTestId('nugget-bona')).toHaveCount(0);
   // An error the run stops on, from the on-screen micro:bit, becomes Bona's tip too.
   await code.fill(['from microbit import *', 'x = 0', 'print(10 / x)', ''].join('\n'));
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await runProgram(page);
   await expect(panel.getByTestId('nugget-bona')).toContainText('Line 3:', { timeout: 15_000 });
 });
 
@@ -327,7 +327,7 @@ test('timed mode: the clock stops when the program works and the best time stays
         ''
       ].join('\n')
     );
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await runProgram(page);
   await expect(clock.getByRole('status')).toContainText('Your time:', { timeout: 30_000 });
   await expect(clock.getByTestId('nugget-clock-best')).toContainText('Your best:');
   // Back again later: the best time is still on this phone.
@@ -468,7 +468,7 @@ test('the pathfinding level: the map is given in the program and the search find
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
   await code.fill(FIND_THE_WAY);
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await runProgram(page);
   await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
   // What the learner typed is kept as typed: the map isn't written into their program.
   await expect(code).toHaveValue(/^MAZE = \[\]$/m);
@@ -493,7 +493,7 @@ test('a sorting level: the posts are given in the program and sorting them gets 
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
   await code.fill(SORT_POSTS);
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await runProgram(page);
   await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
   await expect(code).toHaveValue(/^POSTS = \[\]$/m);
 
@@ -504,8 +504,9 @@ test('a sorting level: the posts are given in the program and sorting them gets 
   await page.getByLabel('Board').selectOption({ label: 'ESP32 development board' });
   const [file] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Download main.py' }).click()
+    (await openMore(page)).getByRole('button', { name: 'Download main.py' }).click()
   ]);
+  await page.keyboard.press('Escape');
   const sent = readFileSync(await file.path(), 'utf8');
   expect(sent).toMatch(/^POSTS = \[\d+, \d+, \d+, \d+\]$/m);
   expect(sent.replace(/^POSTS = .*$/m, 'POSTS = []')).toBe(SORT_POSTS);
@@ -539,7 +540,7 @@ test('the AI Lab level: Mpho learns torch and moonlight from examples in the sim
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ).toBeLessThanOrEqual(0);
   await code.fill(TORCH_OR_MOONLIGHT);
-  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await runProgram(page);
   await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
   // The other two nights (darker, brighter) are checked on the firmware (firmware.test.ts).
 });
