@@ -34,7 +34,11 @@ test.describe('Robot tab (M4 step 2)', () => {
       'true'
     );
     await expect(page.getByLabel('World', { exact: true })).toHaveValue('dark-tunnel');
-    await expect(page.getByText('Drive into the dark tunnel and stop inside it.')).toBeVisible();
+    // The challenge shows in the world, and as the goal in the mission strip (CE-3).
+    await expect(
+      page.getByTestId('sheet-robot').getByText('Drive into the dark tunnel and stop inside it.')
+    ).toBeVisible();
+    await expect(page.getByTestId('mission-strip')).toContainText('Drive into the dark tunnel');
     await runProgram(page);
     await expect(simulator(page).locator('#ButtonA')).toBeAttached({ timeout: 15_000 });
     // The program waits for button A, then drives while the light level is above 50.
