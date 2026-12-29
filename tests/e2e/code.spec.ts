@@ -1186,6 +1186,8 @@ test.describe('the editor as a tool (CE-R1)', () => {
 
   test('Undo and Redo take back a block and bring it again', async ({ page }) => {
     await openEditor(page);
+    // Count the starting program's blocks only once the editor has opened it.
+    await expect(page.locator('[data-testid="code-editor"][data-ready]')).toBeAttached();
     const blocks = page.locator(
       '.blocklySvg > .blocklyWorkspace > .blocklyBlockCanvas > .blocklyDraggable'
     );
