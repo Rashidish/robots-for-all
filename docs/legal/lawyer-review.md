@@ -451,3 +451,10 @@ Each was raised by the build team while building a feature; the feature is built
 | 0.58 | 2026-12-25 | §3.18: testimonials and AI-drafted marketing |
 | 0.59 | 2026-12-25 | §3.19: open designs library |
 | 0.60 | 2026-12-26 | §3.20: STEM Brief as a news-style briefing (direct mailing question) |
+
+### 3.24 Staff identity kit: staff full names and work contact details, and the legal line (staff kit spec §0, §4; owner 2026-12-29)
+
+- **What the law asks:** POPIA allows processing an employee's personal information where it is needed for the employment contract or with consent. Staff Hello pages, business cards, email signatures and letterheads publish an adult employee's full name, role, work email and optional work phone. The phone is never shown as page text (only in the vCard and the `tel:` link); no photos; scan counts are totals only.
+- **Wording to check:** the employment contract clause that covers publishing work contact details; the leaver text ("{First name} is no longer with Robots For All. Contact info@robotsforall.org.za") and keeping the record for a year (audit trail) before deletion; the email signature's legal line (registered company name and registration number under the Companies Act, once the company is registered).
+- **Switch:** none for the Hello page (consent is in the contract; the back office records the contract date). The legal line slot stays empty until the lawyer confirms the wording.
+
