@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.34 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.35 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -192,6 +192,7 @@ The template (`Robots For All template.potx`, 7 layouts: Cover, Section, Split, 
 
 | Version | Date | Change |
 |---|---|---|
+| 1.35 | 2026-12-29 | One icon for Home's Who are you? (all pages revamp APR-b): Organiser = `flag`; 53 icons (Claude Code) |
 | 1.34 | 2026-12-29 | §12 the app frame from the all pages revamp (APR-a, owner's words recorded): the floating petrol-glass header with gold label and title that shrinks from 112 to 56 px, the glass bottom menu with a gold bar, lite mode, no angles, corner radii, gold for the one main action and small labels on petrol, gold line art, the build ticket, the first-screen size check (Claude Code) |
 | 1.33 | 2026-12-29 | Nine Lucide icons for the code editor redesign (CE-R1): Back, More, Send to micro:bit, Undo, Redo, Run, Close, Search, Down; the editor's toolbar is petrol 2 `#0D6477` (the schools banner token) with white text and its Run gold with gold-ink text |
 | 1.32 | 2026-12-28 | §11 the PowerPoint template from RaF Marketing (owner approved): petrol gradients on openings only, the open-back cardboard rhino, gold one highlight a slide, devices on one slide; the realistic 2D rhino and near-black gradient retired |

@@ -18,10 +18,12 @@ interface Props {
   label?: string | undefined;
   /** The page's title, shown big in the full state and in the bar once scrolled. */
   title?: string | undefined;
+  /** Over the home page's video (APR-11): slim, no title, and no space kept under it. */
+  float?: boolean;
 }
 const home = localHref('/');
 const stage = Astro.props.stage ?? false;
-const { label, title } = Astro.props;
+const { label, title, float = false } = Astro.props;
 // A long title takes two smaller lines in the full header, so nothing is cut off at the top.
 const long = (title?.length ?? 0) > 24;
 const signIn = (Astro.props.signIn ?? false) && (featureOn('accounts') || __RFA_SHOW_DRAFTS__);
@@ -84,7 +86,7 @@ const places = stage
         )}
       </div>
     </header>
-    <div class:list={['head-space', { titled: !!title }]} aria-hidden="true" />
+    {!float && <div class:list={['head-space', { titled: !!title }]} aria-hidden="true" />}
   </>
 )}
 

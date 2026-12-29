@@ -108,6 +108,7 @@
   --color-glass-2: #084b55;
   --glass-header: linear-gradient(135deg, rgb(8 85 96 / 97%), rgb(8 75 85 / 97%));
   --glass-menu: rgb(255 255 255 / 90%);
+  --glass-light: rgb(255 255 255 / 90%); /* the same in dark mode: small buttons over video */
   --glass-blur: blur(14px) saturate(1.4);
   --color-on-glass: #ffffff;
   --color-on-glass-label: #f7c11a; /* gold as a small label on petrol (APR-5) */
@@ -116,6 +117,7 @@
   --color-tear: #c9dde0; /* the ticket's dashed tear line */
   --color-start-strip: #fff6d6; /* "Not sure where to begin?" (APR-13) with ink text */
   --color-line-art: #f7c11a; /* gold line art (APR-6), always decorative */
+  --hairline-on-dark: rgb(255 255 255 / 18%); /* the explainers' cross (APR-11) */
   --header-full: 7rem; /* 112 px */
   --header-slim: 3.5rem; /* 56 px */
   --radius-button: 0.75rem; /* 12 px: buttons 10–14 px (APR-4) */

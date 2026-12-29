@@ -1,0 +1,239 @@
+---
+// The home page's video hero (all pages revamp APR-11, §4): the landing page's seven "One robot"
+// loops (public/video/home, LP-c) one after another, muted, 238 px tall and full width, under
+// the floating header. A gold chip names the step; a Pause/Play button sits in a corner
+// (WCAG 2.2.2). Only step 1's poster is in the first screen: the loops start after the page has
+// loaded, and never with reduced motion or in lite mode (Save-Data, a slow connection), which
+// keep to the poster. The meaning is always in the words around it, never only in the video.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { m } from '../i18n';
+
+const words = [
+  ['cut', m.landing_card_cut_title(), m.landing_card_cut_alt()],
+  ['build', m.landing_card_build_title(), m.landing_card_build_alt()],
+  ['wire', m.landing_card_wire_title(), m.landing_card_wire_alt()],
+  ['code', m.landing_card_code_title(), m.landing_card_code_alt()],
+  ['test', m.landing_card_test_title(), m.landing_card_test_alt()],
+  ['teach', m.landing_card_teach_title(), m.landing_card_teach_alt()],
+  ['compete', m.landing_card_compete_title(), m.landing_card_compete_alt()]
+] as const;
+
+// The build runs in apps/web (npm workspaces); public/ is copied to the site as it is.
+const folder = ['public/video/home', 'apps/web/public/video/home']
+  .map((f) => join(process.cwd(), f))
+  .find((f) => existsSync(f));
+const has = (file: string) => (folder ? existsSync(join(folder, file)) : false);
+const steps = words
+  .map(([key, title, alt], i) => {
+    const n = String(i + 1);
+    return {
+      caption: m.home_video_step({ n, title }),
+      alt,
+      poster: has(`${n}-${key}.jpg`) ? `/video/home/${n}-${key}.jpg` : '',
+      loop: has(`${n}-${key}.mp4`) ? `/video/home/${n}-${key}.mp4` : ''
+    };
+  })
+  .filter((s) => s.poster);
+const first = steps[0];
+---
+
+{first && (
+  <section
+    class="vhero"
+    aria-label={m.home_video_label()}
+    data-home-video
+    data-pause={m.landing_card_pause()}
+    data-play={m.landing_card_play()}
+    data-testid="home-video"
+  >
+    <img
+      class="vhero-poster"
+      data-poster
+      src={first.poster}
+      alt={first.alt}
+      width="720"
+      height="440"
+      decoding="async"
+      fetchpriority="high"
+    />
+    <video class="vhero-video" data-video muted playsinline preload="none" hidden />
+    {steps.map((s) => (
+      <span
+        hidden
+        data-step
+        data-caption={s.caption}
+        data-poster={s.poster}
+        data-loop={s.loop}
+        data-alt={s.alt}
+      />
+    ))}
+    <p class="vhero-chip" data-chip>
+      {first.caption}
+    </p>
+    <button type="button" class="vhero-toggle" data-toggle hidden>
+      {m.landing_card_pause()}
+    </button>
+  </section>
+)}
+
+<script>
+  // The loops (APR-11): after the page has loaded, one after another, round and round, until
+  // Pause. Reduced motion or lite mode: the poster, and Play starts them only when asked.
+  const hero = document.querySelector<HTMLElement>('[data-home-video]');
+  if (hero) {
+    const video = hero.querySelector<HTMLVideoElement>('[data-video]');
+    const poster = hero.querySelector<HTMLImageElement>('[data-poster]');
+    const caption = hero.querySelector<HTMLElement>('[data-chip]');
+    const toggle = hero.querySelector<HTMLButtonElement>('[data-toggle]');
+    const steps = [...hero.querySelectorAll<HTMLElement>('[data-step]')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Lite mode (APR-3): Save-Data or a slow connection.
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    const lite =
+      connection?.saveData === true || ['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
+    const canPlay = Boolean(video?.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+    let step = 0;
+    let playing = false;
+
+    const label = () => {
+      if (toggle)
+        toggle.textContent = (playing ? hero.dataset['pause'] : hero.dataset['play']) ?? '';
+    };
+
+    const show = (i: number) => {
+      step = (i + steps.length) % steps.length;
+      const s = steps[step];
+      if (!s || !video) return;
+      if (caption) caption.textContent = s.dataset['caption'] ?? '';
+      video.setAttribute('aria-label', s.dataset['alt'] ?? '');
+      video.poster = s.dataset['poster'] ?? '';
+      const loop = s.dataset['loop'] ?? '';
+      if (!loop) {
+        // A step without a loop stays on its poster for six seconds.
+        if (poster) {
+          poster.src = s.dataset['poster'] ?? '';
+          poster.alt = s.dataset['alt'] ?? '';
+          poster.hidden = false;
+        }
+        video.hidden = true;
+        window.setTimeout(() => playing && show(step + 1), 6000);
+        return;
+      }
+      video.src = loop;
+      video.hidden = false;
+      video.play().then(
+        () => {
+          if (poster) poster.hidden = true;
+        },
+        () => {
+          // Autoplay refused or no decoder: back to the poster, and Play offered.
+          playing = false;
+          video.hidden = true;
+          if (poster) poster.hidden = false;
+          label();
+        }
+      );
+    };
+
+    const start = () => {
+      playing = true;
+      label();
+      show(step);
+    };
+
+    if (video && canPlay && steps.length > 0) {
+      video.addEventListener('ended', () => playing && show(step + 1));
+      toggle?.addEventListener('click', () => {
+        if (playing) {
+          playing = false;
+          video.pause();
+          label();
+        } else if (video.src && !video.hidden) {
+          playing = true;
+          label();
+          void video.play();
+        } else start();
+      });
+      if (toggle) toggle.hidden = false;
+      label();
+      // After the first screen (APR-10): a moment after the page has loaded.
+      if (!still && !lite) {
+        const go = () => window.setTimeout(start, 1500);
+        if (document.readyState === 'complete') go();
+        else window.addEventListener('load', go, { once: true });
+      }
+    }
+  }
+</script>
+
+<style>
+  .vhero {
+    position: relative;
+    height: 14.875rem; /* 238 px */
+    overflow: hidden;
+    background: var(--color-ticket);
+  }
+
+  /* A little taller than the hero, bottom aligned: the top of the frame is cut off. */
+  .vhero-poster,
+  .vhero-video {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: calc(100% + 3rem);
+    /* The bottom of the frame: the gold label filmed into its top left stays under the header. */
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  .vhero-poster[hidden],
+  .vhero-video[hidden] {
+    display: none;
+  }
+
+  .vhero-chip {
+    position: absolute;
+    z-index: 1;
+    left: var(--space-4);
+    bottom: var(--space-3);
+    max-width: calc(100% - 8rem);
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .vhero-toggle {
+    position: absolute;
+    z-index: 1;
+    right: var(--space-3);
+    bottom: var(--space-2);
+    min-width: var(--tap);
+    min-height: var(--tap);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-button);
+    background: var(--glass-light);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
+  .vhero-toggle[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 60rem) {
+    .vhero {
+      height: 22rem;
+    }
+  }
+</style>

@@ -45,6 +45,8 @@ interface Props {
   tool?: boolean;
   /** The header's small gold label (APR-1); left out, it names the part of the site. */
   label?: string;
+  /** The home page (APR-11): the slim header floats over the video hero, no title. */
+  hero?: boolean;
 }
 
 const {
@@ -58,14 +60,15 @@ const {
   signIn = false,
   stage = false,
   tool = false,
-  label
+  label,
+  hero = false
 } = Astro.props;
 const chrome = !bare && !junior && !tool;
 
 // The shared frame's header (all pages revamp APR-1): the page's own <h1> is its title, read from
 // the page as it is built; the label names the part of the site.
 const body = await Astro.slots.render('default');
-const headerTitle = chrome && !stage ? (pageTitleFrom(body) ?? title) : undefined;
+const headerTitle = chrome && !stage && !hero ? (pageTitleFrom(body) ?? title) : undefined;
 const sectionLabels: Record<Section, () => string> = {
   lessons: m.nav_lessons,
   code: m.tile_code,
@@ -127,7 +130,15 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
       {m.skip_link()}
     </a>
     {!bare && junior && <JuniorFrame say={junior.say} grown={junior.grown ?? []} />}
-    {chrome && <SiteHeader signIn={signIn} stage={stage} label={headerLabel} title={headerTitle} />}
+    {chrome && (
+      <SiteHeader
+        signIn={signIn}
+        stage={stage}
+        label={headerLabel}
+        title={headerTitle}
+        float={hero}
+      />
+    )}
     {/* Not on Junior screens: they have their own frame and a tight size budget (AP-b6a). Under
         the floating header (APR-1), not behind it. */}
     {chrome && <EvaluationMarker />}
@@ -135,7 +146,7 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     <main
       id="main"
       tabindex="-1"
-      class:list={[{ wide: wide || stage || tool, framed: !!headerTitle }]}
+      class:list={[{ wide: wide || stage || tool || hero, framed: !!headerTitle }]}
       data-space={space}
     >
       <Fragment set:html={body} />
