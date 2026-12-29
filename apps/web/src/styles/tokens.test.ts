@@ -50,6 +50,7 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['on-soft', 'soft-2', 4.5],
   ['on-gold', 'gold', 4.5],
   ['on-gold', 'gold-tint', 4.5],
+  ['on-gold', 'gold-wash', 4.5], // the code editor's mission strip (CE-3)
   ['on-banner', 'brand', 4.5],
   ['on-banner', 'banner-clubs', 4.5],
   ['on-banner', 'on-tint-courses', 4.5], // the Foundation button
@@ -147,6 +148,7 @@ const BRAND = new Set([
   '#3b2e05',
   '#3a3214',
   '#ffe7a3',
+  '#fff6d6', // gold wash: the code editor's mission strip (brand v1.34, code editor redesign CE-3)
   // Small-tag tints and their deep colours (brand §2.3).
   '#e0f0f2',
   '#e8f5ec',
