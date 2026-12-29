@@ -265,6 +265,45 @@ export function usageFor(rows: UsageRow[], limit: string): { by: UsageBy; rows: 
   })).filter((g) => g.rows.length > 0);
 }
 
+// --- Requests in the usage report (AL-d2b, AL-14; migration 0568) -----------------------------
+
+/** What a school or club can ask about (AL-c): the six limits and the grades a school may choose. */
+export const REQUEST_ALLOWANCES = [...ALLOWANCE_LIMITS, 'allowance.grades'] as const;
+
+/** Words for what was asked about. */
+export const requestAllowanceWords = (id: string): string =>
+  id === 'allowance.grades'
+    ? 'Grades a school may choose'
+    : (ALLOWANCE_WORDS[id as AllowanceLimit] ?? id);
+
+/** One group's request counts: schools and clubs, never names. */
+export interface RequestCount {
+  allowance: string;
+  by: string;
+  group: string;
+  upgrade: number;
+  sponsor: number;
+  open: number;
+}
+
+/** The counts for one allowance, grouped by kind, school type and province, groups by size. */
+export function requestsFor(
+  rows: RequestCount[],
+  allowance: string
+): { by: UsageBy; rows: RequestCount[] }[] {
+  return USAGE_BY.filter((by) => by !== 'grade')
+    .map((by) => ({
+      by,
+      rows: rows
+        .filter((r) => r.allowance === allowance && r.by === by)
+        .sort(
+          (a, b) =>
+            b.upgrade + b.sponsor - (a.upgrade + a.sponsor) || a.group.localeCompare(b.group)
+        )
+    }))
+    .filter((g) => g.rows.length > 0);
+}
+
 // --- Sponsor deals (AL-e1, AL-15; migrations 0557, 0558) ---------------------------------------
 
 /** A sponsor deal as the form gives it, checked before the database checks it again. */
