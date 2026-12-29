@@ -40,6 +40,8 @@
   /* Gold: chips and badges only, always with gold-ink text; never text itself. */
   --color-gold: #f7c11a;
   --color-gold-tint: #ffe7a3;
+  /* The code editor's mission strip (code editor redesign CE-3): a paler gold, gold-ink text. */
+  --color-gold-wash: #fff6d6;
   --color-on-gold: #3b2e05;
 
   /* Petrol and clubs blue as fills with white text, kept in dark mode (home "I am a…" buttons). */

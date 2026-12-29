@@ -32,6 +32,13 @@ export interface SavedProgram {
   history?: Version[];
   /** The last simulator run check (submissions §3.1). */
   ran?: RunCheck;
+  /**
+   * Opened from a lesson, a Nugget or a challenge (code editor redesign CE-3): the mission strip
+   * shows, with the words keys its goal may be in (none: the program's name stands in).
+   */
+  mission?: { from: 'lesson' | 'nugget' | 'challenge'; goals: string[] };
+  /** The lesson's own categories and blocks, shown first in the drawer (CE-6). */
+  focus?: { categories: string[]; types: string[] };
 }
 
 export interface ProgramStore {

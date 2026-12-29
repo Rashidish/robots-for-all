@@ -15,7 +15,7 @@ const en = JSON.parse(
 
 describe('Content → Worlds & courses', () => {
   it('reads every world: the initial set is published, courses are marked', () => {
-    expect(files).toHaveLength(122);
+    expect(files).toHaveLength(125);
     for (const f of files) {
       const w = summariseWorld(f.replace('.json', ''), read(f), en);
       expect(w.title, f).not.toBe(w.id);

@@ -33,7 +33,11 @@ describe('content/worlds', () => {
         // The pathfinding Nugget (nuggets NG-14): three mazes, the map given in the program.
         'maze-at-dawn',
         'maze-at-dusk',
+        // Feel the way (NG-g2c): three mazes felt square by square, no map given.
+        'maze-at-midnight',
+        'maze-before-sunrise',
         'maze-by-moonlight',
+        'maze-in-the-dark',
         // The Grades 7–9 Nuggets chapter (nuggets NG-c3): the night patrol's worlds and maps.
         'night-box-wide',
         'night-box',
