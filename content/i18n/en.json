@@ -10939,5 +10939,11 @@
   "home_me_badges_next": "Your next badge",
   "home_me_badges_next_short": "Next",
   "home_me_badges_all": "See all",
-  "home_me_tools": "Your tools"
+  "home_me_tools": "Your tools",
+  "primm_predict": "Predict",
+  "primm_run": "Run",
+  "primm_investigate": "Investigate",
+  "primm_modify": "Modify",
+  "primm_make": "Make",
+  "lesson_ticket_label": "Build ticket · {level}"
 }

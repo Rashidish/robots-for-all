@@ -112,6 +112,13 @@
   --glass-menu: rgb(255 255 255 / 90%);
   --glass-light: rgb(255 255 255 / 90%); /* the same in dark mode: small buttons over video */
   --glass-blur: blur(14px) saturate(1.4);
+  --glass-outline: rgb(255 255 255 / 70%); /* outlined buttons on the glass (Sign in) */
+  --glass-hover: rgb(255 255 255 / 12%);
+  --stage-veil: rgb(11 46 51 / 80%); /* chips and buttons over the home video */
+  --glass-tile: rgb(255 255 255 / 10%); /* icon tiles on petrol (the explainers) */
+  --shadow-card:
+    0 1px 2px rgb(11 46 51 / 8%), 0 4px 14px rgb(11 46 51 / 6%); /* white cards on the page */
+  --shadow-card-sm: 0 1px 2px rgb(11 46 51 / 8%);
   --color-on-glass: #ffffff;
   --color-on-glass-label: #ffcf33; /* gold as a small label on petrol (APR-5): light gold, AA */
   --color-ticket: #0d6477; /* the build ticket's petrol header block (mock-up deep petrol) */
