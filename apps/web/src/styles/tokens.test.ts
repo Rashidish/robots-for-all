@@ -68,6 +68,14 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['on-glass', 'glass', 4.5],
   ['on-glass', 'glass-2', 4.5],
   ['on-ticket-label', 'ticket', 4.5],
+  ['on-ticket-label', 'ticket-2', 4.5],
+  ['on-glass-label', 'stage', 4.5],
+  ['on-glass', 'stage', 4.5],
+  // The light petrol-grey page (owner's mock-up): body text, muted text, links and errors.
+  ['text', 'page', 4.5],
+  ['muted', 'page', 4.5],
+  ['link', 'page', 4.5],
+  ['error', 'page', 4.5],
   ['on-glass', 'ticket', 4.5],
   ['text', 'start-strip', 4.5],
   ['ink', 'start-strip', 4.5],
@@ -177,6 +185,9 @@ const BRAND = new Set([
   // The shared frame (all pages revamp APR-1, APR-5, APR-7, brand §12): the header glass, the
   // ticket's tear line and the Start here strip.
   '#085560',
+  '#eef4f5', // the page (owner's mock-up, 2026-12-29)
+  '#0a5c6c', // the header gradient's second stop (APR-1)
+  '#ffcf33', // light gold: small gold text on petrol (AA)
   '#c9dde0',
   '#fff6d6',
   // Errors only (brand §2.6), light and dark.
