@@ -7,6 +7,9 @@
 //     the words are in content/i18n as nuggets_wall_adjective_<id> and nuggets_wall_animal_<id>.
 //   * A board (NG-35, NG-38): the top 10 and your own row, or, with fewer than 10 people, only how
 //     many take part (no ranks, no one else).
+//   * Ways and time views (NG-32, NG-33; NG-e3a, migration 0565): most stars (all time, this week,
+//     this term), shortest solutions (all time) and most improved this term, one choice at a time
+//     (nuggets_class_board_by).
 
 export const WALL_ADJECTIVES = [
   'swift',
@@ -83,13 +86,14 @@ export function randomWallName(random: () => number = Math.random): WallName {
   };
 }
 
-/** One row of nuggets_class_board (migration 0556). */
+/** One row of nuggets_class_board_by (migration 0565; `stars` from nuggets_class_board, 0556). */
 export interface BoardRow {
   place: number | null;
   adjective: string | null;
   animal: string | null;
   number: number | null;
-  stars: number | null;
+  score?: number | null;
+  stars?: number | null;
   me: boolean;
   taking_part: number;
 }
@@ -98,8 +102,43 @@ export interface BoardEntry {
   /** Null on your own row when the board is small or your parent hid you from others. */
   place: number | null;
   name: WallName | null;
-  stars: number;
+  /** Stars, Nuggets solved with the smallest program, or stars gained, by the board's way. */
+  score: number;
   me: boolean;
+}
+
+/** How a board ranks (NG-33). */
+export type BoardWay = 'stars' | 'shortest' | 'improved';
+/** Since when (NG-32): all time, since Monday (the weekly Nugget's turn) or this term. */
+export type BoardTime = 'all' | 'week' | 'term';
+
+export interface BoardChoice {
+  id: string;
+  way: BoardWay;
+  time: BoardTime;
+}
+
+/**
+ * The boards a page offers, the first by default. Shortest solutions are all time only (a
+ * program's size has no date); most improved is this term's (NG-33).
+ */
+export const BOARD_CHOICES: readonly BoardChoice[] = [
+  { id: 'stars-all', way: 'stars', time: 'all' },
+  { id: 'stars-week', way: 'stars', time: 'week' },
+  { id: 'stars-term', way: 'stars', time: 'term' },
+  { id: 'shortest-all', way: 'shortest', time: 'all' },
+  { id: 'improved-term', way: 'improved', time: 'term' }
+];
+
+export const boardChoice = (id: unknown): BoardChoice =>
+  BOARD_CHOICES.find((c) => c.id === id) ?? (BOARD_CHOICES[0] as BoardChoice);
+
+/** Why a board couldn't load, from the database's words. */
+export function boardProblem(error: unknown): 'off' | 'no-term' | 'error' {
+  const text = String((error as Error)?.message ?? error);
+  if (/switched off/.test(text)) return 'off';
+  if (/no term dates/.test(text)) return 'no-term';
+  return 'error';
 }
 
 export interface BoardView {
@@ -124,7 +163,7 @@ export function readBoard(raw: unknown): BoardView {
   const entry = (r: BoardRow): BoardEntry => ({
     place: small ? null : typeof r.place === 'number' ? r.place : null,
     name: readWallName(r.adjective, r.animal, r.number),
-    stars: typeof r.stars === 'number' ? r.stars : 0,
+    score: typeof r.score === 'number' ? r.score : typeof r.stars === 'number' ? r.stars : 0,
     me: r.me === true
   });
   const top = small

@@ -6,14 +6,13 @@
   import { onMount } from 'svelte';
   import { browserStore, currentLearner, liveSessions } from '../learner/sessions';
   import {
-    type BoardView,
+    type BoardChoice,
     type MyBoard,
-    readBoard,
     readMyBoards,
     readWallName,
     type WallName
   } from '../nuggets/wall';
-  import NuggetBoard from './NuggetBoard.svelte';
+  import NuggetBoardChooser from './NuggetBoardChooser.svelte';
   import WallNamePicker from './WallNamePicker.svelte';
 
   interface Props {
@@ -28,7 +27,7 @@
   let token = '';
   let name = $state<WallName | null>(null);
   let hidden = $state(false);
-  let boards = $state<{ board: MyBoard; view: BoardView }[]>([]);
+  let boards = $state<MyBoard[]>([]);
   let busy = $state(false);
   let message = $state('');
 
@@ -55,14 +54,11 @@
     );
     name = readWallName(me?.['wall_adjective'], me?.['wall_animal'], me?.['wall_number']);
     hidden = me?.['nuggets_wall_hidden'] === true;
-    const mine = readMyBoards(await rpc('my_nuggets_boards'));
-    boards = await Promise.all(
-      mine.map(async (board) => ({
-        board,
-        view: readBoard(await rpc('nuggets_class_board', { p_class: board.class_id }))
-      }))
-    );
+    boards = readMyBoards(await rpc('my_nuggets_boards'));
   }
+
+  const boardOf = (classId: string) => (choice: BoardChoice) =>
+    rpc('nuggets_class_board_by', { p_class: classId, p_way: choice.way, p_view: choice.time });
 
   onMount(async () => {
     const id = currentLearner(window.sessionStorage, Date.now());
@@ -127,10 +123,12 @@
     {#if boards.length === 0}
       <p data-testid="nugget-wall-none">{t('nuggets_wall_none')}</p>
     {:else}
-      {#each boards as { board, view } (board.class_id)}
+      {#each boards as board (board.class_id)}
         <section class="card" aria-labelledby={`board-${board.class_id}`}>
           <h2 id={`board-${board.class_id}`}>{board.class_name}</h2>
-          <NuggetBoard {view} {t} />
+          {#key name}
+            <NuggetBoardChooser id={board.class_id} load={boardOf(board.class_id)} {t} />
+          {/key}
         </section>
       {/each}
     {/if}

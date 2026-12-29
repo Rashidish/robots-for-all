@@ -45,6 +45,8 @@ export const RPC = new Set([
   'set_class_nuggets_board',
   'nuggets_class_board',
   'my_nuggets_boards',
+  // NG-e3a (migration 0565): a class board on a way and a time view.
+  'nuggets_class_board_by',
   // NG-d2: the class's Where my class is stuck panel (counts only).
   'nuggets_class_stuck',
   // NG-h1 (migration 0544): the Nugget builder and the class's own Nuggets.
