@@ -1,6 +1,6 @@
 # Junior door art: Mpho and Bona, with the line-art entrance
 
-> **Version:** 1.2 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **From:** RaF Marketing (project doc `claude/junior-door-art_v1.2.md`), queued by the planning chat
+> **Version:** 1.3 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **From:** RaF Marketing (project doc `claude/junior-door-art_v1.2.md`), queued by the planning chat
 > **What it is:** the art for Mpho on the Junior picture door (junior-tab JT-13) and the gold Junior menu chip (JT-14), and the entrance that plays when the door appears. It replaces the placeholder `apps/web/public/junior/mpho.svg`. Preview (artifact, private to the owner): https://claude.ai/artifact/JiSVHHaE1hrjkXmLYjCw31. The owner said the earlier head-only Mpho looked like "a donkey with 3 horns", so Mpho is drawn whole, as the open-back cardboard kit rhino.
 
 ## What to do (JR-ART)
@@ -27,6 +27,8 @@ Mpho is the kit rhino from the renders, flat and side-on, **facing right, toward
 Rules: once per session, only in view; reduce motion and `.seen` show the finished picture; pure CSS, no extra download; the menu chip doesn't animate.
 
 **The pattern for every Mpho and Bona entrance** (scheduled by the planning chat as CHAR-ENT): lines draw, colour fills, one small action; a shared `CharacterEntrance` component, used on Junior home, the Nugget chapter map, Bona's tips in the code editor and a badge earned.
+
+*Built (CHAR-ENT):* `CharacterEntrance.astro` draws Mpho and Bona inline (the door passes its play arrow in as the action, `.char-ent-action`); `character/entrance.ts` plays it once per session **for each place** (`rfa-<place>-seen`: `jdoor`, `junior-home`, `chapter`, `bona-tip`, `badge-new`), so the door having played leaves the others to play; the CSS below lives in `styles/character-entrance.css`. In Svelte islands (Bona's tips, a badge just earned on the badge wall) Bona appears on her own (`junior/bona.svg`) through the `entrance` action in `character/bona.ts`: her lines draw, colour fills, then she blinks.
 
 ## 3. Static SVG (`apps/web/public/junior/mpho.svg`)
 
@@ -106,7 +108,7 @@ Rules: once per session, only in view; reduce motion and `.seen` show the finish
 </svg>
 ```
 
-## 5. CSS (add to `JuniorDoor.astro`)
+## 5. CSS (now `apps/web/src/styles/character-entrance.css`, shared by every entrance)
 
 ```css
 .junior-door svg .dr{stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0;animation:jd-draw .8s ease-out forwards,jd-fill .5s ease-out forwards;animation-delay:var(--d,0s),calc(var(--d,0s) + .6s);animation-play-state:paused}
@@ -129,6 +131,7 @@ Rules: once per session, only in view; reduce motion and `.seen` show the finish
 
 | Version | Date | Change |
 |---|---|---|
+| 1.3 | 2026-12-29 | Built the shared entrance (CHAR-ENT): one component and one stylesheet, each place remembered on its own; Bona on her own in the code editor's tips and the badge wall |
 | 1.2 | 2026-12-29 | Mpho redrawn whole as the open-back cardboard kit rhino, with Bona on his back (the owner said the head-only version looked like a donkey); the entrance rules unchanged |
 | 1.1 | 2026-12-29 | The line-art entrance and the pattern for every entrance |
 | 1.0 | 2026-12-29 | First version (head only) |

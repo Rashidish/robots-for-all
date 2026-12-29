@@ -4,6 +4,7 @@
   // badges as grey outlines with what is still to do, each opening the lesson that leads there.
   // Grades R–2 get the Junior wall: pictures only, large, each name spoken when tapped. Works
   // offline from the copy kept on this phone. Never ranks or compares learners (BW-8).
+  import { BONA, entrance } from '../character/bona';
   import { onMount, untrack } from 'svelte';
   import type { BadgeRecord, LessonFacts, Rule } from '../../../../packages/badges/src/badge';
   import { sheetBoxes, type SheetSummary } from '../lessons/answers';
@@ -141,6 +142,14 @@
             onclick={() => say(b.badge_id)}
           >
             <img src={`/badges/${b.badge_id}.svg`} alt="" width="120" height="144" />
+            {#if b.fresh}<span
+                class="char-ent seen bona-ent"
+                aria-hidden="true"
+                use:entrance={'badge-new'}
+              >
+                <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own art file -->
+                {@html BONA}
+              </span>{/if}
           </button>
         </li>
       {/each}
@@ -159,7 +168,12 @@
             <img src={`/badges/${b.badge_id}.svg`} alt="" width="96" height="115" />
             <span class="name">{name(b.badge_id)}</span>
             <span class="date">{t('badge_wall_earned')} {date(b.awarded_at)}</span>
-            {#if b.fresh}<span class="new">{t('badge_wall_new')}</span>{/if}
+            {#if b.fresh}<span class="new">
+                <span class="char-ent seen bona-ent" aria-hidden="true" use:entrance={'badge-new'}>
+                  <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own art file -->
+                  {@html BONA}
+                </span>{t('badge_wall_new')}
+              </span>{/if}
           </button>
           {#if open === b.badge_id}<p class="about">{about(b.badge_id)}</p>{/if}
         </li>
@@ -184,6 +198,19 @@
 </section>
 
 <style>
+  /* Bona beside the words (CHAR-ENT, character/bona.ts). */
+  .bona-ent {
+    flex: none;
+    display: inline-block;
+    inline-size: 34px;
+  }
+  .bona-ent :global(svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
   .grid {
     list-style: none;
     padding: 0;
@@ -226,6 +253,9 @@
     font-size: 0.875rem;
   }
   .new {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     background: var(--color-gold-tint);
     color: var(--color-on-gold);
     border-radius: 999px;

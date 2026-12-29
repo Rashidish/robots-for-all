@@ -96,6 +96,33 @@ test('the door shows the finished Mpho without JavaScript (JR-ART)', async ({ br
   await context.close();
 });
 
+// CHAR-ENT: the same entrance for Mpho and Bona on the Junior home and a Nugget chapter map, each
+// place remembered on its own, so the door having played leaves them to play.
+for (const [path, place] of [
+  ['/junior/', 'junior-home'],
+  ['/nuggets/adventure/dawn-to-dusk/', 'chapter']
+] as const) {
+  test(`Mpho and Bona make their entrance on ${path} (CHAR-ENT)`, async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => sessionStorage.setItem('rfa-jdoor-seen', '1'));
+    await page.goto(path);
+    const pic = page.locator(`[data-char-ent="${place}"]`);
+    await expect(pic).toHaveAttribute('aria-hidden', 'true');
+    await expect(pic.locator('svg .bona')).toHaveCount(1);
+    await expect(pic).toHaveClass(/\bplay\b/);
+    await expect
+      .poll(() => page.evaluate((k) => sessionStorage.getItem(k), `rfa-${place}-seen`), {
+        timeout: 6000
+      })
+      .toBe('1');
+    await page.reload();
+    await expect(pic).toHaveClass(/\bseen\b/);
+    await expect(pic).not.toHaveClass(/\bplay\b/);
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(360);
+  });
+}
+
 test('Enter opens the picture door at once (JT-13)', async ({ page }) => {
   await page.goto('/lessons/');
   await page.getByTestId('junior-door').focus();

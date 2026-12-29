@@ -283,6 +283,8 @@ test.describe('from a lesson: the mission strip, Bona and its own blocks (CE-3, 
     await expect(toast).toHaveText(
       "Bona's tip: Line 2: Lines starting with if, else, while, for or def end with a colon (:)."
     );
+    // Bona herself, with the shared entrance (CHAR-ENT), beside the words.
+    await expect(toast.locator('[data-char-ent="bona-tip"] svg .bona-eye')).toHaveCount(1);
     await toast.getByRole('button', { name: "Close Bona's tip" }).click();
     await expect(toast).toHaveCount(0);
   });
