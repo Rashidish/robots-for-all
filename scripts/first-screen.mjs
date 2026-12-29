@@ -23,7 +23,8 @@ export const PAGES = [
   ['/electronics/', 150, 50],
   ['/badges/', 150, 50],
   ['/about/', 150, 50],
-  ['/code/', 330, 330]
+  // The code editor's first open, 340 KB since CE-R2 (the send sheet and the mission strip).
+  ['/code/', 340, 340]
 ];
 
 const TYPES = {
