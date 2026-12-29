@@ -3,6 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  BOARD_CHOICES,
+  boardChoice,
+  boardProblem,
   randomWallName,
   readBoard,
   readMyBoards,
@@ -103,7 +106,7 @@ describe('a class board (NG-35, NG-38)', () => {
     expect(view.mine).toEqual({
       place: null,
       name: { adjective: 'brave', animal: 'rhino', number: 1 },
-      stars: 5,
+      score: 5,
       me: true
     });
   });
@@ -116,7 +119,7 @@ describe('a class board (NG-35, NG-38)', () => {
     const view = readBoard(rows);
     expect(view.small).toBe(false);
     expect(view.top.map((e) => e.place)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(view.mine).toMatchObject({ place: 13, stars: 3, me: true });
+    expect(view.mine).toMatchObject({ place: 13, score: 3, me: true });
   });
 
   it('leaves out rows that are broken', () => {
@@ -128,9 +131,39 @@ describe('a class board (NG-35, NG-38)', () => {
     expect(view.top).toHaveLength(10);
   });
 
+  it('reads the new score and the old stars alike', () => {
+    const view = readBoard([{ ...row(null, 'brave', 0, 3, true), stars: undefined, score: 4 }]);
+    expect(view.mine?.score).toBe(4);
+  });
+
   it('reads the boards a learner may open', () => {
     expect(
       readMyBoards([{ class_id: 'a', class_name: 'Grade 5A' }, { class_id: 1 }, null])
     ).toEqual([{ class_id: 'a', class_name: 'Grade 5A' }]);
+  });
+});
+
+describe('ways and time views (NG-32, NG-33)', () => {
+  it('offers most stars for all time, this week and this term, shortest and most improved', () => {
+    expect(BOARD_CHOICES.map((c) => c.id)).toEqual([
+      'stars-all',
+      'stars-week',
+      'stars-term',
+      'shortest-all',
+      'improved-term'
+    ]);
+    expect(BOARD_CHOICES.filter((c) => c.way === 'shortest').map((c) => c.time)).toEqual(['all']);
+    expect(boardChoice('improved-term')).toEqual({
+      id: 'improved-term',
+      way: 'improved',
+      time: 'term'
+    });
+    expect(boardChoice('nope').id).toBe('stars-all');
+  });
+
+  it('tells a switched-off wall and a class with no term dates from other problems', () => {
+    expect(boardProblem(new Error('the wall of fame is switched off here'))).toBe('off');
+    expect(boardProblem(new Error('no term dates are set for this class'))).toBe('no-term');
+    expect(boardProblem(new Error('500'))).toBe('error');
   });
 });

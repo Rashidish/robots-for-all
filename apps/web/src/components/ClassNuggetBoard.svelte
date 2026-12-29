@@ -3,8 +3,8 @@
   // teacher or coach always sees it and chooses whether the whole class does too
   // (set_class_nuggets_board, migration 0556). Wall names only, never a learner's nickname.
   import type { AccountClient } from '../account/client';
-  import { type BoardView, type BoardWho, isBoardWho, readBoard } from '../nuggets/wall';
-  import NuggetBoard from './NuggetBoard.svelte';
+  import { type BoardChoice, type BoardWho, isBoardWho } from '../nuggets/wall';
+  import NuggetBoardChooser from './NuggetBoardChooser.svelte';
 
   interface Props {
     client: AccountClient;
@@ -15,7 +15,7 @@
   const t = (key: string) => labels[key] ?? key;
 
   let who = $state<BoardWho>('staff');
-  let view = $state<BoardView | null>(null);
+  let ready = $state(false);
   let message = $state('');
   let busy = $state(false);
   let loaded = false;
@@ -31,7 +31,7 @@
         `id=eq.${classId}`
       );
       if (isBoardWho(row?.nuggets_board)) who = row.nuggets_board;
-      view = readBoard(await client.rpc('nuggets_class_board', { p_class: classId }));
+      ready = true;
     } catch (e) {
       loaded = false;
       message = /switched off/.test(String((e as Error)?.message))
@@ -39,6 +39,13 @@
         : t('account_error');
     }
   }
+
+  const board = (choice: BoardChoice) =>
+    client.rpc('nuggets_class_board_by', {
+      p_class: classId,
+      p_way: choice.way,
+      p_view: choice.time
+    });
 
   async function choose(next: BoardWho) {
     busy = true;
@@ -81,7 +88,7 @@
       </label>
     {/each}
   </fieldset>
-  {#if view}<NuggetBoard {view} {t} />{/if}
+  {#if ready}<NuggetBoardChooser id={classId} load={board} {t} />{/if}
   {#if message}<p role="status">{message}</p>{/if}
 </details>
 

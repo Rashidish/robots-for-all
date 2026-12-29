@@ -1,14 +1,19 @@
 <script lang="ts">
-  // One class or club board of the wall of fame (nuggets NG-35, NG-38; NG-e2b): the top 10 by
-  // stars and your own row, by wall names only; with fewer than 10 on it, only how many take
-  // part. Shared by the class console, the parent's page and the learner's /nuggets/wall/.
-  import { type BoardView, wallNameWords } from '../nuggets/wall';
+  // One class or club board of the wall of fame (nuggets NG-33, NG-35, NG-38; NG-e2b, NG-e3a):
+  // the top 10 on the board's way and your own row, by wall names only; with fewer than 10 on
+  // it, only how many take part. Shown by NuggetBoardChooser.
+  import { type BoardView, type BoardWay, wallNameWords } from '../nuggets/wall';
 
   interface Props {
     view: BoardView;
+    way?: BoardWay;
     t: (key: string) => string;
   }
-  let { view, t }: Props = $props();
+  let { view, way = 'stars', t }: Props = $props();
+  const head = $derived(way === 'stars' ? 'nuggets_wall_board_stars' : `nuggets_wall_board_${way}`);
+  const mineKey = $derived(
+    way === 'stars' ? 'nuggets_wall_board_mine' : `nuggets_wall_board_mine_${way}`
+  );
   const n = (key: string, value: number) => t(key).replace('{n}', String(value));
 </script>
 
@@ -26,7 +31,7 @@
         <tr>
           <th scope="col">{t('nuggets_wall_board_place')}</th>
           <th scope="col">{t('nuggets_wall_board_name')}</th>
-          <th scope="col">{t('nuggets_wall_board_stars')}</th>
+          <th scope="col">{t(head)}</th>
         </tr>
       </thead>
       <tbody>
@@ -34,7 +39,7 @@
           <tr data-testid="nugget-board-row">
             <td>{entry.place}</td>
             <td>{entry.name ? wallNameWords(entry.name, t) : ''}</td>
-            <td>{entry.stars}</td>
+            <td>{entry.score}</td>
           </tr>
         {/each}
       </tbody>
@@ -45,7 +50,7 @@
       <strong>
         {t('nuggets_wall_board_you')}{view.mine.name ? `: ${wallNameWords(view.mine.name, t)}` : ''}
       </strong>
-      <span>{n('nuggets_wall_board_mine', view.mine.stars)}</span>
+      <span>{n(mineKey, view.mine.score)}</span>
       {#if view.mine.place !== null}
         <span>{n('nuggets_wall_board_my_place', view.mine.place)}</span>
       {/if}

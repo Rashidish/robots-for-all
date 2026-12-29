@@ -2,7 +2,8 @@
 // phone: the teacher sees the class's board and shows it to the whole class, the parent picks the
 // child's wall name and keeps the child off boards others see, and a signed-in learner sees their
 // class's board on /nuggets/wall/ (a small board: no places, only how many take part) and picks a
-// wall name from the word list. /db/ is faked.
+// wall name from the word list; the teacher switches the board to this week and to this term
+// (NG-e3a: no term dates set, so the term board says so). /db/ is faked.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -82,20 +83,29 @@ test('a teacher sees the class board and shows it to the whole class', async ({ 
         );
       case '/db/rest/v1/class_learners':
         return route.fulfill(json([{ class_id: 'c1' }]));
-      case '/db/rest/v1/rpc/nuggets_class_board':
+      case '/db/rest/v1/rpc/nuggets_class_board_by': {
+        const body = route.request().postDataJSON() as { p_view: string };
+        if (body.p_view === 'term')
+          return route.fulfill({
+            status: 400,
+            contentType: 'application/json',
+            body: JSON.stringify({ message: 'no term dates are set for this class' })
+          });
+        const week = body.p_view === 'week';
         return route.fulfill(
           json(
             ADJ.map((a, i) => ({
               place: i + 1,
-              adjective: a,
+              adjective: week ? ADJ[11 - i] : a,
               animal: 'rhino',
               number: i + 1,
-              stars: 30 - i,
+              score: (week ? 10 : 30) - i,
               me: false,
               taking_part: 12
             })).slice(0, 10)
           )
         );
+      }
       default:
         return route.fulfill(json(rpc ? null : []));
     }
@@ -108,6 +118,18 @@ test('a teacher sees the class board and shows it to the whole class', async ({ 
   await expect(panel.getByTestId('nugget-board-row')).toHaveCount(10);
   await expect(panel.getByTestId('nugget-board-row').first()).toContainText('Swift Rhino 1');
   await expect(panel.getByText('Taking part: 12')).toBeVisible();
+  await expect(panel.getByTestId('nugget-board-way')).toHaveValue('stars-all');
+  await panel.getByLabel('Show the board for').selectOption('stars-week');
+  await expect(panel.getByTestId('nugget-board-row').first()).toContainText('Sunny Rhino 1');
+  await expect(panel.getByTestId('nugget-board-row').first()).toContainText('10');
+  expect(calls).toContainEqual({
+    fn: 'nuggets_class_board_by',
+    body: { p_class: 'c1', p_way: 'stars', p_view: 'week' }
+  });
+  await panel.getByLabel('Show the board for').selectOption('stars-term');
+  await expect(panel.getByTestId('nugget-board-no-term')).toBeVisible();
+  await panel.getByLabel('Show the board for').selectOption('shortest-all');
+  await expect(panel.getByRole('columnheader', { name: 'Shortest' })).toBeVisible();
   await expect(panel.getByTestId('nugget-board-who-staff')).toBeChecked();
   await panel.getByLabel('The whole class').check();
   await expect(panel.getByText('Saved: The whole class.')).toBeVisible();
@@ -203,7 +225,7 @@ test('a learner sees the class board and picks a wall name', async ({ page }) =>
         return route.fulfill(json(null));
       case '/db/rest/v1/rpc/my_nuggets_boards':
         return route.fulfill(json([{ class_id: 'c1', class_name: 'Grade 5A' }]));
-      case '/db/rest/v1/rpc/nuggets_class_board':
+      case '/db/rest/v1/rpc/nuggets_class_board_by':
         return route.fulfill(
           json([
             named
@@ -212,7 +234,7 @@ test('a learner sees the class board and picks a wall name', async ({ page }) =>
                   adjective: 'lucky',
                   animal: 'lion',
                   number: 3,
-                  stars: 6,
+                  score: 6,
                   me: true,
                   taking_part: 4
                 }
@@ -221,7 +243,7 @@ test('a learner sees the class board and picks a wall name', async ({ page }) =>
                   adjective: null,
                   animal: null,
                   number: null,
-                  stars: 6,
+                  score: 6,
                   me: true,
                   taking_part: 3
                 }
