@@ -111,6 +111,8 @@
   --glass-header: linear-gradient(135deg, rgb(13 100 119 / 96%), rgb(10 92 108 / 94%));
   --glass-menu: rgb(255 255 255 / 90%);
   --glass-blur: blur(14px) saturate(1.4);
+  --glass-outline: rgb(255 255 255 / 70%); /* outlined buttons on the glass (Sign in) */
+  --glass-hover: rgb(255 255 255 / 12%);
   --color-on-glass: #ffffff;
   --color-on-glass-label: #ffcf33; /* gold as a small label on petrol (APR-5): light gold, AA */
   --color-ticket: #0d6477; /* the build ticket's petrol header block (mock-up deep petrol) */
