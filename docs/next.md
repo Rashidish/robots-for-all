@@ -128,6 +128,7 @@ JR-DOOR first (owner, 2026-12-28: Junior must be found without reading), then LP
 
 *(The 37 questions listed here up to 2026-12-27 moved to `docs/legal/lawyer-review.md` §3.23.)*
 
+- **2026-12-29, Lane D: the team board (NG-e3c, NG-34).** Who sees a team board of classes and clubs, and across which groups: (a) the classes of one school, or the groups of one club, seen by its staff and, if they choose, its learners; or (b) across the platform by grade band, which would show class names and the school or club beside them (a school name beside children's results, NG-35)? And what name does a class show on it: its own name, or one picked from a word list like wall names?
 - **2026-12-27, Lane D: automatic captions for live session recordings (LS-REC4b2c2).** Captions a person adds are built (#905). Automatic captions would run speech-to-text over the coach's recorded voice, which can include learners' nicknames or names said aloud. Is it acceptable to send that audio to a provider (which one, and under what terms), or must it stay on our own machines (an open model such as Whisper, run in the back office or on the owner's machine like `voice-make`)? And should automatic captions be reviewed by a person before others see them?
 
 ## Queue
@@ -1532,6 +1533,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] **NG-e2a: stars sent from the phone** (NG-31, NG-35): a signed-in learner's best stars, smallest working size and when the stars went up, sent with their tries through `/db/` (`record_nugget_stars`), offline first; a refusal keeps them waiting. (2026-12-28, #928)
     - [x] **NG-e2b: the wall name, the board page and the switches** (2026-12-29, #967; migration 0564, public) (NG-31, NG-35 to NG-38): pick a wall name, the class board page, the parent's switch on the parent's page, the teacher's choice of who sees the board; the wall words in `content/i18n`.
   - [ ] **NG-e3: more ways onto the wall** (NG-32 to NG-34): this week, this term and all time; shortest solutions and most improved; the team board for classes and clubs of 10 or more.
+    - [x] **NG-e3a: ways and time views on class boards** (2026-12-29, #969; migration 0565, public) (NG-32, NG-33): most stars for all time, this week and this term (term dates of migration 0563), shortest solutions (all time) and most improved this term, from one list on the class console and `/nuggets/wall/`; star rises noted from now on.
+    - [ ] **NG-e3b: the weekly Nugget's best times** (NG-32): times reach the server (today they stay on the phone, NG-g1), with the week's Nugget checked, and a *Fastest this week* board.
+    - [ ] **NG-e3c: the team board** (NG-34): classes and clubs by average stars per member, groups of 10 or more. *(Waits for the planning chat, 2026-12-29: see* Legal questions for the planning chat*.)*
 - [ ] ⏸ **NG-f: national boards with children** (NG-30; waits for the lawyer's sign-off on `nuggets_national_wall`, lawyer review §3.21): server rerun of scores.
 - [ ] **NG-g: Advanced chapter, replay, weekly Nugget, team levels** (NG-14, NG-16, NG-17; Lane D).
   - [x] **NG-g1: replay** (NG-16): this week's Nugget, the same for everyone in the country, on `/nuggets/`; timed mode with the best time on the phone. (2026-12-27, #929)
