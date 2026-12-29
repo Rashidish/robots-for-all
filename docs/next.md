@@ -116,8 +116,6 @@ EMAIL-SMTP first (owner, 2026-12-27: platform email), then FR-a, FR-b, FR-d and 
 ## CLAUDE.md changes to log
 
 
-- §3 back office: a "Team" line (staff identity kit and employee onboarding: Hello pages, business cards, email signatures, letterheads, the welcome package; existing Back-office roles; spec `docs/specs/staff-kit.md`); §7 "Full names": adult staff's full names on their Hello page, business card, email signature and letterhead, with consent in the employment contract (owner, 2026-12-29; staff kit §0).
-
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
 
