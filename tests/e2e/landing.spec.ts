@@ -10,7 +10,10 @@ for (const width of [360, 1280]) {
     await page.goto('/');
     // The video hero under the slim header (owner's mock-up), with Sign in, step 1's poster and caption.
     const video = page.getByTestId('home-video');
-    await expect(video.locator('img[data-poster]')).toHaveAttribute('src', '/video/home/1-cut.jpg');
+    await expect(video.locator('img[data-poster]')).toHaveAttribute(
+      'src',
+      '/video/home/1-cut.webp'
+    );
     await expect(video.locator('[data-chip-caption]')).toHaveText(/^\d · /);
     expect((await video.boundingBox())?.y).toBe(56);
     expect((await page.getByTestId('site-header').boundingBox())?.height).toBe(56);

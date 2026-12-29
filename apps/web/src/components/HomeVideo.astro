@@ -33,7 +33,12 @@ const steps = words
       title,
       caption: m.home_video_step({ n, title }),
       alt,
-      poster: has(`${n}-${key}.jpg`) ? `/video/home/${n}-${key}.jpg` : '',
+      // WebP first (about 40% smaller, so Home's first screen stays under its lite budget).
+      poster: has(`${n}-${key}.webp`)
+        ? `/video/home/${n}-${key}.webp`
+        : has(`${n}-${key}.jpg`)
+          ? `/video/home/${n}-${key}.jpg`
+          : '',
       loop: has(`${n}-${key}.mp4`) ? `/video/home/${n}-${key}.mp4` : ''
     };
   })
