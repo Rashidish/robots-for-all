@@ -1,0 +1,18 @@
+{
+  "id": "l9110s-esp32",
+  "version": 1,
+  "controller": "esp32",
+  "name": "robot_esp_two_motor_name",
+  "picture": null,
+  "motors": {
+    "method": "pins",
+    "left": { "forward": 25, "backward": 26 },
+    "right": { "forward": 32, "backward": 33 }
+  },
+  "usedPins": [25, 26, 32, 33],
+  "freePins": [16, 17, 18, 19, 23],
+  "lineDark": 1,
+  "detect": [],
+  "status": "draft",
+  "testedBy": null
+}
