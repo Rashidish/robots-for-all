@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App pages revamp: reference kit</title>
+<style>/* Robots For All: app pages revamp (Slices A-C). Copied from the approved mock-up. © 2026 Rashid Ishmail */
+:root{
+  --rfa-petrol:#087E8B; --rfa-petrol-1:#2D919C; --rfa-deep:#0D6477; --rfa-ink:#1E2A2C;
+  --rfa-gold:#F7C11A; --rfa-gold-ink:#3B2E05; --rfa-grey-50:#F6F7F8;
+  --rfa-page:#EEF5F6;        /* page background behind cards */
+  --rfa-muted:#5A6368;       /* secondary text, inactive menu items */
+  --rfa-tear:#C9DDE0;        /* the dashed tear line and hairlines on white */
+  --rfa-label-on-deep:#9CC7CC;/* small LEVEL / TIME labels on deep petrol */
+  --rfa-text-on-deep:#D7EEF0;/* body text on petrol blocks */
+  --rfa-stage:#09292e;       /* video hero background */
+  --rfa-explainers:#0A5866;  /* the four explainers strip */
+  --rfa-icon-tint:#E6F1F2;   /* icon circles on white cards */
+  --rfa-start-strip:#FFF6D6; /* "Not sure where to begin?" strip */
+  --rfa-shadow:0 10px 24px rgba(13,100,119,.14);
+  --rfa-glass:linear-gradient(135deg,rgba(13,100,119,.96) 0%,rgba(10,92,108,.94) 70%);
+}
+.rfa-page{background:var(--rfa-page);color:var(--rfa-ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* ---------- Slice A: header (full 112 px, mini 56 px after 48 px scroll) */
+.rfa-header{position:sticky;top:0;z-index:20;height:112px;background:var(--rfa-glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);transition:height .22s ease-out,box-shadow .22s}
+.rfa-header__logo{position:absolute;left:16px;top:14px;height:28px;transition:opacity .15s}
+.rfa-header__label{position:absolute;left:16px;top:56px;font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--rfa-gold);text-transform:uppercase;transition:opacity .15s}
+.rfa-header__title{position:absolute;left:16px;right:68px;top:70px;margin:0;font-size:22px;line-height:1.2;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:top .22s,font-size .22s}
+.rfa-header__search{position:absolute;right:12px;top:6px;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:#fff}
+.rfa-header.is-mini{height:56px;box-shadow:0 6px 18px rgba(13,100,119,.25)}
+.rfa-header.is-mini .rfa-header__logo,.rfa-header.is-mini .rfa-header__label{opacity:0;pointer-events:none}
+.rfa-header.is-mini .rfa-header__title{top:16px;font-size:17px}
+/* Home: slim header floating over the video */
+.rfa-topbar{position:sticky;top:0;z-index:20;height:56px;margin-bottom:-56px;background:rgba(10,79,94,.92);display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px}
+.rfa-topbar__signin{height:40px;padding:0 16px;border-radius:10px;border:1.5px solid rgba(255,255,255,.55);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;text-decoration:none}
+
+/* ---------- Slice A: glass bottom menu */
+.rfa-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;height:72px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-top:1px solid rgba(201,221,224,.7);display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.rfa-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--rfa-muted);font-size:11px;font-weight:600}
+.rfa-nav a[aria-current=page]{color:var(--rfa-deep);font-weight:800}
+.rfa-nav a[aria-current=page]::after{content:"";width:18px;height:3px;border-radius:2px;background:var(--rfa-gold)}
+.rfa-lite .rfa-header,.rfa-lite .rfa-nav{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---------- Slice A: gold line art and its draw-in */
+.rfa-art{fill:none;stroke:var(--rfa-gold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rfa-art--glow{filter:drop-shadow(0 0 4px rgba(247,193,26,.75)) drop-shadow(0 0 12px rgba(247,193,26,.35))}
+.rfa-draw [pathLength]{stroke-dasharray:1;stroke-dashoffset:0;animation:rfa-draw 1.3s cubic-bezier(.4,0,.2,1) backwards}
+@keyframes rfa-draw{from{stroke-dashoffset:1}}
+
+/* ---------- Slice A: the build ticket */
+.rfa-ticket{display:block;text-decoration:none;color:inherit;border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--rfa-shadow)}
+.rfa-ticket__head{position:relative;min-height:132px;background:var(--rfa-deep);padding:14px 150px 14px 16px;box-sizing:border-box}
+.rfa-ticket__kind{font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--rfa-gold);text-transform:uppercase}
+.rfa-ticket__journey{margin-top:6px;font-size:26px;font-weight:300;letter-spacing:.02em;color:#fff;white-space:nowrap;text-decoration:none}
+.rfa-ticket__facts{margin-top:12px;display:flex;gap:22px}
+.rfa-ticket__facts dt{font-size:9px;letter-spacing:.14em;color:var(--rfa-label-on-deep);font-weight:600;text-transform:uppercase}
+.rfa-ticket__facts dd{margin:2px 0 0;font-size:13px;font-weight:700;color:#fff}
+.rfa-ticket__art{position:absolute;right:10px;bottom:10px;width:128px;height:80px}
+.rfa-ticket__tear{border-top:2px dashed var(--rfa-tear)}
+.rfa-ticket__body{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px}
+.rfa-ticket__title{font-size:16px;font-weight:800;color:var(--rfa-ink)}
+.rfa-ticket__need{font-size:12px;color:var(--rfa-muted);margin-top:3px}
+.rfa-ticket__steps{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.rfa-ticket__steps span{font-size:11px;font-weight:700;color:var(--rfa-deep);background:var(--rfa-icon-tint);border-radius:999px;padding:2px 8px}
+.rfa-ticket__draft{font-size:11px;color:var(--rfa-muted);margin-top:4px}
+.rfa-ticket__go{flex:none;width:44px;height:44px;border-radius:12px;background:var(--rfa-gold);display:flex;align-items:center;justify-content:center}
+
+/* ---------- Slice B: Home */
+.rfa-hero-video{position:relative;height:238px;background:var(--rfa-stage)}
+.rfa-hero-video video,.rfa-hero-video img{display:block;width:100%;height:238px;object-fit:cover}
+.rfa-hero-video__fade{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,rgba(9,41,46,0),rgba(9,41,46,.85))}
+.rfa-hero-video__chip{position:absolute;left:12px;bottom:12px;height:32px;padding:0 12px;border-radius:999px;background:rgba(9,41,46,.85);border:1.5px solid var(--rfa-gold);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.rfa-hero-video__chip b{color:var(--rfa-gold)}
+.rfa-hero-video__pause{position:absolute;right:10px;bottom:6px;width:44px;height:44px;border:0;border-radius:12px;background:rgba(9,41,46,.7);display:flex;align-items:center;justify-content:center}
+.rfa-hero{padding:20px 20px 26px;background:var(--rfa-deep)}
+.rfa-hero__pill{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--rfa-gold);color:var(--rfa-gold-ink);font-size:13px;font-weight:800}
+.rfa-hero h1{margin:12px 0 0;font-size:30px;line-height:1.08;font-weight:800;color:#fff;letter-spacing:-.01em}
+.rfa-hero h1 span{color:var(--rfa-gold)}
+.rfa-hero p{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--rfa-text-on-deep)}
+.rfa-hero__ctas{display:flex;gap:10px;margin-top:16px}
+.rfa-btn-gold{height:48px;padding:0 20px;border-radius:12px;background:var(--rfa-gold);color:var(--rfa-gold-ink);font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.rfa-btn-ghost{height:48px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.55);color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;text-decoration:none}
+.rfa-explainers{padding:8px;background:var(--rfa-explainers);border-top:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.rfa-explainers>div{display:flex;gap:10px;align-items:flex-start;padding:16px 12px}
+.rfa-explainers>div:nth-child(1){border-right:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18)}
+.rfa-explainers>div:nth-child(2){border-bottom:1px solid rgba(255,255,255,.18)}
+.rfa-explainers>div:nth-child(3){border-right:1px solid rgba(255,255,255,.18)}
+.rfa-explainers__icon{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:var(--rfa-gold)}
+.rfa-explainers b{display:block;font-size:14px;color:#fff}
+.rfa-explainers small{display:block;font-size:12px;color:var(--rfa-text-on-deep);line-height:1.35;margin-top:2px}
+.rfa-kicker{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--rfa-petrol);text-transform:uppercase}
+.rfa-door{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:16px;background:#fff;text-decoration:none;color:var(--rfa-ink);box-shadow:0 6px 16px rgba(13,100,119,.1)}
+.rfa-door__icon{flex:none;width:46px;height:46px;border-radius:50%;background:var(--rfa-icon-tint);display:flex;align-items:center;justify-content:center;color:var(--rfa-deep)}
+.rfa-door__who{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--rfa-petrol)}
+.rfa-door__title{font-size:15px;font-weight:800;margin-top:1px}
+.rfa-door__cta{font-size:13px;font-weight:700;color:var(--rfa-deep);margin-top:2px}
+
+/* ---------- Slice B: the "Learn your way" staircase (about 6 s, once, when 40% in view) */
+.rfa-stairs__plot{position:relative;width:350px;max-width:100%;height:226px}
+.rfa-stairs__bar{position:absolute;bottom:0;width:65.2px;border-radius:8px 8px 0 0;display:flex;justify-content:center;padding-top:8px;box-sizing:border-box;color:#fff;font-size:14px;font-weight:800;transform-origin:bottom}
+.rfa-stairs__line{position:absolute;left:0;top:0;overflow:visible}
+.rfa-stairs__line path{fill:none;stroke:var(--rfa-gold);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.rfa-stairs__mpho{position:absolute;left:0;bottom:0;stroke-width:6;transform:translate(289.4px,-146px)}
+.rfa-stairs__star{position:absolute}
+.rfa-stairs__names{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.rfa-stairs__names li{display:flex;gap:10px;align-items:baseline;font-size:14px;font-weight:800}
+.rfa-stairs__names b{font-size:13px;color:var(--rfa-deep);width:18px}
+.rfa-stairs.is-waiting{visibility:hidden}
+.rfa-stairs.is-playing .rfa-stairs__bar{animation:rfa-rise .6s cubic-bezier(.3,1.3,.5,1) calc(var(--i)*.12s) backwards}
+.rfa-stairs.is-playing .rfa-stairs__names li{animation:rfa-fadein .5s ease-out calc(.3s + var(--i)*.12s) backwards}
+.rfa-stairs.is-playing .rfa-stairs__line path{animation:rfa-draw 1.4s ease-in-out .9s backwards}
+.rfa-stairs.is-playing .rfa-stairs__mpho{animation:rfa-climb 4s ease-in-out 1.6s backwards}
+.rfa-stairs.is-playing .rfa-stairs__star{animation:rfa-pop .5s cubic-bezier(.3,1.6,.5,1) 5.5s backwards}
+@keyframes rfa-rise{from{transform:scaleY(0)}}
+@keyframes rfa-fadein{from{opacity:0;transform:translateY(6px)}}
+@keyframes rfa-pop{from{opacity:0;transform:scale(0) rotate(-40deg)}}
+@keyframes rfa-climb{0%{opacity:0;transform:translate(4.6px,-42px)}6%{opacity:1;transform:translate(4.6px,-42px)}10%{transform:translate(4.6px,-42px)}17.5%{transform:translate(40.2px,-94px)}25%{transform:translate(75.8px,-68px)}32%{transform:translate(75.8px,-68px)}39.5%{transform:translate(111.4px,-120px)}47%{transform:translate(147.0px,-94px)}54%{transform:translate(147.0px,-94px)}61.5%{transform:translate(182.6px,-146px)}69%{transform:translate(218.2px,-120px)}76%{transform:translate(218.2px,-120px)}83.5%{transform:translate(253.8px,-172px)}91%{transform:translate(289.4px,-146px)}100%{opacity:1;transform:translate(289.4px,-146px)}}
+
+/* ---------- Slice C: Lessons */
+.rfa-levels{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.rfa-levels a{flex:none;height:36px;padding:0 14px;border-radius:999px;background:#fff;border:1.5px solid var(--rfa-tear);color:var(--rfa-deep);font-size:13px;font-weight:700;display:flex;align-items:center;text-decoration:none}
+.rfa-levels a[aria-current=true]{background:var(--rfa-deep);border-color:var(--rfa-deep);color:#fff}
+.rfa-start-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:var(--rfa-start-strip);color:var(--rfa-gold-ink);font-size:14px;font-weight:700;text-decoration:none}
+
+@media (prefers-reduced-motion:reduce){
+  .rfa-draw [pathLength],.rfa-stairs *{animation:none!important}
+  .rfa-stairs.is-waiting{visibility:visible}
+  .rfa-header,.rfa-header *{transition:none}
+}
+
+body{margin:0;background:#F6F7F8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:390px;margin:0 auto;padding:20px 0 40px}
+.intro{padding:0 16px 18px;color:#1E2A2C;font:14px/1.45 system-ui}
+.intro h1{font:800 22px system-ui;margin:0 0 6px}
+.rfa-nav{position:static}
+#home .rfa-topbar{position:absolute;left:0;right:0;top:0;margin:0}
+</style></head>
+<body><div class="wrap">
+<div class="intro"><h1>App pages revamp: reference kit</h1>Slices A–C, copied from the approved mock-up. Every part below uses <code>rfa-revamp.css</code> and <code>rfa-revamp.js</code> exactly as handed to Claude Code. © 2026 Rashid Ishmail</div>
+<div style="padding:0 0"><section id="header" style="margin:0 0 28px"><h2 style="font:800 13px system-ui;letter-spacing:.08em;color:#087E8B;margin:0 0 10px">A1 · Header (full, then mini) and glass bottom menu</h2><div class="rfa-page" style="height:180px;position:relative;overflow:hidden">
+<header class="rfa-header" data-rfa-demo><svg class="rfa-header__logo" viewBox="0 0 120 28" aria-label="Robots For All"><circle cx="14" cy="14" r="12" fill="none" stroke="#F7C11A" stroke-width="2"/><text x="32" y="19" fill="#fff" font-size="13" font-weight="800" font-family="system-ui">Robots For All</text></svg><button class="rfa-header__search" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><div class="rfa-header__label">Lessons</div><h1 class="rfa-header__title">Build it. Code it. Test it.</h1></header>
+</div>
+<div class="rfa-page" style="height:90px;position:relative;overflow:hidden;margin-top:12px">
+<header class="rfa-header is-mini" data-rfa-demo><svg class="rfa-header__logo" viewBox="0 0 120 28" aria-label="Robots For All"><circle cx="14" cy="14" r="12" fill="none" stroke="#F7C11A" stroke-width="2"/><text x="32" y="19" fill="#fff" font-size="13" font-weight="800" font-family="system-ui">Robots For All</text></svg><button class="rfa-header__search" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><div class="rfa-header__label">Lessons</div><h1 class="rfa-header__title">Build it. Code it. Test it.</h1></header>
+</div>
+<div class="rfa-page" style="height:90px;position:relative;margin-top:12px"><div style="position:absolute;inset:0"><nav class="rfa-nav" aria-label="Main"><a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Home</a><a href="#" aria-current=page><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg>Lessons</a><a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Code</a><a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Machines</a><a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</a></nav></div></div></section><section id="art" style="margin:0 0 28px"><h2 style="font:800 13px system-ui;letter-spacing:.08em;color:#087E8B;margin:0 0 10px">A2 · Gold line art set (art/*.svg)</h2><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"><figure style="margin:0;background:#0D6477;border-radius:16px;padding:12px;text-align:center"><svg class="rfa-art" viewBox="0 0 240 160" width="150" height="96" aria-hidden="true"><path d="M28 72 L120 72 L150 46 L210 46 Q222 46 222 58 L222 96 Q222 108 210 108 L164 108 L164 118 L28 118 Z"/><path d="M40 118 L40 140 Q40 150 51 150 Q62 150 62 140 L62 118"/><path d="M130 118 L130 140 Q130 150 141 150 Q152 150 152 140 L152 118"/><path d="M200 46 L212 10 L220 46"/><path d="M184 46 L190 30 L196 46"/><path d="M162 46 L164 33 L174 44"/><circle cx="206" cy="70" r="3"/><path d="M147 49 L147 118"/><path d="M157 46 L157 108"/><circle cx="152" cy="64" r="2.5"/><circle cx="152" cy="82" r="2.5"/><circle cx="152" cy="99" r="2.5"/><path d="M60 72 L60 38 L98 38 L98 72"/><circle cx="72" cy="50" r="1.6"/><circle cx="79" cy="50" r="1.6"/><circle cx="86" cy="50" r="1.6"/><circle cx="72" cy="57" r="1.6"/><circle cx="79" cy="57" r="1.6"/><circle cx="86" cy="57" r="1.6"/><circle cx="79" cy="64" r="1.6"/><path d="M52 108 L52 92 M47 97 L52 91 L57 97"/><path d="M66 108 L66 92 M61 97 L66 91 L71 97"/><path d="M136 41 L163 39 L168 31 L161 23 L151 25 L145 33 Z"/><path d="M168 28 L179 30 L168 33"/><circle cx="162" cy="29" r="1.6"/><path d="M143 35 L158 35 L151 40"/><path d="M136 41 L126 45"/><path d="M149 40 L149 46 M155 40 L155 46"/></svg><figcaption style="color:#9CC7CC;font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;margin-top:6px">mpho.svg</figcaption></figure><figure style="margin:0;background:#0D6477;border-radius:16px;padding:12px;text-align:center"><svg class="rfa-art" viewBox="0 0 240 150" width="150" height="96" aria-hidden="true"><ellipse cx="120" cy="96" rx="92" ry="26"/><path d="M28 96 L28 104 A92 26 0 0 0 212 104 L212 96"/><ellipse cx="38" cy="108" rx="9" ry="20"/><ellipse cx="202" cy="108" rx="9" ry="20"/><path d="M114 126 L114 136 M126 126 L126 136"/><path d="M76 82 L76 66 L164 66 L164 82"/><path d="M84 66 L84 60 L156 60 L156 66"/><path d="M98 60 L98 24 L142 24 L142 60"/><circle cx="110" cy="36" r="1.8"/><circle cx="120" cy="36" r="1.8"/><circle cx="130" cy="36" r="1.8"/><circle cx="110" cy="44" r="1.8"/><circle cx="120" cy="44" r="1.8"/><circle cx="130" cy="44" r="1.8"/><circle cx="120" cy="52" r="1.8"/><circle cx="106" cy="106" r="7"/><circle cx="134" cy="106" r="7"/><path d="M96 98 L144 98"/></svg><figcaption style="color:#9CC7CC;font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;margin-top:6px">car.svg</figcaption></figure><figure style="margin:0;background:#0D6477;border-radius:16px;padding:12px;text-align:center"><svg class="rfa-art" viewBox="0 0 240 150" width="150" height="96" aria-hidden="true"><path d="M6 132 C 70 128 92 60 140 52 C 180 46 206 40 236 22" stroke-dasharray="6 6" opacity=".7"/><circle cx="120" cy="78" r="48"/><rect x="62" y="62" width="10" height="32" rx="4"/><rect x="168" y="62" width="10" height="32" rx="4"/><path d="M104 70 L104 50 L136 50 L136 70"/><path d="M132 30 L156 26 M140 30 L142 40 M150 28 L152 38"/></svg><figcaption style="color:#9CC7CC;font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;margin-top:6px">follower.svg</figcaption></figure><figure style="margin:0;background:#0D6477;border-radius:16px;padding:12px;text-align:center"><svg class="rfa-art" viewBox="0 0 240 150" width="150" height="96" aria-hidden="true"><path d="M10 126 L66 126 L60 140 L4 140 Z"/><path d="M76 126 L132 126 L126 140 L70 140 Z"/><path d="M142 126 L198 126 L192 140 L136 140 Z"/><ellipse cx="206" cy="118" rx="28" ry="7"/><g transform="translate(14,22) scale(.5)"><path d="M28 72 L120 72 L150 46 L210 46 Q222 46 222 58 L222 96 Q222 108 210 108 L164 108 L164 118 L28 118 Z"/><path d="M40 118 L40 140 Q40 150 51 150 Q62 150 62 140 L62 118"/><path d="M130 118 L130 140 Q130 150 141 150 Q152 150 152 140 L152 118"/><path d="M200 46 L212 10 L220 46"/><path d="M184 46 L190 30 L196 46"/><path d="M162 46 L164 33 L174 44"/><circle cx="206" cy="70" r="3"/><path d="M147 49 L147 118"/><path d="M157 46 L157 108"/><circle cx="152" cy="64" r="2.5"/><circle cx="152" cy="82" r="2.5"/><circle cx="152" cy="99" r="2.5"/><path d="M60 72 L60 38 L98 38 L98 72"/><circle cx="72" cy="50" r="1.6"/><circle cx="79" cy="50" r="1.6"/><circle cx="86" cy="50" r="1.6"/><circle cx="72" cy="57" r="1.6"/><circle cx="79" cy="57" r="1.6"/><circle cx="86" cy="57" r="1.6"/><circle cx="79" cy="64" r="1.6"/><path d="M52 108 L52 92 M47 97 L52 91 L57 97"/><path d="M66 108 L66 92 M61 97 L66 91 L71 97"/><path d="M136 41 L163 39 L168 31 L161 23 L151 25 L145 33 Z"/><path d="M168 28 L179 30 L168 33"/><circle cx="162" cy="29" r="1.6"/><path d="M143 35 L158 35 L151 40"/><path d="M136 41 L126 45"/><path d="M149 40 L149 46 M155 40 L155 46"/></g></svg><figcaption style="color:#9CC7CC;font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;margin-top:6px">nugget.svg</figcaption></figure><figure style="margin:0;background:#0D6477;border-radius:16px;padding:12px;text-align:center"><svg class="rfa-art" viewBox="0 0 220 130" width="150" height="96" aria-hidden="true"><path d="M110.0 70.0 L109.7 75.2 L100.9 78.3 L99.6 82.2 L104.6 90.0 L101.7 94.4 L92.6 92.6 L89.5 95.4 L90.0 104.6 L85.3 107.0 L78.3 100.9 L74.2 101.7 L70.0 110.0 L64.8 109.7 L61.7 100.9 L57.8 99.6 L50.0 104.6 L45.6 101.7 L47.4 92.6 L44.6 89.5 L35.4 90.0 L33.0 85.3 L39.1 78.3 L38.3 74.2 L30.0 70.0 L30.3 64.8 L39.1 61.7 L40.4 57.8 L35.4 50.0 L38.3 45.6 L47.4 47.4 L50.5 44.6 L50.0 35.4 L54.7 33.0 L61.7 39.1 L65.8 38.3 L70.0 30.0 L75.2 30.3 L78.3 39.1 L82.2 40.4 L90.0 35.4 L94.4 38.3 L92.6 47.4 L95.4 50.5 L104.6 50.0 L107.0 54.7 L100.9 61.7 L101.7 65.8 Z"/><circle cx="70" cy="70" r="8.8"/><path d="M168.0 78.0 L167.6 82.9 L161.0 85.7 L159.4 89.2 L161.4 96.0 L158.0 99.4 L151.2 97.4 L147.7 99.0 L144.9 105.6 L140.0 106.0 L136.1 100.1 L132.3 99.0 L126.0 102.2 L122.0 99.4 L122.8 92.4 L120.6 89.2 L113.7 87.6 L112.4 82.9 L117.6 78.0 L117.9 74.1 L113.7 68.4 L115.8 64.0 L122.8 63.6 L125.6 60.8 L126.0 53.8 L130.4 51.7 L136.1 55.9 L140.0 55.6 L144.9 50.4 L149.6 51.7 L151.2 58.6 L154.4 60.8 L161.4 60.0 L164.2 64.0 L161.0 70.3 L162.1 74.1 Z"/><circle cx="140" cy="78" r="6.2"/></svg><figcaption style="color:#9CC7CC;font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;margin-top:6px">gears.svg</figcaption></figure></div></section><section id="tickets" style="margin:0 0 28px"><h2 style="font:800 13px system-ui;letter-spacing:.08em;color:#087E8B;margin:0 0 10px">A3 · Build ticket</h2><div style="display:grid;gap:16px"><a class="rfa-ticket" href="#">
+  <div class="rfa-ticket__head">
+    <div class="rfa-ticket__kind">Build ticket · Builder</div>
+    <div class="rfa-ticket__journey">BOX → CAR</div>
+    <dl class="rfa-ticket__facts"><div><dt>Level</dt><dd>Builder</dd></div><div><dt>Time</dt><dd>60 min</dd></div></dl>
+    <svg class="rfa-art rfa-ticket__art" viewBox="0 0 240 150" aria-hidden="true"><ellipse cx="120" cy="96" rx="92" ry="26"/><path d="M28 96 L28 104 A92 26 0 0 0 212 104 L212 96"/><ellipse cx="38" cy="108" rx="9" ry="20"/><ellipse cx="202" cy="108" rx="9" ry="20"/><path d="M114 126 L114 136 M126 126 L126 136"/><path d="M76 82 L76 66 L164 66 L164 82"/><path d="M84 66 L84 60 L156 60 L156 66"/><path d="M98 60 L98 24 L142 24 L142 60"/><circle cx="110" cy="36" r="1.8"/><circle cx="120" cy="36" r="1.8"/><circle cx="130" cy="36" r="1.8"/><circle cx="110" cy="44" r="1.8"/><circle cx="120" cy="44" r="1.8"/><circle cx="130" cy="44" r="1.8"/><circle cx="120" cy="52" r="1.8"/><circle cx="106" cy="106" r="7"/><circle cx="134" cy="106" r="7"/><path d="M96 98 L144 98"/></svg>
+  </div>
+  <div class="rfa-ticket__tear"></div>
+  <div class="rfa-ticket__body">
+    <div style="flex:1;min-width:0">
+      <div class="rfa-ticket__title">Starter car base</div>
+      <div class="rfa-ticket__need">A cardboard box and the A4 template</div>
+      <div class="rfa-ticket__steps"><span>Predict</span><span>Run</span><span>Investigate</span><span>Modify</span><span>Make</span></div>
+      <div class="rfa-ticket__draft">Draft: not reviewed yet</div>
+    </div>
+    <span class="rfa-ticket__go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E05" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</a><a class="rfa-ticket" href="#">
+  <div class="rfa-ticket__head">
+    <div class="rfa-ticket__kind">Build ticket · Builder</div>
+    <div class="rfa-ticket__journey">BOX → BOUNCE</div>
+    <dl class="rfa-ticket__facts"><div><dt>Level</dt><dd>Builder</dd></div><div><dt>Time</dt><dd>60 min</dd></div></dl>
+    <svg class="rfa-art rfa-ticket__art" viewBox="0 0 240 160" aria-hidden="true"><path d="M28 72 L120 72 L150 46 L210 46 Q222 46 222 58 L222 96 Q222 108 210 108 L164 108 L164 118 L28 118 Z"/><path d="M40 118 L40 140 Q40 150 51 150 Q62 150 62 140 L62 118"/><path d="M130 118 L130 140 Q130 150 141 150 Q152 150 152 140 L152 118"/><path d="M200 46 L212 10 L220 46"/><path d="M184 46 L190 30 L196 46"/><path d="M162 46 L164 33 L174 44"/><circle cx="206" cy="70" r="3"/><path d="M147 49 L147 118"/><path d="M157 46 L157 108"/><circle cx="152" cy="64" r="2.5"/><circle cx="152" cy="82" r="2.5"/><circle cx="152" cy="99" r="2.5"/><path d="M60 72 L60 38 L98 38 L98 72"/><circle cx="72" cy="50" r="1.6"/><circle cx="79" cy="50" r="1.6"/><circle cx="86" cy="50" r="1.6"/><circle cx="72" cy="57" r="1.6"/><circle cx="79" cy="57" r="1.6"/><circle cx="86" cy="57" r="1.6"/><circle cx="79" cy="64" r="1.6"/><path d="M52 108 L52 92 M47 97 L52 91 L57 97"/><path d="M66 108 L66 92 M61 97 L66 91 L71 97"/><path d="M136 41 L163 39 L168 31 L161 23 L151 25 L145 33 Z"/><path d="M168 28 L179 30 L168 33"/><circle cx="162" cy="29" r="1.6"/><path d="M143 35 L158 35 L151 40"/><path d="M136 41 L126 45"/><path d="M149 40 L149 46 M155 40 L155 46"/></svg>
+  </div>
+  <div class="rfa-ticket__tear"></div>
+  <div class="rfa-ticket__body">
+    <div style="flex:1;min-width:0">
+      <div class="rfa-ticket__title">Bouncing animal box</div>
+      <div class="rfa-ticket__need">A box, a rubber band and a micro:bit</div>
+      <div class="rfa-ticket__steps"><span>Predict</span><span>Run</span><span>Investigate</span><span>Modify</span><span>Make</span></div>
+      <div class="rfa-ticket__draft">Draft: not reviewed yet</div>
+    </div>
+    <span class="rfa-ticket__go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E05" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</a><a class="rfa-ticket" href="#">
+  <div class="rfa-ticket__head">
+    <div class="rfa-ticket__kind">Build ticket · Maker</div>
+    <div class="rfa-ticket__journey">SEE → FOLLOW</div>
+    <dl class="rfa-ticket__facts"><div><dt>Level</dt><dd>Maker</dd></div><div><dt>Time</dt><dd>60 min</dd></div></dl>
+    <svg class="rfa-art rfa-ticket__art" viewBox="0 0 240 150" aria-hidden="true"><path d="M6 132 C 70 128 92 60 140 52 C 180 46 206 40 236 22" stroke-dasharray="6 6" opacity=".7"/><circle cx="120" cy="78" r="48"/><rect x="62" y="62" width="10" height="32" rx="4"/><rect x="168" y="62" width="10" height="32" rx="4"/><path d="M104 70 L104 50 L136 50 L136 70"/><path d="M132 30 L156 26 M140 30 L142 40 M150 28 L152 38"/></svg>
+  </div>
+  <div class="rfa-ticket__tear"></div>
+  <div class="rfa-ticket__body">
+    <div style="flex:1;min-width:0">
+      <div class="rfa-ticket__title">Line follower</div>
+      <div class="rfa-ticket__need">Your car, a sensor and black tape</div>
+      <div class="rfa-ticket__steps"><span>Predict</span><span>Run</span><span>Investigate</span><span>Modify</span><span>Make</span></div>
+      <div class="rfa-ticket__draft">Draft: not reviewed yet</div>
+    </div>
+    <span class="rfa-ticket__go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E05" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</a></div></section><section id="home" style="margin:0 0 28px"><h2 style="font:800 13px system-ui;letter-spacing:.08em;color:#087E8B;margin:0 0 10px">B1 · Home: topbar over the video hero, petrol hero, explainers with cross lines, a door</h2><div class="rfa-page" style="position:relative">
+<div class="rfa-topbar"><span style="color:#fff;font:800 13px system-ui">Robots For All</span><a class="rfa-topbar__signin" href="#">Sign in</a></div>
+<div class="rfa-hero-video"><div style="height:238px;background:linear-gradient(135deg,#0f3e44,#09292e)"></div><div class="rfa-hero-video__fade"></div><span class="rfa-hero-video__chip"><b>1 ·</b>Cut it from cardboard</span><button class="rfa-hero-video__pause" aria-label="Pause the video"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+<section class="rfa-hero"><span class="rfa-hero__pill">Free to register</span><h1>Build a robot from cardboard. <span>Code it on your phone.</span></h1><p>Engineers start with cardboard. Free lessons, labs and tools that take a learner from a cardboard base to code, AI and competitions.</p><div class="rfa-hero__ctas"><a class="rfa-btn-gold" href="#">Start free <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E05" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="rfa-btn-ghost" href="#">See the lessons</a></div></section>
+<section class="rfa-explainers">
+<div><span class="rfa-explainers__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><div><b>Low-cost phones</b><small>Runs on the phone you already have</small></div></div>
+<div><span class="rfa-explainers__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M9.5 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 3.4-2M16 11a10 10 0 0 1 3 1.9M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg></span><div><b>Works offline</b><small>Lessons and tools keep going</small></div></div>
+<div><span class="rfa-explainers__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><div><b>Very little data</b><small>Light pages, small downloads</small></div></div>
+<div><span class="rfa-explainers__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Built for CAPS</b><small>Coding and Robotics, Grades R to 9</small></div></div>
+</section>
+<section style="padding:24px 16px"><a class="rfa-door" href="#"><span class="rfa-door__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><path d="M6 21v-5a6 6 0 0 1 12 0v5"/></svg></span><div style="flex:1"><div class="rfa-door__who">LEARNER</div><div class="rfa-door__title">Build, code and earn badges</div><div class="rfa-door__cta">Start learning →</div></div></a></section>
+</div></section><section id="stairs" style="margin:0 0 28px"><h2 style="font:800 13px system-ui;letter-spacing:.08em;color:#087E8B;margin:0 0 10px">B2 · Learn your way staircase (animated)</h2><section style="background:#fff;padding:26px 20px;border-radius:16px"><div class="rfa-kicker">Learn your way</div><h2 style="margin:6px 0 16px;font:800 22px/1.2 system-ui;color:#1E2A2C">From cardboard to innovation, one step at a time</h2>
+<div class="rfa-stairs" data-rfa-stairs>
+  <div class="rfa-stairs__plot">
+    <div class="rfa-stairs__bar" style="--i:0;left:0.0px;height:40px;background:#2a8296">1</div>
+    <div class="rfa-stairs__bar" style="--i:1;left:71.2px;height:66px;background:#1d7887">2</div>
+    <div class="rfa-stairs__bar" style="--i:2;left:142.4px;height:92px;background:#13697a">3</div>
+    <div class="rfa-stairs__bar" style="--i:3;left:213.6px;height:118px;background:#0d5b6b">4</div>
+    <div class="rfa-stairs__bar" style="--i:4;left:284.8px;height:144px;background:#084b55">5</div>
+    <svg class="rfa-stairs__line" viewBox="0 0 350 226" width="350" height="226" aria-hidden="true"><path d="M0.0 183 L65.2 183 L68.2 183 L68.2 157 L136.4 157 L139.4 157 L139.4 131 L207.6 131 L210.6 131 L210.6 105 L278.8 105 L281.8 105 L281.8 79 L350.0 79" pathLength="1"/></svg>
+    <svg class="rfa-art rfa-stairs__mpho" viewBox="0 0 240 160" width="56" height="37" aria-hidden="true"><path d="M28 72 L120 72 L150 46 L210 46 Q222 46 222 58 L222 96 Q222 108 210 108 L164 108 L164 118 L28 118 Z"/><path d="M40 118 L40 140 Q40 150 51 150 Q62 150 62 140 L62 118"/><path d="M130 118 L130 140 Q130 150 141 150 Q152 150 152 140 L152 118"/><path d="M200 46 L212 10 L220 46"/><path d="M184 46 L190 30 L196 46"/><path d="M162 46 L164 33 L174 44"/><circle cx="206" cy="70" r="3"/><path d="M147 49 L147 118"/><path d="M157 46 L157 108"/><circle cx="152" cy="64" r="2.5"/><circle cx="152" cy="82" r="2.5"/><circle cx="152" cy="99" r="2.5"/><path d="M60 72 L60 38 L98 38 L98 72"/><circle cx="72" cy="50" r="1.6"/><circle cx="79" cy="50" r="1.6"/><circle cx="86" cy="50" r="1.6"/><circle cx="72" cy="57" r="1.6"/><circle cx="79" cy="57" r="1.6"/><circle cx="86" cy="57" r="1.6"/><circle cx="79" cy="64" r="1.6"/><path d="M52 108 L52 92 M47 97 L52 91 L57 97"/><path d="M66 108 L66 92 M61 97 L66 91 L71 97"/><path d="M136 41 L163 39 L168 31 L161 23 L151 25 L145 33 Z"/><path d="M168 28 L179 30 L168 33"/><circle cx="162" cy="29" r="1.6"/><path d="M143 35 L158 35 L151 40"/><path d="M136 41 L126 45"/><path d="M149 40 L149 46 M155 40 L155 46"/></svg>
+    <svg class="rfa-stairs__star" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style="left:332.0px;top:12px"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.3l7.1-.7z" fill="#F7C11A"/></svg>
+  </div>
+  <ol class="rfa-stairs__names">
+    <li style="--i:0"><b>1</b>Explorer</li>
+    <li style="--i:1"><b>2</b>Builder</li>
+    <li style="--i:2"><b>3</b>Maker</li>
+    <li style="--i:3"><b>4</b>Innovator</li>
+    <li style="--i:4"><b>5</b>Entrepreneur</li>
+  </ol>
+</div>
+</section></section><section id="lessons" style="margin:0 0 28px"><h2 style="font:800 13px system-ui;letter-spacing:.08em;color:#087E8B;margin:0 0 10px">C1 · Lessons: level chips, start strip, ticket</h2><div class="rfa-page" style="padding:16px;display:grid;gap:14px;border-radius:16px">
+<div class="rfa-levels"><a href="#" aria-current="true">All</a><a href="#">Explorer</a><a href="#">Builder</a><a href="#">Maker</a><a href="#">Innovator</a></div>
+<a class="rfa-start-strip" href="#">Not sure where to begin? <span>Start here →</span></a>
+<a class="rfa-ticket" href="#">
+  <div class="rfa-ticket__head">
+    <div class="rfa-ticket__kind">Build ticket · Builder</div>
+    <div class="rfa-ticket__journey">BOX → CAR</div>
+    <dl class="rfa-ticket__facts"><div><dt>Level</dt><dd>Builder</dd></div><div><dt>Time</dt><dd>60 min</dd></div></dl>
+    <svg class="rfa-art rfa-ticket__art" viewBox="0 0 240 150" aria-hidden="true"><ellipse cx="120" cy="96" rx="92" ry="26"/><path d="M28 96 L28 104 A92 26 0 0 0 212 104 L212 96"/><ellipse cx="38" cy="108" rx="9" ry="20"/><ellipse cx="202" cy="108" rx="9" ry="20"/><path d="M114 126 L114 136 M126 126 L126 136"/><path d="M76 82 L76 66 L164 66 L164 82"/><path d="M84 66 L84 60 L156 60 L156 66"/><path d="M98 60 L98 24 L142 24 L142 60"/><circle cx="110" cy="36" r="1.8"/><circle cx="120" cy="36" r="1.8"/><circle cx="130" cy="36" r="1.8"/><circle cx="110" cy="44" r="1.8"/><circle cx="120" cy="44" r="1.8"/><circle cx="130" cy="44" r="1.8"/><circle cx="120" cy="52" r="1.8"/><circle cx="106" cy="106" r="7"/><circle cx="134" cy="106" r="7"/><path d="M96 98 L144 98"/></svg>
+  </div>
+  <div class="rfa-ticket__tear"></div>
+  <div class="rfa-ticket__body">
+    <div style="flex:1;min-width:0">
+      <div class="rfa-ticket__title">Starter car base</div>
+      <div class="rfa-ticket__need">A cardboard box and the A4 template</div>
+      <div class="rfa-ticket__steps"><span>Predict</span><span>Run</span><span>Investigate</span><span>Modify</span><span>Make</span></div>
+      <div class="rfa-ticket__draft">Draft: not reviewed yet</div>
+    </div>
+    <span class="rfa-ticket__go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E05" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</a>
+</div></section></div>
+</div>
+<script>// Robots For All revamp: header shrink and the staircase trigger. No libraries.
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Header: mini after 48 px of scroll
+  document.querySelectorAll('.rfa-header:not([data-rfa-demo])').forEach(function (h) {
+    var f = function () { h.classList.toggle('is-mini', window.scrollY > 48); };
+    addEventListener('scroll', f, { passive: true }); f();
+  });
+  // Staircase: plays once when 40% in view; finished picture under reduce motion
+  document.querySelectorAll('[data-rfa-stairs]').forEach(function (s) {
+    if (reduce || !('IntersectionObserver' in window)) return;
+    s.classList.add('is-waiting');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.intersectionRatio >= .4) { s.classList.remove('is-waiting'); s.classList.add('is-playing'); io.disconnect(); } });
+    }, { threshold: [.4] });
+    io.observe(s);
+  });
+})();
+</script>
+</body></html>
