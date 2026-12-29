@@ -143,7 +143,7 @@ export function readBoard(raw: unknown): BoardView {
 export type BoardWho = 'staff' | 'class';
 export const isBoardWho = (v: unknown): v is BoardWho => v === 'staff' || v === 'class';
 
-/** One row of my_nuggets_boards (migration 0563). */
+/** One row of my_nuggets_boards (migration 0564). */
 export interface MyBoard {
   class_id: string;
   class_name: string;

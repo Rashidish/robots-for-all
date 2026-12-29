@@ -38,7 +38,7 @@ export const RPC = new Set([
   'record_nugget_tries',
   // NG-e2a (migration 0556): a learner's best stars for the wall of fame's class boards.
   'record_nugget_stars',
-  // NG-e2b (migrations 0556, 0563): wall names, the parent's switch, who sees a class board,
+  // NG-e2b (migrations 0556, 0564): wall names, the parent's switch, who sees a class board,
   // the board itself and the boards a learner may open.
   'set_nuggets_wall_name',
   'set_nuggets_wall_hidden',

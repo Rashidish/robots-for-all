@@ -300,7 +300,7 @@ describe('class boards (NG-31, NG-35, NG-38)', () => {
   });
 });
 
-describe('The boards a learner may open (NG-e2b, migration 0563)', () => {
+describe('The boards a learner may open (NG-e2b, migration 0564)', () => {
   const mine = (learner: string) =>
     asLearner<{ class_id: string; class_name: string }>(
       learner,
