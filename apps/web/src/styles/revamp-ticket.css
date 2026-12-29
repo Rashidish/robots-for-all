@@ -1,3 +1,5 @@
+@import './tokens-revamp.css';
+
 /* App pages revamp v1.1, Slice A: the build ticket. Copied from
    docs/design/revamp/code/rfa-revamp.css (raw colours are the same values as tokens). */
 .rfa-scope {

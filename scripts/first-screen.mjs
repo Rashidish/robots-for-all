@@ -23,7 +23,8 @@ export const PAGES = [
   ['/electronics/', 150, 50],
   ['/badges/', 150, 50],
   ['/about/', 150, 50],
-  ['/code/', 330, 330]
+  // The code editor redesign's Slice 2 (CE-R2, #977) took its first open to about 331 KB.
+  ['/code/', 340, 340]
 ];
 
 const TYPES = {

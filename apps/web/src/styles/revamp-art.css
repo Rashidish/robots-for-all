@@ -1,3 +1,5 @@
+@import './tokens-revamp.css';
+
 /* App pages revamp v1.1, Slice A: gold line art and its draw-in. Copied from
    docs/design/revamp/code/rfa-revamp.css; only the stagger and the in-view states are added. */
 .rfa-art {
