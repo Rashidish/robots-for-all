@@ -125,6 +125,9 @@ if (Astro.request.method === 'POST') {
   } else if (action === 'may_name') {
     // Growth engine GE-5: drafts may name this organisation only with its permission.
     result = await supabase.rpc('fr_set_may_name', { p_org: id, p_on: get('on') === 'true' });
+  } else if (action === 'may_post') {
+    // Social posts SOC-2: social posts may name this organisation only with its own permission.
+    result = await supabase.rpc('fr_set_may_post', { p_org: id, p_on: get('on') === 'true' });
   } else if (action === 'invite') {
     // FR-31a: the standard invitation is drafted into the Outbox, for a person to check and send.
     result = await supabase.rpc('fr_invite_newsletter', { p_contact: get('contact') });
@@ -214,15 +217,18 @@ const [
   { data: labels },
   { data: all },
   { data: mailData },
-  { data: mayNameData }
+  { data: mayNameData },
+  { data: mayPostData }
 ] = await Promise.all([
   supabase.rpc('fr_organisation', { p_id: id }),
   supabase.rpc('fr_labels'),
   supabase.rpc('fr_register'),
   supabase.rpc('fr_newsletter', { p_org: id }),
-  supabase.rpc('fr_may_name', { p_org: id })
+  supabase.rpc('fr_may_name', { p_org: id }),
+  supabase.rpc('fr_may_post', { p_org: id })
 ]);
 const mayName = mayNameData === true;
+const mayPost = mayPostData === true;
 const mail = mailData as MailState | null;
 const invite = (c: string) => mail?.contacts.find((x) => x.id === c)?.invite ?? null;
 const inviteItem = (c: string) => mail?.contacts.find((x) => x.id === c)?.invite_item ?? '';
@@ -706,6 +712,20 @@ const link = (u: string | null) => u ?? '';
         <input type="hidden" name="on" value={mayName ? 'false' : 'true'} />
         <button type="submit">
           {mayName ? 'Take the permission away' : 'They gave permission to be named'}
+        </button>
+      </form>
+      <p>
+        {mayPost
+          ? 'They gave permission for social media: social posts may name them.'
+          : 'No permission for social media: a social post that names them fails its checks.'}
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="may_post" />
+        <input type="hidden" name="on" value={mayPost ? 'false' : 'true'} />
+        <button type="submit">
+          {mayPost
+            ? 'Take the social media permission away'
+            : 'They gave permission to be named on social media'}
         </button>
       </form>
 

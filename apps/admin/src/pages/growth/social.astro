@@ -1,0 +1,440 @@
+---
+// Growth → Social (social posts SOC-a; docs/specs/social-posts.md SOC-1 to SOC-8, SOC-14; migration
+// 0571). A week's batch: ideas, each from one source the growth engine holds (no source, no draft),
+// cut once per platform as text drafts by AI (social_ai, through the helper service) or by hand.
+// Every draft shows its source, its "post at" slot and its checks; a failing draft names the
+// failed check and can't be approved. The phone approval queue is SOC-b; nothing is posted here.
+import { SITE_URL } from 'astro:env/server';
+import Admin from '../../layouts/Admin.astro';
+import { githubFromEnv } from '../../lib/github-env';
+import { canManagePeople, canSeeGrowth } from '../../lib/roles';
+import {
+  ACCOUNTS,
+  CHECKS,
+  MEDIA,
+  SOCIAL_REASONS,
+  SOURCE_KINDS,
+  addDays,
+  isMedia,
+  isSourceKind,
+  lessonSource,
+  mondayOf,
+  nuggetSource,
+  parseHashtags,
+  slotLabel,
+  type Account,
+  type Idea,
+  type Platform
+} from '../../lib/social';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeGrowth(roles)) return Astro.redirect('/', 303);
+const isOwner = canManagePeople(roles);
+const asked = mondayOf(Astro.url.searchParams.get('week'));
+
+interface Pick {
+  ref: string;
+  title: string;
+  body?: string;
+  checked?: boolean;
+}
+interface Sources {
+  facts: Pick[];
+  impact: Pick[];
+  briefs: Pick[];
+  events: Pick[];
+  testimonials: Pick[];
+  notes: Pick[];
+}
+interface Settings {
+  switch_on: boolean;
+  week: string;
+  batch_dow: number;
+  batch_time: string;
+  platforms: Platform[];
+  voice: { version: number };
+}
+
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const get = (k: string) => String(form.get(k) ?? '');
+  const action = get('action');
+  let result: { error: { message: string } | null } = { error: null };
+  if (action === 'idea') {
+    const kind = get('kind');
+    const account: Account = get('account') === 'founder' ? 'founder' : 'company';
+    const ref = get(`ref_${kind}`).trim();
+    let given = '';
+    if (!isSourceKind(kind) || !ref) {
+      result = { error: { message: 'No source, no draft: pick a source first.' } };
+    } else if (kind === 'lesson' || kind === 'nugget') {
+      // SOC-1: published lessons and Nuggets only, read from the repository.
+      const gh = githubFromEnv();
+      const found = gh
+        ? kind === 'lesson'
+          ? await lessonSource(gh, ref)
+          : await nuggetSource(gh, ref)
+        : null;
+      if (!found)
+        result = { error: { message: `No published ${kind} called "${ref}" in the repository.` } };
+      else given = found;
+    }
+    if (!result.error) {
+      const r = await supabase.rpc('soc_idea_create', {
+        p_kind: kind,
+        p_ref: ref,
+        p_given: given,
+        p_account: account
+      });
+      result = r;
+      if (!r.error) notice = 'Idea added to the coming week. Draft it with AI or write a post.';
+    }
+  } else if (action === 'ai') {
+    const token = (await supabase.auth.getSession()).data.session?.access_token;
+    let out: { status: string; drafts?: number; failed?: number } = { status: 'unavailable' };
+    try {
+      const res = await fetch(`${SITE_URL}/helper/social`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(token ? { authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ idea: get('idea') })
+      });
+      out = (await res.json()) as typeof out;
+    } catch {
+      // The helper service did not answer.
+    }
+    if (out.status === 'ok')
+      notice = `${out.drafts ?? 0} drafts made.${out.failed ? ` ${out.failed} still fail a check after the AI's one revision: fix them by hand.` : ''}`;
+    else error = `No AI drafts: ${SOCIAL_REASONS[out.status] ?? SOCIAL_REASONS['unavailable']}`;
+  } else if (action === 'write') {
+    const media = get('media');
+    if (!isMedia(media)) result = { error: { message: 'Pick a media type.' } };
+    else
+      result = await supabase.rpc('soc_draft_save', {
+        p_id: null,
+        p_idea: get('idea'),
+        p_platform: get('platform'),
+        p_media: media,
+        p_body: get('body'),
+        p_hashtags: parseHashtags(get('hashtags')),
+        p_ai: false,
+        p_revised: false,
+        p_prompt: null
+      });
+    if (!result.error) notice = 'Saved and checked.';
+  } else if (action === 'edit') {
+    result = await supabase.rpc('soc_draft_save', {
+      p_id: get('draft'),
+      p_idea: null,
+      p_platform: null,
+      p_media: null,
+      p_body: get('body'),
+      p_hashtags: parseHashtags(get('hashtags')),
+      p_ai: false,
+      p_revised: false,
+      p_prompt: null
+    });
+    if (!result.error) notice = 'Saved and checked again.';
+  } else if (action === 'remove_draft') {
+    result = await supabase.rpc('soc_draft_remove', { p_id: get('draft') });
+    if (!result.error) notice = 'Draft removed.';
+  } else if (action === 'remove_idea') {
+    result = await supabase.rpc('soc_idea_remove', { p_id: get('idea') });
+    if (!result.error) notice = 'Idea and its drafts removed.';
+  } else if (action === 'note') {
+    result = await supabase.rpc('soc_note_save', {
+      p_id: get('note') || null,
+      p_body: get('body')
+    });
+    if (!result.error) notice = 'Note saved. Check it before it can be a source.';
+  } else if (action === 'note_check') {
+    result = await supabase.rpc('soc_note_check', { p_id: get('note') });
+    if (!result.error) notice = 'Note checked: it can be a source now.';
+  } else if (action === 'note_remove') {
+    result = await supabase.rpc('soc_note_remove', { p_id: get('note') });
+    if (!result.error) notice = 'Note removed.';
+  }
+  if (result.error) {
+    error = result.error.message;
+    Astro.response.status = 400;
+  }
+}
+
+const [{ data: s, error: sError }, { data: src }, { data: b }] = await Promise.all([
+  supabase.rpc('soc_settings_read'),
+  supabase.rpc('soc_sources'),
+  supabase.rpc('soc_batch', { p_week: asked })
+]);
+const settings = s as Settings | null;
+const sources = (src ?? {
+  facts: [],
+  impact: [],
+  briefs: [],
+  events: [],
+  testimonials: [],
+  notes: []
+}) as Sources;
+const batch = (b ?? { week: settings?.week ?? '', ideas: [] }) as { week: string; ideas: Idea[] };
+const platforms = settings?.platforms ?? [];
+const platform = (k: string) => platforms.find((p) => p.key === k);
+const picks: Record<string, Pick[]> = {
+  fact: sources.facts,
+  impact: sources.impact,
+  brief: sources.briefs,
+  event: sources.events,
+  testimonial: sources.testimonials,
+  note: sources.notes.filter((n) => n.checked)
+};
+const kinds = (Object.keys(SOURCE_KINDS) as (keyof typeof SOURCE_KINDS)[]).filter(
+  (k) => k !== 'note' || isOwner
+);
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+---
+
+<Admin title="Social posts">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || sError) && (
+    <p class="error" role="alert">
+      {error || sError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/growth/">Drafts</a> ·{' '}
+    <a href="/growth/social-settings/">Platforms, rhythm and voice</a> ·{' '}
+    <a href="/growth/story/">The story and the claims list</a>
+  </p>
+  {settings && (
+    <p>
+      AI drafting (social_ai) is <strong>{settings.switch_on ? 'on' : 'off'}</strong>
+      {!settings.switch_on && ': you can still write posts by hand; they are checked the same way'}.
+      The batch for a week is made on {days[settings.batch_dow]} at {settings.batch_time}. Voice
+      profile version {settings.voice.version}. Text drafts only: no pictures or videos are made and
+      nothing is posted from here.
+    </p>
+  )}
+
+  <nav aria-label="Weeks">
+    <p>
+      <a href={`/growth/social/?week=${addDays(batch.week, -7)}`}>Week before</a> ·{' '}
+      <strong>Week of {batch.week}</strong> ·{' '}
+      <a href={`/growth/social/?week=${addDays(batch.week, 7)}`}>Week after</a>
+      {settings && batch.week !== settings.week && (
+        <>
+          {' '}
+          · <a href="/growth/social/">The coming week</a>
+        </>
+      )}
+    </p>
+  </nav>
+
+  <h2>A new idea for the coming week</h2>
+  <p>
+    Every post rests on one fact the growth engine already holds. No source, no draft. Voice notes
+    come later: for now, type a note below and check it.
+  </p>
+  <form method="post">
+    <input type="hidden" name="action" value="idea" />
+    <fieldset>
+      <legend>For</legend>
+      <label>
+        <input type="radio" name="account" value="company" checked />
+        {ACCOUNTS.company}
+      </label>
+      {isOwner && (
+        <label>
+          <input type="radio" name="account" value="founder" />
+          {ACCOUNTS.founder}
+        </label>
+      )}
+    </fieldset>
+    <label>
+      Source
+      <select name="kind" required>
+        {kinds.map((k) => (
+          <option value={k}>{SOURCE_KINDS[k]}</option>
+        ))}
+      </select>
+    </label>
+    {kinds.map((k) =>
+      k === 'lesson' || k === 'nugget' ? (
+        <label>
+          {SOURCE_KINDS[k]}: its id (only a published one)
+          <input name={`ref_${k}`} pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" />
+        </label>
+      ) : (
+        <label>
+          {SOURCE_KINDS[k]}
+          <select name={`ref_${k}`}>
+            <option value="">{(picks[k] ?? []).length ? 'Pick one' : 'None yet'}</option>
+            {(picks[k] ?? []).map((p) => (
+              <option value={p.ref}>{p.title}</option>
+            ))}
+          </select>
+        </label>
+      )
+    )}
+    <button type="submit">Add the idea</button>
+  </form>
+
+  <h2>The batch for the week of {batch.week}</h2>
+  {batch.ideas.length === 0 && <p>No ideas for this week yet.</p>}
+  {batch.ideas.map((idea) => (
+    <section aria-labelledby={`idea-${idea.id}`} class="card">
+      <h3 id={`idea-${idea.id}`}>
+        {idea.source_title} <small>({ACCOUNTS[idea.account]})</small>
+      </h3>
+      <details>
+        <summary>The source, as the drafter saw it</summary>
+        <p style="white-space: pre-line">{idea.source_text}</p>
+      </details>
+      {idea.missing.length > 0 && (
+        <form method="post" class="inline">
+          <input type="hidden" name="action" value="ai" />
+          <input type="hidden" name="idea" value={idea.id} />
+          <button type="submit" disabled={!settings?.switch_on}>
+            Draft with AI for {idea.missing.map((k) => platform(k)?.label ?? k).join(', ')}
+          </button>
+        </form>
+      )}
+      <form method="post" class="inline">
+        <input type="hidden" name="action" value="remove_idea" />
+        <input type="hidden" name="idea" value={idea.id} />
+        <button type="submit">Remove the idea</button>
+      </form>
+
+      {idea.drafts.map((d) => (
+        <article aria-labelledby={`draft-${d.id}`}>
+          <h4 id={`draft-${d.id}`}>
+            {d.label}: {MEDIA[d.media]}
+          </h4>
+          <p>
+            Post at: {slotLabel(d.post_at)}
+            {d.by_hand && ' (posted by hand from the approved draft)'} ·{' '}
+            {d.ai ? (d.revised ? 'AI draft, revised once' : 'AI draft') : 'Written by a person'} ·
+            voice v{d.voice_version} · Source: {idea.source_title}
+          </p>
+          {d.status === 'failed' ? (
+            <div class="error" role="alert">
+              <p>
+                <strong>Failed checks: it can't be approved until fixed.</strong>
+              </p>
+              <ul>
+                {d.checks.map((c) => (
+                  <li>
+                    {CHECKS[c.check] ?? c.check}: {c.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : d.status === 'approved' ? (
+            <p class="notice">Approved.</p>
+          ) : (
+            <p class="notice">
+              Every check passed. It waits for the owner's approval (the approval queue comes next).
+            </p>
+          )}
+          <form method="post">
+            <input type="hidden" name="action" value="edit" />
+            <input type="hidden" name="draft" value={d.id} />
+            <label>
+              Text
+              <textarea name="body" rows="8" required maxlength="12000">{d.body}</textarea>
+            </label>
+            <label>
+              Hashtags (at most {platform(d.platform)?.max_hashtags ?? 3})
+              <input name="hashtags" value={d.hashtags.join(' ')} />
+            </label>
+            <button type="submit">Save and check again</button>
+          </form>
+          <form method="post" class="inline">
+            <input type="hidden" name="action" value="remove_draft" />
+            <input type="hidden" name="draft" value={d.id} />
+            <button type="submit">Remove this draft</button>
+          </form>
+        </article>
+      ))}
+
+      {idea.missing.length > 0 && (
+        <details>
+          <summary>Write a post by hand</summary>
+          <form method="post">
+            <input type="hidden" name="action" value="write" />
+            <input type="hidden" name="idea" value={idea.id} />
+            <label>
+              Platform
+              <select name="platform" required>
+                {idea.missing.map((k) => (
+                  <option value={k}>{platform(k)?.label ?? k}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Media
+              <select name="media" required>
+                {(Object.keys(MEDIA) as (keyof typeof MEDIA)[]).map((m) => (
+                  <option value={m}>{MEDIA[m]}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Text
+              <textarea name="body" rows="6" required maxlength="5000"></textarea>
+            </label>
+            <label>
+              Hashtags
+              <input name="hashtags" />
+            </label>
+            <button type="submit">Save and check</button>
+          </form>
+        </details>
+      )}
+    </section>
+  ))}
+
+  {isOwner && (
+    <>
+      <h2>My notes</h2>
+      <p>
+        After a school visit, an event or an idea: type what happened. Take out other people's,
+        schools' and children's names unless they are already public, then check the note. Only a
+        checked note can be a source, and only its text goes to the drafter.
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="note" />
+        <label>
+          A new note
+          <textarea name="body" rows="4" required minlength="10" maxlength="4000"></textarea>
+        </label>
+        <button type="submit">Save the note</button>
+      </form>
+      <ul>
+        {sources.notes.map((n) => (
+          <li>
+            <p style="white-space: pre-line">{n.body}</p>
+            <p>{n.checked ? 'Checked: it can be a source.' : 'Not checked yet.'}</p>
+            {!n.checked && (
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="note_check" />
+                <input type="hidden" name="note" value={n.ref} />
+                <button type="submit">I checked it: no names that aren't public</button>
+              </form>
+            )}
+            <form method="post" class="inline">
+              <input type="hidden" name="action" value="note_remove" />
+              <input type="hidden" name="note" value={n.ref} />
+              <button type="submit">Remove</button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</Admin>

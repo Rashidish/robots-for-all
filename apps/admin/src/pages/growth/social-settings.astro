@@ -1,0 +1,278 @@
+---
+// Growth → Social → Platforms, rhythm and voice (social posts SOC-4 to SOC-7, SOC-15, SOC-16;
+// migration 0571). Each platform's media, rhythm (posts a week, days, times), length, hashtags
+// and link rule; quiet days; the weekly batch's day and time; the founder's block list (owner
+// only, never shown to anyone else or sent to the AI); and the brand voice profile, versioned.
+// Everyone who drafts social posts reads it; only the owner changes it.
+import Admin from '../../layouts/Admin.astro';
+import { canManagePeople, canSeeGrowth } from '../../lib/roles';
+import {
+  ACCOUNTS,
+  DAYS,
+  MEDIA,
+  parseList,
+  parseTimes,
+  type Media,
+  type Platform
+} from '../../lib/social';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeGrowth(roles)) return Astro.redirect('/', 303);
+const isOwner = canManagePeople(roles);
+
+interface Settings {
+  switch_on: boolean;
+  batch_dow: number;
+  batch_time: string;
+  founder_block_names: string[] | null;
+  founder_block_topics: string[] | null;
+  platforms: Platform[];
+  quiet_days: { day: string; reason: string }[];
+  voice: {
+    version: number;
+    tone: string;
+    examples: string[];
+    ban: string[];
+    rules: string[];
+    created_at: string;
+  };
+  voice_versions: number;
+}
+
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const get = (k: string) => String(form.get(k) ?? '');
+  const action = get('action');
+  let result: { error: { message: string } | null } = { error: null };
+  if (action === 'platform') {
+    result = await supabase.rpc('soc_platform_save', {
+      p_key: get('key'),
+      p: {
+        on: form.get('on') === 'on',
+        media: form.getAll('media').map(String),
+        per_week_min: Number(get('per_week_min')),
+        per_week_max: Number(get('per_week_max')),
+        days: form.getAll('days').map(Number),
+        times: parseTimes(get('times')),
+        max_chars: Number(get('max_chars')),
+        max_hashtags: Number(get('max_hashtags')),
+        needs_link: form.get('needs_link') === 'on'
+      }
+    });
+  } else if (action === 'quiet') {
+    result = await supabase.rpc('soc_quiet_set', { p_day: get('day'), p_reason: get('reason') });
+  } else if (action === 'quiet_remove') {
+    result = await supabase.rpc('soc_quiet_set', { p_day: get('day'), p_reason: null });
+  } else if (action === 'settings') {
+    result = await supabase.rpc('soc_settings_save', {
+      p_dow: Number(get('dow')),
+      p_time: get('time'),
+      p_names: parseList(get('names')),
+      p_topics: parseList(get('topics'))
+    });
+  } else if (action === 'voice') {
+    result = await supabase.rpc('soc_voice_save', {
+      p_tone: get('tone'),
+      p_examples: get('examples')
+        .split(/\r?\n-{3,}\r?\n/)
+        .map((x) => x.trim())
+        .filter(Boolean),
+      p_ban: parseList(get('ban')),
+      p_rules: parseList(get('rules'))
+    });
+  }
+  if (result.error) {
+    error = result.error.message;
+    Astro.response.status = 400;
+  } else if (action) notice = 'Saved.';
+}
+
+const { data, error: readError } = await supabase.rpc('soc_settings_read');
+const s = data as Settings | null;
+---
+
+<Admin title="Social: platforms, rhythm and voice">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/growth/social/">Social posts</a> · <a href="/growth/">Drafts</a>
+  </p>
+  {!isOwner && <p>Only the owner changes these settings.</p>}
+  {s && (
+    <>
+      <h2>Platforms</h2>
+      <p>
+        One idea is cut once for each platform that is on. Hashtags are at most 3 on any platform.
+        Pictures, carousels and videos end on robotsforall.org.za.
+      </p>
+      {s.platforms.map((p) => (
+        <form method="post" class="card" aria-labelledby={`p-${p.key}`}>
+          <h3 id={`p-${p.key}`}>
+            {p.label} <small>({ACCOUNTS[p.account]})</small>
+          </h3>
+          <input type="hidden" name="action" value="platform" />
+          <input type="hidden" name="key" value={p.key} />
+          <fieldset disabled={!isOwner}>
+            <label>
+              <input type="checkbox" name="on" checked={p.on} /> On
+            </label>
+            <fieldset>
+              <legend>Media</legend>
+              {(Object.keys(MEDIA) as Media[]).map((m) => (
+                <label>
+                  <input type="checkbox" name="media" value={m} checked={p.media.includes(m)} />{' '}
+                  {MEDIA[m]}
+                </label>
+              ))}
+            </fieldset>
+            <label>
+              Posts a week, from
+              <input type="number" name="per_week_min" min="0" max="14" value={p.per_week_min} />
+            </label>
+            <label>
+              to
+              <input type="number" name="per_week_max" min="0" max="14" value={p.per_week_max} />
+            </label>
+            <fieldset>
+              <legend>Days</legend>
+              {DAYS.map((d, n) => (
+                <label>
+                  <input type="checkbox" name="days" value={n} checked={p.days.includes(n)} /> {d}
+                </label>
+              ))}
+            </fieldset>
+            <label>
+              Times (HH:MM, comma between)
+              <input name="times" value={p.times.join(', ')} />
+            </label>
+            <label>
+              Longest post (characters)
+              <input type="number" name="max_chars" min="100" max="5000" value={p.max_chars} />
+            </label>
+            <label>
+              Hashtags at most
+              <input type="number" name="max_hashtags" min="0" max="3" value={p.max_hashtags} />
+            </label>
+            <label>
+              <input type="checkbox" name="needs_link" checked={p.needs_link} /> Every post ends on
+              the link
+            </label>
+            {p.by_hand && <p>Posted by hand from the approved draft (no posting API).</p>}
+            {isOwner && <button type="submit">Save {p.label}</button>}
+          </fieldset>
+        </form>
+      ))}
+
+      <h2>Quiet days</h2>
+      <p>Exam weeks and public holidays: no post is placed on them.</p>
+      <ul>
+        {s.quiet_days.map((q) => (
+          <li>
+            {q.day}: {q.reason}{' '}
+            {isOwner && (
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="quiet_remove" />
+                <input type="hidden" name="day" value={q.day} />
+                <button type="submit">Remove</button>
+              </form>
+            )}
+          </li>
+        ))}
+      </ul>
+      {isOwner && (
+        <form method="post">
+          <input type="hidden" name="action" value="quiet" />
+          <label>
+            Day
+            <input type="date" name="day" required />
+          </label>
+          <label>
+            Why
+            <input name="reason" required minlength="2" maxlength="120" />
+          </label>
+          <button type="submit">Add a quiet day</button>
+        </form>
+      )}
+
+      <h2>The weekly batch and the founder's two hats</h2>
+      {isOwner ? (
+        <form method="post">
+          <input type="hidden" name="action" value="settings" />
+          <label>
+            The batch for the coming week is made on
+            <select name="dow">
+              {DAYS.map((d, n) => (
+                <option value={n} selected={n === s.batch_dow}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            at
+            <input type="time" name="time" value={s.batch_time} required />
+          </label>
+          <label>
+            Names a founder post may never use (your employer and its brands), one a line. Only you
+            see this list; it never goes to the AI.
+            <textarea name="names" rows="3">{(s.founder_block_names ?? []).join('\n')}</textarea>
+          </label>
+          <label>
+            Work topics a founder post stays off, one a line
+            <textarea name="topics" rows="5">{(s.founder_block_topics ?? []).join('\n')}</textarea>
+          </label>
+          <button type="submit">Save</button>
+        </form>
+      ) : (
+        <p>
+          The batch for the coming week is made on {DAYS[s.batch_dow]} at {s.batch_time}. Founder
+          posts are the owner's only.
+        </p>
+      )}
+
+      <h2>Brand voice profile (version {s.voice.version})</h2>
+      <p>
+        Drafts record the version they were checked against. Saving makes a new version; the ones
+        before are kept ({s.voice_versions} so far).
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="voice" />
+        <fieldset disabled={!isOwner}>
+          <label>
+            Tone
+            <textarea
+              name="tone"
+              rows="3"
+              required
+              minlength="10"
+              maxlength="2000"
+            >{s.voice.tone}</textarea>
+          </label>
+          <label>
+            Rules, one a line
+            <textarea name="rules" rows="5">{s.voice.rules.join('\n')}</textarea>
+          </label>
+          <label>
+            Ban list (words and phrases a post may never use), one a line
+            <textarea name="ban" rows="8">{s.voice.ban.join('\n')}</textarea>
+          </label>
+          <label>
+            Example posts in your voice, with a line of --- between them
+            <textarea name="examples" rows="8">{s.voice.examples.join('\n---\n')}</textarea>
+          </label>
+          {isOwner && <button type="submit">Save a new version</button>}
+        </fieldset>
+      </form>
+    </>
+  )}
+</Admin>
