@@ -60,7 +60,7 @@ const Heading = !heading ? 'p' : level === 2 ? 'h2' : 'h3';
       </Heading>
       {subtitle && <p class="ticket-sub">{subtitle}</p>}
     </div>
-    {art && <LineArt name={art} width={88} draw={draw} class="ticket-art" />}
+    {art && <LineArt name={art} width={60} draw={draw} inView={!draw} class="ticket-art" />}
   </div>
   <div class="ticket-tear" aria-hidden="true"></div>
   <div class="ticket-body">
@@ -72,6 +72,10 @@ const Heading = !heading ? 'p' : level === 2 ? 'h2' : 'h3';
     )}
   </div>
 </article>
+
+<script>
+  import '../lessons/ticket-draw-start';
+</script>
 
 <style>
   /* A white card on the light petrol-grey page, no outline (owner's mock-up, 2026-12-29). */
@@ -86,7 +90,8 @@ const Heading = !heading ? 'p' : level === 2 ? 'h2' : 'h3';
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-4);
+    /* About half the first height (owner review 2, 2026-12-29): smaller words, less padding. */
+    padding: var(--space-2) var(--space-4);
     background: linear-gradient(135deg, var(--color-ticket), var(--color-ticket-2));
     color: var(--color-on-glass);
   }
@@ -97,9 +102,9 @@ const Heading = !heading ? 'p' : level === 2 ? 'h2' : 'h3';
   }
 
   .ticket-label {
-    margin: 0 0 var(--space-1);
+    margin: 0;
     color: var(--color-on-ticket-label);
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -110,7 +115,7 @@ const Heading = !heading ? 'p' : level === 2 ? 'h2' : 'h3';
     color: var(--color-on-glass);
     font-size: 1.5rem;
     font-weight: 300;
-    line-height: 1.2;
+    line-height: 1.15;
     overflow-wrap: anywhere;
   }
 
@@ -124,8 +129,8 @@ const Heading = !heading ? 'p' : level === 2 ? 'h2' : 'h3';
   }
 
   .ticket-sub {
-    margin: var(--space-1) 0 0;
-    font-size: var(--text-sm);
+    margin: 0;
+    font-size: 0.8125rem;
   }
 
   .ticket-tear {

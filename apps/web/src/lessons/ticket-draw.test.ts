@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { IN_VIEW, markSeen, seenKey, seenThisSession, ticketDraw } from './ticket-draw';
+
+// Owner review 2: the ticket art draws in as each ticket scrolls into view, once per session.
+function memoryStore() {
+  const data = new Map<string, string>();
+  return {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => void data.set(k, v)
+  };
+}
+
+function fakeArt() {
+  const attrs = new Map([['data-draw', 'done']]);
+  return {
+    getAttribute: (k: string) => attrs.get(k) ?? null,
+    setAttribute: (k: string, v: string) => void attrs.set(k, v)
+  } as unknown as Element;
+}
+
+type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
+function fakeObserver() {
+  const made: { callback: Callback; options?: IntersectionObserverInit; watched: Set<Element> }[] =
+    [];
+  class Observer {
+    record: (typeof made)[number];
+    constructor(callback: Callback, options?: IntersectionObserverInit) {
+      this.record = { callback, options, watched: new Set() };
+      made.push(this.record);
+    }
+    observe(el: Element) {
+      this.record.watched.add(el);
+    }
+    unobserve(el: Element) {
+      this.record.watched.delete(el);
+    }
+  }
+  return { made, Observer: Observer as unknown as typeof IntersectionObserver };
+}
+
+describe('the ticket draw-in', () => {
+  it('hides the lines, then plays each ticket as it comes into view', () => {
+    const store = memoryStore();
+    const [a, b] = [fakeArt(), fakeArt()];
+    const { made, Observer } = fakeObserver();
+    ticketDraw([a, b], '/lessons/', store, Observer);
+    expect(a.getAttribute('data-draw')).toBe('wait');
+    expect(b.getAttribute('data-draw')).toBe('wait');
+    expect(made[0]?.options?.threshold).toBe(IN_VIEW);
+    made[0]?.callback([
+      { target: a, isIntersecting: true },
+      { target: b, isIntersecting: false }
+    ]);
+    expect(a.getAttribute('data-draw')).toBe('play');
+    expect(b.getAttribute('data-draw')).toBe('wait');
+    expect(made[0]?.watched.has(a)).toBe(false);
+    expect(seenThisSession(store, '/lessons/')).toBe(true);
+    expect(seenThisSession(store, '/lessons/p1-crank-01/')).toBe(false);
+  });
+
+  it('leaves the finished picture once seen, without IntersectionObserver or storage', () => {
+    const store = memoryStore();
+    markSeen(store, '/lessons/');
+    const art = fakeArt();
+    ticketDraw([art], '/lessons/', store, fakeObserver().Observer);
+    ticketDraw([art], '/x/', memoryStore(), undefined);
+    ticketDraw([art], '/y/', null, fakeObserver().Observer);
+    expect(art.getAttribute('data-draw')).toBe('done');
+    const throwing = {
+      getItem: () => {
+        throw new Error('no');
+      },
+      setItem: () => undefined
+    };
+    expect(seenThisSession(throwing, '/')).toBe(true);
+    expect(seenKey('/a/')).toBe('rfa-ticket-art:/a/');
+  });
+});

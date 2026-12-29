@@ -22,21 +22,32 @@ function gear(cx: number, cy: number, r: number, teeth: number, turn = 0): strin
 }
 
 const ART: Record<LineArtName, string[]> = {
-  // Mpho: the open-back cardboard rhino, horn up, the micro:bit standing in its back.
+  // Mpho drawn whole as the open-back cardboard kit rhino, facing right (shapes from the Junior
+  // door art, docs/design/junior-door-art.md §3, lines only): the ground, four short legs, the
+  // box body with the micro:bit standing in its open back and the "this way up" arrows, the
+  // collar, the boxy head, the big horn on the snout and the small one behind, the round ear,
+  // the eye and the smile.
   mpho: [
-    'M24 52C24 40 34 33 48 33H52M70 33C80 33 88 37 93 44L101 46L108 37L106 50C105 56 100 59 94 59H30C26 59 24 56 24 52Z',
-    'M52 33V19H70V33',
-    'M57 25.5h.01M65 25.5h.01M58 29.5h6',
-    'M34 59V68M44 59V68M80 59V68M90 59V68',
-    'M90 41L92 34L96 42M97.5 50h.01M24 46L17 42'
+    'M28 77h72',
+    'M30 64v6.5a6.5 6.5 0 0 0 13 0V64M43 64h4v6a5 5 0 0 1-4 4.6M56 64v6.5a6.5 6.5 0 0 0 13 0V64',
+    'M67 41H25v19a4 4 0 0 0 4 4H67M33 60v-7m-2.5 2.5L33 53l2.5 2.5M39 60v-7m-2.5 2.5L39 53l2.5 2.5',
+    'M33 41v-8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8M37.5 35.5h.01M42.5 35.5h.01M40 38.5h.01',
+    'M67 34h6v33h-6zM70 42h.01M70 50h.01M70 58h.01',
+    'M73 37H91c8 0 13 5 13 12v5c0 7-4 11-11 11H73',
+    'M88 37c1-10 3-19 9-27 3 7 5 17 5 27M79 37c1-5 2.5-9 5.5-12 2 3 3.5 7 3.5 12',
+    'M74 37c-1.5-4.5 0-8 3.5-8s5 3.5 3.5 8',
+    `${ring(86, 49, 2)}M90 58q5 3 10 0`
   ],
-  // The starter car: the cardboard base, the micro:bit on top and two wheels.
+  // The starter car base (the owner's mock-up): a flat oval base on two small wheels, with the
+  // micro:bit on a tower on top.
   car: [
-    'M18 52H102V40C102 36 99 34 95 34H25C21 34 18 36 18 40Z',
-    'M46 34V22H74V34M54 27h.01M66 27h.01',
-    `${ring(38, 60, 10)}M38 60h.01`,
-    `${ring(82, 60, 10)}M82 60h.01`,
-    'M8 72H112'
+    'M14 50c0-6 8-9 46-9s46 3 46 9-8 9-46 9-46-3-46-9z',
+    'M20 50c6 3 20 4 40 4s34-1 40-4',
+    'M55 41V31h10v10M48 17h24v14H48z',
+    'M54 22h.01M60 22h.01M66 22h.01M57 26h.01M63 26h.01',
+    ring(51, 64, 5),
+    ring(69, 64, 5),
+    'M10 72H110'
   ],
   // Two gears in mesh.
   gears: [gear(44, 42, 16, 10), 'M44 42h.01', gear(81, 42, 12, 8, Math.PI / 8), 'M81 42h.01'],

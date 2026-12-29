@@ -6,6 +6,9 @@
 // they mean, so screen readers skip them.
 // With `draw`, the lines draw themselves in once (on Home, a topic's hero card, Junior and empty
 // states only), never under reduce motion; lite mode shows them finished too.
+// With `inView` (the build tickets, owner review 2), the lines draw in and the picture settles
+// when it scrolls into view, once per session (lessons/ticket-draw.ts sets `data-draw`); the
+// markup says `done`, so without JavaScript, under reduce motion and in lite mode it is finished.
 // This file is on the brand checks' allow-list for pictures drawn in SVG (scripts/brand-ci.test.ts).
 import { lineArt, type LineArtName } from '../line-art';
 
@@ -13,11 +16,13 @@ interface Props {
   name: LineArtName;
   /** Draw the lines in once (APR-6). */
   draw?: boolean;
+  /** Draw the lines in when scrolled into view, once per session (the build tickets). */
+  inView?: boolean;
   /** Width in px; the height follows (3 : 2). */
   width?: number;
   class?: string;
 }
-const { name, draw = false, width = 120, class: extra } = Astro.props;
+const { name, draw = false, inView = false, width = 120, class: extra } = Astro.props;
 const paths = lineArt(name);
 ---
 
@@ -27,6 +32,7 @@ const paths = lineArt(name);
   height={(width * 2) / 3}
   class:list={['line-art', { draw }, extra]}
   data-art={name}
+  data-draw={inView ? 'done' : undefined}
   aria-hidden="true"
   focusable="false"
 >
@@ -60,6 +66,42 @@ const paths = lineArt(name);
 
     html:not([data-lite]) .line-art.draw path:nth-child(n + 4) {
       animation-delay: 0.6s;
+    }
+  }
+
+  /* The tickets' draw-in: hidden until in view, then the lines draw and the picture settles. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-lite]) .line-art[data-draw='wait'] path,
+    html:not([data-lite]) .line-art[data-draw='play'] path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    html:not([data-lite]) .line-art[data-draw='play'] path {
+      animation: line-art-draw 0.9s ease-out forwards;
+    }
+
+    html:not([data-lite]) .line-art[data-draw='play'] path:nth-child(n + 3) {
+      animation-delay: 0.25s;
+    }
+
+    html:not([data-lite]) .line-art[data-draw='play'] path:nth-child(n + 6) {
+      animation-delay: 0.5s;
+    }
+
+    html:not([data-lite]) .line-art[data-draw='play'] {
+      transform-origin: 50% 90%;
+      animation: line-art-settle 0.5s ease-out 1.3s;
+    }
+  }
+
+  @keyframes line-art-settle {
+    40% {
+      transform: translateY(-3px) scale(1.04);
+    }
+
+    to {
+      transform: none;
     }
   }
 
