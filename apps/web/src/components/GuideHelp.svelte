@@ -11,6 +11,7 @@
   // the tool dimmed) with Back, Next and Skip. The highlighted control stays usable, so a task can
   // finish when the learner has done it. Nothing is sent anywhere; the device remembers only that
   // the tour was seen or skipped. Each step can be read aloud (GD-6, GuideSpeak).
+  import type { Action } from 'svelte/action';
   import { onMount, tick, untrack } from 'svelte';
   import GuideSpeak from './GuideSpeak.svelte';
   import { countGuide, type GuideEvent } from '../guides/counts';
@@ -51,10 +52,15 @@
      */
     find?: HTMLElement | undefined;
     /**
-     * The ring and the bubble go on the page itself rather than beside the Help button, for a
-     * Help button inside a sheet that may close while the guide runs (CE-9).
+     * Called with a step's control before it is ringed, so a tool can open the sheet it sits in
+     * (CE-9). The code editor passes it, so its code loads only with `/code/`.
      */
-    toBody?: boolean;
+    reveal?: ((el: HTMLElement) => Promise<void>) | undefined;
+    /**
+     * An action on the scrim, ring and bubble: the code editor's puts them on the page itself, for
+     * a Help button inside a sheet that may close while the guide runs (CE-9).
+     */
+    layer?: Action<HTMLElement>;
     /** What the tool just reported (e.g. a wire was made), for tasks that end when done. */
     signal?: { kind: string; n: number } | null;
     /** A panel's Show me (GD-5): start this task's walkthrough. */
@@ -75,7 +81,8 @@
     tourOnTouch = false,
     scope,
     find = undefined,
-    toBody = false,
+    reveal = undefined,
+    layer = () => {},
     signal = null,
     ask = null,
     print = null,
@@ -109,12 +116,6 @@
   }
 
   /** Counts the guide at the step on screen: no person, no day, only the month (GD-12). */
-  /** Puts the scrim, ring and bubble on the page itself (`toBody`), and takes them away after. */
-  function onBody(node: HTMLElement, on: boolean) {
-    if (on) document.body.append(node);
-    return { destroy: () => (on ? node.remove() : undefined) };
-  }
-
   function count(event: GuideEvent) {
     if (!counts || !fileGuide || !guide || !run) return;
     const at = fileGuide.places[Math.min(run.at, fileGuide.places.length - 1)] ?? 0;
@@ -171,19 +172,10 @@
     return within.querySelector<HTMLElement>(`[data-guide="${step.control}"]`);
   }
 
-  /** The event a step sends its control first, so a tool can open the sheet it sits in (CE-9). */
-  const REVEAL_EVENT = 'rfa-guide-reveal';
-
   async function show() {
     await tick();
     const shown = target();
-    if (
-      shown &&
-      !shown.dispatchEvent(new CustomEvent(REVEAL_EVENT, { bubbles: true, cancelable: true }))
-    ) {
-      // The tool opened a sheet: wait for it to finish sliding before ringing the control.
-      await new Promise((resolve) => setTimeout(resolve, 320));
-    }
+    if (shown && reveal) await reveal(shown);
     const el = target();
     if (el && el.getClientRects().length) {
       // A control too tall to share the screen with the bubble (a whole board): it starts just
@@ -369,7 +361,7 @@
 </div>
 
 {#if guide && run}
-  <div class="layer" use:onBody={toBody}>
+  <div use:layer>
     <div class="scrim" class:whole={!ring} aria-hidden="true"></div>
     {#if ring}
       <div

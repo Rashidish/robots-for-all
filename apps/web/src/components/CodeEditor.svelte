@@ -260,7 +260,18 @@
   /** Where the simulator's sound test, moves, sensors and motor readout go in More (CE-9). */
   let extrasHost: HTMLDivElement | undefined = $state();
   let extrasHost2: HTMLDivElement | undefined = $state();
-  // A guide's step can point at a control in a sheet (CE-9): see reveal().
+  // A guide's step can point at a control in a sheet (CE-9): see reveal(). These two are handed to
+  // GuideHelp so their code loads only with the editor, not with every tool's Help (CE-R1).
+  /** Sends a step's control the reveal event; when a sheet opened, waits for it to finish sliding. */
+  async function revealForGuide(el: HTMLElement) {
+    if (!el.dispatchEvent(new CustomEvent('rfa-guide-reveal', { bubbles: true, cancelable: true })))
+      await new Promise((resolve) => setTimeout(resolve, 320));
+  }
+  /** Puts a guide's scrim, ring and bubble on the page itself, and takes them away after. */
+  function guideOnBody(node: HTMLElement) {
+    document.body.append(node);
+    return { destroy: () => node.remove() };
+  }
   $effect(() => {
     const root = editorRoot;
     if (!root) return;
@@ -2548,7 +2559,8 @@
                 tour={false}
                 counts={codeHelp.counts}
                 scope={editorRoot}
-                toBody
+                reveal={revealForGuide}
+                layer={guideOnBody}
                 voice={codeHelp.voice}
               />
             {/if}
@@ -2562,7 +2574,8 @@
                 counts={simHelp.counts}
                 scope={simArea}
                 find={editorRoot}
-                toBody
+                reveal={revealForGuide}
+                layer={guideOnBody}
                 voice={simHelp.voice}
               />
             {/if}

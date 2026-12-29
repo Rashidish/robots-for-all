@@ -97,12 +97,7 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     {!bare && junior && <JuniorFrame say={junior.say} grown={junior.grown ?? []} />}
     {chrome && <SiteHeader signIn={signIn} stage={stage} />}
     {chrome && <Banner />}
-    <main
-      id="main"
-      tabindex="-1"
-      class:list={[{ wide: wide || stage || tool, tool }]}
-      data-space={space}
-    >
+    <main id="main" tabindex="-1" class:list={[{ wide: wide || stage || tool }]} data-space={space}>
       <slot />
     </main>
     {chrome && <SiteFooter />}
@@ -262,10 +257,5 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
   main.wide {
     max-width: none;
     padding: 0;
-  }
-
-  /* A full-screen tool (CE-1): the tool fills the screen, nothing scrolls behind it. */
-  main.tool {
-    min-block-size: 100dvh;
   }
 </style>

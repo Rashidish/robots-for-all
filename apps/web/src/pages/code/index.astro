@@ -44,6 +44,11 @@ import VideoGuide from '../../components/VideoGuide.astro';
 </BaseLayout>
 
 <style>
+  /* A full-screen tool (CE-1): the tool fills the screen, nothing scrolls behind it. Here rather
+     than in BaseLayout, which every page loads (CE-R1). */
+  :global(body[data-tool] main) {
+    min-block-size: 100dvh;
+  }
   /* The editor fills the screen (CE-1). Its room is kept before it loads, so nothing jumps. */
   #code-editor {
     block-size: 100dvh;
