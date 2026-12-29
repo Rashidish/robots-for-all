@@ -1,6 +1,6 @@
 # Spec: All pages revamp (APR)
 
-> **Version:** 1.0 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-29 10:19: "High priority, finish today")
+> **Version:** 1.1 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-29 10:19: "High priority, finish today")
 > Written by the RaF Marketing chat; queued by the planning chat (project doc `claude/app-pages-revamp_v1.0.md`). Mock-up (design canvas, private to the owner): https://claude.ai/artifact/EWQcsuCUtunAFkQB6Zhg3g (boards: Home visitor and signed in; Main (Lessons), Ticket, TicketScrolled; Machines and "Detail: a Machines topic"; Compete and Menu; Junior home, My page, the teacher console, the event pass, the picture PIN sign-in). The code editor is `docs/specs/code-editor-redesign.md`.
 > **Owner instructions (2026-12-29):** Slices A to C on the drafts site **by this evening** (the main platform film may be re-shot tonight for a Wednesday meeting); then D and E. Post the preview link after each slice. **Keep only built features.** Report each page's first-screen data size before and after.
 > Works with the landing page redesign (`docs/specs/landing-redesign.md`, built on drafts, waiting on reviews): see §4. The CI is `docs/brand.md`, with the changes in §2, recorded there in Slice A.
@@ -35,8 +35,8 @@ The goal is one shared frame and one set of parts, applied to every page: luxury
 1. **Video hero, 238 px, full width.** The seven "One robot" loops play one after another, muted, looping, no controls. A gold caption chip names the step ("1 · Cut it from cardboard" … "7 · Take it to an event"). A small pause/play button in a corner. Reduce motion and lite mode: the poster, no autoplay. The header floats over the video: slim 56 px glass with the logo and **Sign in**.
 2. **Flat petrol hero block:** *Build a robot from cardboard. Code it on your phone.*, then **Start free** (gold) and **See the lessons**.
 3. **Four explainers on deep petrol, 2×2, divided by hairlines** (white at 18%, a cross, not boxes): Low-cost phones · Works offline · Very little data · Built for CAPS. No text cut off.
-4. **The tools and badges sections,** as in the landing spec.
-5. **"Who are you?"** Five cards, same style (icon circle, label, title, link): Learner, Parent, Teacher, **Organiser** ("Run an event or club", flag icon, /events/ or the events page that exists), **Foundation** ("Fund learners and see the impact", the I am a foundation page).
+4. **The tools and badges sections,** as in the landing spec; the four tool cards **two across on a phone** (icon, title, one short line), with the **Junior picture door right under them** (owner, 2026-12-29).
+5. **"Who are you?"** Five cards, same style (icon circle, label, title, link; **two across on a phone**, icon above the words, the whole card a tap target, the odd fifth card the full width, no longer sentence; owner, 2026-12-29): Learner, Parent, Teacher, **Organiser** ("Run an event or club", flag icon, /events/ or the events page that exists), **Foundation** ("Fund learners and see the impact", the I am a foundation page).
 6. **"Learn your way" staircase, animated once on scroll into view:** the five level bars rise one after another (Explorer → Entrepreneur); names fade in; a gold line draws along the tops; **gold line-art Mpho hops up the steps**; a gold star pops at Entrepreneur. About 6 s, plays once, pure CSS. Reduce motion: the finished staircase with Mpho at the top.
 7. **The dark close and footer,** as today.
 
@@ -109,3 +109,4 @@ The Junior guide character (Mpho for now); new block colours for the editor (CE-
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-29 | From RaF Marketing's spec: shared frame, twelve page families, the relationship to LP, order of work for today |
+| 1.1 | 2026-12-29 | Owner: on the visitor Home the tool cards and the Who are you? cards sit two across on a phone, and the Junior door moves under the tools (§3.1) |

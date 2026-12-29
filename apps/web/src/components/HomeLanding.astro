@@ -105,7 +105,6 @@ const doors: {
   icon: IconName;
   who: string;
   title: string;
-  text: string;
   button: string;
   href: string;
 }[] = [
@@ -114,7 +113,6 @@ const doors: {
     icon: 'simulate',
     who: m.landing_door_learner_who(),
     title: m.landing_door_learner_title(),
-    text: m.landing_door_learner_text(),
     button: m.landing_door_learner_button(),
     href: '/lessons/'
   },
@@ -123,7 +121,6 @@ const doors: {
     icon: 'home',
     who: m.landing_door_parent_who(),
     title: m.landing_door_parent_title(),
-    text: m.landing_door_parent_text(),
     button: m.landing_door_parent_button(),
     href: '/help-at-home/'
   },
@@ -132,7 +129,6 @@ const doors: {
     icon: 'teacher',
     who: m.landing_door_teacher_who(),
     title: m.landing_door_teacher_title(),
-    text: m.landing_door_teacher_text(),
     button: m.landing_door_teacher_button(),
     href: teacherHref
   },
@@ -143,7 +139,6 @@ const doors: {
           icon: 'organiser' as const,
           who: m.home_door_organiser_who(),
           title: m.home_door_organiser_title(),
-          text: m.home_door_organiser_text(),
           button: m.home_door_organiser_button(),
           href: '/competitions/'
         }
@@ -154,7 +149,6 @@ const doors: {
     icon: 'foundation',
     who: m.home_door_foundation_who(),
     title: m.home_door_foundation_title(),
-    text: m.home_door_foundation_text(),
     button: m.home_door_foundation_button(),
     href: '/for-foundations/'
   }
@@ -229,12 +223,6 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
         </ul>
       </section>
 
-      {/* The picture door to Junior (JT-13), for a child who can't read: right after the
-          explainers, as in the owner's mock-up (2026-12-29). */}
-      <div class="wrap door-wrap">
-        <JuniorDoor />
-      </div>
-
       <section class="wrap block" aria-labelledby="tools-title">
         <p class="kicker">{m.landing_tools_kicker()}</p>
         <h2 id="tools-title">{m.landing_tools_title()}</h2>
@@ -255,6 +243,12 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
           </a>
         </p>
       </section>
+
+      {/* The picture door to Junior (JT-13), for a child who can't read: under the tools
+          (owner, 2026-12-29). */}
+      <div class="wrap door-wrap">
+        <JuniorDoor />
+      </div>
 
       <section class="wrap block" aria-labelledby="badges-title">
         <h2 id="badges-title">
@@ -361,9 +355,10 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
     padding-top: var(--space-5);
   }
 
-  /* Real tools: cards. */
+  /* Real tools: cards, two across on a phone (owner, 2026-12-29). */
   .tools {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
   }
 
@@ -373,7 +368,7 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
     gap: var(--space-2);
     height: 100%;
     min-height: var(--tap);
-    padding: var(--space-5);
+    padding: var(--space-4) var(--space-3);
     border-radius: var(--radius-ticket);
     background: var(--color-ticket);
     color: var(--color-on-glass);
@@ -385,7 +380,12 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
   }
 
   .tools b {
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
+  }
+
+  .tools span {
+    font-size: var(--text-sm);
+    line-height: 1.4;
   }
 
   .tools a:hover b {
@@ -507,7 +507,8 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
     font-size: var(--text-sm);
   }
 
-  /* The doors (docs/design/revamp B1): one under another, the reference's 24 × 16 px padding. */
+  /* The doors (docs/design/revamp B1), the reference's 24 × 16 px padding; two across on a phone
+     (owner, 2026-12-29), each card's icon above its words, an odd last one the full width. */
   .doors-block {
     max-width: 70rem;
     margin-inline: auto;
@@ -516,7 +517,20 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
 
   .doors {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .doors li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .doors :global(.rfa-door) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    height: 100%;
+    padding: 12px;
   }
 
   .close {
@@ -534,13 +548,6 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
 
   .close p {
     margin: 0 0 var(--space-5);
-  }
-
-  @media (min-width: 40rem) {
-    .tools,
-    .doors {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   @media (min-width: 60rem) {
