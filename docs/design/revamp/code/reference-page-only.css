@@ -1,0 +1,8 @@
+/* Rules for the reference page only: do not ship. */
+
+body{margin:0;background:#F6F7F8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:390px;margin:0 auto;padding:20px 0 40px}
+.intro{padding:0 16px 18px;color:#1E2A2C;font:14px/1.45 system-ui}
+.intro h1{font:800 22px system-ui;margin:0 0 6px}
+.rfa-nav{position:static}
+#home .rfa-topbar{position:absolute;left:0;right:0;top:0;margin:0}
