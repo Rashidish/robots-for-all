@@ -1,6 +1,6 @@
 # Spec: Social posts by platform (GE-SOC)
 
-> Version 0.1 · 2026-12-29 · RaF Marketing chat, for the planning chat (RFA Brainstorming); Claude Code builds. Queued by the planning chat (owner, 2026-12-29 23:52).
+> Version 0.2 · 2026-12-30 · RaF Marketing chat, for the planning chat (RFA Brainstorming); Claude Code builds. Queued by the planning chat (owner, 2026-12-29 23:52).
 > Extends the growth engine (`docs/specs/growth-engine.md`, GE-1 to GE-14). Depends on: the facts library (FR-24), the helper service (ADR-0018, prompt `drafter-v1`), impact reporting (minimum group 10), the brand rules (`docs/brand.md`), the revamp kit (`docs/design/revamp`), the Outbox pattern (OB-a), CLAUDE.md §7 and §8.
 > © 2026 Rashid Ishmail. Robots For All.
 
@@ -84,7 +84,7 @@ People build trust and warmth. The platform is about people, so our social posts
 | SOC-21 | **Scheduled posting through one scheduler.** Approved posts are handed to a scheduling service (Buffer is the first candidate) through its API, with the post, media, platform and time. The platforms' own posting APIs need app reviews and business accounts; the scheduler already has them. Tokens are secrets, never shown; one place holds them. If the scheduler is down, posts wait and the owner is told; nothing posts late without a new confirmation. |
 | SOC-22 | **WhatsApp Channel by hand:** there is no posting API for Channels as far as we know (to confirm, §6). The approved draft shows *Copy and open WhatsApp* at its time, and the owner ticks it as posted. |
 | SOC-23 | **What we measure:** posts sent per platform and format; the "How did you hear about us?" choice (GE-9) with the platforms added; anonymous counts of visits from each platform's link (no tracking pixels, no per-person tracking, no URL tags beyond one plain platform word if the planning chat agrees). Likes and followers shown but never used to rank formats; sign-ups and pilot interest are. |
-| SOC-24 | **Replies and messages:** auto-posting brings comments and DMs. A named person answers within one working day; AI may suggest a reply, a person sends it. No conversations with children; a child's message gets the standard safe reply and is not continued. |
+| SOC-24 | **Replies and messages:** auto-posting brings comments and DMs. **Who answers is a setting** (owner, 2026-12-30): **Me** (the owner writes every reply) or **AI with my approval** (AI drafts each reply from the post's facts, the voice profile and the claims check; the owner approves, fixes or rejects it, as SOC-17; an approved reply is then sent by the scheduler or the platform's API). The AI choice sits behind its own switch, `social_replies_ai` (off; owner only); with it off, the setting falls back to **Me**. **Notifications** of new comments and messages: in the app and/or by email, each on or off, with one switch to pause all reply notifications. Replies are answered within one working day. **No conversations with children:** a message that looks like it is from a child never gets an AI draft; it gets the standard safe reply only (approved once by the owner as a fixed text) and is not continued. Every reply drafted, approved, fixed, rejected or sent is in the audit log. |
 
 ## 4. Threat notes
 
@@ -116,7 +116,7 @@ People build trust and warmth. The platform is about people, so our social posts
 4. **WhatsApp Channel:** confirm there is no posting API.
 5. **Transcription:** which service, and is the founder's voice note allowed to leave the country.
 6. **Lawyer review:** generated people in marketing, AI labels and the Consumer Protection Act on advertising claims (`docs/legal/lawyer-review.md` §3.25).
-7. **Who answers replies** (SOC-24) from day one.
+7. **Who answers replies** (SOC-24): **answered** (owner, 2026-12-30): a setting, *Me* or *AI with my approval* (behind `social_replies_ai`), with notifications in the app and/or by email, each switchable. Whether the scheduler can read and send comment and message replies is part of question 1.
 
 The planning chat answers or researches these before SOC-d and SOC-e start (owner, 2026-12-29).
 
@@ -134,4 +134,5 @@ Start with LinkedIn (company and founder) and short video; add the other platfor
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-30 | SOC-24 replies: a setting, *Me* or *AI with my approval* (`social_replies_ai`, off), notifications in the app and/or by email with switches; no AI drafts for children's messages (owner); §6 question 7 answered |
 | 0.1 | 2026-12-29 | First version from the owner's brainstorm in RaF Marketing: AI posts per platform from the growth engine, people shown only to show facts, fix-and-approve, automatic posting after approval |
