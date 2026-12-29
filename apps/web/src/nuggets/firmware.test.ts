@@ -373,6 +373,40 @@ describe.skipIf(!built)('the pathfinding level can be solved on the firmware (NG
   });
 });
 
+// The maze explored with the whiskers (Advanced, NG-14, NG-g2c): no map is given. The reference
+// keeps a hand on the right-hand wall, trying right, then straight, then left, then back at every
+// square, and reaches the finish on its world and every map. Only trying straight ahead and
+// turning right when a wall is felt goes round in circles and runs out of time.
+const FEEL_THE_WAY =
+  'from microbit import *\nimport rfa_robot\n\ndef bumped():\n    return rfa_robot.whisker("left") or rfa_robot.whisker("right")\n\ndef drive(speed, ms):\n    rfa_robot.motor("left", speed)\n    rfa_robot.motor("right", speed)\n    sleep(ms)\n    rfa_robot.stop()\n\ndef try_forward():\n    # One square ahead, feeling for a wall with the whiskers.\n    # True if Mpho got there; False if a wall was in the way: then he squares up\n    # against it (both whiskers touching) and backs up to the middle of his square.\n    start = running_time()\n    rfa_robot.motor("left", 100)\n    rfa_robot.motor("right", 100)\n    while running_time() - start < 1000:\n        if bumped():\n            square_up()\n            drive(-100, 125)\n            return False\n        sleep(10)\n    rfa_robot.stop()\n    return True\n\ndef square_up():\n    # Turn the side that isn\'t touching yet until both whiskers touch the wall.\n    start = running_time()\n    while running_time() - start < 600:\n        left = rfa_robot.whisker("left")\n        right = rfa_robot.whisker("right")\n        if left and right:\n            break\n        rfa_robot.motor("left", 0 if left else 30)\n        rfa_robot.motor("right", 0 if right else 30)\n        sleep(10)\n    rfa_robot.stop()\n\ndef turn_right():\n    rfa_robot.motor("left", 70)\n    rfa_robot.motor("right", -70)\n    sleep(560)\n    rfa_robot.stop()\n\ndef turn_left():\n    rfa_robot.motor("left", -70)\n    rfa_robot.motor("right", 70)\n    sleep(560)\n    rfa_robot.stop()\n\nwhile True:\n    turn_right()\n    while not try_forward():\n        turn_left()\n';
+
+describe.skipIf(!built)(
+  'the maze felt with the whiskers can be solved on the firmware (NG-14)',
+  () => {
+    const n = nuggetSchema.parse(json('content/nuggets/feel-the-way/nugget.json'));
+    const start = fromFile(
+      readFileSync(join(root, 'content/nuggets/feel-the-way/start.rfa.json'), 'utf8')
+    );
+    const naive = FEEL_THE_WAY.replace(
+      /while True:[\s\S]*$/,
+      'while True:\n    if not try_forward():\n        turn_right()\n'
+    );
+    it.each([n.world, ...n.maps])(
+      '%s: following the wall reaches the finish; the start and a naive turn do not',
+      async (world) => {
+        expect(await reachesWith(world, FEEL_THE_WAY)).toBe(true);
+        expect(await reachesWith(world, start.python ?? '')).toBe(false);
+        expect(await reachesWith(world, naive)).toBe(false);
+      },
+      300_000
+    );
+
+    it('fits the short star', () => {
+      expect(pythonLines(FEEL_THE_WAY)).toBeLessThanOrEqual(n.short);
+    });
+  }
+);
+
 // The sorting levels (Advanced, NG-14): each post's number is given in the program, its POSTS
 // line filled with the numbers of the row on screen before each run (given-posts.ts). The
 // reference sorts the post places by number and drives only the gap from one post to the next,

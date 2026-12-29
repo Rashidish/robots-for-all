@@ -1,0 +1,18 @@
+{
+  "id": "maze-in-the-dark",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "build_tested_by": null,
+  "challenge": "world_maze_in_the_dark_challenge",
+  "maze": {
+    "kind": "walls",
+    "size": 4,
+    "seed": 31
+  },
+  "bump": "whiskers",
+  "timeLimitMs": 120000,
+  "goal": {
+    "reach": "finish"
+  }
+}
