@@ -1,14 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  doorEntrance,
+  characterEntrance,
   IN_VIEW,
   markSeen,
   PLAY_MS,
-  SEEN_KEY,
-  seenThisSession
-} from './door-entrance';
+  seenKey,
+  seenThisSession,
+  startEntrances
+} from './entrance';
 
-// JR-ART: the Junior door's entrance plays once per session, only when 40% in view.
+// CHAR-ENT (JR-ART's pattern): an entrance plays once per session for each place, only when 40%
+// in view.
+const SEEN_KEY = seenKey('jdoor');
+const doorEntrance = (
+  door: HTMLElement,
+  store: Parameters<typeof characterEntrance>[2],
+  observer: Parameters<typeof characterEntrance>[3]
+) => characterEntrance(door, 'jdoor', store, observer);
 function memoryStore() {
   const data = new Map<string, string>();
   return {
@@ -48,7 +56,7 @@ function fakeObserver() {
   return { made, Observer: Observer as unknown as typeof IntersectionObserver };
 }
 
-describe('the Junior door entrance (JR-ART)', () => {
+describe('the character entrance (CHAR-ENT)', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
@@ -72,7 +80,7 @@ describe('the Junior door entrance (JR-ART)', () => {
 
   it('shows the finished picture on a later load in the same session', () => {
     const store = memoryStore();
-    markSeen(store);
+    markSeen(store, 'jdoor');
     const { classes, door } = fakeDoor();
     const { made, Observer } = fakeObserver();
     doorEntrance(door, store, Observer);
@@ -99,7 +107,49 @@ describe('the Junior door entrance (JR-ART)', () => {
         throw new Error('denied');
       }
     };
-    expect(seenThisSession(broken)).toBe(true);
-    expect(() => markSeen(broken)).not.toThrow();
+    expect(seenThisSession(broken, 'jdoor')).toBe(true);
+    expect(() => markSeen(broken, 'jdoor')).not.toThrow();
+  });
+
+  it('keeps each place apart: the door having played leaves the chapter map to play', () => {
+    const store = memoryStore();
+    markSeen(store, 'jdoor');
+    expect(seenKey('jdoor')).toBe('rfa-jdoor-seen');
+    expect(seenThisSession(store, 'jdoor')).toBe(true);
+    expect(seenThisSession(store, 'chapter')).toBe(false);
+  });
+
+  it('starts every picture on the page by its place', () => {
+    const store = memoryStore();
+    markSeen(store, 'jdoor');
+    const seen: string[] = [];
+    const el = (place: string) => {
+      const classes = new Set(['char-ent', 'seen']);
+      return {
+        dataset: { charEnt: place },
+        classList: {
+          add: (c: string) => void classes.add(c),
+          remove: (c: string) => {
+            classes.delete(c);
+            seen.push(`${place}:${c}`);
+          }
+        }
+      } as unknown as HTMLElement;
+    };
+    const root = { querySelectorAll: () => [el('jdoor'), el('chapter')] } as unknown as ParentNode;
+    const real = globalThis.sessionStorage;
+    Object.defineProperty(globalThis, 'sessionStorage', { value: store, configurable: true });
+    Object.defineProperty(globalThis, 'window', { value: globalThis, configurable: true });
+    const { Observer } = fakeObserver();
+    const saved = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = Observer;
+    try {
+      startEntrances(root);
+    } finally {
+      globalThis.IntersectionObserver = saved;
+      Object.defineProperty(globalThis, 'sessionStorage', { value: real, configurable: true });
+    }
+    // Only the chapter map, not yet seen this session, gets ready to play.
+    expect(seen).toEqual(['chapter:seen']);
   });
 });

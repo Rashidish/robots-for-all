@@ -2,6 +2,7 @@
   // The block editor (M3 spec FR-1–FR-12), laid out like MakeCode for micro:bit (spec §5).
   // Blocks are stored as Blockly workspace JSON for editing, and turned into our program JSON
   // for Python, the .hex file and (step 4) the virtual micro:bit.
+  import { BONA, entrance } from '../character/bona';
   import {
     complete,
     type Edit,
@@ -3121,6 +3122,10 @@
   <!-- Bona's tip (CE-7): above the controls, or above the robot world panel when it is open. -->
   {#if bona}
     <div class={['bona', panelOpen && 'over-panel']} role="status" data-testid="bona-toast">
+      <span class="char-ent seen bona-ent" aria-hidden="true" use:entrance={'bona-tip'}>
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own art file -->
+        {@html BONA}
+      </span>
       <p><strong>{t('code_nugget_bona')}:</strong> {bona}</p>
       <button
         type="button"
@@ -3277,6 +3282,19 @@
 </dialog>
 
 <style>
+  /* Bona beside the words (CHAR-ENT, character/bona.ts). */
+  .bona-ent {
+    flex: none;
+    display: inline-block;
+    inline-size: 34px;
+  }
+  .bona-ent :global(svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
   /* The editor as a full-screen tool (code editor redesign CE-R1), in brand colours: a petrol
      toolbar, the grey dotted workspace, the gold Run, white drawer bar. The blocks keep their
      MakeCode-style category colours (owner decision 2026-11-22, orange replaced 2026-12-07). */
@@ -3473,8 +3491,8 @@
     max-inline-size: 38rem;
     margin-inline: auto;
     display: flex;
-    align-items: flex-start;
-    gap: 0.25rem;
+    align-items: center;
+    gap: 0.5rem;
     padding: 0.5rem 0.25rem 0.5rem 0.875rem;
     border-radius: 12px;
     background: var(--color-gold-tint);

@@ -1,8 +1,10 @@
 ---
 // The Junior tab's home (junior-tab spec JT-1, JT-4, JT-12): six big picture tiles for Grades
 // R–2. Tap a tile to hear its name, tap again (or hold) to open it. The words are a small caption
-// for grown-ups; children go by the pictures. Hidden with the Junior module's switch.
+// for grown-ups; children go by the pictures. Hidden with the Junior module's switch. Mpho and
+// Bona say hello with the shared entrance (CHAR-ENT).
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CharacterEntrance from '../../components/CharacterEntrance.astro';
 import Icon from '../../components/Icon.astro';
 import { localHref, m, pageLang } from '../../i18n';
 import { juniorCounts } from '../../junior/counts';
@@ -39,7 +41,10 @@ const pageVoiceData = {
   <h1>{m.junior_home_title()}</h1>
   {on ? (
     <>
-      <p class="muted">{m.junior_home_intro()}</p>
+      <div class="junior-hello">
+        <CharacterEntrance place="junior-home" class="junior-mpho" />
+        <p class="muted">{m.junior_home_intro()}</p>
+      </div>
       <nav
         aria-label={m.junior_home_title()}
         data-junior-home
@@ -73,6 +78,25 @@ const pageVoiceData = {
 </BaseLayout>
 
 <style>
+  /* Mpho and Bona beside the intro (CHAR-ENT), drawn by CharacterEntrance. */
+  .junior-hello {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .junior-hello :global(.junior-mpho) {
+    flex: none;
+    width: 5.5rem;
+  }
+
+  .junior-hello :global(.junior-mpho svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
   .junior-tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

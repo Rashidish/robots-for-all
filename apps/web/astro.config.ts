@@ -157,6 +157,13 @@ export default defineConfig({
                   /[\\/]src[\\/]nuggets[\\/](progress|sync|account)\.ts$/.test(id)
               },
               {
+                // The Mpho and Bona entrance (CHAR-ENT): shared by content pages and the code
+                // editor's tips, so its own small chunk rather than inside editor-vendor.
+                name: 'character',
+                priority: 14,
+                test: (id: string) => /[\\/]src[\\/]character[\\/]/.test(id)
+              },
+              {
                 name: 'controllers',
                 priority: 14,
                 test: (id: string) => /[\\/]src[\\/]lab[\\/](controllers|profiles)\.ts$/.test(id)

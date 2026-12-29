@@ -2,9 +2,10 @@
 // One chapter of the Mpho and Bona coding adventure (docs/specs/nuggets.md NG-10, NG-11, NG-20,
 // NG-21): its levels as a path in order, each with the stars this phone has (NG-3), the next level
 // marked once the page knows the stars, and the Build it stop at the end. Nothing is locked: every
-// level and the Build it lesson open whatever the stars (NG-5). Placeholder art until Mpho and
-// Bona come from RaF Marketing (NG-20): a numbered stop for each level, no pictures with words.
+// level and the Build it lesson open whatever the stars (NG-5). Mpho and Bona greet the chapter
+// with the shared entrance (CHAR-ENT); each level is a numbered stop, no pictures with words.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CharacterEntrance from '../../../components/CharacterEntrance.astro';
 import '../../../styles/components.css';
 import { localHref, m } from '../../../i18n';
 import { nuggetsShown } from '../../../site';
@@ -41,7 +42,10 @@ const levels = chapter.nuggets.flatMap((id) => {
   <h1>{title}</h1>
   <p class="muted">{bandName(chapter.band)}</p>
   {chapter.status !== 'published' && <p class="draft">{m.nuggets_chapter_draft()}</p>}
-  <p>{chapterWord(chapter.id, 'setting')}</p>
+  <div class="chapter-head">
+    <CharacterEntrance place="chapter" class="chapter-mpho" />
+    <p>{chapterWord(chapter.id, 'setting')}</p>
+  </div>
   <p class="muted">{m.nuggets_chapter_any_order()}</p>
   <ol class="path" data-testid="chapter-path" data-path>
     {levels.map((n, i) => (
@@ -98,6 +102,25 @@ const levels = chapter.nuggets.flatMap((id) => {
 </script>
 
 <style>
+  /* Mpho and Bona beside the chapter's setting (CHAR-ENT), drawn by CharacterEntrance. */
+  .chapter-head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .chapter-head :global(.chapter-mpho) {
+    flex: none;
+    width: 5.5rem;
+  }
+
+  .chapter-head :global(.chapter-mpho svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
   .path {
     display: grid;
     gap: var(--space-3);

@@ -1,0 +1,39 @@
+---
+// One entrance for every Mpho and Bona appearance (CHAR-ENT, docs/design/junior-door-art.md §2):
+// the picture drawn inline (so the entrance costs no request), its lines drawing in, colour
+// filling, Bona hopping on and then the one small action in the slot (`.char-ent-action`), once
+// per session for each place and only in view (character/entrance.ts). `.seen` is in the markup,
+// so without JavaScript, and under reduce motion, the finished picture shows. With `href` it is
+// the link itself (the Junior door); otherwise a picture beside words, hidden from screen readers.
+// The art keeps its own colours in its SVG file, like public/junior/mpho.svg (the menu chip).
+import type { HTMLAttributes } from 'astro/types';
+import mphoBona from '../junior/mpho-door.svg?raw';
+import '../styles/character-entrance.css';
+
+const ART = { 'mpho-bona': mphoBona } as const;
+
+interface Props extends HTMLAttributes<'a'> {
+  /** Which entrance this is, remembered for the session on its own (e.g. 'jdoor', 'chapter'). */
+  place: string;
+  art?: keyof typeof ART;
+}
+
+const { place, art = 'mpho-bona', class: className, href, ...rest } = Astro.props;
+const classes = ['char-ent', 'seen', className].filter(Boolean).join(' ');
+---
+
+{href ? (
+  <a class={classes} href={href} data-char-ent={place} {...rest}>
+    <Fragment set:html={ART[art]} />
+    <slot />
+  </a>
+) : (
+  <span class={classes} data-char-ent={place} aria-hidden="true">
+    <Fragment set:html={ART[art]} />
+    <slot />
+  </span>
+)}
+
+<script>
+  import '../character/start';
+</script>
