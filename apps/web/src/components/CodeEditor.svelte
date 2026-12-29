@@ -23,7 +23,7 @@
     type CheckEvent,
     type LessonCheck
   } from '../code/lesson-checks';
-  import { countForLearner } from '../nuggets/account';
+  import { countForLearner, timeForLearner } from '../nuggets/account';
   import { goalsOf } from '../nuggets/sync';
   import {
     addRun as addNuggetRun,
@@ -226,6 +226,8 @@
       clockTime = Date.now() - clockStart;
       clockStart = null;
       clockBest = recordTime(storage() ?? null, nugget.id, clockTime);
+      // A signed-in learner's best this week goes to the class board too (NG-e3b1).
+      void timeForLearner(nugget.id, clockTime);
     }
   }
   /** Blocks in the program, or lines of typed Python (the short goal, NG-3). */

@@ -7,6 +7,7 @@
   import { browserStore, currentLearner, liveSessions } from '../learner/sessions';
   import {
     type BoardChoice,
+    boardChoices,
     type MyBoard,
     readMyBoards,
     readWallName,
@@ -17,8 +18,11 @@
 
   interface Props {
     labels: Record<string, string>;
+    /** This week's Nugget, worked out on the phone (NG-16); null when there is none. */
+    weekly?: string | null;
   }
-  let { labels }: Props = $props();
+  let { labels, weekly = null }: Props = $props();
+  const choices = boardChoices(weekly);
   const t = (key: string) => labels[key] ?? key;
 
   type Stage = 'loading' | 'signin' | 'offline' | 'ready' | 'off' | 'error';
@@ -58,7 +62,9 @@
   }
 
   const boardOf = (classId: string) => (choice: BoardChoice) =>
-    rpc('nuggets_class_board_by', { p_class: classId, p_way: choice.way, p_view: choice.time });
+    choice.way === 'fastest'
+      ? rpc('nuggets_class_fastest', { p_class: classId, p_nugget: weekly })
+      : rpc('nuggets_class_board_by', { p_class: classId, p_way: choice.way, p_view: choice.time });
 
   onMount(async () => {
     const id = currentLearner(window.sessionStorage, Date.now());
@@ -127,7 +133,7 @@
         <section class="card" aria-labelledby={`board-${board.class_id}`}>
           <h2 id={`board-${board.class_id}`}>{board.class_name}</h2>
           {#key name}
-            <NuggetBoardChooser id={board.class_id} load={boardOf(board.class_id)} {t} />
+            <NuggetBoardChooser id={board.class_id} load={boardOf(board.class_id)} {t} {choices} />
           {/key}
         </section>
       {/each}

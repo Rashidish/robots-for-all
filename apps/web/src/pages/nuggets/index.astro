@@ -13,7 +13,8 @@ import {
   getMachineNuggets,
   getNuggets,
   getQuizNuggets,
-  nuggetWord
+  nuggetWord,
+  weeklyNuggetIds
 } from '../../nuggets/load';
 import { bandName, usesTicks } from '../../nuggets/words';
 import { BANDS } from '../../nuggets/schema';
@@ -54,8 +55,10 @@ const nuggets = (
 ).sort((a, b) => nuggetWord(a.id, 'title').localeCompare(nuggetWord(b.id, 'title')));
 const chapters = open ? getChapters() : [];
 // The weekly Nugget (NG-16): one for everyone, picked on the phone from this list (any but the
-// teachers' own), so it turns over every Monday without a new build.
-const weekly = nuggets.filter((n) => n.band !== 'teachers');
+// teachers' own), so it turns over every Monday without a new build. /nuggets/wall/ uses the same
+// list (weeklyNuggetIds) for its Fastest this week board.
+const weeklyIds = new Set(open ? weeklyNuggetIds() : []);
+const weekly = nuggets.filter((n) => weeklyIds.has(n.id));
 const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band === band) })).filter(
   (b) => b.list.length > 0
 );

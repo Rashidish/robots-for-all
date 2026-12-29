@@ -395,3 +395,14 @@ export function getQuizNuggets(): QuizNugget[] {
 export function quizWord(key: string): string {
   return (m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? key;
 }
+
+/**
+ * The Nuggets this week's Nugget is picked from on the phone (NG-16): every Nugget in the build,
+ * any but the teachers' own. /nuggets/ shows the pick; /nuggets/wall/ asks for its Fastest this
+ * week board (NG-e3b1), so both pages use this one list.
+ */
+export function weeklyNuggetIds(): string[] {
+  return [...getNuggets(), ...getLabNuggets(), ...getMachineNuggets(), ...getQuizNuggets()]
+    .filter((n) => n.band !== 'teachers')
+    .map((n) => n.id);
+}

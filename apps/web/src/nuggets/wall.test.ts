@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import {
   BOARD_CHOICES,
   boardChoice,
+  boardChoices,
+  FASTEST_CHOICE,
   boardProblem,
   randomWallName,
   readBoard,
@@ -165,5 +167,43 @@ describe('ways and time views (NG-32, NG-33)', () => {
     expect(boardProblem(new Error('the wall of fame is switched off here'))).toBe('off');
     expect(boardProblem(new Error('no term dates are set for this class'))).toBe('no-term');
     expect(boardProblem(new Error('500'))).toBe('error');
+  });
+});
+
+describe('Fastest this week (NG-e3b1)', () => {
+  it("is offered only where the page knows this week's Nugget", () => {
+    expect(boardChoices(null)).toEqual(BOARD_CHOICES);
+    const withWeekly = boardChoices('drive-to-the-gate');
+    expect(withWeekly.at(-1)).toEqual(FASTEST_CHOICE);
+    expect(boardChoice('fastest-week', withWeekly)).toEqual(FASTEST_CHOICE);
+    expect(boardChoice('fastest-week')).toEqual(BOARD_CHOICES[0]);
+  });
+
+  it('reads the times of nuggets_class_fastest as the score', () => {
+    const rows = Array.from({ length: 10 }, (_, i) => ({
+      place: i + 1,
+      adjective: 'swift',
+      animal: 'kudu',
+      number: i + 1,
+      ms: 10000 + i * 500,
+      me: false,
+      taking_part: 10
+    }));
+    const view = readBoard(rows);
+    expect(view.top.map((e) => e.score)).toEqual(rows.map((r) => r.ms));
+  });
+
+  it('has its words in content/i18n', () => {
+    const en = JSON.parse(
+      readFileSync(new URL('../../../../content/i18n/en.json', import.meta.url), 'utf8')
+    ) as Record<string, string>;
+    for (const key of [
+      'nuggets_wall_way_fastest_week',
+      'nuggets_wall_board_fastest',
+      'nuggets_wall_board_mine_fastest',
+      'nuggets_wall_board_seconds',
+      'nuggets_wall_board_minutes'
+    ])
+      expect(en[key], key).toBeTruthy();
   });
 });

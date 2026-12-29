@@ -2,7 +2,8 @@
   // A class or club board with its ways and time views (nuggets NG-32, NG-33; NG-e3a): most
   // stars for all time, this week or this term, shortest solutions and most improved this term,
   // one at a time from a list. `load` asks the database (nuggets_class_board_by, migration 0565)
-  // with the caller's own session; the board keeps every rule of NG-35 to NG-38.
+  // with the caller's own session; the board keeps every rule of NG-35 to NG-38. Where the page
+  // knows this week's Nugget, `choices` adds Fastest this week (NG-e3b1).
   import { onMount } from 'svelte';
   import {
     BOARD_CHOICES,
@@ -18,10 +19,11 @@
     id: string;
     load: (choice: BoardChoice) => Promise<unknown>;
     t: (key: string) => string;
+    choices?: readonly BoardChoice[];
   }
-  let { id, load, t }: Props = $props();
+  let { id, load, t, choices = BOARD_CHOICES }: Props = $props();
 
-  let choice = $state<BoardChoice>(boardChoice(null));
+  let choice = $state<BoardChoice>(boardChoice(null, choices));
   let view = $state<BoardView | null>(null);
   let problem = $state<'' | 'off' | 'no-term' | 'error'>('');
   let busy = $state(false);
@@ -40,7 +42,7 @@
     }
   }
 
-  onMount(() => void show(boardChoice(null)));
+  onMount(() => void show(boardChoice(null, choices)));
 </script>
 
 <div class="chooser" data-testid="nugget-board-chooser" aria-busy={busy}>
@@ -49,9 +51,9 @@
     id={`board-way-${id}`}
     data-testid="nugget-board-way"
     value={choice.id}
-    onchange={(e) => show(boardChoice((e.currentTarget as HTMLSelectElement).value))}
+    onchange={(e) => show(boardChoice((e.currentTarget as HTMLSelectElement).value, choices))}
   >
-    {#each BOARD_CHOICES as option (option.id)}
+    {#each choices as option (option.id)}
       <option value={option.id}>{t(`nuggets_wall_way_${option.id.replace('-', '_')}`)}</option>
     {/each}
   </select>

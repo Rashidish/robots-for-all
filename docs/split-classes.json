@@ -481,7 +481,8 @@
       "0565": "public",
       "0566": "public",
       "0567": "private",
-      "0568": "private"
+      "0568": "private",
+      "0569": "public"
     }
   }
 }
