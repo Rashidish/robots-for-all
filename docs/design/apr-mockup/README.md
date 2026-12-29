@@ -25,3 +25,11 @@ Phone photos of the owner's mock-up (design canvas, private to the owner) and of
 - **Machines list** (`mockup-machines-list.jpg`): header label MACHINES, title "How every part works", a search button; a two-column grid of cards, petrol top half with gold line art, white bottom with the title and a one-line description.
 - **Machines topic** (`mockup-machines-topic.jpg`): slim header with back, title and the save-for-offline button; the hero card; Read to me with "Voice made with AI"; How it works; Cheap stand-in beside Real part; the TRY IT ON SCREEN ticket `PREDICT → SPIN` with the question.
 - **Junior home** (`mockup-junior-home.jpg`): Grown-ups button top right; Mpho line art with a speech bubble and a gold speaker button; six picture tiles (Code, Stories, Build, Parts, Stay safe, My badges) with petrol icon tiles; the big round gold Home button. (Use the new whole-rhino Mpho from `docs/design/junior-door-art.md`.)
+
+## Owner review 2 (2026-12-29 13:59): the lesson tickets (`current-lessons-slice-c.jpg`)
+
+Owner's words: "The Rhino and car didn't match the mockup; in addition the Rhino and car should have been animated; the green banner they sit on is too broad: it needs to be reduced by 50%."
+
+1. **Line art must match the mock-up.** The rhino is **Mpho, drawn whole as the open-back cardboard kit rhino** (box body with the micro:bit in the open back, short legs, boxy head, big horn on the snout and a small one behind, round ear), in gold line art: take its shapes from `docs/design/junior-door-art.md` §3 (or the line-art Mpho on `mockup-home-signed-in.jpg` and `mockup-junior-home.jpg`), not today's slug-like outline. The car is the **starter car base** as on `mockup-home-signed-in.jpg` (flat oval base with wheels and the micro:bit tower on top), not a generic car with a cabin.
+2. **The ticket art animates:** the line art draws itself in (lines draw, then settle) when the ticket scrolls into view, once per session, with the finished picture under reduce motion and lite mode (owner extends draw-in to the lesson tickets).
+3. **The petrol header block on each ticket is about half today's height.** Smaller title (about 24 px light, not today's ~40 px), smaller label and subtitle, less padding, the art scaled to fit; the tear line, details and gold button stay as they are.
