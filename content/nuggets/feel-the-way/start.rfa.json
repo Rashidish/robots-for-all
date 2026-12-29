@@ -1,0 +1,19 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Feel the way",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": []
+      },
+      {
+        "type": "forever",
+        "body": []
+      }
+    ]
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\n# Mpho has no map of this maze. He can only feel the walls with his whiskers.\n\ndef bumped():\n    # True while either whisker touches a wall.\n    return rfa_robot.whisker(\"left\") or rfa_robot.whisker(\"right\")\n\ndef drive(speed, ms):\n    rfa_robot.motor(\"left\", speed)\n    rfa_robot.motor(\"right\", speed)\n    sleep(ms)\n    rfa_robot.stop()\n\ndef try_forward():\n    # One square ahead, feeling for a wall with the whiskers.\n    # True if Mpho got there; False if a wall was in the way: then he squares up\n    # against it (both whiskers touching) and backs up to the middle of his square.\n    start = running_time()\n    rfa_robot.motor(\"left\", 100)\n    rfa_robot.motor(\"right\", 100)\n    while running_time() - start < 1000:\n        if bumped():\n            square_up()\n            drive(-100, 125)\n            return False\n        sleep(10)\n    rfa_robot.stop()\n    return True\n\ndef square_up():\n    # Turn the side that isn't touching yet until both whiskers touch the wall.\n    start = running_time()\n    while running_time() - start < 600:\n        left = rfa_robot.whisker(\"left\")\n        right = rfa_robot.whisker(\"right\")\n        if left and right:\n            break\n        rfa_robot.motor(\"left\", 0 if left else 30)\n        rfa_robot.motor(\"right\", 0 if right else 30)\n        sleep(10)\n    rfa_robot.stop()\n\ndef turn_right():\n    # A quarter turn on the spot.\n    rfa_robot.motor(\"left\", 70)\n    rfa_robot.motor(\"right\", -70)\n    sleep(560)\n    rfa_robot.stop()\n\ndef turn_left():\n    rfa_robot.motor(\"left\", -70)\n    rfa_robot.motor(\"right\", 70)\n    sleep(560)\n    rfa_robot.stop()\n\n# Your turn: explore the maze square by square until Mpho reaches the finish.\n"
+}
