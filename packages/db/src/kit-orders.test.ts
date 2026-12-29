@@ -215,6 +215,30 @@ describe('orders (migration 0129)', () => {
     await order(OTHER, [{ kit: 'rhino-kit', qty: 1 }]);
   });
 
+  it('makes no new order while checkout is off, keeping quotes and orders already placed (MOD-g4br)', async () => {
+    const [a] = await order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }], 'eft');
+    const [b] = await order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }], 'eft');
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('kit_store.checkout', 'platform', false, 'Paused while the partner restocks')`
+    );
+    await expect(order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }])).rejects.toThrow(
+      /ordering kits is paused/
+    );
+    const [q] = await t.as<{ ref: string }>(
+      TEACHER,
+      `select public.create_quote('[{"kit":"rhino-kit","qty":1}]') as ref`
+    );
+    expect(q?.ref).toBeTruthy();
+    await expect(order(TEACHER, null, 'eft', { quote: q?.ref ?? '' })).rejects.toThrow(/paused/);
+    // Orders already placed are kept and can still be cancelled.
+    expect((await view(TEACHER, a?.ref ?? ''))?.['status']).toBe('awaiting_payment');
+    await t.as(TEACHER, `select public.cancel_my_order($1)`, [b?.ref]);
+    expect((await view(TEACHER, b?.ref ?? ''))?.['status']).toBe('cancelled');
+    await t.owner(`delete from public.module_sub_values where sub = 'kit_store.checkout'`);
+    await order(TEACHER, null, 'eft', { quote: q?.ref ?? '' });
+  });
+
   it('no orders while the kit_store switch is off', async () => {
     await t.as(ROOT, `select public.set_legal_switch('kit_store', false)`);
     await expect(order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }])).rejects.toThrow(/not open/);

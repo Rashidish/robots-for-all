@@ -13,6 +13,8 @@ export function getStaticPaths() {
 // Modules MOD-g4z: sponsor a kit is a sub-switch of the kit store; off, the page says so and
 // loads nothing (the server takes no new sponsor either).
 const sponsorOn = featureOn('sponsor_kits');
+// Modules MOD-g4br: sponsors pay through checkout; with checkout off the page says paying is paused.
+const checkoutOn = featureOn('store_checkout');
 const holes = Object.fromEntries(['q', 'reason'].map((v) => [v, `{${v}}`]));
 const labels = Object.fromEntries(
   Object.entries(m)
@@ -23,7 +25,9 @@ const labels = Object.fromEntries(
 
 <BaseLayout title={m.sponsor_title()}>
   <h1>{m.sponsor_title()}</h1>
-  {sponsorOn ? (
+  {sponsorOn && !checkoutOn ? (
+    <p data-testid="checkout-off">{m.store_checkout_off()}</p>
+  ) : sponsorOn ? (
     <>
       <p>{m.sponsor_intro()}</p>
       <div id="sponsor" data-labels={JSON.stringify(labels)} data-language={pageLang()}>

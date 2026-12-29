@@ -135,6 +135,9 @@
   }
   const quoteHref = language === 'en' ? '/store/quote/' : `/${language}/store/quote/`;
   const signInHref = language === 'en' ? '/account/' : `/${language}/account/`;
+  // Modules MOD-g4br: checkout is a sub-switch of the kit store; off, no Check out or Order this
+  // quote (the database makes no new order either); quotes and orders already placed carry on.
+  const checkoutOn = featureOn('store_checkout');
   const checkoutHref = language === 'en' ? '/store/checkout/' : `/${language}/store/checkout/`;
   const orderHref = language === 'en' ? '/store/order/' : `/${language}/store/order/`;
 
@@ -256,11 +259,14 @@
       </dl>
       {#if accounts && signedIn}
         <p class="cart-actions">
-          <a class="button" href={checkoutHref}>{t('store_checkout')}</a>
+          {#if checkoutOn}
+            <a class="button" href={checkoutHref}>{t('store_checkout')}</a>
+          {/if}
           <button type="button" class="button" disabled={asking} onclick={askForQuote}>
             {t('store_quote_ask')}
           </button>
         </p>
+        {#if !checkoutOn}<p data-testid="checkout-off">{t('store_checkout_off')}</p>{/if}
       {:else if accounts}
         <p><a href={signInHref}>{t('store_quote_sign_in')}</a></p>
       {/if}
@@ -276,7 +282,9 @@
           <li>
             <a href={`${quoteHref}#${q.reference}`}>{q.reference}</a>
             · {new Date(q.created_at).toLocaleDateString(`${language}-ZA`)} · {money(q.total_cents)}
-            · <a href={`${checkoutHref}#quote=${q.reference}`}>{t('store_order_quote')}</a>
+            {#if checkoutOn}
+              · <a href={`${checkoutHref}#quote=${q.reference}`}>{t('store_order_quote')}</a>
+            {/if}
           </li>
         {/each}
       </ul>

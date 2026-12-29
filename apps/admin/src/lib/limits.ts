@@ -108,6 +108,12 @@ export const LIMIT_HELP: Record<string, string> = {
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'electronics_lab.parts_per_circuit':
     'The most parts in one electronics lab circuit (fixed at 40; MOD-g4bq). A circuit with more is refused when it is opened, saved or handed in.',
+  'live_sessions.top_quality':
+    'The highest video quality anyone in a live help session is sent, as the picture’s height (fixed at 720p; MOD-g4bs). A coach may choose lower for a session, never higher.',
+  'live_sessions.saver_top_quality':
+    'With data saver on, the highest quality of a learner’s main view (fixed at 360p; MOD-g4bs); an extra view becomes still pictures.',
+  'live_sessions.saver_least_quality':
+    'The lowest video quality a live help session sends, data saver included (fixed at 180p; MOD-g4bs). Below it the build can’t be seen; a learner who needs less data chooses Audio + code only.',
   'junior.voice_seconds':
     'The longest line a child records in Junior stories, in seconds (safety, fixed at 5; MOD-g4bp). The phone stops recording there; the line is filtered to a cartoon voice and kept only on that phone.',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
@@ -216,6 +222,8 @@ export const SUB_HELP: Record<string, string> = {
     "Moderation of a task's marks by people (assessment ASM-6c1 and ASM-6c2, MOD-g4ai), read for the platform, a kind and the school. Off, a DH or principal starts no new school moderation and makes no new moderator link for cluster, district or province moderators; moderations already open can still be marked and signed, links already given work until they end or are revoked, teachers still sign off tasks, and nothing is deleted. The AI first moderator is its own module.",
   'kit_store.sponsor':
     'Sponsor a kit (kit store KS-6, MOD-g4z), read for the platform, a kind and the school the request is for. Off, the school asks for no new kits, the public list of requests is empty and no sponsor order is made; requests already made stay (the school can still withdraw one), orders already placed are paid and delivered, and the school still confirms a delivery.',
+  'kit_store.checkout':
+    'Checkout in the kit store (kit store KS-2, MOD-g4br), read for the platform, since an order is an adult’s own. Off, no new order is made from the cart, a quote or a sponsor; the store still shows kits and prices and adults can still ask for a quote; orders already placed can still be paid, cancelled, handed off and delivered.',
   'junior.voices':
     'Recorded voices in Junior stories (junior stories §5; MOD-g4ab), read for the platform: lines are filtered into cartoon voices and kept only on the phone. Off, the stories page has no microphone and records nothing new; lines already kept still play.',
   'parent_engagement.parent_badges':
@@ -486,6 +494,21 @@ export const ENFORCED: Record<
     file: 'packages/circuit/src/model.ts',
     find: /export const LIMITS = \{ parts: 40, wires: 120 \} as const;/
   },
+  'live_sessions.top_quality': {
+    levels: [],
+    file: 'packages/live/src/policy.ts',
+    find: /maxQuality: 720,\n {2}dataSaverForced: false/
+  },
+  'live_sessions.saver_top_quality': {
+    levels: [],
+    file: 'packages/live/src/policy.ts',
+    find: /const mainQuality = saver \? lower\(sized, 360\) : sized;/
+  },
+  'live_sessions.saver_least_quality': {
+    levels: [],
+    file: 'packages/live/src/policy.ts',
+    find: /export const QUALITIES: readonly Quality\[\] = \[180, 360, 720\];/
+  },
   'junior.voice_seconds': {
     levels: [],
     file: 'apps/web/src/junior/voices.ts',
@@ -526,7 +549,8 @@ const UNIT_WORDS: Record<LimitDef['unit'], string> = {
   seconds: 'seconds',
   minutes: 'minutes',
   people: 'people',
-  volts: 'V'
+  volts: 'V',
+  pixels: 'p'
 };
 
 /** A limit's value in words: rand for cents, KB for bytes. */
@@ -534,6 +558,7 @@ export function formatLimit(l: LimitDef, v: number | null | undefined): string {
   if (v === null || v === undefined) return '—';
   if (l.unit === 'cents') return `R${(v / 100).toFixed(2)}`;
   if (l.unit === 'bytes') return `${Math.round(v / 1024)} KB`;
+  if (l.unit === 'pixels') return `${v}p`;
   if (l.id === 'impact_reports.min_group' || v >= 2_147_483_647) return `${v} or more`;
   return `${v}${UNIT_WORDS[l.unit] ? ` ${UNIT_WORDS[l.unit]}` : ''}`;
 }

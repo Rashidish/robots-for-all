@@ -43,8 +43,8 @@ export interface LimitDef {
   /** The sub-switch it belongs to, if any. */
   sub?: string;
   kind: LimitKind;
-  /** Unit of the value: count, cents (rand), bytes, minutes, people, volts. */
-  unit: 'count' | 'cents' | 'bytes' | 'seconds' | 'minutes' | 'people' | 'volts';
+  /** Unit of the value: count, cents (rand), bytes, minutes, people, volts, pixels (video height). */
+  unit: 'count' | 'cents' | 'bytes' | 'seconds' | 'minutes' | 'people' | 'volts' | 'pixels';
   per: LimitPer;
   /** The period for rates and quotas. */
   window?: 'minute' | 'hour' | 'day' | 'week' | 'month' | 'term';
@@ -120,6 +120,7 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'live_sessions.hand_raise', module: 'live_sessions', feature: 'live_hand' },
   { id: 'python.write_build', module: 'python', feature: 'python_write_build' },
   { id: 'kit_store.sponsor', module: 'kit_store', feature: 'sponsor_kits' },
+  { id: 'kit_store.checkout', module: 'kit_store', feature: 'store_checkout' },
   { id: 'parent_engagement.parent_badges', module: 'parent_engagement', feature: 'parent_badges' },
   { id: 'junior.voices', module: 'junior', feature: 'junior_voices' },
   {
@@ -703,6 +704,33 @@ export const LIMITS: readonly LimitDef[] = [
     levels: ['platform'],
     source: 'packages/circuit MAX_VOLTS'
   },
+  // MOD-g4bs: live video quality (§5.8, Live help sessions), a video's height in pixels, fixed in
+  // packages/live policy.ts until the session service reads them: the highest quality anyone is
+  // sent, and data saver's ceiling and least (the lowest layer, below which a session is unusable).
+  ...(
+    [
+      [
+        'live_sessions.top_quality',
+        'max',
+        720,
+        'packages/live policy PLATFORM_DEFAULTS.maxQuality'
+      ],
+      ['live_sessions.saver_top_quality', 'max', 360, 'packages/live policy learnerPlan'],
+      ['live_sessions.saver_least_quality', 'min', 180, 'packages/live policy QUALITIES']
+    ] as const
+  ).map(([id, direction, v, source]): LimitDef => ({
+    id,
+    module: 'live_sessions',
+    kind: 'quality',
+    unit: 'pixels',
+    per: 'platform',
+    direction,
+    default: v,
+    floor: v,
+    ceiling: v,
+    levels: ['platform'],
+    source
+  })),
   {
     // MOD-g4bq: the parts in one circuit, fixed in packages/circuit until a service reads it.
     id: 'electronics_lab.parts_per_circuit',
