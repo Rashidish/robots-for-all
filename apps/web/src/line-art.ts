@@ -21,15 +21,26 @@ export interface LineArtSvg {
   inner: string;
 }
 
-/** The markup with every comment taken out, repeated until none is left (CodeQL: a single pass
- * can leave a "<!--" behind when comments are nested or broken). */
-function withoutComments(markup: string): string {
-  let out = markup;
+/** One pass: the markup with each comment cut out (an unclosed one drops the rest). */
+function cutComments(markup: string): string {
+  let out = '';
+  let at = 0;
   for (;;) {
-    const next = out.replace(/<!--[\s\S]*?-->/g, '').replace(/<!--/g, '');
-    if (next === out) return out;
-    out = next;
+    const open = markup.indexOf('<!--', at);
+    if (open < 0) return out + markup.slice(at);
+    out += markup.slice(at, open);
+    const close = markup.indexOf('-->', open + 4);
+    if (close < 0) return out;
+    at = close + 3;
   }
+}
+
+/** The markup with every comment taken out, again until none is left (CodeQL: incomplete
+ * multi-character sanitization), without a regular expression. */
+function withoutComments(markup: string): string {
+  let out = cutComments(markup);
+  while (out.includes('<!--')) out = cutComments(out);
+  return out;
 }
 
 /** The viewBox and inner markup of a kit SVG, with pathLength="1" on each shape it may draw in. */

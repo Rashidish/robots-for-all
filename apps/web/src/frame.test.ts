@@ -55,3 +55,13 @@ describe('the line-art set (APR v1.1, docs/design/revamp/art)', () => {
     );
   });
 });
+
+describe('the line art leaves no comment behind (CodeQL)', () => {
+  it('takes out every comment, nested, split or unclosed', () => {
+    const { inner } = parseArt(
+      '<svg viewBox="0 0 1 1"><!-- a --><path d="M0 0"/><!<!-- x -->-- y --><!-- open'
+    );
+    expect(inner).not.toContain('<!--');
+    expect(inner).toContain('<path d="M0 0" pathLength="1"/>');
+  });
+});
