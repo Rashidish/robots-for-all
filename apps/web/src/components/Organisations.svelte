@@ -61,6 +61,8 @@
     guests?: boolean;
     /** How do I…? for the class tools (guides GD-d4a); null when the Guides switch is off. */
     classHelp?: ToolHelp | null;
+    /** This week's Nugget (NG-16), for the Nugget board's Fastest this week (NG-e3b2). */
+    weekly?: string | null;
   }
   let {
     client,
@@ -69,7 +71,8 @@
     helper = false,
     formal = false,
     guests = false,
-    classHelp = null
+    classHelp = null,
+    weekly = null
   }: Props = $props();
   // Each class's section, the scope its Help points into (GD-d4a).
   let classEls = $state<Record<string, HTMLElement | undefined>>({});
@@ -771,7 +774,7 @@
             <ClassChallenges {client} {labels} classId={c.id} />
             {#if nuggetsOn}<ClassNuggets {client} {labels} classId={c.id} />{/if}
             {#if wallOn && org.kind !== 'family'}
-              <ClassNuggetBoard {client} {labels} classId={c.id} />
+              <ClassNuggetBoard {client} {labels} classId={c.id} {weekly} />
             {/if}
             {#if builderOn && org.kind !== 'family'}
               <ClassNuggetBuilder {client} {labels} classId={c.id} />

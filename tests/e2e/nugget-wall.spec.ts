@@ -3,7 +3,8 @@
 // child's wall name and keeps the child off boards others see, and a signed-in learner sees their
 // class's board on /nuggets/wall/ (a small board: no places, only how many take part) and picks a
 // wall name from the word list; the teacher switches the board to this week and to this term
-// (NG-e3a: no term dates set, so the term board says so). /db/ is faked.
+// (NG-e3a: no term dates set, so the term board says so) and to Fastest this week on this week's
+// Nugget, times in minutes and seconds (NG-e3b2). /db/ is faked.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -83,6 +84,20 @@ test('a teacher sees the class board and shows it to the whole class', async ({ 
         );
       case '/db/rest/v1/class_learners':
         return route.fulfill(json([{ class_id: 'c1' }]));
+      case '/db/rest/v1/rpc/nuggets_class_fastest':
+        return route.fulfill(
+          json(
+            ADJ.map((a, i) => ({
+              place: i + 1,
+              adjective: a,
+              animal: 'zebra',
+              number: i + 1,
+              ms: 65_000 + i * 1000,
+              me: false,
+              taking_part: 12
+            })).slice(0, 10)
+          )
+        );
       case '/db/rest/v1/rpc/nuggets_class_board_by': {
         const body = route.request().postDataJSON() as { p_view: string };
         if (body.p_view === 'term')
@@ -130,6 +145,13 @@ test('a teacher sees the class board and shows it to the whole class', async ({ 
   await expect(panel.getByTestId('nugget-board-no-term')).toBeVisible();
   await panel.getByLabel('Show the board for').selectOption('shortest-all');
   await expect(panel.getByRole('columnheader', { name: 'Shortest' })).toBeVisible();
+  // NG-e3b2: Fastest this week on this week's Nugget, the one worked out on the phone.
+  await panel.getByLabel('Show the board for').selectOption('fastest-week');
+  await expect(panel.getByTestId('nugget-board-row').first()).toContainText('Swift Zebra 1');
+  await expect(panel.getByTestId('nugget-board-row').first()).toContainText('1 min 05 s');
+  const fastest = calls.find((c) => c.fn === 'nuggets_class_fastest');
+  expect(fastest?.body).toMatchObject({ p_class: 'c1' });
+  expect(typeof (fastest?.body as { p_nugget: unknown }).p_nugget).toBe('string');
   await expect(panel.getByTestId('nugget-board-who-staff')).toBeChecked();
   await panel.getByLabel('The whole class').check();
   await expect(panel.getByText('Saved: The whole class.')).toBeVisible();
@@ -223,6 +245,20 @@ test('a learner sees the class board and picks a wall name', async ({ page }) =>
       case '/db/rest/v1/rpc/set_nuggets_wall_name':
         named = true;
         return route.fulfill(json(null));
+      case '/db/rest/v1/rpc/nuggets_class_fastest':
+        return route.fulfill(
+          json([
+            {
+              place: null,
+              adjective: 'lucky',
+              animal: 'lion',
+              number: 3,
+              ms: 42_300,
+              me: true,
+              taking_part: 4
+            }
+          ])
+        );
       case '/db/rest/v1/rpc/my_nuggets_boards':
         return route.fulfill(json([{ class_id: 'c1', class_name: 'Grade 5A' }]));
       case '/db/rest/v1/rpc/nuggets_class_board_by':
@@ -299,6 +335,11 @@ test('a learner sees the class board and picks a wall name', async ({ page }) =>
     fn: 'set_nuggets_wall_name',
     body: { p_learner: LEARNER, p_adjective: 'lucky', p_animal: 'lion', p_number: 3 }
   });
+  // A best time in words, not "undefined s" (NG-e3b2 fix).
+  await wall.getByTestId('nugget-board-way').selectOption('fastest-week');
+  await expect(wall.getByTestId('nugget-board-mine')).toContainText(
+    'Your best time this week: 42.3 s'
+  );
   await noOverflow(page);
   const axe = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

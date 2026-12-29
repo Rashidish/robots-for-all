@@ -39,6 +39,8 @@
     learnerHref?: string;
     /** Adults may get their code by WhatsApp too (site switch whatsapp_code, AP-b4a). */
     whatsapp?: boolean;
+    /** This week's Nugget, worked out on the phone (NG-16), for the class's Nugget board. */
+    weekly?: string | null;
   }
   let {
     labels,
@@ -51,7 +53,8 @@
     weeklyVoice = null,
     classHelp = null,
     learnerHref = '/class/',
-    whatsapp = false
+    whatsapp = false,
+    weekly = null
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
@@ -361,6 +364,7 @@
           {formal}
           {guests}
           {classHelp}
+          {weekly}
         />{/key}
       <MyBoardReports {client} {labels} />
     {/if}

@@ -15,7 +15,8 @@ export function start(
   live = false,
   weeklyVoice: WeeklyVoice | null = null,
   classHelp: ToolHelp | null = null,
-  whatsapp = false
+  whatsapp = false,
+  weekly: string | null = null
 ): void {
   target.replaceChildren();
   mount(Account, {
@@ -30,7 +31,8 @@ export function start(
       live,
       weeklyVoice,
       classHelp,
-      whatsapp
+      whatsapp,
+      weekly
     }
   });
 }

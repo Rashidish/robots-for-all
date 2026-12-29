@@ -5,7 +5,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LearningStyle from '../components/LearningStyle.astro';
 import HelperPanel from '../components/HelperPanel.astro';
 import { m, pageLang } from '../i18n';
-import { featureOn, moduleShown } from '../site';
+import { featureOn, moduleShown, nuggetsWallShown } from '../site';
+import { weeklyNuggetIds } from '../nuggets/load';
 import { siteLanguages } from '../site-languages';
 import '../styles/components.css';
 import { weeklyVoiceFor } from '../voice/weekly';
@@ -27,6 +28,9 @@ const live = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
 const inventory = moduleShown('inventory') || __RFA_SHOW_DRAFTS__;
 // How do I…? for the class tools (guides GD-d4a): empty when the Guides switch is off.
 const classHelp = toolHelp('class');
+// NG-e3b2: the class console's Nugget board offers Fastest this week on this week's Nugget,
+// picked on the phone from the same list as /nuggets/ (NG-16).
+const weeklyIds = nuggetsWallShown() ? weeklyNuggetIds() : [];
 // Voice VO-d2b: the weekly question in the parent's inbox can be listened to (the voice module's
 // home sub-switch), from a reviewed recording of exactly its words, else the phone's voice. The
 // page's language and English, since a question may arrive in either.
@@ -125,7 +129,10 @@ const labels = Object.fromEntries(
         nickname: '{nickname}',
         class: '{class}',
         // NG-d2: the goal most of a class is stuck at.
-        goal: '{goal}'
+        goal: '{goal}',
+        // NG-e3b2: a best time on the Nugget board, in minutes and seconds.
+        m: '{m}',
+        s: '{s}'
       })
     ])
 );
@@ -160,6 +167,7 @@ const labels = Object.fromEntries(
         data-parent-learners={featureOn('parent_learners') ? 'on' : 'off'}
         data-sa-sams={featureOn('sa_sams') ? 'on' : 'off'}
         data-school-moderation={featureOn('school_moderation') ? 'on' : 'off'}
+        data-weekly={JSON.stringify(weeklyIds)}
         data-labels={JSON.stringify(labels)}
         data-languages={JSON.stringify(
           siteLanguages.map((l) => ({ code: l.code, native: l.native }))
@@ -184,6 +192,7 @@ const labels = Object.fromEntries(
 <script>
   import type { WeeklyVoice } from '../voice/weekly-voice';
   import type { ToolHelp } from '../guides/page';
+  import { weeklyNugget } from '../nuggets/replay';
   const target = document.getElementById('account');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
@@ -200,6 +209,10 @@ const labels = Object.fromEntries(
     const weeklyVoice = target.dataset['weeklyVoice']
       ? (JSON.parse(target.dataset['weeklyVoice']) as WeeklyVoice)
       : null;
+    const weekly = weeklyNugget(
+      JSON.parse(target.dataset['weekly'] ?? '[]') as string[],
+      Date.now()
+    );
     const classHelp = target.dataset['classHelp']
       ? (JSON.parse(target.dataset['classHelp']) as ToolHelp)
       : null;
@@ -215,7 +228,8 @@ const labels = Object.fromEntries(
         live,
         weeklyVoice,
         classHelp,
-        whatsapp
+        whatsapp,
+        weekly
       )
     );
   }
