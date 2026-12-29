@@ -4,6 +4,7 @@ title: Spinning gear train
 phase: 1
 grades: [5, 6, 7]
 mechanism: gear
+art: gears
 history: "The Antikythera mechanism, made in Greece over 2,000 years ago, used at least 30 bronze gears to predict the sky."
 home_question: "When one gear turns, which way does the next gear turn?"
 machines: [gear-train, bushing]

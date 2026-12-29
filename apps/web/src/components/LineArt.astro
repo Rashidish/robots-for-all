@@ -1,113 +1,37 @@
 ---
-// Gold line art (all pages revamp APR-6, brand §12): the app's pictures are drawn in gold lines
-// as inline SVG, not renders or photos, so they cost a few hundred bytes and no request. The set:
-// Mpho (the open-back cardboard rhino with the micro:bit standing in its back), the starter car,
-// gears, the line follower and a nugget. They are decoration: the words around them say what
-// they mean, so screen readers skip them.
-// With `draw`, the lines draw themselves in once (on Home, a topic's hero card, Junior and empty
-// states only), never under reduce motion; lite mode shows them finished too.
-// With `inView` (the build tickets, owner review 2), the lines draw in and the picture settles
-// when it scrolls into view, once per session (lessons/ticket-draw.ts sets `data-draw`); the
-// markup says `done`, so without JavaScript, under reduce motion and in lite mode it is finished.
+// Gold line art (app pages revamp v1.1, docs/design/revamp: A2): the kit's SVGs drawn inline as
+// they are (line-art.ts), so they cost a few hundred bytes and no request. Decoration: the words
+// around them say what they mean, so screen readers skip them.
+// `draw`: the .rfa-draw utility draws the lines in once on load (staggered), never under reduce
+// motion. `inView` (the build tickets): the lines draw in when the picture scrolls into view,
+// once per session (lessons/ticket-draw.ts sets data-draw); the markup says `done`, so without
+// JavaScript and under reduce motion it is finished.
 // This file is on the brand checks' allow-list for pictures drawn in SVG (scripts/brand-ci.test.ts).
+import '../styles/revamp-art.css';
 import { lineArt, type LineArtName } from '../line-art';
 
 interface Props {
   name: LineArtName;
-  /** Draw the lines in once (APR-6). */
   draw?: boolean;
-  /** Draw the lines in when scrolled into view, once per session (the build tickets). */
   inView?: boolean;
-  /** Width in px; the height follows (3 : 2). */
+  /** Size in px; leave both out to size it in CSS (the ticket's 128 × 80). */
   width?: number;
+  height?: number;
+  glow?: boolean;
   class?: string;
 }
-const { name, draw = false, inView = false, width = 120, class: extra } = Astro.props;
-const paths = lineArt(name);
+const { name, draw = false, inView = false, width, height, glow = false, class: extra } = Astro.props;
+const art = lineArt(name);
 ---
 
 <svg
-  viewBox="0 0 120 80"
+  viewBox={art.viewBox}
   width={width}
-  height={(width * 2) / 3}
-  class:list={['line-art', { draw }, extra]}
+  height={height}
+  class:list={['rfa-art', 'line-art', { 'rfa-draw': draw, 'rfa-art--glow': glow }, extra]}
   data-art={name}
   data-draw={inView ? 'done' : undefined}
   aria-hidden="true"
   focusable="false"
->
-  {paths.map((d) => (
-    <path d={d} pathLength="1" />
-  ))}
-</svg>
-
-<style is:global>
-  /* Global and short, so pages that show line art carry few bytes for it. */
-  .line-art {
-    display: block;
-    flex: none;
-    fill: none;
-    stroke: var(--color-line-art);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-lite]) .line-art.draw path {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-      animation: line-art-draw 1.2s ease-out forwards;
-    }
-
-    html:not([data-lite]) .line-art.draw path:nth-child(n + 2) {
-      animation-delay: 0.3s;
-    }
-
-    html:not([data-lite]) .line-art.draw path:nth-child(n + 4) {
-      animation-delay: 0.6s;
-    }
-  }
-
-  /* The tickets' draw-in: hidden until in view, then the lines draw and the picture settles. */
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-lite]) .line-art[data-draw='wait'] path,
-    html:not([data-lite]) .line-art[data-draw='play'] path {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-    }
-
-    html:not([data-lite]) .line-art[data-draw='play'] path {
-      animation: line-art-draw 0.9s ease-out forwards;
-    }
-
-    html:not([data-lite]) .line-art[data-draw='play'] path:nth-child(n + 3) {
-      animation-delay: 0.25s;
-    }
-
-    html:not([data-lite]) .line-art[data-draw='play'] path:nth-child(n + 6) {
-      animation-delay: 0.5s;
-    }
-
-    html:not([data-lite]) .line-art[data-draw='play'] {
-      transform-origin: 50% 90%;
-      animation: line-art-settle 0.5s ease-out 1.3s;
-    }
-  }
-
-  @keyframes line-art-settle {
-    40% {
-      transform: translateY(-3px) scale(1.04);
-    }
-
-    to {
-      transform: none;
-    }
-  }
-
-  @keyframes line-art-draw {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-</style>
+  set:html={art.inner}
+/>

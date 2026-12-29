@@ -10956,5 +10956,12 @@
   "lessons_header_title": "Build it. Code it. Test it.",
   "lessons_start_here": "Not sure where to begin?",
   "lessons_start_here_link": "Start here",
-  "lessons_levels_label": "Lessons by level"
+  "lessons_levels_label": "Lessons by level",
+  "lesson_ticket_level": "Level",
+  "lesson_ticket_time": "Time",
+  "lesson_ticket_minutes": "{minutes} min",
+  "lesson_ticket_draft": "Draft: not reviewed yet",
+  "lessons_level_all": "All",
+  "home_video_pause": "Pause the video",
+  "home_video_play": "Play the video"
 }

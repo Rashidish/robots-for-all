@@ -1,13 +1,11 @@
 ---
-// A lesson in For You (learn your way LW-4, LW-6) as a build ticket (all pages revamp APR-13):
-// time, cost and what you need; never a grade or CAPS. Not a [data-lesson] card, so the For
-// School filters (grade, CAPS) never touch it.
-import { localHref, m } from '../i18n';
-import '../styles/components.css';
+// A lesson in For You (learn your way LW-4, LW-6) as a build ticket (app pages revamp v1.1): the
+// same ticket as For School; never a grade or CAPS. Not a [data-lesson] card, so the For School
+// filters (grade, CAPS) never touch it.
 import BuildTicket from './BuildTicket.astro';
-import { lessonLevel } from '../lessons/levels';
-import { ticketArt } from '../lessons/ticket';
-import { levelName, primmSteps } from '../lessons/ticket-words';
+import '../styles/components.css';
+import { localHref, m } from '../i18n';
+import { lessonTicket } from '../lessons/ticket-props';
 import type { LessonEntry } from '../lessons/load';
 import type { YouFacts } from '../lessons/you-filters';
 
@@ -15,88 +13,33 @@ interface Props {
   lesson: LessonEntry;
   title?: string;
   titleLang?: string | undefined;
+  partItems?: readonly string[] | undefined;
   /** What For You's filters read (LW-12). */
   facts: YouFacts;
 }
 
 const { data } = Astro.props.lesson;
-const { title = data.title, titleLang, facts } = Astro.props;
-const needs =
-  data.hardware === 'microbit-motor'
-    ? m.lessons_you_needs_motor()
-    : data.hardware === 'microbit'
-      ? m.lessons_you_needs_microbit()
-      : m.lessons_you_needs_none();
-const cost =
-  data.cost_estimate_zar > 0
-    ? m.lessons_you_cost({ cost: String(data.cost_estimate_zar) })
-    : m.lessons_you_free();
-const href = localHref(`/lessons/${data.id}/`);
+const { title = data.title, titleLang, partItems, facts } = Astro.props;
 ---
 
 <BuildTicket
-  kind="lesson-ticket"
-  label={m.lesson_ticket_label({ level: levelName(lessonLevel(data)) })}
+  {...lessonTicket(data, partItems)}
+  class="lesson-ticket"
   title={title}
-  titleHref={href}
   titleLang={titleLang}
-  art={ticketArt(data)}
-  href={href}
-  button={m.lesson_ticket_start()}
+  heading={3}
+  href={localHref(`/lessons/${data.id}/`)}
   attrs={{ 'data-you-lesson': data.id, 'data-you-facts': JSON.stringify(facts) }}
 >
-  <p class="meta">
-    {m.lesson_duration({ minutes: data.duration_minutes })} · {cost} · {needs}
-  </p>
-  <ul class="primm" aria-label={m.primm_label()}>
-    {primmSteps().map((s) => (
-      <li>{s}</li>
-    ))}
-  </ul>
   {data.family && (
-    <p class="tag">
+    <div class="family">
       <span class="chip">{m.lesson_family_tag()}</span>
-    </p>
+    </div>
   )}
-  {data.status !== 'published' && <p class="draft">{m.lesson_draft_notice()}</p>}
 </BuildTicket>
 
 <style>
-  :global(.lesson-ticket) {
-    margin-bottom: var(--space-4);
-  }
-
-  .meta,
-  .draft {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-  }
-
-  .primm {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin: var(--space-2) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .primm li {
-    padding: 0 var(--space-2);
-    border-radius: 999px;
-    background: var(--color-tint);
-    color: var(--color-on-tint);
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
-
-  .tag {
-    margin: var(--space-2) 0 0;
-  }
-
-  .draft {
-    margin-top: var(--space-2);
-    font-weight: 600;
+  .family {
+    margin-top: 6px;
   }
 </style>

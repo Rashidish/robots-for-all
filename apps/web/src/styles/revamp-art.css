@@ -1,0 +1,68 @@
+/* App pages revamp v1.1, Slice A: gold line art and its draw-in. Copied from
+   docs/design/revamp/code/rfa-revamp.css; only the stagger and the in-view states are added. */
+.rfa-art {
+  display: block;
+  flex: none;
+  fill: none;
+  stroke: var(--rfa-gold);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rfa-art--glow {
+  filter: var(--rfa-glow);
+}
+
+.rfa-draw [pathLength],
+.rfa-art[data-draw='play'] [pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: rfa-draw 1.3s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+/* Staggered delays: each shape starts a little after the one before. */
+.rfa-draw [pathLength]:nth-child(n + 2),
+.rfa-art[data-draw='play'] [pathLength]:nth-child(n + 2) {
+  animation-delay: 0.08s;
+}
+
+.rfa-draw [pathLength]:nth-child(n + 4),
+.rfa-art[data-draw='play'] [pathLength]:nth-child(n + 4) {
+  animation-delay: 0.16s;
+}
+
+.rfa-draw [pathLength]:nth-child(n + 7),
+.rfa-art[data-draw='play'] [pathLength]:nth-child(n + 7) {
+  animation-delay: 0.24s;
+}
+
+.rfa-draw [pathLength]:nth-child(n + 11),
+.rfa-art[data-draw='play'] [pathLength]:nth-child(n + 11) {
+  animation-delay: 0.32s;
+}
+
+.rfa-draw [pathLength]:nth-child(n + 16),
+.rfa-art[data-draw='play'] [pathLength]:nth-child(n + 16) {
+  animation-delay: 0.4s;
+}
+
+/* A ticket waiting to come into view: its lines are not drawn yet. */
+.rfa-art[data-draw='wait'] [pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+@keyframes rfa-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rfa-draw [pathLength],
+  .rfa-art[data-draw] [pathLength] {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+}

@@ -196,10 +196,9 @@ test('a learner signed in on this phone gets their own Home (APR-12)', async ({ 
   const go = page.getByTestId('home-continue');
   await expect(go).toContainText('Crank-powered waving rhino');
   await expect(go).toContainText('Step 3 of 9');
-  await expect(go.getByRole('link', { name: 'Continue' })).toHaveAttribute(
-    'href',
-    '/lessons/p1-crank-01/slides/'
-  );
+  // The whole build ticket is the link (app pages revamp v1.1).
+  await expect(go).toHaveAttribute('href', '/lessons/p1-crank-01/slides/');
+  await expect(go).toContainText('CONTINUE');
   await expect(page.getByTestId('home-nugget')).toHaveAttribute(
     'href',
     /^\/nuggets\/[a-z0-9-]+\/$/

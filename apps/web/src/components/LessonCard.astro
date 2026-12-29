@@ -1,15 +1,12 @@
 ---
-// A lesson in For School as a build ticket (all pages revamp APR-13): the level in the gold
-// label, the title, the phase, gold line art; time and grades from the lesson's data and the
-// five PRIMM steps as small chips; one gold button. The [data-lesson] facts are what the For
-// School filters read.
+// A lesson in For School as a build ticket (app pages revamp v1.1, docs/design/revamp C1): the
+// whole ticket is one link to the lesson. The [data-lesson] facts are what the For School filters
+// read.
 import BuildTicket from './BuildTicket.astro';
-import { gradesLabel, phaseLabel } from '../lessons/labels';
-import { localHref, m } from '../i18n';
+import { localHref } from '../i18n';
 import type { LessonEntry } from '../lessons/load';
 import { lessonLevel } from '../lessons/levels';
-import { ticketArt } from '../lessons/ticket';
-import { levelName, primmSteps } from '../lessons/ticket-words';
+import { lessonTicket } from '../lessons/ticket-props';
 
 interface Props {
   lesson: LessonEntry;
@@ -17,24 +14,20 @@ interface Props {
   title?: string;
   /** Set when the title is in another language than the page. */
   titleLang?: string | undefined;
+  partItems?: readonly string[] | undefined;
 }
 
 const { data } = Astro.props.lesson;
-const { title = data.title, titleLang } = Astro.props;
-const href = localHref(`/lessons/${data.id}/`);
+const { title = data.title, titleLang, partItems } = Astro.props;
 ---
 
 <BuildTicket
-  kind="lesson-ticket"
-  label={m.lesson_ticket_label({ level: levelName(lessonLevel(data)) })}
+  {...lessonTicket(data, partItems)}
+  class="lesson-ticket"
   title={title}
-  titleHref={href}
   titleLang={titleLang}
-  subtitle={phaseLabel(data.phase)}
-  art={ticketArt(data)}
-  href={href}
-  button={m.lesson_ticket_start()}
-  level={2}
+  heading={2}
+  href={localHref(`/lessons/${data.id}/`)}
   attrs={{
     'data-lesson': '',
     'data-grades': data.grades.join(' '),
@@ -45,50 +38,4 @@ const href = localHref(`/lessons/${data.id}/`);
     'data-caps': data.caps.join(' '),
     'data-level': lessonLevel(data)
   }}
->
-  <p class="meta">
-    {m.lesson_duration({ minutes: data.duration_minutes })} · {gradesLabel(data.grades)}
-  </p>
-  <ul class="primm" aria-label={m.primm_label()}>
-    {primmSteps().map((s) => (
-      <li>{s}</li>
-    ))}
-  </ul>
-  {data.status !== 'published' && <p class="draft">{m.lesson_draft_notice()}</p>}
-</BuildTicket>
-
-<style>
-  :global(.lesson-ticket) {
-    margin-bottom: var(--space-4);
-  }
-
-  .meta,
-  .draft {
-    margin: 0;
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-  }
-
-  .draft {
-    margin-top: var(--space-2);
-    font-weight: 600;
-  }
-
-  .primm {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin: var(--space-2) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .primm li {
-    padding: 0 var(--space-2);
-    border-radius: 999px;
-    background: var(--color-tint);
-    color: var(--color-on-tint);
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
-</style>
+/>

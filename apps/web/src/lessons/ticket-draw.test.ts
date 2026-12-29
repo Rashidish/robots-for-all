@@ -79,3 +79,27 @@ describe('the ticket draw-in', () => {
     expect(seenKey('/a/')).toBe('rfa-ticket-art:/a/');
   });
 });
+
+describe('lesson tickets (app pages revamp v1.1)', () => {
+  it('uses the journey, or the level in capitals, never the title', async () => {
+    const { ticketJourney } = await import('./ticket');
+    expect(ticketJourney('BOX → CAR', 'Builder')).toBe('BOX → CAR');
+    expect(ticketJourney(null, 'Builder')).toBe('BUILDER');
+    expect(ticketJourney('  ', 'Maker')).toBe('MAKER');
+  });
+
+  it('prefers the lesson\'s own art, then works one out', async () => {
+    const { ticketArt } = await import('./ticket');
+    const base = { id: 'p1-x-01', phase: 1, mechanism: 'lever', machines: [], world: null, hardware: 'none' };
+    expect(ticketArt({ ...base, art: 'gears' })).toBe('gears');
+    expect(ticketArt(base)).toBe('mpho');
+    expect(ticketArt({ ...base, world: 'line' })).toBe('follower');
+  });
+
+  it('says what you need from the first three parts', async () => {
+    const { needLine } = await import('./ticket');
+    expect(needLine(['cardboard A4', 'straw', 'glue', 'tape'])).toBe('Cardboard A4, straw and glue');
+    expect(needLine(['a cardboard box'])).toBe('A cardboard box');
+    expect(needLine([])).toBe('');
+  });
+});

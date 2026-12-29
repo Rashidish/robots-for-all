@@ -4,6 +4,7 @@ title: Lookout rhino
 phase: 1
 grades: [4, 5, 6]
 mechanism: lever
+art: mpho
 history: "Oxpeckers ride on rhinos and call out when people come near; in Swahili the bird has long been called askari wa kifaru, the rhino's guard."
 home_question: "What does your family do to check that a message really comes from the person it says?"
 machines: [lever, pin-and-key]

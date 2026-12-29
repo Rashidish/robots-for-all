@@ -4,6 +4,7 @@ title: 'Rhino collar: send a reading by radio'
 phase: 2
 grades: [7, 8, 9]
 mechanism: radio
+art: mpho
 history: "Scientists began tracking wild animals with radio collars in the 1960s, starting with grizzly bears in the USA."
 home_question: "How can a collar send a reading without wires?"
 electronics: [microcontroller, temperature-sensor, buzzer-speaker, radio-bluetooth, battery-pack]

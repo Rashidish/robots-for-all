@@ -1,0 +1,154 @@
+/* App pages revamp v1.1, Slice A: the build ticket. Copied from
+   docs/design/revamp/code/rfa-revamp.css (raw colours are the same values as tokens). */
+.rfa-scope {
+  font-size: 1rem;
+  line-height: normal;
+}
+
+.rfa-ticket {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--rfa-white);
+  box-shadow: var(--rfa-shadow);
+}
+
+.rfa-ticket__head {
+  position: relative;
+  min-height: 132px;
+  background: var(--rfa-deep);
+  padding: 14px 150px 14px 16px;
+  box-sizing: border-box;
+}
+
+.rfa-ticket__kind {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--rfa-gold);
+  text-transform: uppercase;
+}
+
+.rfa-ticket__journey {
+  margin-top: 6px;
+  font-size: 26px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: var(--rfa-white);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.rfa-ticket__facts {
+  margin-top: 12px;
+  margin-bottom: 1em;
+  display: flex;
+  gap: 22px;
+}
+
+.rfa-ticket__facts dt {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--rfa-label-on-deep);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.rfa-ticket__facts dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rfa-white);
+}
+
+.rfa-ticket__art {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 128px;
+  height: 80px;
+}
+
+.rfa-ticket__tear {
+  border-top: 2px dashed var(--rfa-tear);
+}
+
+.rfa-ticket__body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 12px 16px;
+}
+
+/* The reference's inline style="flex:1;min-width:0". */
+.rfa-ticket__words {
+  flex: 1;
+  min-width: 0;
+}
+
+.rfa-ticket__title {
+  margin: 0;
+  font-size: 16px;
+  line-height: normal;
+  font-weight: 800;
+  color: var(--rfa-ink);
+}
+
+.rfa-ticket__need {
+  font-size: 12px;
+  color: var(--rfa-muted);
+  margin-top: 3px;
+}
+
+.rfa-ticket__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.rfa-ticket__steps span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--rfa-deep);
+  background: var(--rfa-icon-tint);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.rfa-ticket__draft {
+  font-size: 11px;
+  color: var(--rfa-muted);
+  margin-top: 4px;
+}
+
+.rfa-ticket__go {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--rfa-gold);
+  color: var(--rfa-gold-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+a.rfa-ticket:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media print {
+  .rfa-ticket__head {
+    background: none;
+  }
+
+  .rfa-ticket__kind,
+  .rfa-ticket__journey,
+  .rfa-ticket__facts dd {
+    color: inherit;
+  }
+}

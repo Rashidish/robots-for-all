@@ -25,7 +25,7 @@ interface Props {
 }
 const home = localHref('/');
 const stage = Astro.props.stage ?? false;
-const { label, title, lessonBar = false } = Astro.props;
+const { label, title, lessonBar = false, float = false } = Astro.props;
 // A long title takes two smaller lines in the full header, so nothing is cut off at the top.
 const long = (title?.length ?? 0) > 24;
 const signIn = (Astro.props.signIn ?? false) && (featureOn('accounts') || __RFA_SHOW_DRAFTS__);
@@ -40,7 +40,20 @@ const places = stage
   : [];
 ---
 
-{stage ? (
+{float ? (
+  /* Home (app pages revamp v1.1, docs/design/revamp B1): the slim 56 px bar floating over the
+     video, the logo and an outlined Sign in. */
+  <header class="rfa-topbar" data-site-header data-testid="site-header">
+    <a class="brand" href={home}>
+      <img src="/icons/logo-reverse.svg" alt={m.app_name()} width="84" height="28" />
+    </a>
+    {signIn && (
+      <a class="rfa-topbar__signin sign-in" href={localHref('/account/')}>
+        {m.account_sign_in()}
+      </a>
+    )}
+  </header>
+) : stage ? (
   <header class="site-header stage">
     <a class="brand" href={home}>
       <img src="/icons/logo-reverse.svg" alt={m.app_name()} width="132" height="44" />
@@ -103,6 +116,46 @@ const places = stage
 )}
 
 <style>
+  /* The Home topbar (docs/design/revamp/code/rfa-revamp.css). */
+  .rfa-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 56px;
+    margin-bottom: -56px;
+    background: var(--rfa-topbar);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px 0 16px;
+  }
+
+  .rfa-topbar .brand img {
+    height: 28px;
+  }
+
+  .rfa-topbar__signin {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1.5px solid var(--rfa-white-55);
+    color: var(--rfa-white);
+    font-weight: 700;
+    font-size: 14px;
+    line-height: normal;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .rfa-topbar__signin[hidden] {
+    display: none;
+  }
+
+  :global(html[data-lite]) .rfa-topbar {
+    backdrop-filter: none;
+  }
+
   .site-header {
     display: flex;
     align-items: center;
@@ -204,8 +257,8 @@ const places = stage
     display: block;
     margin-bottom: 0.125rem;
     color: var(--color-on-glass-label);
-    /* 12 px (the mock-up's 10 px is under the learners' 12 px minimum, brand §4). */
-    font-size: 0.75rem;
+    /* 10 px, as the kit (docs/design/revamp A1, owner 2026-12-29). */
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -215,8 +268,8 @@ const places = stage
   .head-title {
     display: block;
     overflow: hidden;
-    font-size: 1.375rem; /* 22 px */
-    font-weight: 500;
+    font-size: 22px;
+    font-weight: 800;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -249,7 +302,7 @@ const places = stage
 
   .glass-head[data-scrolled] .head-title {
     display: block;
-    font-size: 1.125rem;
+    font-size: 17px;
     white-space: nowrap;
   }
 

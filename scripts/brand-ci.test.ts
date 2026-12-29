@@ -61,7 +61,11 @@ export function svgCount(text: string): number {
  * The gold line-art set (all pages revamp APR-6, brand §12): pictures, not icons, drawn as inline
  * SVG in one component so they cost no request. Allowed one <svg> each, and nothing else.
  */
-export const LINE_ART: Record<string, number> = { 'apps/web/src/components/LineArt.astro': 1 };
+export const LINE_ART: Record<string, number> = {
+  'apps/web/src/components/LineArt.astro': 1,
+  // The revamp kit's own small icons (docs/design/revamp, v1.1), copied with its paths.
+  'apps/web/src/components/RevampIcon.astro': 1
+};
 
 /** Icon sets that would bring icons from outside the map. */
 const ICON_LIBRARIES =

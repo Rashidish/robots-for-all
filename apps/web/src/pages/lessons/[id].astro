@@ -4,9 +4,7 @@ import { hidden, isOff } from '../../withdrawn';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BuildTicket from '../../components/BuildTicket.astro';
-import { lessonLevel } from '../../lessons/levels';
-import { ticketArt } from '../../lessons/ticket';
-import { levelName, primmSteps } from '../../lessons/ticket-words';
+import { lessonTicket } from '../../lessons/ticket-props';
 import DownloadLesson from '../../components/DownloadLesson.astro';
 import JuniorParts from '../../components/JuniorParts.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
@@ -284,22 +282,15 @@ import VideoGuide from '../../components/VideoGuide.astro';
   {/* The compact ticket header (all pages revamp APR-14); Junior lessons keep their frame. */}
   {data.phase !== 0 ? (
     <BuildTicket
-      kind="lesson-head"
-      label={m.lesson_ticket_label({ level: levelName(lessonLevel(data)) })}
-      title={phaseLabel(data.phase)}
-      subtitle={`${gradesLabel(data.grades)} · ${m.lesson_duration({ minutes: data.duration_minutes })}`}
-      art={ticketArt(data)}
-      heading={false}
+      {...lessonTicket(data, local.data.parts.map((p) => p.item))}
+      class="lesson-head"
+      draft={undefined}
       testid="lesson-ticket"
     >
       <ul class="facts">
+        <li>{gradesLabel(data.grades)}</li>
         <li>{m.lesson_cost({ amount: data.cost_estimate_zar })}</li>
         <li>{m.lesson_mechanism({ mechanism: data.mechanism })}</li>
-      </ul>
-      <ul class="primm" aria-label={m.primm_label()}>
-        {primmSteps().map((step) => (
-          <li>{step}</li>
-        ))}
       </ul>
     </BuildTicket>
   ) : (
@@ -702,24 +693,6 @@ import VideoGuide from '../../components/VideoGuide.astro';
     margin-bottom: var(--space-4);
   }
 
-  .primm {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin: var(--space-2) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .primm li {
-    padding: 0 var(--space-2);
-    border-radius: 999px;
-    background: var(--color-tint);
-    color: var(--color-on-tint);
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
-
   /* Each sheet link and its download link are full touch targets, even when a long
      (translated) title wraps onto two lines (WCAG 2.2 target size). */
   .templates a {
@@ -749,15 +722,17 @@ import VideoGuide from '../../components/VideoGuide.astro';
     list-style: none;
   }
 
+  /* Under the ticket's PRIMM chips: grades, cost and mechanism in the same small size. */
   :global(.lesson-head) .facts {
-    gap: var(--space-1);
-    margin: 0 0 var(--space-2);
+    gap: 4px;
+    margin: 6px 0 0;
   }
 
-  /* In the ticket, the mock-up's smaller chips (2026-12-29). */
   :global(.lesson-head) .facts li {
-    padding: 0.125rem var(--space-3);
-    font-size: 0.8125rem;
+    padding: 1px 8px;
+    border-color: var(--rfa-tear);
+    color: var(--rfa-muted);
+    font-size: 11px;
   }
 
   .facts li {

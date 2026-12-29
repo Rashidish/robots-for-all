@@ -4,6 +4,7 @@ title: A rhino collar that knows grazing from running
 phase: 2
 grades: [5, 6, 7, 8, 9]
 mechanism: ai
+art: mpho
 history: "In the early 1960s, scientists in the United States first tracked wild grizzly bears with radio collars."
 home_question: "How could a collar tell grazing from running, and why would a ranger want to know?"
 ai: [sensors, data-and-more-data, robots-and-ai-together]

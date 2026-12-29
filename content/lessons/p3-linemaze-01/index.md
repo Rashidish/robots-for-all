@@ -4,6 +4,7 @@ title: Line maze
 phase: 3
 grades: [6, 7]
 mechanism: sensor-control
+art: follower
 history: "Micromouse, a contest where small robots race through mazes, began in the late 1970s and is still held today."
 home_question: "At a crossroads on the line, how did your robot choose which way to go?"
 electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack]
