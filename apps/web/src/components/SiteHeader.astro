@@ -20,10 +20,12 @@ interface Props {
   title?: string | undefined;
   /** Over the home page's video (APR-11): slim, no title, and no space kept under it. */
   float?: boolean;
+  /** A lesson page (APR-14): once scrolled, the step being read and a gold Next. */
+  lessonBar?: boolean;
 }
 const home = localHref('/');
 const stage = Astro.props.stage ?? false;
-const { label, title, float = false } = Astro.props;
+const { label, title, float = false, lessonBar = false } = Astro.props;
 // A long title takes two smaller lines in the full header, so nothing is cut off at the top.
 const long = (title?.length ?? 0) > 24;
 const signIn = (Astro.props.signIn ?? false) && (featureOn('accounts') || __RFA_SHOW_DRAFTS__);
@@ -74,6 +76,7 @@ const places = stage
         {title && (
           <p class="head-titles" aria-hidden="true">
             {label && <span class="head-label">{label}</span>}
+            {lessonBar && <span class="head-step" data-head-step />}
             <span class:list={['head-title', { long }]} data-testid="header-title">
               {title}
             </span>
@@ -82,6 +85,11 @@ const places = stage
         {signIn && (
           <a class="sign-in" href={localHref('/account/')}>
             {m.account_sign_in()}
+          </a>
+        )}
+        {lessonBar && (
+          <a class="head-next" href="#main" data-head-next data-testid="header-next" hidden>
+            {m.lesson_header_next()} →
           </a>
         )}
       </div>
@@ -224,6 +232,46 @@ const places = stage
     display: block;
     font-size: 1.125rem;
     white-space: nowrap;
+  }
+
+  /* A lesson page (APR-14): scrolled, the step read in place of the label, and a gold Next. */
+  .head-step,
+  .head-next {
+    display: none;
+  }
+
+  .glass-head[data-scrolled] .head-step:not(:empty) {
+    display: block;
+    color: var(--color-on-glass-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .glass-head[data-scrolled] .head-step:not(:empty) ~ .head-title {
+    font-size: 1rem;
+  }
+
+  .glass-head[data-scrolled]:has(.head-step:not(:empty)) .head-titles {
+    transform: translateY(0.125rem);
+  }
+
+  .glass-head[data-scrolled] .head-next:not([hidden]) {
+    position: absolute;
+    right: 0;
+    top: 0.375rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-button);
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .glass-head[data-scrolled]:has(.head-next:not([hidden])) .head-titles {
+    right: 6.5rem;
   }
 
   .head-space {

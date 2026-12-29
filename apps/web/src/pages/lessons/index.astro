@@ -59,9 +59,31 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
 };
 ---
 
-<BaseLayout title={m.lessons_title()}>
+<BaseLayout title={m.lessons_title()} heading={m.lessons_header_title()}>
   <h1>{m.lessons_title()}</h1>
   <p>{m.lessons_intro()}</p>
+  {lessons.length > 0 && (
+    <>
+      {/* Level chips (all pages revamp APR-13): each opens For You at its level. */}
+      <nav class="level-chips" aria-label={m.lessons_levels_label()} data-level-chips>
+        <ul>
+          {levels.map((g) => (
+            <li>
+              <a href={`#level-${g.level}`} data-to-you>
+                {LEVEL_WORDS[g.level].name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <p class="start-here" data-testid="start-here">
+        {m.lessons_start_here()}{' '}
+        <a href="#for-you" data-to-you data-start-here>
+          {m.lessons_start_here_link()} →
+        </a>
+      </p>
+    </>
+  )}
   {/* The picture door to Junior (JT-13), for a child who can't read. */}
   <JuniorDoor />
   {lessons.length > 0 && (
@@ -219,7 +241,77 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
   )}
 </BaseLayout>
 
+<script>
+  // Level chips and Start here (APR-13) open For You first, then go to their place; Start here
+  // opens the start quiz.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-to-you]')) {
+    link.addEventListener('click', (e) => {
+      const you = document.querySelector<HTMLElement>('[data-ways] [data-way="you"]');
+      const target = document.querySelector<HTMLElement>(link.hash);
+      if (!you || !target) return;
+      e.preventDefault();
+      you.click();
+      const quiz = link.dataset['startHere'] !== undefined;
+      const open = document.querySelector<HTMLButtonElement>('[data-start-open]');
+      if (quiz && open && !open.closest('[hidden]')) {
+        open.scrollIntoView({ block: 'center' });
+        open.focus();
+      } else target.scrollIntoView({ block: 'start' });
+    });
+  }
+</script>
+
 <style>
+  /* Level chips, scrolling sideways (APR-13). */
+  .level-chips ul {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0 calc(-1 * var(--space-4)) var(--space-3);
+    padding: 0 var(--space-4) var(--space-1);
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  .level-chips a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .level-chips a:hover {
+    border-color: var(--color-accent);
+  }
+
+  /* Not sure where to begin? (APR-13): a pale gold strip to the start quiz. */
+  .start-here {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--color-start-strip);
+    color: var(--color-ink);
+  }
+
+  .start-here a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
   .goto {
     display: grid;
     gap: var(--space-2);

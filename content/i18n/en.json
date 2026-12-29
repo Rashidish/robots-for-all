@@ -10932,5 +10932,18 @@
   "home_me_badges_none": "Finish a lesson to earn your first badge.",
   "home_me_badges_next": "Your next badge",
   "home_me_badges_all": "See all",
-  "home_me_tools": "Your tools"
+  "home_me_tools": "Your tools",
+  "primm_predict": "Predict",
+  "primm_run": "Run",
+  "primm_investigate": "Investigate",
+  "primm_modify": "Modify",
+  "primm_make": "Make",
+  "primm_label": "The five steps",
+  "lesson_ticket_label": "Build ticket · {level}",
+  "lesson_ticket_start": "Start building",
+  "lesson_header_next": "Next",
+  "lessons_header_title": "Build it. Code it. Test it.",
+  "lessons_start_here": "Not sure where to begin?",
+  "lessons_start_here_link": "Start here",
+  "lessons_levels_label": "Lessons by level"
 }

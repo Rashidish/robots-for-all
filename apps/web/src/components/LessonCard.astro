@@ -1,7 +1,15 @@
 ---
+// A lesson in For School as a build ticket (all pages revamp APR-13): the level in the gold
+// label, the title, the phase, gold line art; time and grades from the lesson's data and the
+// five PRIMM steps as small chips; one gold button. The [data-lesson] facts are what the For
+// School filters read.
+import BuildTicket from './BuildTicket.astro';
 import { gradesLabel, phaseLabel } from '../lessons/labels';
 import { localHref, m } from '../i18n';
 import type { LessonEntry } from '../lessons/load';
+import { lessonLevel } from '../lessons/levels';
+import { ticketArt } from '../lessons/ticket';
+import { levelName, primmSteps } from '../lessons/ticket-words';
 
 interface Props {
   lesson: LessonEntry;
@@ -13,58 +21,74 @@ interface Props {
 
 const { data } = Astro.props.lesson;
 const { title = data.title, titleLang } = Astro.props;
+const href = localHref(`/lessons/${data.id}/`);
 ---
 
-<article
-  class="card"
-  data-lesson
-  data-grades={data.grades.join(' ')}
-  data-mechanism={data.mechanism}
-  data-machines={data.machines.join(' ')}
-  data-cost={data.cost_estimate_zar}
-  data-parts={data.parts.flatMap((p) => p.part ?? []).join(' ')}
-  data-caps={data.caps.join(' ')}
+<BuildTicket
+  kind="lesson-ticket"
+  label={m.lesson_ticket_label({ level: levelName(lessonLevel(data)) })}
+  title={title}
+  titleHref={href}
+  titleLang={titleLang}
+  subtitle={phaseLabel(data.phase)}
+  art={ticketArt(data)}
+  href={href}
+  button={m.lesson_ticket_start()}
+  level={2}
+  attrs={{
+    'data-lesson': '',
+    'data-grades': data.grades.join(' '),
+    'data-mechanism': data.mechanism,
+    'data-machines': data.machines.join(' '),
+    'data-cost': String(data.cost_estimate_zar),
+    'data-parts': data.parts.flatMap((p) => p.part ?? []).join(' '),
+    'data-caps': data.caps.join(' '),
+    'data-level': lessonLevel(data)
+  }}
 >
-  <h2>
-    <a href={localHref(`/lessons/${data.id}/`)} lang={titleLang}>
-      {title}
-    </a>
-  </h2>
   <p class="meta">
-    {phaseLabel(data.phase)} · {gradesLabel(data.grades)} ·{' '}
-    {m.lesson_duration({ minutes: data.duration_minutes })}
+    {m.lesson_duration({ minutes: data.duration_minutes })} · {gradesLabel(data.grades)}
   </p>
+  <ul class="primm" aria-label={m.primm_label()}>
+    {primmSteps().map((s) => (
+      <li>{s}</li>
+    ))}
+  </ul>
   {data.status !== 'published' && <p class="draft">{m.lesson_draft_notice()}</p>}
-</article>
+</BuildTicket>
 
 <style>
-  .card {
-    padding: var(--space-4);
+  :global(.lesson-ticket) {
     margin-bottom: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-  }
-
-  h2 {
-    margin: 0 0 var(--space-2);
-  }
-
-  h2 a {
-    display: inline-block;
-    min-height: var(--tap);
-    padding-top: var(--space-1);
   }
 
   .meta,
   .draft {
     margin: 0;
-    font-size: var(--text-sm);
     color: var(--color-muted);
+    font-size: var(--text-sm);
   }
 
   .draft {
     margin-top: var(--space-2);
+    font-weight: 600;
+  }
+
+  .primm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .primm li {
+    padding: 0 var(--space-2);
+    border-radius: 999px;
+    background: var(--color-tint);
+    color: var(--color-on-tint);
+    font-size: 0.8125rem;
     font-weight: 600;
   }
 </style>
