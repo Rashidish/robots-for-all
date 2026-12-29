@@ -1125,3 +1125,86 @@ test.describe('simulator and block voices (VO-S)', () => {
     expect(width).toBeLessThanOrEqual(360);
   });
 });
+
+// The code editor as a full-screen tool (code editor redesign CE-R1).
+test.describe('the editor as a tool (CE-R1)', () => {
+  test('the simulator loads on the first Run, not with the page', async ({ page }) => {
+    const simulator: string[] = [];
+    page.on('request', (r) => {
+      const path = new URL(r.url()).pathname;
+      if (path.startsWith('/simulator/') || /\/Simulator\.[\w-]+\.js$/.test(path))
+        simulator.push(path);
+    });
+    await openEditor(page);
+    await expect(page.locator('[data-testid="code-editor"][data-ready]')).toBeAttached();
+    await page.waitForTimeout(1000);
+    expect(simulator).toEqual([]);
+    await expect(page.locator('.sim-area')).toHaveCount(0);
+    // Run is on screen without scrolling, gold, bottom right; no site menu around the tool.
+    await expect(page.getByTestId('run')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('footer')).toHaveCount(0);
+    await page.getByTestId('run').click();
+    await expect(page.getByTestId('sheet-robot').getByRole('dialog')).toBeVisible();
+    await expect(page.locator('.sim-area iframe')).toBeAttached({ timeout: 15_000 });
+    expect(simulator.length).toBeGreaterThan(0);
+    // ⌄ Blocks goes back to the whole workspace.
+    await page.getByTestId('sheet-robot').getByRole('button', { name: 'Blocks' }).click();
+    await expect(page.getByTestId('sheet-robot').getByRole('dialog')).toBeHidden();
+  });
+
+  test('every control of the old page is in More', async ({ page }) => {
+    await openEditor(page);
+    const more = await openMore(page);
+    for (const name of [
+      'My programs',
+      'Download .hex',
+      'Send to micro:bit',
+      'Open the robot world',
+      /Test sound/,
+      'Sensors and motors',
+      'Add a second micro:bit',
+      'Build together',
+      'Help'
+    ])
+      await expect(
+        more.getByRole('button', { name, exact: typeof name === 'string' })
+      ).toBeAttached();
+    await expect(more.getByLabel('Program name')).toBeAttached();
+    await expect(more.getByLabel(/Talk to my other tab/)).toBeAttached();
+    await expect(more.getByRole('link', { name: 'Junior' })).toBeAttached();
+    await expect(more.getByText(/Snap blocks together to make a program/)).toBeAttached();
+    // The sheet closes with Esc, and the ✕ and a tap on the dimmed page close it too.
+    await page.keyboard.press('Escape');
+    await expect(more).toBeHidden();
+    await openMore(page);
+    await more.getByRole('button', { name: 'Close' }).click();
+    await expect(more).toBeHidden();
+    await openMore(page);
+    await page.mouse.click(180, 60);
+    await expect(more).toBeHidden();
+  });
+
+  test('Undo and Redo take back a block and bring it again', async ({ page }) => {
+    await openEditor(page);
+    const blocks = page.locator(
+      '.blocklySvg > .blocklyWorkspace > .blocklyBlockCanvas > .blocklyDraggable'
+    );
+    const before = await blocks.count();
+    await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    await page.locator('[data-chip="basic"]').click();
+    const block = page.locator('.blocklyFlyout .blocklyDraggable').first();
+    const box = await block.boundingBox();
+    if (!box) throw new Error('no block in the drawer');
+    await page.mouse.move(box.x + 12, box.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40, box.y - 120, { steps: 8 });
+    await page.mouse.move(box.x + 60, 260, { steps: 8 });
+    await page.mouse.up();
+    await expect(blocks).toHaveCount(before + 1);
+    await expect(page.getByTestId('block-drawer')).toBeHidden();
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(blocks).toHaveCount(before);
+    await page.getByRole('button', { name: 'Redo' }).click();
+    await expect(blocks).toHaveCount(before + 1);
+  });
+});

@@ -79,6 +79,8 @@
 
   // Swipe down on the handle and title bar to close.
   function down(event: PointerEvent) {
+    // A press on ✕ is a tap on ✕, not the start of a swipe (capturing it would swallow the click).
+    if (event.target instanceof Element && event.target.closest('button')) return;
     start = { y: event.clientY, at: event.timeStamp };
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
   }

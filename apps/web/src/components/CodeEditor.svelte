@@ -292,6 +292,13 @@
       event.preventDefault();
       void runProgram();
     }
+    // Esc closes the sheet on top, wherever the focus is (the sheet itself handles it first).
+    if (event.key === 'Escape') {
+      if (moreOpen) moreOpen = false;
+      else if (drawer !== null) closeDrawer();
+      else if (togetherOpen) togetherOpen = false;
+      else if (panelOpen) panelOpen = false;
+    }
   }
   /** A guide's step points at a control in a sheet: open that sheet, close the others (CE-9). */
   function reveal(event: Event) {
