@@ -126,10 +126,11 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     <a class="skip-link" href="#main">
       {m.skip_link()}
     </a>
-    {/* Not on Junior screens: they have their own frame and a tight size budget (AP-b6a). */}
-    {chrome && <EvaluationMarker />}
     {!bare && junior && <JuniorFrame say={junior.say} grown={junior.grown ?? []} />}
     {chrome && <SiteHeader signIn={signIn} stage={stage} label={headerLabel} title={headerTitle} />}
+    {/* Not on Junior screens: they have their own frame and a tight size budget (AP-b6a). Under
+        the floating header (APR-1), not behind it. */}
+    {chrome && <EvaluationMarker />}
     {chrome && <Banner />}
     <main
       id="main"
