@@ -712,6 +712,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | C6 | Landing page (LP-g): the seven hero badges (Cardboard Builder, Machine Explorer, I Can!, Python Reader, Robot Coder, AI Trainer, Builder level), the gear train Machines topic and the starter car base lesson reviewed; the starter car template printed and built from; the owner looks at the new page on the drafts preview on a cheap phone, with Save-Data on and off | |
 | C7 | Junior door (JR-DOOR): a Grade R child who can't read finds and opens Junior from the home page without help; a parent finds *Junior (Grades R–2)* in the menu; the gold chip reads clearly on a cheap phone in sunlight | |
 | C8 | Code editor redesign (CE-R): on a budget Android phone at 360 px with TalkBack, Run needs no scrolling and stays visible; every control from the old page is found within two taps; the five square-program blocks added by tapping with no mis-drops; sending to a micro:bit through the four steps; the editor opens and runs offline after one visit | |
+| C9 | All pages revamp (APR): on a 360 px Android phone with TalkBack the headers shrink with nothing hidden behind them, no text is cut off, no angled edges anywhere; reduce motion shows no autoplay or draw-ins and the finished staircase; lite mode has no blur and shows the poster | |
 
 ---
 
