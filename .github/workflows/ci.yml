@@ -186,7 +186,7 @@ jobs:
         run: |
           status=0
           npm run lighthouse || status=$?
-          node -e "const fs = require('fs'); for (const f of fs.readdirSync('.lighthouseci').filter((f) => /^lhr-.*[.]json$/.test(f))) { const l = JSON.parse(fs.readFileSync('.lighthouseci/' + f, 'utf8')); const a = l.audits; console.log(l.requestedUrl, Object.entries(l.categories).map(([k, c]) => k + ' ' + Math.round(c.score * 100)).join(', '), '| TBT', Math.round(a['total-blocking-time'].numericValue), 'ms, LCP', Math.round(a['largest-contentful-paint'].numericValue), 'ms') }"
+          node -e "const fs = require('fs'); for (const f of fs.readdirSync('.lighthouseci').filter((f) => /^lhr-.*[.]json$/.test(f))) { const l = JSON.parse(fs.readFileSync('.lighthouseci/' + f, 'utf8')); const a = l.audits; console.log(l.requestedUrl, Object.entries(l.categories).map(([k, c]) => k + ' ' + Math.round(c.score * 100)).join(', '), '| TBT', Math.round(a['total-blocking-time'].numericValue), 'ms, LCP', Math.round(a['largest-contentful-paint'].numericValue), 'ms', (a['lcp-breakdown-insight']?.details?.items ?? []).find((i) => i.type === 'node')?.selector ?? '') }"
           exit $status
       - name: Production build hides unreviewed lessons
         run: |
