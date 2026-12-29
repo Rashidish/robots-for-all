@@ -1,0 +1,18 @@
+{
+  "id": "l9110s-pico",
+  "version": 1,
+  "controller": "pico",
+  "name": "robot_pico_two_motor_name",
+  "picture": null,
+  "motors": {
+    "method": "pins",
+    "left": { "forward": 16, "backward": 17 },
+    "right": { "forward": 18, "backward": 19 }
+  },
+  "usedPins": [16, 17, 18, 19],
+  "freePins": [10, 11, 12, 13, 14],
+  "lineDark": 1,
+  "detect": [],
+  "status": "draft",
+  "testedBy": null
+}

@@ -5,7 +5,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/components.css';
 import { localHref, m } from '../../i18n';
-import { nuggetsBuilderShown, nuggetsShown } from '../../site';
+import { nuggetsBuilderShown, nuggetsShown, nuggetsWallShown } from '../../site';
 import {
   chapterWord,
   getChapters,
@@ -66,6 +66,13 @@ const bands = BANDS.map((band) => ({ band, list: nuggets.filter((n) => n.band ==
   {open ? (
     <>
       <p>{m.nuggets_intro()}</p>
+      {nuggetsWallShown() && (
+        <p>
+          <a href={localHref('/nuggets/wall/')} data-testid="wall-link">
+            {m.nuggets_wall_link()}
+          </a>
+        </p>
+      )}
       {weekly.length > 0 && (
         <section aria-labelledby="weekly" data-weekly hidden data-testid="weekly">
           <h2 id="weekly">{m.nuggets_weekly()}</h2>

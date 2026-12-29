@@ -145,6 +145,24 @@ test.describe('sending to a Pico or ESP32', () => {
     ).toBeVisible();
     expect(await page.evaluate(() => window.boardFiles)).toEqual({});
   });
+
+  test('a level program goes as it is, with the robot calls and sleep for the board (NG-g2b4b)', async ({
+    page
+  }) => {
+    await pretendBoard(page);
+    await pythonFor(page, 'Raspberry Pi Pico');
+    const level =
+      'from microbit import *\nimport rfa_robot\n\nrfa_robot.motor("left", 100)\nsleep(1500)\nrfa_robot.stop()\n';
+    await page.getByLabel('Your MicroPython program').fill(level);
+    await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Sent' })).toBeVisible();
+    const files = await page.evaluate(() => window.boardFiles);
+    expect(Object.keys(files).sort()).toEqual(['main.py', 'microbit.py', 'rfa_robot.py']);
+    expect(files['main.py']).toBe(level);
+    expect(files['rfa_robot.py']).toContain('Board: l9110s-pico');
+    expect(files['rfa_robot.py']).toContain('from machine import Pin, PWM');
+    expect(files['microbit.py']).toContain('def sleep(ms):');
+  });
 });
 
 test.describe("the connected board's label (EL-j2c2)", () => {

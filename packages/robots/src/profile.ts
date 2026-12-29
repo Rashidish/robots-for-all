@@ -9,6 +9,16 @@ export const EDGE_PINS = [
 export const BUILT_IN_PINS = [3, 4, 5, 6, 7, 9, 10, 11] as const;
 /** The shared I2C wires (chip-driven boards talk on these). */
 export const I2C_PINS = [19, 20] as const;
+/** The controller a profile is for when it doesn't say: the micro:bit V2 (ADR-0030 point 2). */
+export const DEFAULT_CONTROLLER = 'microbit-v2';
+/**
+ * Controllers whose robots drive pins through MicroPython's `machine` (ADR-0030 point 2): their
+ * profiles name pins in the board's own GPIO numbers. Which numbers a board has, and which to
+ * avoid, is in its controller profile (content/controllers), checked against it by the tests.
+ */
+export const MACHINE_CONTROLLERS = ['pico', 'esp32'] as const;
+/** The highest GPIO number on any of those boards. */
+const MAX_GPIO = 39;
 /** I2C motor chips we have a driver for. Each is added with the first board that uses it (rollout 2). */
 export const I2C_CHIPS: readonly string[] = [];
 
@@ -38,6 +48,8 @@ export type MotorMethod =
 export interface Profile {
   id: string;
   version: number;
+  /** The controller board: 'microbit-v2', or a MACHINE_CONTROLLERS board with GPIO pin numbers. */
+  controller: string;
   /** i18n key of the board's name. */
   name: string;
   /** Picture of the board (in content/robots/images), or null until one is drawn. */
@@ -74,6 +86,7 @@ const KEY_RE = /^[a-z]+(_[a-z]+)+$/;
 const KEYS = [
   'id',
   'version',
+  'controller',
   'name',
   'picture',
   'motors',
@@ -143,12 +156,24 @@ function parse(spec: unknown): { profile: Profile | null; problems: Problem[] } 
       'must be a file name such as l9110s-basic.svg, or null'
     );
 
+  const controller = o.controller === undefined ? DEFAULT_CONTROLLER : o.controller;
+  const microbit = controller === DEFAULT_CONTROLLER;
+  if (!microbit && !(MACHINE_CONTROLLERS as readonly unknown[]).includes(controller))
+    err(
+      '$.controller',
+      `must be ${DEFAULT_CONTROLLER} or one of ${MACHINE_CONTROLLERS.join(', ')}`
+    );
   const pin = (v: unknown, path: string): number | null => {
-    if (typeof v !== 'number' || !(EDGE_PINS as readonly number[]).includes(v)) {
-      err(path, 'must be a micro:bit edge pin (0–16, 19, 20)');
+    if (microbit) {
+      if (typeof v !== 'number' || !(EDGE_PINS as readonly number[]).includes(v)) {
+        err(path, 'must be a micro:bit edge pin (0–16, 19, 20)');
+        return null;
+      }
+    } else if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > MAX_GPIO) {
+      err(path, `must be a GPIO number of the board, 0–${MAX_GPIO}`);
       return null;
     }
-    return v;
+    return v as number;
   };
   const pinList = (v: unknown, path: string): number[] => {
     if (!Array.isArray(v)) {
@@ -163,9 +188,9 @@ function parse(spec: unknown): { profile: Profile | null; problems: Problem[] } 
   const freePins = pinList(o.freePins, '$.freePins');
   freePins.forEach((p, i) => {
     if (usedPins.includes(p)) err(`$.freePins[${i}]`, `pin ${p} is used by the board`);
-    if ((BUILT_IN_PINS as readonly number[]).includes(p))
+    if (microbit && (BUILT_IN_PINS as readonly number[]).includes(p))
       err(`$.freePins[${i}]`, `pin ${p} is needed by the display or buttons`);
-    if ((I2C_PINS as readonly number[]).includes(p))
+    if (microbit && (I2C_PINS as readonly number[]).includes(p))
       err(`$.freePins[${i}]`, `pin ${p} is an I2C wire`);
   });
 
@@ -209,6 +234,8 @@ function parse(spec: unknown): { profile: Profile | null; problems: Problem[] } 
       for (const p of ends)
         if (!usedPins.includes(p)) err('$.usedPins', `must include motor pin ${p}`);
       if (left) motors = { method: 'pins', left, right };
+    } else if (m.method === 'i2c' && !microbit) {
+      err('$.motors.method', 'I2C boards are for the micro:bit only so far');
     } else if (m.method === 'i2c') {
       const chip = typeof m.chip === 'string' ? m.chip : '';
       if (!I2C_CHIPS.includes(chip)) {
@@ -249,6 +276,7 @@ function parse(spec: unknown): { profile: Profile | null; problems: Problem[] } 
     profile: {
       id,
       version: o.version as number,
+      controller: controller as string,
       name,
       picture,
       motors,

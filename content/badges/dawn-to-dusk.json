@@ -1,0 +1,10 @@
+{
+  "id": "dawn-to-dusk",
+  "rule": {
+    "kind": "chapter_done",
+    "chapter": "dawn-to-dusk"
+  },
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

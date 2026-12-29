@@ -56,6 +56,8 @@ const labels = Object.fromEntries(
         /^tryit_ch_[a-z_]+_name$/.test(key) ||
         // NG-d2: the class's Where my class is stuck panel.
         /^nuggets_stuck_[a-z]+$/.test(key) ||
+        // NG-e2b: the class's Nugget board and the parent's wall of fame control.
+        /^nuggets_wall_[a-z_]+$/.test(key) ||
         // NG-h1: the Nugget builder in the class console.
         /^nuggets_builder_[a-z_]+$/.test(key) ||
         // EV-FO-b2: a followed team's notes in the inbox name it as the leaderboard does.
@@ -87,6 +89,8 @@ const labels = Object.fromEntries(
         all: '{all}',
         of: '{of}',
         name: '{name}',
+        // NG-e2b: who sees a class's Nugget board.
+        who: '{who}',
         layer: '{layer}',
         marks: '{marks}',
         mark: '{mark}',

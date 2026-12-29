@@ -65,7 +65,8 @@
     type AiProgramModel
   } from '../../../../packages/blocks/src/ai';
   import { senderProgram, takeForCode, starterProgram } from '../ai/to-code';
-  import { DEFAULT_PROFILE, modulesFor } from '../code/robot';
+  import { BOARD_PROFILES, DEFAULT_PROFILE, modulesFor } from '../code/robot';
+  import { boardFiles } from '../code/board-files';
   import type { ControllerProfile } from '../lab/controllers';
   import type Simulator from './Simulator.svelte';
   import Sheet from './Sheet.svelte';
@@ -665,22 +666,35 @@
     mode === 'python' && boardProfile?.flash.route === 'raw-repl-serial' ? boardProfile : null
   );
   const boardName = $derived(serialBoard ? t(serialBoard.name) : '');
+  /** Where Mpho's motor module goes on the chosen Pico or ESP32, by the board's pin names (NG-g2b4b). */
+  const mpWiring = $derived.by(() => {
+    const robot = BOARD_PROFILES[serialBoard?.id ?? ''];
+    if (!serialBoard || !robot) return null;
+    const name = (n: number) => serialBoard.pins.find((p) => p.number === n)?.name ?? String(n);
+    const m = robot.motors;
+    if (m.method !== 'pins') return null;
+    return [m.left, m.right]
+      .flatMap((s) => (s ? [name(s.forward), name(s.backward)] : []))
+      .join(', ');
+  });
 
-  /** micro:bit-only modules a Pico or ESP32 hasn't got: the program would stop on the board. */
-  const MICROBIT_ONLY = ['microbit', 'radio', 'music', 'speech', 'audio', 'log', 'power'];
-
-  /** What stops the typed program going to the real board, in words, or null. */
-  function serialBlocker(code: string): string | null {
+  /**
+   * The files the typed program needs on the real Pico or ESP32, or what stops it, in words. A level's
+   * program goes as it is, with rfa_robot.py from the board's robot profile and a microbit.py of
+   * sleep and running_time (NG-g2b4b); anything else only the micro:bit has is named.
+   */
+  function serialFiles(code: string): { files: Record<string, string> } | { stop: string } {
     const found = checkPython(code);
     problem = found;
-    if (found && !found.tip) return describe(found, t);
-    for (const m of code.matchAll(/^\s*(?:import\s+(\w+)|from\s+(\w+)\s+import\b)/gm)) {
-      const mod = m[1] ?? m[2] ?? '';
-      if (MICROBIT_ONLY.includes(mod)) return t('code_board_needs_microbit').replace('{n}', mod);
-    }
-    // Our own modules (game, rfa_robot…) are written for the micro:bit.
-    const own = Object.keys(filesFor(code)).find((f) => f !== 'main.py');
-    return own ? t('code_board_needs_microbit').replace('{n}', own.replace(/\.py$/, '')) : null;
+    if (found && !found.tip) return { stop: describe(found, t) };
+    // Our own modules (game…) are written for the micro:bit; rfa_robot is made for the board.
+    const own = Object.keys(filesFor(code))
+      .filter((f) => f !== 'main.py')
+      .map((f) => f.replace(/\.py$/, ''));
+    const out = boardFiles(code, BOARD_PROFILES[serialBoard?.id ?? ''] ?? null, own);
+    return 'files' in out
+      ? out
+      : { stop: t('code_board_needs_microbit').replace('{n}', out.needs) };
   }
 
   /** The program with the maze or the posts on screen written in, on screen and on a real board. */
@@ -1392,9 +1406,20 @@
   async function download() {
     if (serialBoard) {
       if (nugget?.givenMap || nugget?.givenPosts) await ensureSim();
-      // A Pico or ESP32 runs main.py as it is; Thonny or any file copy puts it on the board.
-      downloadText(givenIn(typed), 'main.py', 'text/x-python');
-      status = t('code_downloaded');
+      // A Pico or ESP32 runs main.py as it is; Thonny or any file copy puts it on the board,
+      // with rfa_robot.py and microbit.py beside it when the program needs them (NG-g2b4b).
+      const out = serialFiles(givenIn(typed));
+      if ('stop' in out) {
+        status = out.stop;
+        return;
+      }
+      const names = Object.keys(out.files);
+      for (const [file, text] of Object.entries(out.files))
+        downloadText(text, file, 'text/x-python');
+      status =
+        names.length > 1
+          ? t('code_downloaded_files').replace('{n}', names.join(', '))
+          : t('code_downloaded');
       return;
     }
     status = t('code_working');
@@ -1453,9 +1478,9 @@
   async function sendSerial() {
     if (!serialBoard) return;
     if (nugget?.givenMap || nugget?.givenPosts) await ensureSim();
-    const stop = serialBlocker(typed);
-    if (stop) {
-      status = stop;
+    const out = serialFiles(givenIn(typed));
+    if ('stop' in out) {
+      status = out.stop;
       return;
     }
     const model = serialBoard.id === 'pico' ? 'pico' : 'esp32';
@@ -1469,7 +1494,7 @@
       const { copyProgram } = await import('../lab/rawrepl');
       status = t('code_sending_board').replace('{n}', name);
       progress = 0;
-      const { boardId: id } = await copyProgram(port.link, { 'main.py': givenIn(typed) }, (d) => {
+      const { boardId: id } = await copyProgram(port.link, out.files, (d) => {
         progress = Math.round(d * 100);
       });
       progress = null;
@@ -2366,6 +2391,11 @@
             <p>{t('code_nugget_board_intro')}</p>
             {#if nugget.givenMap || nugget.givenPosts}
               <p>{t(nugget.givenMap ? 'code_nugget_board_maze' : 'code_nugget_board_posts')}</p>
+            {/if}
+            {#if mpWiring}
+              <p data-testid="nugget-board-wiring">
+                {t('code_nugget_board_wiring').replace('{n}', mpWiring)}
+              </p>
             {/if}
             <p>{t('code_nugget_board_timing')}</p>
             {#if boardDone}

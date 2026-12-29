@@ -502,6 +502,10 @@ test('a sorting level: the posts are given in the program and sorting them gets 
   await expect(board).toContainText('Bonus: on a real Mpho');
   await expect(board).toContainText("program's POSTS line");
   await page.getByLabel('Board').selectOption({ label: 'ESP32 development board' });
+  // Mpho on an ESP32 (NG-g2b4b): where its motors go, by the board's own pin names.
+  await expect(board.getByTestId('nugget-board-wiring')).toContainText(
+    'GPIO25, GPIO26, GPIO32, GPIO33'
+  );
   const [file] = await Promise.all([
     page.waitForEvent('download'),
     (await openMore(page)).getByRole('button', { name: 'Download main.py' }).click()
