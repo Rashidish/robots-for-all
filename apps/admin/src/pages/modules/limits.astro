@@ -30,6 +30,7 @@ import {
 } from '../../lib/limits';
 import { isKind, KIND_LABELS, moduleLabel, ORG_KINDS, type OrgKind } from '../../lib/modules';
 import { canManagePeople } from '../../lib/roles';
+import { readTerms, termsWords } from '../../lib/allowance-terms';
 
 const { supabase, roles } = Astro.locals;
 if (!canManagePeople(roles)) return Astro.redirect('/', 303);
@@ -112,6 +113,34 @@ if (Astro.request.method === 'POST') {
           ? 'The list is cleared: every grade may be chosen at that level.'
           : `Schools may choose ${bands.join(', ')} at that level. Classes already in other grades keep them.`;
     }
+  } else if (action === 'terms') {
+    // Allowances AL-b3 (migration 0563): term dates for term moves, owner only.
+    const clear = form.get('clear') === 'yes';
+    const where =
+      level === 'organisation' ? (UUID.test(orgText) ? orgText.toLowerCase() : null) : null;
+    const draft = clear
+      ? null
+      : readTerms(String(form.get('starts') ?? ''), String(form.get('window') ?? ''));
+    if (level !== 'platform' && level !== 'organisation')
+      error = 'Choose the platform or one school or club.';
+    else if (level === 'organisation' && !where) error = 'Give the school’s or club’s id.';
+    else if (reason.length < 10 || reason.length > 300)
+      error = 'Give a reason (10 to 300 characters).';
+    else if (draft && 'problem' in draft) error = draft.problem;
+    else {
+      const { error: te } = await supabase.rpc('set_allowance_terms', {
+        p_level: level,
+        p_org: where,
+        p_starts: draft ? draft.starts : null,
+        p_window: draft ? draft.windowDays : null,
+        p_reason: reason
+      });
+      if (te) error = te.message;
+      else
+        notice = draft
+          ? `Classes may move grade in the first ${draft.windowDays} days of each term at that level, while every grade of the allowance is in use.`
+          : 'The term dates are cleared at that level.';
+    }
   } else if (!l || !settableLevels(l).includes(level))
     error = 'This limit isn’t set at that level here.';
   else if (level === 'kind' && !kind) error = 'Choose a kind of organisation.';
@@ -183,6 +212,16 @@ interface GradeList {
 }
 const { data: gradesData } = await supabase.rpc('allowance_grades_values');
 const gradeLists = (gradesData as GradeList[] | null) ?? [];
+interface TermList {
+  level: 'platform' | 'organisation';
+  organisation_id: string | null;
+  organisation: string | null;
+  starts: string[];
+  window_days: number;
+  reason: string;
+}
+const { data: termsData } = await supabase.rpc('allowance_terms_values');
+const termLists = (termsData as TermList[] | null) ?? [];
 const { data: setData, error: readError } = await supabase.rpc('module_settings_values');
 const set = ((setData as SetValue[] | null) ?? []).filter((v) => v.what === 'limit');
 
@@ -328,6 +367,61 @@ const when = (iso: string) =>
         <input type="text" name="reason" minlength="10" maxlength="300" required />
       </label>
       <button type="submit">Save the grades</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="terms">
+    <h2 id="terms">Term dates for term moves</h2>
+    <p>
+      Allowances AL-8: while allowances are on and a school or club uses every grade its allowance
+      gives, a class moves to another grade only in the first days of a term (or while it is new).
+      Learners keep their work and progress. No dates means classes move at any time. A school’s or
+      club’s own dates (an independent school’s calendar) replace the platform’s.
+    </p>
+    {termLists.length === 0 ? (
+      <p>No term dates are set: classes may move grade at any time.</p>
+    ) : (
+      <ul>
+        {termLists.map((g) => (
+          <li>
+            {g.level === 'platform' ? 'The platform' : (g.organisation ?? g.organisation_id)}:{' '}
+            {termsWords(g.starts, g.window_days)} ({g.reason})
+          </li>
+        ))}
+      </ul>
+    )}
+    <form method="post">
+      <input type="hidden" name="action" value="terms" />
+      <fieldset>
+        <legend>Where</legend>
+        <label>
+          <input type="radio" name="level" value="platform" checked /> The platform
+        </label>
+        <label>
+          <input type="radio" name="level" value="organisation" /> One school or club, by its id
+        </label>
+        <label>
+          School or club id
+          <input type="text" name="organisation" />
+        </label>
+      </fieldset>
+      <label>
+        Days terms start (one per line, as 2027-01-13)
+        <textarea name="starts" rows="4"></textarea>
+      </label>
+      <label>
+        Days from each start a class may move
+        <input type="number" name="window" min="1" max="60" value="14" />
+      </label>
+      <label>
+        <input type="checkbox" name="clear" value="yes" /> Clear the dates (classes move at any
+        time)
+      </label>
+      <label>
+        Reason
+        <input type="text" name="reason" minlength="10" maxlength="300" required />
+      </label>
+      <button type="submit">Save the term dates</button>
     </form>
   </section>
 

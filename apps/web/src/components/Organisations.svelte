@@ -10,6 +10,7 @@
   import type { ToolHelp } from '../guides/page';
   import ClassJuniorLanding from './ClassJuniorLanding.svelte';
   import ClassPath from './ClassPath.svelte';
+  import ClassMove from './ClassMove.svelte';
   import ClassHandIns from './ClassHandIns.svelte';
   import ClassIds from './ClassIds.svelte';
   import ClassTasks from './ClassTasks.svelte';
@@ -711,7 +712,18 @@
             <ClassHandIns {client} {labels} classId={c.id} />
             <ClassRooms {client} {labels} classId={c.id} />
             <ClassJuniorLanding {client} {labels} classId={c.id} />
-            {#if org.kind !== 'school'}<ClassPath {client} {labels} classId={c.id} ages />{/if}
+            {#if org.kind !== 'school'}<ClassPath
+                {client}
+                {labels}
+                classId={c.id}
+                ages
+              />{:else}<ClassMove
+                {client}
+                {labels}
+                classId={c.id}
+                band={c.grade_band}
+                onmoved={load}
+              />{/if}
             <ClassModules {client} {labels} classId={c.id} />
             <p data-guide="class-collect">
               {#if collectOn}
