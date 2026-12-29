@@ -114,6 +114,7 @@
   --glass-blur: blur(14px) saturate(1.4);
   --glass-outline: rgb(255 255 255 / 70%); /* outlined buttons on the glass (Sign in) */
   --glass-hover: rgb(255 255 255 / 12%);
+  --stage-veil: rgb(11 46 51 / 80%); /* chips and buttons over the home video */
   --color-on-glass: #ffffff;
   --color-on-glass-label: #ffcf33; /* gold as a small label on petrol (APR-5): light gold, AA */
   --color-ticket: #0d6477; /* the build ticket's petrol header block (mock-up deep petrol) */

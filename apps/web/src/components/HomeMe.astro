@@ -12,6 +12,9 @@ import { localHref, m } from '../i18n';
 import { badgeKey, liveBadges } from '../lessons/badges';
 import { showDrafts } from '../lessons/load';
 import { getNuggets, nuggetWord } from '../nuggets/load';
+import { getLessons } from '../lessons/load';
+import { lessonLevel } from '../lessons/levels';
+import { levelName } from '../lessons/ticket-words';
 import { aiLabShown, featureOn, moduleShown, nuggetsShown } from '../site';
 
 const tools: { icon: IconName; href: string; label: string }[] = [
@@ -30,6 +33,13 @@ const nuggets = nuggetsShown()
       .slice(0, 14)
       .map((n) => ({ t: nuggetWord(n.id, 'title'), h: localHref(`/nuggets/${n.id}/`) }))
   : [];
+// Each lesson's level for the Continue ticket's label (APR-12).
+const lessonLevels = Object.fromEntries(
+  (await getLessons()).map((l) => [
+    l.id,
+    m.lesson_ticket_label({ level: levelName(lessonLevel(l.data)) })
+  ])
+);
 // Badge names for the strip's pictures (live badges only).
 const words = m as unknown as Record<string, (() => string) | undefined>;
 const badgeNames = Object.fromEntries(
@@ -44,6 +54,7 @@ const badgeNames = Object.fromEntries(
   data-step={m.home_me_step({ n: '{n}', total: '{total}' })}
   data-nuggets={JSON.stringify(nuggets)}
   data-badges={JSON.stringify(badgeNames)}
+  data-levels={JSON.stringify(lessonLevels)}
   data-testid="home-me"
   hidden
 >
@@ -59,13 +70,13 @@ const badgeNames = Object.fromEntries(
       <BuildTicket
         label={m.home_me_continue_label()}
         title={m.home_me_continue_title()}
+        subtitle={m.home_me_continue_title()}
         art="car"
         href={localHref('/lessons/')}
-        button={m.home_me_continue()}
+        button={`${m.home_me_continue()} →`}
         level={2}
         testid="home-continue"
       >
-        <p class="me-lesson" data-me-lesson></p>
         <p class="me-step" data-me-step-text></p>
         <progress class="me-progress" data-me-progress max="1" value="0"></progress>
       </BuildTicket>
@@ -97,7 +108,7 @@ const badgeNames = Object.fromEntries(
       <ul class="me-badges" data-me-badges>
         <li class="next">
           <span class="ring" aria-hidden="true"></span>
-          <span class="visually-hidden">{m.home_me_badges_next()}</span>
+          <span class="me-badge-name">{m.home_me_badges_next()}</span>
         </li>
       </ul>
       <p class="muted" data-me-badges-none>
@@ -150,8 +161,12 @@ const badgeNames = Object.fromEntries(
     const last = readLastLesson(local);
     const box = q('[data-me-continue]');
     if (last && box) {
-      const title = q('[data-me-lesson]');
+      // The lesson's title is the ticket's big title; the subtitle says what it is.
+      const title = box.querySelector<HTMLElement>('.ticket-title');
       if (title) title.textContent = last.title;
+      const levels = JSON.parse(panel.dataset['levels'] ?? '{}') as Record<string, string>;
+      const ticketLabel = box.querySelector<HTMLElement>('.ticket-label');
+      if (ticketLabel && levels[last.id]) ticketLabel.textContent = levels[last.id] ?? '';
       const go = box.querySelector<HTMLAnchorElement>('a.ticket-go');
       if (go) go.href = `/lessons/${last.id}/${last.step ? 'slides/' : ''}`;
       const stepText = q('[data-me-step-text]');
@@ -198,11 +213,14 @@ const badgeNames = Object.fromEntries(
         ring.className = 'ring';
         const img = document.createElement('img');
         img.src = `/badges/${a.badge_id}.svg`;
-        img.alt = names[a.badge_id] ?? '';
+        img.alt = '';
         img.width = 48;
         img.height = 48;
         ring.append(img);
-        li.append(ring);
+        const name = document.createElement('span');
+        name.className = 'me-badge-name';
+        name.textContent = names[a.badge_id] ?? '';
+        li.append(ring, name);
         strip.prepend(li);
       }
     }
@@ -354,6 +372,7 @@ const badgeNames = Object.fromEntries(
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
+    align-items: flex-start;
     margin: 0 0 var(--space-2);
     padding: 0;
     list-style: none;
@@ -366,6 +385,21 @@ const badgeNames = Object.fromEntries(
     height: 3.75rem;
     border: 3px solid var(--color-gold);
     border-radius: 50%;
+  }
+
+  .me-badges :global(li) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    width: 4.5rem;
+    text-align: center;
+  }
+
+  .me-badges :global(.me-badge-name) {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
   }
 
   .me-badges .next .ring {
@@ -398,12 +432,15 @@ const badgeNames = Object.fromEntries(
 
   .me-tools a :global(svg) {
     flex: none;
-    color: var(--color-accent);
+    box-sizing: content-box;
+    padding: var(--space-2);
+    border-radius: var(--radius-button);
+    background: var(--color-ticket);
+    color: var(--color-on-glass);
   }
 
-  @media (min-width: 40rem) {
-    .me-tools {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+  /* The mock-up's type scale (owner's review 2026-12-29). */
+  .me {
+    font-size: 0.9375rem;
   }
 </style>

@@ -177,7 +177,7 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
           <p class="lead">{m.landing_hero_lead()}</p>
           <p class="actions">
             <a class="go" href={start}>
-              {m.landing_hero_start()}
+              {m.landing_hero_start()} →
             </a>
             <a class="outline" href={lessons}>
               {m.home_hero_lessons()}
@@ -195,9 +195,11 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
         <ul class="wrap band-list">
           {band.map((b) => (
             <li>
-              <Icon name={b.icon} size={28} />
+              <span class="band-icon" aria-hidden="true">
+                <Icon name={b.icon} size={20} />
+              </span>
               <b>{b.title}</b>
-              <span>{b.text}</span>
+              <span class="band-text">{b.text}</span>
             </li>
           ))}
         </ul>
@@ -289,6 +291,11 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
 </BaseLayout>
 
 <style>
+  /* The mock-up's type scale (owner's review 2026-12-29): body about 15 px on Home. */
+  .landing {
+    font-size: 0.9375rem;
+  }
+
   .wrap {
     max-width: 70rem;
     margin-inline: auto;
@@ -301,6 +308,7 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
 
   .block > h2 {
     margin-top: 0;
+    font-size: 1.25rem;
   }
 
   .kicker {
@@ -344,8 +352,8 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
 
   /* The flat petrol hero block (APR-11 §2). */
   .hero {
-    padding-block: var(--space-6) var(--space-8);
-    background: var(--color-ticket);
+    padding-block: var(--space-5) var(--space-6);
+    background: linear-gradient(135deg, var(--color-ticket), var(--color-ticket-2));
     color: var(--color-on-glass);
   }
 
@@ -362,8 +370,8 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
   .hero h1 {
     margin: var(--space-3) 0;
     color: var(--color-on-glass);
-    font-size: 2rem;
-    font-weight: 500;
+    font-size: 1.875rem; /* 30 px */
+    font-weight: 600;
     line-height: 1.15;
   }
 
@@ -393,12 +401,14 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Each: the icon in a small rounded tile on the left, the title and two lines on the right. */
   .band-list li {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-2);
+    align-content: start;
     min-width: 0;
-    padding: var(--space-5) var(--space-3);
+    padding: var(--space-4) var(--space-3);
   }
 
   .band-list li:nth-child(odd) {
@@ -414,16 +424,25 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
     border-bottom: 1px solid var(--hairline-on-dark);
   }
 
-  .band-list li :global(svg) {
+  .band-icon {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-button);
+    background: var(--glass-hover);
     color: var(--color-on-glass-label);
   }
 
   .band-list b {
+    font-size: 0.875rem;
     overflow-wrap: anywhere;
   }
 
-  .band-list span {
-    font-size: var(--text-sm);
+  .band-text {
+    font-size: 0.8125rem;
+    line-height: 1.4;
     overflow-wrap: anywhere;
   }
 

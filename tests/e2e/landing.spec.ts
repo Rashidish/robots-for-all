@@ -11,8 +11,11 @@ for (const width of [360, 1280]) {
     // The video hero under the floating slim header, with Sign in, step 1's poster and caption.
     const video = page.getByTestId('home-video');
     await expect(video.locator('img[data-poster]')).toHaveAttribute('src', '/video/home/1-cut.jpg');
-    await expect(video.locator('[data-chip]')).toHaveText(/^\d · /);
-    expect((await video.boundingBox())?.y).toBe(0);
+    // The step: its number in gold, then its name (owner's mock-up).
+    await expect(video.locator('[data-chip]')).toHaveText(/^\d\s*\S/);
+    // The header sits above the video as a solid bar (owner's review 2026-12-29).
+    expect((await video.boundingBox())?.y).toBe(56);
+    await expect(video.locator('img[data-poster]')).toHaveCSS('object-fit', 'contain');
     expect((await page.getByTestId('site-header').boundingBox())?.height).toBe(56);
     await expect(
       page.getByTestId('site-header').getByRole('link', { name: 'Sign in' })
@@ -103,7 +106,7 @@ test.describe('the video hero (APR-11)', () => {
     await expect(video).toHaveAttribute('muted', '');
     await video.evaluate((v) => v.dispatchEvent(new Event('ended')));
     await expect(video).toHaveAttribute('src', '/video/home/2-build.mp4');
-    await expect(hero.locator('[data-chip]')).toHaveText('2 · Put it together');
+    await expect(hero.locator('[data-chip]')).toHaveText(/^2\s*Put it together$/);
     await hero.getByRole('button', { name: 'Pause' }).click();
     await expect(hero.getByRole('button', { name: 'Play' })).toBeVisible();
     await video.evaluate((v) => v.dispatchEvent(new Event('ended')));
@@ -175,7 +178,7 @@ test('a learner signed in on this phone gets their own Home (APR-12)', async ({ 
         const tx = req.result.transaction('sessions', 'readwrite');
         tx.objectStore('sessions').put({
           learnerId,
-          nickname: 'Thandi R',
+          nickname: 'Rhino Ranger',
           avatar: 'rocket',
           token: 'learner.token.sig',
           expiresAt: Math.floor(Date.now() / 1000) + 86400
@@ -189,7 +192,7 @@ test('a learner signed in on this phone gets their own Home (APR-12)', async ({ 
   const me = page.getByTestId('home-me');
   await expect(me).toBeVisible();
   await expect(page.getByTestId('home-video')).toBeHidden();
-  await expect(me.getByRole('heading', { level: 1 })).toHaveText('Hi, Thandi R');
+  await expect(me.getByRole('heading', { level: 1 })).toHaveText('Hi, Rhino Ranger');
   const go = page.getByTestId('home-continue');
   await expect(go).toContainText('Crank-powered waving rhino');
   await expect(go).toContainText('Step 3 of 9');
@@ -201,7 +204,8 @@ test('a learner signed in on this phone gets their own Home (APR-12)', async ({ 
     'href',
     /^\/nuggets\/[a-z0-9-]+\/$/
   );
-  await expect(me.getByRole('img', { name: 'Cardboard Builder' })).toBeVisible();
+  await expect(me.getByText('Cardboard Builder')).toBeVisible();
+  await expect(go.locator('.ticket-label')).toHaveText(/^Build ticket · /);
   await expect(me.getByRole('link', { name: 'Code editor' })).toHaveAttribute('href', '/code/');
   const axe = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
