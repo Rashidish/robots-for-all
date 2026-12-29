@@ -110,6 +110,7 @@
   --color-glass-2: #0a5c6c;
   --glass-header: linear-gradient(135deg, rgb(13 100 119 / 96%), rgb(10 92 108 / 94%));
   --glass-menu: rgb(255 255 255 / 90%);
+  --glass-light: rgb(255 255 255 / 90%); /* the same in dark mode: small buttons over video */
   --glass-blur: blur(14px) saturate(1.4);
   --glass-outline: rgb(255 255 255 / 70%); /* outlined buttons on the glass (Sign in) */
   --glass-hover: rgb(255 255 255 / 12%);
@@ -122,6 +123,7 @@
   --color-tear: #c9dde0; /* the ticket's dashed tear line */
   --color-start-strip: #fff6d6; /* "Not sure where to begin?" (APR-13) with ink text */
   --color-line-art: #f7c11a; /* gold line art (APR-6), always decorative */
+  --hairline-on-dark: rgb(255 255 255 / 18%); /* the explainers' cross (APR-11) */
   --header-full: 7rem; /* 112 px */
   --header-slim: 3.5rem; /* 56 px */
   --radius-button: 0.75rem; /* 12 px: buttons 10–14 px (APR-4) */

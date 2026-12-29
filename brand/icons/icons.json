@@ -469,6 +469,15 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Home, Who are you? (all pages revamp APR-11)",
+      "label": "Organiser",
+      "lucide": "flag",
+      "file": "icon_organiser.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }
