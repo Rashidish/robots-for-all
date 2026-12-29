@@ -42,13 +42,15 @@ for (const width of [360, 1280]) {
     if (width === 360) {
       const cards = tools.locator('.tools li');
       const [one, two, three] = await Promise.all(
-        [0, 1, 2].map(async (i) => (await cards.nth(i).boundingBox())!)
+        [0, 1, 2].map(
+          async (i) => (await cards.nth(i).boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 }
+        )
       );
       expect(two.y).toBe(one.y);
       expect(two.x).toBeGreaterThan(one.x + one.width);
       expect(three.y).toBeGreaterThan(one.y);
-      const toolsBottom = (await tools.boundingBox())!;
-      const door = (await page.getByTestId('junior-door').boundingBox())!;
+      const toolsBottom = (await tools.boundingBox()) ?? { y: 0, height: 0 };
+      const door = (await page.getByTestId('junior-door').boundingBox()) ?? { y: -1 };
       expect(door.y).toBeGreaterThanOrEqual(toolsBottom.y + toolsBottom.height);
     }
     // The badges are a sample in the hand-off's order (LP-9): five earned, one next, one coming.
@@ -70,7 +72,9 @@ for (const width of [360, 1280]) {
     if (width === 360) {
       const cards = doors.locator('.doors li');
       const [one, two, five] = await Promise.all(
-        [0, 1, 4].map(async (i) => (await cards.nth(i).boundingBox())!)
+        [0, 1, 4].map(
+          async (i) => (await cards.nth(i).boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 }
+        )
       );
       expect(two.y).toBe(one.y);
       expect(five.width).toBeGreaterThan(one.width * 1.8);
