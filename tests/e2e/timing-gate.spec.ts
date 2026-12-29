@@ -43,7 +43,11 @@ for (const usb of [true, false]) {
     await page.goto(`/competitions/judge/?c=${ID}`);
     await page.getByText('micro:bit timing gate').click();
     const program = page.getByRole('link', { name: 'Open the timing program (both gates)' });
-    await expect(program).toHaveAttribute('href', /^\/code\/#open=[A-Za-z0-9_-]+$/);
+    // The lesson's starter link names its lesson (&from=, code editor redesign CE-3).
+    await expect(program).toHaveAttribute(
+      'href',
+      /^\/code\/#open=[A-Za-z0-9_-]+&from=p2-timer-01$/
+    );
     await expect(page.getByRole('link', { name: 'How to set up the timing gate' })).toHaveAttribute(
       'href',
       '/electronics/timing-gate/'

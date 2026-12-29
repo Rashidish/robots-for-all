@@ -73,12 +73,28 @@
   import { editorIcon } from '../code/icons';
   import {
     chipsFrom,
+    focusedContents,
+    lessonFocus,
+    missionGoals,
     nextRunState,
     resultTitle,
+    SEND_STEPS,
+    sendErrorKey,
     showAllContents,
     swipeCloses,
-    type RunState
+    type Focus,
+    type RunState,
+    type SendStep
   } from '../code/tool';
+  import {
+    addBlock,
+    duplicate as duplicateBlock,
+    menuFor,
+    moveDown,
+    moveUp,
+    realBlock,
+    remove as removeBlock
+  } from '../code/tap';
   import BoardSetup from './BoardSetup.svelte';
   import { delivers } from '../code/radio';
   import { CHANNEL, joinTabs } from '../code/radio-tabs';
@@ -288,10 +304,16 @@
   /** The gold Run (CE-5): opens the robot world panel and runs, loading the simulator first. */
   async function runProgram() {
     panelOpen = true;
+    sendOpen = false;
     closeDrawer();
+    closeBlockMenu();
+    bona = null;
     await ensureSim();
     if (!sim) return;
     runState = sim.run() ? 'running' : 'blocked';
+    // A typed program that can't start: Bona says why, in plain words (CE-7).
+    if (runState === 'blocked' && mode === 'python' && problem && !problem.tip)
+      bona = describe(problem, t);
   }
   function openPanel() {
     moreOpen = false;
@@ -306,7 +328,9 @@
     }
     // Esc closes the sheet on top, wherever the focus is (the sheet itself handles it first).
     if (event.key === 'Escape') {
-      if (moreOpen) moreOpen = false;
+      if (blockMenu) closeBlockMenu();
+      else if (sendOpen) sendOpen = false;
+      else if (moreOpen) moreOpen = false;
       else if (drawer !== null) closeDrawer();
       else if (togetherOpen) togetherOpen = false;
       else if (panelOpen) panelOpen = false;
@@ -351,7 +375,17 @@
 
   // The drawer bar and the block drawer (CE-6): Blockly's own toolbox is hidden, and its flyout
   // opens as the drawer's lower part, under the drawer's title, search and Show all.
-  const chips = $derived(chipsFrom(toolbox(extensions, aiLab && aiModel !== null)));
+  const allChips = $derived(chipsFrom(toolbox(extensions, aiLab && aiModel !== null)));
+  /**
+   * The lesson-only blocks filter (CE-6): from a lesson, its own categories and blocks show first;
+   * Show all (in the drawer bar and the drawer) reveals the rest.
+   */
+  let focus = $state<Focus | null>(null);
+  let showEverything = $state(false);
+  const focused = $derived(focus !== null && !showEverything);
+  const chips = $derived(
+    focused && focus ? allChips.filter((c) => focus?.categories.includes(c.id)) : allChips
+  );
   /** The open drawer: a category's id, 'search' or 'all'; null when closed. */
   let drawer = $state<string | null>(null);
   let searchBox: HTMLInputElement | undefined = $state();
@@ -379,6 +413,12 @@
     // Selecting the same item again would close it: start from nothing selected.
     box.clearSelection();
     box.setSelectedItem(item);
+    // With the lesson filter on, only the lesson's own blocks of this category (CE-6).
+    const only =
+      focused && focus
+        ? focusedContents(toolbox(extensions, aiLab && aiModel !== null), id, focus)
+        : null;
+    if (only) box.getFlyout()?.show(only as unknown as Blockly.utils.toolbox.FlyoutItemInfoArray);
   }
   function openSearch() {
     measureDrawer();
@@ -389,6 +429,7 @@
   function showAll() {
     const box = toolboxOf();
     if (!box) return;
+    showEverything = true;
     measureDrawer();
     search = '';
     box.clearSelection();
@@ -409,6 +450,273 @@
     const box = toolboxOf();
     box?.clearSelection();
     box?.getFlyout()?.hide();
+  }
+
+  // Tap to add (CE-11): a tap on a block in the drawer adds it after the selected block (the gold
+  // ring), closes the drawer and selects the new block. Dragging from the drawer still works.
+  /** Adds the drawer's block `id` (a block in the flyout) after the selected block. */
+  function tapAdd(flyoutWs: Blockly.Workspace, id: string | undefined) {
+    const ws = workspace;
+    const tapped = realBlock(id ? flyoutWs.getBlockById(id) : null);
+    if (!ws || !tapped || !tapped.isEnabled()) return;
+    const state = Blockly.serialization.blocks.save(tapped, {
+      addCoordinates: false,
+      addNextBlocks: false
+    });
+    if (!state) return;
+    const selected = pickedId ? ws.getBlockById(pickedId) : null;
+    closeDrawer();
+    const added = addBlock(ws, state, selected) as Blockly.BlockSvg;
+    pick(added.id);
+    Blockly.common.setSelected(added);
+    ws.scrollBoundsIntoView(added.getBoundingRectangle(), 48);
+  }
+
+  /**
+   * The block new blocks go after: the last one tapped in the program, kept while the drawer is
+   * open (Blockly's own selection follows the keyboard focus into the drawer). It wears the gold
+   * ring; a tap on the empty workspace lets it go.
+   */
+  let pickedId: string | null = null;
+  function pick(id: string | null) {
+    const ws = workspace;
+    const ring = (i: string | null) =>
+      (i ? (ws?.getBlockById(i) as Blockly.BlockSvg | null) : null)?.getSvgRoot().classList;
+    ring(pickedId)?.remove('rfaPicked');
+    pickedId = id && ws ? (realBlock(ws.getBlockById(id))?.id ?? null) : null;
+    ring(pickedId)?.add('rfaPicked');
+  }
+
+  /** True only while a tap on a block in the drawer is being handled (see DrawerFlyout). */
+  let drawerTap = false;
+  let drawerDown: { x: number; y: number } | null = null;
+  function onDrawerDown(event: PointerEvent) {
+    const el = event.target instanceof Element ? event.target : null;
+    // Blocks only: a tap on a button in the drawer (Make a variable, an extension) is Blockly's.
+    drawerDown = el?.closest('.blocklyFlyout .blocklyDraggable')
+      ? { x: event.clientX, y: event.clientY }
+      : null;
+  }
+  function onDrawerUp(event: PointerEvent) {
+    const down = drawerDown;
+    drawerDown = null;
+    if (!down || drawer === null) return;
+    if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > 8) return;
+    drawerTap = true;
+    setTimeout(() => (drawerTap = false), 0);
+  }
+  $effect(() => {
+    window.addEventListener('pointerdown', onDrawerDown, true);
+    window.addEventListener('pointerup', onDrawerUp, true);
+    return () => {
+      window.removeEventListener('pointerdown', onDrawerDown, true);
+      window.removeEventListener('pointerup', onDrawerUp, true);
+    };
+  });
+
+  /** The long-press menu (CE-11): the block it is for and where it shows. */
+  let blockMenu = $state<{
+    id: string;
+    x: number;
+    y: number;
+    can: ReturnType<typeof menuFor>;
+  } | null>(null);
+  let blockMenuBox: HTMLDivElement | undefined = $state();
+  let press: {
+    pointer: number;
+    x: number;
+    y: number;
+    id: string;
+    timer: ReturnType<typeof setTimeout>;
+  } | null = null;
+  /** How long a press lasts before the menu opens: before Blockly's own menu (750 ms). */
+  const LONG_PRESS_MS = 500;
+  function closeBlockMenu() {
+    blockMenu = null;
+  }
+  function endPress() {
+    if (press) clearTimeout(press.timer);
+    press = null;
+  }
+  function onPressStart(event: PointerEvent) {
+    endPress();
+    if (event.button !== 0 || !workspace || drawer !== null) return;
+    const el = event.target instanceof Element ? event.target.closest('[data-id]') : null;
+    const id = el?.getAttribute('data-id');
+    const block = id ? realBlock(workspace.getBlockById(id)) : null;
+    if (!block || block.isInFlyout) return;
+    const { clientX: x, clientY: y, pointerId } = event;
+    press = {
+      pointer: pointerId,
+      x,
+      y,
+      id: block.id,
+      timer: setTimeout(() => openBlockMenu(block.id, x, y), LONG_PRESS_MS)
+    };
+  }
+  function onPressMove(event: PointerEvent) {
+    if (press && event.pointerId === press.pointer)
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) endPress();
+  }
+  function openBlockMenu(id: string, x: number, y: number) {
+    press = null;
+    const ws = workspace;
+    const block = ws?.getBlockById(id);
+    if (!ws || !block) return;
+    // Blockly's own long-press menu and the drag it started give way to ours.
+    Blockly.Touch.longStop();
+    ws.cancelCurrentGesture();
+    Blockly.common.setSelected(block as Blockly.BlockSvg);
+    pick(block.id);
+    const root = editorRoot?.getBoundingClientRect();
+    blockMenu = {
+      id,
+      x: Math.max(8, Math.min(x - (root?.left ?? 0), (root?.width ?? 360) - 208)),
+      y: Math.max(8, Math.min(y - (root?.top ?? 0) + 12, (root?.height ?? 640) - 248)),
+      can: menuFor(block)
+    };
+    void tick().then(() => blockMenuBox?.querySelector<HTMLButtonElement>('button')?.focus());
+  }
+  function onBlockMenu(action: 'duplicate' | 'delete' | 'up' | 'down') {
+    const ws = workspace;
+    const block = blockMenu && ws ? ws.getBlockById(blockMenu.id) : null;
+    closeBlockMenu();
+    if (!ws || !block) return;
+    if (action === 'duplicate') pick(duplicateBlock(block).id);
+    else if (action === 'delete') removeBlock(block);
+    else if (action === 'up') moveUp(block);
+    else moveDown(block);
+  }
+  $effect(() => {
+    const el = host;
+    if (!el) return;
+    // In the capture phase: Blockly stops the pointer events it handles from going further.
+    el.addEventListener('pointerdown', onPressStart, true);
+    document.addEventListener('pointermove', onPressMove, true);
+    document.addEventListener('pointerup', endPress, true);
+    document.addEventListener('pointercancel', endPress, true);
+    return () => {
+      el.removeEventListener('pointerdown', onPressStart, true);
+      document.removeEventListener('pointermove', onPressMove, true);
+      document.removeEventListener('pointerup', endPress, true);
+      document.removeEventListener('pointercancel', endPress, true);
+      endPress();
+    };
+  });
+
+  /**
+   * The mission strip (CE-3): only when the editor is opened from a lesson, a Nugget or a
+   * challenge; the goal and the program checks as pills that turn petrol with a tick.
+   */
+  let mission = $state<{ from: 'lesson' | 'nugget' | 'challenge'; goals: string[] } | null>(null);
+  /** Nuggets' goals, fetched the first time a Nugget opens the editor (a file of their own). */
+  let nuggetGoalWords = $state<Record<string, string>>({});
+  let nuggetGoalsAsked = false;
+  $effect(() => {
+    if (nuggetGoalsAsked || !mission?.goals.some((k) => k.startsWith('nugget_'))) return;
+    nuggetGoalsAsked = true;
+    void fetch(`/code/nugget-goals.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : {}))
+      .then((words) => (nuggetGoalWords = words))
+      .catch(() => undefined);
+  });
+  /** The goal's words: the first key that has words, else the program's name. */
+  const missionWords = $derived(
+    (mission?.goals ?? []).map((k) => labels[k] ?? nuggetGoalWords[k]).find(Boolean) ?? name
+  );
+  /** A long goal shows on two lines; a tap shows all of it. */
+  let missionWhole = $state(false);
+  const pills = $derived.by(() => {
+    if (!mission) return [];
+    if (checks.length)
+      return checks.map((c) => ({
+        key: checkKey(c),
+        words:
+          c.check === 'number'
+            ? t('code_pill_number').replace(
+                '{n}',
+                c.min === c.max ? String(c.min) : `${c.min}–${c.max}`
+              )
+            : t(`code_pill_${c.check}`),
+        full: checkLabel(c),
+        done: ticked.includes(checkKey(c))
+      }));
+    // A challenge from The Build has no checks of its own: its goal is the robot world's.
+    if (mission.from === 'challenge')
+      return [
+        {
+          key: 'goal',
+          words: t('code_pill_goal'),
+          full: t('code_check_goal'),
+          done: runState === 'goal'
+        }
+      ];
+    return [];
+  });
+
+  /** Bona's tip (CE-7): when a run stops on a mistake or misses the goal, in plain words. */
+  let bona = $state<string | null>(null);
+
+  // The send-to-micro:bit sheet (CE-10): four steps ticked off as they finish, one gold button.
+  let sendOpen = $state(false);
+  let sendStep = $state<SendStep>('plug');
+  let sendError = $state<string | null>(null);
+  /** The .hex made at step 1, so Connect opens the browser's list straight from the tap. */
+  let sendHex: string | null = null;
+  const sendBoardWords = (key: string) =>
+    serialBoard ? t(`${key}_board`).replace('{n}', boardName) : t(key);
+  const stepWords = (step: SendStep) =>
+    step === 'sending' ? t('code_send_step_sending') : sendBoardWords(`code_send_step_${step}`);
+  function openSend() {
+    moreOpen = false;
+    sendStep = 'plug';
+    sendError = null;
+    sendHex = null;
+    sendOpen = true;
+  }
+  /** The single gold button: moves through the steps. */
+  async function sendGo() {
+    if (sendStep === 'plug') {
+      sendError = null;
+      if (!serialBoard) {
+        // The program is made now: a mistake in it shows before the browser's list does, and the
+        // USB code loads, so Connect opens the list straight from the tap.
+        void usbCode().catch(() => undefined);
+        status = t('code_working');
+        try {
+          sendHex = await makeHex();
+        } catch {
+          sendHex = null;
+          status = t('code_failed');
+        }
+        if (!sendHex) {
+          sendError = status || t('code_failed');
+          return;
+        }
+        status = '';
+      } else {
+        if (nugget?.givenMap || nugget?.givenPosts) await ensureSim();
+        const out = serialFiles(givenIn(typed));
+        if ('stop' in out) {
+          sendError = out.stop;
+          status = out.stop;
+          return;
+        }
+      }
+      sendStep = 'connect';
+      return;
+    }
+    if (sendStep === 'connect') {
+      sendError = null;
+      if (serialBoard) await sendSerial();
+      else await send();
+      return;
+    }
+    if (sendStep === 'done') sendOpen = false;
+  }
+  /** The fallback when the cable fails: the program as a file (CE-10). */
+  function sendDownload() {
+    void download();
   }
 
   // Two micro:bits (sim-radio spec SR-1 to SR-7): each has its own program. The workspace shows
@@ -523,6 +831,12 @@
     }
   });
 
+  /** Blockly's scale on phones: a statement block is 48 px at 1, so 44 px is about 0.92 (CE-11). */
+  const PHONE_SCALE = 0.95;
+  const phoneSized = () =>
+    typeof matchMedia !== 'undefined' &&
+    matchMedia('(max-width: 600px), (pointer: coarse)').matches;
+
   const VARIABLE_NAME = /^[\p{L}\p{N}_ ]{1,30}$/u;
 
   /** The height of the block drawer's lower part, where Blockly's flyout shows (CE-6). */
@@ -536,6 +850,19 @@
    * its bottom, blocks at full size (scale 1), instead of a column beside a category list.
    */
   class DrawerFlyout extends Blockly.VerticalFlyout {
+    constructor(options: Blockly.Options) {
+      super(options);
+      // A tap on a block is ours (tap to add, CE-11), not Blockly's "drop a copy where it is":
+      // Blockly does its own only for a flyout that closes by itself, so for the moment of a tap
+      // this one says it doesn't. Otherwise it does, which keeps the workspace's size as it is.
+      Object.defineProperty(this, 'autoClose', {
+        get: () => !drawerTap,
+        set: () => {
+          // Blockly sets it once while it starts: this flyout keeps its own answer.
+        },
+        configurable: true
+      });
+    }
     override getFlyoutScale(): number {
       return 1;
     }
@@ -884,7 +1211,10 @@
       ...(aiModel ? { ai: aiModel } : {}),
       ...(second ? { second } : {}),
       ...(stage ? { stage } : {}),
-      ...(checks.length ? { checks: encodeChecks(checks) } : {})
+      ...(checks.length ? { checks: encodeChecks(checks) } : {}),
+      // A challenge's strip is for this visit only: the program is the learner's own (CE-3).
+      ...(mission && mission.from !== 'challenge' ? { mission: { ...mission } } : {}),
+      ...(focus ? { focus: { categories: [...focus.categories], types: [...focus.types] } } : {})
     };
     handInLesson = lesson ?? null;
     saveStore(storage(), store);
@@ -952,6 +1282,10 @@
     stage = saved?.stage ?? 0;
     checks = decodeChecks(saved?.checks ?? '');
     ticked = [];
+    mission = saved?.mission ?? null;
+    focus = saved?.focus ?? null;
+    showEverything = false;
+    bona = null;
     if (stage >= 3) tab = 'python';
     refresh();
     scheduleSimulator();
@@ -986,6 +1320,9 @@
     clockTime = null;
     clockBest = null;
     boardDone = false;
+    mission = null;
+    focus = null;
+    showEverything = false;
     if (pythonText !== undefined) {
       mode = 'python';
       typed = pythonText;
@@ -1122,7 +1459,8 @@
         sounds: false,
         comments: false,
         trashcan: true,
-        zoom: { controls: true, startScale: 0.75 },
+        // Blocks at least 44 px tall on phones (CE-11), smaller with a mouse on a big screen.
+        zoom: { controls: true, startScale: phoneSized() ? PHONE_SCALE : 0.75 },
         // The dotted grey workspace (CE-4): short grid marks read as dots.
         grid: { spacing: 24, length: 2, colour: '#bfc7ca', snap: false }, // real colour: Blockly takes no tokens
         move: { scrollbars: true, drag: true, wheel: false }
@@ -1200,11 +1538,14 @@
     void import('../voice/module')
       .then((m) => m.voiceOffForMe(localStorage, sessionStorage, fetch, (off) => (voiceOff = off)))
       .catch(() => (voiceOff = false));
-    // A tapped block in the program, or in the toolbox, says its words (VO-S).
+    // A tapped block in the drawer is added to the program (CE-11) and says its words (VO-S),
+    // as a tapped block in the program does.
     const flyout = (ws.getFlyout() ?? ws.getToolbox()?.getFlyout())?.getWorkspace();
     flyout?.addChangeListener((event: Blockly.Events.Abstract) => {
-      if (event.type === Blockly.Events.CLICK)
-        sayBlock(flyout, (event as Blockly.Events.Click).blockId);
+      if (event.type !== Blockly.Events.CLICK) return;
+      const id = (event as Blockly.Events.Click).blockId;
+      sayBlock(flyout, id);
+      if ((event as Blockly.Events.Click).targetType === 'block') tapAdd(flyout, id);
     });
     ws.addChangeListener((event: Blockly.Events.Abstract) => {
       canUndo = ws.getUndoStack().length > 0;
@@ -1221,8 +1562,23 @@
             drawer !== 'search'))
       )
         closeDrawer();
-      if (event.type === Blockly.Events.SELECTED)
-        sayBlock(ws, (event as Blockly.Events.Selected).newElementId);
+      if (event.type === Blockly.Events.SELECTED) {
+        const id = (event as Blockly.Events.Selected).newElementId;
+        sayBlock(ws, id);
+        if (id && ws.getBlockById(id)) pick(id);
+      }
+      // A tap on the empty workspace lets the gold ring go (CE-11).
+      if (
+        event.type === Blockly.Events.CLICK &&
+        (event as Blockly.Events.Click).targetType === 'workspace'
+      )
+        pick(null);
+      if (
+        event.type === Blockly.Events.BLOCK_DELETE &&
+        pickedId &&
+        (event as Blockly.Events.BlockDelete).ids?.includes(pickedId)
+      )
+        pickedId = null;
       // A tap on a block that is already selected says it again.
       if (
         event.type === Blockly.Events.CLICK &&
@@ -1346,9 +1702,9 @@
   const sendLabel = $derived(
     serialBoard ? t('code_send_board').replace('{n}', boardName) : t('code_send')
   );
+  /** Send to micro:bit (the toolbar, More, the robot world panel): the send sheet (CE-10). */
   function sendNow() {
-    if (serialBoard) void sendSerial();
-    else void send();
+    openSend();
   }
   /** On my micro:bit in the robot world panel: send it, or download it where sending can't work. */
   function onMyMicrobit() {
@@ -1437,16 +1793,31 @@
     }
   }
 
+  /** The micro:bit's USB code, loaded when the send sheet's first step is done. */
+  const usbCode = () =>
+    Promise.all([
+      import('@microbit/microbit-connection/usb'),
+      import('@microbit/microbit-connection/universal-hex')
+    ]);
+  /** Sends to the micro:bit by USB, moving the send sheet through its steps (CE-10). */
   async function send() {
     status = t('code_working');
     try {
-      const hex = await makeHex();
-      if (!hex) return;
-      const { createUSBConnection } = await import('@microbit/microbit-connection/usb');
-      const { createUniversalHexFlashDataSource } =
-        await import('@microbit/microbit-connection/universal-hex');
+      const hex = sendHex ?? (await makeHex());
+      if (!hex) {
+        sendError = status || t('code_failed');
+        return;
+      }
+      const [{ createUSBConnection }, { createUniversalHexFlashDataSource }] = await usbCode();
       const usb = createUSBConnection();
-      await usb.connect();
+      try {
+        await usb.connect();
+      } catch (error) {
+        status = '';
+        sendError = t(sendErrorKey(error));
+        return;
+      }
+      sendStep = 'sending';
       // The board register (EL-k1): only while its legal switch is on, never the person.
       boardTag = null;
       void import('../lab/boards')
@@ -1467,10 +1838,13 @@
       await usb.disconnect();
       progress = null;
       status = t('code_sent');
+      sendStep = 'done';
       countAction('board_flash');
-    } catch {
+    } catch (error) {
       progress = null;
       status = t('code_failed');
+      sendError = t(sendErrorKey(error));
+      if (sendStep === 'sending') sendStep = 'connect';
     }
   }
 
@@ -1481,6 +1855,7 @@
     const out = serialFiles(givenIn(typed));
     if ('stop' in out) {
       status = out.stop;
+      sendError = out.stop;
       return;
     }
     const model = serialBoard.id === 'pico' ? 'pico' : 'esp32';
@@ -1492,6 +1867,7 @@
     try {
       port = await openBoard();
       const { copyProgram } = await import('../lab/rawrepl');
+      sendStep = 'sending';
       status = t('code_sending_board').replace('{n}', name);
       progress = 0;
       const { boardId: id } = await copyProgram(port.link, out.files, (d) => {
@@ -1499,6 +1875,7 @@
       });
       progress = null;
       status = t('code_sent_board').replace('{n}', name);
+      sendStep = 'done';
       countAction('board_flash');
       countBoard({ kind: 'flash', controller: model, id });
       // The board register (EL-k1): only while its legal switch is on, never the person.
@@ -1515,6 +1892,9 @@
         status = t('code_board_said').replace('{n}', error.detail);
       else if (error instanceof ReplError) status = t('code_board_no_answer');
       else status = t('code_board_failed');
+      // In the send sheet, in plain words, with main.py to download instead (CE-10).
+      sendError = status || t('code_send_err_none_board').replace(/\{n\}/g, name);
+      if (sendStep === 'sending') sendStep = 'connect';
     } finally {
       await port?.close().catch(() => undefined);
     }
@@ -1736,17 +2116,24 @@
 
   function openFromLink() {
     // A mission on The Build's mission board (TB-4): "Play it → Simulator › <world>".
-    const mission = /^#world=([a-z]+(?:-[a-z]+)*)$/.exec(window.location.hash);
-    if (mission?.[1]) {
-      const id = mission[1];
+    const challenge = /^#world=([a-z]+(?:-[a-z]+)*)$/.exec(window.location.hash);
+    if (challenge?.[1]) {
+      const id = challenge[1];
       history.replaceState(null, '', window.location.pathname);
+      shownWorld = id;
+      mission = { from: 'challenge', goals: missionGoals({ world: id }) };
       showWorldSoon(id);
       openPanel();
       return;
     }
+    // A lesson's link names the lesson (&from=, CE-3, CE-6), right after the program.
+    const fromLesson = /&from=((?:p[1-3]|j)-[a-z]+-\d{2})(?=&|$)/.exec(window.location.hash);
+    const hash = fromLesson
+      ? window.location.hash.replace(fromLesson[0], '')
+      : window.location.hash;
     const match =
       /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?(?:&stage=([1-4]))?(?:&checks=([a-z0-9.-]{1,80}))?(?:&machine=([a-z]+(?:-[a-z]+)*))?(?:&nugget=([a-z0-9~-]{1,200}))?$/.exec(
-        window.location.hash
+        hash
       );
     if (!match?.[1]) return;
     // A lesson with a robot world opens it in the Robot view (M4 spec FR-8).
@@ -1787,6 +2174,16 @@
         clockBest = readTimes(storage() ?? null)[found.id] ?? null;
         boardDone = readBoardDone(storage() ?? null).includes(found.id);
       }
+      // The mission strip (CE-3) and, from a lesson, its own blocks first (CE-6).
+      if (nugget)
+        mission = { from: 'nugget', goals: missionGoals({ nugget: nugget.id, world: match[2] }) };
+      else if (fromLesson) mission = { from: 'lesson', goals: missionGoals({ world: match[2] }) };
+      if (fromLesson && workspace && mode === 'blocks')
+        focus = lessonFocus(
+          Blockly.serialization.workspaces.save(workspace),
+          toolbox(extensions, aiLab && aiModel !== null)
+        );
+      if (mission) save();
       status = '';
     } catch {
       status = t('code_import_failed');
@@ -1877,16 +2274,47 @@
     </button>
   </header>
 
-  {#if stage || (aiLab && aiPhoneOnly)}
-    <div class="notes">
-      {#if stage}
-        <p class="stage-note">{t(`code_stage_${STAGE_NAMES[stage]}`)}</p>
-      {/if}
-      {#if aiLab && aiPhoneOnly}
-        <p class="note" data-testid="ai-phone-only">{t('code_ai_phone_only')}</p>
-      {/if}
-    </div>
-  {/if}
+  <div class="strips">
+    {#if mission}
+      <!-- The mission strip (CE-3): from a lesson, a Nugget or a challenge only. -->
+      <section class="mission" aria-label={t('code_mission')} data-testid="mission-strip">
+        <button
+          type="button"
+          class="mission-goal"
+          class:whole={missionWhole}
+          aria-expanded={missionWhole}
+          onclick={() => (missionWhole = !missionWhole)}
+        >
+          <span class="visually-hidden">{t('code_mission')}:</span>
+          <span class="goal-words">{missionWords}</span>
+        </button>
+        {#if pills.length}
+          <ul class="pills" aria-label={t('code_mission_checks')}>
+            {#each pills as pill (pill.key)}
+              <li class="pill" data-done={pill.done} data-check={pill.key} title={pill.full}>
+                <span aria-hidden="true">{pill.done ? '✓' : '○'}</span>
+                <span>{pill.words}</span>
+                <!-- The checks' full words are in the robot world panel; here, short. -->
+                <span class="visually-hidden">
+                  , {t(pill.done ? 'code_check_passed' : 'code_check_not_yet')}
+                </span>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </section>
+    {/if}
+    {#if stage || (aiLab && aiPhoneOnly)}
+      <div class="notes">
+        {#if stage}
+          <p class="stage-note">{t(`code_stage_${STAGE_NAMES[stage]}`)}</p>
+        {/if}
+        {#if aiLab && aiPhoneOnly}
+          <p class="note" data-testid="ai-phone-only">{t('code_ai_phone_only')}</p>
+        {/if}
+      </div>
+    {/if}
+  </div>
 
   <div class={['main', stage === 1 && 'side', (panelOpen || togetherOpen) && 'under-panel']}>
     <div
@@ -2206,6 +2634,19 @@
         {t(chip.label)}
       </button>
     {/each}
+    {#if focused}
+      <!-- The lesson-only blocks filter (CE-6): its categories first, then everything. -->
+      <button
+        type="button"
+        class="chip"
+        aria-describedby="focus-note"
+        onclick={() => (showEverything = true)}
+        data-testid="focus-all"
+      >
+        {t('code_focus_all')}
+      </button>
+      <span id="focus-note" class="visually-hidden">{t('code_focus_note')}</span>
+    {/if}
   </div>
 
   <!-- The robot world panel (CE-8): opens with Run; the simulator loads the first time. -->
@@ -2267,11 +2708,19 @@
               recordRun(ok);
               runState = nextRunState(runState, { kind: 'runs', ok });
             }}
-            ongoal={(done) => (runState = nextRunState(runState, { kind: 'goal', done }))}
+            ongoal={(done) => {
+              runState = nextRunState(runState, { kind: 'goal', done });
+              // A missed goal is a failed check: Bona says what to look at (CE-7).
+              if (!done) bona = t('code_bona_missed');
+            }}
             machine={drivenMachine}
             onboard={liveShare ? shareBoard : undefined}
             speak={robotSpeak}
-            onproblem={nugget ? (p) => (runProblem = p) : undefined}
+            onproblem={(p) => {
+              runProblem = p;
+              // The error the run stopped on, as Bona's tip (CE-7, the Nuggets' words, NG-13).
+              if (p && !p.tip) bona = describe(p, t);
+            }}
             extras={extrasHost ?? null}
           />
         </div>
@@ -2618,6 +3067,143 @@
     </Sheet>
   </div>
 
+  <!-- The long-press menu on a block (CE-11). -->
+  {#if blockMenu}
+    {@const can = blockMenu.can}
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="menu-catch" onclick={closeBlockMenu}></div>
+    <div
+      class="block-menu"
+      role="menu"
+      aria-label={t('code_block_menu')}
+      tabindex="-1"
+      bind:this={blockMenuBox}
+      style:left={`${blockMenu.x}px`}
+      style:top={`${blockMenu.y}px`}
+      data-testid="block-menu"
+    >
+      <button
+        type="button"
+        role="menuitem"
+        disabled={!can.duplicate}
+        onclick={() => onBlockMenu('duplicate')}
+      >
+        {t('code_block_duplicate')}
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        disabled={!can.delete}
+        onclick={() => onBlockMenu('delete')}
+      >
+        {t('code_block_delete')}
+      </button>
+      <button type="button" role="menuitem" disabled={!can.up} onclick={() => onBlockMenu('up')}>
+        {t('code_block_up')}
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        disabled={!can.down}
+        onclick={() => onBlockMenu('down')}
+      >
+        {t('code_block_down')}
+      </button>
+    </div>
+  {/if}
+
+  <!-- Bona's tip (CE-7): above the controls, or above the robot world panel when it is open. -->
+  {#if bona}
+    <div class={['bona', panelOpen && 'over-panel']} role="status" data-testid="bona-toast">
+      <p><strong>{t('code_nugget_bona')}:</strong> {bona}</p>
+      <button
+        type="button"
+        class="round"
+        aria-label={t('code_bona_close')}
+        onclick={() => (bona = null)}
+      >
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon files -->
+        {@html editorIcon('close', 20)}
+      </button>
+    </div>
+  {/if}
+
+  <!-- Send to micro:bit (CE-10): four steps, ticked off as they finish, one gold button. -->
+  <div data-sheet="send" class="sheet-host">
+    <Sheet
+      id="send"
+      open={sendOpen}
+      title={serialBoard
+        ? t('code_send_title_board').replace('{n}', boardName)
+        : t('code_send_title')}
+      closeLabel={t('code_close')}
+      onclose={() => (sendOpen = false)}
+    >
+      {@const at = SEND_STEPS.indexOf(sendStep)}
+      <ol class="send-steps">
+        {#each SEND_STEPS as step, i (step)}
+          {@const done = i < at || (step === 'done' && sendStep === 'done')}
+          <li
+            data-step={step}
+            data-done={done}
+            aria-current={step === sendStep ? 'step' : undefined}
+          >
+            <span class="send-mark" aria-hidden="true">{done ? '✓' : i + 1}</span>
+            <span>
+              {stepWords(step)}
+              {#if done}<span class="visually-hidden">: {t('code_send_done_mark')}</span>{/if}
+            </span>
+          </li>
+        {/each}
+      </ol>
+      {#if sendStep === 'sending' || (sendStep === 'done' && progress !== null)}
+        <progress
+          class="send-progress"
+          max="100"
+          value={progress ?? 100}
+          aria-label={t('code_progress')}
+        >
+          {progress ?? 100}%
+        </progress>
+      {/if}
+      {#if sendError}
+        <p class="send-error" role="alert" data-testid="send-error">{sendError}</p>
+      {/if}
+      <div class="send-actions">
+        <button
+          type="button"
+          class="run small"
+          disabled={sendStep === 'sending'}
+          onclick={() => void sendGo()}
+          data-testid="send-go"
+        >
+          {#if sendStep === 'plug'}
+            {sendError ? t('code_send_again') : t('code_send_next')}
+          {:else if sendStep === 'connect'}
+            {sendError ? t('code_send_again') : t('code_send_connect')}
+          {:else if sendStep === 'sending'}
+            {t('code_send_busy')}
+          {:else}
+            {t('code_send_finish')}
+          {/if}
+        </button>
+        {#if sendError}
+          <button
+            type="button"
+            class="secondary"
+            onclick={sendDownload}
+            data-testid="send-download"
+          >
+            {t(serialBoard ? 'code_send_main_instead' : 'code_send_hex_instead')}
+          </button>
+        {/if}
+      </div>
+      {#if sendError && !serialBoard}
+        <p class="note">{t('code_send_hex_help')}</p>
+      {/if}
+    </Sheet>
+  </div>
+
   {#if together}
     {@const Panel = together}
     <div data-sheet="together" class="sheet-host">
@@ -2748,8 +3334,228 @@
   .run :global(svg polygon) {
     fill: currentColor;
   }
-  .notes {
+  .strips {
     grid-row: 2;
+  }
+  /* The mission strip (CE-3): 52 px, gold wash, the goal on the left, the checks as pills. */
+  .mission {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 52px;
+    padding-inline: 0.75rem 0.5rem;
+    background: var(--color-gold-wash);
+    color: var(--color-on-gold);
+    border-block-end: 1px solid var(--color-gold-tint);
+  }
+  .mission-goal {
+    flex: 1 1 40%;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: 0.25rem 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: start;
+    cursor: pointer;
+  }
+  .goal-words {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .whole .goal-words {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+  }
+  .mission-goal:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .pills {
+    flex: 0 1 auto;
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+  .pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-block-size: 32px;
+    padding-inline: 0.5rem 0.625rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 16px;
+    background: var(--color-surface);
+    color: var(--color-link);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill[data-done='true'] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  /* The selected block's gold ring (CE-11), with a thin ink edge so it shows on any colour. */
+  .tool :global(.blocklySelected > .blocklyPath.blocklyPathSelected),
+  .tool :global(.rfaPicked > .blocklyPath) {
+    stroke: var(--color-gold);
+    stroke-width: 5px;
+    filter: drop-shadow(0 0 1px var(--color-on-gold));
+  }
+  /* The long-press menu on a block (CE-11). */
+  .menu-catch {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+  }
+  .block-menu {
+    position: fixed;
+    z-index: 41;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 200px;
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--color-on-soft) 30%, transparent);
+  }
+  .block-menu button {
+    min-block-size: 48px;
+    padding-inline: 1rem;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .block-menu button:disabled {
+    color: var(--color-muted);
+    cursor: default;
+  }
+  .block-menu button:not(:disabled):hover,
+  .block-menu button:focus-visible {
+    background: var(--color-tint);
+    color: var(--color-on-tint);
+    outline: none;
+  }
+  .block-menu button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+  }
+  /* Bona's tip (CE-7): above Run and the drawer bar, or above the robot world panel. */
+  .bona {
+    position: fixed;
+    z-index: 35;
+    inset-inline: 0.75rem;
+    inset-block-end: calc(76px + 60px + 1.5rem);
+    max-inline-size: 38rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: 0.5rem 0.25rem 0.5rem 0.875rem;
+    border-radius: 12px;
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-on-soft) 30%, transparent);
+  }
+  .bona.over-panel {
+    inset-block-end: calc(min(430px, 85dvh) + 0.5rem);
+  }
+  .bona p {
+    flex: 1;
+    margin: 0;
+    padding-block: 0.375rem;
+    font-size: 0.9375rem;
+  }
+  .bona .round {
+    color: var(--color-on-gold);
+  }
+  /* The send sheet (CE-10). */
+  .send-steps {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+  .send-steps li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 44px;
+    color: var(--color-muted);
+  }
+  .send-steps li[aria-current='step'],
+  .send-steps li[data-done='true'] {
+    color: var(--color-text);
+  }
+  .send-steps li[aria-current='step'] {
+    font-weight: 700;
+  }
+  .send-mark {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border: 2px solid var(--color-control);
+    border-radius: 16px;
+    font-weight: 700;
+  }
+  [data-done='true'] > .send-mark {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  [aria-current='step'] > .send-mark {
+    border-color: var(--color-accent);
+    color: var(--color-link);
+  }
+  .send-progress {
+    inline-size: 100%;
+    block-size: 12px;
+    margin-block-end: 0.75rem;
+    accent-color: var(--color-accent);
+  }
+  .send-error {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-inline-start: 4px solid var(--color-error);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+  .send-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .send-actions .run {
+    margin-inline-start: 0;
+  }
+  .run:disabled {
+    opacity: 0.7;
+    cursor: default;
+  }
+  .notes {
     padding: 0.25rem 1rem;
     background: var(--color-gold-tint);
     color: var(--color-on-gold);

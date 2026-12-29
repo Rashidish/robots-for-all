@@ -96,6 +96,18 @@ async function pythonFor(page: Page, board: string) {
   await page.getByLabel('Board').selectOption({ label: board });
 }
 
+/**
+ * Send to the board through the send sheet (code editor redesign CE-10): the toolbar button opens
+ * it; the gold button says it's plugged in, then connects and sends.
+ */
+async function sendSteps(page: Page, button: string, taps = 2) {
+  await page.getByRole('button', { name: button }).click();
+  const sheet = page.getByTestId('sheet-send');
+  await expect(sheet.getByRole('dialog')).toBeVisible();
+  for (let i = 0; i < taps; i++) await sheet.getByTestId('send-go').click();
+  return sheet;
+}
+
 const program =
   'from machine import Pin\nimport time\nled = Pin(25, Pin.OUT)\nwhile True:\n    led.toggle()\n    time.sleep(0.5)\n';
 
@@ -105,10 +117,16 @@ test.describe('sending to a Pico or ESP32', () => {
     await pythonFor(page, 'Raspberry Pi Pico');
     // Pin 25 is the Pico's own LED: not on screen, but fine on the real board.
     await page.getByLabel('Your MicroPython program').fill(program);
-    await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
+    const sheet = await sendSteps(page, 'Send to the Raspberry Pi Pico');
     await expect(page.getByRole('status').filter({ hasText: 'Sent' })).toContainText(
       'Raspberry Pi Pico'
     );
+    // Every step ticked off; the gold button now closes the sheet (CE-10).
+    for (const step of ['plug', 'connect', 'sending', 'done'])
+      await expect(sheet.locator(`li[data-step="${step}"]`)).toHaveAttribute('data-done', 'true');
+    await expect(sheet.getByTestId('send-go')).toHaveText('Done');
+    await sheet.getByTestId('send-go').click();
+    await expect(sheet.getByRole('dialog')).toBeHidden();
     expect(await page.evaluate(() => window.boardFiles)).toEqual({ 'main.py': program });
     expect(await page.evaluate(() => window.boardRestarted)).toBe(true);
     expect(JSON.stringify(await page.evaluate(() => window.boardFilters))).toContain('11914'); // 0x2E8A
@@ -128,8 +146,11 @@ test.describe('sending to a Pico or ESP32', () => {
     await pretendBoard(page, { full: true });
     await pythonFor(page, 'ESP32 development board');
     await page.getByLabel('Your MicroPython program').fill(program);
-    await page.getByRole('button', { name: 'Send to the ESP32 development board' }).click();
+    const sheet = await sendSteps(page, 'Send to the ESP32 development board');
     await expect(page.getByRole('status').filter({ hasText: 'OSError: 28' })).toBeVisible();
+    // In the sheet too, with main.py to download instead (CE-10).
+    await expect(sheet.getByTestId('send-error')).toContainText('OSError: 28');
+    await expect(sheet.getByTestId('send-download')).toHaveText('Download main.py instead');
     expect(await page.evaluate(() => window.boardRestarted)).toBe(false);
   });
 
@@ -139,7 +160,7 @@ test.describe('sending to a Pico or ESP32', () => {
     await page
       .getByLabel('Your MicroPython program')
       .fill('from microbit import *\ndisplay.scroll("hi")\n');
-    await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
+    await sendSteps(page, 'Send to the Raspberry Pi Pico', 1);
     await expect(
       page.getByRole('status').filter({ hasText: 'only the micro:bit has' })
     ).toBeVisible();
@@ -154,7 +175,7 @@ test.describe('sending to a Pico or ESP32', () => {
     const level =
       'from microbit import *\nimport rfa_robot\n\nrfa_robot.motor("left", 100)\nsleep(1500)\nrfa_robot.stop()\n';
     await page.getByLabel('Your MicroPython program').fill(level);
-    await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
+    await sendSteps(page, 'Send to the Raspberry Pi Pico');
     await expect(page.getByRole('status').filter({ hasText: 'Sent' })).toBeVisible();
     const files = await page.evaluate(() => window.boardFiles);
     expect(Object.keys(files).sort()).toEqual(['main.py', 'microbit.py', 'rfa_robot.py']);
@@ -198,7 +219,7 @@ test.describe("the connected board's label (EL-j2c2)", () => {
     await pretendBoard(page);
     await pythonFor(page, 'Raspberry Pi Pico');
     await page.getByLabel('Your MicroPython program').fill(program);
-    await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
+    await sendSteps(page, 'Send to the Raspberry Pi Pico');
     await expect(page.getByTestId('board-label')).toHaveText(
       "This board's code is B-3FA9C2. Write it on a sticker: you need it if the board is ever lost."
     );
@@ -213,7 +234,7 @@ test.describe("the connected board's label (EL-j2c2)", () => {
     await pretendBoard(page);
     await pythonFor(page, 'Raspberry Pi Pico');
     await page.getByLabel('Your MicroPython program').fill(program);
-    await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
+    await sendSteps(page, 'Send to the Raspberry Pi Pico');
     await expect(page.getByRole('status').filter({ hasText: 'Sent' })).toBeVisible();
     await expect(page.getByTestId('board-label')).toHaveCount(0);
   });

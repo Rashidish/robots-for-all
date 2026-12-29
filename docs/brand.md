@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.34 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.35 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -57,7 +57,7 @@ Kept. Page `#0F1A1C`, cards `#172427`, text `#E8F0F1`, secondary text `#B4C3C5`,
 Certificates, sheets and cut templates print in black and white or in petrol `#087E8B` and deep tones only: pastels and petrol 1 fade on school printers. Process values (CMYK) come from the marketing chat with the logo.
 
 ### 2.6 Errors (functional)
-Error messages use error red `#B3261E` (dark mode `#F2B8B5`), always with words saying what went wrong, never as decoration. It is not a brand colour: the marketing chat may replace it. Warnings use a gold-tint chip with gold-ink text.
+Error messages use error red `#B3261E` (dark mode `#F2B8B5`), always with words saying what went wrong, never as decoration. It is not a brand colour: the marketing chat may replace it. Warnings use a gold-tint chip with gold-ink text. The code editor's mission strip uses gold wash `#FFF6D6` with gold-ink text (CE-3), nowhere else.
 
 **In the product (BRAND-2 part 3b1):** pages for schools and teachers (teacher courses, the programme and tasks, Collect, moderation, the district and school statements) carry an aqua sky banner; family pages (Help at home, the weekly home page) a sea glass one. On *Your account*, each school's name sits in a small aqua sky banner, each club's and event organiser's in sea glass, and *Your children* and *Family group* in sea glass. Banners print as plain ink headings. The Electronics families keep a colour each, from the palette: brain ink on petrol, senses petrol, muscles aqua sky, nerves gold, power petrol 3.
 
@@ -192,7 +192,8 @@ The template (`Robots For All template.potx`, 7 layouts: Cover, Section, Split, 
 
 | Version | Date | Change |
 |---|---|---|
-| 1.34 | 2026-12-29 | §12 the app frame from the all pages revamp (APR-a, owner's words recorded): the floating petrol-glass header with gold label and title that shrinks from 112 to 56 px, the glass bottom menu with a gold bar, lite mode, no angles, corner radii, gold for the one main action and small labels on petrol, gold line art, the build ticket, the first-screen size check (Claude Code) |
+| 1.35 | 2026-12-29 | §12 the app frame from the all pages revamp (APR-a, owner's words recorded): the floating petrol-glass header with gold label and title that shrinks from 112 to 56 px, the glass bottom menu with a gold bar, lite mode, no angles, corner radii, gold for the one main action and small labels on petrol, gold line art, the build ticket, the first-screen size check (Claude Code) |
+| 1.34 | 2026-12-29 | Gold wash `#FFF6D6` (`--color-gold-wash`, gold-ink text) for the code editor's mission strip only (code editor redesign CE-3, CE-R2); the selected block's gold ring in the editor |
 | 1.33 | 2026-12-29 | Nine Lucide icons for the code editor redesign (CE-R1): Back, More, Send to micro:bit, Undo, Redo, Run, Close, Search, Down; the editor's toolbar is petrol 2 `#0D6477` (the schools banner token) with white text and its Run gold with gold-ink text |
 | 1.32 | 2026-12-28 | §11 the PowerPoint template from RaF Marketing (owner approved): petrol gradients on openings only, the open-back cardboard rhino, gold one highlight a slide, devices on one slide; the realistic 2D rhino and near-black gradient retired |
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |

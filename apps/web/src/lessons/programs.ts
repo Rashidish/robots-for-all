@@ -48,7 +48,8 @@ export function starterLink(
   const bytes = new TextEncoder().encode(text);
   const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
   const open = base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return `/code/#open=${open}${world ? `&world=${world}` : ''}${handInLesson ? `&lesson=${handInLesson}` : ''}${stage ? `&stage=${stage}` : ''}${checks.length ? `&checks=${encodeChecks(checks)}` : ''}${machine ? `&machine=${machine}` : ''}`;
+  // &from= names the lesson, for the editor's mission strip and lesson filter (CE-3, CE-6).
+  return `/code/#open=${open}&from=${lesson}${world ? `&world=${world}` : ''}${handInLesson ? `&lesson=${handInLesson}` : ''}${stage ? `&stage=${stage}` : ''}${checks.length ? `&checks=${encodeChecks(checks)}` : ''}${machine ? `&machine=${machine}` : ''}`;
 }
 
 /**

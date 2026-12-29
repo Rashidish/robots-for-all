@@ -1,0 +1,146 @@
+---
+// Configuration → Modules → Allowances → Requests (docs/specs/allowances.md AL-10, AL-16;
+// migrations 0566 and 0567): schools and clubs that reached an allowance and asked to upgrade (an
+// admin) or for a sponsor (anyone on the staff). An upgrade waits for prices (AL-f); a sponsor is
+// matched by hand with a sponsor deal (AL-e). Answering marks the request done or declined with a
+// reason, audited; asked again after that, it is a new request. No names of people are shown.
+// Owners only; the database checks that again.
+import Admin from '../../layouts/Admin.astro';
+import { requestAllowanceWords } from '../../lib/allowances';
+import { canManagePeople } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = String(form.get('id') ?? '');
+  const choice = form.get('choice');
+  const answer = String(form.get('answer') ?? '').trim();
+  if (!UUID.test(id) || (choice !== 'done' && choice !== 'decline')) {
+    error = 'Choose done or decline.';
+    Astro.response.status = 400;
+  } else {
+    const { error: e } = await supabase.rpc('answer_allowance_request', {
+      p_id: id,
+      p_done: choice === 'done',
+      p_answer: answer
+    });
+    if (e) {
+      error = e.message;
+      Astro.response.status = 400;
+    } else notice = choice === 'done' ? 'Marked done.' : 'Declined.';
+  }
+}
+
+interface Request {
+  id: string;
+  organisation_id: string;
+  organisation: string;
+  org_kind: string;
+  quintile: number | null;
+  province: string | null;
+  kind: 'upgrade' | 'sponsor';
+  allowance: string;
+  asked_at: string;
+  status: 'open' | 'done' | 'declined';
+  answer: string | null;
+  answered_at: string | null;
+}
+const read = await supabase.rpc('allowance_requests_for_back_office');
+const rows = (read.data as Request[] | null) ?? [];
+const open = rows.filter((r) => r.status === 'open');
+const answered = rows.filter((r) => r.status !== 'open');
+const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
+const allowance = requestAllowanceWords;
+const where = (r: Request) =>
+  [r.org_kind, r.quintile ? `quintile ${r.quintile}` : '', r.province ?? '']
+    .filter(Boolean)
+    .join(', ');
+const asks = (r: Request) => (r.kind === 'upgrade' ? 'Upgrade' : 'A sponsor');
+---
+
+<Admin title="Allowance requests">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || read.error) && (
+    <p class="error" role="alert">
+      {error || read.error?.message}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">Modules</a> · <a href="/modules/allowances/">Allowances</a> ·{' '}
+    <a href="/modules/allowance-usage/">Usage</a> ·{' '}
+    <a href="/modules/allowance-deals/">Sponsor deals</a> · Requests (AL-10): schools and clubs that
+    reached an allowance and asked to upgrade (an admin) or for a sponsor (anyone on the staff). No
+    price was shown to them. Arrange a sponsor on Sponsor deals, then mark the request done.
+  </p>
+  <section>
+    <h2>Waiting ({open.length})</h2>
+    {open.length === 0 ? (
+      <p>No requests waiting.</p>
+    ) : (
+      <ul>
+        {open.map((r) => (
+          <li>
+            <p>
+              <a href={`/modules/organisation/?id=${r.organisation_id}`}>{r.organisation}</a> (
+              {where(r)}) asks for <strong>{asks(r)}</strong>: {allowance(r.allowance)}, on{' '}
+              {day(r.asked_at)}
+            </p>
+            <form method="post">
+              <input type="hidden" name="id" value={r.id} />
+              <label>
+                Answer (10 to 300 characters, kept as the reason)
+                <input name="answer" minlength="10" maxlength="300" required />
+              </label>
+              <button type="submit" name="choice" value="done">
+                Done
+              </button>
+              <button type="submit" name="choice" value="decline">
+                Decline
+              </button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+  <section>
+    <h2>Answered</h2>
+    {answered.length === 0 ? (
+      <p>None yet.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">School or club</th>
+            <th scope="col">Asked for</th>
+            <th scope="col">Answer</th>
+            <th scope="col">On</th>
+          </tr>
+        </thead>
+        <tbody>
+          {answered.map((r) => (
+            <tr>
+              <th scope="row">{r.organisation}</th>
+              <td>
+                {asks(r)}: {allowance(r.allowance)}
+              </td>
+              <td>
+                {r.status === 'done' ? 'Done' : 'Declined'}: {r.answer}
+              </td>
+              <td>{day(r.answered_at)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+</Admin>

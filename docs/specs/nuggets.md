@@ -1,6 +1,6 @@
 # Spec: Nuggets, the Mpho and Bona coding adventure, and the wall of fame
 
-> **Version:** 0.2 · **Date:** 2026-12-28 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-26, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-26, planning chat)
 > Builds on: the block editor and Python view (M3), the simulator and robot worlds (M4, `content/worlds`), program checks (Python pathway PY-b2), the AI helper (M6, five questions per lesson), Junior (`docs/specs/junior.md`), competitions (`docs/specs/competitions.md`), Build together, the community project library (review rules), badges, impact reporting, newsletter, modules.
 
 > **Built:** NG-a (2026-12-26): `content/nuggets/<id>/nugget.json` (simulator Nuggets first: world, other maps, checks, block budget, band, CAPS), checked at build (`apps/web/src/nuggets`); `/nuggets/` and `/nuggets/<id>/`; the three goals in the code editor, kept on the phone; the `nuggets` site switch and module (migration 0512), off until the first Nuggets are reviewed. Results stay on the phone until NG-d and NG-e send them.
@@ -41,6 +41,8 @@
 > **Built:** NG-g2b4a (2026-12-28): the bonus on a real board (NG-14, NG-15, NG-5). Every Nugget opened in the code editor has a box *Bonus: on a real Mpho*: choose micro:bit as the board, then *Send to micro:bit* or download the .hex. The program that goes to the board is the one run on screen: for a level that gives the map or the posts, the maze or the numbers on screen are written into its MAZE or POSTS line on the way (`apps/web/src/nuggets/board.ts`), and the box says to lay out the same maze (one square for each move) or the same numbered posts on the floor. Mpho's moves are timed for the screen, so the box says to change the number in `sleep()` until a real move matches. *Mpho did it* is the learner's own say, kept on this phone (`rfa-nugget-board`), and never opens or closes anything. The Pico and ESP32 versions of Mpho need a robot profile for those boards and `rfa_robot` for MicroPython's `machine` (NG-g2b4b); the bonus's own badge comes with them.
 
 > **Built:** NG-g2b4b (2026-12-29): the Pico and ESP32 versions of Mpho (NG-14; ADR-0030 point 2). A robot profile may name its `controller` (`microbit-v2` when left out, or `pico` or `esp32`); a Pico or ESP32 profile names its pins in the board's GPIO numbers, checked against the board's controller profile (never a pin it says to avoid). Two draft profiles, `content/robots/l9110s-pico.json` (motors on GP16–GP19) and `l9110s-esp32.json` (GPIO25, 26, 32, 33), wait for a person to test them on a real robot (people check B665). For those boards `rfa_robot.py` drives the same calls through MicroPython's `machine` (1 kHz PWM for the motors, 50 Hz for the pen), and a small `microbit.py` gives `sleep` and `running_time`, so a level's program goes unchanged. Sending to a Pico or ESP32 copies all three files; *Download* gives all three; anything else only the micro:bit has (its display, buttons, sensors, radio) is named before sending (`apps/web/src/code/board-files.ts`). *Bonus: on a real Mpho* says where the motor module goes on the chosen board. The Advanced chapter's badge, *Dawn to Dusk Pathfinder* (`content/badges/dawn-to-dusk.json`, in review), is earned like the other chapters' badges. The bonus's own badge (for *Mpho did it*) is not built yet: badge rules count what the platform records, and *Mpho did it* is only the learner's own say on the phone (NG-5), so how it is earned is a question for the planning chat.
+
+> **Built:** NG-g2c (2026-12-29): a maze Mpho explores with his whiskers (NG-14). *Feel the way* (Advanced, in review, second in *From dawn to dusk*) gives no map: three new mazes (*The maze in the dark*, 4 × 4; *at midnight* and *before sunrise*, 5 × 5) are felt square by square. The starting program gives `try_forward()`, which drives one square and returns False when a whisker touches a wall; then Mpho squares up against it (both whiskers touching) and backs up to the middle of his square, so small errors in his turns don't add up. Keeping a hand on the right-hand (or left-hand) wall reaches the finish on all three, on the firmware (`firmware.test.ts`) and in the browser; only trying straight ahead and turning right when a wall is felt goes round in circles and runs out of time.
 
 > **Built:** NG-g2b5 (2026-12-28): the Advanced chapter *From dawn to dusk* (`content/nuggets/chapters/dawn-to-dusk.json`, in review, for clubs, older learners and adults): *Find the way* (a maze given in `MAZE`), *Line up the posts*, *Six posts before dark* and *Fewer looks* (posts given in `POSTS`), then *Torch or moonlight* (NG-g2b3, only where the AI Lab is on), in that order. *Build it*: *A maze solver in Python* (`p3-python-01`). Its badge came with NG-g2b4b.
 
@@ -111,6 +113,29 @@ Two parts:
 | NG-20 | **Art:** Mpho and Bona come from RaF Marketing, in `docs/brand.md` style; placeholders until then. Pictures carry no words. Our own look; nothing copied from other coding games. |
 | NG-21 | **Mobile:** every screen works at 360 px with touch; the grid and code fit without sideways scrolling; first load within the lesson budget (CLAUDE.md §9.6). |
 
+### 3.2a The Junior chapter (NG-19; draft for the planning chat, 2026-12-29)
+
+NG-19 is one line, so this section drafts it (CLAUDE.md §9.3) from what is built: Junior missions (`content/junior`, the grid engine `packages/sim/src/junior.ts`, stars for reaching the target and two for the fewest cards), the Junior tab (`docs/specs/junior-tab.md` JT-1 to JT-15), the Junior story *Rhino finds the water* (`docs/specs/junior-stories.md` §4, story 1) and the chapter map (NG-10). Nothing here is built until the planning chat answers the questions below (queue NG-j1 ⏸).
+
+| ID | Requirement (draft) |
+|---|---|
+| NG-19a | **Missions, not a new tool:** a Junior level is an existing Junior mission (`content/junior/<id>.json`), named by its id; no new grid engine, no blocks or Python. The chapter is `content/nuggets/chapters/<id>.json` with a new band `R-2` and `"tool": "junior"` levels, checked at build like the others (each mission solvable in its `best`). |
+| NG-19b | **Inside the Junior tab only** (JT-2, JT-15): the chapter's map is a Junior screen (for example `/junior/code/adventure/`), with the Junior frame (Home button, *Say it again*, the grown-up gate), not a page under `/nuggets/`. The Nuggets pages may show a grown-ups' link to it. |
+| NG-19c | **No reading needed** (JT-5): the map is pictures (a numbered path of stops without words), each stop says its name when tapped and opens on a second tap; the level's prompt is spoken; stars are pictures. Words are for grown-ups only, in the grown-ups' corner. |
+| NG-19d | **The story first, then the path:** the chapter starts from *Rhino finds the water* (play it, or skip it); its levels follow the story (Rhino walks to the waterhole, Bird says "this way!"), drawn from the rhino missions (`rhino-to-water`, `rhino-count-steps`, `rhino-fill-the-gap`, `rhino-fix-the-turn`, `rhino-shortest-way`, `rhino-make-it-shorter`, `rhino-finish-the-pattern`, `rhino-water-then-home`), about eight levels at first. |
+| NG-19e | **Stars stay on the child's side** (junior.md §4): the mission's own stars, kept with Junior's stars on the phone and synced as other progress; never marks. Nothing is locked (NG-5). |
+| NG-19f | **No wall of fame:** Junior levels are on no board (NG-30 has no R–2 band; JT-10 keeps the Junior tab free of public features). The teacher's *Where my class is stuck* counts (NG-6) may include them, counts only. |
+| NG-19g | **Build it:** the bonus stop opens a Junior lesson (phase 0) that builds the rhino in cardboard, if one fits; otherwise none. |
+| NG-19h | **Switches:** shown only while both the Junior module and the `adventure` module are on (NG-50, JT-12). |
+
+**Questions for the planning chat (NG-j1 waits for them):**
+
+1. **Who guides:** NG-19 says Mpho and Bona; JT-9 makes one character the guide on every Junior screen (the meerkat lookout, if the owner agrees), and the Junior door now shows Mpho (JR-ART). Who speaks on the Junior chapter: Mpho and Bona, the Junior guide, or both?
+2. **Where it lives:** a Junior screen only (NG-19b, keeping JT-2), or also listed on `/nuggets/` beside the other chapters?
+3. **Which levels:** the existing rhino missions (NG-19d, eight), or new missions written for the story (they need review and a build test of the printed sheets)?
+4. **Stars:** the mission's own (one, plus two for the fewest cards), or the Nuggets' three goals (working, short, works on any map: Junior missions have one map)?
+5. **Build it:** which Junior lesson, if any, is the bonus stop?
+
 ### 3.3 Wall of fame
 
 | ID | Requirement |
@@ -171,4 +196,4 @@ Two parts:
 - **NG-g:** Advanced chapter, replay modes, weekly Nugget, team levels (NG-14, NG-16, NG-17).
 - **NG-h:** Nugget builder and community levels (NG-7, NG-18). NG-h1 *(built)*: the builder for a class and the class's own Nuggets; NG-h2: asking for our review (the project library rules) before others may play one; NG-h3: community levels in *Design your own level* (NG-18).
 - **NG-i:** Nuggets in the other tools (lab, Machines, Cyber, AI Lab, courses) (NG-1, NG-8).
-- **NG-j:** Junior chapter (NG-19), after the Junior tab.
+- **NG-j:** Junior chapter (NG-19), after the Junior tab. NG-j0 *(drafted 2026-12-29)*: §3.2a, NG-19a to NG-19h and five questions; NG-j1 ⏸ builds it once the planning chat answers.
