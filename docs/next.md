@@ -1570,6 +1570,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] **NG-i2b: Nuggets in Cyber and AI Lab** (NG-1, NG-3): `"tool": "cyber"` or `"ai"` is a short quiz (2–3 questions, words in `content/i18n`) about one topic, played on the Nugget page with a link to read the topic; goals: every answer right, right at the first go, right again with the choices mixed up; four levels (owner, 2026-12-27: new quiz words, reviewed like other content). (2026-12-27, #936)
   - [x] **NG-i3: teacher course Nuggets** (NG-8): practice only until SACE confirms. (2026-12-28, #943)
 - [ ] **NG-j: Junior chapter** (NG-19; after the Junior tab).
+  - [x] **NG-j0: the spec** (2026-12-29, #979): NG-19 was one line (CLAUDE.md §9.3), so `docs/specs/nuggets.md` §3.2a (v0.3) drafts it from what is built: Junior missions as the levels, the map as a Junior screen without reading (JT-2, JT-5), the story *Rhino finds the water* first, the mission's own stars, no wall of fame, both modules on (NG-19a to NG-19h).
+  - [ ] ⏸ **NG-j1: the Junior chapter** (planning chat): answer the five questions in nuggets §3.2a (who guides, where it lives, which levels, which stars, which Build it lesson), then build it.
 
 ### Allowances (spec `docs/specs/allowances.md` v0.1, private, approved in principle 2026-12-26)
 
@@ -1580,7 +1582,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **AL-b1: school type, quintile, province, district and exception, with dates and grace** (built 2026-12-28, #957; migration 0553, public) (AL-5 to AL-7): `allowance_values` per level with start, end and grace; the most specific live level wins, inside the bounds, the organisation still only narrows; owner-only set and clear, audited.
   - [x] **AL-b2: package and sponsor deal levels** (built 2026-12-29, #965; migrations 0559 public, 0560 private) (AL-5, AL-6): *Modules → Allowances → Packages*: a package (a tier) gives allowance values to its schools and clubs, as grants ranked below an exception and a sponsor deal and above district; the sponsor deal level came with AL-e1.
   - [x] **AL-b3: term dates for term moves** (built 2026-12-29, #966; migration 0563, public) (AL-8): a class's grade changes at the start of a term (term dates a setting). Built: owner-set term starts and a window (platform or one school or club), binding only a school or club at its grade allowance; *Move to another grade* in the class console (`move_class_grade`); back office *Modules → Limits → Term dates*.
-- [ ] **AL-c: messages and requests** (AL-10; Lane D): plain words, *Upgrade* and *Ask a sponsor*.
+- [x] **AL-c: messages and requests** (2026-12-29, #978) (AL-10; Lane D): plain words, *Upgrade* and *Ask a sponsor*.
 - [ ] **AL-d: back-office allowances screen** (AL-12 to AL-14, AL-16; Lane C): preview, usage report, audit.
   - [x] **AL-d1: the allowances screen and its preview** (built 2026-12-28, #958; migration 0554, private) (AL-12, AL-13, AL-16): *Modules → Allowances* lists every value set by school type, quintile, province, district or for one organisation, with dates and grace, cleared with a reason; a new value is previewed (who it reaches, who is already over it) and needs a second tick when it lowers the value for many; every change audited.
   - [ ] **AL-d2: the usage report** (AL-14): counts only, organisations at or over their allowance by kind, school type, province and grade; requests to upgrade and to be sponsored (with AL-c).

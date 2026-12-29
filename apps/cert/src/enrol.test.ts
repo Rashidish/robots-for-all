@@ -28,6 +28,8 @@ let pending: Record<string, unknown>[];
 let mail: { to: string; subject: string; text: string }[];
 let calls: { fn: string; body: Record<string, unknown>; auth: string | null }[];
 let mailWorks: boolean;
+// Allowances AL-c: the class holds this many waiting learners before the database refuses.
+let classFull: number;
 
 const mailer: Mailer = {
   send: async (to, subject, text) => {
@@ -52,6 +54,14 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
         { class_name: 'Grade 4B', organisation_name: 'Sizwe Primary', language: 'en' }
       ]);
     case 'create_pending_enrolment':
+      if (pending.length >= classFull)
+        return Response.json(
+          {
+            message:
+              'this class is full: its allowance is 1 learners; ask your admin about more, or ask a sponsor'
+          },
+          { status: 400 }
+        );
       pending.push({ id: `p${pending.length}`, ...body });
       return Response.json(`p${pending.length - 1}`);
     case 'store_pending_token':
@@ -109,6 +119,7 @@ beforeEach(() => {
   mail = [];
   calls = [];
   mailWorks = true;
+  classFull = Infinity;
 });
 
 describe('a school enrols learners for their parents to confirm', () => {
@@ -159,6 +170,23 @@ describe('a school enrols learners for their parents to confirm', () => {
     expect(tooMany.status).toBe(400);
     expect(pending).toEqual([]);
     expect(mail).toEqual([]);
+  });
+
+  it('stops at the allowance and says why, keeping the rows that were sent (AL-c)', async () => {
+    classFull = 1;
+    const res = await post('/cert/enrol', { class: CLASS, learners });
+    expect(await res.json()).toEqual({
+      sent: 1,
+      failed: [1],
+      stopped:
+        'this class is full: its allowance is 1 learners; ask your admin about more, or ask a sponsor'
+    });
+    expect(mail.map((m) => m.to)).toEqual(['mom@example.org']);
+    classFull = 0;
+    pending = [];
+    const first = await post('/cert/enrol', { class: CLASS, learners });
+    expect(first.status).toBe(400);
+    expect(await first.json()).toMatchObject({ message: expect.stringMatching(/class is full/) });
   });
 
   it('drops a request whose email the provider refused', async () => {
