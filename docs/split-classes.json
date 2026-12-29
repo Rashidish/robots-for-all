@@ -45,6 +45,7 @@
     "check-junior-only.test.ts": "public",
     "check-no-inline.mjs": "public",
     "compete-firmware.mjs": "public",
+    "first-screen.mjs": "public",
     "foundation-path.test.ts": "public",
     "gallery.mjs": "public",
     "gallery.test.ts": "public",

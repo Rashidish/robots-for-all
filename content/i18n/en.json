@@ -10903,5 +10903,10 @@
   "code_open_world": "Open the robot world",
   "code_show_sensors": "Sensors and motors",
   "code_more_settings": "Settings",
-  "code_more_help": "Help"
+  "code_more_help": "Help",
+  "frame_label_events": "Events",
+  "frame_label_paths": "Learning paths",
+  "frame_label_projects": "Projects",
+  "frame_label_me": "My page",
+  "frame_header_label": "Page header"
 }

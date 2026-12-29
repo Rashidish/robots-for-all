@@ -120,18 +120,28 @@ jobs:
           # 55 KB (was 50) since the picture guide (GD-c5): 52.5 KB with it, its two icons drawn at build.
           # 56 KB since the lab shares the picture guide (GD-b3b1): it is its own chunk now, 55.5 KB.
           # 57 KB and 61 KB since the child stays in Junior (JT-15): every page checks it, 56.2 and 60.0 KB.
-          node scripts/measure-build.mjs apps/web/dist junior/code junior 57
-          node scripts/measure-build.mjs apps/web/dist junior/stories junior-stories 61
-          node scripts/measure-build.mjs apps/web/dist junior/parts junior-parts 15
+          # 58 KB (was 57) since the shared frame (APR-a): the glass header, its label and title, and
+          # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
+          node scripts/measure-build.mjs apps/web/dist junior/code junior 58
+          # 62 KB (was 61) since the shared frame (APR-a): the glass header, its label and title, and
+          # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
+          node scripts/measure-build.mjs apps/web/dist junior/stories junior-stories 62
+          # 16 KB (was 15) since the shared frame (APR-a): the glass header, its label and title, and
+          # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
+          node scripts/measure-build.mjs apps/web/dist junior/parts junior-parts 16
           node scripts/measure-build.mjs apps/web/dist machines machine-library 60
           # 82 KB (was 80) since EV-ME-b: the learner's event reminder banner on every page (1.6 KB).
           # 83 KB (was 82) since AP-b6a: the Evaluation strip on every page but Junior's (0.6 KB).
           # 85 KB (was 84) since the child stays in Junior (JT-15): every page checks it, 84.1 KB.
-          node scripts/measure-build.mjs apps/web/dist machines/gear-train machine-topic 85
+          # 86 KB (was 85) since the shared frame (APR-a): the glass header, its label and title, and
+          # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
+          node scripts/measure-build.mjs apps/web/dist machines/gear-train machine-topic 86
           # 62 KB (was 60) since EV-ME-b: the learner's event reminder banner on every page (1.6 KB).
           # 63 KB (was 62) since AP-b6a: the Evaluation strip on every page but Junior's (0.6 KB).
           # 64 KB (was 63) since the child stays in Junior (JT-15): every page checks it, 63.2 KB.
-          node scripts/measure-build.mjs apps/web/dist machines/print machine-print 64
+          # 65 KB (was 64) since the shared frame (APR-a): the glass header, its label and title, and
+          # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
+          node scripts/measure-build.mjs apps/web/dist machines/print machine-print 65
           node scripts/measure-build.mjs apps/web/dist machines/round machine-round 60
           node scripts/measure-build.mjs apps/web/dist electronics electronics-library 60
           # 145 KB (was 140) since 2026-12-21: electronics lab spec 0.51.
@@ -145,20 +155,29 @@ jobs:
           # (on every page with the site's module register) tipped it over, as at EV-SF-b1.
           # CE-R1 keeps the editor-only guide code (opening a sheet, the bubble on the page) in the
           # code editor, leaving 77 bytes in the shared GuideHelp (its find prop and layer hook).
-          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 153
+          # 154 KB (was 153) since the shared frame (APR-a): the glass header, its label and title, and
+          # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
+          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 154
           node scripts/measure-build.mjs apps/web/dist home/p1-crank-01 try-at-home 60
           # 62 KB (was 60) since EV-ME-b: the event reminder banner on every page (1.6 KB).
           # 63 KB (was 62) since MOD-g4bh: the school's video length in the video hand-in (0.1 KB).
-          node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 63
+          # 64 KB (was 63) since the shared frame (APR-a): the glass header, its label and title, and
+          # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
+          node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 64
           # 62 KB (was 60) since EV-ME-b: the event reminder banner on every page (1.6 KB).
           # 63 KB (was 62) since NG-e1: main sat a few bytes under, and the nuggets_wall id in the
           # site's module register (on every page) took it 13 bytes over.
-          node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 63
+          # 64 KB (was 63) since the shared frame (APR-a): the glass header, its label and title, and
+          # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
+          node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 64
           node scripts/measure-facecheck.mjs apps/web/dist 1024
           node scripts/measure-ontap.mjs apps/web/dist livekit-client 170
           node scripts/measure-ontap.mjs apps/web/dist esptool 120
       - name: Install browser for tests
         run: npx playwright install --with-deps chromium
+      - name: First-screen size check (all pages revamp APR-10)
+        # What a 360 px phone downloads for each page's first screen, normal and lite mode.
+        run: node scripts/first-screen.mjs apps/web/dist --budget
       - name: Browser tests (360 px phone, offline, accessibility)
         run: npm run e2e
       - name: Lighthouse (performance and accessibility at least 90)

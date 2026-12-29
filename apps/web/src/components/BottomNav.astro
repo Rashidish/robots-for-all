@@ -181,7 +181,14 @@ const menu = menuItems.map((item) => ({
     z-index: 10;
     padding-bottom: env(safe-area-inset-bottom, 0px);
     border-top: 1px solid var(--color-border);
-    background: var(--color-surface);
+    /* Glass (all pages revamp APR-2): white at 90% with the header's blur, the page under it. */
+    background: var(--glass-menu);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  /* Lite mode (APR-3): the same colour, no blur. */
+  html[data-lite] .bottom {
+    backdrop-filter: none;
   }
 
   .bottom > ul {
@@ -255,6 +262,19 @@ const menu = menuItems.map((item) => ({
     color: var(--color-accent);
   }
 
+  /* The current item: petrol with a short gold bar under it (APR-2). */
+  .bottom > ul > li > a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    bottom: 0.25rem;
+    left: 50%;
+    width: 1.5rem;
+    height: 0.1875rem;
+    margin-left: -0.75rem;
+    border-radius: 999px;
+    background: var(--color-gold);
+  }
+
   .bottom details {
     position: relative;
   }
@@ -270,7 +290,7 @@ const menu = menuItems.map((item) => ({
     padding: var(--space-2);
     list-style: none;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-ticket);
     background: var(--color-surface);
   }
 

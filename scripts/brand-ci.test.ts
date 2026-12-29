@@ -57,6 +57,12 @@ export function svgCount(text: string): number {
     .length;
 }
 
+/**
+ * The gold line-art set (all pages revamp APR-6, brand §12): pictures, not icons, drawn as inline
+ * SVG in one component so they cost no request. Allowed one <svg> each, and nothing else.
+ */
+export const LINE_ART: Record<string, number> = { 'apps/web/src/components/LineArt.astro': 1 };
+
 /** Icon sets that would bring icons from outside the map. */
 const ICON_LIBRARIES =
   /^(?:lucide|@lucide\/|@iconify|@fortawesome\/|font-awesome|heroicons|@heroicons\/|react-icons|svelte-icons|@tabler\/icons|feather-icons|bootstrap-icons|@mdi\/|material-icons|@material-design-icons\/)/;
@@ -177,7 +183,7 @@ describe('brand checks (CI-1)', () => {
     const over: string[] = [];
     for (const f of all.filter((x) => /\.(astro|svelte)$/.test(x))) {
       const n = svgCount(readFileSync(f, 'utf8'));
-      const allowed = svgs[rel(f)] ?? 0;
+      const allowed = svgs[rel(f)] ?? LINE_ART[rel(f)] ?? 0;
       if (n > allowed)
         over.push(`${rel(f)}: ${n} inline <svg> (allowed ${allowed}); use Icon.astro or iconSvg()`);
     }

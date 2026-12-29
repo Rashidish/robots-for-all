@@ -61,6 +61,16 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['on-tint-clubs', 'tint-clubs', 4.5],
   ['on-tint-courses', 'tint-courses', 4.5],
   ['on-tint-junior', 'tint-junior', 4.5],
+  // The shared frame (all pages revamp APR-1, APR-7, APR-9): the gold label and white title on the
+  // header glass (both stops), on the ticket, and ink on the Start here strip.
+  ['on-glass-label', 'glass', 4.5],
+  ['on-glass-label', 'glass-2', 4.5],
+  ['on-glass', 'glass', 4.5],
+  ['on-glass', 'glass-2', 4.5],
+  ['on-ticket-label', 'ticket', 4.5],
+  ['on-glass', 'ticket', 4.5],
+  ['text', 'start-strip', 4.5],
+  ['ink', 'start-strip', 4.5],
   // The big screen (big screen CI v1.1 §1), always dark.
   ['screen-text', 'screen-bg', 4.5],
   ['screen-text', 'screen-card', 4.5],
@@ -164,6 +174,11 @@ const BRAND = new Set([
   '#156876',
   '#0d5a66',
   '#084b55',
+  // The shared frame (all pages revamp APR-1, APR-5, APR-7, brand §12): the header glass, the
+  // ticket's tear line and the Start here strip.
+  '#085560',
+  '#c9dde0',
+  '#fff6d6',
   // Errors only (brand §2.6), light and dark.
   '#b3261e',
   '#f2b8b5'

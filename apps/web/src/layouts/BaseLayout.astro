@@ -12,6 +12,7 @@ import UseCounts from '../components/UseCounts.astro';
 import { localHref, m, pageLang } from '../i18n';
 import { basePath, siteLanguages } from '../site-languages';
 import { featureOn, moduleShown } from '../site';
+import { pageTitleFrom, sectionOf, type Section } from '../frame';
 
 // The phone's browser bar, matched to the page background in each mode.
 const BAR_LIGHT = '#ffffff'; // real colour: --color-bg, light
@@ -42,6 +43,8 @@ interface Props {
    * back links; the tool has its own toolbar with Back.
    */
   tool?: boolean;
+  /** The header's small gold label (APR-1); left out, it names the part of the site. */
+  label?: string;
 }
 
 const {
@@ -54,9 +57,40 @@ const {
   junior,
   signIn = false,
   stage = false,
-  tool = false
+  tool = false,
+  label
 } = Astro.props;
 const chrome = !bare && !junior && !tool;
+
+// The shared frame's header (all pages revamp APR-1): the page's own <h1> is its title, read from
+// the page as it is built; the label names the part of the site.
+const body = await Astro.slots.render('default');
+const headerTitle = chrome && !stage ? (pageTitleFrom(body) ?? title) : undefined;
+const sectionLabels: Record<Section, () => string> = {
+  lessons: m.nav_lessons,
+  code: m.tile_code,
+  machines: m.nav_machines,
+  electronics: m.nav_electronics,
+  cyber: m.nav_cyber,
+  ai: m.nav_ai_lab,
+  nuggets: m.nav_nuggets,
+  badges: m.tile_badges,
+  competitions: m.nav_competitions,
+  events: m.frame_label_events,
+  courses: m.nav_courses,
+  paths: m.frame_label_paths,
+  projects: m.frame_label_projects,
+  news: m.nav_news,
+  me: m.frame_label_me,
+  account: m.account_title,
+  about: m.nav_about,
+  privacy: m.nav_privacy,
+  security: m.nav_security,
+  impact: m.nav_impact,
+  caps: m.nav_caps
+};
+const section = sectionOf(basePath(Astro.url.pathname));
+const headerLabel = label ?? (section ? sectionLabels[section]() : m.app_name());
 const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.app_tagline()}`;
 ---
 
@@ -95,10 +129,15 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     {/* Not on Junior screens: they have their own frame and a tight size budget (AP-b6a). */}
     {chrome && <EvaluationMarker />}
     {!bare && junior && <JuniorFrame say={junior.say} grown={junior.grown ?? []} />}
-    {chrome && <SiteHeader signIn={signIn} stage={stage} />}
+    {chrome && <SiteHeader signIn={signIn} stage={stage} label={headerLabel} title={headerTitle} />}
     {chrome && <Banner />}
-    <main id="main" tabindex="-1" class:list={[{ wide: wide || stage || tool }]} data-space={space}>
-      <slot />
+    <main
+      id="main"
+      tabindex="-1"
+      class:list={[{ wide: wide || stage || tool, framed: !!headerTitle }]}
+      data-space={space}
+    >
+      <Fragment set:html={body} />
     </main>
     {chrome && <SiteFooter />}
     {chrome && bottomNav && <BottomNav />}
@@ -151,6 +190,25 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
       if (url.origin === location.origin && url.pathname !== here.path)
         noteLink(tab, here, url.pathname);
     });
+  }
+
+  // The floating header (SiteHeader.astro, APR-1): 56 px once the page is scrolled 48 px.
+  {
+    const head = document.querySelector<HTMLElement>('[data-site-header]');
+    if (head) {
+      const shrink = () => head.toggleAttribute('data-scrolled', window.scrollY > 48);
+      window.addEventListener('scroll', shrink, { passive: true });
+      shrink();
+    }
+  }
+
+  // Lite mode (APR-3): with Save-Data or a slow connection, no blur, posters for video.
+  {
+    const c = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    if (c?.saveData === true || ['slow-2g', '2g'].includes(c?.effectiveType ?? ''))
+      document.documentElement.dataset['lite'] = '';
   }
 
   // The banner (Banner.astro).

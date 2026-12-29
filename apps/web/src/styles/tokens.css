@@ -100,6 +100,27 @@
   --color-build-on-next: #06606a;
   --font-serif: Georgia, Cambria, 'Times New Roman', serif;
 
+  /* The shared frame (all pages revamp APR-1 to APR-7, brand §12): the floating petrol-glass
+     header, the glass bottom menu and the build ticket. The header's glass is a shade deeper than
+     the mock-up's so its small gold label passes AA on it (4.5 : 1): the two
+     stops below are what the tests check, and it stays 97% opaque over a white page. */
+  --color-glass: #085560;
+  --color-glass-2: #084b55;
+  --glass-header: linear-gradient(135deg, rgb(8 85 96 / 97%), rgb(8 75 85 / 97%));
+  --glass-menu: rgb(255 255 255 / 90%);
+  --glass-blur: blur(14px) saturate(1.4);
+  --color-on-glass: #ffffff;
+  --color-on-glass-label: #f7c11a; /* gold as a small label on petrol (APR-5) */
+  --color-ticket: #085560; /* the build ticket's petrol header block (gold label 5.1 : 1) */
+  --color-on-ticket-label: #f7c11a;
+  --color-tear: #c9dde0; /* the ticket's dashed tear line */
+  --color-start-strip: #fff6d6; /* "Not sure where to begin?" (APR-13) with ink text */
+  --color-line-art: #f7c11a; /* gold line art (APR-6), always decorative */
+  --header-full: 7rem; /* 112 px */
+  --header-slim: 3.5rem; /* 56 px */
+  --radius-button: 0.75rem; /* 12 px: buttons 10–14 px (APR-4) */
+  --radius-ticket: 1.125rem; /* 18 px: cards 16–20 px (APR-4) */
+
   /* Errors only (brand §2.6: functional, always with words, never decoration). */
   --color-error: #b3261e;
 
@@ -144,6 +165,7 @@
     --color-build-read-mark: #3a3214;
     --color-build-next: #7fc9d0;
     --color-build-on-next: #0b2e33;
+    --glass-menu: rgb(23 36 39 / 92%);
   }
 }
 
