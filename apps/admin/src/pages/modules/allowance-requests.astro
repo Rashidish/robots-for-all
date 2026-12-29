@@ -6,7 +6,7 @@
 // reason, audited; asked again after that, it is a new request. No names of people are shown.
 // Owners only; the database checks that again.
 import Admin from '../../layouts/Admin.astro';
-import { ALLOWANCE_WORDS, type AllowanceLimit } from '../../lib/allowances';
+import { requestAllowanceWords } from '../../lib/allowances';
 import { canManagePeople } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -55,10 +55,7 @@ const rows = (read.data as Request[] | null) ?? [];
 const open = rows.filter((r) => r.status === 'open');
 const answered = rows.filter((r) => r.status !== 'open');
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
-const allowance = (id: string) =>
-  id === 'allowance.grades'
-    ? 'Grades a school may choose'
-    : (ALLOWANCE_WORDS[id as AllowanceLimit] ?? id);
+const allowance = requestAllowanceWords;
 const where = (r: Request) =>
   [r.org_kind, r.quintile ? `quintile ${r.quintile}` : '', r.province ?? '']
     .filter(Boolean)

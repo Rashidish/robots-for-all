@@ -9,6 +9,8 @@ import {
   dealReportHref,
   dealValuesWords,
   groupWords,
+  requestAllowanceWords,
+  requestsFor,
   needsSecondConfirm,
   placeWords,
   previewWords,
@@ -295,5 +297,35 @@ describe('the sponsor’s impact report (AL-e3)', () => {
     expect(q.get('split1')).toBeNull();
     // A deal that hasn't started yet: from today.
     expect(dealReportHref('s', '2028-01-01', '2027-06-30')).toContain('from=2027-06-30');
+  });
+});
+
+describe('requests in the usage report (AL-d2b)', () => {
+  const row = (by: string, group: string, upgrade: number, sponsor: number) => ({
+    allowance: 'accounts.teachers_per_organisation',
+    by,
+    group,
+    upgrade,
+    sponsor,
+    open: 0
+  });
+  it('groups by kind, school type and province, most asked first, never by grade', () => {
+    const groups = requestsFor(
+      [
+        row('province', 'Limpopo', 0, 1),
+        row('province', 'Gauteng', 2, 1),
+        row('kind', 'school', 1, 1)
+      ],
+      'accounts.teachers_per_organisation'
+    );
+    expect(groups.map((g) => g.by)).toEqual(['kind', 'province']);
+    expect(groups[1]?.rows.map((r) => r.group)).toEqual(['Gauteng', 'Limpopo']);
+    expect(requestsFor([row('grade', '3-4', 1, 0)], 'accounts.teachers_per_organisation')).toEqual(
+      []
+    );
+  });
+  it('names the grades a school may choose too', () => {
+    expect(requestAllowanceWords('allowance.grades')).toBe('Grades a school may choose');
+    expect(requestAllowanceWords('accounts.learners_per_class')).toBe('Learners per class');
   });
 });

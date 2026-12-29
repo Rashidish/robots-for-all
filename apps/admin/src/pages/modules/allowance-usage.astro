@@ -3,13 +3,17 @@
 // migration 0555): counts only, no names. For each allowance, how many schools and clubs are at
 // it and how many are over it, by kind, school type, province and grade: where to set prices and
 // what to ask sponsors for. Owners only; the database checks that again. Requests to upgrade and
-// to be sponsored join this page with AL-c (AL-d2b).
+// to be sponsored (AL-c) are counted at the end (AL-d2b, migration 0568), also without names.
 import Admin from '../../layouts/Admin.astro';
 import {
   ALLOWANCE_LIMITS,
   ALLOWANCE_WORDS,
   atOrOverShare,
   groupWords,
+  REQUEST_ALLOWANCES,
+  type RequestCount,
+  requestAllowanceWords,
+  requestsFor,
   USAGE_BY_WORDS,
   type UsageRow,
   usageFor
@@ -22,9 +26,17 @@ if (!canManagePeople(roles)) return Astro.redirect('/', 303);
 const { data, error } = await supabase.rpc('allowance_usage_report');
 const report = data as { switch_on: boolean; rows: UsageRow[] } | null;
 const rows = report?.rows ?? [];
+const asked = await supabase.rpc('allowance_request_counts');
+const requests = (asked.data as RequestCount[] | null) ?? [];
+const askedAbout = REQUEST_ALLOWANCES.filter((id) => requestsFor(requests, id).length > 0);
 ---
 
 <Admin title="Allowance usage">
+  {asked.error && (
+    <p class="error" role="alert">
+      {asked.error.message}
+    </p>
+  )}
   {(error || !report) && (
     <p class="error" role="alert">
       {error?.message ?? 'The report didn’t load.'}
@@ -78,4 +90,44 @@ const rows = report?.rows ?? [];
       )}
     </section>
   ))}
+  <section aria-labelledby="u-requests">
+    <h2 id="u-requests">Requests to upgrade and to be sponsored</h2>
+    <p>
+      Schools and clubs that reached an allowance and asked (AL-10), counts only: each counts once
+      for what it asked, however often. “Waiting” have no answer yet; answer them on{' '}
+      <a href="/modules/allowance-requests/">Requests</a>.
+    </p>
+    {askedAbout.length === 0 ? (
+      <p>No requests yet.</p>
+    ) : (
+      askedAbout.map((id) => (
+        <>
+          <h3>{requestAllowanceWords(id)}</h3>
+          {requestsFor(requests, id).map((g) => (
+            <table>
+              <caption>{USAGE_BY_WORDS[g.by]}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Group</th>
+                  <th scope="col">Asked to upgrade</th>
+                  <th scope="col">Asked for a sponsor</th>
+                  <th scope="col">Waiting</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.rows.map((r) => (
+                  <tr>
+                    <th scope="row">{groupWords(r.by, r.group)}</th>
+                    <td>{r.upgrade}</td>
+                    <td>{r.sponsor}</td>
+                    <td>{r.open}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+        </>
+      ))
+    )}
+  </section>
 </Admin>
