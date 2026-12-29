@@ -1,7 +1,43 @@
-@import './tokens-revamp.css';
-
 /* App pages revamp v1.1, Slice B: Home. Copied from docs/design/revamp/code/rfa-revamp.css; raw
    colours are tokens with the same values, and the reference's inline styles are classes. */
+
+/* The Home topbar floating over the video (SiteHeader.astro's float). */
+/* The Home topbar (docs/design/revamp/code/rfa-revamp.css). */
+.rfa-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 56px;
+  margin-bottom: -56px;
+  background: var(--rfa-topbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 16px;
+}
+
+header.rfa-topbar .brand img {
+  height: 28px;
+}
+
+header.rfa-topbar .rfa-topbar__signin {
+  min-height: 0;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--rfa-white-55);
+  color: var(--rfa-white);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: normal;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+header.rfa-topbar .rfa-topbar__signin[hidden] {
+  display: none;
+}
 
 /* The video hero under the floating topbar. */
 .rfa-hero-video {
