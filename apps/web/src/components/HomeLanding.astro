@@ -177,7 +177,7 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
           <p class="lead">{m.landing_hero_lead()}</p>
           <p class="actions">
             <a class="go" href={start}>
-              {m.landing_hero_start()} →
+              {m.landing_hero_start()} <span aria-hidden="true">→</span>
             </a>
             <a class="outline" href={lessons}>
               {m.home_hero_lessons()}
@@ -186,24 +186,27 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
         </div>
       </section>
 
-      {/* The picture door to Junior (JT-13), for a child who can't read. */}
-      <div class="wrap">
-        <JuniorDoor />
-      </div>
-
       <section class="band" aria-label={m.landing_band_label()}>
         <ul class="wrap band-list">
           {band.map((b) => (
             <li>
-              <span class="band-icon" aria-hidden="true">
+              <span class="band-tile">
                 <Icon name={b.icon} size={20} />
               </span>
-              <b>{b.title}</b>
-              <span class="band-text">{b.text}</span>
+              <span class="band-words">
+                <b>{b.title}</b>
+                <span>{b.text}</span>
+              </span>
             </li>
           ))}
         </ul>
       </section>
+
+      {/* The picture door to Junior (JT-13), for a child who can't read: right after the
+          explainers, as in the owner's mock-up (2026-12-29). */}
+      <div class="wrap door-wrap">
+        <JuniorDoor />
+      </div>
 
       <section class="wrap block" aria-labelledby="tools-title">
         <p class="kicker">{m.landing_tools_kicker()}</p>
@@ -291,11 +294,6 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
 </BaseLayout>
 
 <style>
-  /* The mock-up's type scale (owner's review 2026-12-29): body about 15 px on Home. */
-  .landing {
-    font-size: 0.9375rem;
-  }
-
   .wrap {
     max-width: 70rem;
     margin-inline: auto;
@@ -308,7 +306,6 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
 
   .block > h2 {
     margin-top: 0;
-    font-size: 1.25rem;
   }
 
   .kicker {
@@ -350,33 +347,38 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
     color: var(--color-on-glass);
   }
 
-  /* The flat petrol hero block (APR-11 §2). */
+  /* The flat petrol hero block (APR-11 §2) in the owner's mock-up's type scale (2026-12-29):
+     a 30 px headline, 15 px text, the brighter deep petrol. */
   .hero {
     padding-block: var(--space-5) var(--space-6);
-    background: linear-gradient(135deg, var(--color-ticket), var(--color-ticket-2));
+    background: var(--color-ticket);
     color: var(--color-on-glass);
+    font-size: 0.9375rem; /* 15 px */
+    line-height: 1.55;
   }
 
   .chip {
     display: inline-block;
-    padding: var(--space-1) var(--space-3);
+    padding: 0.125rem var(--space-3);
     border-radius: 999px;
-    background: var(--color-gold-tint);
+    background: var(--color-gold);
     color: var(--color-on-gold);
-    font-size: var(--text-sm);
+    font-size: 0.8125rem; /* 13 px */
     font-weight: 700;
   }
 
   .hero h1 {
-    margin: var(--space-3) 0;
+    margin: var(--space-3) 0 var(--space-2);
     color: var(--color-on-glass);
     font-size: 1.875rem; /* 30 px */
-    font-weight: 600;
-    line-height: 1.15;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
   }
 
+  /* Big text (30 px bold), so brand gold passes AA on the deep petrol (4.1 : 1, large text). */
   .gold {
-    color: var(--color-on-glass-label);
+    color: var(--color-gold);
   }
 
   .lead {
@@ -390,9 +392,23 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
     margin: var(--space-5) 0 0;
   }
 
-  /* The four explainers on deep petrol, 2 × 2, divided by a hairline cross (APR-11 §3). */
+  .hero .go,
+  .hero .outline {
+    gap: var(--space-2);
+    min-height: 2.875rem;
+    font-size: 0.9375rem;
+  }
+
+  .hero .outline {
+    border-width: 1.5px;
+    border-color: var(--glass-outline);
+  }
+
+  /* The four explainers on deep petrol, 2 × 2, divided by a hairline cross (APR-11 §3): each
+     icon in a small rounded tile on the left, the title and two lines of text on the right. */
   .band {
-    background: var(--color-banner-schools);
+    border-top: 1px solid var(--hairline-on-dark);
+    background: var(--color-glass-2);
     color: var(--color-on-glass);
   }
 
@@ -401,14 +417,12 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Each: the icon in a small rounded tile on the left, the title and two lines on the right. */
   .band-list li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-2);
-    align-content: start;
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
     min-width: 0;
-    padding: var(--space-4) var(--space-3);
+    padding: var(--space-4) var(--space-2);
   }
 
   .band-list li:nth-child(odd) {
@@ -417,6 +431,7 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
   }
 
   .band-list li:nth-child(even) {
+    padding-left: var(--space-3);
     padding-right: 0;
   }
 
@@ -424,26 +439,37 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
     border-bottom: 1px solid var(--hairline-on-dark);
   }
 
-  .band-icon {
+  .band-tile {
     display: grid;
-    grid-row: span 2;
+    flex-shrink: 0;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: var(--radius-button);
-    background: var(--glass-hover);
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.625rem;
+    background: var(--glass-tile);
     color: var(--color-on-glass-label);
   }
 
+  .band-words {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
   .band-list b {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
 
-  .band-text {
-    font-size: 0.8125rem;
+  .band-words span {
+    font-size: 0.75rem;
     line-height: 1.4;
     overflow-wrap: anywhere;
+  }
+
+  .door-wrap {
+    padding-top: var(--space-5);
   }
 
   /* Real tools: cards. */

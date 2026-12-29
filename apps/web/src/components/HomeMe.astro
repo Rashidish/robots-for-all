@@ -12,9 +12,6 @@ import { localHref, m } from '../i18n';
 import { badgeKey, liveBadges } from '../lessons/badges';
 import { showDrafts } from '../lessons/load';
 import { getNuggets, nuggetWord } from '../nuggets/load';
-import { getLessons } from '../lessons/load';
-import { lessonLevel } from '../lessons/levels';
-import { levelName } from '../lessons/ticket-words';
 import { aiLabShown, featureOn, moduleShown, nuggetsShown } from '../site';
 
 const tools: { icon: IconName; href: string; label: string }[] = [
@@ -33,13 +30,6 @@ const nuggets = nuggetsShown()
       .slice(0, 14)
       .map((n) => ({ t: nuggetWord(n.id, 'title'), h: localHref(`/nuggets/${n.id}/`) }))
   : [];
-// Each lesson's level for the Continue ticket's label (APR-12).
-const lessonLevels = Object.fromEntries(
-  (await getLessons()).map((l) => [
-    l.id,
-    m.lesson_ticket_label({ level: levelName(lessonLevel(l.data)) })
-  ])
-);
 // Badge names for the strip's pictures (live badges only).
 const words = m as unknown as Record<string, (() => string) | undefined>;
 const badgeNames = Object.fromEntries(
@@ -54,7 +44,6 @@ const badgeNames = Object.fromEntries(
   data-step={m.home_me_step({ n: '{n}', total: '{total}' })}
   data-nuggets={JSON.stringify(nuggets)}
   data-badges={JSON.stringify(badgeNames)}
-  data-levels={JSON.stringify(lessonLevels)}
   data-testid="home-me"
   hidden
 >
@@ -66,25 +55,27 @@ const badgeNames = Object.fromEntries(
   </div>
 
   <div class="wrap me-body">
-    <div data-me-continue hidden>
+    <section class="me-section" data-me-continue aria-labelledby="me-continue-title" hidden>
+      <h2 class="me-kicker" id="me-continue-title">
+        {m.home_me_continue_title()}
+      </h2>
       <BuildTicket
         label={m.home_me_continue_label()}
         title={m.home_me_continue_title()}
-        subtitle={m.home_me_continue_title()}
         art="car"
         href={localHref('/lessons/')}
-        button={`${m.home_me_continue()} →`}
-        level={2}
+        button={m.home_me_continue()}
+        level={3}
         testid="home-continue"
       >
         <p class="me-step" data-me-step-text></p>
         <progress class="me-progress" data-me-progress max="1" value="0"></progress>
       </BuildTicket>
-    </div>
+    </section>
 
     {nuggets.length > 0 && (
       <a class="me-nugget" href={nuggets[0]?.h} data-me-nugget data-testid="home-nugget">
-        <LineArt name="mpho" width={88} />
+        <LineArt name="mpho" width={72} />
         <span class="me-nugget-words">
           <span class="me-nugget-label">{m.home_me_nugget_label()}</span>
           <span class="me-nugget-title" data-me-nugget-title>
@@ -92,7 +83,7 @@ const badgeNames = Object.fromEntries(
           </span>
         </span>
         <span class="me-play" aria-hidden="true">
-          <Icon name="try it" size={22} />
+          <span class="me-play-icon"></span>
         </span>
         <span class="visually-hidden">{m.home_me_nugget_play()}</span>
       </a>
@@ -100,29 +91,42 @@ const badgeNames = Object.fromEntries(
 
     <section class="me-section" aria-labelledby="me-badges-title">
       <div class="me-row">
-        <h2 id="me-badges-title">{m.home_me_badges()}</h2>
+        <h2 class="me-kicker" id="me-badges-title">
+          {m.home_me_badges()}
+        </h2>
         <a class="me-all" href={localHref('/me/')}>
           {m.home_me_badges_all()}
         </a>
       </div>
-      <ul class="me-badges" data-me-badges>
-        <li class="next">
-          <span class="ring" aria-hidden="true"></span>
-          <span class="me-badge-name">{m.home_me_badges_next()}</span>
-        </li>
-      </ul>
-      <p class="muted" data-me-badges-none>
-        {m.home_me_badges_none()}
-      </p>
+      <div class="me-card">
+        <ul class="me-badges" data-me-badges>
+          <li class="next">
+            <span class="ring" aria-hidden="true">
+              <Icon name="badges" size={22} />
+            </span>
+            <span class="me-badge-name" aria-hidden="true">
+              {m.home_me_badges_next_short()}
+            </span>
+            <span class="visually-hidden">{m.home_me_badges_next()}</span>
+          </li>
+        </ul>
+        <p class="muted me-none" data-me-badges-none>
+          {m.home_me_badges_none()}
+        </p>
+      </div>
     </section>
 
     <section class="me-section" aria-labelledby="me-tools-title">
-      <h2 id="me-tools-title">{m.home_me_tools()}</h2>
+      <h2 class="me-kicker" id="me-tools-title">
+        {m.home_me_tools()}
+      </h2>
       <ul class="me-tools">
         {tools.map((t) => (
           <li>
             <a href={localHref(t.href)}>
-              <Icon name={t.icon} size={26} />
+              <span class="me-tile" aria-hidden="true">
+                <Icon name={t.icon} size={22} />
+              </span>
               <span>{t.label}</span>
             </a>
           </li>
@@ -161,12 +165,8 @@ const badgeNames = Object.fromEntries(
     const last = readLastLesson(local);
     const box = q('[data-me-continue]');
     if (last && box) {
-      // The lesson's title is the ticket's big title; the subtitle says what it is.
       const title = box.querySelector<HTMLElement>('.ticket-title');
       if (title) title.textContent = last.title;
-      const levels = JSON.parse(panel.dataset['levels'] ?? '{}') as Record<string, string>;
-      const ticketLabel = box.querySelector<HTMLElement>('.ticket-label');
-      if (ticketLabel && levels[last.id]) ticketLabel.textContent = levels[last.id] ?? '';
       const go = box.querySelector<HTMLAnchorElement>('a.ticket-go');
       if (go) go.href = `/lessons/${last.id}/${last.step ? 'slides/' : ''}`;
       const stepText = q('[data-me-step-text]');
@@ -213,12 +213,13 @@ const badgeNames = Object.fromEntries(
         ring.className = 'ring';
         const img = document.createElement('img');
         img.src = `/badges/${a.badge_id}.svg`;
-        img.alt = '';
+        img.alt = names[a.badge_id] ?? '';
         img.width = 48;
         img.height = 48;
         ring.append(img);
         const name = document.createElement('span');
         name.className = 'me-badge-name';
+        name.setAttribute('aria-hidden', 'true');
         name.textContent = names[a.badge_id] ?? '';
         li.append(ring, name);
         strip.prepend(li);
@@ -235,16 +236,22 @@ const badgeNames = Object.fromEntries(
 </script>
 
 <style>
+  /* Signed-in Home as the owner's mock-up (2026-12-29): the petrol head with WELCOME BACK and
+     "Hi, {nickname}", then white cards on the light petrol-grey page, 15 px text. */
+  .me {
+    font-size: 0.9375rem;
+  }
+
   .me-head {
-    padding: calc(var(--header-slim) + var(--space-4)) var(--space-4) var(--space-5);
-    background: var(--color-ticket);
+    padding: var(--space-3) var(--space-4) var(--space-5);
+    background: linear-gradient(135deg, var(--color-glass), var(--color-glass-2));
     color: var(--color-on-glass);
   }
 
   .me-label {
     max-width: 70rem;
-    margin: 0 auto var(--space-1);
-    color: var(--color-on-ticket-label);
+    margin: 0 auto 0.125rem;
+    color: var(--color-on-glass-label);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -255,8 +262,9 @@ const badgeNames = Object.fromEntries(
     max-width: 70rem;
     margin: 0 auto;
     color: var(--color-on-glass);
-    font-size: 1.75rem;
-    font-weight: 500;
+    font-size: 1.375rem; /* 22 px */
+    font-weight: 700;
+    line-height: 1.25;
   }
 
   .wrap {
@@ -268,24 +276,33 @@ const badgeNames = Object.fromEntries(
   .me-body {
     display: grid;
     gap: var(--space-5);
-    padding-block: var(--space-5) var(--space-8);
+    padding-block: var(--space-4) var(--space-8);
   }
 
-  .me-lesson {
-    margin: 0;
-    font-size: var(--text-lg);
-    font-weight: 600;
+  /* Section labels: small petrol capitals (the mock-up's CONTINUE WHERE YOU LEFT OFF). */
+  .me-section .me-kicker {
+    margin: 0 0 var(--space-2);
+    color: var(--color-link);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .me-section :global(.ticket-title) {
+    font-size: 1.375rem;
   }
 
   .me-step {
-    margin: var(--space-1) 0;
+    margin: 0 0 var(--space-2);
     color: var(--color-muted);
-    font-size: var(--text-sm);
+    font-size: 0.8125rem;
   }
 
   .me-progress {
+    display: block;
     width: 100%;
-    height: 0.5rem;
+    height: 0.375rem;
     border: 0;
     border-radius: 999px;
     background: var(--color-track);
@@ -308,14 +325,15 @@ const badgeNames = Object.fromEntries(
     background: var(--color-gold);
   }
 
+  /* Today's Nugget: deep petrol, Mpho line art, a gold play button. */
   .me-nugget {
     display: flex;
     align-items: center;
     gap: var(--space-3);
     min-height: var(--tap);
-    padding: var(--space-4);
+    padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-ticket);
-    background: var(--color-ticket);
+    background: linear-gradient(135deg, var(--color-ticket), var(--color-ticket-2));
     color: var(--color-on-glass);
     text-decoration: none;
   }
@@ -323,36 +341,45 @@ const badgeNames = Object.fromEntries(
   .me-nugget-words {
     flex: 1;
     display: grid;
-    gap: var(--space-1);
+    gap: 0.125rem;
+    min-width: 0;
   }
 
   .me-nugget-label {
     color: var(--color-on-ticket-label);
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   .me-nugget-title {
-    font-size: var(--text-lg);
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .me-nugget:hover .me-nugget-title {
+    text-decoration: underline;
   }
 
   .me-play {
     display: grid;
     flex: none;
     place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    border-radius: 50%;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-button);
     background: var(--color-gold);
     color: var(--color-on-gold);
   }
 
-  .me-section h2 {
-    margin: 0 0 var(--space-3);
-    font-size: var(--text-lg);
+  .me-play-icon {
+    width: 0;
+    height: 0;
+    border-block: 0.4375rem solid transparent;
+    border-left: 0.6875rem solid currentcolor;
+    margin-left: 0.1875rem;
   }
 
   .me-row {
@@ -365,26 +392,28 @@ const badgeNames = Object.fromEntries(
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
+    font-size: 0.875rem;
     font-weight: 600;
   }
 
-  .me-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: flex-start;
-    margin: 0 0 var(--space-2);
-    padding: 0;
-    list-style: none;
+  .me-row .me-kicker {
+    margin: 0;
   }
 
-  .me-badges :global(.ring) {
+  .me-card {
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-ticket);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card-sm);
+  }
+
+  .me-badges {
     display: grid;
-    place-items: center;
-    width: 3.75rem;
-    height: 3.75rem;
-    border: 3px solid var(--color-gold);
-    border-radius: 50%;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .me-badges :global(li) {
@@ -392,21 +421,45 @@ const badgeNames = Object.fromEntries(
     flex-direction: column;
     align-items: center;
     gap: var(--space-1);
-    width: 4.5rem;
+    min-width: 0;
     text-align: center;
+  }
+
+  .me-badges :global(.ring) {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 3px solid var(--color-gold);
+    border-radius: 50%;
+    background: var(--color-ticket);
+  }
+
+  .me-badges :global(.ring img) {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .me-badges .next .ring {
+    border: 2px dashed var(--color-accent);
+    background: transparent;
+    color: var(--color-accent);
   }
 
   .me-badges :global(.me-badge-name) {
     font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.25;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    overflow-wrap: normal;
   }
 
-  .me-badges .next .ring {
-    border-style: dashed;
-    border-color: var(--color-control);
+  .me-none {
+    margin: var(--space-2) 0 0;
+    font-size: 0.8125rem;
   }
 
+  /* Your tools: a 2 × 2 grid of white cards, each with a petrol icon tile. */
   .me-tools {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -419,28 +472,35 @@ const badgeNames = Object.fromEntries(
   .me-tools a {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
     min-height: 3.5rem;
-    padding: var(--space-3);
-    border: 1px solid var(--color-border);
+    padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-card);
     background: var(--color-surface);
+    box-shadow: var(--shadow-card-sm);
     color: var(--color-text);
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
   }
 
-  .me-tools a :global(svg) {
+  .me-tools a:hover span:last-child {
+    text-decoration: underline;
+  }
+
+  .me-tile {
+    display: grid;
     flex: none;
-    box-sizing: content-box;
-    padding: var(--space-2);
-    border-radius: var(--radius-button);
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.625rem;
     background: var(--color-ticket);
     color: var(--color-on-glass);
   }
 
-  /* The mock-up's type scale (owner's review 2026-12-29). */
-  .me {
-    font-size: 0.9375rem;
+  @media (min-width: 40rem) {
+    .me-tools {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 </style>

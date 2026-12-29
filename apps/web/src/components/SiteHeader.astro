@@ -18,14 +18,14 @@ interface Props {
   label?: string | undefined;
   /** The page's title, shown big in the full state and in the bar once scrolled. */
   title?: string | undefined;
-  /** Over the home page's video (APR-11): slim, no title, and no space kept under it. */
+  /** The home page (APR-11): slim, no title; the video starts under it (owner's mock-up). */
   float?: boolean;
   /** A lesson page (APR-14): once scrolled, the step being read and a gold Next. */
   lessonBar?: boolean;
 }
 const home = localHref('/');
 const stage = Astro.props.stage ?? false;
-const { label, title, float = false, lessonBar = false } = Astro.props;
+const { label, title, lessonBar = false } = Astro.props;
 // A long title takes two smaller lines in the full header, so nothing is cut off at the top.
 const long = (title?.length ?? 0) > 24;
 const signIn = (Astro.props.signIn ?? false) && (featureOn('accounts') || __RFA_SHOW_DRAFTS__);
@@ -98,9 +98,7 @@ const places = stage
         )}
       </div>
     </header>
-    {!float && (
-      <div class:list={['head-space', { titled: !!title && !lessonBar }]} aria-hidden="true" />
-    )}
+    <div class:list={['head-space', { titled: !!title && !lessonBar }]} aria-hidden="true" />
   </>
 )}
 
@@ -182,6 +180,10 @@ const places = stage
     color: var(--color-on-glass);
     font-size: var(--text-sm);
     text-decoration: none;
+  }
+
+  .glass-head .sign-in[hidden] {
+    display: none;
   }
 
   .glass-head .sign-in:hover {

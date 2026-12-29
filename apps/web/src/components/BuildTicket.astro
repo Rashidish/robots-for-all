@@ -67,18 +67,19 @@ const Heading = !heading ? 'p' : level === 2 ? 'h2' : 'h3';
     <slot />
     {href && button && (
       <a class="ticket-go" href={href}>
-        {button}
+        {button} <span aria-hidden="true">→</span>
       </a>
     )}
   </div>
 </article>
 
 <style>
+  /* A white card on the light petrol-grey page, no outline (owner's mock-up, 2026-12-29). */
   .ticket {
     overflow: hidden;
-    border: 1px solid var(--color-border);
     border-radius: var(--radius-ticket);
     background: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
 
   .ticket-head {
@@ -143,6 +144,7 @@ const Heading = !heading ? 'p' : level === 2 ? 'h2' : 'h3';
 
   .ticket-go {
     display: flex;
+    gap: var(--space-2);
     align-items: center;
     justify-content: center;
     min-height: var(--tap);

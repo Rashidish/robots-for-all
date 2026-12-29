@@ -1,8 +1,9 @@
 ---
 // The home page's video hero (all pages revamp APR-11, §4): the landing page's seven "One robot"
-// loops (public/video/home, LP-c) one after another, muted, 238 px tall and full width, under
-// the floating header. A gold chip names the step; a Pause/Play button sits in a corner
-// (WCAG 2.2.2). Only step 1's poster is in the first screen: the loops start after the page has
+// loops (public/video/home, LP-c) one after another, muted, full width under the header. As in
+// the owner's mock-up (2026-12-29): the whole frame, centred on a dark stage, never cropped (the
+// gold-outlined label chip is filmed into each loop's top left); the step as a gold-outlined pill
+// bottom left with its number in gold; a small pause icon bottom right (WCAG 2.2.2). Only step 1's poster is in the first screen: the loops start after the page has
 // loaded, and never with reduced motion or in lite mode (Save-Data, a slow connection), which
 // keep to the poster. The meaning is always in the words around it, never only in the video.
 import { existsSync } from 'node:fs';
@@ -73,17 +74,22 @@ const first = steps[0];
       />
     ))}
     <p class="vhero-chip" data-chip>
-      <b class="vhero-n" data-chip-n>
+      <span class="visually-hidden" data-chip-caption>
+        {first.caption}
+      </span>
+      <span class="vhero-n" aria-hidden="true" data-chip-n>
         {first.n}
-      </b>
-      <span data-chip-title>{first.title}</span>
+      </span>
+      <span aria-hidden="true" data-chip-title>
+        {first.title}
+      </span>
     </p>
     <button
       type="button"
       class="vhero-toggle"
       data-toggle
+      data-state="pause"
       aria-label={m.landing_card_pause()}
-      data-testid="video-toggle"
       hidden
     >
       <span class="vhero-icon" aria-hidden="true"></span>
@@ -98,6 +104,9 @@ const first = steps[0];
   if (hero) {
     const video = hero.querySelector<HTMLVideoElement>('[data-video]');
     const poster = hero.querySelector<HTMLImageElement>('[data-poster]');
+    const caption = hero.querySelector<HTMLElement>('[data-chip-caption]');
+    const chipN = hero.querySelector<HTMLElement>('[data-chip-n]');
+    const chipTitle = hero.querySelector<HTMLElement>('[data-chip-title]');
     const toggle = hero.querySelector<HTMLButtonElement>('[data-toggle]');
     const steps = [...hero.querySelectorAll<HTMLElement>('[data-step]')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -117,15 +126,14 @@ const first = steps[0];
         'aria-label',
         (playing ? hero.dataset['pause'] : hero.dataset['play']) ?? ''
       );
-      toggle.classList.toggle('playing', playing);
+      toggle.dataset['state'] = playing ? 'pause' : 'play';
     };
-    const chipN = hero.querySelector<HTMLElement>('[data-chip-n]');
-    const chipTitle = hero.querySelector<HTMLElement>('[data-chip-title]');
 
     const show = (i: number) => {
       step = (i + steps.length) % steps.length;
       const s = steps[step];
       if (!s || !video) return;
+      if (caption) caption.textContent = s.dataset['caption'] ?? '';
       if (chipN) chipN.textContent = s.dataset['n'] ?? '';
       if (chipTitle) chipTitle.textContent = s.dataset['title'] ?? '';
       video.setAttribute('aria-label', s.dataset['alt'] ?? '');
@@ -190,16 +198,21 @@ const first = steps[0];
 </script>
 
 <style>
-  /* The owner's mock-up (review 2026-12-29): the whole frame, centred on the dark stage. */
+  /* The dark stage (owner's mock-up): the frame's own 720 × 440 shape, never taller than 22 rem. */
   .vhero {
     position: relative;
-    height: 14.875rem; /* 238 px */
+    aspect-ratio: 720 / 440;
+    max-height: 22rem;
+    width: 100%;
     overflow: hidden;
     background: var(--color-stage);
   }
 
+  /* The whole frame, centred: letterboxed on the stage where the shapes differ. */
   .vhero-poster,
   .vhero-video {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     max-width: none;
@@ -213,35 +226,38 @@ const first = steps[0];
     display: none;
   }
 
-  /* The step: a gold-outlined pill, its number in gold. */
+  /* The step: a gold-outlined pill, its number in gold (the mock-up). */
   .vhero-chip {
     position: absolute;
+    z-index: 1;
     left: var(--space-3);
     bottom: var(--space-3);
-    display: flex;
-    align-items: center;
+    display: inline-flex;
     gap: var(--space-2);
+    align-items: center;
     max-width: calc(100% - 5rem);
     margin: 0;
-    padding: var(--space-1) var(--space-3);
+    padding: 0.1875rem var(--space-3);
     border: 1.5px solid var(--color-gold);
     border-radius: 999px;
     background: var(--stage-veil);
     color: var(--color-on-glass);
-    font-size: 0.875rem;
+    font-size: 0.8125rem; /* 13 px */
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.35;
   }
 
   .vhero-n {
-    color: var(--color-gold);
+    color: var(--color-on-glass-label);
+    font-weight: 700;
   }
 
-  /* A small pause (or play) button. */
+  /* A small pause (or play) icon, drawn in CSS; the button itself stays 44 px. */
   .vhero-toggle {
     position: absolute;
-    right: var(--space-2);
-    bottom: var(--space-2);
+    z-index: 1;
+    right: var(--space-1);
+    bottom: var(--space-1);
     display: grid;
     place-items: center;
     width: var(--tap);
@@ -250,47 +266,30 @@ const first = steps[0];
     border: 0;
     border-radius: 50%;
     background: transparent;
+    color: var(--color-on-glass);
     cursor: pointer;
   }
 
   .vhero-icon {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1.5px solid var(--color-gold);
-    border-radius: 50%;
-    background: var(--stage-veil);
-  }
-
-  /* Play: a triangle. */
-  .vhero-icon::before {
-    content: '';
-    width: 0;
-    height: 0;
-    margin-left: 0.125rem;
-    border-top: 0.375rem solid transparent;
-    border-bottom: 0.375rem solid transparent;
-    border-left: 0.5625rem solid var(--color-gold);
-  }
-
-  /* Pause: two bars. */
-  .playing .vhero-icon::before {
+    display: block;
     width: 0.625rem;
     height: 0.75rem;
-    margin: 0;
-    border: 0;
-    border-left: 0.1875rem solid var(--color-gold);
-    border-right: 0.1875rem solid var(--color-gold);
+    border-inline: 3px solid currentcolor;
+  }
+
+  .vhero-toggle[data-state='play'] .vhero-icon {
+    width: 0;
+    height: 0;
+    border-block: 0.4375rem solid transparent;
+    border-inline: 0.6875rem solid currentcolor;
+    border-right-width: 0;
+  }
+
+  .vhero-toggle:hover {
+    background: var(--glass-hover);
   }
 
   .vhero-toggle[hidden] {
     display: none;
-  }
-
-  @media (min-width: 60rem) {
-    .vhero {
-      height: 22rem;
-    }
   }
 </style>
