@@ -1564,7 +1564,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] **NG-i2b: Nuggets in Cyber and AI Lab** (NG-1, NG-3): `"tool": "cyber"` or `"ai"` is a short quiz (2–3 questions, words in `content/i18n`) about one topic, played on the Nugget page with a link to read the topic; goals: every answer right, right at the first go, right again with the choices mixed up; four levels (owner, 2026-12-27: new quiz words, reviewed like other content). (2026-12-27, #936)
   - [x] **NG-i3: teacher course Nuggets** (NG-8): practice only until SACE confirms. (2026-12-28, #943)
 - [ ] **NG-j: Junior chapter** (NG-19; after the Junior tab).
-  - [x] **NG-j0: the spec** (2026-12-29, PR to follow): NG-19 was one line (CLAUDE.md §9.3), so `docs/specs/nuggets.md` §3.2a (v0.3) drafts it from what is built: Junior missions as the levels, the map as a Junior screen without reading (JT-2, JT-5), the story *Rhino finds the water* first, the mission's own stars, no wall of fame, both modules on (NG-19a to NG-19h).
+  - [x] **NG-j0: the spec** (2026-12-29, #979): NG-19 was one line (CLAUDE.md §9.3), so `docs/specs/nuggets.md` §3.2a (v0.3) drafts it from what is built: Junior missions as the levels, the map as a Junior screen without reading (JT-2, JT-5), the story *Rhino finds the water* first, the mission's own stars, no wall of fame, both modules on (NG-19a to NG-19h).
   - [ ] ⏸ **NG-j1: the Junior chapter** (planning chat): answer the five questions in nuggets §3.2a (who guides, where it lives, which levels, which stars, which Build it lesson), then build it.
 
 ### Allowances (spec `docs/specs/allowances.md` v0.1, private, approved in principle 2026-12-26)
