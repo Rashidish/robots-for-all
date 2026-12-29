@@ -103,9 +103,10 @@
   /* The shared frame (all pages revamp APR-1 to APR-7, brand §12): the floating petrol-glass
      header, the glass bottom menu and the build ticket. The owner's mock-up (review 2026-12-29):
      the brighter deep petrol, the spec's header gradient, and the light petrol-grey page with
-     white cards. Gold as small text on this petrol is the light gold below (4.5 : 1 on both
+     white cards; the page tint is a touch lighter than the mock-up's about so petrol text on it
+     keeps AA (4.5 : 1). Gold as small text on this petrol is the light gold below (4.5 : 1 on both
      stops); big gold text (24 px and up) stays brand gold. */
-  --color-page: #eef4f5;
+  --color-page: #f5f9fa;
   --color-glass: #0d6477;
   --color-glass-2: #0a5c6c;
   --glass-header: linear-gradient(135deg, rgb(13 100 119 / 96%), rgb(10 92 108 / 94%));
@@ -180,7 +181,7 @@
 .light-only {
   color-scheme: light;
   --color-bg: #ffffff;
-  --color-page: #eef4f5;
+  --color-page: #f5f9fa;
   --color-surface: #ffffff;
   --color-surface-2: #f6f7f8;
   --color-border: #e1e4e6;

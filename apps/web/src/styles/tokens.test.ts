@@ -78,6 +78,11 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['error', 'page', 4.5],
   ['on-glass', 'ticket', 4.5],
   ['text', 'start-strip', 4.5],
+  // Text on the light petrol-grey page (owner's mock-up): petrol, links, muted and body text.
+  ['accent', 'page', 4.5],
+  ['link', 'page', 4.5],
+  ['muted', 'page', 4.5],
+  ['text', 'page', 4.5],
   ['ink', 'start-strip', 4.5],
   // The big screen (big screen CI v1.1 §1), always dark.
   ['screen-text', 'screen-bg', 4.5],
@@ -185,6 +190,7 @@ const BRAND = new Set([
   // The shared frame (all pages revamp APR-1, APR-5, APR-7, brand §12): the header glass, the
   // ticket's tear line and the Start here strip.
   '#085560',
+  '#f5f9fa',
   '#eef4f5', // the page (owner's mock-up, 2026-12-29)
   '#0a5c6c', // the header gradient's second stop (APR-1)
   '#ffcf33', // light gold: small gold text on petrol (AA)
