@@ -750,7 +750,14 @@ import VideoGuide from '../../components/VideoGuide.astro';
   }
 
   :global(.lesson-head) .facts {
-    margin: 0;
+    gap: var(--space-1);
+    margin: 0 0 var(--space-2);
+  }
+
+  /* In the ticket, the mock-up's smaller chips (2026-12-29). */
+  :global(.lesson-head) .facts li {
+    padding: 0.125rem var(--space-3);
+    font-size: 0.8125rem;
   }
 
   .facts li {

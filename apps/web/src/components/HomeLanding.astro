@@ -22,10 +22,10 @@ import { showDrafts } from '../lessons/load';
 import { aiLabShown, competitionsShown, featureOn, moduleShown } from '../site';
 
 const band: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'phone', title: m.landing_band_phones_title(), text: m.landing_band_phones_text() },
-  { icon: 'offline', title: m.landing_band_offline_title(), text: m.landing_band_offline_text() },
-  { icon: 'little data', title: m.landing_band_data_title(), text: m.landing_band_data_text() },
-  { icon: 'caps', title: m.landing_band_caps_title(), text: m.landing_band_caps_text() }
+  { icon: 'phone', title: m.landing_band_phones_title(), text: m.home_band_phones_short() },
+  { icon: 'offline', title: m.landing_band_offline_title(), text: m.home_band_offline_short() },
+  { icon: 'little data', title: m.landing_band_data_title(), text: m.home_band_data_short() },
+  { icon: 'caps', title: m.landing_band_caps_title(), text: m.home_band_caps_short() }
 ];
 
 const tools: { icon: IconName; href: string; title: string; text: string }[] = [
@@ -370,7 +370,7 @@ const start = localHref(featureOn('accounts') || __RFA_SHOW_DRAFTS__ ? '/account
   .hero h1 {
     margin: var(--space-3) 0 var(--space-2);
     color: var(--color-on-glass);
-    font-size: 1.875rem; /* 30 px */
+    font-size: 1.75rem; /* 28 px, the mock-up's line breaks */
     font-weight: 700;
     line-height: 1.18;
     letter-spacing: -0.01em;
