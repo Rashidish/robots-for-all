@@ -26,7 +26,7 @@ test('the list: every Nugget opens, none is locked (NG-5)', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: 'Grades 7–9' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Adults' })).toBeVisible();
   const links = page.getByTestId('nuggets-list').getByRole('link');
-  await expect(links).toHaveCount(70);
+  await expect(links).toHaveCount(71);
   for (const link of await links.all()) {
     await expect(link).toBeEnabled();
     await expect(link).not.toHaveAttribute('aria-disabled', 'true');
@@ -85,15 +85,18 @@ test('Start opens the code editor with the Nugget’s three goals and its maps',
   );
 });
 
-test('the Advanced chapter: five levels with a map or posts given, the maze solver to build (NG-11, NG-14)', async ({
+test('the Advanced chapter: six levels, a maze with and without a map, posts given, the maze solver to build (NG-11, NG-14)', async ({
   page
 }) => {
   await page.goto('/nuggets/');
   await page.getByTestId('chapters-list').getByRole('link', { name: 'From dawn to dusk' }).click();
   await expect(page).toHaveURL(/\/nuggets\/adventure\/dawn-to-dusk\/$/);
   const path = page.getByTestId('chapter-path');
-  await expect(path.locator('[data-nugget]')).toHaveCount(5);
+  await expect(path.locator('[data-nugget]')).toHaveCount(6);
   await expect(path.getByRole('link', { name: 'Find the way' })).toBeVisible();
+  await expect(path.getByRole('link', { name: 'Feel the way' })).toBeVisible();
+  // The chapter's badge (NG-g2b4b).
+  await expect(page.getByRole('heading', { name: 'Dawn to Dusk Pathfinder' })).toBeVisible();
   await expect(path.getByRole('link', { name: 'Six posts before dark' })).toBeVisible();
   await expect(path.getByRole('link', { name: 'Fewer looks' })).toBeVisible();
   await expect(path.getByRole('link', { name: 'Torch or moonlight' })).toBeVisible();
@@ -472,6 +475,30 @@ test('the pathfinding level: the map is given in the program and the search find
   await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 60_000 });
   // What the learner typed is kept as typed: the map isn't written into their program.
   await expect(code).toHaveValue(/^MAZE = \[\]$/m);
+});
+
+// The maze felt with the whiskers (as in firmware.test.ts): a hand on the right-hand wall.
+const FEEL_THE_WAY =
+  'from microbit import *\nimport rfa_robot\n\ndef bumped():\n    return rfa_robot.whisker("left") or rfa_robot.whisker("right")\n\ndef drive(speed, ms):\n    rfa_robot.motor("left", speed)\n    rfa_robot.motor("right", speed)\n    sleep(ms)\n    rfa_robot.stop()\n\ndef try_forward():\n    # One square ahead, feeling for a wall with the whiskers.\n    # True if Mpho got there; False if a wall was in the way: then he squares up\n    # against it (both whiskers touching) and backs up to the middle of his square.\n    start = running_time()\n    rfa_robot.motor("left", 100)\n    rfa_robot.motor("right", 100)\n    while running_time() - start < 1000:\n        if bumped():\n            square_up()\n            drive(-100, 125)\n            return False\n        sleep(10)\n    rfa_robot.stop()\n    return True\n\ndef square_up():\n    # Turn the side that isn\'t touching yet until both whiskers touch the wall.\n    start = running_time()\n    while running_time() - start < 600:\n        left = rfa_robot.whisker("left")\n        right = rfa_robot.whisker("right")\n        if left and right:\n            break\n        rfa_robot.motor("left", 0 if left else 30)\n        rfa_robot.motor("right", 0 if right else 30)\n        sleep(10)\n    rfa_robot.stop()\n\ndef turn_right():\n    rfa_robot.motor("left", 70)\n    rfa_robot.motor("right", -70)\n    sleep(560)\n    rfa_robot.stop()\n\ndef turn_left():\n    rfa_robot.motor("left", -70)\n    rfa_robot.motor("right", 70)\n    sleep(560)\n    rfa_robot.stop()\n\nwhile True:\n    turn_right()\n    while not try_forward():\n        turn_left()\n';
+
+test('the maze with no map: following a wall with the whiskers finds the way (NG-g2c)', async ({
+  page
+}) => {
+  // Mpho feels his way square by square: about 30 s of driving on the first maze.
+  test.setTimeout(150_000);
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.goto('/nuggets/feel-the-way/');
+  await expect(page.getByTestId('nugget-band')).toContainText('Advanced');
+  await fits(page);
+  await page.getByTestId('nugget-start').click();
+  // No map this time: the starting program gives only the whiskers and the moves.
+  const code = page.getByLabel('Your MicroPython program');
+  await expect(code).toHaveValue(/def try_forward\(\):/);
+  await expect(code).not.toHaveValue(/MAZE/);
+  await expect(page.locator('.simulator').getByLabel('Maze number')).toHaveValue('31');
+  await code.fill(FEEL_THE_WAY);
+  await runProgram(page);
+  await expect(page.getByTestId('nugget-map').first()).toContainText('✓', { timeout: 120_000 });
 });
 
 // The sorting level's reference (as in firmware.test.ts), typed by the learner.

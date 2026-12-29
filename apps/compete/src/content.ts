@@ -112,6 +112,9 @@ import w_night_round_hills from '../../../content/worlds/night-round-hills.json'
 import w_maze_at_dawn from '../../../content/worlds/maze-at-dawn.json';
 import w_maze_at_dusk from '../../../content/worlds/maze-at-dusk.json';
 import w_maze_by_moonlight from '../../../content/worlds/maze-by-moonlight.json';
+import w_maze_in_the_dark from '../../../content/worlds/maze-in-the-dark.json';
+import w_maze_at_midnight from '../../../content/worlds/maze-at-midnight.json';
+import w_maze_before_sunrise from '../../../content/worlds/maze-before-sunrise.json';
 import w_posts_by_the_river from '../../../content/worlds/posts-by-the-river.json';
 import w_posts_by_the_dam from '../../../content/worlds/posts-by-the-dam.json';
 import w_posts_by_the_hill from '../../../content/worlds/posts-by-the-hill.json';
@@ -260,6 +263,9 @@ export const WORLD_SPECS: Record<string, unknown> = {
   'maze-at-dawn': w_maze_at_dawn,
   'maze-at-dusk': w_maze_at_dusk,
   'maze-by-moonlight': w_maze_by_moonlight,
+  'maze-in-the-dark': w_maze_in_the_dark,
+  'maze-at-midnight': w_maze_at_midnight,
+  'maze-before-sunrise': w_maze_before_sunrise,
   'posts-by-the-river': w_posts_by_the_river,
   'posts-by-the-dam': w_posts_by_the_dam,
   'posts-by-the-hill': w_posts_by_the_hill,
