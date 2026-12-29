@@ -123,7 +123,10 @@
   // Help loads after the editor (GD-d1): a static import would put the guide engine, and the
   // voice code it shares with every page's Read aloud, in the editor's chunk.
   let GuideHelp = $state<typeof import('./GuideHelp.svelte').default | null>(null);
+  // It loads when More opens (Help is there, CE-9) or with the simulator (its tour waits for the
+  // first tap on it), not while the editor starts.
   $effect(() => {
+    if (!moreOpen && !simReady) return;
     if ((simHelp?.howTo.length || codeHelp?.howTo.length) && !GuideHelp)
       void import('./GuideHelp.svelte').then((m) => (GuideHelp = m.default));
   });
