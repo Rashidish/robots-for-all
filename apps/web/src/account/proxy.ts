@@ -284,6 +284,8 @@ export const RPC = new Set([
   'set_class_ages',
   // Term moves (allowances AL-b3, migration 0563): a school class moves to its new grade.
   'move_class_grade',
+  // Asking for more past an allowance (allowances AL-c, migration 0566): Upgrade or Ask a sponsor.
+  'request_allowance',
   // Foundation page Talk to us (migration 0315): anyone, while its legal switch is on.
   'submit_partner_enquiry',
   // Pilot interest page (PILOT-1, migration 0428): anyone, while its legal switch is on.
