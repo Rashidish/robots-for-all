@@ -6,10 +6,10 @@ import { expect, test } from '@playwright/test';
 // is on. The database is faked; migration 0315's tests cover its rules.
 test('the Foundations link opens the foundation page and its form', async ({ page }) => {
   await page.goto('/');
-  // The landing page (LP-a): "Funding learners? Foundations" under the doors.
+  // The Foundation card on Home (all pages revamp APR-11), one of the five doors.
   await page
     .getByRole('region', { name: 'Who are you?' })
-    .getByRole('link', { name: 'Foundations' })
+    .getByRole('link', { name: /I am a foundation/ })
     .click();
   await expect(page).toHaveURL(/\/for-foundations\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
