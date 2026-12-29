@@ -1,6 +1,6 @@
 # Staff identity kit and employee onboarding: Hello pages, business cards, email signatures, letterheads and the welcome package, made in the back office
 
-> **Version:** 2.0 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **From:** RaF Marketing, for the planning chat and Claude Code
+> **Version:** 2.1 · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail · **From:** RaF Marketing, for the planning chat and Claude Code
 > **What it is:** the back office **employee onboarding** flow. One form ("Add employee") creates, for each staff member: a **Hello page** (the page their QR code opens), a **business card** (printed by the print shop or PDF only), an **email signature** and a personal **letterhead**. After approval, the person gets a **welcome package** of links (no attachments) and their **back-office role**.
 > **Approved design (artifact, private to the owner):** "Robots For All letterhead" canvas, https://claude.ai/artifact/3cUMg4Y319a2RZGQgaJLuM. It has three pages: *Letterhead and Hello page*, *Business card* and *Email signature*.
 > **Reference kit:** `staff-identity-kit.zip`, which the owner attaches. **Commit it to `docs/design/staff-kit/`**. It holds working reference files (`hello-page.html`, `card-front.html`, `card-back.html`, `email-signature.html`, `letterhead-personal.html`, `letterhead-continuation.html`, `letterhead-general.html`, `welcome-page.html`), the assets and screenshots.
@@ -20,6 +20,8 @@
   - The welcome link is valid for **7 days**; after that, the person signs in and opens **My welcome pack**.
   - **The Information Officer approves** each new employee's elevated access. The person who created the record can never approve it.
   - **Back-office roles are the ones already defined** in the back office (Back-office roles). This flow uses them as they are and adds no new roles.
+- **Work email (2026-12-29):** mailboxes are hosted by **Domains.co.za**, not by Robots For All, so the mailbox must exist and be **verified** before anything that shows the address goes out (§1C).
+- **Long names and titles (2026-12-29):** text shrinks to a set minimum, then wraps onto two lines; the step 3 preview warns the admin (§1D).
 - The email signature is animated with **the gold line**: it comes in from the left, turns 90° down beside the logo, runs right along the bottom, turns 90° up to halfway up the QR pod, turns 90° right to the **left edge of the QR pod** and **rings the pod once** (never crossing the QR code, so it scans at any moment), the QR code shimmers, and the moving line fades, leaving the static line. It plays once, about 5.5 seconds. (This replaces the earlier logo trace.)
 
 ## 1. The back office: "Add employee"
@@ -85,6 +87,7 @@
 | Email signature | Copy, with steps for each email program |
 | Letterhead | Their personal Word template and PDF, plus the general company version |
 | PowerPoint template | The current Robots For All deck template (`deck-template_v1.0.md`), always the latest version |
+| Set up your work email | The Domains.co.za mail settings for the phone and computer |
 | First-week checklist | Sign-in, signature, a tour of the platform, meet the manager |
 | Brand rules | The one-page summary |
 
@@ -94,6 +97,48 @@
 - **Every download needs a signed-in session.** The link only opens the page; it never hands out files on its own.
 - The templates are served from **Brand templates**, so everyone always gets the current version.
 - The welcome email is short, with one button, the gold line and the logo.
+
+## 1C. Work email: mailbox first, then verify
+
+Mailboxes live at **Domains.co.za**. Robots For All can't create them today (see phase 2 below).
+
+**In step 1 (Details):**
+
+1. The admin creates the mailbox in the Domains.co.za control panel, then types the address into the form. The form shows **"Mailbox: not verified"**.
+2. **Verify:** the back office sends a one-time 6-digit code to that address, valid for 30 minutes, with a maximum of 5 tries and the usual rate limits. Whoever has the mailbox (the admin, or the new person in front of them) types the code in, and the badge changes to **"Mailbox verified"**. This proves the mailbox exists and the address is typed correctly.
+3. **The gate:** until the mailbox is verified, the admin can preview the outputs, but **no card print order, email signature, letterhead or welcome email can go out**, and the Information Officer can't approve the record.
+
+**The mailbox password never enters our system.**
+
+- The admin hands it over in person, or the employee sets it at Domains.co.za on first login.
+- The welcome page gets a **"Set up your work email on your phone"** row, with the Domains.co.za mail settings. Keep the settings as text, so they can be updated.
+
+**If the address changes later:** the new address must be verified again before the outputs regenerate, and the old one is noted in the audit log.
+
+**Phase 2 options (not now):**
+
+- **Automatic mailbox creation through the Domains.co.za hosting API,** if the plan is cPanel-based. This needs Domains.co.za to confirm the plan allows it, plus a scoped access key stored as a Workers secret, with every call logged.
+- **Moving email to Microsoft 365 or Google Workspace,** which brings mailbox creation, single sign-on and signatures pushed centrally.
+
+## 1D. Long names and titles
+
+**The rule** for every pill (Hello page, card, signature and letterhead):
+
+1. Try the design size.
+2. Shrink in 0.5 px steps down to the minimum.
+3. If it still doesn't fit, wrap onto **two lines**, breaking at a space or hyphen, and grow the pill's height to fit.
+4. **Never three lines, never cut off, never shrunk below the minimum.**
+
+| Where | Name: design → minimum | Role: design → minimum |
+|---|---|---|
+| Card back (name pill) | 10 → 8.5 px, then wrap | 7 → 6.5 px |
+| Letterhead (gold pill) | 14 → 13 px, then wrap | 8.5 → 8 px |
+| Email signature (name pill) | 12 → 11 px, then wrap | 8 → 7.5 px |
+| Hello page | Wraps naturally (24 px) | Wraps naturally |
+
+**In step 3, the preview flags any output that had to wrap,** and the admin can enter a **short display name** (for example, a name without a middle name) for the card and signature only. The legal full name stays on the Hello page and letterhead.
+
+**References:** on the canvas, *Back · long-name example* (Business card page) and *Side band · long-name example* (letterhead page); `shots/card-back-long-name.png` and `shots/letterhead-long-name.png` (not yet in the kit: ask RaF Marketing before Slice 3).
 
 ## 2. The Hello page (`/<slug>`)
 
@@ -248,7 +293,7 @@ The QR code points to `https://robotsforall.org.za/<slug>` and never changes for
 3. **Slice 3:** the business card PDF.
 4. **Slice 4:** the email signature (template, hosted assets, Copy button, previews).
 5. **Slice 5:** the letterhead (personal PDF and Word template; the general version; pre-printed stock artwork with bleed).
-6. **Slice 6:** onboarding: the stepper, role selection from Back-office roles, Information Officer approval, start-date activation, the print-shop order setting, the welcome email and welcome page (7 days), My welcome pack, and the extended leaver switch.
+6. **Slice 6:** onboarding, including mailbox verification (§1C) and the long-name rule (§1D): the stepper, role selection from Back-office roles, Information Officer approval, start-date activation, the print-shop order setting, the welcome email and welcome page (7 days), My welcome pack, and the extended leaver switch.
 
 ## 6. Checks
 
@@ -261,6 +306,8 @@ The QR code points to `https://robotsforall.org.za/<slug>` and never changes for
 
 ## 6A. Onboarding checks
 
+- Nothing that shows the email address goes out before the mailbox is verified; a wrong code, an expired code or too many tries are all handled.
+- A long name shrinks, then wraps onto at most two lines on every output; the short display name works.
 - Elevated roles don't work before approval.
 - The creator can't approve their own record.
 - Access starts on the start date and ends on a contractor's end date.
@@ -282,6 +329,7 @@ The QR code points to `https://robotsforall.org.za/<slug>` and never changes for
 
 | Version | Date | Change |
 |---|---|---|
+| 2.1 | 2026-12-29 | Mailbox verification gate for Domains.co.za-hosted email; the long-name and long-title rule with a short display name option |
 | 2.0 | 2026-12-29 | Employee onboarding: the five-step flow, existing Back-office roles, Information Officer approval (never self-approved), start and end dates, the welcome package as links only (7 days, then My welcome pack), print-shop or PDF cards for each person, the extended leaver switch; the approved side-band letterhead with the pills and QR pod at the bottom |
 | 1.3 | 2026-12-29 | Signature link reads "Save my contact · tap or scan →"; the QR piece now clears the ring at the end (it stayed on before) and is smaller |
 | 1.2 | 2026-12-29 | Email signature: the line now stops at the QR pod and rings it, instead of running through the QR code; the QR piece has a transparent margin |
