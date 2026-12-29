@@ -263,3 +263,70 @@ export function usageFor(rows: UsageRow[], limit: string): { by: UsageBy; rows: 
       .sort((a, b) => b.organisations - a.organisations || a.group.localeCompare(b.group))
   })).filter((g) => g.rows.length > 0);
 }
+
+// --- Sponsor deals (AL-e1, AL-15; migrations 0557, 0558) ---------------------------------------
+
+/** A sponsor deal as the form gives it, checked before the database checks it again. */
+export interface DealDraft {
+  id: string | null;
+  sponsor: string;
+  name: string;
+  values: Partial<Record<AllowanceLimit, number>>;
+  orgs: string[];
+  starts: string | null;
+  ends: string;
+  grace: number;
+  reason: string;
+}
+
+/** Read the deal form: values in fields `value_<allowance>` (blank leaves one out). */
+export function readDeal(f: Record<string, string>): DealDraft | { problem: string } {
+  const id = (f.id ?? '').trim() || null;
+  if (id && !UUID.test(id)) return { problem: 'That deal isn’t there any more.' };
+  const sponsor = (f.sponsor ?? '').trim();
+  if (!UUID.test(sponsor)) return { problem: 'Choose the sponsor from the funders register.' };
+  const name = (f.name ?? '').trim();
+  if (name.length < 3 || name.length > 120)
+    return { problem: 'Name the deal (3 to 120 characters).' };
+  const values: Partial<Record<AllowanceLimit, number>> = {};
+  for (const limit of ALLOWANCE_LIMITS) {
+    const text = (f[`value_${limit}`] ?? '').trim();
+    if (text === '') continue;
+    if (!/^\d+$/.test(text))
+      return { problem: `Give a whole number for ${ALLOWANCE_WORDS[limit]}.` };
+    const value = Number(text);
+    const l = LIMIT_BY_ID.get(limit);
+    if (l && (value < l.floor || value > l.ceiling))
+      return {
+        problem: `${ALLOWANCE_WORDS[limit]}: the value must be from ${l.floor} to ${l.ceiling}.`
+      };
+    values[limit] = value;
+  }
+  if (Object.keys(values).length === 0) return { problem: 'Give the deal at least one value.' };
+  const ids = (f.organisations ?? '').split(/[\s,]+/).filter(Boolean);
+  if (ids.length === 0 || ids.length > 500)
+    return { problem: 'Give 1 to 500 school or club ids, one per line.' };
+  const bad = ids.find((x) => !UUID.test(x));
+  if (bad) return { problem: `Not an organisation id: ${bad.slice(0, 40)}` };
+  const orgs = [...new Set(ids.map((x) => x.toLowerCase()))];
+  const starts = (f.starts ?? '').trim() || null;
+  const ends = (f.ends ?? '').trim();
+  if ((starts && !DATE.test(starts)) || !DATE.test(ends))
+    return { problem: 'A deal needs an end date; give dates as yyyy-mm-dd.' };
+  if (starts && starts > ends) return { problem: 'The end date comes after the start.' };
+  const graceText = (f.grace ?? '').trim();
+  const grace = graceText === '' ? 30 : Number(graceText);
+  if (!Number.isInteger(grace) || grace < 0 || grace > 365)
+    return { problem: 'A grace period is 0 to 365 days.' };
+  const reason = (f.reason ?? '').trim();
+  if (reason.length < 10 || reason.length > 300)
+    return { problem: 'Give a reason (10 to 300 characters).' };
+  return { id, sponsor, name, values, orgs, starts, ends, grace, reason };
+}
+
+/** A deal's values in words, in the register's order. */
+export function dealValuesWords(values: Record<string, number>): string {
+  return ALLOWANCE_LIMITS.filter((l) => values[l] !== undefined)
+    .map((l) => `${ALLOWANCE_WORDS[l]}: ${values[l]}`)
+    .join('; ');
+}
