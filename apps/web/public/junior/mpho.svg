@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Mpho, the cardboard rhino, face on: a placeholder until RaF Marketing's art (nuggets NG-20). No words. -->
+  <circle cx="48" cy="48" r="46" fill="#fbf4dc"/>
+  <path d="M22 30 l-6 -14 l14 8 z" fill="#c98d5a" stroke="#3b2e05" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M74 30 l6 -14 l-14 8 z" fill="#c98d5a" stroke="#3b2e05" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M20 46 c0 -18 12 -26 28 -26 s28 8 28 26 c0 10 -3 18 -6 24 c-4 9 -12 14 -22 14 s-18 -5 -22 -14 c-3 -6 -6 -14 -6 -24 z" fill="#d9a46f" stroke="#3b2e05" stroke-width="2.5"/>
+  <path d="M42 50 l6 -22 l6 22 z" fill="#f7f1e3" stroke="#3b2e05" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="36" cy="44" r="4" fill="#3b2e05"/>
+  <circle cx="60" cy="44" r="4" fill="#3b2e05"/>
+  <circle cx="37.5" cy="42.5" r="1.2" fill="#ffffff"/>
+  <circle cx="61.5" cy="42.5" r="1.2" fill="#ffffff"/>
+  <ellipse cx="48" cy="66" rx="14" ry="9" fill="#c98d5a" stroke="#3b2e05" stroke-width="2"/>
+  <circle cx="43" cy="64" r="2" fill="#3b2e05"/>
+  <circle cx="53" cy="64" r="2" fill="#3b2e05"/>
+  <path d="M40 72 q8 5 16 0" fill="none" stroke="#3b2e05" stroke-width="2" stroke-linecap="round"/>
+</svg>

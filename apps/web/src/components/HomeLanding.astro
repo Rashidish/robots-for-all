@@ -8,6 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/components.css';
 import '../styles/tokens-stage.css';
 import HeroCard from './HeroCard.astro';
+import JuniorDoor from './JuniorDoor.astro';
 import Icon from './Icon.astro';
 import type { IconName } from '../brand-icons';
 import { localHref, m } from '../i18n';
@@ -160,6 +161,11 @@ const start = localHref('/lessons/');
         <HeroCard badges={badges} />
       </div>
     </section>
+
+    {/* The picture door to Junior (JT-13), for a child who can't read. */}
+    <div class="wrap">
+      <JuniorDoor />
+    </div>
 
     <section class="band" aria-label={m.landing_band_label()}>
       <ul class="wrap band-list">

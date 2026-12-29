@@ -54,6 +54,8 @@ export function precacheList(distFiles: readonly string[]): string[] {
         // Board care's Junior picture (board-care BC-2), at the top of the Junior Code tile.
         f === 'junior/care/picture.svg' ||
         f === 'junior/board/picture.svg' ||
+        // Mpho's face on the picture door and in the menu (junior-tab JT-13, JT-14).
+        f === 'junior/mpho.svg' ||
         // Try it machines the code editor's motor can drive (machines TI-16): small, so the
         // editor shows them offline.
         /^tryit\/[a-z]+(-[a-z]+)*\.json$/.test(f)

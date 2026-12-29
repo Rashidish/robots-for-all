@@ -59,6 +59,13 @@ const kindName = (x: (typeof missions)[number]) =>
   </p>
   <h1>{m.teacher_title()}</h1>
   <p>{m.teacher_intro()}</p>
+  {/* JT-15: the grown-up's way out of Junior for this phone (the corner is behind the gate). */}
+  <p class="leave-junior">
+    <span class="muted">{m.junior_leave_phone_about()}</span>
+    <a class="button" href={localHref('/')} data-leave-junior data-testid="junior-leave-phone">
+      {m.junior_leave_phone()}
+    </a>
+  </p>
 
   <section id="lessons" aria-labelledby="lessons-title">
     <h2 id="lessons-title">{m.teacher_lessons_title()}</h2>
@@ -271,6 +278,12 @@ const kindName = (x: (typeof missions)[number]) =>
 </script>
 
 <style>
+  .leave-junior {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
   .back {
     margin-bottom: var(--space-2);
     font-size: var(--text-sm);

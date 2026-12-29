@@ -172,6 +172,8 @@ test('Junior lessons have no AI helper (JT-10)', async ({ page }) => {
   await page.goto('/lessons/j-robot-01/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What is a robot?');
   await expect(page.locator('[data-helper]')).toHaveCount(0);
+  // A phone that opened Junior stays in it (JT-15): a grown-up's phone for the next lesson.
+  await page.evaluate(() => localStorage.removeItem('rfa-junior-stay'));
   await page.goto('/lessons/p1-crank-01/');
   await expect(page.locator('[data-helper]')).toHaveCount(1);
 });
