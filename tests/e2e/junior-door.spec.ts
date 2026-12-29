@@ -34,6 +34,68 @@ for (const path of ['/', '/lessons/']) {
   });
 }
 
+// JR-ART: the whole Mpho with Bona, and the line-art entrance once per session when in view.
+const runningAnimations = (page: import('@playwright/test').Page) =>
+  page
+    .getByTestId('junior-door')
+    .evaluate(
+      (door) =>
+        door.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length
+    );
+
+for (const path of ['/', '/lessons/']) {
+  test(`the door on ${path} shows Mpho and plays his entrance once a session (JR-ART)`, async ({
+    page
+  }) => {
+    await page.goto(path);
+    const door = page.getByTestId('junior-door');
+    await door.scrollIntoViewIfNeeded();
+    await expect(door.locator('svg .bona')).toHaveCount(1);
+    await expect(door.locator('img')).toHaveCount(0);
+    await expect(door).toHaveClass(/\bplay\b/);
+    await expect(door).not.toHaveClass(/\bseen\b/);
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem('rfa-jdoor-seen')), { timeout: 6000 })
+      .toBe('1');
+    // A second load in the same session: the finished picture, no replay.
+    await page.reload();
+    await door.scrollIntoViewIfNeeded();
+    await expect(door).toHaveClass(/\bseen\b/);
+    await expect(door).not.toHaveClass(/\bplay\b/);
+    expect(await runningAnimations(page)).toBe(0);
+    const shot = await door.boundingBox();
+    expect(shot?.width ?? 0).toBeLessThanOrEqual(360);
+  });
+}
+
+test('with reduce motion the door shows the finished Mpho (JR-ART)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const door = page.getByTestId('junior-door');
+  await door.scrollIntoViewIfNeeded();
+  await expect(door).toHaveClass(/\bplay\b/);
+  expect(await runningAnimations(page)).toBe(0);
+  const looks = await door
+    .locator('svg .bona-eye circle')
+    .first()
+    .evaluate((c) => {
+      const s = getComputedStyle(c);
+      return [s.opacity, s.strokeDashoffset, s.fillOpacity];
+    });
+  expect(looks).toEqual(['1', '0px', '1']);
+});
+
+test('the door shows the finished Mpho without JavaScript (JR-ART)', async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL: test.info().project.use.baseURL
+  });
+  const page = await context.newPage();
+  await page.goto('/lessons/');
+  await expect(page.getByTestId('junior-door')).toHaveClass(/\bseen\b/);
+  await context.close();
+});
+
 test('Enter opens the picture door at once (JT-13)', async ({ page }) => {
   await page.goto('/lessons/');
   await page.getByTestId('junior-door').focus();
@@ -54,6 +116,13 @@ test('the menu lists Junior first as a gold chip, and Nuggets (JT-14)', async ({
     .getByTestId('menu-junior')
     .evaluate((a) => [getComputedStyle(a).backgroundColor, getComputedStyle(a).color]);
   expect(colours).toEqual(['rgb(247, 193, 26)', 'rgb(59, 46, 5)']);
+  // The chip shows the new Mpho (JR-ART), still, from public/junior/mpho.svg.
+  const img = page.getByTestId('menu-junior').locator('img');
+  await expect(img).toHaveAttribute('src', '/junior/mpho.svg');
+  expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  const svg = await (await page.request.get('/junior/mpho.svg')).text();
+  expect(svg).toContain('Bona');
+  expect(svg).not.toMatch(/animation|<animate/);
 });
 
 test('a phone that opened Junior stays there until a grown-up leaves it (JT-15)', async ({
