@@ -32,7 +32,7 @@ Audience for 2027: Gauteng schools first, and foundations and CSI funders. Linke
 |---|---|
 | GE-2 | **Drafting switches** in the back office, each off until the owner turns it on: `funders_ai` (FR-27, now built), `newsletter_ai` and `social_ai`. The server checks the switch. |
 | GE-3 | **One drafting path:** through the helper service (`apps/helper`, private prompt `drafter-v1`) with a monthly cap and a per-draft cap. Inputs are only the facts library, published impact counts (minimum group 10), outcome packages and public call text. **No personal data**, no children's details, no names from pilot or register contacts. |
-| GE-4 | **Every draft is labelled "AI draft"** until a person approves it. Approval records who and when (audit log). Sending, posting and submitting are always done by a person. |
+| GE-4 | **Every draft is labelled "AI draft"** until a person approves it. Approval records who and when (audit log). Sending, posting and submitting are always done by a person. **Exception (owner, 2026-12-29):** social posts post automatically at their time after the owner approves them (`docs/specs/social-posts.md` §2.2, SOC-21). |
 | GE-5 | **Claims check:** each draft is checked against the approved claims list (built, in development, planned, as in the marketing brief). A planned thing described as available, a number not from impact reporting, or a partner or funder named without permission is flagged and blocks approval until edited. Every fact in a proposal carries its source. |
 
 ### 3.3 Speed to market

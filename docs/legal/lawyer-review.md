@@ -458,3 +458,9 @@ Each was raised by the build team while building a feature; the feature is built
 - **Wording to check:** the employment contract clause that covers publishing work contact details; the leaver text ("{First name} is no longer with Robots For All. Contact info@robotsforall.org.za") and keeping the record for a year (audit trail) before deletion; the email signature's legal line (registered company name and registration number under the Companies Act, once the company is registered).
 - **Switch:** none for the Hello page (consent is in the contract; the back office records the contract date). The legal line slot stays empty until the lawyer confirms the wording.
 
+### 3.25 Social posts: generated people, AI labels and advertising claims (social posts spec §6.6; owner 2026-12-29)
+
+- **What the law asks:** marketing must not mislead (Consumer Protection Act, advertising claims); generated people must not use a real person's likeness; platforms require AI-generated content to be declared.
+- **Wording to check:** the "Illustrated with AI" mark and caption rules (SOC-11); the rule that generated people only show a fact that happened (SOC-10); the claims rules (SOC-2); the safe reply to children's messages (SOC-24).
+- **Switch:** `social_media_ai` (generated pictures and video) stays off until the lawyer signs off; text drafting stays behind `social_ai`.
+
