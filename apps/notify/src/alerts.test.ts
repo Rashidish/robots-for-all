@@ -292,7 +292,7 @@ describe('critical alerts by SMS (RS-g3b2, BulkSMS)', () => {
   });
 
   it('a code for an SMS phone waits while SMS isn’t set up', async () => {
-    const waOnly = { ...both, SMS_PROVIDER: undefined } as Env;
+    const waOnly = { ...both, SMS_PROVIDER: '' } as Env;
     const { rpcs, sms, fetch } = fake(
       [],
       [{ user_id: 'u', phone: '+27831234567', code: '1', by_sms: true }]
