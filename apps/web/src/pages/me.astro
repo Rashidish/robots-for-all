@@ -91,6 +91,14 @@ labels['badge_wall_todo_python_stage'] = m.badge_wall_todo_python_stage({
   stage: '{stage}'
 });
 labels['badge_wall_todo_python_track'] = m.badge_wall_todo_python_track({ left: '{left}' });
+// My page (APR-18, APR-d2): the poster's title, later badges, What I did lately, My certificates.
+labels['badge_wall_poster_title'] = m.badge_wall_poster_title({ name: '{name}' });
+labels['badge_wall_see_all'] = m.badge_wall_see_all({ n: '{n}' });
+labels['learner_lately_badge'] = m.learner_lately_badge({ badge: '{badge}' });
+labels['learner_lately_lesson'] = m.learner_lately_lesson({ lesson: '{lesson}' });
+labels['learner_lately_nugget'] = m.learner_lately_nugget({ nugget: '{nugget}' });
+labels['learner_lately_hand_in'] = m.learner_lately_hand_in({ task: '{task}' });
+labels['learner_certs_item'] = m.learner_certs_item({ badge: '{badge}' });
 labels['learner_group_path_progress'] = m.learner_group_path_progress({
   done: '{done}',
   all: '{all}'
@@ -109,6 +117,8 @@ labels['learner_programme_progress'] = m.learner_programme_progress({
       data-which="me"
       data-formal={formal ? 'on' : 'off'}
       data-badge-wall={featureOn('badge_wall') ? 'on' : 'off'}
+      data-posters={featureOn('posters') ? 'on' : 'off'}
+      data-counting={featureOn('counting') ? 'on' : 'off'}
       data-labels={JSON.stringify(labels)}
       data-home={JSON.stringify(home)}
     >

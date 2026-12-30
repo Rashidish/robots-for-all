@@ -110,11 +110,13 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/helper/')) return;
 
   // The badge wall (badge wall BW-10): badge pictures and the badge rules, fresh when online,
-  // the saved copy when offline, so a learner's wall opens with no signal.
+  // the saved copy when offline, so a learner's wall opens with no signal. The Nugget titles go
+  // the same way, for What I did lately on My page (APR-18).
   if (
     request.mode !== 'navigate' &&
     ((url.pathname.startsWith('/badges/') && url.pathname.endsWith('.svg')) ||
-      url.pathname === '/badges.json')
+      url.pathname === '/badges.json' ||
+      url.pathname === '/nuggets-class.json')
   ) {
     event.respondWith(
       fromNetworkAndStore(request, PAGES_CACHE).catch(async () => {
