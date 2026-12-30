@@ -60,6 +60,7 @@ Same colours, bigger corners (24–26 px); the guide line-art character draws it
 
 ### 3.8 My page `/me/` (APR-18)
 Badge wall (earned in gold rings, next dashed, later grey, **Print poster**); "What I did lately" timeline with dates from data; My certificates ("Ask a grown-up to download them").
+Built (APR-d2, planning chat's answers to #995): Print poster on the learner's own wall with the nickname only (the certificate-name poster stays in the parent's view); "What I did lately" is the last 10 of badges earned, lessons finished with a recording sheet saved, Nuggets got working and school tasks handed in, from what the phone already keeps; My certificates lists one certificate per badge earned, with no download for the child; later badges in grey with how to earn them, the first 12 and the rest behind *See all*.
 
 ### 3.9 Teacher console (APR-19)
 **Show on projector** (gold) and **Collect work**; this week's lesson as a ticket with class progress ("[n] of [n] handed in"); where the class is stuck (step chips with counts); learners A to Z, **never ranked**, with status chips; on a laptop a side menu and tables in the same cards.

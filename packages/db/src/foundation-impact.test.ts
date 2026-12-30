@@ -205,3 +205,23 @@ describe('impact reports as a module (migration 0182, modules MOD-14)', () => {
     await expect(ask(ROOT)).resolves.toBeDefined();
   });
 });
+
+describe('report runs per organisation per day (MOD-g4bu, migration 0573)', () => {
+  it('counts each run; past the value its admin is told to try tomorrow; we are not counted', async () => {
+    const org = await setUp();
+    await t.owner(
+      `insert into public.module_limit_values (limit_id, level, value, reason)
+       values ('impact_reports.runs_per_organisation_day', 'platform', 2, 'Two a day for now')`
+    );
+    const ask = (who: string) =>
+      t.as(
+        who,
+        `select * from public.foundation_impact_cells($1, 'badges_awarded', '2026-11-01', '2026-11-30')`,
+        [org]
+      );
+    await ask(LEAD);
+    await ask(LEAD);
+    await expect(ask(LEAD)).rejects.toThrow(/try again tomorrow/);
+    await expect(ask(ROOT)).resolves.toBeDefined();
+  });
+});

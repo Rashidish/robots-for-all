@@ -14,7 +14,7 @@ export function getStaticPaths() {
 // loads nothing (the server takes no new sponsor either).
 const sponsorOn = featureOn('sponsor_kits');
 // Modules MOD-g4br: sponsors pay through checkout; with checkout off the page says paying is paused.
-const checkoutOn = featureOn('store_checkout');
+const checkoutOn = featureOn('store_checkout') && featureOn('store_deliveries'); // MOD-g4bv: deliveries too
 const holes = Object.fromEntries(['q', 'reason'].map((v) => [v, `{${v}}`]));
 const labels = Object.fromEntries(
   Object.entries(m)

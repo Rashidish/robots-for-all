@@ -163,7 +163,8 @@ describe('asking', () => {
     expect(calls('helper_take')[0]?.body).toEqual({
       p_adult: ADULT,
       p_learner: null,
-      p_on_lesson: true
+      p_on_lesson: true,
+      p_org: null
     });
     expect(JSON.stringify(toDb)).not.toMatch(/jaw|mom@|555/);
     // Sonnet 5.5: 1000×2 + 5000×0.1 + 800×10 per million dollars ≈ $0.0105 → 19 cents.
@@ -172,7 +173,8 @@ describe('asking', () => {
       p_audience: 'adult',
       p_refused: false,
       p_blocked: false,
-      p_cost_cents: 19
+      p_cost_cents: 19,
+      p_org: null
     });
   });
 
@@ -184,6 +186,22 @@ describe('asking', () => {
       }
     );
     expect(asked).toEqual([]);
+  });
+
+  it('sends the page’s organisation and counts the cost against the one the database names (MOD-g4bt)', async () => {
+    const ORG = '0e1d2c3b-4a59-4687-9a1b-2c3d4e5f6a7b';
+    take = { allowed: true, reason: null, grade_band: null, names: [], org: ORG };
+    await post('/helper/ask', { question: 'Why gears?', page: 'home', org: ORG });
+    expect(calls('helper_take')[0]?.body).toMatchObject({ p_org: ORG });
+    expect(calls('helper_record')[0]?.body).toMatchObject({ p_org: ORG });
+    // Anything that isn't an id is dropped, not passed on.
+    take = { allowed: false, reason: 'budget', grade_band: null, names: null, org: ORG };
+    expect(
+      await json(
+        await post('/helper/ask', { question: 'Why gears?', page: 'home', org: 'x; drop' })
+      )
+    ).toEqual({ status: 'budget' });
+    expect(calls('helper_take')[1]?.body).toMatchObject({ p_org: null });
   });
 
   it('refuses without a session, a bad request, or too many from one address', async () => {

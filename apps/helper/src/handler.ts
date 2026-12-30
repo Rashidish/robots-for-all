@@ -76,6 +76,8 @@ interface Take {
   reason: string | null;
   grade_band: string | null;
   names: string[] | null;
+  /** The organisation the question counts against (MOD-g4bt), or null for the platform only. */
+  org?: string | null;
 }
 export interface LessonJson {
   id: string;
@@ -98,6 +100,7 @@ export interface LessonJson {
 export const PYTHON_RULE = `This is a Python pathway lesson at stage {stage}, where the learner writes the program themselves. Explain an error message or one line, give a hint or the next small step, or point to the lesson's numbered steps. Never write the whole program, a whole function or a whole loop for the learner, even if they ask, and never repeat a full answer from the lesson's teacher notes; say kindly that working it out is the point of this stage. Teachers may get a short example of one idea.`;
 
 const LESSON_ID = /^[a-z0-9-]{3,60}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LANGUAGE = /^[a-z]{2,3}$/;
 const PAGES = ['home', 'lesson', 'editor', 'world'] as const;
 export const MAX_QUESTION = { adult: 500, child: 200 } as const;
@@ -313,6 +316,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     typeof body['language'] === 'string' && LANGUAGE.test(body['language'])
       ? body['language']
       : 'en';
+  const orgId = typeof body['org'] === 'string' && UUID.test(body['org']) ? body['org'] : null;
   if (!question || !page) return reply(400, { status: 'bad_request' });
   const earlierRaw = body['earlier'] as Record<string, unknown> | undefined;
   const earlier =
@@ -334,7 +338,9 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     await rpc<Take[]>(env, deps, 'helper_take', {
       p_adult: who.audience === 'adult' ? who.id : null,
       p_learner: who.audience === 'child' ? who.id : null,
-      p_on_lesson: onLesson && lesson !== null
+      p_on_lesson: onLesson && lesson !== null,
+      // MOD-g4bt: the page's organisation, if it has one; the database checks the asker belongs.
+      p_org: orgId
     })
   )?.[0];
   if (!take) return answer('unavailable');
@@ -406,7 +412,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       p_audience: who.audience,
       p_refused: true,
       p_blocked: false,
-      p_cost_cents: cents
+      p_cost_cents: cents,
+      p_org: take.org ?? null
     });
     return answer('refused');
   }
@@ -417,7 +424,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     p_audience: who.audience,
     p_refused: false,
     p_blocked: checked.blocked,
-    p_cost_cents: cents
+    p_cost_cents: cents,
+    p_org: take.org ?? null
   });
   return checked.blocked ? answer('blocked') : answer('ok', checked.text, taken.guide);
 }

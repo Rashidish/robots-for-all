@@ -26,6 +26,9 @@ export const PAGES = [
   ['/electronics/microcontroller/', 150, 100],
   ['/badges/', 150, 50],
   ['/about/', 150, 50],
+  // My page, the learner's own (APR-18): measured signed out, so the learner code it loads counts;
+  // 96.0 KB in both modes before APR-d2's four parts, 100.6 KB after.
+  ['/me/', 150, 110],
   // The code editor redesign's Slice 2 (CE-R2, #977) took its first open to about 331 KB.
   ['/code/', 340, 340]
 ];

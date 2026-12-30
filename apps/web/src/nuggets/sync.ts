@@ -113,6 +113,16 @@ export function noteRun(
   return next;
 }
 
+/**
+ * The Nuggets this learner got working on this phone (the first goal reached), with when their
+ * stars last went up; for "What I did lately" on My page (APR-18). Read only: nothing is added.
+ */
+export function doneNuggets(store: Store | null, learnerId: string): { id: string; at: string }[] {
+  return Object.entries(read(store)[learnerId] ?? {}).flatMap(([id, t]) =>
+    t.goals[0] && t.starsAt ? [{ id, at: t.starsAt }] : []
+  );
+}
+
 /** Stars on the wall: one for each goal reached (NG-3). */
 export const starsOf = (g: Goals): number => g.filter(Boolean).length;
 

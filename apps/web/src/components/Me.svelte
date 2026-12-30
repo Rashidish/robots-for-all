@@ -15,6 +15,9 @@
   // phone forgets who is using it.
   import { onMount } from 'svelte';
   import BadgeWall from './BadgeWall.svelte';
+  import MyLately from './MyLately.svelte';
+  import MyCertificates from './MyCertificates.svelte';
+  import { readTasks } from '../submit/tasks';
   import NextSlotCard from './NextSlotCard.svelte';
   import EventNotices from './EventNotices.svelte';
   import { noteEventsOn } from '../competitions/events-on';
@@ -40,7 +43,7 @@
   import { pickSeason } from '../lessons/season-now';
   import { browserCopies, prune } from '../foundation/offline-lessons';
   import { groupPaths, type GroupPath, type IndexPath } from '../paths/group';
-  import { readCopy, saveCopy } from '../learner/badge-wall';
+  import { readCopy, saveCopy, shownAwards, type WallCopy } from '../learner/badge-wall';
   import { sheetBoxes } from '../lessons/answers';
   import type { BadgeRecord } from '../../../../packages/badges/src/badge';
   import {
@@ -171,6 +174,18 @@
           .filter(Boolean)
           .join(' · ');
   let formalTasks = $state<FormalTask[]>([]);
+  // The badge wall's copy on this phone (BW-10): What I did lately and My certificates read it.
+  let wallCopy = $state<WallCopy | null>(null);
+  const shown = $derived(shownAwards(badges, wallCopy ?? { awards: [] }));
+  /** School tasks handed in, for What I did lately: fetched, else the copy on this phone. */
+  const handIns = $derived.by(() => {
+    if (!me) return [];
+    const list: { allocation_id: string; title: string; handed_in_at?: string | null }[] =
+      formalTasks.length > 0 ? formalTasks : readTasks(browserLocal() ?? undefined, me.learnerId);
+    return list.flatMap((f) =>
+      f.handed_in_at ? [{ id: f.allocation_id, title: f.title, at: f.handed_in_at }] : []
+    );
+  });
   const checkLine = (c: CheckItem) =>
     `${t(`learner_task_need_${c.key}`)}${c.key === 'photos' ? ` (${c.min}–${c.max})` : ''} · ${
       c.required ? t('learner_task_required') : t('learner_task_optional')
@@ -706,7 +721,26 @@
         {/if}
       </section>
 
-      <BadgeWall {labels} learnerId={me.learnerId} token={me.token} awards={badges} />
+      <BadgeWall
+        {labels}
+        learnerId={me.learnerId}
+        nickname={me.nickname}
+        token={me.token}
+        awards={badges}
+        oncopy={(c) => (wallCopy = c)}
+      />
+
+      <MyLately
+        {labels}
+        learnerId={me.learnerId}
+        awards={shown}
+        kept={wallCopy?.records ?? []}
+        {waiting}
+        {sheets}
+        {handIns}
+      />
+
+      <MyCertificates {labels} awards={shown} />
 
       {#if grownUp.length > 0}
         <section aria-labelledby="grown-up-title">

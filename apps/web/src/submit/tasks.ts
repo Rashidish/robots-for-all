@@ -11,6 +11,8 @@ export interface TaskCopy {
   evidence: Evidence;
   lesson_id: string | null;
   handed_in_version: number | null;
+  /** When it was handed in, for "What I did lately" on My page (APR-18). */
+  handed_in_at?: string | null;
   late: boolean | null;
   locked: boolean | null;
   reopened: boolean | null;
@@ -34,6 +36,7 @@ export function saveTasks(
     evidence: t.evidence,
     lesson_id: t.lesson_id ?? null,
     handed_in_version: t.handed_in_version,
+    handed_in_at: t.handed_in_at ?? null,
     late: t.late,
     locked: t.locked,
     reopened: t.reopened,
