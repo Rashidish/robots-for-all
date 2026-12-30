@@ -122,14 +122,14 @@ jobs:
           # 57 KB and 61 KB since the child stays in Junior (JT-15): every page checks it, 56.2 and 60.0 KB.
           # 58 KB (was 57) since the shared frame (APR-a): the glass header, its label and title, and
           # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
-          # 60 KB (was 58) since JT-d: Bona on every Junior screen (her picture, the entrance's
-          # stylesheet, linked on Junior screens only, and its script).
-          node scripts/measure-build.mjs apps/web/dist junior/code junior 60
+          # 61 KB (was 58) since JT-d: Bona on every Junior screen (her picture, the entrance's
+          # stylesheet, linked on Junior screens only, and its script), with AP-a2c3's phone check.
+          node scripts/measure-build.mjs apps/web/dist junior/code junior 61
           # 62 KB (was 61) since the shared frame (APR-a): the glass header, its label and title, and
           # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
-          # 63 KB (was 62) since JT-d: Bona on every Junior screen (her picture, the entrance's
-          # stylesheet, linked on Junior screens only, and its script).
-          node scripts/measure-build.mjs apps/web/dist junior/stories junior-stories 63
+          # 64 KB (was 62) since JT-d: Bona on every Junior screen (her picture, the entrance's
+          # stylesheet, linked on Junior screens only, and its script), with AP-a2c3's phone check.
+          node scripts/measure-build.mjs apps/web/dist junior/stories junior-stories 64
           # 16 KB (was 15) since the shared frame (APR-a): the glass header, its label and title, and
           # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
           # 18 KB (was 16) since JT-d: Bona on every Junior screen (her picture, the entrance's
