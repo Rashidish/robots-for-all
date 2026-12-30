@@ -121,6 +121,7 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'python.write_build', module: 'python', feature: 'python_write_build' },
   { id: 'kit_store.sponsor', module: 'kit_store', feature: 'sponsor_kits' },
   { id: 'kit_store.checkout', module: 'kit_store', feature: 'store_checkout' },
+  { id: 'kit_store.deliveries', module: 'kit_store', feature: 'store_deliveries' },
   { id: 'parent_engagement.parent_badges', module: 'parent_engagement', feature: 'parent_badges' },
   { id: 'junior.voices', module: 'junior', feature: 'junior_voices' },
   {
@@ -215,6 +216,22 @@ export const LIMITS: readonly LimitDef[] = [
     ceiling: INT_MAX,
     levels: ['platform'],
     source: 'helper_settings.month_budget_cents'
+  },
+  {
+    // MOD-g4bt (owner, 2026-12-30): counted against the page's organisation, else the person's
+    // first; personal learners and adults with no organisation count only against the platform.
+    id: 'ai_helper.rand_per_organisation_month',
+    module: 'ai_helper',
+    kind: 'quota',
+    unit: 'cents',
+    per: 'organisation',
+    window: 'month',
+    direction: 'max',
+    default: 50_000,
+    floor: 0,
+    ceiling: INT_MAX,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'helper_take (0572)'
   },
   {
     id: 'ai_helper_children.questions_per_child_day',
@@ -853,6 +870,21 @@ export const LIMITS: readonly LimitDef[] = [
     safety: true,
     levels: ['platform'],
     source: 'report_settings.min_group'
+  },
+  {
+    // MOD-g4bu (owner, 2026-12-30): runs of a foundation's impact report; exports stay free.
+    id: 'impact_reports.runs_per_organisation_day',
+    module: 'impact_reports',
+    kind: 'quota',
+    unit: 'count',
+    per: 'organisation',
+    window: 'day',
+    direction: 'max',
+    default: 200,
+    floor: 1,
+    ceiling: 10_000,
+    levels: ['platform', 'kind', 'organisation'],
+    source: 'foundation_impact_cells (0573)'
   }
 ];
 

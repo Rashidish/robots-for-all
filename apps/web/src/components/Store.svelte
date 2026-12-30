@@ -137,7 +137,7 @@
   const signInHref = language === 'en' ? '/account/' : `/${language}/account/`;
   // Modules MOD-g4br: checkout is a sub-switch of the kit store; off, no Check out or Order this
   // quote (the database makes no new order either); quotes and orders already placed carry on.
-  const checkoutOn = featureOn('store_checkout');
+  const checkoutOn = featureOn('store_checkout') && featureOn('store_deliveries'); // MOD-g4bv: deliveries too
   const checkoutHref = language === 'en' ? '/store/checkout/' : `/${language}/store/checkout/`;
   const orderHref = language === 'en' ? '/store/order/' : `/${language}/store/order/`;
 

@@ -12,7 +12,7 @@ export function getStaticPaths() {
 
 // Modules MOD-g4br: checkout is a sub-switch of the kit store; off, the page says paying is paused
 // and loads nothing (the database makes no new order either).
-const checkoutOn = featureOn('store_checkout');
+const checkoutOn = featureOn('store_checkout') && featureOn('store_deliveries'); // MOD-g4bv: deliveries too
 const holes = Object.fromEntries(['reference', 'reason'].map((v) => [v, `{${v}}`]));
 const labels = Object.fromEntries(
   Object.entries(m)
