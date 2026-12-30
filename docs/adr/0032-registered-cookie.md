@@ -1,0 +1,68 @@
+# ADR-0032: The server refuses library pages past the tries (a signed "registered" cookie)
+
+- **Status:** Proposed (owner's choice (a), 2026-12-30; three questions below before it is built)
+- **Date:** 2026-12-30
+- **Decider:** Rashid Ishmail (owner); drafted by Claude Code (AP-a3)
+- **Builds on:** ADR-0002 (Cloudflare Pages), ADR-0013 (learner sessions kept on the phone),
+  ADR-0017 (`/db/` as a Pages Function), access and profile AP-4, AP-5
+
+## Context
+AP-5 asks the server, not only the page, to refuse what is past the first 5 tries for someone not
+registered. Lessons, Machines and Electronics topics, recipes, teacher-course modules and their
+slides, answer sheets, Try at home and template pages are static files. Sign-in sessions live on
+the phone, not in cookies (ADR-0013: learners on a shared phone never share one), so today the
+server can't tell a registered phone from any other. AP-a1 and AP-a2 gate the pages in the browser
+(`TryGate`, behind the `access_tiers` switch). The owner chose (a) on 2026-12-30: a Pages Function
+in front of the library pages lets the first 5 through and checks a short-lived signed cookie set
+after sign-in, which says only "registered", never who, and is cleared at sign-out.
+
+## Decision (proposed)
+1. **The cookie.** `rfa_reg=<expiry>.<signature>`: the expiry (Unix seconds) and an HMAC-SHA256 of
+   `registered.<expiry>` with a secret only the server holds (`REGISTERED_COOKIE_KEY`). Nothing about
+   the person: no user id, learner id, organisation or role. `HttpOnly; Secure; SameSite=Lax;
+   Path=/`, lasting 14 days and renewed whenever a signed-in phone talks to `/db/` or `/signin/`.
+2. **Who sets it.** Only after a sign-in the server has checked:
+   - adults: the `/db/` Pages Function, which already has every adult request's Supabase token. A
+     new route `POST /db/registered` checks the token with Supabase Auth (`auth/v1/user`) and
+     answers with the cookie;
+   - learners: the sign-in service (`apps/signin`), which already checks a learner's pictures and
+     makes their session (ADR-0013). Its sign-in answer also sets the cookie.
+
+   The key is a secret of both, set with `wrangler secret put` (deploy notes). The phone never sees
+   it or the cookie's value.
+3. **Cleared at sign-out.** `POST /db/registered/clear` answers with the cookie expired. The page
+   calls it when the last session on the phone ends: an adult signs out, or the last learner session
+   is ended or runs out. While another session is still kept on the phone, the cookie stays, the
+   same rule as `registeredHere` on the page.
+4. **The check.** A Pages Function middleware on the library paths only (a generated
+   `_routes.json`, so the rest of the site stays plain static files). From the built tries list
+   (`functions/_tries.json`, written at build from the same `tryIds` the page gate uses), it
+   passes a page that is one of its library's first 5, or carries a valid unexpired cookie. Anything
+   else gets the page's *Register free to keep going* version (status 200, `Cache-Control:
+   private, no-store`), built with the site so that it is translated like the rest. It stays behind
+   the `access_tiers` switch: switched off, the function passes everything.
+5. **Offline.** The service worker sends the cookie with same-origin requests, so a registered phone
+   keeps whole pages offline as today. A phone that isn't registered keeps the *Register free*
+   version until it signs in, then the next visit with a connection fetches the page again.
+   Precaching is unchanged: library pages are kept when visited, not at install.
+
+## Consequences
+- Easier: the server refuses what is past the tries, as AP-5 asks; nothing personal is in the
+  cookie, so a stolen cookie only opens pages that are free to anyone who registers.
+- Harder: every library page request becomes a Function call. On the free plan that counts towards
+  Cloudflare's 100,000 requests a day shared with `/db/` (ADR-0017); a busy week of class use could
+  pass it, after which Cloudflare answers errors until the next day. Workers Paid (US$5 a month,
+  10 million a month included, deploy notes §11) removes that worry. Pages served by the Function
+  are no longer the free, unlimited static traffic that ADR-0002 chose Pages for.
+- A shared phone is registered while anyone is signed in on it, which is already how the page gate
+  behaves.
+
+## Questions for the owner (before building)
+1. **The request budget:** build it now on the free plan, with a back-office figure of Function
+   calls a day and an alert at 80% (RS-g), or only once the platform is on Workers Paid?
+2. **Evaluation passes (AP-10):** a pass opens everything read-only and is kept on the phone. Should
+   redeeming a pass also set the cookie (for the pass's length), so the server lets its holder through?
+3. **Which pages:** lessons, Machines and Electronics topics with their slides, answer sheets, Try at
+   home and template pages, and `/lessons/<id>.json`; recipes and teacher-course modules too? The
+   template sheets' SVG files and the lesson pictures stay static (they are no use without the
+   lesson).
