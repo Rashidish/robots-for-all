@@ -49,18 +49,22 @@ if (Astro.request.method === 'POST') {
       else notice = 'Alert contacts saved.';
     }
   } else if (action === 'phone') {
-    // RS-g3b1: the owner's own phone for critical alerts on WhatsApp, checked with a code.
+    // RS-g3b1: the owner's own phone for critical alerts, checked with a code; on WhatsApp, or
+    // by SMS for an owner without WhatsApp (RS-g3b2).
+    const sms = form.get('channel') === 'sms';
     const { error: e } = await supabase.rpc('set_telemetry_alert_phone', {
-      p_phone: String(form.get('phone') ?? '').slice(0, 40)
+      p_phone: String(form.get('phone') ?? '').slice(0, 40),
+      p_sms: sms
     });
     if (e) error = e.message;
-    else notice = 'A code is on its way to that number on WhatsApp. Enter it below.';
+    else
+      notice = `A code is on its way to that number ${sms ? 'by SMS' : 'on WhatsApp'}. Enter it below.`;
   } else if (action === 'phone_code') {
     const { data: ok, error: e } = await supabase.rpc('verify_telemetry_alert_phone', {
       p_code: String(form.get('code') ?? '').slice(0, 12)
     });
     if (e) error = e.message;
-    else if (ok) notice = 'Your phone is verified: critical alerts come to it on WhatsApp too.';
+    else if (ok) notice = 'Your phone is verified: critical alerts come to it as well as by email.';
     else error = 'That code is not right. Try again, or ask for a new one.';
   } else if (action === 'phone_remove') {
     const { error: e } = await supabase.rpc('clear_telemetry_alert_phone');
@@ -130,7 +134,13 @@ interface Heartbeat {
   job: string;
   at: string;
 }
-type MyPhone = { phone: string; verified: boolean; code_pending: boolean; code_sent: boolean };
+type MyPhone = {
+  phone: string;
+  verified: boolean;
+  code_pending: boolean;
+  code_sent: boolean;
+  by_sms: boolean;
+};
 const { data: phoneData } = await supabase.rpc('telemetry_alert_phone_mine');
 const myPhone = ((phoneData as MyPhone[] | null) ?? [])[0] ?? null;
 const { data: beatData } = await supabase.rpc('telemetry_heartbeats_list');
@@ -356,21 +366,22 @@ const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
   <section aria-labelledby="phone">
     <h2 id="phone">Your phone for critical alerts</h2>
     <p>
-      Critical alerts can come to your own phone on WhatsApp as well as by email: once when they
-      open, and to the second contacts if nobody acknowledges them in 30 minutes. Warnings stay
-      email only. The number is used for nothing else and is removed when you remove it or stop
-      being an owner. Nothing is sent until Meta approves the alert templates (deploy notes, notify
-      step 4b).
+      Critical alerts can come to your own phone on WhatsApp, or by SMS if you don’t use WhatsApp,
+      as well as by email: once when they open, and to the second contacts if nobody acknowledges
+      them in 30 minutes. Warnings stay email only. The number is used for nothing else and is
+      removed when you remove it or stop being an owner. Nothing is sent on WhatsApp until Meta
+      approves the alert templates (deploy notes, notify step 4b), nor by SMS until the BulkSMS keys
+      are set (notify step 4c).
     </p>
     {myPhone && (
       <p>
-        {myPhone.phone}:{' '}
+        {myPhone.phone} ({myPhone.by_sms ? 'SMS' : 'WhatsApp'}):{' '}
         {myPhone.verified
           ? 'verified.'
           : myPhone.code_pending
             ? myPhone.code_sent
-              ? 'a code was sent on WhatsApp; enter it below.'
-              : 'a code is waiting to be sent on WhatsApp.'
+              ? 'a code was sent; enter it below.'
+              : 'a code is waiting to be sent.'
             : 'not verified: ask for a new code.'}
       </p>
     )}
@@ -380,6 +391,17 @@ const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
         Your phone number
         <input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="40" />
       </label>
+      <fieldset>
+        <legend>Send alerts to it</legend>
+        <label>
+          <input type="radio" name="channel" value="whatsapp" checked={!myPhone?.by_sms} />
+          On WhatsApp
+        </label>
+        <label>
+          <input type="radio" name="channel" value="sms" checked={myPhone?.by_sms === true} />
+          By SMS (no WhatsApp)
+        </label>
+      </fieldset>
       <button type="submit">{myPhone ? 'Send a new code' : 'Send me a code'}</button>
     </form>
     {myPhone && !myPhone.verified && (
