@@ -1,8 +1,9 @@
 // The learner's badge wall (badge wall spec BW-1 to BW-3, BW-10): every badge earned, newest
 // first, those earned since the last visit glowing once; up to 6 next badges as outlines with what
-// is still to do and the lesson that leads there. Works offline from the last sync: the awards
-// and the learner's grade are kept on this phone per learner; the rules come from /badges.json
-// and the sheet totals from /sheets.json, both kept by the service worker.
+// is still to do and the lesson that leads there; every other badge later, in grey (APR-18).
+// Works offline from the last sync: the awards and the learner's grade are kept on this phone per
+// learner; the rules come from /badges.json and the sheet totals from /sheets.json, both kept by
+// the service worker.
 import {
   type BadgeRecord,
   type LessonFacts,
@@ -68,6 +69,48 @@ export function nextBadges(
   }
   return out.sort((a, b) => a.left - b.left || a.id.localeCompare(b.id)).slice(0, MAX_NEXT);
 }
+
+/** The later badges shown before *See all* (all pages revamp APR-18). */
+export const LATER_SHOWN = 12;
+
+/** A badge not yet earned and not among the next ones: grey, with a line on how to earn it. */
+export interface LaterBadge {
+  id: string;
+  kind: Rule['kind'];
+  /** Lessons still to finish, when lessons lead there; otherwise the badge's own words say how. */
+  left: number | null;
+  phase?: number;
+  stage?: number;
+}
+
+/**
+ * Every learner badge not yet earned and not in `next` (APR-18), in the badges' own order. Each
+ * carries what is still to do when lessons lead there (the same count as the next badges).
+ */
+export function laterBadges(
+  badges: readonly { id: string; rule: Rule }[],
+  earned: ReadonlySet<string>,
+  next: readonly Pick<NextBadge, 'id'>[],
+  records: readonly BadgeRecord[],
+  boxes: Record<string, number>,
+  lessons: readonly LessonFacts[]
+): LaterBadge[] {
+  const results = lessonResults(records, boxes);
+  const skip = new Set([...earned, ...next.map((n) => n.id)]);
+  return badges
+    .filter((b) => !skip.has(b.id))
+    .map((b) => ({
+      id: b.id,
+      kind: b.rule.kind,
+      left: stillToDo(b.rule, results, lessons)?.left ?? null,
+      ...('phase' in b.rule ? { phase: b.rule.phase } : {}),
+      ...('stage' in b.rule ? { stage: b.rule.stage } : {})
+    }));
+}
+
+/** The awards to show: those just fetched, else the copy kept on this phone (BW-10). */
+export const shownAwards = (fetched: readonly Award[], copy: Pick<WallCopy, 'awards'>) =>
+  fetched.length > 0 ? fetched : copy.awards;
 
 /** The words key for what is still to do, by rule kind. */
 export const todoKey = (kind: Rule['kind']) => `badge_wall_todo_${kind}`;

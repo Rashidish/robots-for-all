@@ -8,7 +8,8 @@
   import { wall } from '../learner/badge-wall';
   import { drawWall, pictureName } from '../account/badge-picture';
   import { badgeSwitchOn } from '../account/badge-switches';
-  import { countPoster } from '../account/poster-count';
+  import { printPoster } from '../account/print-poster';
+  import BadgePoster from './BadgePoster.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -68,22 +69,6 @@
       busy = false;
     }
   }
-
-  function printPoster() {
-    printing = true;
-    document.body.classList.add('printing-poster');
-    const done = () => {
-      document.body.classList.remove('printing-poster');
-      printing = false;
-      removeEventListener('afterprint', done);
-    };
-    addEventListener('afterprint', done);
-    // Let the poster render before the print dialog opens.
-    requestAnimationFrame(() => {
-      countPoster('badge-wall', 'A4');
-      window.print();
-    });
-  }
 </script>
 
 {#if earned.length > 0 && badgeSwitchOn('badge-wall')}
@@ -102,7 +87,12 @@
         <button type="button" class="button" disabled={busy} onclick={savePicture}>
           {t('badge_wall_save_picture')}
         </button>
-        <button type="button" class="button" disabled={busy} onclick={printPoster}>
+        <button
+          type="button"
+          class="button"
+          disabled={busy}
+          onclick={() => printPoster((p) => (printing = p))}
+        >
           {t('badge_wall_print_poster')}
         </button>
         {#if onnamedposter && awardIds.length > 0}
@@ -120,19 +110,15 @@
 {/if}
 
 {#if printing}
-  <div class="poster" aria-hidden="true">
-    <h2>{title}</h2>
-    <ul>
-      {#each earned as b (b.badge_id)}
-        <li>
-          <img src={`/badges/${b.badge_id}.svg`} alt="" width="140" height="168" />
-          <strong>{name(b.badge_id)}</strong>
-          <span>{date(b.awarded_at)}</span>
-        </li>
-      {/each}
-    </ul>
-    <p class="footer">{t('badge_wall_poster_footer')}</p>
-  </div>
+  <BadgePoster
+    {title}
+    footer={t('badge_wall_poster_footer')}
+    badges={earned.map((b) => ({
+      id: b.badge_id,
+      name: name(b.badge_id),
+      date: date(b.awarded_at)
+    }))}
+  />
 {/if}
 
 <style>
@@ -162,51 +148,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2, 0.5rem);
-  }
-  .poster {
-    display: none;
-  }
-  /* The poster prints alone, on A4, the badges three to a row. */
-  @media print {
-    @page {
-      size: A4;
-      margin: 12mm;
-    }
-    :global(body.printing-poster *) {
-      visibility: hidden;
-    }
-    :global(body.printing-poster .poster),
-    :global(body.printing-poster .poster *) {
-      visibility: visible;
-    }
-    :global(body.printing-poster .poster) {
-      display: block;
-      position: absolute;
-      inset: 0;
-      background: #fff; /* real colour: printed paper */
-      color: #0b2e33; /* real colour: printed ink */
-      text-align: center;
-    }
-    .poster h2 {
-      color: var(--color-text);
-      font-size: 28pt;
-    }
-    .poster ul {
-      list-style: none;
-      padding: 0;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8mm;
-    }
-    .poster li {
-      display: grid;
-      justify-items: center;
-      break-inside: avoid;
-    }
-    .poster .footer {
-      margin-top: 10mm;
-      color: #087e8b; /* real colour: printed petrol (brand §2.5) */
-      font-weight: 600;
-    }
   }
 </style>

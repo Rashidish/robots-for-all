@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addRun } from './progress';
 import { addQuizRun, QUIZ_MIXED, QUIZ_OWN } from './quiz';
-import { goalsOf, noteRun, pendingTries, sendTries, TRIES_KEY } from './sync';
+import { doneNuggets, goalsOf, noteRun, pendingTries, sendTries, TRIES_KEY } from './sync';
 
 function memory() {
   const m = new Map<string, string>();
@@ -160,5 +160,16 @@ describe('Nugget tries for a signed-in learner (NG-d1)', () => {
     expect(pendingTries(s, 'amy')).toEqual([
       { nugget: 'drive-to-gate', tries: 1, goals: [true, false, false], size: null, starsAt: null }
     ]);
+  });
+});
+
+describe('Nuggets done, for What I did lately (APR-18)', () => {
+  it('lists only this learner’s working Nuggets, at when their stars last went up', () => {
+    const s = memory();
+    noteRun(s, 'amy', 'drive-to-gate', sim('gate', true), simGoals, T1);
+    noteRun(s, 'amy', 'big-square', sim('gate', false), simGoals, T2);
+    noteRun(s, 'ben', 'twisty-line', sim('gate', true), simGoals, T2);
+    expect(doneNuggets(s, 'amy')).toEqual([{ id: 'drive-to-gate', at: T1s }]);
+    expect(doneNuggets(null, 'amy')).toEqual([]);
   });
 });
