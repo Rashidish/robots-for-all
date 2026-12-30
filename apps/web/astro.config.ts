@@ -157,6 +157,22 @@ export default defineConfig({
                 test: (id: string) => /[\\/]src[\\/]learner[\\/]sessions\.ts$/.test(id)
               },
               {
+                // Who is registered on this phone (access tiers, AP-a2c3): shared by the try gate
+                // on every library page, the Junior gate, and the editor's and lab's phone-only
+                // note. Their own chunk, so the gate never pulls the editor's chunk in with it.
+                name: 'phone-access',
+                priority: 14,
+                test: (id: string) =>
+                  /[\\/]src[\\/]access[\\/](tiers|kept-here)\.ts$/.test(id) ||
+                  /[\\/]src[\\/]learner[\\/]session-count\.ts$/.test(id)
+              },
+              {
+                // The phone-only note itself, shared by the editor and the lab only.
+                name: 'phone-note',
+                priority: 14,
+                test: (id: string) => /[\\/]src[\\/]components[\\/]PhoneOnlyNote\.svelte$/.test(id)
+              },
+              {
                 name: 'nugget-results',
                 priority: 14,
                 test: (id: string) =>
