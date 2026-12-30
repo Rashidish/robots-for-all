@@ -165,7 +165,9 @@
             aria-expanded={open === b.badge_id}
             onclick={() => (open = open === b.badge_id ? null : b.badge_id)}
           >
-            <img src={`/badges/${b.badge_id}.svg`} alt="" width="96" height="115" />
+            <span class="ring">
+              <img src={`/badges/${b.badge_id}.svg`} alt="" width="96" height="115" />
+            </span>
             <span class="name">{name(b.badge_id)}</span>
             <span class="date">{t('badge_wall_earned')} {date(b.awarded_at)}</span>
             {#if b.fresh}<span class="new">
@@ -187,7 +189,9 @@
       {#each next as n (n.id)}
         <li>
           <a href={`/lessons/${n.lesson}/`}>
-            <img src={`/badges/${n.id}.svg`} alt="" width="72" height="86" />
+            <span class="ring">
+              <img src={`/badges/${n.id}.svg`} alt="" width="72" height="86" />
+            </span>
             <span class="name">{name(n.id)}</span>
             <span class="date">{todo(n)}</span>
           </a>
@@ -281,13 +285,28 @@
       animation: none;
     }
   }
-  /* Next badges: grey outlines until earned (BW-2). */
+  /* Earned badges in gold rings (all pages revamp APR-18), as on the signed-in Home (APR-12). */
+  .ring {
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    border: 3px solid var(--color-gold);
+    border-radius: 50%;
+    background: var(--color-ticket);
+  }
+  .ring img {
+    width: 3.5rem;
+    height: auto;
+  }
+  /* Next badges: grey pictures in dashed rings until earned (BW-2, APR-18). */
   .next img {
     filter: grayscale(1);
     opacity: 0.45;
   }
-  .next a {
-    border: 2px dashed var(--color-border);
+  .next .ring {
+    border: 2px dashed var(--color-accent);
+    background: transparent;
   }
   .next .date {
     color: var(--color-text);
