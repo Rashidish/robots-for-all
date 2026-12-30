@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.25 · **Date:** 2026-12-27 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.26 · **Date:** 2026-12-30 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -71,6 +71,26 @@ Make the platform hold up under school-hour peaks, survive outages without stopp
 | RS-29 | **A watcher outside Cloudflare**: a small check on the live sessions VPS (Domains.co.za, ADR-0022) loads the site, `/db/` and the back office's health page every minute; if Cloudflare itself is down, it alerts the admins by SMS through the provider directly, not through our Workers. *(Built RS-g4b2, 2026-12-24: `scripts/watcher/`, `docs/watcher.md`. The back office has no health page, so the watcher loads its home page, with a Cloudflare Access service token when the owner makes one. Until the SMS provider is chosen (RS-g3b2) it texts on WhatsApp through Meta directly, with the same `admin_alert` template.)* |
 | RS-26 | **Dashboard**: the back-office home shows the latest figures against their watermarks, open alerts and who acknowledged them, kept 90 days (RS-18). |
 
+### 3.5 Live sessions fall back to a recorded walkthrough: the plan (RS-10, RS-d2b3a, 2026-12-30)
+
+RS-10 says live sessions *fall back to a recorded walkthrough*, but nothing says which recording, who sees it or when. Live sessions (LS-1 to LS-3) and their recordings (LS-REC1 to LS-REC4) are now built, so the pieces exist; the choices below touch children, consent and the coach agreement (FR-30, FR-31, lawyer review §3.17), so they wait for the planning chat and the owner before any code (CLAUDE.md §9.3, §9.9).
+
+**What exists today.** When the live server can't be reached, a learner can't join, and the lesson page still works offline (RS-7); there is no other fallback. Recordings keep only the coach's tracks, the code view and "A learner asked…" (FR-26, FR-32), behind the `live_recording` legal switch (off). The organisation's teachers and coaches replay their own copies on `/live/recordings/` (LS-REC4b1); Robots For All's copies are reused only where a rule allows `reuse` (FR-28 use 3). Learners never open a recording today.
+
+**Proposed shape (for review).**
+1. **A walkthrough is a reviewed recording, not any recording.** A content editor marks a finished Robots For All copy (allowed for reuse) as the walkthrough for a lesson, after watching it end to end; the coach agreement already covers reuse (FR-30). Only the audio-and-screen version, the code timeline and "A learner asked…" are offered, never a safeguarding copy.
+2. **When it shows.** On a session's join screen, if the live server is down or full (RS-6) at the session's start, or the coach hasn't joined 10 minutes after the start, learners and their teacher see *Watch the walkthrough for this lesson instead*, when the session names a lesson that has one. Nothing changes while the live server works.
+3. **Where it plays.** From our own domain (the recordings bucket through `/live/api/replay`, as LS-REC4b1), signed links, low bitrate first, no download button; the lesson page stays open alongside.
+4. **Switches.** A new module `live_walkthroughs` (off), on top of `live_recording`; the server checks both.
+
+**Questions for the planning chat.**
+- Q1. Is a reviewed Robots For All copy the right source (option A), or may an organisation pick one of its own copies for its own learners (option B), or a separately recorded walkthrough with no learners present, made by a coach for the library (option C, needs no recording of a live session)?
+- Q2. May children watch a recording of a coach at all under the parents' session consent (FR-31), or only with the teacher present (on the class screen), or does it wait for the LS-REC5 wording?
+- Q3. Is a walkthrough per lesson enough, or per session series or course?
+- Q4. Is "coach hasn't joined after 10 minutes" a fallback trigger, or only the live server down or full?
+
+Once answered, the build is **RS-d2b3b** (database marks and checks, the join-screen offer, replay for learners, tests that a safeguarding copy or a recording without `reuse` is never offered, and an offline test).
+
 ## 4. Threat notes
 
 Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or Action (RS-14); a bad change merged by the AI builder (RS-15); bulk scraping of children's data (RS-16 to RS-18); ransomware or deletion of the database (RS-8, RS-9, RS-11); a fake or leaked alert (RS-24); alerts failing silently (RS-25); DDoS on exam or competition days (RS-4, RS-16).
@@ -106,6 +126,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.26 | 2026-12-30 | RS-d2b3a: §3.5, the plan for the recorded walkthrough when a live session can't run (RS-10): a reviewed Robots For All copy per lesson offered on the join screen, behind a new `live_walkthroughs` module; four questions for the planning chat before RS-d2b3b |
 | 0.25 | 2026-12-27 | RS-27: alerts come in on `robotsforall.co.za` (EMAIL-ROUTE, owner 2026-12-27) instead of a subdomain of the main domain |
 | 0.24 | 2026-12-24 | RS-d2b1 built: live sessions sized to the server (RS-6): the live server's tested capacity is the quota of `services.live_learners` on Capacity, and a session that would book more learners at once is refused when scheduled (*The live server is full at that time*); nothing refused until the quota is set (migration 0417, public) |
 | 0.23 | 2026-12-24 | RS-g4b2 built: the outside watcher (`scripts/watcher/`, a systemd timer on the VPS) loads the site, `/db/` and the back office every minute and texts the owners on WhatsApp through Meta directly after three failed minutes, hourly while down, and when back (at most eight a day); SMS once RS-g3b2's provider is chosen; threat notes in §4 |
