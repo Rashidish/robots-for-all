@@ -135,7 +135,9 @@ jobs:
           # 85 KB (was 84) since the child stays in Junior (JT-15): every page checks it, 84.1 KB.
           # 86 KB (was 85) since the shared frame (APR-a): the glass header, its label and title, and
           # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
-          node scripts/measure-build.mjs apps/web/dist machines/gear-train machine-topic 86
+          # 91 KB (was 86) since the Machines revamp (APR-d1, APR-15): the kit's tokens, ticket and
+          # topic styles, the hero's gold drawing, Save for offline and the Challenges stars (90.4 KB).
+          node scripts/measure-build.mjs apps/web/dist machines/gear-train machine-topic 91
           # 62 KB (was 60) since EV-ME-b: the learner's event reminder banner on every page (1.6 KB).
           # 63 KB (was 62) since AP-b6a: the Evaluation strip on every page but Junior's (0.6 KB).
           # 64 KB (was 63) since the child stays in Junior (JT-15): every page checks it, 63.2 KB.

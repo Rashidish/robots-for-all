@@ -10,6 +10,7 @@
 // reverse logo, gold Sign in, and on a wide screen a short menu of the places that are on.
 import { localHref, m } from '../i18n';
 import { aiLabShown, featureOn } from '../site';
+import RevampIcon from './RevampIcon.astro';
 
 interface Props {
   signIn?: boolean;
@@ -22,10 +23,12 @@ interface Props {
   float?: boolean;
   /** A lesson page (APR-14): once scrolled, the step being read and a gold Next. */
   lessonBar?: boolean;
+  /** Save for offline (APR-15): a 44 px tile that keeps this page on the phone. */
+  offline?: boolean;
 }
 const home = localHref('/');
 const stage = Astro.props.stage ?? false;
-const { label, title, lessonBar = false, float = false } = Astro.props;
+const { label, title, lessonBar = false, float = false, offline = false } = Astro.props;
 // A long title takes two smaller lines in the full header, so nothing is cut off at the top.
 const long = (title?.length ?? 0) > 24;
 const signIn = (Astro.props.signIn ?? false) && (featureOn('accounts') || __RFA_SHOW_DRAFTS__);
@@ -103,6 +106,22 @@ const places = stage
           <a class="sign-in" href={localHref('/account/')}>
             {m.account_sign_in()}
           </a>
+        )}
+        {offline && (
+          <button
+            type="button"
+            class="head-offline"
+            data-save-offline
+            data-label-save={m.topic_save_offline()}
+            data-label-saved={m.topic_saved_offline()}
+            data-label-saving={m.lesson_saving()}
+            data-label-failed={m.lesson_save_failed()}
+            aria-label={m.topic_save_offline()}
+            data-testid="header-offline"
+            hidden
+          >
+            <RevampIcon name="offline" size={22} />
+          </button>
         )}
         {lessonBar && (
           <a class="head-next" href="#main" data-head-next data-testid="header-next" hidden>
@@ -315,6 +334,37 @@ const places = stage
      shows the title, the step and Next only once scrolled. */
   .glass-head.lesson:not([data-scrolled]) .head-titles {
     display: none;
+  }
+
+  /* Save for offline (APR-15): a 44 px outlined tile at the right; gold once saved. */
+  .head-offline {
+    position: absolute;
+    right: 0;
+    top: 0.375rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1.5px solid var(--glass-outline);
+    border-radius: var(--radius-button);
+    background: none;
+    color: var(--color-on-glass);
+    cursor: pointer;
+  }
+
+  .head-offline[hidden] {
+    display: none;
+  }
+
+  .head-offline:hover {
+    background: var(--glass-hover);
+  }
+
+  .head-offline[data-saved] {
+    color: var(--color-on-glass-label);
+    cursor: default;
   }
 
   .head-space {

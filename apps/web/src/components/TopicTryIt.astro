@@ -11,4 +11,4 @@ interface Props {
 const tryIt = topicTryIt(Astro.props.id, __RFA_SHOW_DRAFTS__);
 ---
 
-{tryIt && <TryItEmbed machines={tryIt.machines} challenges={tryIt.challenges ?? []} />}
+{tryIt && <TryItEmbed machines={tryIt.machines} challenges={tryIt.challenges ?? []} ticket />}

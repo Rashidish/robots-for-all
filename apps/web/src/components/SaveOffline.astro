@@ -1,0 +1,49 @@
+---
+// Save for offline in the header (all pages revamp APR-15): the header's 44 px tile keeps this
+// page and what it uses on the phone, in the cache the service worker reads (as Download for
+// offline does for a lesson, M1 FR-4). The tile stays hidden where the browser can't store pages.
+// Only pages with the tile carry this script.
+---
+
+<script>
+  import { lessonUrls, PAGES_CACHE } from '../lessons/offline';
+
+  const button = document.querySelector<HTMLButtonElement>('[data-save-offline]');
+  const say = (name: string) => button?.dataset[name] ?? '';
+  const saved = () => {
+    if (!button) return;
+    button.dataset['saved'] = '';
+    button.setAttribute('aria-label', say('labelSaved'));
+    button.setAttribute('aria-pressed', 'true');
+  };
+  if (button && 'caches' in window && 'serviceWorker' in navigator) {
+    button.hidden = false;
+    button.setAttribute('aria-pressed', 'false');
+    const page = window.location.pathname;
+    caches
+      .open(PAGES_CACHE)
+      .then((cache) => cache.match(page))
+      .then((hit) => {
+        if (hit) saved();
+      })
+      .catch(() => undefined);
+    button.addEventListener('click', async () => {
+      if (button.dataset['saved'] !== undefined) return;
+      button.setAttribute('aria-label', say('labelSaving'));
+      const resources = [
+        ...[...document.querySelectorAll<HTMLScriptElement>('script[src]')].map((s) => s.src),
+        ...[...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].map(
+          (l) => l.href
+        ),
+        ...[...document.querySelectorAll<HTMLImageElement>('img')].map((i) => i.currentSrc || i.src)
+      ];
+      try {
+        const cache = await caches.open(PAGES_CACHE);
+        await cache.addAll(lessonUrls(page, resources, window.location.origin));
+        saved();
+      } catch {
+        button.setAttribute('aria-label', say('labelFailed'));
+      }
+    });
+  }
+</script>

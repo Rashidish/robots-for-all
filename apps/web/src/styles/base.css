@@ -52,12 +52,21 @@ h1 {
 
 /* Every page's title is in the floating glass header (all pages revamp APR-1, brand §12): the
    page keeps its <h1> for screen readers and print, hidden on screen, and a banner holding only
-   the title goes the same way (a lesson keeps its title on the page, over its ticket, APR-14).
-   Pages without the header (no title of their own) keep the older
-   title banner (brand §2.2, §3): petrol 1, aqua sky for schools, sea glass for families. */
+   the title goes the same way (a lesson keeps its title on the page, over its ticket, APR-14; a
+   Machines or Electronics topic in its hero, APR-15). Pages without the header (no title of their
+   own) keep the older title banner (brand §2.2, §3): petrol 1, aqua sky for schools, sea glass
+   for families. */
 @media screen {
   main.framed
-    h1:not(.banner h1, .slide h1, .space-head h1, .magazine h1, .landing h1, .lesson-title),
+    h1:not(
+      .banner h1,
+      .slide h1,
+      .space-head h1,
+      .magazine h1,
+      .landing h1,
+      .lesson-title,
+      .rfa-hero__title
+    ),
   main.framed .banner:has(> h1:only-child) {
     position: absolute;
     width: 1px;

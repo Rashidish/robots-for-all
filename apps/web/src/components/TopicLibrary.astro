@@ -9,6 +9,11 @@ import { getTopics, KINDS, type TopicKind } from '../topics/load';
 import { gradeRange } from '../topics/schema';
 import { localTopic } from '../topics/translations';
 import { familyEmoji, familyName, libraryWords } from '../topics/words';
+import { isRevampKind, topicArt } from '../topics/tile-art';
+import LineArt from './LineArt.astro';
+import LineArtSprite from './LineArtSprite.astro';
+import '../styles/tokens-revamp.css';
+import '../styles/revamp-topics.css';
 
 interface Props {
   kind: TopicKind;
@@ -37,41 +42,87 @@ const grades = [...new Set(topics.flatMap((t) => t.data.grades))].sort((a, b) =>
 // filters them too; otherwise it stays above the topics.
 // Cyber and AI topics have no robots, so no recipes.
 const recipes = kind !== 'cyber' && kind !== 'ai';
-const filterInRecipes = recipes && topics.length > 0 && (await getRecipes()).length > 0;
+// Machines and Electronics (APR-15) put the tiles first, so their filter stays above them.
+const filterInRecipes =
+  recipes && !isRevampKind(kind) && topics.length > 0 && (await getRecipes()).length > 0;
+// Machines and Electronics (all pages revamp APR-15): a two-column grid of tiles with the kit's
+// gold drawings. The first tiles draw theirs in place; the rest point at the page's sprite, so the
+// list stays inside its first-screen budget (APR-10).
+const tiles = isRevampKind(kind);
+const INLINE_ART = 4;
+const order = families.flatMap((f) => f.topics.map((t) => t.id));
+const artOf = (family: string) => topicArt(kind, family) ?? 'gears';
 ---
 
 <BaseLayout title={words.title}>
   <h1>{words.title}</h1>
   <p>{words.intro}</p>
-  {recipes && <RecipeList>{filterInRecipes && <GradeFilter grades={grades} />}</RecipeList>}
-  <slot />
+  {!tiles && recipes && (
+    <RecipeList>{filterInRecipes && <GradeFilter grades={grades} />}</RecipeList>
+  )}
+  {!tiles && <slot />}
   {topics.length === 0 && <p class="muted">{m.machines_empty()}</p>}
   {topics.length > 0 && !filterInRecipes && <GradeFilter grades={grades} />}
   <p class="muted" data-machine-filter-none role="status" hidden>
     {m.machines_filter_none()}
   </p>
+  {tiles && families.length > 0 && <LineArtSprite names={families.map((f) => artOf(f.family))} />}
   {families.map(({ family, topics }) => (
     <section aria-labelledby={`family-${family}`} data-family class={`family family-${family}`}>
       <h2 id={`family-${family}`}>
         {familyEmoji(kind, family) && <span aria-hidden="true">{familyEmoji(kind, family)} </span>}
         {familyName(kind, family)}
       </h2>
-      {topics.map((topic) => (
-        <article class="card" data-machine={topic.id} data-grades={topic.data.grades.join(' ')}>
-          <h3>
-            <a href={localHref(`${route}${topic.id}/`)} lang={textLang(topic.id)}>
-              {local.get(topic.id)?.data.title}
-            </a>
-          </h3>
-          <p lang={textLang(topic.id)}>{local.get(topic.id)?.data.card}</p>
-          <p class="meta">
-            {m.lesson_grades({ grades: gradeRange(topic.data.grades) })}
-            {topic.data.status !== 'published' && <> · {m.machine_draft_notice()}</>}
-          </p>
-        </article>
-      ))}
+      {tiles ? (
+        <ul class="rfa-tiles rfa-scope">
+          {topics.map((topic) => (
+            <li class="rfa-tile" data-machine={topic.id} data-grades={topic.data.grades.join(' ')}>
+              <div class="rfa-tile__art">
+                <LineArt
+                  name={artOf(family)}
+                  use={order.indexOf(topic.id) >= INLINE_ART}
+                  inView={order.indexOf(topic.id) < INLINE_ART}
+                />
+              </div>
+              <div class="rfa-tile__words">
+                <h3 class="rfa-tile__title">
+                  <a href={localHref(`${route}${topic.id}/`)} lang={textLang(topic.id)}>
+                    {local.get(topic.id)?.data.title}
+                  </a>
+                </h3>
+                <p class="rfa-tile__card" lang={textLang(topic.id)}>
+                  {local.get(topic.id)?.data.card}
+                </p>
+                <p class="rfa-tile__meta">
+                  {m.lesson_grades({ grades: gradeRange(topic.data.grades) })}
+                  {topic.data.status !== 'published' && <> · {m.lesson_ticket_draft()}</>}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        topics.map((topic) => (
+          <article class="card" data-machine={topic.id} data-grades={topic.data.grades.join(' ')}>
+            <h3>
+              <a href={localHref(`${route}${topic.id}/`)} lang={textLang(topic.id)}>
+                {local.get(topic.id)?.data.title}
+              </a>
+            </h3>
+            <p lang={textLang(topic.id)}>{local.get(topic.id)?.data.card}</p>
+            <p class="meta">
+              {m.lesson_grades({ grades: gradeRange(topic.data.grades) })}
+              {topic.data.status !== 'published' && <> · {m.machine_draft_notice()}</>}
+            </p>
+          </article>
+        ))
+      )}
     </section>
   ))}
+  {/* Machines and Electronics (APR-15): the tiles first, then the recipes (filtered by the same
+      grade) and, on Electronics, the lab and the maps. */}
+  {tiles && recipes && <RecipeList />}
+  {tiles && <slot />}
 </BaseLayout>
 
 <script>

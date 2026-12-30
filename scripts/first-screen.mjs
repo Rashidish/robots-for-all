@@ -21,6 +21,9 @@ export const PAGES = [
   ['/lessons/p1-crank-01/', 150, 100],
   ['/machines/', 150, 50],
   ['/electronics/', 150, 50],
+  // A topic page: 56.2 KB (Machines) and 32.8 KB (Electronics) before the revamp (APR-15).
+  ['/machines/gear-train/', 150, 100],
+  ['/electronics/microcontroller/', 150, 100],
   ['/badges/', 150, 50],
   ['/about/', 150, 50],
   // The code editor redesign's Slice 2 (CE-R2, #977) took its first open to about 331 KB.
