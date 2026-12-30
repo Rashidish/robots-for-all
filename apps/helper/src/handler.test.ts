@@ -51,6 +51,8 @@ let reply: (input: AskInput) => AskOutput;
 let failModel: string | null;
 let newsletterTake: Response;
 let draftTake: Response;
+let socTakes: Response[];
+let socSave: (body: Record<string, unknown>) => unknown;
 
 const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
@@ -80,6 +82,10 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       return draftTake.clone();
     case 'ge_draft_save':
       return Response.json('99999999-9999-4999-8999-999999999999');
+    case 'soc_take':
+      return (socTakes.shift() ?? Response.json({ reason: 'done' })).clone();
+    case 'soc_draft_save':
+      return Response.json(socSave(body));
     case 'helper_config':
       return Response.json({
         adult_model: 'claude-sonnet-5-5',
@@ -124,6 +130,8 @@ beforeEach(() => {
   failModel = null;
   newsletterTake = Response.json(null);
   draftTake = Response.json({ reason: 'off' });
+  socTakes = [Response.json({ reason: 'off' })];
+  socSave = () => ({ id: '55555555-5555-4555-8555-555555555555', status: 'ready', checks: [] });
   reply = () => ({
     text: 'Turn the crank slowly and check the straw is straight.',
     refused: false,
@@ -641,5 +649,161 @@ describe('growth engine drafts (GE-a2)', () => {
     });
     expect((await json(await post('/helper/draft', { kind: 'social' }))).status).toBe('blocked');
     expect(calls('ge_draft_save')).toEqual([]);
+  });
+});
+
+describe('social posts (SOC-a)', () => {
+  const IDEA = '33333333-3333-4333-8333-333333333333';
+  const PLATFORMS = [
+    {
+      platform: 'linkedin_company',
+      label: 'LinkedIn (company page)',
+      media: ['picture', 'document', 'video_script'],
+      max_chars: 3000,
+      max_hashtags: 3,
+      needs_link: false,
+      draft: null,
+      failed: []
+    },
+    {
+      platform: 'tiktok',
+      label: 'TikTok',
+      media: ['video_script'],
+      max_chars: 2200,
+      max_hashtags: 3,
+      needs_link: false,
+      draft: null,
+      failed: []
+    }
+  ];
+  const INPUTS = {
+    account: 'company',
+    source: {
+      kind: 'note',
+      title: "The owner's note",
+      text: 'Teachers built cranes today. Call me on 082 555 1234 or owner@example.org'
+    },
+    platforms: PLATFORMS,
+    voice: { version: 3, tone: 'Warm, plain.', ban: ['game-changer'], rules: [], examples: [] },
+    story: {},
+    facts: {},
+    founder_block_names: ['Never Sent Bank']
+  };
+
+  it('makes no AI call while social_ai is off (acceptance 2)', async () => {
+    expect(await json(await post('/helper/social', { idea: IDEA }))).toEqual({ status: 'off' });
+    expect(asked).toEqual([]);
+    expect(calls('soc_draft_save')).toEqual([]);
+    expect(calls('ge_draft_record')).toEqual([]);
+    expect(calls('soc_take')[0]?.body).toEqual({ p_idea: IDEA, p_revise: false });
+  });
+
+  it('cuts the idea per platform from the allow-listed inputs, links cleaned, and saves each draft', async () => {
+    socTakes = [Response.json({ reason: null, inputs: INPUTS, max_tokens: 1200 })];
+    reply = () => ({
+      text: JSON.stringify({
+        posts: [
+          {
+            platform: 'linkedin_company',
+            media: 'picture',
+            body: 'Teachers built cranes today. See https://elsewhere.example.com\n\nPicture: Mpho. robotsforall.org.za',
+            hashtags: ['#STEM', 'cardboard', 'robots', 'extra']
+          },
+          { platform: 'tiktok', media: 'carousel', body: 'Scene 1: cranes. robotsforall.org.za' },
+          { platform: 'instagram', media: 'carousel', body: 'Not asked for' }
+        ]
+      }),
+      refused: false,
+      usage: { input: 1000, cacheRead: 0, cacheWrite: 0, output: 800 }
+    });
+    const r = await post('/helper/social', { idea: IDEA });
+    expect(await r.json()).toEqual({ status: 'ok', drafts: 2, failed: 0 });
+    const [input] = asked;
+    expect(input?.maxTokens).toBe(1200);
+    expect(input?.context).toContain('Teachers built cranes today');
+    expect(input?.context).toContain('game-changer');
+    expect(input?.context).not.toMatch(/082 555|owner@example|Never Sent Bank/);
+    const saves = calls('soc_draft_save').map((c) => c.body);
+    expect(saves).toEqual([
+      {
+        p_id: null,
+        p_idea: IDEA,
+        p_platform: 'linkedin_company',
+        p_media: 'picture',
+        p_body: 'Teachers built cranes today. See\n\nPicture: Mpho. robotsforall.org.za',
+        p_hashtags: ['#STEM', 'cardboard', 'robots'],
+        p_ai: true,
+        p_revised: false,
+        p_prompt: 'social-v1'
+      },
+      {
+        p_id: null,
+        p_idea: IDEA,
+        p_platform: 'tiktok',
+        p_media: 'video_script',
+        p_body: 'Scene 1: cranes. robotsforall.org.za',
+        p_hashtags: [],
+        p_ai: true,
+        p_revised: false,
+        p_prompt: 'social-v1'
+      }
+    ]);
+    expect(calls('ge_draft_record')).toHaveLength(1);
+  });
+
+  it('revises a failing draft once with its failed checks named, then leaves it failed (SOC-14)', async () => {
+    socTakes = [
+      Response.json({ reason: null, inputs: { ...INPUTS, platforms: [PLATFORMS[1]] } }),
+      Response.json({
+        reason: null,
+        inputs: {
+          ...INPUTS,
+          platforms: [{ ...PLATFORMS[1], draft: '55555555-5555-4555-8555-555555555555' }]
+        }
+      })
+    ];
+    let n = 0;
+    reply = () => ({
+      text: JSON.stringify({
+        posts: [
+          {
+            platform: 'tiktok',
+            media: 'video_script',
+            body:
+              n++ === 0
+                ? 'Kits only R350. robotsforall.org.za'
+                : 'Kits for R200. robotsforall.org.za'
+          }
+        ]
+      }),
+      refused: false,
+      usage: { input: 100, cacheRead: 0, cacheWrite: 0, output: 100 }
+    });
+    socSave = (b) => ({
+      id: '55555555-5555-4555-8555-555555555555',
+      status: String(b['p_body']).includes('R') ? 'failed' : 'ready',
+      checks: String(b['p_body']).includes('R')
+        ? [{ check: 'claims', text: 'A price: posts never give prices' }]
+        : []
+    });
+    const r = await post('/helper/social', { idea: IDEA });
+    expect(await r.json()).toEqual({ status: 'ok', drafts: 1, failed: 1 });
+    expect(asked).toHaveLength(2);
+    expect(asked[1]?.turns[0]?.text).toContain('A price: posts never give prices');
+    expect(asked[1]?.turns[0]?.text).toContain('Kits only R350');
+    expect(calls('soc_take').map((c) => c.body['p_revise'])).toEqual([false, true]);
+    const revised = calls('soc_draft_save')[1]?.body;
+    expect(revised?.['p_id']).toBe('55555555-5555-4555-8555-555555555555');
+    expect(revised?.['p_revised']).toBe(true);
+    expect(revised?.['p_body']).toBe('Kits for R200. robotsforall.org.za');
+    expect(calls('ge_draft_record')).toHaveLength(2);
+  });
+
+  it('refuses learners, other roles and bad requests', async () => {
+    expect((await post('/helper/social', { idea: 'x' })).status).toBe(400);
+    expect((await post('/helper/social', { idea: IDEA }, CHILD_TOKEN)).status).toBe(403);
+    socTakes = [new Response('{"code":"42501"}', { status: 400 })];
+    expect((await post('/helper/social', { idea: IDEA })).status).toBe(403);
+    expect(asked).toEqual([]);
   });
 });

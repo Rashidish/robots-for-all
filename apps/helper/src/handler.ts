@@ -11,13 +11,25 @@
 //   POST /helper/draft {kind, call?}   the back office's writer gets an AI draft of a proposal,
 //        letter, newsletter issue, social post or event follow-up, saved as an "AI draft" for a
 //        person to approve (growth engine GE-a2); refused while that kind's switch is off
+//   POST /helper/social {idea}   the back office cuts one idea into a text draft per platform,
+//        checked and revised once if a check fails (social posts SOC-a); refused while social_ai
+//        is off. Nothing is posted.
 // Every reply is no-store JSON: {status, answer?, guide?} (guide: {tool, id}, a How do I…? task
 // the answer points to, guides GD-10). A status other than "ok" is a reason the page
 // shows in the person's language (off, daily_cap, refused, blocked, safety, ...).
-import { checkAnswer, soundsUnsafe } from '../../../packages/safety/src/check.ts';
+import { checkAnswer, soundsUnsafe, unsafeSentence } from '../../../packages/safety/src/check.ts';
 import { guidesContext, takeGuide, usableGuides } from './guides.ts';
 import { LANGUAGE_NAMES } from './languages.ts';
 import { DRAFTER_PROMPT, inputsText, isKind, parseDraft } from './drafter.ts';
+import {
+  cleanPost,
+  SOCIAL_PROMPT,
+  SOCIAL_VERSION,
+  parsePosts,
+  platformsOf,
+  reviseAsk,
+  socialContext
+} from './social.ts';
 import { NEWSLETTER_PROMPT, factsText, parseOpenings, readFacts } from './newsletter.ts';
 import { promptFor } from './prompts.ts';
 import { anthropicProvider } from './providers/anthropic.ts';
@@ -228,7 +240,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       '/helper/thumb',
       '/helper/faq-down',
       '/helper/newsletter',
-      '/helper/draft'
+      '/helper/draft',
+      '/helper/social'
     ].includes(pathname)
   ) {
     return reply(404, { status: 'not_found' });
@@ -282,6 +295,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
 
   if (pathname === '/helper/newsletter') return newsletter(who, body, env, deps);
   if (pathname === '/helper/draft') return draft(who, body, env, deps);
+  if (pathname === '/helper/social') return social(who, body, env, deps);
 
   if (pathname === '/helper/thumb') {
     if (typeof body['up'] !== 'boolean') return reply(400, { status: 'bad_request' });
@@ -573,4 +587,157 @@ async function draft(
     });
   }
   return reply(200, { status: 'ok', id });
+}
+
+/** A database call as the writer (their own session), for the role checks in the database. */
+async function asWriter(
+  who: Asker,
+  env: Env,
+  deps: Deps,
+  fn: string,
+  args: Record<string, unknown>
+): Promise<{ ok: boolean; status: number; raw: string }> {
+  const res = await deps.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      authorization: `Bearer ${who.token}`,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify(args)
+  });
+  return { ok: res.ok, status: res.status, raw: await res.text() };
+}
+
+/** A post's text after the safety check (null when it breaks a safety rule), links cleaned. */
+const safePost = (body: string): { text: string } | null => {
+  const text = cleanPost(body);
+  return text && !unsafeSentence(text) ? { text } : null;
+};
+
+interface SocialTake {
+  reason: string | null;
+  inputs?: unknown;
+  max_tokens?: number;
+}
+interface SocialSaved {
+  id: string;
+  status: 'ready' | 'failed';
+  checks: { check: string; text: string }[];
+}
+
+/**
+ * Social posts SOC-a: one idea cut into a text draft per platform. The database checks the
+ * writer's role, the social_ai switch (off: no AI call, acceptance 2), the month's cap and the
+ * platform's budget, and gives the only inputs allowed (soc_take). Each post is saved and checked
+ * (soc_draft_save, SOC-14); the failing ones are revised by AI once and checked again. A draft
+ * that still fails shows its failed checks and can't be approved. Nothing is posted.
+ */
+async function social(
+  who: Asker,
+  body: Record<string, unknown>,
+  env: Env,
+  deps: Deps
+): Promise<Response> {
+  if (who.audience !== 'adult') return reply(403, { status: 'not_allowed' });
+  const idea = body['idea'];
+  if (typeof idea !== 'string' || !/^[0-9a-f-]{36}$/.test(idea))
+    return reply(400, { status: 'bad_request' });
+
+  const take = async (revise: boolean): Promise<SocialTake | Response> => {
+    const t = await asWriter(who, env, deps, 'soc_take', { p_idea: idea, p_revise: revise });
+    if (!t.ok) {
+      return t.status === 401 || t.status === 403 || t.raw.includes('42501')
+        ? reply(403, { status: 'not_allowed' })
+        : answer('unavailable');
+    }
+    const parsed = (t.raw ? JSON.parse(t.raw) : null) as SocialTake | null;
+    return parsed ?? answer('unavailable');
+  };
+  const first = await take(false);
+  if (first instanceof Response) return first;
+  if (first.reason) return answer(first.reason);
+  const config = await rpc<Config>(env, deps, 'helper_config', {});
+  if (!config) return answer('unavailable');
+  const model = modelFor(config.adult_model, 'adult');
+  const providerFor = deps.provider ?? (() => anthropicProvider(env.ANTHROPIC_API_KEY ?? ''));
+
+  const ask = async (t: SocialTake, turn: string) => {
+    let out;
+    try {
+      out = await providerFor(model).ask({
+        model,
+        system: SOCIAL_PROMPT,
+        context: socialContext(t.inputs, (s) => strip(s)),
+        turns: [{ role: 'user', text: turn }],
+        maxTokens: Math.min(Math.max(t.max_tokens ?? 1500, 200), 4000)
+      });
+    } catch {
+      return null;
+    }
+    const cents = ALLOWED[model] ? costCents(model, out.usage, Number(env.ZAR_PER_USD ?? '18')) : 0;
+    await rpc(env, deps, 'ge_draft_record', { p_cents: cents });
+    return out;
+  };
+
+  const platforms = platformsOf(first.inputs);
+  const out = await ask(first, 'Write one post for each platform listed.');
+  if (!out) return answer('unavailable');
+  if (out.refused) return answer('refused');
+  const posts = parsePosts(out.text, platforms);
+  if (posts.length === 0) return answer('blocked');
+
+  let saved = 0;
+  let failed: (SocialSaved & { platform: string; media: string; body: string })[] = [];
+  for (const p of posts) {
+    const checked = safePost(p.body);
+    if (!checked) continue;
+    const s = await asWriter(who, env, deps, 'soc_draft_save', {
+      p_id: null,
+      p_idea: idea,
+      p_platform: p.platform,
+      p_media: p.media,
+      p_body: checked.text,
+      p_hashtags: p.hashtags,
+      p_ai: true,
+      p_revised: false,
+      p_prompt: SOCIAL_VERSION
+    });
+    if (!s.ok) continue;
+    const r = JSON.parse(s.raw) as SocialSaved;
+    saved++;
+    if (r.status === 'failed')
+      failed.push({ ...r, platform: p.platform, media: p.media, body: checked.text });
+  }
+  if (saved === 0) return answer('blocked');
+
+  // SOC-14: the failing drafts are revised by AI once, then shown with the failed checks named.
+  if (failed.length > 0) {
+    const again = await take(true);
+    if (!(again instanceof Response) && !again.reason) {
+      const fixOut = await ask(again, reviseAsk(failed));
+      const fixes =
+        fixOut && !fixOut.refused ? parsePosts(fixOut.text, platformsOf(again.inputs)) : [];
+      const still: typeof failed = [];
+      for (const f of failed) {
+        const fix = fixes.find((x) => x.platform === f.platform);
+        const checked = fix ? safePost(fix.body) : null;
+        const s = await asWriter(who, env, deps, 'soc_draft_save', {
+          p_id: f.id,
+          p_idea: null,
+          p_platform: null,
+          p_media: checked && fix ? fix.media : null,
+          p_body: checked ? checked.text : f.body,
+          p_hashtags: checked && fix ? fix.hashtags : null,
+          p_ai: true,
+          p_revised: true,
+          p_prompt: SOCIAL_VERSION
+        });
+        const r = s.ok ? (JSON.parse(s.raw) as SocialSaved) : f;
+        if (r.status === 'failed') still.push({ ...f, ...r });
+      }
+      failed = still;
+    }
+  }
+  return reply(200, { status: 'ok', drafts: saved, failed: failed.length });
 }
