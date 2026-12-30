@@ -448,8 +448,15 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    `apps/notify/wrangler.jsonc` to their names; until then nothing is sent. Each owner then enters
    their own number under **Capacity → Your phone for critical alerts** and types the code. These
    messages are owners' alerts, not parent messages: they don't count against the WhatsApp cap.
-   While on the test number, an owner's phone must be one of `WHATSAPP_TEST_RECIPIENTS`. SMS waits
-   for the SMS provider (RS-g3b2).
+   While on the test number, an owner's phone must be one of `WHATSAPP_TEST_RECIPIENTS`.
+4c. **Critical alerts by SMS (RS-g3b2; BulkSMS, owner 2026-12-30):** for owners without WhatsApp.
+   Open a BulkSMS account (bulksms.com) in the organisation's name, sign the operator agreement,
+   buy credits, and under **Settings → API Tokens** make a token *Robots For All alerts*. Set it as
+   two Worker secrets, `wrangler secret put BULKSMS_TOKEN_ID` and `wrangler secret put
+   BULKSMS_TOKEN_SECRET`, then set `SMS_PROVIDER` to `bulksms` in `apps/notify/wrangler.jsonc`.
+   Until all three are set nothing goes by SMS. An owner chooses **By SMS** under **Capacity → Your
+   phone for critical alerts**; the six-digit code and the alerts then come by SMS (the same one
+   line, no link, nothing personal). Parents' weekly questions don't use SMS yet (PE-9).
 5. **Switch the deploy on:** GitHub Actions variable `NOTIFY_DEPLOY` = `true`. The deploy checks that the
    live webhook refuses an unsigned delivery.
 6. **Alert intake (resilience and security RS-g4a, RS-27):** Cloudflare's own notifications reach the

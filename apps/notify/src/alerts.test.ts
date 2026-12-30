@@ -207,3 +207,98 @@ describe('critical alerts on WhatsApp (RS-g3b1)', () => {
     expect(posts).toHaveLength(0);
   });
 });
+
+describe('critical alerts by SMS (RS-g3b2, BulkSMS)', () => {
+  const text: TextDue = {
+    alert_id: 9,
+    kind: 'opened',
+    about: 'Database connections now',
+    unit: 'count',
+    quota: '100',
+    value: '120',
+    phones: ['+27821234567'],
+    sms_phones: ['+27831234567']
+  };
+  const both = {
+    ...env,
+    WHATSAPP_TOKEN: 't',
+    WHATSAPP_PHONE_ID: '1',
+    WHATSAPP_ADMIN_ALERT_TEMPLATE: 'admin_alert',
+    WHATSAPP_ADMIN_CODE_TEMPLATE: 'admin_code',
+    SMS_PROVIDER: 'bulksms',
+    BULKSMS_TOKEN_ID: 'id',
+    BULKSMS_TOKEN_SECRET: 'secret'
+  } as Env;
+  const fake = (texts: TextDue[], codes: unknown[] = [], smsStatus = 201) => {
+    const rpcs: string[] = [];
+    const wa: string[] = [];
+    const sms: { to: string; body: string; auth: string }[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      if (String(url) === 'https://api.bulksms.com/v1/messages') {
+        const auth = new Headers(init?.headers).get('authorization') ?? '';
+        sms.push({ to: body.to, body: body.body, auth });
+        return new Response(JSON.stringify([{ id: 's' }]), { status: smsStatus });
+      }
+      if (String(url).startsWith(`${GRAPH}/`)) {
+        wa.push(body.to);
+        return new Response(JSON.stringify({ messages: [{ id: 'w' }] }), { status: 200 });
+      }
+      const fn = String(url).split('/rpc/')[1] ?? '';
+      rpcs.push(fn);
+      const out =
+        fn === 'telemetry_alert_texts_due'
+          ? texts
+          : fn === 'telemetry_alert_phone_codes_due'
+            ? codes
+            : '';
+      return new Response(out === '' ? '' : JSON.stringify(out), { status: 200 });
+    }) as typeof globalThis.fetch;
+    return { rpcs, wa, sms, fetch };
+  };
+
+  it('sends each phone’s code and alert by its own channel', async () => {
+    const { rpcs, wa, sms, fetch } = fake(
+      [text],
+      [{ user_id: 'u', phone: '+27831234567', code: '654321', by_sms: true }]
+    );
+    expect(await sendAlertTexts(both, { fetch })).toBe(1);
+    expect(wa).toEqual(['27821234567']);
+    expect(sms.map((m) => m.to)).toEqual(['+27831234567', '+27831234567']);
+    expect(sms[0]?.body).toContain('654321');
+    expect(sms[1]?.body).toBe(
+      'Robots For All critical alert: Database connections now: 120 of 100 (120%). Acknowledge it in the back office.'
+    );
+    expect(sms[0]?.auth).toBe(`Basic ${btoa('id:secret')}`);
+    expect(rpcs).toEqual([
+      'telemetry_alert_phone_codes_due',
+      'telemetry_alert_phone_code_sent',
+      'telemetry_alert_texts_due',
+      'telemetry_alert_texted'
+    ]);
+  });
+
+  it('SMS alone works without WhatsApp; busy keeps the alert for the next run', async () => {
+    const smsOnly = {
+      ...env,
+      ...{ SMS_PROVIDER: 'bulksms', BULKSMS_TOKEN_ID: 'i', BULKSMS_TOKEN_SECRET: 's' }
+    } as Env;
+    const ok = fake([text]);
+    expect(await sendAlertTexts(smsOnly, { fetch: ok.fetch })).toBe(1);
+    expect(ok.wa).toEqual([]);
+    const busy = fake([text], [], 503);
+    expect(await sendAlertTexts(smsOnly, { fetch: busy.fetch })).toBe(0);
+    expect(busy.rpcs).not.toContain('telemetry_alert_texted');
+  });
+
+  it('a code for an SMS phone waits while SMS isn’t set up', async () => {
+    const waOnly = { ...both, SMS_PROVIDER: '' } as Env;
+    const { rpcs, sms, fetch } = fake(
+      [],
+      [{ user_id: 'u', phone: '+27831234567', code: '1', by_sms: true }]
+    );
+    await sendAlertTexts(waOnly, { fetch });
+    expect(sms).toEqual([]);
+    expect(rpcs).not.toContain('telemetry_alert_phone_code_sent');
+  });
+});

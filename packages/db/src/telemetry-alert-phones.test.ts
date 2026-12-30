@@ -79,7 +79,8 @@ describe('an owner’s phone for alerts', () => {
       phone: '+27••••••567',
       verified: false,
       code_pending: true,
-      code_sent: false
+      code_sent: false,
+      by_sms: false
     });
     await t.service(`select public.telemetry_alert_phone_code_sent($1)`, [ROOT]);
     expect(await codes()).toHaveLength(0);
@@ -95,7 +96,7 @@ describe('an owner’s phone for alerts', () => {
       `select action, after from public.audit_log where action = 'telemetry.phone' order by id`
     );
     expect(audit.map((a) => a.after)).toEqual([
-      { phone: '+27••••••567', verified: false },
+      { phone: '+27••••••567', verified: false, by_sms: false },
       { phone: '+27••••••567', verified: true }
     ]);
     expect(JSON.stringify(audit)).not.toContain('1234567');
@@ -182,5 +183,32 @@ describe('critical alerts texted', () => {
   it('lists nothing while nobody has a verified phone', async () => {
     await read(120, DAY);
     expect(await texts(plus(DAY, 45))).toHaveLength(0);
+  });
+});
+
+describe('SMS for owners without WhatsApp (RS-g3b2, migration 0574)', () => {
+  it('sends the code and the critical alert by SMS to a phone that chose it', async () => {
+    await t.as(
+      ROOT,
+      `select public.set_telemetry_alert_phone('0821234567', $1::timestamptz, true)`,
+      [DAY]
+    );
+    const [c] = await t.service<{ by_sms: boolean; code: string }>(
+      `select * from public.telemetry_alert_phone_codes_due($1::timestamptz)`,
+      [DAY]
+    );
+    expect(c?.by_sms).toBe(true);
+    await t.service(`select public.telemetry_alert_phone_code_sent($1)`, [ROOT]);
+    expect(await verify(ROOT, c?.code ?? '')).toBe(true);
+    expect((await mine(ROOT)) as unknown).toMatchObject({ verified: true, by_sms: true });
+    await verified(SECOND, '0831234567');
+
+    await read(120, DAY);
+    const [x] = await texts(DAY);
+    expect(x).toMatchObject({ phones: ['+27831234567'], sms_phones: ['+27821234567'] });
+
+    // Back to WhatsApp: a new code, and the channel follows.
+    await setPhone(ROOT, '0821234567', plus(DAY, 2));
+    expect((await mine(ROOT, plus(DAY, 2))) as unknown).toMatchObject({ by_sms: false });
   });
 });

@@ -178,6 +178,38 @@ describe('outside watcher: the text', () => {
     expect(await w.send({ WATCH_PHONES: '+27821234567' }, 'x', fetcher)).toBe(0);
     expect(await w.send({ WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_ID: '1' }, 'x', fetcher)).toBe(0);
   });
+
+  it('texts owners without WhatsApp by SMS through BulkSMS (RS-g3b2)', async () => {
+    const calls: { url: string; auth: string; body: { to: string; body: string } }[] = [];
+    const fetcher = (url: string, init: RequestInit) => {
+      calls.push({
+        url,
+        auth: new Headers(init.headers).get('authorization') ?? '',
+        body: JSON.parse(String(init.body))
+      });
+      return Promise.resolve(new Response('[]', { status: 201 }));
+    };
+    const env = {
+      WATCH_SMS_PHONES: '+27821234567, nope',
+      BULKSMS_TOKEN_ID: 'id',
+      BULKSMS_TOKEN_SECRET: 'secret'
+    };
+    expect(
+      await w.send(env, 'Outside watcher: the site not answering for 3 minutes', fetcher)
+    ).toBe(1);
+    expect(calls).toEqual([
+      {
+        url: 'https://api.bulksms.com/v1/messages',
+        auth: `Basic ${btoa('id:secret')}`,
+        body: {
+          to: '+27821234567',
+          body: 'Robots For All: Outside watcher: the site not answering for 3 minutes',
+          encoding: 'TEXT'
+        }
+      }
+    ]);
+    expect(await w.send({ WATCH_SMS_PHONES: '+27821234567' }, 'x', fetcher)).toBe(0);
+  });
 });
 
 describe('outside watcher: a run', () => {
