@@ -8,9 +8,10 @@
 // The art keeps its own colours in its SVG file, like public/junior/mpho.svg (the menu chip).
 import type { HTMLAttributes } from 'astro/types';
 import mphoBona from '../junior/mpho-door.svg?raw';
+import bona from '../junior/bona.svg?raw';
 import '../styles/character-entrance.css';
 
-const ART = { 'mpho-bona': mphoBona } as const;
+const ART = { 'mpho-bona': mphoBona, bona } as const;
 
 interface Props extends HTMLAttributes<'a'> {
   /** Which entrance this is, remembered for the session on its own (e.g. 'jdoor', 'chapter'). */

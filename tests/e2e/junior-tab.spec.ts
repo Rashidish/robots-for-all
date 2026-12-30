@@ -84,6 +84,23 @@ const stubSpeech = () => {
 const said = (page: import('@playwright/test').Page) =>
   page.evaluate(() => (window as unknown as { said: string[] }).said);
 
+test('Bona is on every Junior screen, a picture without words (JT-9, JT-d)', async ({ page }) => {
+  for (const path of ['/junior/parts/', '/junior/code/', '/junior/stories/']) {
+    await page.goto(path);
+    const bona = page.getByTestId('junior-bona');
+    await expect(bona).toBeVisible();
+    await expect(bona.locator('svg')).toHaveCount(1);
+    await expect(bona).toHaveText('');
+  }
+});
+
+test('Bona stops talking when the words end (JT-d)', async ({ page }) => {
+  await page.addInitScript(stubSpeech);
+  await page.goto('/junior/parts/');
+  await expect.poll(() => said(page)).toHaveLength(1);
+  await expect(page.getByTestId('junior-bona')).not.toHaveClass(/speaking/);
+});
+
 test('a Junior screen speaks its prompt, says it again, and has only the Home way out (JT-5, JT-6)', async ({
   page
 }) => {

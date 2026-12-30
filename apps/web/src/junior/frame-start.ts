@@ -5,16 +5,32 @@
 import { GATE_MS } from './tab';
 import { juniorVoice } from './voice';
 
+/** The longest Bona talks for one prompt, in case the voice never says it ended. */
+const TALK_MAX_MS = 10_000;
+
 const frame = document.querySelector<HTMLElement>('[data-junior-frame]');
 if (frame) {
   const voice = juniorVoice(frame);
   const prompt = frame.dataset['say'] ?? '';
   const ask = frame.dataset['ask'] ?? '';
+  // Bona talks while the words are said (JT-d); a missed end still stops her after a while.
+  const bona = frame.querySelector<HTMLElement>('[data-bona]');
+  let quiet: ReturnType<typeof setTimeout> | undefined;
+  const say = (words: string) => {
+    clearTimeout(quiet);
+    bona?.classList.add('speaking');
+    const stop = () => {
+      clearTimeout(quiet);
+      bona?.classList.remove('speaking');
+    };
+    quiet = setTimeout(stop, TALK_MAX_MS);
+    voice.say(words, stop);
+  };
   // Browsers may refuse sound until the first tap; Say it again is always there.
-  voice.say(prompt);
+  say(prompt);
   frame
     .querySelector<HTMLButtonElement>('[data-say-again]')
-    ?.addEventListener('click', () => voice.say(prompt));
+    ?.addEventListener('click', () => say(prompt));
 
   const gate = frame.querySelector<HTMLButtonElement>('[data-gate]');
   const grown = frame.querySelector<HTMLElement>('[data-grown]');
@@ -39,7 +55,7 @@ if (frame) {
       clearTimeout(timer);
       timer = undefined;
       gate.classList.remove('holding');
-      voice.say(ask);
+      say(ask);
     };
     gate.addEventListener('pointerdown', (event) => {
       gate.setPointerCapture?.(event.pointerId);
