@@ -1,6 +1,6 @@
 # Spec: The Junior tab — all Junior content in one place
 
-> **Version:** 0.11 · **Date:** 2026-12-28 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.12 · **Date:** 2026-12-30 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: Junior (`docs/specs/junior.md`), Junior stories, Cyber (Book 1 picture story), Machines and Robot parts next (Junior part cards), Voice (`docs/specs/voice.md`), How-to guides (`docs/specs/guides.md`, picture guides), M5 sign-in (QR card and picture PIN).
 > **Built:** JR-DOOR (2026-12-29): JT-13 to JT-15. The picture door (`components/JuniorDoor.astro`) is a gold tile with Mpho's face (`/junior/mpho.svg`, a placeholder until RaF Marketing's art, nuggets NG-20) and a play triangle drawn in CSS, on both home pages and the Lessons page; it uses the Junior tiles' tap logic (`junior/tap-tiles.ts`). The menu sheet lists *Junior (Grades R–2)* first as a gold chip with Mpho's face and *Nuggets* after the AI Lab. The child stays in Junior (`junior/stay.ts`): a Junior screen notes it on the phone (`rfa-junior-stay`, nothing sent), and any other page then goes back to the Junior home, except Junior's own pages under `/junior/` (the grown-ups' corner too), Junior lessons (`j-…`, with their hand-in pages) and the sign-in pages (`/account/`, `/class/`, `/me/`) that the try gate sends grown-ups to. *Leave the Junior tab* behind the frame's gate and a new *Leave Junior on this phone* in the grown-ups' corner forget it. Everything hides with the `junior` switch.
 
@@ -26,7 +26,7 @@ Junior content (Grades R–2) is spread across other tabs today: picture blocks 
 | JT-6 | **Always a way home:** one big Home button in the same corner on every Junior screen, back to the Junior home. A child can't leave the Junior tab from inside it: going to another tab needs a grown-up gate (a parent's or teacher's sign-in, or for a signed-out device a simple *ask a grown-up* hold-to-open). |
 | JT-7 | **Sign-in lands here:** a learner in Grade R, 1 or 2 signs in with their **two pictures and four number tiles, then the picture PIN** (access and profile AP-12; no card, no reading) and lands on the Junior home, not the general home page. A teacher can set a class to land on Junior; a parent can set it for a child. Signed out, the Junior tab gives the first 5 of each tile (AP-1). |
 | JT-8 | **Grown-ups' corner:** inside the Junior tab, a small *For grown-ups* button (behind the same gate) gives teachers and parents the lesson list by grade, teacher notes, the printable picture mission sheets, CAPS codes, the Junior picture check and class progress, all for Junior only. |
-| JT-9 | **The guide character:** one friendly character (the meerkat lookout from *Stop! Think! Ask!*, if the owner agrees) points and speaks on every Junior screen, so the tab has one face and one voice. Drawn as SVG paths without words. |
+| JT-9 | **The guide character:** one friendly character, **Bona**, Mpho's bird friend (owner, 2026-12-30; the meerkat lookout was the earlier suggestion), points and speaks on every Junior screen, so the tab has one face and one voice. Drawn as SVG paths without words. |
 | JT-10 | **Safe by design:** no AI helper, community library, chat, newsletter or outside links inside the Junior tab; Build together only with the teacher's switch as today. |
 | JT-11 | **Offline and light:** the Junior home and its tiles cache after first visit; pictures as SVG; audio only when tapped or saved. |
 | JT-12 | **Module switch:** Junior is a module with a platform switch and per-organisation switches; with it off, the tab is hidden and Junior items stay hidden everywhere (JT-2 still holds). |
@@ -59,6 +59,7 @@ A child wandering into adult pages (the grown-up gate, JT-6); a Junior item stil
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12 | 2026-12-30 | JT-9 (owner): the guide is Bona, Mpho's bird friend, so Junior, Nuggets and the editor share one cast |
 | 0.11 | 2026-12-28 | JT-13 to JT-15 (owner): the picture door on Home and Lessons, Junior first in the menu as a gold chip with dark text, Nuggets in the menu, the child stays in Junior behind the grown-up gate |
 | 0.10 | 2026-12-19 | The Build tile has learn your way's pair (LW-5): *Grade R–2* by grade or *Ages 5–8* with no grade, the same choice as the Lessons page (Claude Code) |
 | 0.9 | 2026-12-19 | JT-4: a seventh tile, *Teach the computer* (Junior AI, AI Lab AI-23), shown when the AI Lab is on too (Claude Code) |
