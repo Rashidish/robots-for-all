@@ -5,8 +5,6 @@
   // grown-up or a screen reader still has the words. Opened by the pointing-hand button; never
   // starts by itself. Steps whose control isn't on screen for this mission are skipped.
   import type { JuniorPageGuide } from '../junior/guide';
-  // Bona points (JT-9, JT-d): she stands by the pointing finger, the tab's one face.
-  import { BONA } from '../character/bona';
 
   interface Props {
     guide: JuniorPageGuide;
@@ -15,8 +13,13 @@
     /** Says the step's sentence (Junior's voice and its live region). */
     onsay: (text: string) => void;
     nextLabel: string;
+    /**
+     * Bona's picture, standing by the pointing finger (JT-9, JT-d): passed by the Junior tab only,
+     * so the lab's guide never loads her chunk.
+     */
+    bona?: string;
   }
-  let { guide, root, onsay, nextLabel }: Props = $props();
+  let { guide, root, onsay, nextLabel, bona }: Props = $props();
 
   let step = $state<number | null>(null);
   let finger = $state<HTMLElement>();
@@ -97,10 +100,12 @@
   <div class="finger" bind:this={finger} aria-hidden="true" data-testid="junior-guide-finger">
     <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon -->
     {@html guide.icons.point}
-    <span class="guide-bona char-ent seen" data-testid="junior-guide-bona">
-      <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own art file, without words -->
-      {@html BONA}
-    </span>
+    {#if bona}
+      <span class="guide-bona char-ent seen" data-testid="junior-guide-bona">
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own art file, without words -->
+        {@html bona}
+      </span>
+    {/if}
   </div>
   <div class="bar" role="group" aria-label={guide.title} data-testid="junior-guide">
     <span class="dots" aria-hidden="true">

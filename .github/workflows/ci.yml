@@ -122,13 +122,19 @@ jobs:
           # 57 KB and 61 KB since the child stays in Junior (JT-15): every page checks it, 56.2 and 60.0 KB.
           # 58 KB (was 57) since the shared frame (APR-a): the glass header, its label and title, and
           # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
-          node scripts/measure-build.mjs apps/web/dist junior/code junior 58
+          # 60 KB (was 58) since JT-d: Bona on every Junior screen (her picture, the entrance's
+          # stylesheet, linked on Junior screens only, and its script).
+          node scripts/measure-build.mjs apps/web/dist junior/code junior 60
           # 62 KB (was 61) since the shared frame (APR-a): the glass header, its label and title, and
           # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
-          node scripts/measure-build.mjs apps/web/dist junior/stories junior-stories 62
+          # 63 KB (was 62) since JT-d: Bona on every Junior screen (her picture, the entrance's
+          # stylesheet, linked on Junior screens only, and its script).
+          node scripts/measure-build.mjs apps/web/dist junior/stories junior-stories 63
           # 16 KB (was 15) since the shared frame (APR-a): the glass header, its label and title, and
           # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
-          node scripts/measure-build.mjs apps/web/dist junior/parts junior-parts 16
+          # 18 KB (was 16) since JT-d: Bona on every Junior screen (her picture, the entrance's
+          # stylesheet, linked on Junior screens only, and its script).
+          node scripts/measure-build.mjs apps/web/dist junior/parts junior-parts 18
           node scripts/measure-build.mjs apps/web/dist machines machine-library 60
           # 82 KB (was 80) since EV-ME-b: the learner's event reminder banner on every page (1.6 KB).
           # 83 KB (was 82) since AP-b6a: the Evaluation strip on every page but Junior's (0.6 KB).
@@ -166,7 +172,9 @@ jobs:
           # 63 KB (was 62) since MOD-g4bh: the school's video length in the video hand-in (0.1 KB).
           # 64 KB (was 63) since the shared frame (APR-a): the glass header, its label and title, and
           # the glass bottom menu, in the layout's styles on every page (about 0.8 KB).
-          node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 64
+          # 65 KB (was 64) since JT-d: main sat at the limit, and Bona's place on Say it again (the
+          # Junior frame's styles, in the layout's styles on every page) tipped it over by 0.1 KB.
+          node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 65
           # 62 KB (was 60) since EV-ME-b: the event reminder banner on every page (1.6 KB).
           # 63 KB (was 62) since NG-e1: main sat a few bytes under, and the nuggets_wall id in the
           # site's module register (on every page) took it 13 bytes over.

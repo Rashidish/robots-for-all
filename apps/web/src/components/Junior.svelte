@@ -5,6 +5,8 @@
   // No dragging and no reading: every block has a picture, a colour and a spoken name. The program
   // runs one step at a time with the current block lit up (FR-3). Stars are kept on this phone.
   import JuniorGuide from './JuniorGuide.svelte';
+  // Bona points beside the guide's finger (JT-9, JT-d).
+  import { BONA } from '../character/bona';
   import type { JuniorPageGuide } from '../junior/guide';
   import { onMount } from 'svelte';
   import JuniorTryPanel from './JuniorTryPanel.svelte';
@@ -602,7 +604,13 @@
   <div class="head">
     <h2 class="title">{missionName(mission)}</h2>
     {#if guide}
-      <JuniorGuide {guide} {root} onsay={(text) => say(text)} nextLabel={t('junior_guide_next')} />
+      <JuniorGuide
+        {guide}
+        {root}
+        onsay={(text) => say(text)}
+        nextLabel={t('junior_guide_next')}
+        bona={BONA}
+      />
     {/if}
   </div>
   {#if locked && tryGate}

@@ -4,6 +4,7 @@
 // quick tap says "Ask a grown-up" instead. Nothing is stored or sent.
 import { GATE_MS } from './tab';
 import { juniorVoice } from './voice';
+import { startEntrances } from '../character/entrance';
 
 /** The longest Bona talks for one prompt, in case the voice never says it ended. */
 const TALK_MAX_MS = 10_000;
@@ -15,6 +16,8 @@ if (frame) {
   const ask = frame.dataset['ask'] ?? '';
   // Bona talks while the words are said (JT-d); a missed end still stops her after a while.
   const bona = frame.querySelector<HTMLElement>('[data-bona]');
+  // She comes in once a session (CHAR-ENT, place jbona).
+  if (bona) startEntrances(bona);
   let quiet: ReturnType<typeof setTimeout> | undefined;
   const say = (words: string) => {
     clearTimeout(quiet);
