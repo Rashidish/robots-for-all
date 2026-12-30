@@ -1,6 +1,6 @@
 # Spec: Back office — foundation and module map
 
-> **Version:** 0.6 · **Date:** 2026-11-24 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-24); ADR-0009 and ADR-0010 accepted
+> **Version:** 0.7 · **Date:** 2026-12-31 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-24); ADR-0009 and ADR-0010 accepted
 > Replaces v0.1 "Back office — Season dates" (one screen only).
 
 ## 1. Purpose
@@ -148,6 +148,7 @@ Every back-office action (sign-in, role change, approval, setting change, publis
 - **File:** `content/site/settings.json`, checked by `packages/settings` in both the public build (a bad file fails it) and the back office (a bad change is refused before a pull request).
 - **Announcement banner:** first and last day (South African dates), words per language (English required, at most 160 characters, no HTML; other languages fall back to English, so the translation rule holds), an optional link to a page on this site only. It shows at the top of every public page between its dates, and a learner can close it (remembered on the device per banner, so a new banner shows again). Without JavaScript it stays hidden, so it never shows out of date.
 - **Feature switches** (off hides the part for everyone, nothing is deleted): `robot_world` (Robot tab), `print_course` (Print course button), `seasons` (season grouping and banner in the Robot tab), `send_to_microbit` (Send to micro:bit button). New switches are added when a part needs one.
+- **Tries before registering** (`tries`, access and profile AP-5, AP-a3a): how many of each library a signed-out visitor may open (1 to 20; 5 when the file leaves it out), one figure for the platform, built into the site's pages and the phone's gates. It counts only while `access_tiers` is on.
 - **Who:** owners and super admins. Saving opens a pull request that changes only the settings file; the site changes when it is merged (about 5 minutes after).
 
 ### 6.6 ADRs needed
@@ -211,3 +212,4 @@ Every back-office action (sign-in, role change, approval, setting change, publis
 | 0.4 | 2026-11-24 | Approved by the owner, with Cloudflare Access in front; decisions recorded in §13; ADR-0009 and ADR-0010 |
 | 0.5 | 2026-11-24 | Break-glass account vaulted (owner); ADR-0009 and ADR-0010 accepted |
 | 0.6 | 2026-11-24 | §6.7 Configuration → Site: banner and feature switches (owner decision) |
+| 0.7 | 2026-12-31 | §6.7: the tries before registering (`tries`), a platform figure (access and profile AP-a3a) |

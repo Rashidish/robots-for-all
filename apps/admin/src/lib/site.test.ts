@@ -103,6 +103,14 @@ describe('Configuration → Site', () => {
     expect(away.problems.map((p) => p.path)).toContain('$.announcement.link');
   });
 
+  it('keeps the tries, the default when left empty, and refuses a bad figure (AP-a3a)', () => {
+    const tries = (v: string) => settingsFromForm(form({ ...allOn, tries: v }));
+    expect((JSON.parse(tries('3').text) as { tries: number }).tries).toBe(3);
+    expect((JSON.parse(tries('').text) as { tries: number }).tries).toBe(5);
+    for (const bad of ['0', '21', '2.5', 'five', '-1'])
+      expect(tries(bad).problems.map((p) => p.path)).toEqual(['$.tries']);
+  });
+
   it('has an admin label for every switch', () => {
     for (const f of FEATURES) expect(FEATURE_LABELS[f]).toBeTruthy();
   });

@@ -10,6 +10,7 @@ import '../styles/components.css';
 import { m, pageLang } from '../i18n';
 import { featureOn } from '../site';
 import { buildLabels } from '../thebuild/labels';
+import { TRY_LIMIT } from '../access/tiers';
 
 export function getStaticPaths() {
   return featureOn('newsletter') || __RFA_SHOW_DRAFTS__
@@ -47,7 +48,8 @@ const flipLabels = {
         (message as (v: Record<string, string>) => string)({
           n: '{n}',
           total: '{total}',
-          heading: '{heading}'
+          heading: '{heading}',
+          count: String(TRY_LIMIT)
         })
       ])
   )

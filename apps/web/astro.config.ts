@@ -5,6 +5,8 @@ import { capsReference } from './src/caps/integration';
 import { staffHello } from './src/hello/integration';
 import languageList from '../../content/i18n/languages.json';
 import withdrawnList from '../../content/site/withdrawn.json';
+import siteSettings from '../../content/site/settings.json';
+import { buildSettings } from '../../packages/settings/src/site';
 import { liveLanguages, type LanguageList } from '../../packages/settings/src/languages';
 import { buildWithdrawn, isWithdrawn } from '../../packages/settings/src/withdrawn';
 
@@ -54,7 +56,10 @@ export default defineConfig({
     // Production (SHOW_DRAFTS=false) leaves out drafts and withdrawn items; other builds show them.
     define: {
       __RFA_SHOW_DRAFTS__: JSON.stringify(showDrafts),
-      __RFA_PREVIEW_VOICES__: JSON.stringify(previewVoices)
+      __RFA_PREVIEW_VOICES__: JSON.stringify(previewVoices),
+      // Access tiers AP-a3a: how many of each library a signed-out visitor may try, set from the
+      // back office (content/site/settings.json, checked here like every page's settings).
+      __RFA_TRY_LIMIT__: JSON.stringify(buildSettings(siteSettings).tries)
     },
     build: {
       assetsInlineLimit: 0,

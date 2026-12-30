@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { TRIES_DEFAULT } from '../../../../packages/settings/src/site';
 import { storedUserId } from '../account/client';
 import {
   ADULT_SESSION_KEY,
   PREVIEW_FLAG,
   adultKept,
   TRY_LIMIT,
+  TRY_LIMIT_DEFAULT,
   alwaysOpen,
   gateRuns,
   juniorLessonTryOrder,
@@ -102,6 +104,10 @@ describe('the tries (AP-1, AP-4)', () => {
     expect(pastTries('e', listed)).toBe(false);
     expect(pastTries('f', listed)).toBe(true);
     expect(pastTries('g', listed)).toBe(true);
+  });
+
+  it("use the settings' default when the build gives no limit (AP-a3a)", () => {
+    expect(TRY_LIMIT_DEFAULT).toBe(TRIES_DEFAULT);
   });
 
   it('follow the limit, and a bad limit opens nothing', () => {

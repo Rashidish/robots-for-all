@@ -327,9 +327,23 @@ export interface Announcement {
   link?: string;
 }
 
+/**
+ * How many items of each library a signed-out visitor may try (access and profile AP-1, AP-5;
+ * AP-a3a): one figure for the platform, set from the back office. At least 1, so the core stays
+ * free to try (CLAUDE.md §2.6); at most 20, beyond which registering stops meaning much.
+ */
+export const TRIES_MIN = 1;
+export const TRIES_MAX = 20;
+export const TRIES_DEFAULT = 5;
+
 export interface SiteSettings {
   announcement: Announcement | null;
   features: Record<Feature, boolean>;
+  /**
+   * Signed out, the first this many of each library (AP-1); the rest ask to register. Left out of
+   * the file, TRIES_DEFAULT.
+   */
+  tries: number;
 }
 
 export interface SettingsProblem {
@@ -349,7 +363,8 @@ export function checkSettings(spec: unknown): SettingsProblem[] {
   const err = (path: string, message: string) => out.push({ path, message });
   if (!isObject(spec)) return [{ path: '$', message: 'must be an object' }];
   for (const k of Object.keys(spec))
-    if (k !== 'announcement' && k !== 'features') err(`$.${k}`, 'is not a site setting');
+    if (k !== 'announcement' && k !== 'features' && k !== 'tries')
+      err(`$.${k}`, 'is not a site setting');
 
   const a = spec['announcement'];
   if (a !== null) {
@@ -400,6 +415,19 @@ export function checkSettings(spec: unknown): SettingsProblem[] {
     for (const k of FEATURES)
       if (typeof f[k] !== 'boolean') err(`$.features.${k}`, 'must be true (on) or false (off)');
   }
+
+  const tries = spec['tries'];
+  if (
+    tries !== undefined &&
+    (typeof tries !== 'number' ||
+      !Number.isInteger(tries) ||
+      tries < TRIES_MIN ||
+      tries > TRIES_MAX)
+  )
+    err(
+      '$.tries',
+      `must be a whole number from ${TRIES_MIN} to ${TRIES_MAX}: how many of each library a signed-out visitor may try`
+    );
   return out;
 }
 
@@ -410,7 +438,8 @@ export function buildSettings(spec: unknown): SiteSettings {
     throw new Error(
       problems.map((p) => `content/site/settings.json ${p.path}: ${p.message}`).join('\n')
     );
-  return spec as SiteSettings;
+  const file = spec as Omit<SiteSettings, 'tries'> & { tries?: number };
+  return { ...file, tries: file.tries ?? TRIES_DEFAULT };
 }
 
 /** The banner's words for a page language (falls back to English). */
