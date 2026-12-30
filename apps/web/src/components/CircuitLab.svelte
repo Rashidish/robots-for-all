@@ -73,6 +73,7 @@
   import LabSheet from './LabSheet.svelte';
   import GuideHelp from './GuideHelp.svelte';
   import JuniorGuide from './JuniorGuide.svelte';
+  import PhoneOnlyNote from './PhoneOnlyNote.svelte';
   import type { JuniorPageGuide } from '../junior/guide';
   import { browserSpeaker } from '../junior/one-voice';
   import { clipSpeaker } from '../voice/clip-speaker';
@@ -1700,6 +1701,7 @@
   {#if saving}
     <section class="panel" aria-labelledby="lab-mine-title">
       <h2 id="lab-mine-title">{t('lab_mine')}</h2>
+      <PhoneOnlyNote text={t('phone_only_text')} link={t('phone_only_link')} />
       <form class="keys" onsubmit={saveAs}>
         <label>
           {t('lab_save_name')}

@@ -1,6 +1,6 @@
 # Spec: Access tiers and the learner profile for life
 
-> **Version:** 0.19 · **Date:** 2026-12-24 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.20 · **Date:** 2026-12-30 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: M5 (`docs/specs/M5-teach.md`: enrolment, consent, learner sign-in, one profile for life), family groups (`docs/specs/M5-family-and-personal.md`), foundations, the Junior tab (`docs/specs/junior-tab.md`), modules, impact reporting. Applies to everyone, every age.
 
 ## 1. Purpose
@@ -81,6 +81,7 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20 | 2026-12-30 | **AP-a2c3** *(built; owner, 2026-12-30: keep on the phone)*: signed out, the editor, simulator and lab keep work on this phone only (My programs, My circuits, the simulator's run reports, Try it and story stars), and nothing goes to the server; progress, badges and hand-ins already need a learner's own session. My programs and My circuits say so in one line with *Register free to keep it* (`PhoneOnlyNote`, read from the phone only, like the gate) |
 | 0.19 | 2026-12-24 | AP-b5 split: **AP-b5a** *(built)*: a lesson's cutout template pages carry *Register free to keep going* past the lesson's tries (AP-4), so every printable follows its lesson and opens whole for anyone registered on the phone, adults included (AP-6). The sheet's SVG file itself stays a static file (the server's part is AP-a3). AP-b5b: the adult terms at registration wait for the lawyer's wording |
 | 0.18 | 2026-12-24 | **AP-c4** *(built)*: *I forgot* (AP-16): the learner's parents (inbox, and their chosen channels like other notices) and teachers (staff inbox) get one notice with a one-tap reset; closed by the reset or by the learner remembering; at most one ask a day per learner (migration 0414, public). Threat notes: a classmate tapping *I forgot* for someone else only sends a notice; nothing is reset until an adult taps, and the reset is the existing one (new pictures chosen with the class code). |
 | 0.17 | 2026-12-24 | **AP-c3b** *(built)*: failed learner sign-in tries (wrong picture PIN, unknown robot or picture name) counted per hour with nothing about who (migration 0413, public); the figure `security.learner_sign_in_failures` opens a warning alert at 100 in the last hour and a critical one at 300 (owners retune it on Capacity), through the existing five-minute run and alert sending (RS-18, RS-22, RS-23). |

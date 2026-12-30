@@ -580,6 +580,8 @@
   "code_export": "Save to file",
   "code_close": "Close",
   "code_saved_here": "Programs are saved on this device only. Anyone using this browser can see them.",
+  "phone_only_text": "You’re not signed in, so your work stays on this phone only. Nothing is sent anywhere.",
+  "phone_only_link": "Register free to keep it",
   "code_import_failed": "That file isn't a Robots For All program.",
   "code_python_intro": "This is the MicroPython your blocks make. It is what runs on the micro:bit.",
   "code_edit_python": "Edit as Python",
