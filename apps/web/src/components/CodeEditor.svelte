@@ -71,6 +71,7 @@
   import type { ControllerProfile } from '../lab/controllers';
   import type Simulator from './Simulator.svelte';
   import Sheet from './Sheet.svelte';
+  import PhoneOnlyNote from './PhoneOnlyNote.svelte';
   import { editorIcon } from '../code/icons';
   import {
     chipsFrom,
@@ -3252,6 +3253,7 @@
 <dialog bind:this={dialog} class="light-only" aria-labelledby="programs-title">
   <h2 id="programs-title">{t('code_programs')}</h2>
   <p class="note">{t('code_saved_here')}</p>
+  <PhoneOnlyNote text={t('phone_only_text')} link={t('phone_only_link')} />
   <ul class="list">
     {#each programs as saved (saved.id)}
       <li>
