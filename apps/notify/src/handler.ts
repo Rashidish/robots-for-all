@@ -77,16 +77,16 @@ import {
 } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type OutboxDue, outboxEmail, outboxTokenOf, receiveOutboxReply } from './outbox';
+import { alertSms, codeSms, sendSms, smsReady, type SmsEnv } from './sms';
 import { type StaffMailDue, staffLowEmail } from './staff';
 import { type VoiceManifest, voiceNoteLink } from './voice';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
-export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv, EmailEnv {
+export interface Env extends WhatsAppEnv, CloudflareEnv, AuthCodeEnv, EmailEnv, SmsEnv {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_KEY: string;
   WHATSAPP_APP_SECRET?: string;
   WHATSAPP_VERIFY_TOKEN?: string;
-  SMS_PROVIDER?: string;
   /** Secret: signs a parent email's button and unsubscribe links (EMAIL-b); unset, no parent email. */
   EMAIL_LINK_SECRET?: string;
   SITE_URL?: string;
@@ -490,33 +490,52 @@ export async function sendTelemetryAlerts(env: Env, deps: Deps): Promise<number>
  * the record (RS-g3a). Returns how many alerts were texted.
  */
 export async function sendAlertTexts(env: Env, deps: Deps): Promise<number> {
-  if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
+  const wa = !!env.WHATSAPP_TOKEN && !!env.WHATSAPP_PHONE_ID;
+  const sms = smsReady(env);
+  if (!wa && !sms) return 0;
   const codeTemplate = env.WHATSAPP_ADMIN_CODE_TEMPLATE;
-  if (codeTemplate) {
-    const codes = await rpc<CodeDue[]>(env, deps, 'telemetry_alert_phone_codes_due', {});
-    for (const c of codes ?? []) {
-      const r = await postTemplate(
-        env,
-        deps.fetch,
-        c.phone,
-        adminCodeBody(c.phone, c.code, codeTemplate)
-      );
-      if (!r.ok && !r.final) break;
-      if (!r.ok && r.error === 'not a test recipient') continue;
-      await rpc(env, deps, 'telemetry_alert_phone_code_sent', { p_user: c.user_id });
-    }
+  const codes =
+    (wa && codeTemplate) || sms
+      ? await rpc<CodeDue[]>(env, deps, 'telemetry_alert_phone_codes_due', {})
+      : [];
+  for (const c of codes ?? []) {
+    // Each code by its phone's own channel (RS-g3b2); a channel not set up leaves it queued.
+    if (c.by_sms ? !sms : !wa || !codeTemplate) continue;
+    const r = c.by_sms
+      ? await sendSms(env, deps.fetch, c.phone, codeSms(c.code))
+      : await postTemplate(
+          env,
+          deps.fetch,
+          c.phone,
+          adminCodeBody(c.phone, c.code, codeTemplate ?? '')
+        );
+    if (!r.ok && !r.final) break;
+    if (!r.ok && r.error === 'not a test recipient') continue;
+    await rpc(env, deps, 'telemetry_alert_phone_code_sent', { p_user: c.user_id });
   }
   const template = env.WHATSAPP_ADMIN_ALERT_TEMPLATE;
-  if (!template) return 0;
+  const waOn = wa && !!template;
+  if (!waOn && !sms) return 0;
   const due = await rpc<TextDue[]>(env, deps, 'telemetry_alert_texts_due', {});
   let sent = 0;
   for (const d of due ?? []) {
     const line = alertLine(d);
     let retry = false;
-    for (const phone of d.phones) {
-      const r = await postTemplate(env, deps.fetch, phone, adminAlertBody(phone, line, template));
-      if (!r.ok && !r.final) retry = true;
-    }
+    if (waOn)
+      for (const phone of d.phones) {
+        const r = await postTemplate(
+          env,
+          deps.fetch,
+          phone,
+          adminAlertBody(phone, line, template ?? '')
+        );
+        if (!r.ok && !r.final) retry = true;
+      }
+    if (sms)
+      for (const phone of d.sms_phones ?? []) {
+        const r = await sendSms(env, deps.fetch, phone, alertSms(line));
+        if (!r.ok && !r.final) retry = true;
+      }
     if (retry) continue;
     await rpc(env, deps, 'telemetry_alert_texted', { p_alert: d.alert_id, p_kind: d.kind });
     sent++;

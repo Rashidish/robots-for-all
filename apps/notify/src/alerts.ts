@@ -88,6 +88,8 @@ export interface TextDue {
   quota: number | string | null;
   value: number | string;
   phones: string[];
+  /** The phones reached by SMS (RS-g3b2, migration 0574). */
+  sms_phones?: string[];
 }
 
 /** A phone's code to send (RS-g3b1). */
@@ -95,6 +97,8 @@ export interface CodeDue {
   user_id: string;
   phone: string;
   code: string;
+  /** By SMS instead of WhatsApp (RS-g3b2). */
+  by_sms?: boolean;
 }
 
 /** The one line a critical alert's WhatsApp carries: the figure and how much, nothing else. */
