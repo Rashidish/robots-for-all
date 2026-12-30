@@ -7,10 +7,13 @@
 // again on every Junior screen, comes in with the shared entrance once a session (CHAR-ENT) and
 // bobs while the screen's prompt is said. Her picture and the entrance's stylesheet are linked
 // here, and the frame's script starts the entrance, rather than through CharacterEntrance.astro:
-// this frame is in the site's layout, so a stylesheet it imported would load on every page.
+// this frame is in the site's layout, so a stylesheet it imported would load on every page. Her
+// own styles are linked the same way (styles/junior-bona.css), keeping them off other pages'
+// first screen (APR-10).
 import Icon from './Icon.astro';
 import bona from '../junior/bona.svg?raw';
 import entranceStyles from '../styles/character-entrance.css?url';
+import bonaStyles from '../styles/junior-bona.css?url';
 import { localHref, m, pageLang } from '../i18n';
 import { guidePhrases } from '../guides/read-aloud';
 import { pageVoice } from '../voice/page-voice';
@@ -41,6 +44,7 @@ const voiceData = { on: voice.on, phrases: guidePhrases(voice.phrases, [say, ask
     <span>{m.junior_back_home()}</span>
   </a>
   <link rel="stylesheet" href={entranceStyles} />
+  <link rel="stylesheet" href={bonaStyles} />
   <button class="jf-button jf-say" type="button" data-say-again data-testid="junior-say-again">
     <span class="jf-bona" data-bona data-testid="junior-bona">
       <span class="char-ent seen" data-char-ent="jbona" aria-hidden="true" set:html={bona} />
@@ -127,30 +131,6 @@ const voiceData = { on: voice.on, phrases: guidePhrases(voice.phrases, [say, ask
     min-width: 5.5rem;
     min-height: 5.5rem;
     border-color: var(--color-accent);
-  }
-
-  /* Bona on Say it again (JT-d): her picture keeps its own colours (junior/bona.svg). */
-  .jf-bona {
-    display: inline-flex;
-    width: 3.5rem;
-    height: 2.5rem;
-  }
-
-  .jf-bona :global(svg) {
-    width: 100%;
-    height: 100%;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .jf-bona:global(.speaking) {
-      animation: jf-talk 0.5s ease-in-out infinite alternate;
-    }
-  }
-
-  @keyframes jf-talk {
-    to {
-      transform: translateY(-3px) rotate(-4deg);
-    }
   }
 
   .jf-gate {
