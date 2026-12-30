@@ -7,6 +7,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { m, pageLang } from '../i18n';
 import { worldIds, worldPublished } from '../lessons/worlds';
 import { seasonIds } from '../lessons/seasons';
+import BuildTicket from '../components/BuildTicket.astro';
+import { seasonTicket } from '../competitions/season-ticket';
 import { competitionsShown, featureOn } from '../site';
 import { tryItChoices } from '../tryit/rounds';
 import { toolHelp } from '../guides/page';
@@ -62,10 +64,39 @@ const switches = {
   // guest_teams legal switch.
   guests: featureOn('guest_teams') || __RFA_SHOW_DRAFTS__
 };
+// The season ticket on top (all pages revamp APR-16): the season on now, or the next one.
+const season = seasonTicket(new Date().toISOString().slice(0, 10));
+const day = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(pageLang() === 'en' ? 'en-GB' : pageLang(), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+const seasonWords = season
+  ? {
+      name: words[`season_${season.id.replace(/-/g, '_')}_name`]?.() ?? season.id,
+      about: words[`season_${season.id.replace(/-/g, '_')}_about`]?.()
+    }
+  : null;
 ---
 
 <BaseLayout title={m.comp_title()}>
   <h1>{m.comp_title()}</h1>
+  {season && seasonWords && (
+    <BuildTicket
+      kind={m.comp_season_ticket()}
+      journey={m.comp_season_journey({ n: String(season.number) })}
+      facts={[
+        { label: m.comp_season_from(), value: day(season.from) },
+        { label: m.comp_season_to(), value: day(season.to) }
+      ]}
+      art="car"
+      title={seasonWords.name}
+      need={seasonWords.about}
+      testid="season-ticket"
+      class="season-ticket"
+    />
+  )}
   <p>{m.comp_intro()}</p>
   {open ? (
     <div
@@ -87,6 +118,12 @@ const switches = {
   )}
   <p class="muted">{m.comp_privacy()}</p>
 </BaseLayout>
+
+<style>
+  :global(.season-ticket) {
+    margin-bottom: 14px;
+  }
+</style>
 
 <script>
   import type { ToolHelp } from '../guides/page';
