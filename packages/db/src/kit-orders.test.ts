@@ -239,6 +239,21 @@ describe('orders (migration 0129)', () => {
     await order(TEACHER, null, 'eft', { quote: q?.ref ?? '' });
   });
 
+  it('deliveries off: no new order, while orders already placed are still delivered (MOD-g4bv)', async () => {
+    const [a] = await order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }], 'eft');
+    await t.owner(
+      `insert into public.module_sub_values (sub, level, is_on, reason)
+       values ('kit_store.deliveries', 'platform', false, 'Courier strike this week')`
+    );
+    await expect(order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }])).rejects.toThrow(
+      /ordering kits is paused/
+    );
+    // The order placed before stays as it was, ready to be paid and sent.
+    expect((await view(TEACHER, a?.ref ?? ''))?.['status']).toBe('awaiting_payment');
+    await t.owner(`delete from public.module_sub_values where sub = 'kit_store.deliveries'`);
+    await order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }]);
+  });
+
   it('no orders while the kit_store switch is off', async () => {
     await t.as(ROOT, `select public.set_legal_switch('kit_store', false)`);
     await expect(order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }])).rejects.toThrow(/not open/);

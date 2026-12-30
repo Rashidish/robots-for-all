@@ -166,3 +166,49 @@ describe('questions per minute (MOD-g4bk, MOD-g4bl)', () => {
     expect(await take(STRANGER, null)).toMatchObject({ reason: 'daily_cap' });
   });
 });
+
+describe('rand per organisation per month (MOD-g4bt, migration 0572)', () => {
+  const takeAt = (adult: string | null, learner: string | null, pageOrg: string | null) =>
+    one(
+      t.service<Take & { org: string | null }>(
+        `select * from public.helper_take($1, $2, true, $3)`,
+        [adult, learner, pageOrg]
+      )
+    );
+  const spent = async () =>
+    (
+      await t.owner<{ spend_cents: number }>(
+        `select spend_cents from public.helper_org_month where organisation_id = $1`,
+        [org]
+      )
+    )[0]?.spend_cents ?? 0;
+
+  it('counts against the organisation the asker belongs to; strangers count only for the platform', async () => {
+    expect((await takeAt(TEACHER, null, null)).org).toBe(org);
+    expect((await takeAt(null, kid, null)).org).toBe(org);
+    expect((await takeAt(STRANGER, null, null)).org).toBeNull();
+    // A page's organisation the asker isn't part of is ignored.
+    expect((await takeAt(STRANGER, null, org)).org).toBeNull();
+
+    await t.service(`select public.helper_record($1, 'adult', false, false, 40, $2)`, [
+      TEACHER,
+      org
+    ]);
+    await t.service(`select public.helper_record($1, 'adult', false, false, 2, null)`, [STRANGER]);
+    expect(await spent()).toBe(40);
+  });
+
+  it('past the organisation’s month value its people get “budget”; others still ask', async () => {
+    await settings({ enabled: true, children_enabled: true });
+    await t.owner(
+      `insert into public.helper_org_month (organisation_id, month, spend_cents)
+       values ($1, date_trunc('month', public.helper_today())::date, 50000)`,
+      [org]
+    );
+    expect(await takeAt(TEACHER, null, null)).toMatchObject({ allowed: false, reason: 'budget' });
+    expect(await takeAt(null, kid, null)).toMatchObject({ allowed: false, reason: 'budget' });
+    expect((await takeAt(STRANGER, null, null)).allowed).toBe(true);
+    // The old three-argument call still works the same, through the default.
+    expect((await take(STRANGER, null)).allowed).toBe(true);
+  });
+});

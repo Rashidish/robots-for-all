@@ -4,6 +4,9 @@
   // badges as grey outlines with what is still to do, each opening the lesson that leads there.
   // Grades R–2 get the Junior wall: pictures only, large, each name spoken when tapped. Works
   // offline from the copy kept on this phone. Never ranks or compares learners (BW-8).
+  // APR-18 (APR-d2): every other badge later, in grey with how to earn it (the first 12, then
+  // See all), and Print poster with the nickname only (the parent's view keeps the certificate
+  // name); printed from this phone, nothing stored.
   import { BONA, entrance } from '../character/bona';
   import { onMount, untrack } from 'svelte';
   import type { BadgeRecord, LessonFacts, Rule } from '../../../../packages/badges/src/badge';
@@ -11,25 +14,35 @@
   import {
     type Award,
     isJunior,
+    LATER_SHOWN,
+    type LaterBadge,
+    laterBadges,
     type NextBadge,
     nextBadges,
     readCopy,
     saveCopy,
+    shownAwards,
     todoKey,
     type WallCopy,
     wall
   } from '../learner/badge-wall';
   import { browserSpeaker } from '../junior/one-voice';
   import { badgeSwitchOn } from '../account/badge-switches';
+  import { printPoster } from '../account/print-poster';
+  import BadgePoster from './BadgePoster.svelte';
 
   interface Props {
     labels: Record<string, string>;
     learnerId: string;
+    /** The learner's nickname: the only name on their poster. */
+    nickname: string;
     token: string;
     /** The awards My page fetched; empty while offline. */
     awards: Award[];
+    /** Told each time the phone's copy changes (My page's timeline and certificates read it). */
+    oncopy?: (copy: WallCopy) => void;
   }
-  let { labels, learnerId, token, awards }: Props = $props();
+  let { labels, learnerId, nickname, token, awards, oncopy }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const name = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
   const about = (id: string) => t(`badge_${id.replace(/-/g, '_')}_about`);
@@ -52,7 +65,7 @@
 
   // With the Badge wall switch off (BW-11), earned badges are listed plainly: no glow, no next.
   const full = badgeSwitchOn('badge-wall');
-  const shown = $derived(awards.length > 0 ? awards : copy.awards);
+  const shown = $derived(shownAwards(awards, copy));
   const earned = $derived(wall(shown, full ? seenBefore : null));
   const junior = $derived(isJunior(copy.grade));
   const next = $derived<NextBadge[]>(
@@ -61,7 +74,26 @@
       : nextBadges(rules, new Set(shown.map((a) => a.badge_id)), copy.records, boxes, lessons)
   );
 
-  const todo = (n: NextBadge) =>
+  const later = $derived<LaterBadge[]>(
+    junior || !full
+      ? []
+      : laterBadges(
+          rules,
+          new Set(shown.map((a) => a.badge_id)),
+          next,
+          copy.records,
+          boxes,
+          lessons
+        )
+  );
+  let allLater = $state(false);
+  const laterShown = $derived(allLater ? later : later.slice(0, LATER_SHOWN));
+  /** How to earn a later badge: what is still to do when lessons lead there, else its own words. */
+  const howTo = (b: LaterBadge) => (b.left === null ? about(b.id) : todo({ ...b, left: b.left }));
+  let printing = $state(false);
+  const posterOn = badgeSwitchOn('posters');
+
+  const todo = (n: Pick<NextBadge, 'kind' | 'left' | 'phase' | 'stage'>) =>
     t(todoKey(n.kind))
       .replace('{left}', String(n.left))
       .replace('{phase}', String(n.phase ?? ''))
@@ -78,6 +110,7 @@
   const keep = (change: Partial<WallCopy>) => {
     copy = { ...copy, ...change };
     saveCopy(storage, learnerId, copy);
+    oncopy?.(copy);
   };
 
   $effect(() => {
@@ -199,7 +232,55 @@
       {/each}
     </ul>
   {/if}
+
+  {#if later.length > 0}
+    <h4>{t('badge_wall_later')}</h4>
+    <ul class="grid later" id="later-badges">
+      {#each laterShown as b (b.id)}
+        <li>
+          <img src={`/badges/${b.id}.svg`} alt="" width="56" height="67" />
+          <span class="name">{name(b.id)}</span>
+          <span class="date">{howTo(b)}</span>
+        </li>
+      {/each}
+    </ul>
+    {#if later.length > LATER_SHOWN}
+      <p>
+        <button
+          type="button"
+          class="see-all"
+          aria-expanded={allLater}
+          aria-controls="later-badges"
+          onclick={() => (allLater = !allLater)}
+        >
+          {allLater
+            ? t('badge_wall_see_fewer')
+            : t('badge_wall_see_all').replace('{n}', String(later.length))}
+        </button>
+      </p>
+    {/if}
+  {/if}
+
+  {#if earned.length > 0 && posterOn}
+    <p class="actions">
+      <button type="button" class="button" onclick={() => printPoster((p) => (printing = p))}>
+        {t('badge_wall_print_poster')}
+      </button>
+    </p>
+  {/if}
 </section>
+
+{#if printing}
+  <BadgePoster
+    title={t('badge_wall_poster_title').replace('{name}', nickname)}
+    footer={t('badge_wall_poster_footer')}
+    badges={earned.map((b) => ({
+      id: b.badge_id,
+      name: name(b.badge_id),
+      date: date(b.awarded_at)
+    }))}
+  />
+{/if}
 
 <style>
   /* Bona beside the words (CHAR-ENT, character/bona.ts). */
@@ -310,5 +391,30 @@
   }
   .next .date {
     color: var(--color-text);
+  }
+  /* Later badges (APR-18): grey pictures, smaller, no ring, with how to earn them. */
+  .later li {
+    gap: 0.25rem;
+    padding: 0.5rem;
+  }
+  .later img {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .later .name {
+    color: var(--color-muted);
+  }
+  .later .date {
+    color: var(--color-muted);
+  }
+  .see-all {
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-button);
+    color: var(--color-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
   }
 </style>

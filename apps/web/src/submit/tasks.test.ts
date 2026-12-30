@@ -30,7 +30,7 @@ describe('school tasks on the phone (SUB-3b2)', () => {
       setItem: (k: string, v: string) => void box.set(k, v)
     };
     saveTasks(storage, 'l1', [{ ...task, brief: 'Build…', partners: ['Sipho'] } as TaskCopy]);
-    expect(readTasks(storage, 'l1')).toEqual([{ ...task, lab_guide: true }]);
+    expect(readTasks(storage, 'l1')).toEqual([{ ...task, handed_in_at: null, lab_guide: true }]);
     expect([...box.values()].join()).not.toMatch(/Build…|Sipho/);
     expect(readTasks(storage, 'l2')).toEqual([]);
     expect(readTasks(undefined, 'l1')).toEqual([]);

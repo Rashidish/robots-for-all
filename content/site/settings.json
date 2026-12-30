@@ -94,6 +94,7 @@
     "big_screen": true,
     "event_branding": true,
     "home_featured_makers": false,
-    "store_checkout": true
+    "store_checkout": true,
+    "store_deliveries": true
   }
 }

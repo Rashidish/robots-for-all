@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { BadgeRecord, LessonFacts } from '../../../../packages/badges/src/badge';
-import { isJunior, MAX_NEXT, nextBadges, readCopy, saveCopy, todoKey, wall } from './badge-wall';
+import {
+  isJunior,
+  LATER_SHOWN,
+  laterBadges,
+  MAX_NEXT,
+  nextBadges,
+  readCopy,
+  saveCopy,
+  shownAwards,
+  todoKey,
+  wall
+} from './badge-wall';
 
 const lessons: LessonFacts[] = [
   { id: 'p1-lever-01', phase: 1, mechanism: 'lever' },
@@ -100,5 +111,35 @@ describe('Junior and the offline copy (BW-3, BW-10)', () => {
     data.set('rfa-badge-wall-c', '{not json');
     expect(readCopy(storage, 'c').awards).toEqual([]);
     expect(readCopy(null, 'a').awards).toEqual([]);
+  });
+});
+
+describe('later badges in grey (APR-18)', () => {
+  const rules = [
+    { id: 'first-build', rule: { kind: 'lessons_done' as const, count: 1 } },
+    { id: 'lever-master', rule: { kind: 'mechanism_done' as const, mechanism: 'lever' } },
+    { id: 'cardboard-builder', rule: { kind: 'phase_done' as const, phase: 1 as const, count: 3 } },
+    { id: 'adventure-one', rule: { kind: 'chapter_done' as const, chapter: 'g3-4' } }
+  ];
+  it('lists every badge not earned and not next, in the badges’ order, with what is left', () => {
+    const later = laterBadges(
+      rules,
+      new Set(['first-build']),
+      [{ id: 'lever-master' }],
+      [rec('p1-lever-01', 'p1-lever-01-aaaaaa')],
+      boxes,
+      lessons
+    );
+    expect(later).toEqual([
+      { id: 'cardboard-builder', kind: 'phase_done', left: 2, phase: 1 },
+      { id: 'adventure-one', kind: 'chapter_done', left: null }
+    ]);
+  });
+  it('the first 12 are shown before See all', () => expect(LATER_SHOWN).toBe(12));
+  it('shows the fetched awards, else the copy kept on the phone', () => {
+    const kept = { awards: [{ badge_id: 'i-can', awarded_at: '2026-12-01T10:00:00Z' }] };
+    expect(shownAwards([], kept)).toEqual(kept.awards);
+    const fresh = [{ badge_id: 'first-build', awarded_at: '2026-12-02T10:00:00Z' }];
+    expect(shownAwards(fresh, kept)).toEqual(fresh);
   });
 });

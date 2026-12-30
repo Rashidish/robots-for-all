@@ -22,6 +22,10 @@ export const LIMIT_HELP: Record<string, string> = {
     'Questions a class may ask in a day, for each learner in it.',
   'ai_helper.questions_platform_month': 'Questions everyone together may ask in a month.',
   'ai_helper.rand_platform_month': 'What the AI helper may cost the platform in a month.',
+  'impact_reports.runs_per_organisation_day':
+    'How many times a day one foundation may run its impact report (MOD-g4bu). Exports are made on the phone from a report already shown and are not counted; owners looking from the back office are not counted either.',
+  'ai_helper.rand_per_organisation_month':
+    'What the AI helper may cost one organisation in a month (MOD-g4bt). A question counts against the organisation of the page it was asked from, else the person’s first organisation; personal learners and adults with no organisation count only against the platform’s month budget.',
   'ai_helper_children.questions_per_child_day':
     'Questions a child may ask in a day (safety: never above 5).',
   'ai_helper.questions_per_person_minute':
@@ -222,6 +226,8 @@ export const SUB_HELP: Record<string, string> = {
     "Moderation of a task's marks by people (assessment ASM-6c1 and ASM-6c2, MOD-g4ai), read for the platform, a kind and the school. Off, a DH or principal starts no new school moderation and makes no new moderator link for cluster, district or province moderators; moderations already open can still be marked and signed, links already given work until they end or are revoked, teachers still sign off tasks, and nothing is deleted. The AI first moderator is its own module.",
   'kit_store.sponsor':
     'Sponsor a kit (kit store KS-6, MOD-g4z), read for the platform, a kind and the school the request is for. Off, the school asks for no new kits, the public list of requests is empty and no sponsor order is made; requests already made stay (the school can still withdraw one), orders already placed are paid and delivered, and the school still confirms a delivery.',
+  'kit_store.deliveries':
+    'Deliveries in the kit store (MOD-g4bv), read for the platform. Owner, 2026-12-30: off stops new delivery orders only, and orders already paid are delivered as promised. Every order is delivered today, so off, no new order is made from the cart, a quote or a sponsor, and the store says ordering is paused; orders already placed can still be paid, cancelled, handed off and delivered.',
   'kit_store.checkout':
     'Checkout in the kit store (kit store KS-2, MOD-g4br), read for the platform, since an order is an adult’s own. Off, no new order is made from the cart, a quote or a sponsor; the store still shows kits and prices and adults can still ask for a quote; orders already placed can still be paid, cancelled, handed off and delivered.',
   'junior.voices':
@@ -268,6 +274,16 @@ export const ENFORCED: Record<
     levels: ['platform'],
     file: 'packages/db/migrations/0188_helper_limits.sql',
     find: /'ai_helper\.rand_platform_month'/
+  },
+  'impact_reports.runs_per_organisation_day': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0573_store_deliveries_report_runs.sql',
+    find: /public\.module_limit_value\('impact_reports\.runs_per_organisation_day', p_org\)/
+  },
+  'ai_helper.rand_per_organisation_month': {
+    levels: ['platform', 'kind', 'organisation'],
+    file: 'packages/db/migrations/0572_helper_org_budget.sql',
+    find: /public\.module_limit_value\('ai_helper\.rand_per_organisation_month', v_org\)/
   },
   'ai_helper_children.questions_per_child_day': {
     levels: ['platform', 'kind', 'organisation', 'unit'],
