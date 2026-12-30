@@ -172,6 +172,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'The newsletter on WhatsApp (MOD-g4ao; off, /newsletter/ offers no WhatsApp sign-up, the database takes no new WhatsApp subscriber and no confirmation, issue or alert goes on WhatsApp; subscribers stay and STOP still works)',
   home_featured_makers:
     "The home page's featured makers strip, shown by school and team (landing page LP-10; off until the owner records the lawyer's answer on lawyer review §3.22; never a child's name)",
+  store_deliveries:
+    'Deliveries in the kit store (MOD-g4bv; every order is delivered, so off, the store says ordering is paused and the database makes no new order or sponsor order; orders already paid are still handed off and delivered)',
   store_checkout:
     'Checkout in the kit store (MOD-g4br; off, the store hides Check out and Order this quote, /store/checkout/ and /sponsor/kits/ say paying is paused and the database makes no new order or sponsor order; quotes, orders already placed, their payment and delivery carry on)',
   competitions:

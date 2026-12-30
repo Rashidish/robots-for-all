@@ -304,7 +304,12 @@ export const FEATURES = [
   // store module, on, read for the platform. Off, the store hides Check out and Order this quote,
   // /store/checkout/ and /sponsor/kits/ say paying is paused, and the database makes no new order;
   // quotes, orders already placed, their payment and delivery carry on.
-  'store_checkout'
+  'store_checkout',
+  // Modules MOD-g4bv (§5.8): deliveries in the kit store, a sub-switch of the kit store module,
+  // on, read for the platform. Every order is delivered, so off, the store says ordering is
+  // paused as with checkout off and the database makes no new order; orders already paid are
+  // still handed off and delivered.
+  'store_deliveries'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
