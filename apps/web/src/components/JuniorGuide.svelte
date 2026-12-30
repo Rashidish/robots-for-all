@@ -13,8 +13,13 @@
     /** Says the step's sentence (Junior's voice and its live region). */
     onsay: (text: string) => void;
     nextLabel: string;
+    /**
+     * Bona's picture, standing by the pointing finger (JT-9, JT-d): passed by the Junior tab only,
+     * so the lab's guide never loads her chunk.
+     */
+    bona?: string;
   }
-  let { guide, root, onsay, nextLabel }: Props = $props();
+  let { guide, root, onsay, nextLabel, bona }: Props = $props();
 
   let step = $state<number | null>(null);
   let finger = $state<HTMLElement>();
@@ -54,6 +59,7 @@
     finger.style.left = `${r.left + r.width / 2 - 24}px`;
     finger.style.top = below ? `${r.bottom + 4}px` : `${Math.max(0, r.top - 52)}px`;
     finger.classList.toggle('up', below);
+    finger.classList.toggle('left', r.left + r.width / 2 > window.innerWidth / 2);
   }
 
   $effect(() => {
@@ -94,6 +100,12 @@
   <div class="finger" bind:this={finger} aria-hidden="true" data-testid="junior-guide-finger">
     <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icon -->
     {@html guide.icons.point}
+    {#if bona}
+      <span class="guide-bona char-ent seen" data-testid="junior-guide-bona">
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own art file, without words -->
+        {@html bona}
+      </span>
+    {/if}
   </div>
   <div class="bar" role="group" aria-label={guide.title} data-testid="junior-guide">
     <span class="dots" aria-hidden="true">
@@ -155,14 +167,33 @@
     animation: tap 1s ease-in-out infinite alternate;
   }
 
-  .finger :global(svg) {
+  .finger > :global(svg) {
     width: 100%;
     height: 100%;
     transform: rotate(180deg);
   }
 
-  .finger:global(.up) :global(svg) {
+  .finger:global(.up) > :global(svg) {
     transform: none;
+  }
+
+  /* Bona beside the finger, on the side with more room (JT-d). */
+  .guide-bona {
+    position: absolute;
+    top: 0.5rem;
+    left: 100%;
+    width: 3rem;
+    height: 2rem;
+  }
+
+  .finger:global(.left) .guide-bona {
+    right: 100%;
+    left: auto;
+  }
+
+  .guide-bona :global(svg) {
+    width: 100%;
+    height: 100%;
   }
 
   .bar {

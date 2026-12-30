@@ -11,8 +11,11 @@ import { canPlayOpus } from '../voice/opus';
 export interface JuniorVoice {
   /** True when these words can be said on this phone now. */
   canSay(words: string): boolean;
-  /** Says the words (stopping anything said before); does nothing when they can't be said. */
-  say(words: string): void;
+  /**
+   * Says the words (stopping anything said before); does nothing when they can't be said. `done`
+   * is called when they end, or at once when nothing is said (Bona stops talking, JT-d).
+   */
+  say(words: string, done?: () => void): void;
   cancel(): void;
 }
 
@@ -41,10 +44,13 @@ export function juniorVoice(el: HTMLElement): JuniorVoice {
     !!words && !!voice?.on && !offForMe && (speech || clipFor(voice, words) !== undefined);
   return {
     canSay,
-    say(words) {
-      if (!canSay(words)) return;
+    say(words, done) {
+      if (!canSay(words)) {
+        done?.();
+        return;
+      }
       speaker.cancel();
-      speaker.speak(words, () => undefined);
+      speaker.speak(words, () => done?.());
     },
     cancel: () => speaker.cancel()
   };

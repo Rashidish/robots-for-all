@@ -3,7 +3,17 @@
 // and bottom menu: one big Home button in the same corner on every screen, *Say it again* for the
 // screen's spoken prompt, and *For grown-ups*, which opens only after it is held (the signed-out
 // grown-up gate). Words are small captions for grown-ups; children go by the pictures.
+// Bona is the tab's one face and one voice (JT-9, JT-d; owner, 2026-12-30): she is on Say it
+// again on every Junior screen, comes in with the shared entrance once a session (CHAR-ENT) and
+// bobs while the screen's prompt is said. Her picture and the entrance's stylesheet are linked
+// here, and the frame's script starts the entrance, rather than through CharacterEntrance.astro:
+// this frame is in the site's layout, so a stylesheet it imported would load on every page. Her
+// own styles are linked the same way (styles/junior-bona.css), keeping them off other pages'
+// first screen (APR-10).
 import Icon from './Icon.astro';
+import bona from '../junior/bona.svg?raw';
+import entranceStyles from '../styles/character-entrance.css?url';
+import bonaStyles from '../styles/junior-bona.css?url';
 import { localHref, m, pageLang } from '../i18n';
 import { guidePhrases } from '../guides/read-aloud';
 import { pageVoice } from '../voice/page-voice';
@@ -33,8 +43,12 @@ const voiceData = { on: voice.on, phrases: guidePhrases(voice.phrases, [say, ask
     <Icon name="junior" size={40} />
     <span>{m.junior_back_home()}</span>
   </a>
-  <button class="jf-button" type="button" data-say-again data-testid="junior-say-again">
-    <Icon name="say it again" size={32} />
+  <link rel="stylesheet" href={entranceStyles} />
+  <link rel="stylesheet" href={bonaStyles} />
+  <button class="jf-button jf-say" type="button" data-say-again data-testid="junior-say-again">
+    <span class="jf-bona" data-bona data-testid="junior-bona">
+      <span class="char-ent seen" data-char-ent="jbona" aria-hidden="true" set:html={bona} />
+    </span>
     <span>{m.junior_say_again()}</span>
   </button>
   <button

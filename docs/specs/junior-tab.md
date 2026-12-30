@@ -1,6 +1,6 @@
 # Spec: The Junior tab — all Junior content in one place
 
-> **Version:** 0.12 · **Date:** 2026-12-30 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.13 · **Date:** 2026-12-30 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: Junior (`docs/specs/junior.md`), Junior stories, Cyber (Book 1 picture story), Machines and Robot parts next (Junior part cards), Voice (`docs/specs/voice.md`), How-to guides (`docs/specs/guides.md`, picture guides), M5 sign-in (QR card and picture PIN).
 > **Built:** JR-DOOR (2026-12-29): JT-13 to JT-15. The picture door (`components/JuniorDoor.astro`) is a gold tile with Mpho's face (`/junior/mpho.svg`, a placeholder until RaF Marketing's art, nuggets NG-20) and a play triangle drawn in CSS, on both home pages and the Lessons page; it uses the Junior tiles' tap logic (`junior/tap-tiles.ts`). The menu sheet lists *Junior (Grades R–2)* first as a gold chip with Mpho's face and *Nuggets* after the AI Lab. The child stays in Junior (`junior/stay.ts`): a Junior screen notes it on the phone (`rfa-junior-stay`, nothing sent), and any other page then goes back to the Junior home, except Junior's own pages under `/junior/` (the grown-ups' corner too), Junior lessons (`j-…`, with their hand-in pages) and the sign-in pages (`/account/`, `/class/`, `/me/`) that the try gate sends grown-ups to. *Leave the Junior tab* behind the frame's gate and a new *Leave Junior on this phone* in the grown-ups' corner forget it. Everything hides with the `junior` switch.
 
@@ -53,12 +53,13 @@ A child wandering into adult pages (the grown-up gate, JT-6); a Junior item stil
 - JT-a: the tab, the Junior home with six picture tiles, moving the picture-block editor, Junior items gathered from their marks (JT-1, JT-3, JT-4, JT-11, JT-12).
 - JT-b: Junior items removed from every other tab and page, with the build check (JT-2).
 - JT-c: spoken screens, Home button and grown-up gate, sign-in landing, grown-ups' corner (JT-5 to JT-8, JT-10).
-- JT-d: the guide character (JT-9), once the owner approves which character.
+- JT-d *(built)*: Bona as the guide character (JT-9; owner, 2026-12-30).
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.13 | 2026-12-30 | JT-d built: Bona is on *Say it again* in the frame of every Junior screen, comes in with the shared entrance once a session (CHAR-ENT, place `jbona`) and bobs while the screen's prompt is said (not under reduce motion); in the picture guide she stands by the pointing finger, on the side with more room. Her picture is our own art without words, hidden from screen readers; the button keeps its caption |
 | 0.12 | 2026-12-30 | JT-9 (owner): the guide is Bona, Mpho's bird friend, so Junior, Nuggets and the editor share one cast |
 | 0.11 | 2026-12-28 | JT-13 to JT-15 (owner): the picture door on Home and Lessons, Junior first in the menu as a gold chip with dark text, Nuggets in the menu, the child stays in Junior behind the grown-up gate |
 | 0.10 | 2026-12-19 | The Build tile has learn your way's pair (LW-5): *Grade R–2* by grade or *Ages 5–8* with no grade, the same choice as the Lessons page (Claude Code) |
