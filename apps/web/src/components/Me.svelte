@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import { forgetRegisteredIfNobody } from '../access/registered-clear';
   // The learner's own page (M5 steps 5a and 5b): who is signed in on this phone, recording an
   // answer sheet from its sheet code (answer-sheets Part B), and their records. Recording works
   // offline: records wait in this learner's outbox (ADR-0014) and are sent with their own session
@@ -455,6 +456,8 @@
       return;
     }
     await store.remove(me.learnerId);
+    // ADR-0032: the last learner gone, the server stops letting this phone past the tries.
+    void forgetRegisteredIfNobody();
     // Junior stories: this learner's recorded lines leave the phone with them (spec §5).
     await browserLines()
       .removeOwner(me.learnerId)

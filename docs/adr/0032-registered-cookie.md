@@ -1,6 +1,6 @@
 # ADR-0032: The server refuses library pages past the tries (a signed "registered" cookie)
 
-- **Status:** Proposed (owner's choice (a), 2026-12-30; three questions below before it is built)
+- **Status:** Accepted (owner's choice (a), 2026-12-30; built now on the free plan, owner 2026-12-31)
 - **Date:** 2026-12-30
 - **Decider:** Rashid Ishmail (owner); drafted by Claude Code (AP-a3)
 - **Builds on:** ADR-0002 (Cloudflare Pages), ADR-0013 (learner sessions kept on the phone),
@@ -57,7 +57,20 @@ after sign-in, which says only "registered", never who, and is cleared at sign-o
 - A shared phone is registered while anyone is signed in on it, which is already how the page gate
   behaves.
 
-## Questions for the owner (before building)
+## Answers (owner, 2026-12-31; built in AP-a3b)
+1. **Built now on the free plan**, with the day's Function calls in the back office and an alert at
+   80% of the 100,000 (AP-a3b3).
+2. and 3. were left to the defaults: an evaluation pass sets the cookie for the pass's length (it
+   already opens the page's gate), and the check covers every library the page's gate covers.
+
+**How it was built (AP-a3b1).** Rather than a separate sign-in step, `/db/` renews the cookie (at most
+once a day) on any call the database answered with a signed-in person's token, adult or learner, so
+the sign-in service needed no change; `auth/` calls (sign-in, sign-out) never set it. `open_evaluation_pass`
+sets it until the pass ends and takes it away when the database refuses the pass. The phone asks
+`POST /db/registered/clear` when an adult signs out or a learner leaves and nobody else is signed in
+here (and no pass is kept), or when a pass is ended on the phone.
+
+## Questions for the owner (asked 2026-12-30)
 1. **The request budget:** build it now on the free plan, with a back-office figure of Function
    calls a day and an alert at 80% (RS-g), or only once the platform is on Workers Paid?
 2. **Evaluation passes (AP-10):** a pass opens everything read-only and is kept on the phone. Should

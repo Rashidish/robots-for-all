@@ -36,13 +36,16 @@ export function showMarker(box: HTMLElement | null): void {
   box.hidden = false;
   box.querySelector('[data-evaluation-end]')?.addEventListener('click', () => {
     localStorage.removeItem(PASS_KEY);
-    location.reload();
+    // ADR-0032: a signed-in person's next call puts the registered cookie back.
+    void fetch('/db/registered/clear', { method: 'POST' })
+      .catch(() => undefined)
+      .finally(() => location.reload());
   });
   if (navigator.onLine && Date.now() - pass.checkedAt >= DAY_MS)
     void fetch('/db/rest/v1/rpc/open_evaluation_pass', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      credentials: 'omit',
+      credentials: 'same-origin',
       body: JSON.stringify({ p_token: pass.token })
     })
       .then((res) => (res.ok ? (res.json() as Promise<unknown[]>) : null))

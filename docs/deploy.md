@@ -239,6 +239,14 @@ Accounts stay off until the site switch **accounts** is on (back office → Site
      from *Robots For All <noreply@robotsforall.org.za>*, not in spam (people check B654 in
      `docs/test-plan.md`).
 
+7. **The registered cookie** (access tiers AP-a3b, ADR-0032): in the same **Variables and secrets**, add
+   for Production and Preview the **secret** `REGISTERED_COOKIE_KEY`, at least 32 random characters
+   (`openssl rand -base64 48`), a different one for each. `/db/` then gives a signed-in phone the cookie
+   `rfa_reg`, which says only "registered" (no name, no account) and lets the library pages past the
+   tries through once the server's check is on (AP-a3b2). Without it no cookie is made. Changing the key
+   signs everyone's phone out of the cookie, never out of their account: the next signed-in call gives it
+   back.
+
 `/db/` answers 503 until step 1 is done, so nothing breaks before then.
 
 ### 7. The certificate service and the name key (M5, ADR-0015)
