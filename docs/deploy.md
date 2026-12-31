@@ -245,7 +245,9 @@ Accounts stay off until the site switch **accounts** is on (back office → Site
    `rfa_reg`, which says only "registered" (no name, no account) and lets the library pages past the
    tries through once the server's check is on (AP-a3b2). Without it no cookie is made. Changing the key
    signs everyone's phone out of the cookie, never out of their account: the next signed-in call gives it
-   back.
+   back. With the key set and the site switch **access_tiers** on, the server refuses library pages past
+   the tries to phones without the cookie (AP-a3b2): set the key first, then the switch. Each request to
+   a library with a locked page is then a Function call (free plan: 100,000 a day).
 
 `/db/` answers 503 until step 1 is done, so nothing breaks before then.
 

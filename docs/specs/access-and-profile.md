@@ -1,6 +1,6 @@
 # Spec: Access tiers and the learner profile for life
 
-> **Version:** 0.22 · **Date:** 2026-12-31 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.23 · **Date:** 2026-12-31 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: M5 (`docs/specs/M5-teach.md`: enrolment, consent, learner sign-in, one profile for life), family groups (`docs/specs/M5-family-and-personal.md`), foundations, the Junior tab (`docs/specs/junior-tab.md`), modules, impact reporting. Applies to everyone, every age.
 
 ## 1. Purpose
@@ -81,6 +81,7 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.23 | 2026-12-31 | **AP-a3b2** *(built)*: the server's check (AP-5). At build, every page whose Register free gate is on (`access_tiers`) is listed in `/access/locked.json` (with a lesson's `/lessons/<id>.json`), and `_routes.json` sends only `/db/*` and those libraries' paths to a Pages Function, so the rest of the site makes no Function call. A listed page without a valid `rfa_reg` cookie is answered with the page *Register free to keep going* (`/keep-going/`, in the page's language), status 403 and never kept by a cache; if someone is registered on the phone after all, that page makes one signed-in call to get the cookie back and opens the page again. Nothing is refused until `REGISTERED_COOKIE_KEY` is set. |
 | 0.22 | 2026-12-31 | **AP-a3b1** *(built; ADR-0032 accepted, owner 2026-12-31: on the free plan)*: the "registered" cookie `rfa_reg` (an expiry and a signature, nothing about the person, HttpOnly, 14 days): `/db/` renews it at most once a day on any call the database answered with a signed-in adult's or learner's token, an evaluation pass sets it until the pass ends, and the phone asks `/db/` to clear it when an adult signs out or a learner leaves and nobody else is signed in here. The library check (AP-a3b2) and the request budget (AP-a3b3) follow. |
 | 0.21 | 2026-12-31 | AP-a3 split: **AP-a3a** *(built)*: the limit a back-office setting (AP-5): `tries` in `content/site/settings.json` (1 to 20, 5 when left out), one figure for the platform, set in *Site settings* and built into the pages and the phone's gates; the per-kind-of-organisation limit is left out, as nobody signed out has an organisation (question in *Notes from the build*, 2026-12-22). **AP-a3b**: the server's check (ADR-0032), waiting for the owner's three answers |
 | 0.20 | 2026-12-30 | **AP-a2c3** *(built; owner, 2026-12-30: keep on the phone)*: signed out, the editor, simulator and lab keep work on this phone only (My programs, My circuits, the simulator's run reports, Try it and story stars), and nothing goes to the server; progress, badges and hand-ins already need a learner's own session. My programs and My circuits say so in one line with *Register free to keep it* (`PhoneOnlyNote`, read from the phone only, like the gate) |

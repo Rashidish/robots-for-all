@@ -70,6 +70,14 @@ sets it until the pass ends and takes it away when the database refuses the pass
 `POST /db/registered/clear` when an adult signs out or a learner leaves and nobody else is signed in
 here (and no pass is kept), or when a pass is ended on the phone.
 
+**The check (AP-a3b2).** The build lists the pages past the tries whose gate is on in
+`/access/locked.json` and writes `_routes.json`, so only `/db/*` and the libraries with a locked page
+(per language) reach a Function; on the free plan each request to those libraries counts, the rest of
+the site never does. `functions/[[path]].ts` answers a listed page without a valid cookie with the
+built `/keep-going/` page, status 403 (a lesson's `.json` with a 403 too). If someone is registered on
+the phone after all, that page makes one signed-in call through `/db/` and reloads. Without
+`REGISTERED_COOKIE_KEY` nothing is refused.
+
 ## Questions for the owner (asked 2026-12-30)
 1. **The request budget:** build it now on the free plan, with a back-office figure of Function
    calls a day and an alert at 80% (RS-g), or only once the platform is on Workers Paid?
