@@ -84,9 +84,11 @@ const n = (r: PlaceCell) =>
     "Other".
   </p>
   <p>
-    <strong>At their school or club</strong> counts each active user once at the suburb of every
-    school or club they belong to, from the site's city and suburb on Organisations (never from the
-    connection). Home learners and adults without a site are not in it.
+    <strong>At their school, centre or club</strong> counts each active user once at the suburb of
+    every school or club they belong to, from the site's city and suburb on Organisations, and of
+    every foundation centre whose classes they are in, from the centre's city and suburb in the
+    Foundation console (never from the connection). Home learners and adults without a site are not
+    in it.
   </p>
   {!counting && (
     <p class="notice" role="status">
@@ -212,7 +214,9 @@ const n = (r: PlaceCell) =>
   <section aria-labelledby="places-title">
     <h2 id="places-title">
       Active users, {q.month}
-      {q.measure === 'active_users_site_suburb' ? ', at their school or club' : ' (approximate)'}
+      {q.measure === 'active_users_site_suburb'
+        ? ', at their school, centre or club'
+        : ' (approximate)'}
     </h2>
     {rows.length === 0 ? (
       <p>No active users counted by place in this month.</p>

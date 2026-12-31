@@ -60,6 +60,9 @@ export const RPC = new Set([
   'my_foundations',
   'foundation_audit',
   'save_foundation_centre',
+  // Impact reporting IR-7b2b2b1 (migration 0578): a centre's city and suburb, and its suburbs' counts.
+  'set_foundation_centre_place',
+  'foundation_place_cells',
   'remove_foundation_centre',
   'create_centre_class',
   'move_centre_class',

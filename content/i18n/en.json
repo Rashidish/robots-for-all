@@ -11076,5 +11076,16 @@
   "hello_point_offline": "Works offline, uses very little data",
   "hello_point_caps": "Built for CAPS Coding and Robotics",
   "hello_footer": "© 2026 Rashid Ishmail · robotsforall.org.za",
-  "hello_left": "{first} is no longer with Robots For All. Contact info@robotsforall.org.za"
+  "hello_left": "{first} is no longer with Robots For All. Contact info@robotsforall.org.za",
+  "foundation_centre_place": "Where the centre is",
+  "foundation_centre_place_why": "The city and suburb only, never the street or a number. Used to count your members by suburb in impact reports (groups of 10 or more).",
+  "foundation_centre_city": "City or town",
+  "foundation_centre_suburb": "Suburb",
+  "foundation_centre_place_save": "Save the place",
+  "foundation_places": "Where your members are",
+  "foundation_places_about": "Learners in your centres' classes and the staff of those classes, counted once a month at the suburb of their centre. Set each centre's suburb under Centres.",
+  "foundation_places_month": "Month",
+  "foundation_places_none": "Nothing counted for this month yet, or no centre has a suburb.",
+  "foundation_places_other": "Other suburbs (smaller groups together)",
+  "foundation_places_privacy": "Suburbs with fewer than 10 people are put together as other suburbs, so no learner can be picked out."
 }

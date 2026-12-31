@@ -17,7 +17,7 @@ export const PLACE_LABELS: Record<PlaceSplit, string> = {
 /** IR-7b2a: by the connection's area, or at the suburbs of the users' schools and clubs. */
 export const PLACE_MEASURES = {
   active_users_place: 'By where they connect from',
-  active_users_site_suburb: 'At their school or club'
+  active_users_site_suburb: 'At their school, centre or club'
 } as const;
 export type PlaceMeasure = keyof typeof PLACE_MEASURES;
 
