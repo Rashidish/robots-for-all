@@ -5,6 +5,7 @@
   // (or saved as PDF) from the browser.
   import { AccountError, type AccountClient } from '../account/client';
   import { saveFile } from '../account/download';
+  import FoundationPlaces from './FoundationPlaces.svelte';
   import ModuleNotice from './ModuleNotice.svelte';
 
   interface Props {
@@ -185,6 +186,7 @@
       </div>
     </div>
   {/if}
+  <FoundationPlaces {client} {labels} {org} />
 </section>
 
 <style>

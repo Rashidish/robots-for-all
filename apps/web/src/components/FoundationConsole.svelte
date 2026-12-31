@@ -46,6 +46,8 @@
     name: string;
     province: string | null;
     area: string | null;
+    city: string | null;
+    suburb: string | null;
   }
   interface ClassRow {
     id: string;
@@ -94,6 +96,8 @@
   let centreName = $state('');
   let centreProvince = $state('');
   let centreArea = $state('');
+  let centreCity = $state<Record<string, string>>({});
+  let centreSuburb = $state<Record<string, string>>({});
   let className = $state<Record<string, string>>({});
   let classBand = $state<Record<string, string>>({});
   let inviteRole = $state('facilitator');
@@ -142,7 +146,7 @@
     if (s === 'unverified') return;
     centres = await client.select<Centre>(
       'foundation_centres',
-      'id,name,province,area',
+      'id,name,province,area,city,suburb',
       `organisation_id=eq.${f.id}&order=name`
     );
     classes = await client.select<ClassRow>(
@@ -214,6 +218,18 @@
         p_area: centreArea || null
       });
       centreName = '';
+      await loadList();
+    }, t('foundation_saved'));
+
+  /** IR-7b2b2b1: the centre's city and suburb (never a street), for counts by suburb. */
+  const saveCentrePlace = (c: Centre) =>
+    run(async () => {
+      await client.rpc('set_foundation_centre_place', {
+        p_org: chosen,
+        p_centre: c.id,
+        p_city: (centreCity[c.id] ?? c.city ?? '').trim() || null,
+        p_suburb: (centreSuburb[c.id] ?? c.suburb ?? '').trim() || null
+      });
       await loadList();
     }, t('foundation_saved'));
 
@@ -400,6 +416,38 @@
               </button>
             </form>
             {#if stage === 'admin'}
+              <details class="centre-place">
+                <summary>
+                  {t('foundation_centre_place')}{c.suburb ? `: ${c.suburb}, ${c.city}` : ''}
+                </summary>
+                <p class="hint">{t('foundation_centre_place_why')}</p>
+                <form
+                  onsubmit={(e) => {
+                    e.preventDefault();
+                    void saveCentrePlace(c);
+                  }}
+                >
+                  <label for={`fo-city-${c.id}`}>{t('foundation_centre_city')}</label>
+                  <input
+                    id={`fo-city-${c.id}`}
+                    maxlength="60"
+                    pattern="[^0-9]*"
+                    value={centreCity[c.id] ?? c.city ?? ''}
+                    oninput={(e) => (centreCity[c.id] = e.currentTarget.value)}
+                  />
+                  <label for={`fo-suburb-${c.id}`}>{t('foundation_centre_suburb')}</label>
+                  <input
+                    id={`fo-suburb-${c.id}`}
+                    maxlength="60"
+                    pattern="[^0-9]*"
+                    value={centreSuburb[c.id] ?? c.suburb ?? ''}
+                    oninput={(e) => (centreSuburb[c.id] = e.currentTarget.value)}
+                  />
+                  <button type="submit" class="button" disabled={busy}>
+                    {t('foundation_centre_place_save')}
+                  </button>
+                </form>
+              </details>
               <button
                 type="button"
                 class="plain danger"

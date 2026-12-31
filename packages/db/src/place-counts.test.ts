@@ -103,6 +103,8 @@ describe('active users by place (IR-7a)', () => {
           'id',
           'measure',
           'month',
+          // A foundation's id on its own centres' counts (IR-7b2b2b1), never a person's.
+          'organisation_id',
           'region',
           'suburb',
           'user_type',
