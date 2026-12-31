@@ -311,6 +311,13 @@ section {
 .za-map .shade-4 {
   fill: var(--brand);
 }
+/* IR-7b2b2: a suburb's point, at its centre. */
+.za-map .pt {
+  fill: var(--ink);
+  fill-opacity: 0.7;
+  stroke: var(--paper);
+  stroke-width: 1;
+}
 
 /* What a collector found (funders register FR-b1): lines kept as they were found. */
 blockquote {
