@@ -708,6 +708,70 @@ test('a foundation admin runs its impact report and saves it as CSV', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
+test('a foundation admin sees where its members are, then on the map (IR-7b2b2b2)', async ({
+  page
+}) => {
+  const fetched: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/_astro/zaplaces.')) fetched.push(r.url());
+  });
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token('aal2'));
+  await page.route('**/lesson-store/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    switch (url.pathname) {
+      case '/db/rest/v1/rpc/my_foundations':
+        return reply([signedIn('admin')]);
+      case '/db/rest/v1/rpc/foundation_place_cells':
+        return reply([
+          {
+            cell: { region: 'Western Cape', city: 'Cape Town', suburb: 'Khayelitsha' },
+            value: 14,
+            suppressed: false
+          },
+          { cell: { region: null, city: null, suburb: 'other' }, value: null, suppressed: true }
+        ]);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+
+  await page.goto('/foundation/');
+  const places = page.getByRole('region', { name: 'Where your members are' });
+  await places.getByRole('button', { name: 'Show where they are' }).click();
+  await expect(
+    places.getByRole('row', { name: /Khayelitsha Cape Town Western Cape 14/ })
+  ).toBeVisible();
+  await expect(places.getByRole('row', { name: /Other suburbs .* Fewer than 10/ })).toBeVisible();
+  // The places table is fetched only when the map opens.
+  expect(fetched).toEqual([]);
+  await places.getByRole('button', { name: 'Show on the map' }).click();
+  const map = places.getByRole('img', { name: /dot for each suburb/ });
+  await expect(map).toBeVisible();
+  await expect(map.locator('path')).toHaveCount(9);
+  await expect(map.locator('circle')).toHaveCount(1);
+  await expect(
+    places.getByRole('listitem').filter({ hasText: 'Khayelitsha, Cape Town, Western Cape: 14' })
+  ).toBeVisible();
+  await expect(places.getByText(/GeoNames/)).toBeVisible();
+  expect(fetched.length).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
 test('a foundation admin runs a performance report for one centre', async ({ page }) => {
   let asked = '';
   await page.addInitScript((access) => {
