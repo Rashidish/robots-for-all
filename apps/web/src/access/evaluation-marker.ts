@@ -42,7 +42,6 @@ export function showMarker(box: HTMLElement | null): void {
     void fetch('/db/rest/v1/rpc/open_evaluation_pass', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      credentials: 'omit',
       body: JSON.stringify({ p_token: pass.token })
     })
       .then((res) => (res.ok ? (res.json() as Promise<unknown[]>) : null))

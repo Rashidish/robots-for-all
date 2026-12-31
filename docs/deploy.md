@@ -239,6 +239,16 @@ Accounts stay off until the site switch **accounts** is on (back office → Site
      from *Robots For All <noreply@robotsforall.org.za>*, not in spam (people check B654 in
      `docs/test-plan.md`).
 
+7. **The registered cookie** (access tiers AP-a3b, ADR-0032): in the same **Variables and secrets**, add
+   for Production and Preview the **secret** `REGISTERED_COOKIE_KEY`, at least 32 random characters
+   (`openssl rand -base64 48`), a different one for each. `/db/` then gives a signed-in phone the cookie
+   `rfa_reg`, which says only "registered" (no name, no account) and lets the library pages past the
+   tries through once the server's check is on (AP-a3b2). Without it no cookie is made. Changing the key
+   signs everyone's phone out of the cookie, never out of their account: the next signed-in call gives it
+   back. With the key set and the site switch **access_tiers** on, the server refuses library pages past
+   the tries to phones without the cookie (AP-a3b2): set the key first, then the switch. Each request to
+   a library with a locked page is then a Function call (free plan: 100,000 a day).
+
 `/db/` answers 503 until step 1 is done, so nothing breaks before then.
 
 ### 7. The certificate service and the name key (M5, ADR-0015)
@@ -495,7 +505,8 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
      Until the secret is set the address answers *not found*.
 7. **Telemetry from Cloudflare (resilience and security RS-g2b, RS-5):** every five minutes the
    Worker reads the site's and Workers' figures (requests, bandwidth, firewall events, Worker errors and
-   CPU time) for the back office's **Capacity**. Until these are set the job is skipped and Capacity
+   CPU time, and the day's Workers and Pages Function calls against the free plan's 100,000, with a
+   warning at 80%: migration 0576, ADR-0032) for the back office's **Capacity**. Until these are set the job is skipped and Capacity
    shows *telemetry* as never run.
    - In Cloudflare, **My Profile → API Tokens → Create Token → Custom token** with only **Account →
      Account Analytics → Read** and **Zone → Analytics → Read** for `robotsforall.org.za`. Nothing else.

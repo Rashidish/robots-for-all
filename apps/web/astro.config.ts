@@ -3,6 +3,7 @@ import svelte from '@astrojs/svelte';
 import { serviceWorker } from './src/sw/integration';
 import { capsReference } from './src/caps/integration';
 import { staffHello } from './src/hello/integration';
+import { lockedPages } from './src/access/locked-build';
 import languageList from '../../content/i18n/languages.json';
 import withdrawnList from '../../content/site/withdrawn.json';
 import siteSettings from '../../content/site/settings.json';
@@ -43,7 +44,9 @@ export default defineConfig({
     svelte(),
     serviceWorker(),
     capsReference(process.env['CAPS_GO_LIVE'] === 'true'),
-    staffHello()
+    staffHello(),
+    // The server's check on pages past the tries (ADR-0032): its list and _routes.json.
+    lockedPages(languages.filter((c) => c !== 'en'))
   ],
   // No prefetching of other pages: it spends learners' data on pages they may never open.
   prefetch: false,

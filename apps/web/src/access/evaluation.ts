@@ -2,7 +2,8 @@
 // evaluator opens the private link the back office gave them (/evaluate/#<secret>); the database
 // says whether the pass is good and counts the opening. While it is, this phone keeps the pass:
 // every page shows the Evaluation marker and the Register free gate stays open, read-only. No
-// account, no cookie; the pass is asked about again once a day when online, so a revoked pass
+// account; the pass gives the phone only the "registered" cookie (ADR-0032) until it ends; it is
+// asked about again once a day when online, so a revoked pass
 // stops on this phone within a day, and an ended one at once.
 
 import { PASS_KEY } from './evaluation-open';
@@ -65,7 +66,8 @@ export async function openPass(
     res = await post('/db/rest/v1/rpc/open_evaluation_pass', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      credentials: 'omit',
+      // Same-origin: an open pass gives this phone the registered cookie (ADR-0032).
+      credentials: 'same-origin',
       body: JSON.stringify({ p_token: token })
     });
   } catch {

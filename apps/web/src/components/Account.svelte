@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { forgetRegisteredIfNobody } from '../access/registered-clear';
   // Your account (M5 step 3b): sign in with a one-time code by email, set the name others see,
   // sign out. Learners don't need an account for lessons, templates or the code editor.
   import { onMount } from 'svelte';
@@ -261,6 +262,8 @@
   const signOut = () =>
     run(async () => {
       await client?.signOut();
+      // ADR-0032: the last session gone, the server stops letting this phone past the tries.
+      void forgetRegisteredIfNobody();
       step = 'email';
       displayName = '';
     });

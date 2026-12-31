@@ -1,0 +1,73 @@
+---
+// Register free to keep going (access and profile AP-5, ADR-0032; AP-a3b2): the page the server
+// answers, with status 403, in place of a library page past the tries when the phone has no valid
+// "registered" cookie. If someone is registered here after all, its script gets the cookie back
+// once and opens the page they asked for again.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localHref, m } from '../i18n';
+import { TRY_LIMIT } from '../access/tiers';
+---
+
+<BaseLayout title={m.try_gate_title()}>
+  <h1>{m.try_gate_title()}</h1>
+  <p>{m.try_gate_text({ count: TRY_LIMIT })}</p>
+  <div class="ways" data-testid="keep-going">
+    <div class="way">
+      <h2>{m.try_gate_learner_title()}</h2>
+      <p>{m.try_gate_learner_text()}</p>
+      <a class="button secondary" href={localHref('/me/')}>
+        {m.try_gate_signin()}
+      </a>
+    </div>
+    <div class="way">
+      <h2>{m.try_gate_adult_title()}</h2>
+      <p>{m.try_gate_adult_text()}</p>
+      <a class="button" href={localHref('/account/')}>
+        {m.try_gate_register()}
+      </a>
+    </div>
+  </div>
+  <p>
+    <a href={localHref('/lessons/')}>{m.lessons_title()}</a>
+  </p>
+</BaseLayout>
+
+<script>
+  import { renewAndReload, tokenHere } from '../access/keep-going-start';
+
+  // Only where the server sent this page in place of another (not at /keep-going/ itself).
+  if (!/\/keep-going\/$/.test(location.pathname)) {
+    void renewAndReload({
+      token: tokenHere,
+      post: fetch.bind(window),
+      tab: (() => {
+        try {
+          return sessionStorage;
+        } catch {
+          return null;
+        }
+      })(),
+      path: location.pathname,
+      reload: () => location.reload()
+    });
+  }
+</script>
+
+<style>
+  .ways {
+    display: grid;
+    gap: var(--space-3);
+    margin-block: var(--space-4);
+  }
+  .way {
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 4px solid var(--color-accent);
+    background: var(--color-surface);
+  }
+  .way h2 {
+    margin-block: 0 var(--space-1);
+  }
+  .way p {
+    margin-block: 0 var(--space-2);
+  }
+</style>

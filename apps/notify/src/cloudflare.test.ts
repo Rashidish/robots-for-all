@@ -75,12 +75,45 @@ describe('telemetry from Cloudflare (RS-g2b)', () => {
       account: 'acc',
       day: '2026-12-15',
       dayAgo: '2026-12-15T10:00:00.000Z',
-      hourAgo: '2026-12-16T09:00:00.000Z'
+      hourAgo: '2026-12-16T09:00:00.000Z',
+      midnight: '2026-12-16T00:00:00.000Z'
     });
     await expect(
       fetchCloudflare(env, fakeFetch({ data: null, errors: [{ message: 'no' }] }).fetchFn)
     ).rejects.toThrow(/refused/);
     await expect(fetchCloudflare(env, fakeFetch({}, 403).fetchFn)).rejects.toThrow(/403/);
+  });
+
+  it("reads the day's Function calls since midnight UTC (ADR-0032, AP-a3b3)", () => {
+    const today = {
+      data: {
+        viewer: {
+          zones: [],
+          accounts: [{ today: [{ sum: { requests: 61_000 } }, { sum: { requests: 400 } }] }]
+        }
+      }
+    };
+    expect(cloudflareReadings(today)).toEqual([
+      { metric: 'cloudflare.function_calls', value: 61_400 }
+    ]);
+  });
+
+  it('records the Function calls on their own, so a refusal of them loses nothing else', async () => {
+    const calls: string[] = [];
+    const answer = structuredClone(ANSWER) as {
+      data: { viewer: { accounts: Record<string, unknown>[] } };
+    };
+    const account = answer.data.viewer.accounts[0];
+    if (account) account['today'] = [{ sum: { requests: 9 } }];
+    const fetchFn = (async (url: string, init?: RequestInit) => {
+      const body = String(init?.body ?? '');
+      calls.push(body.includes('function_calls') ? 'calls' : (url.split('/').pop() ?? url));
+      if (url === CLOUDFLARE_GRAPHQL) return new Response(JSON.stringify(answer));
+      if (body.includes('function_calls')) return new Response('no such figure', { status: 400 });
+      return new Response(url.endsWith('/record_readings') ? '5' : '', { status: 200 });
+    }) as typeof fetch;
+    expect(await recordCloudflareFigures(env, { fetch: fetchFn })).toBe(5);
+    expect(calls).toEqual(['graphql', 'record_readings', 'calls', 'telemetry_heartbeat']);
   });
 
   it('records the readings and the telemetry heartbeat; nothing until the token is set', async () => {

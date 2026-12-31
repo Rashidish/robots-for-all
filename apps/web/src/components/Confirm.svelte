@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { forgetRegisteredIfNobody } from '../access/registered-clear';
   // A parent confirms a school's or club's enrolment (M5 step 4b, FR-5a). The link in their
   // email, /enrol/confirm/#<secret>, works only for the email address the school gave. They read
   // what is kept, give consent and choose the nickname; the name the school typed is kept for
@@ -100,6 +101,7 @@
   const useOtherEmail = () =>
     run(async () => {
       await client?.signOut();
+      void forgetRegisteredIfNobody();
       step = 'email';
     });
 

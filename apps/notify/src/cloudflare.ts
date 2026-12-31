@@ -18,7 +18,10 @@ export interface Reading {
 
 export const CLOUDFLARE_GRAPHQL = 'https://api.cloudflare.com/client/v4/graphql';
 
-const QUERY = `query RfaTelemetry($zone: string!, $account: string!, $day: Date!, $dayAgo: Time!, $hourAgo: Time!) {
+/** The day's Function calls (migration 0576): recorded on its own, see recordCloudflareFigures. */
+export const FUNCTION_CALLS = 'cloudflare.function_calls';
+
+const QUERY = `query RfaTelemetry($zone: string!, $account: string!, $day: Date!, $dayAgo: Time!, $hourAgo: Time!, $midnight: Time!) {
   viewer {
     zones(filter: { zoneTag: $zone }) {
       httpRequests1dGroups(limit: 1, filter: { date_geq: $day }) {
@@ -34,6 +37,9 @@ const QUERY = `query RfaTelemetry($zone: string!, $account: string!, $day: Date!
       }
       hour: workersInvocationsAdaptive(limit: 10000, filter: { datetime_geq: $hourAgo }) {
         quantiles { cpuTimeP99 }
+      }
+      today: workersInvocationsAdaptive(limit: 10000, filter: { datetime_geq: $midnight }) {
+        sum { requests }
       }
     }
   }
@@ -82,6 +88,12 @@ export function cloudflareReadings(body: unknown): Reading[] {
       sumOf(account?.['day'] as Rows, (r) => field(r, 'sum')?.['errors'])
     ],
     [
+      // Workers' and Pages Functions' calls since midnight UTC, when the free plan's 100,000 a
+      // day start again (ADR-0032, AP-a3b3: the library check is a Pages Function).
+      FUNCTION_CALLS,
+      sumOf(account?.['today'] as Rows, (r) => field(r, 'sum')?.['requests'])
+    ],
+    [
       'cloudflare.worker_cpu_ms',
       // Cloudflare gives microseconds; Capacity's figure is in milliseconds.
       ((v) => (v === null ? null : Math.round(v / 100) / 10))(
@@ -115,7 +127,8 @@ export async function fetchCloudflare(
         account: env.CLOUDFLARE_ACCOUNT_ID,
         day: dayAgo.slice(0, 10),
         dayAgo,
-        hourAgo
+        hourAgo,
+        midnight: `${now.toISOString().slice(0, 10)}T00:00:00.000Z`
       }
     })
   });

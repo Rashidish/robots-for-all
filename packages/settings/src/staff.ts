@@ -74,6 +74,7 @@ export const RESERVED_SLUGS: readonly string[] = [
   'index',
   'inventory',
   'junior',
+  'keep-going',
   'kit',
   'lessons',
   'live',

@@ -1,6 +1,6 @@
 # ADR-0032: The server refuses library pages past the tries (a signed "registered" cookie)
 
-- **Status:** Proposed (owner's choice (a), 2026-12-30; three questions below before it is built)
+- **Status:** Accepted (owner's choice (a), 2026-12-30; built now on the free plan, owner 2026-12-31)
 - **Date:** 2026-12-30
 - **Decider:** Rashid Ishmail (owner); drafted by Claude Code (AP-a3)
 - **Builds on:** ADR-0002 (Cloudflare Pages), ADR-0013 (learner sessions kept on the phone),
@@ -57,7 +57,35 @@ after sign-in, which says only "registered", never who, and is cleared at sign-o
 - A shared phone is registered while anyone is signed in on it, which is already how the page gate
   behaves.
 
-## Questions for the owner (before building)
+## Answers (owner, 2026-12-31; built in AP-a3b)
+1. **Built now on the free plan**, with the day's Function calls in the back office and an alert at
+   80% of the 100,000 (AP-a3b3).
+2. and 3. were left to the defaults: an evaluation pass sets the cookie for the pass's length (it
+   already opens the page's gate), and the check covers every library the page's gate covers.
+
+**How it was built (AP-a3b1).** Rather than a separate sign-in step, `/db/` renews the cookie (at most
+once a day) on any call the database answered with a signed-in person's token, adult or learner, so
+the sign-in service needed no change; `auth/` calls (sign-in, sign-out) never set it. `open_evaluation_pass`
+sets it until the pass ends and takes it away when the database refuses the pass. The phone asks
+`POST /db/registered/clear` when an adult signs out or a learner leaves and nobody else is signed in
+here (and no pass is kept). A pass ended early on the phone leaves its cookie to run out when the pass
+would have ended: the page’s own gate closes at once, and the evaluation strip, on every page, stays
+within its size budget.
+
+**The check (AP-a3b2).** The build lists the pages past the tries whose gate is on in
+`/access/locked.json` and writes `_routes.json`, so only `/db/*` and the libraries with a locked page
+(per language) reach a Function; on the free plan each request to those libraries counts, the rest of
+the site never does. `functions/[[path]].ts` answers a listed page without a valid cookie with the
+built `/keep-going/` page, status 403 (a lesson's `.json` with a 403 too). If someone is registered on
+the phone after all, that page makes one signed-in call through `/db/` and reloads. Without
+`REGISTERED_COOKIE_KEY` nothing is refused.
+
+**The budget (AP-a3b3).** Capacity shows `cloudflare.function_calls`: the account's Workers and Pages
+Function calls since midnight UTC, read every five minutes by the telemetry job, against the free
+plan's 100,000 a day (migration 0576). Owners get the warning at 80% and the critical alert at 100%;
+moving to Workers Paid is then the owner's choice, and its quota is changed on Capacity.
+
+## Questions for the owner (asked 2026-12-30)
 1. **The request budget:** build it now on the free plan, with a back-office figure of Function
    calls a day and an alert at 80% (RS-g), or only once the platform is on Workers Paid?
 2. **Evaluation passes (AP-10):** a pass opens everything read-only and is kept on the phone. Should

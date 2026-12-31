@@ -68,7 +68,7 @@ describe('evaluation passes on the phone (AP-b6a)', () => {
     expect(keptPass(s, NOW)).toBeNull();
   });
 
-  it('opens a pass through /db/ with no cookie', async () => {
+  it('opens a pass through /db/, which gives the phone the registered cookie (ADR-0032)', async () => {
     let seen: RequestInit | undefined;
     let url = '';
     const post: typeof fetch = async (u, init) => {
@@ -82,7 +82,7 @@ describe('evaluation passes on the phone (AP-b6a)', () => {
     };
     const out = await openPass(TOKEN, post, NOW);
     expect(url).toBe('/db/rest/v1/rpc/open_evaluation_pass');
-    expect(seen?.credentials).toBe('omit');
+    expect(seen?.credentials).toBe('same-origin');
     expect(JSON.parse(String(seen?.body))).toEqual({ p_token: TOKEN });
     expect(out).toEqual({ kind: 'open', pass: pass() });
     expect(await openPass(TOKEN, answer([]), NOW)).toEqual({ kind: 'refused' });
