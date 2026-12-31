@@ -1,6 +1,6 @@
 # Spec: Workbench (Build it, Wire it, Code it, Drive it)
 
-> **Version:** 0.1 · **Date:** 2026-12-30 · **Owner:** Rashid Ishmail · **From:** the planning chat (RFA Brainstorming); Claude Code builds.
+> **Version:** 0.2 · **Date:** 2026-12-31 · **Owner:** Rashid Ishmail · **From:** the planning chat (RFA Brainstorming); Claude Code builds.
 > **Status:** approved to build as a **plus, switched off** (owner, 2026-12-30 20:09): behind its own switch, **not in the menu**; the owner opens it by its link. When the owner is happy it gets a menu entry (WB-MENU, a later owner decision).
 > **Mock-ups:** shown to the owner in the planning chat on 2026-12-30 (the build bench, tap-to-place parts, Wire it with a distance sensor, Code it, Drive it, the crank rhino's Try it, the AI car). They are sketches: build with the revamp kit (`docs/design/revamp/`) and the copy-the-kit rule, never their hand-drawn shapes.
 > **Inspired by:** two outside 3D robot simulators the owner shared (RoverKit, a YouTube Arduino simulator). We take the journey, not the 3D.
@@ -127,11 +127,12 @@ No new accounts, payments or messaging. Photos reuse the submission kit (faces b
 
 ## 9. Open questions
 
-1. Which servo and sensor parts go in the catalogue for *look left / look right* (3 V distance sensor; a micro servo within the battery budget).
+1. ~~Which servo and sensor parts go in the catalogue for *look left / look right*~~ Answered 2026-12-31 (`docs/parts-servos-sensors.md`): the RCWL-1601 3 V ultrasonic (`ultrasonic-3v`) on an SG90 micro servo (`micro-servo`) with a pan bracket, plus a `bump-switch`; added by CAT-a. The 5 V HC-SR04 is never used with the micro:bit.
 2. Whether the Sakha kit's builds carry a *Works with Sakha* badge in Workbench (brand rule allows it).
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-31 | §9.1 answered: look left and right parts (CAT-a) |
 | 0.1 | 2026-12-30 | First version from the owner's brainstorm with mock-ups: Build it, Wire it, Code it, Drive it (Phase 1: Build it, Try it); a plus behind the `workbench` switch, off and out of the menu; first builds; AI car later |
