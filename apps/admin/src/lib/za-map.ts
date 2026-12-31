@@ -3,7 +3,7 @@
 // split by region only, so the minimum group and the merging into "other" already apply: a
 // province merged into "other" or under the minimum shows as "fewer than <min>", never a number.
 import type { PlaceCell } from './places';
-import { ZA_PROVINCES } from './za-provinces';
+import { ZA_PROVINCES } from '../../../../packages/places/src/provinces';
 
 export interface ProvinceFill {
   code: string;

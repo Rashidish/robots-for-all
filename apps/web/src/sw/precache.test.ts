@@ -120,3 +120,12 @@ describe('esptool-js (EL-j2d)', () => {
     ]);
   });
 });
+
+describe('the places table (IR-7b2b2b2)', () => {
+  it('is never part of the install download', () => {
+    expect(precacheList(['_astro/zaplaces.Xy12.js', '_astro/app.x.js'])).toEqual([
+      ...SHELL_PAGES,
+      '/_astro/app.x.js'
+    ]);
+  });
+});

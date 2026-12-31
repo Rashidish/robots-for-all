@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { provinceFills, provinceLabel } from './za-map';
-import { ZA_PROVINCES } from './za-provinces';
+import { ZA_PROVINCES } from '../../../../packages/places/src/provinces';
 
 describe('the province map (IR-7b2b1)', () => {
   it('has the nine provinces, each with a path and no words in it', () => {

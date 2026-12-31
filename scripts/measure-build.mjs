@@ -14,7 +14,8 @@ const seen = new Map();
 // client only when someone joins voice or a live session (Build together §5, ADR-0022), never with
 // the page: each has its own budget (scripts/measure-facecheck.mjs, scripts/measure-ontap.mjs).
 // esptool-js loads only when someone sets up an ESP32 from this phone (EL-j2d).
-const ON_TAP = /[\\/]_astro[\\/](facecheck|livekit-client|esptool)\./;
+// The places table loads only when a foundation's admin opens the map (IR-7b2b2b2).
+const ON_TAP = /[\\/]_astro[\\/](facecheck|livekit-client|esptool|zaplaces)\./;
 
 function add(file) {
   if (seen.has(file) || !existsSync(file) || ON_TAP.test(file)) return;
