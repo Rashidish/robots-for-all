@@ -78,6 +78,11 @@ built `/keep-going/` page, status 403 (a lesson's `.json` with a 403 too). If so
 the phone after all, that page makes one signed-in call through `/db/` and reloads. Without
 `REGISTERED_COOKIE_KEY` nothing is refused.
 
+**The budget (AP-a3b3).** Capacity shows `cloudflare.function_calls`: the account's Workers and Pages
+Function calls since midnight UTC, read every five minutes by the telemetry job, against the free
+plan's 100,000 a day (migration 0576). Owners get the warning at 80% and the critical alert at 100%;
+moving to Workers Paid is then the owner's choice, and its quota is changed on Capacity.
+
 ## Questions for the owner (asked 2026-12-30)
 1. **The request budget:** build it now on the free plan, with a back-office figure of Function
    calls a day and an alert at 80% (RS-g), or only once the platform is on Workers Paid?

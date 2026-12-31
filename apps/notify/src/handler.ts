@@ -42,7 +42,12 @@ import {
   type CodeDue,
   type TextDue
 } from './alerts';
-import { type CloudflareEnv, cloudflareConfigured, fetchCloudflare } from './cloudflare';
+import {
+  type CloudflareEnv,
+  FUNCTION_CALLS,
+  cloudflareConfigured,
+  fetchCloudflare
+} from './cloudflare';
 import { type DistrictDue, districtEmail } from './district';
 import { type DormantDue, dormantBody } from './dormancy';
 import { type Email, type EmailEnv, OVER_LIMIT, sendEmail, smtpConfig } from './email';
@@ -448,10 +453,19 @@ export async function recordDatabaseFigures(env: Env, deps: Deps): Promise<numbe
  */
 export async function recordCloudflareFigures(env: Env, deps: Deps, now = new Date()) {
   if (!cloudflareConfigured(env)) return 0;
-  const readings = await fetchCloudflare(env, deps.fetch, now);
-  const n = readings.length
+  const all = await fetchCloudflare(env, deps.fetch, now);
+  const readings = all.filter((r) => r.metric !== FUNCTION_CALLS);
+  let n = readings.length
     ? ((await rpc<number>(env, deps, 'record_readings', { p_readings: readings })) ?? 0)
     : 0;
+  // The day's Function calls on their own, so a database without migration 0576 yet refuses only
+  // this one figure, never the others (ADR-0032, AP-a3b3).
+  const calls = all.filter((r) => r.metric === FUNCTION_CALLS);
+  if (calls.length) {
+    n += await rpc<number>(env, deps, 'record_readings', { p_readings: calls })
+      .then((v) => v ?? 0)
+      .catch(() => 0);
+  }
   await rpc(env, deps, 'telemetry_heartbeat', { p_job: 'telemetry' });
   return n;
 }

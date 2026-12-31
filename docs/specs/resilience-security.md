@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.27 · **Date:** 2026-12-30 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.28 · **Date:** 2026-12-31 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -126,6 +126,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.28 | 2026-12-31 | AP-a3b3 (ADR-0032; access and profile): Capacity's new figure `cloudflare.function_calls`, the account's Workers and Pages Function calls since midnight UTC against the free plan's 100,000 a day (migration 0576), warned at 80% and critical at 100% like every quota. |
 | 0.27 | 2026-12-30 | RS-g3b2 built: critical alerts by SMS through BulkSMS (owner, 2026-12-30) for owners without WhatsApp: on Capacity an owner chooses WhatsApp or SMS for their phone, and the code and alerts go that way (migration 0574, public); the outside watcher texts `WATCH_SMS_PHONES` by SMS too |
 | 0.26 | 2026-12-30 | RS-d2b3a: §3.5, the plan for the recorded walkthrough when a live session can't run (RS-10): a reviewed Robots For All copy per lesson offered on the join screen, behind a new `live_walkthroughs` module; four questions for the planning chat before RS-d2b3b |
 | 0.25 | 2026-12-27 | RS-27: alerts come in on `robotsforall.co.za` (EMAIL-ROUTE, owner 2026-12-27) instead of a subdomain of the main domain |

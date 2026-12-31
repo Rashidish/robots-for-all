@@ -505,7 +505,8 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
      Until the secret is set the address answers *not found*.
 7. **Telemetry from Cloudflare (resilience and security RS-g2b, RS-5):** every five minutes the
    Worker reads the site's and Workers' figures (requests, bandwidth, firewall events, Worker errors and
-   CPU time) for the back office's **Capacity**. Until these are set the job is skipped and Capacity
+   CPU time, and the day's Workers and Pages Function calls against the free plan's 100,000, with a
+   warning at 80%: migration 0576, ADR-0032) for the back office's **Capacity**. Until these are set the job is skipped and Capacity
    shows *telemetry* as never run.
    - In Cloudflare, **My Profile → API Tokens → Create Token → Custom token** with only **Account →
      Account Analytics → Read** and **Zone → Analytics → Read** for `robotsforall.org.za`. Nothing else.
