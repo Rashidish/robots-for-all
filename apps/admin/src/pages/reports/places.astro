@@ -14,6 +14,8 @@ import {
 } from '../../lib/places';
 import { canRunReports } from '../../lib/roles';
 import { provinceFills, provinceLabel } from '../../lib/za-map';
+import { ZA_PLACES_CREDIT } from '../../lib/za-places';
+import { mapPoints, pointLabel } from '../../lib/za-points';
 import { ZA_VIEWBOX } from '../../lib/za-provinces';
 
 const { supabase, roles } = Astro.locals;
@@ -26,7 +28,9 @@ const mapFilters = {
   ...(q.filters.user_type ? { user_type: q.filters.user_type } : {})
 };
 const showMap = !q.filters.country || q.filters.country === 'ZA';
-const [minRes, switchRes, res, mapRes] = await Promise.all([
+// IR-7b2b2: at their school or club, each suburb with a figure is also a point at its centre.
+const showPoints = showMap && q.measure === 'active_users_site_suburb';
+const [minRes, switchRes, res, mapRes, pointsRes] = await Promise.all([
   supabase.rpc('report_min_group'),
   supabase.rpc('legal_switch_on', { p_key: 'place_counts' }),
   supabase.rpc('place_cells', {
@@ -42,6 +46,14 @@ const [minRes, switchRes, res, mapRes] = await Promise.all([
         p_filters: mapFilters,
         p_measure: q.measure
       })
+    : Promise.resolve({ data: [], error: null }),
+  showPoints
+    ? supabase.rpc('place_cells', {
+        p_month: `${q.month}-01`,
+        p_splits: ['region', 'city', 'suburb'],
+        p_filters: mapFilters,
+        p_measure: q.measure
+      })
     : Promise.resolve({ data: [], error: null })
 ]);
 const min = Number(minRes.data ?? 10);
@@ -49,7 +61,8 @@ const counting = switchRes.data === true;
 const rows = (res.data ?? []) as PlaceCell[];
 if (res.error) Astro.response.status = 400;
 const fills = provinceFills((mapRes.data ?? []) as PlaceCell[]);
-const mapped = fills.some((f) => f.value !== null);
+const points = mapPoints((pointsRes.data ?? []) as PlaceCell[]);
+const mapped = fills.some((f) => f.value !== null) || points.length > 0;
 const csv = `/reports/places-csv/?${Astro.url.searchParams.toString()}`;
 const n = (r: PlaceCell) =>
   r.suppressed || r.value === null ? `fewer than ${min}` : r.value.toLocaleString('en-ZA');
@@ -151,6 +164,13 @@ const n = (r: PlaceCell) =>
                 <title>{provinceLabel(f, min)}</title>
               </path>
             ))}
+            {points.map((p) =>
+              p.spot ? (
+                <circle class="pt" cx={p.spot.x} cy={p.spot.y} r={p.r}>
+                  <title>{pointLabel(p)}</title>
+                </circle>
+              ) : null
+            )}
           </svg>
           <p>
             Darker means more active users, by share of the largest province. Grey: fewer than {min}
@@ -161,6 +181,27 @@ const n = (r: PlaceCell) =>
               <li>{provinceLabel(f, min)}</li>
             ))}
           </ul>
+          {showPoints && (
+            <>
+              <h3>Suburbs of schools and clubs</h3>
+              {points.length === 0 ? (
+                <p>No suburb has {min} or more active users in this month.</p>
+              ) : (
+                <>
+                  <p>
+                    Each dot is a suburb with {min} or more active users at its schools and clubs,
+                    drawn at the suburb's centre, never at a site. Bigger means more.
+                  </p>
+                  <ul>
+                    {points.map((p) => (
+                      <li>{pointLabel(p)}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <p class="hint">{ZA_PLACES_CREDIT}</p>
+            </>
+          )}
         </>
       ) : (
         <p>No province has {min} or more active users in this month.</p>

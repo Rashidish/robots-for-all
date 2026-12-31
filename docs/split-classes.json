@@ -70,6 +70,7 @@
     "vendor-simulator.mjs": "public",
     "voice-make": "private",
     "watcher": "private",
+    "za-places.py": "private",
     "za-provinces.py": "private",
     "zap-check.mjs": "private",
     "zap-check.test.ts": "private"
