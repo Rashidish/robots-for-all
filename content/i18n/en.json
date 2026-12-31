@@ -11088,5 +11088,11 @@
   "foundation_places_none": "Nothing counted for this month yet, or no centre has a suburb.",
   "foundation_places_other": "Other suburbs (smaller groups together)",
   "foundation_places_privacy": "Suburbs with fewer than 10 people are put together as other suburbs, so no learner can be picked out.",
-  "foundation_places_run": "Show where they are"
+  "foundation_places_run": "Show where they are",
+  "foundation_places_map": "Show on the map",
+  "foundation_places_map_title": "Map of South Africa's provinces with a dot for each suburb where your members are",
+  "foundation_places_map_about": "Each dot is a suburb with 10 or more of your members, drawn at the suburb's centre, never at a centre's address. Bigger means more.",
+  "foundation_places_point": "{place}: {n}",
+  "foundation_places_not_on_map": "(not in our places list, so not on the map)",
+  "foundation_places_at_city": "(suburb not in our places list: drawn at the city's centre)"
 }

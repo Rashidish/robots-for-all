@@ -189,6 +189,8 @@ jobs:
           node scripts/measure-facecheck.mjs apps/web/dist 1024
           node scripts/measure-ontap.mjs apps/web/dist livekit-client 170
           node scripts/measure-ontap.mjs apps/web/dist esptool 120
+          # The places table and province outlines (IR-7b2b2b2), about 100 KB of it the table.
+          node scripts/measure-ontap.mjs apps/web/dist zaplaces 130
       - name: Install browser for tests
         run: npx playwright install --with-deps chromium
       - name: First-screen size check (all pages revamp APR-10)

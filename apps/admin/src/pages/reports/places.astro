@@ -14,9 +14,9 @@ import {
 } from '../../lib/places';
 import { canRunReports } from '../../lib/roles';
 import { provinceFills, provinceLabel } from '../../lib/za-map';
-import { ZA_PLACES_CREDIT } from '../../lib/za-places';
+import { ZA_PLACES_CREDIT } from '../../../../../packages/places/src/places';
 import { mapPoints, pointLabel } from '../../lib/za-points';
-import { ZA_VIEWBOX } from '../../lib/za-provinces';
+import { ZA_VIEWBOX } from '../../../../../packages/places/src/provinces';
 
 const { supabase, roles } = Astro.locals;
 if (!canRunReports(roles)) return Astro.redirect('/', 303);

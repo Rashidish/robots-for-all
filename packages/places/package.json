@@ -1,0 +1,12 @@
+{
+  "name": "@robots-for-all/places",
+  "private": true,
+  "description": "South Africa's provinces and towns and suburbs for the place maps (impact reporting IR-35): the province outlines (Natural Earth, public domain), the places table (GeoNames, CC BY 4.0) and map points at a suburb's centre, shared by the back office and the Foundation console (IR-7b2b2b2)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    "./places": "./src/places.ts",
+    "./points": "./src/points.ts",
+    "./provinces": "./src/provinces.ts"
+  }
+}

@@ -199,6 +199,16 @@ export default defineConfig({
                 test: (id: string) => /[\\/]src[\\/]lab[\\/](controllers|profiles)\.ts$/.test(id)
               },
               {
+                // The places table and province outlines for the Foundation console's map
+                // (IR-7b2b2b2): fetched only when an admin taps Show on the map; never precached
+                // (sw/precache.ts) and outside the page budgets, with its own (ci.yml).
+                name: 'zaplaces',
+                priority: 16,
+                test: (id: string) =>
+                  /[\\/]packages[\\/]places[\\/]/.test(id) ||
+                  /[\\/]src[\\/]foundation[\\/]place-map\.ts$/.test(id)
+              },
+              {
                 // esptool-js (EL-j2d): one chunk, fetched only when someone sets up an ESP32 from
                 // this phone; never precached (sw/precache.ts) and outside the page budgets.
                 name: 'esptool',

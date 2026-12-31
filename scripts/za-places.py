@@ -3,7 +3,7 @@
 Run once by hand with GeoNames' ZA extract (https://download.geonames.org/export/dump/ZA.zip,
 CC BY 4.0, geonames.org):
 
-    python3 scripts/za-places.py ZA.txt apps/admin/src/lib/za-places.ts
+    python3 scripts/za-places.py ZA.txt packages/places/src/places.ts
 
 Keeps every populated place (feature class P) with its province and its centre, projected onto the
 province map's own viewBox (the same projection as scripts/za-provinces.py) and rounded to a whole

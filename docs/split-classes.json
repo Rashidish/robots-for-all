@@ -24,6 +24,7 @@
     "i18n": "public",
     "live": "public",
     "modules": "public",
+    "places": "public",
     "thebuild": "public",
     "rerun": "public",
     "robots": "public",
