@@ -68,7 +68,9 @@ once a day) on any call the database answered with a signed-in person's token, a
 the sign-in service needed no change; `auth/` calls (sign-in, sign-out) never set it. `open_evaluation_pass`
 sets it until the pass ends and takes it away when the database refuses the pass. The phone asks
 `POST /db/registered/clear` when an adult signs out or a learner leaves and nobody else is signed in
-here (and no pass is kept), or when a pass is ended on the phone.
+here (and no pass is kept). A pass ended early on the phone leaves its cookie to run out when the pass
+would have ended: the page’s own gate closes at once, and the evaluation strip, on every page, stays
+within its size budget.
 
 **The check (AP-a3b2).** The build lists the pages past the tries whose gate is on in
 `/access/locked.json` and writes `_routes.json`, so only `/db/*` and the libraries with a locked page
