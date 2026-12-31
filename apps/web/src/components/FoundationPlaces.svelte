@@ -164,7 +164,14 @@
     min-height: 44px;
     max-width: 100%;
   }
+  .fplaces {
+    overflow-wrap: anywhere;
+  }
+  /* A wide table scrolls on its own, never the page (360 px phones). */
   .fplaces table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
     border-collapse: collapse;
     margin-block: var(--space-2);
   }
