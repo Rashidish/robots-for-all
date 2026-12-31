@@ -92,9 +92,8 @@ with open(out, 'w', encoding='utf-8') as o:
     o.write('// places with one name in one province come in the order to choose them without a city.\n')
     o.write('export const ZA_PLACES_CREDIT = \'Places: GeoNames (geonames.org), CC BY 4.0\';\n\n')
     o.write('export const ZA_PLACE_PROVINCES: readonly string[] = [\n')
-    for n in ORDER:
-        o.write(f"  '{n}',\n")
-    o.write('];\n\n')
+    o.write(',\n'.join(f"  '{n}'" for n in ORDER))
+    o.write('\n];\n\n')
     o.write('export const ZA_PLACES = `\n')
     o.write('\n'.join(lines))
     o.write('\n`;\n')

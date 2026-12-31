@@ -15,7 +15,7 @@ export const ZA_PLACE_PROVINCES: readonly string[] = [
   'Mpumalanga',
   'North West',
   'Northern Cape',
-  'Western Cape',
+  'Western Cape'
 ];
 
 export const ZA_PLACES = `
