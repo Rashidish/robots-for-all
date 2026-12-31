@@ -68,7 +68,9 @@ once a day) on any call the database answered with a signed-in person's token, a
 the sign-in service needed no change; `auth/` calls (sign-in, sign-out) never set it. `open_evaluation_pass`
 sets it until the pass ends and takes it away when the database refuses the pass. The phone asks
 `POST /db/registered/clear` when an adult signs out or a learner leaves and nobody else is signed in
-here (and no pass is kept), or when a pass is ended on the phone.
+here (and no pass is kept). A pass ended early on the phone leaves its cookie to run out when the pass
+would have ended: the page’s own gate closes at once, and the evaluation strip, on every page, stays
+within its size budget.
 
 ## Questions for the owner (asked 2026-12-30)
 1. **The request budget:** build it now on the free plan, with a back-office figure of Function
