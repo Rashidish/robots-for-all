@@ -55,7 +55,8 @@ export async function tokenHere(): Promise<string | null> {
       .catch(() => null);
     if (s) return s.accessToken;
   }
-  const { browserStore, liveSessions } = await import('../learner/sessions');
-  const live = await liveSessions(browserStore(), Date.now() / 1000);
-  return live[0]?.token ?? null;
+  // browserStore only, so the learner sessions chunk on every page stays the same size (APR-10).
+  const { browserStore } = await import('../learner/sessions');
+  const now = Date.now() / 1000;
+  return (await browserStore().all()).find((s) => s.expiresAt > now + 60)?.token ?? null;
 }
