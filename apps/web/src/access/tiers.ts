@@ -4,11 +4,17 @@
 // the phone needs no list and no request: each page past the tries carries the gate, and the gate
 // opens when someone is registered on this phone. Nothing about the visitor is kept or sent.
 //
-// The server's part (AP-5: the server refuses what is past the tries too) and the limit as a
-// back-office setting come with AP-a3 (docs/next.md).
+// The limit is a back-office setting (AP-5, AP-a3a): `tries` in content/site/settings.json, one
+// figure for the platform, built into the site as __RFA_TRY_LIMIT__ (so the phone's scripts read
+// it without loading the settings). The server's part (AP-5: the server refuses what is past the
+// tries too) comes with AP-a3b (ADR-0032, docs/next.md).
 
-/** How many items of each library a signed-out visitor may try (AP-1). */
-export const TRY_LIMIT = 5;
+/** The limit when the build gives none (unit tests): the settings' default. */
+export const TRY_LIMIT_DEFAULT = 5;
+
+/** How many items of each library a signed-out visitor may try (AP-1; site settings `tries`). */
+export const TRY_LIMIT: number =
+  typeof __RFA_TRY_LIMIT__ === 'number' ? __RFA_TRY_LIMIT__ : TRY_LIMIT_DEFAULT;
 
 /**
  * The libraries counted for tries so far (AP-1), each in the order its own list shows. A lesson's

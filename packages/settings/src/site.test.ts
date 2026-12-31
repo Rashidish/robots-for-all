@@ -102,6 +102,10 @@ describe('site settings (back-office spec §6.7)', () => {
       { announcement: { ...banner, link: '//evil.example/' }, features: on },
       '$.announcement.link'
     ],
+    ['no tries (AP-a3a)', { announcement: null, features: on, tries: 0 }, '$.tries'],
+    ['too many tries', { announcement: null, features: on, tries: 21 }, '$.tries'],
+    ['tries that are not whole', { announcement: null, features: on, tries: 2.5 }, '$.tries'],
+    ['tries as words', { announcement: null, features: on, tries: '5' }, '$.tries'],
     [
       'a javascript: link',
       { announcement: { ...banner, link: 'javascript:alert(1)' }, features: on },
@@ -110,6 +114,13 @@ describe('site settings (back-office spec §6.7)', () => {
   ])('refuses %s', (_name, spec, path) => {
     expect(checkSettings(spec).map((p) => p.path)).toContain(path);
     expect(() => buildSettings(spec)).toThrow();
+  });
+
+  it('keeps the tries setting, and 5 when the file leaves it out (AP-a3a)', () => {
+    expect(buildSettings(file).tries).toBe(5);
+    expect(buildSettings({ announcement: null, features: on, tries: 1 }).tries).toBe(1);
+    expect(buildSettings({ announcement: null, features: on, tries: 20 }).tries).toBe(20);
+    expect(buildSettings({ announcement: null, features: on }).tries).toBe(5);
   });
 
   it('falls back to English and gives each banner its own id', () => {

@@ -5226,7 +5226,7 @@
   "newsletter_flip_plain": "Read as a page",
   "newsletter_flip_doors": "Where next?",
   "newsletter_flip_door_try": "Try a lesson or the simulator",
-  "newsletter_flip_door_try_about": "Open without signing in: try the first five of everything.",
+  "newsletter_flip_door_try_about": "Open without signing in: try the first {count} of everything.",
   "newsletter_flip_door_lessons": "Lessons",
   "newsletter_flip_door_simulator": "Simulator",
   "newsletter_flip_door_events": "Events",

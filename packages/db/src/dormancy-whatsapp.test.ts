@@ -48,7 +48,9 @@ describe('dormancy warnings on WhatsApp (AP-b4b1)', () => {
     await dormant(PHONE_ADULT);
     await t.service(`select public.dormancy_notice_sent($1)`, [PHONE_ADULT]);
     expect(await whatsappDue()).toEqual([]);
-    await dormant(PHONE_ADULT, '11 months 1 day');
+    // A few days past 11 months: "10 months - 30 days" can land 2 days later than "11 months" at a
+    // month's end (on 31 December, 29 January against 30 January).
+    await dormant(PHONE_ADULT, '11 months 5 days');
     expect((await whatsappDue()).map((r) => r.months)).toEqual([11]);
     await t.service(`select public.dormancy_notice_sent($1)`, [PHONE_ADULT]);
     await dormant(PHONE_ADULT, '11 months 20 days');

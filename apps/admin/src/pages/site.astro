@@ -8,8 +8,11 @@ import { canManagePeople } from '../lib/roles';
 import { FEATURE_LABELS, settingsFromForm, SITE_SETTINGS_PATH } from '../lib/site';
 import {
   BANNER_MAX,
+  buildSettings,
   checkSettings,
   FEATURES,
+  TRIES_MAX,
+  TRIES_MIN,
   type SiteSettings
 } from '../../../../packages/settings/src/site';
 
@@ -27,7 +30,7 @@ if (gh) {
   try {
     const file = await gh.readFile(SITE_SETTINGS_PATH);
     const spec = JSON.parse(file.text) as unknown;
-    if (checkSettings(spec).length === 0) current = spec as SiteSettings;
+    if (checkSettings(spec).length === 0) current = buildSettings(spec);
     else error = 'The settings file on GitHub has problems; fix it in a pull request first.';
     sha = file.sha;
   } catch {
@@ -46,7 +49,7 @@ if (gh && current && Astro.request.method === 'POST') {
     const off = FEATURES.filter((f) => !next.features[f]);
     const title = `Site settings: ${next.announcement ? 'banner on' : 'no banner'}${
       off.length ? `, off: ${off.join(', ')}` : ''
-    }`;
+    }${next.tries !== current.tries ? `, tries: ${next.tries}` : ''}`;
     try {
       const url = await gh.proposeChange({
         branch: `admin/site-settings-${new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15)}`,
@@ -124,6 +127,26 @@ const a = current?.announcement ?? null;
           </label>
         ))}
       </fieldset>
+      <h2>Tries before registering</h2>
+      <p>
+        Signed out, anyone may open the first this many of each library (lessons, Junior lessons,
+        Machines and Electronics topics, recipes, teacher-course modules and simulator worlds); the
+        rest ask them to register free (AP-1, AP-5). One figure for the whole platform. It counts
+        only while Access tiers is on.
+      </p>
+      <label for="tries">
+        How many of each library ({TRIES_MIN} to {TRIES_MAX})
+      </label>
+      <input
+        id="tries"
+        name="tries"
+        type="number"
+        inputmode="numeric"
+        min={TRIES_MIN}
+        max={TRIES_MAX}
+        step="1"
+        value={current.tries}
+      />
       <div class="actions" id="admin-site-save" data-guide="admin-site-save">
         <button type="submit">Save for review</button>
       </div>

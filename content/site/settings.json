@@ -96,5 +96,6 @@
     "home_featured_makers": false,
     "store_checkout": true,
     "store_deliveries": true
-  }
+  },
+  "tries": 5
 }

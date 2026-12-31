@@ -4,6 +4,7 @@ import { prettyJson } from '../../../../packages/settings/src/json';
 import {
   checkSettings,
   FEATURES,
+  TRIES_DEFAULT,
   type SettingsProblem
 } from '../../../../packages/settings/src/site';
 
@@ -89,7 +90,7 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'The CAPS reference page /caps/ and its links (owner, 2026-12-17: off until further notice; off hides it on the drafts preview too)',
   answer_sheets: 'Answer sheets: the printable sheet link on each lesson page (MOD-g4d)',
   access_tiers:
-    'Access tiers: signed out, the first 5 lessons, Machines and Electronics topics, then Register free to keep going (AP-a1; turn on with accounts; the server part comes with AP-a3)',
+    'Access tiers: signed out, the first few of each library (how many is set below), then Register free to keep going (AP-a1; turn on with accounts; the server part comes with AP-a3b)',
   whatsapp_code:
     'Adults get their one-time code by WhatsApp as well as email (AP-b4a; turn on once Meta approves the authentication template and the Send SMS hook is set in Supabase; see docs/deploy.md §11 step 10)',
   badge_sharing:
@@ -194,6 +195,11 @@ export function settingsFromForm(form: FormData): { text: string; problems: Sett
         }
       : null;
   const features = Object.fromEntries(FEATURES.map((f) => [f, form.get(`feature_${f}`) === 'on']));
-  const spec = { announcement, features };
+  // Access tiers AP-a3a: how many of each library a signed-out visitor may try. Left empty, the
+  // default; anything else is kept as typed so the check names the problem.
+  const triesField = field('tries');
+  const tries =
+    triesField === '' ? TRIES_DEFAULT : /^\d+$/.test(triesField) ? Number(triesField) : triesField;
+  const spec = { announcement, features, tries };
   return { text: prettyJson(spec), problems: checkSettings(spec) };
 }
