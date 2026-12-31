@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.33 (draft) · **Date:** 2026-12-29 · **Owner:** Rashid Ishmail
+> **Version:** 1.34 (draft) · **Date:** 2026-12-31 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -160,6 +160,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /packages/db         Supabase migrations (back-office roles, audit log), tested on PGlite
 /packages/settings   Site settings checks, shared by the public build and the back office
 /packages/modules    The module register and the one check (modules MOD-1, MOD-2), shared by the site, services and back office; mirrored in the database (migration 0178)
+/packages/places     South Africa's provinces and its towns and suburbs (GeoNames) for the place maps: map points at a suburb's centre, shared by the back office and the Foundation console (impact reporting IR-35)
 /packages/safety     The automatic safety check on words, shared by the AI helper and the lesson store (ADR-0029)
 /packages/badges     Badge file checks and the rules that award badges (site and certificate service)
 /packages/assess     Formal assessment: tasks, marks and record sheets
@@ -506,3 +507,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.31 | 2026-12-27 | Owner decision: Sakha is part of Robots For All, so the kit name may show on renders, kit pictures and public pages (§10; `docs/kit-design-rules.md` §3) |
 | 1.32 | 2026-12-29 | Lesson format: optional `journey` and `art` for the build ticket (app pages revamp v1.1, `docs/design/revamp/README.md` §1); `art` is a fact, left out of `translated_from` |
 | 1.33 | 2026-12-29 | Logged from the planning chat (#984): §3 back office "Team" line (staff identity kit and employee onboarding, existing Back-office roles; spec `docs/specs/staff-kit.md`); §7 "Full names": adult staff's full names on their Hello page, card, signature and letterhead, consent in the employment contract. SK-1 built: staff profiles (migration 0570, private), `content/site/staff.json`, Rashid's Hello page at `/rashid` with its vCard |
+| 1.34 | 2026-12-31 | Repo layout: `packages/places`, the provinces and places table for the place maps, moved from the back office so the Foundation console's map can use it (impact reporting IR-7b2b2b2) |
