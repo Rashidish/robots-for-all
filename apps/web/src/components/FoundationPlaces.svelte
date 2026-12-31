@@ -58,7 +58,7 @@
       {t('foundation_places_month')}
       <input type="month" bind:value={month} required />
     </label>
-    <button type="submit" class="button" disabled={busy}>{t('foundation_impact_run')}</button>
+    <button type="submit" class="button" disabled={busy}>{t('foundation_places_run')}</button>
   </form>
   {#if message}<p role="alert">{message}</p>{/if}
   {#if cells}
