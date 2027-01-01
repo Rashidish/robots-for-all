@@ -14,6 +14,7 @@
     packFor,
     planSlots,
     planYears,
+    startYear,
     toSave,
     WEEKS,
     type PackSummary,
@@ -84,17 +85,18 @@
 
   async function load() {
     try {
-      const [p, status, list] = await Promise.all([
-        packs.length
-          ? Promise.resolve({ packs, rubrics })
-          : fetch('/assessment-packs.json').then(
-              (r) => r.json() as Promise<{ packs: PackSummary[]; rubrics?: RubricChoice[] }>
-            ),
+      if (!packs.length) {
+        const p = await fetch('/assessment-packs.json').then(
+          (r) => r.json() as Promise<{ packs: PackSummary[]; rubrics?: RubricChoice[] }>
+        );
+        packs = p.packs;
+        rubrics = p.rubrics ?? [];
+        year = startYear(years, packs);
+      }
+      const [status, list] = await Promise.all([
         client.rpc<{ active: boolean }[]>('formal_status', { p_org: orgId }),
         client.rpc<Row[]>('school_programmes', { p_org: orgId, p_year: year })
       ]);
-      packs = p.packs;
-      rubrics = p.rubrics ?? [];
       active = status[0]?.active ?? false;
       rows = list;
       pick();

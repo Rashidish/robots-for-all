@@ -5,6 +5,7 @@ import {
   packFor,
   planSlots,
   planYears,
+  startYear,
   toSave,
   type PackSummary
 } from './programme';
@@ -63,5 +64,11 @@ describe('the programme planner (ASM-4a)', () => {
 
   it('plans this year and the next', () => {
     expect(planYears(new Date('2026-12-05'))).toEqual([2026, 2027]);
+  });
+
+  it('opens on next year once its pack is out, else this year (January)', () => {
+    expect(startYear([2026, 2027], [{ year: 2027 }])).toBe(2027);
+    expect(startYear([2027, 2028], [{ year: 2027 }])).toBe(2027);
+    expect(startYear([2027, 2028], [])).toBe(2027);
   });
 });

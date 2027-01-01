@@ -80,6 +80,13 @@ export const toSave = (slots: readonly PlanSlot[]): PlanSlot[] =>
 /** The years a teacher plans for: this school year and the next. */
 export const planYears = (now: Date): number[] => [now.getFullYear(), now.getFullYear() + 1];
 
+/** The year the planner opens on: next year once its pack is out (planning ahead in the last
+ * term), otherwise this year, so January doesn't open on a year with nothing to plan. */
+export const startYear = (years: readonly number[], packs: readonly { year: number }[]): number =>
+  [...years].reverse().find((y) => packs.some((p) => p.year === y)) ??
+  years[0] ??
+  new Date().getFullYear();
+
 /** The slots grouped by term, in order (for the planner and the published plan). */
 export function byTerm<T extends { term: number }>(slots: readonly T[]): [number, T[]][] {
   const terms = new Map<number, T[]>();
