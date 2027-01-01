@@ -74,7 +74,8 @@ describe('new-device notices (AP-c3a)', () => {
       {
         body:
           'Thandi R signed in to Robots For All on a new phone or computer. ' +
-          "If that wasn't them, ask their teacher to reset their picture PIN."
+          "If that wasn't them, sign that phone out under Your children, or ask their teacher to " +
+          'reset their picture PIN.'
       }
     ]);
     expect(await seen(2)).toBe(false);

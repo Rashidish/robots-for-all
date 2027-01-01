@@ -3,11 +3,12 @@
   // who has chosen their secret pictures, who is locked after 5 wrong tries, a one-tap PIN reset
   // (the learner chooses new pictures), "sign out everywhere", QR sign-in cards for events, and
   // each learner's robot name, or a Junior learner's picture name, when the teacher asks for it
-  // (access AP-12, AP-c1 and AP-c2).
+  // (access AP-12, AP-c1 and AP-c2), and signing one lost device out (AP-14, AP-d1).
   // Card secrets live only in this page until printed; the database keeps their hashes.
   import type { AccountClient } from '../account/client';
   import { AVATARS } from '../account/enrol';
   import PictureName from './PictureName.svelte';
+  import LearnerDevices from './LearnerDevices.svelte';
 
   interface Props {
     client: AccountClient;
@@ -166,6 +167,7 @@
               </span>
             {/if}
           {/if}
+          <LearnerDevices {client} {labels} learner={l.learner_id} nickname={l.nickname} />
         </li>
       {/each}
     </ul>

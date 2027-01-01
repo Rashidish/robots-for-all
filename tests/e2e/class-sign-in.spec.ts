@@ -79,6 +79,23 @@ test.describe('class sign-in (M5)', () => {
               }
             ])
           );
+        case '/db/rest/v1/rpc/learner_device_list':
+          return route.fulfill(
+            json([
+              {
+                device: 12,
+                first_seen_on: '2026-12-30',
+                last_seen_on: '2027-01-01',
+                signed_out: false
+              },
+              {
+                device: 7,
+                first_seen_on: '2026-11-02',
+                last_seen_on: '2026-12-20',
+                signed_out: false
+              }
+            ])
+          );
         case '/db/rest/v1/rpc/reset_learner_pin':
           locked = false;
           return route.fulfill(json(null));
@@ -103,6 +120,16 @@ test.describe('class sign-in (M5)', () => {
     await page.getByRole('button', { name: 'Sign out everywhere' }).first().click();
     expect(calls.find((c) => c.fn === 'revoke_learner_sessions')?.body).toEqual({
       p_learner: LEARNER
+    });
+
+    // AP-d1: a lost phone is signed out on its own, in one tap.
+    await page.locator('summary', { hasText: 'Phones and computers' }).first().click();
+    await expect(page.getByText('Phone or computer 2')).toBeVisible();
+    await page.getByRole('button', { name: 'Sign out this one' }).nth(1).click();
+    await expect(page.getByText('Phone or computer 2 is signed out for Thandi R.')).toBeVisible();
+    expect(calls.find((c) => c.fn === 'sign_out_learner_device')?.body).toEqual({
+      p_learner: LEARNER,
+      p_device: 7
     });
 
     page.once('dialog', (d) => void d.accept());

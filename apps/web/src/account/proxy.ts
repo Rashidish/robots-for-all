@@ -138,6 +138,9 @@ export const RPC = new Set([
   // AP-c4 (migration 0414): the one-tap Reset in an *I forgot* notice.
   'reset_pin_for_ask',
   'revoke_learner_sessions',
+  // AP-d1 (migration 0579): a parent or teacher signs one lost device out.
+  'learner_device_list',
+  'sign_out_learner_device',
   'cancel_pending_enrolment',
   'class_learner_status',
   'class_learner_ids',

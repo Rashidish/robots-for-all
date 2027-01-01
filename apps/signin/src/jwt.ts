@@ -1,6 +1,7 @@
 // Learner sessions (ADR-0013 amendment): a JWT signed with Supabase's JWT secret (HS256), so the
 // database accepts it and its own rules apply: role "authenticated", kind "learner", learner_id
-// and the session version (sv). No name, no class, nothing else about the child.
+// and the session version (sv), plus dv, the hash of the phone's random id when it sent one (access
+// AP-14: one phone can be signed out). No name, no class, nothing else about the child.
 
 const enc = new TextEncoder();
 const b64url = (b: Uint8Array) =>
@@ -17,7 +18,8 @@ export async function learnerToken(
   secret: string,
   learner: string,
   sv: number,
-  nowSeconds: number
+  nowSeconds: number,
+  device: string | null = null
 ): Promise<{ token: string; expiresAt: number }> {
   const exp = nowSeconds + SESSION_SECONDS;
   const head = part({ alg: 'HS256', typ: 'JWT' });
@@ -28,6 +30,7 @@ export async function learnerToken(
     kind: 'learner',
     learner_id: learner,
     sv,
+    ...(device ? { dv: device } : {}),
     iat: nowSeconds,
     exp
   });

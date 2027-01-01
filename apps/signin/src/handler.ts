@@ -113,17 +113,30 @@ async function deviceAllowed(env: Env, body: Record<string, unknown>): Promise<b
   return (await env.BY_DEVICE.limit({ key: `d:${id}` })).success;
 }
 
-/** A learner signed in on this device: the database tells the parents if it is new (AP-c3a). */
-async function seeDevice(env: Env, deps: Deps, body: Record<string, unknown>, learner: string) {
+/**
+ * A learner signed in on this device: the database tells the parents if it is new (AP-c3a). Gives
+ * the device's hash once the database has it, for the session's `dv` claim, so a parent or
+ * teacher can sign that one phone out later (AP-14, AP-d1); null when it sent no id or the
+ * database didn't answer (the session then carries no `dv` and only "sign out everywhere" ends it).
+ */
+async function seeDevice(
+  env: Env,
+  deps: Deps,
+  body: Record<string, unknown>,
+  learner: string
+): Promise<string | null> {
   const id = deviceId(body);
-  if (!id) return;
+  if (!id) return null;
   try {
-    await rpc(env, deps, 'learner_device_seen', {
+    const hash = await sha256(`device:${id}`);
+    const answer = await rpc<boolean>(env, deps, 'learner_device_seen', {
       p_learner: learner,
-      p_device_hash: await sha256(`device:${id}`)
+      p_device_hash: hash
     });
+    return typeof answer === 'boolean' ? hash : null;
   } catch {
     // A notice is best effort: never stop the child signing in.
+    return null;
   }
 }
 
@@ -220,12 +233,13 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     if (!ok) return reply(401, { message: 'wrong pin' });
   }
   await countPlace(request, env, deps, row.learner_id);
-  await seeDevice(env, deps, body, row.learner_id);
+  const device = await seeDevice(env, deps, body, row.learner_id);
   const session = await learnerToken(
     env.SUPABASE_JWT_SECRET,
     learner,
     row.session_version,
-    Math.floor(deps.now() / 1000)
+    Math.floor(deps.now() / 1000),
+    device
   );
   return reply(200, {
     token: session.token,
@@ -262,12 +276,13 @@ async function card(
   const row = rows?.[0];
   if (!row) return reply(404, { message: 'card not valid' });
   await countPlace(request, env, deps, row.learner_id);
-  await seeDevice(env, deps, body, row.learner_id);
+  const device = await seeDevice(env, deps, body, row.learner_id);
   const session = await learnerToken(
     env.SUPABASE_JWT_SECRET,
     row.learner_id,
     row.session_version,
-    Math.floor(deps.now() / 1000)
+    Math.floor(deps.now() / 1000),
+    device
   );
   return reply(200, {
     token: session.token,
@@ -394,12 +409,13 @@ async function byName(
   if (allowed === false) return reply(423, { message: 'locked' });
   if (!ok) return reply(401, { message: 'wrong name or pin' });
   await countPlace(request, env, deps, row.learner_id);
-  await seeDevice(env, deps, body, row.learner_id);
+  const device = await seeDevice(env, deps, body, row.learner_id);
   const session = await learnerToken(
     env.SUPABASE_JWT_SECRET,
     row.learner_id,
     row.session_version,
-    Math.floor(deps.now() / 1000)
+    Math.floor(deps.now() / 1000),
+    device
   );
   return reply(200, {
     token: session.token,

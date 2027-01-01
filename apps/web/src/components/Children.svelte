@@ -4,6 +4,7 @@
   // saves a copy of everything kept, or deletes the child's profile and records for good.
   // Shown only to adults who have children; the database checks every action.
   import PictureName from './PictureName.svelte';
+  import LearnerDevices from './LearnerDevices.svelte';
   import { onMount } from 'svelte';
   import ParentBadgeWall from './ParentBadgeWall.svelte';
   import ChildWall from './ChildWall.svelte';
@@ -632,6 +633,7 @@
             {t('children_robot_name').replace('{name}', robotNames[child.id] ?? '')}
           </p>
         {/if}
+        <LearnerDevices {client} {labels} learner={child.id} nickname={child.nickname} />
         {#if exitOf(child)}
           {@const x = exitOf(child)}
           <div class="exit" role="group" aria-labelledby={`exit-${child.id}`}>
