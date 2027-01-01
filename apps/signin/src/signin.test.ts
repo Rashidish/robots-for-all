@@ -413,6 +413,20 @@ describe('the sign-in service', () => {
     const res = await post('/signin/card', { secret: CARD, device: 'ab'.repeat(16) });
     expect(res.status).toBe(200);
     expect(calls.map((c) => c.fn)).toContain('learner_device_seen');
+    const { token } = (await res.json()) as { token: string };
+    expect(claims(token)).not.toHaveProperty('dv');
+  });
+
+  it("puts the recorded device's hash in the session, never the id (AP-d1)", async () => {
+    const DEVICE = 'fe'.repeat(16);
+    const res = await post('/signin/card', { secret: CARD, device: DEVICE });
+    const { token } = (await res.json()) as { token: string };
+    expect(claims(token)['dv']).toBe(createHash('sha256').update(`device:${DEVICE}`).digest('hex'));
+    expect(token).not.toContain(DEVICE);
+    const none = (await (await post('/signin/card', { secret: CARD })).json()) as {
+      token: string;
+    };
+    expect(claims(none.token)).not.toHaveProperty('dv');
   });
 
   it('rate-limits by device, before asking the database (AP-c3a)', async () => {

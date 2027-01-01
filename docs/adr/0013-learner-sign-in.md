@@ -40,7 +40,9 @@ rows (migrations 0010 and 0017).
   certificate service, the Pages project or a browser; vaulted with the name key (docs/deploy.md §8).
 - **The token:** role `authenticated`, kind `learner`, `learner_id`, and `sv`, the learner's session
   version. A teacher, coach or parent's **sign out everywhere** bumps the version, and the database then
-  refuses older tokens.
+  refuses older tokens. Since access AP-d1 (2027-01-01, migration 0579) a token may also carry `dv`, the
+  hash of the phone's random id once the database has recorded it, so one lost device can be signed out
+  on its own: the database refuses a token from a device signed out after the token was made.
 - **PINs:** PBKDF2-SHA256 with a random salt, bound to the learner. A first PIN (or one after a reset)
   can be chosen only while none is set.
 - **Limits:** the per-class limit is 100 tries a minute, not 50, so a class of 40 can sign in together.
