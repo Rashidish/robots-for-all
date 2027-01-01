@@ -94,6 +94,27 @@ export function withPrices(
   return { next: { parts }, changes };
 }
 
+/**
+ * A person checked an AI-sourced part (CAT-a): its price, voltage, tier and micro:bit fit are right,
+ * so it shows on the live site from the next build. Refused for a part that needs no check.
+ */
+export function withPartChecked(
+  cat: Catalogue,
+  id: string,
+  reviewer: string
+): { next: Catalogue; problems: string[] } {
+  const part = cat.parts.find((p) => p.id === id);
+  if (!part) return { next: cat, problems: [`no part "${id}" in the catalogue`] };
+  if (part.reviewed_by !== null) return { next: cat, problems: [`"${id}" needs no check`] };
+  if (reviewer.trim().length < 2) return { next: cat, problems: ['give your reviewer name'] };
+  return {
+    next: {
+      parts: cat.parts.map((p) => (p.id === id ? { ...p, reviewed_by: reviewer.trim() } : p))
+    },
+    problems: []
+  };
+}
+
 /** A new part (§2.5 "Add a part"): its catalogue entry and its English name. */
 export function withNewPart(
   cat: Catalogue,
@@ -102,7 +123,7 @@ export function withNewPart(
 ): { next: Catalogue; problems: string[] } {
   const problems: string[] = [];
   if (!PART_ID.test(part.id))
-    problems.push('the id is lower-case words joined by "-", like hobby-motor');
+    problems.push('the id is lower-case words joined by "-", like hobby-motor or ultrasonic-3v');
   if (cat.parts.some((p) => p.id === part.id))
     problems.push(`there is already a part "${part.id}"`);
   if (name.trim().length < 2) problems.push('give the part a name');

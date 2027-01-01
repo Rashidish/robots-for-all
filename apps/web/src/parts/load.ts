@@ -2,7 +2,12 @@
 // catalogue, or a lesson naming an unknown part, fails the build; old prices warn.
 import { getCollection } from 'astro:content';
 import raw from '../../../../content/parts/catalogue.json';
-import { catalogueProblems, type Part } from '../../../../packages/settings/src/parts';
+import {
+  catalogueProblems,
+  lessonPartProblems,
+  partShown,
+  type Part
+} from '../../../../packages/settings/src/parts';
 import rawStores from '../../../../content/parts/stores.json';
 import {
   storesProblems,
@@ -47,13 +52,27 @@ export function getCatalogue(): Promise<Map<string, Part>> {
       machines: new Set(machines.map((t) => t.id)),
       electronics: new Set(electronics.map((t) => t.id))
     });
-    const parts = new Map((raw.parts as unknown as Part[]).map((p) => [p.id, p]));
-    for (const lesson of lessons)
+    const every = new Map((raw.parts as unknown as Part[]).map((p) => [p.id, p]));
+    for (const lesson of lessons) {
       for (const [i, p] of lesson.data.parts.entries())
-        if (p.part && !parts.has(p.part))
+        if (p.part && !every.has(p.part))
           problems.push(
             `${lesson.id}: parts[${i}]: part "${p.part}" not found in content/parts/catalogue.json`
           );
+      problems.push(
+        ...lessonPartProblems(
+          {
+            id: lesson.id,
+            status: lesson.data.status,
+            controllers: lesson.data.controllers,
+            parts: lesson.data.parts.flatMap((p) => (p.part ? [p.part] : []))
+          },
+          every
+        )
+      );
+    }
+    // A part nobody has checked yet shows on the drafts preview only (CAT-a).
+    const parts = new Map([...every].filter(([, p]) => partShown(p, __RFA_SHOW_DRAFTS__)));
     for (const w of warnings) console.warn(`Parts catalogue: ${w}`);
     if (problems.length) throw new Error(`Parts catalogue problems:\n- ${problems.join('\n- ')}`);
     return parts;
