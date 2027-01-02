@@ -15,3 +15,5 @@ apps/web/public/models/
 brand/
 # Design hand-offs (mock-ups) kept exactly as delivered.
 docs/design/
+# Generated cast characters (marketing/cast/cast.py rebuilds them).
+marketing/cast/characters/
