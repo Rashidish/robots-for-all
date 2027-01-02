@@ -80,7 +80,10 @@ export interface ControllerProfile {
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const words = en as Record<string, string>;
-const partIds = new Set((catalogue as { parts: { id: string }[] }).parts.map((p) => p.id));
+// Worked out on first use, so the lab's board (pins.ts, in the browser) doesn't carry the catalogue.
+let partIds: Set<string> | undefined;
+const isPart = (id: string) =>
+  (partIds ??= new Set((catalogue as { parts: { id: string }[] }).parts.map((p) => p.id))).has(id);
 
 /** Every problem in a controller profile, as "<path>: <message>". */
 export function controllerProblems(file: string, spec: unknown): string[] {
@@ -98,7 +101,7 @@ export function controllerProblems(file: string, spec: unknown): string[] {
     out.push('$.reviewed_by: a published profile names its reviewer');
   if (typeof s['name'] !== 'string' || !(s['name'] in words))
     out.push('$.name: must be a word key in content/i18n/en.json');
-  if (typeof s['part'] !== 'string' || !partIds.has(s['part']))
+  if (typeof s['part'] !== 'string' || !isPart(s['part']))
     out.push('$.part: must be a part in content/parts/catalogue.json');
   if (s['logic_volts'] !== 3.3) out.push('$.logic_volts: must be 3.3');
   const supply = s['max_supply_volts'];

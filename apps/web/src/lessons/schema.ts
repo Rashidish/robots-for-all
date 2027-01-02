@@ -145,7 +145,7 @@ export const lessonSchema = z
           /** The catalogue part this is (content/parts/catalogue.json), for prices: a fact. */
           part: z
             .string()
-            .regex(/^[a-z]+(-[a-z]+)*$/)
+            .regex(/^[a-z]+(-[a-z0-9]+)*$/)
             .optional(),
           /** A free or cheaper thing that works instead, e.g. "cereal-box card". */
           substitute: z.string().min(2).optional()

@@ -882,11 +882,11 @@
     },
     {
       "id": "micro-servo",
-      "zar": [35, 80],
+      "zar": [35, 75],
       "per": "group",
       "kind": "electronics",
-      "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops",
+      "checked": "2026-12-31",
+      "source": "Checked at PiShop (R36.90), 2026-12-31; the Kitronik SG90 costs more (RS)",
       "voltage": "3–6 V",
       "electronic": "servo",
       "buy": [
@@ -904,8 +904,15 @@
           "store": "diyelectronics",
           "url": "https://www.diyelectronics.co.za/",
           "checked": "2026-12-02"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/store/sg90-universal-9g-servo-motors-w-accessories-for-rc-robot--helicopter---blue---yellow",
+          "checked": "2026-12-31"
         }
-      ]
+      ],
+      "tier": "class",
+      "microbit": "yes"
     },
     {
       "id": "line-sensor",
@@ -1039,7 +1046,9 @@
           "url": "https://www.diyelectronics.co.za/",
           "checked": "2026-12-02"
         }
-      ]
+      ],
+      "tier": "class",
+      "microbit": "yes"
     },
     {
       "id": "moisture-sensor",
@@ -1282,6 +1291,952 @@
           "checked": "2026-12-02"
         }
       ]
+    },
+    {
+      "id": "micro-servo-continuous",
+      "zar": [25, 140],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "Checked at PiShop (R24.90), 2026-12-31; the FS90R costs more (Bob Shop)",
+      "voltage": "4.8–6 V",
+      "electronic": "servo",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/store/sg90-micro-360-degree-continuous-rotation-servo",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "micro-servo-metal",
+      "zar": [60, 110],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "4.8–6 V",
+      "electronic": "servo",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "standard-servo",
+      "zar": [90, 180],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "4.8–6 V",
+      "adult_help": true,
+      "electronic": "servo",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "advanced",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "servo-bracket-pan-tilt",
+      "zar": [40, 80],
+      "per": "group",
+      "kind": "part",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "servo-extension",
+      "zar": [5, 15],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "stepper-small",
+      "zar": [60, 90],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "Checked via PriceCheck and Bob Shop (the PiShop set), 2026-12-31",
+      "voltage": "4.5–5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "gear-motor-encoder",
+      "zar": [120, 200],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–6 V",
+      "electronic": "dc-motor",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "advanced",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "ultrasonic-3v",
+      "zar": [30, 60],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "Checked at Micro Robotics (R32.20), 2026-12-31",
+      "voltage": "3–5.5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/RCWL-1601",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "class",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "ultrasonic-5v",
+      "zar": [25, 45],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "avoid",
+      "microbit": "no",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "ultrasonic-waterproof",
+      "zar": [140, 170],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "Checked at Micro Robotics (R158.70), 2026-12-31",
+      "voltage": "3–5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "advanced",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "tof-distance",
+      "zar": [180, 280],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "Checked at PiShop (R234.24), Bob Shop and RS, 2026-12-31",
+      "voltage": "3 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/store/vl53l0x-v2-laser-tof-distance-sensor-module",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "advanced",
+      "microbit": "i2c",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "bump-switch",
+      "zar": [5, 15],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "class",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "line-sensor-single",
+      "zar": [15, 40],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "Checked at PiShop (R14.89), 2026-12-31",
+      "voltage": "3.3–5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/store/tcrt5000-infrared-reflective-sensor-module",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "class",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "line-sensor-3",
+      "zar": [60, 150],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3.3–5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "colour-sensor",
+      "zar": [100, 280],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "Checked at Bob Shop (Waveshare, R279), 2026-12-31; generic boards an AI estimate",
+      "voltage": "3.3 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "advanced",
+      "microbit": "i2c",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "light-sensor-ldr",
+      "zar": [2, 10],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "light-sensor-lux",
+      "zar": [40, 70],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "advanced",
+      "microbit": "i2c",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "touch-sensor",
+      "zar": [15, 40],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "Checked at Bob Shop (R39.67), 2026-12-31",
+      "voltage": "3–5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "tilt-switch",
+      "zar": [10, 20],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "imu-6axis",
+      "zar": [50, 95],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "Checked at Bob Shop (R86.39), 2026-12-31",
+      "voltage": "3.3 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "advanced",
+      "microbit": "i2c",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "hall-sensor",
+      "zar": [10, 30],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "reed-switch",
+      "zar": [10, 25],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "rotary-encoder",
+      "zar": [20, 40],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "joystick",
+      "zar": [25, 45],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "ir-receiver-kit",
+      "zar": [30, 60],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "temp-waterproof",
+      "zar": [40, 90],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "sound-sensor",
+      "zar": [15, 35],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-31",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–5 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-31"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-31"
+        }
+      ],
+      "tier": "optional",
+      "microbit": "yes",
+      "ai_generated": true,
+      "reviewed_by": null
     }
   ]
 }

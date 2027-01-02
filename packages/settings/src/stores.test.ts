@@ -25,7 +25,7 @@ describe('shops list', () => {
     const cat = read('catalogue.json') as { parts: { machine?: string; electronic?: string }[] };
     const machines = new Set(cat.parts.flatMap((p) => (p.machine ? [p.machine] : [])));
     const electronics = new Set(cat.parts.flatMap((p) => (p.electronic ? [p.electronic] : [])));
-    const { problems } = catalogueProblems(cat, '2026-12-18', {
+    const { problems } = catalogueProblems(cat, '2027-01-01', {
       machines,
       electronics,
       stores: new Map(r.stores.map((s) => [s.id, s]))

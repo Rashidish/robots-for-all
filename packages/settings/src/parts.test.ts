@@ -1,7 +1,15 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { storesProblems } from './stores';
-import { catalogueProblems, randRange, shareablePart, totals, volts } from './parts';
+import {
+  catalogueProblems,
+  lessonPartProblems,
+  partShown,
+  randRange,
+  shareablePart,
+  totals,
+  volts
+} from './parts';
 
 const part = (over: Record<string, unknown> = {}) => ({
   id: 'hobby-motor',
@@ -39,10 +47,10 @@ describe('parts catalogue (robot-parts-next §2.1, §2.4)', () => {
           .map((d) => d.name)
       );
     expect(
-      catalogueProblems(real, '2026-12-18', {
+      catalogueProblems(real, '2027-01-01', {
         machines: topics('machines'),
         electronics: topics('electronics'),
-        stores: new Map(storesProblems(shops, '2026-12-18').stores.map((s) => [s.id, s]))
+        stores: new Map(storesProblems(shops, '2027-01-01').stores.map((s) => [s.id, s]))
       }).problems
     ).toEqual([]);
   });
@@ -95,6 +103,72 @@ describe('parts catalogue (robot-parts-next §2.1, §2.4)', () => {
     expect(randRange([0, 10])).toBe('R0–R10');
     expect(randRange([5, 5])).toBe('R5');
     expect(volts('4.5 V (3 × AA)')).toEqual([4.5]);
+  });
+});
+
+describe('servos, motors and sensors (CAT-a)', () => {
+  it('takes ids with digits, a kit tier and the micro:bit fit', () => {
+    expect(
+      check([
+        part({
+          id: 'ultrasonic-3v',
+          voltage: '3–5.5 V',
+          tier: 'class',
+          microbit: 'yes',
+          ai_generated: true,
+          reviewed_by: null
+        })
+      ]).problems
+    ).toEqual([]);
+    expect(check([part({ id: '3v-sensor' })]).problems[0]).toMatch(/lower-case words/);
+    expect(check([part({ tier: 'gold' })]).problems[0]).toMatch(/^parts\[0\]\.tier/);
+  });
+
+  it('asks AI-sourced parts for reviewed_by, and parts to avoid for the reason', () => {
+    expect(check([part({ ai_generated: true })]).problems).toEqual([
+      'part "hobby-motor": AI-sourced: give reviewed_by (null until a person checks it)'
+    ]);
+    expect(check([part({ tier: 'avoid', microbit: 'yes' })]).problems).toEqual([
+      'part "hobby-motor": a part to avoid says why: set microbit "no"'
+    ]);
+  });
+
+  it('shows unchecked parts on the drafts preview only', () => {
+    expect(partShown({ reviewed_by: null }, false)).toBe(false);
+    expect(partShown({ reviewed_by: null }, true)).toBe(true);
+    expect(partShown({ reviewed_by: 'Thandi' }, false)).toBe(true);
+    expect(partShown({}, false)).toBe(true);
+  });
+
+  it('keeps unchecked parts out of published lessons, and 5 V parts off the micro:bit', () => {
+    const cat = new Map<string, { reviewed_by?: string | null; microbit?: 'yes' | 'i2c' | 'no' }>([
+      ['ultrasonic-3v', { reviewed_by: null, microbit: 'yes' }],
+      ['ultrasonic-5v', { reviewed_by: 'Thandi', microbit: 'no' }],
+      ['hobby-motor', {}]
+    ]);
+    const lesson = (status: string, controllers: string[], parts: string[]) =>
+      lessonPartProblems({ id: 'p2-rover-01', status, controllers, parts }, cat);
+    expect(lesson('draft', ['microbit-v2'], ['ultrasonic-3v', 'hobby-motor'])).toEqual([]);
+    expect(lesson('published', ['microbit-v2'], ['ultrasonic-3v'])).toEqual([
+      'p2-rover-01: part "ultrasonic-3v" is not checked yet: published lessons name checked parts only'
+    ]);
+    expect(lesson('draft', ['microbit-v2', 'pico'], ['ultrasonic-5v'])).toEqual([
+      'p2-rover-01: part "ultrasonic-5v" is not for the micro:bit (microbit: "no")'
+    ]);
+    expect(lesson('published', ['pico'], ['ultrasonic-5v'])).toEqual([]);
+  });
+
+  it('has every part of the research in the real catalogue, the 5 V one marked', () => {
+    const real = JSON.parse(
+      readFileSync(new URL('../../../content/parts/catalogue.json', import.meta.url), 'utf8')
+    ) as { parts: { id: string; tier?: string; microbit?: string; reviewed_by?: unknown }[] };
+    const byId = new Map(real.parts.map((p) => [p.id, p]));
+    for (const id of ['ultrasonic-3v', 'micro-servo', 'bump-switch', 'line-sensor-single'])
+      expect(byId.get(id)?.tier, id).toBe('class');
+    expect(byId.get('ultrasonic-5v')).toMatchObject({ tier: 'avoid', microbit: 'no' });
+    expect(byId.get('ultrasonic-3v')?.reviewed_by).toBeNull();
+    // Left out on purpose (docs/parts-servos-sensors.md §1.4): no gas or flame sensors.
+    expect(real.parts.some((p) => /gas|flame|mq-/.test(p.id))).toBe(false);
   });
 });
 

@@ -46,7 +46,7 @@ const word = (v: string | null) => (v && /^[a-z-]+$/.test(v) ? v : null);
 /** A CAPS code as written in content/caps; anything else means "any". */
 const capsCode = (v: string | null) => (v && CAPS_CODE.test(v) ? v : null);
 
-const PART = /^[a-z]+(-[a-z]+)*$/; // the catalogue's part ids
+const PART = /^[a-z]+(-[a-z0-9]+)*$/; // the catalogue's part ids
 
 /** Part ids from "?have=hobby-motor,aa-battery"; bad ids are left out, an empty list is "any". */
 export function partsFrom(v: string | null): string[] | null {

@@ -11,7 +11,7 @@ describe('English messages', () => {
   });
 
   it('uses lowercase snake_case keys that are valid identifiers', () => {
-    const bad = keys.filter((k) => !/^[a-z]+(_[a-z]+)+$/.test(k));
+    const bad = keys.filter((k) => !/^[a-z]+(_[a-z0-9]+)+$/.test(k));
     expect(bad).toEqual([]);
   });
 

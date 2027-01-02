@@ -22,6 +22,7 @@ import {
   type PriceChange,
   withNewPart,
   withoutPart,
+  withPartChecked,
   withPrices,
   wordsWith
 } from '../lib/parts';
@@ -31,6 +32,12 @@ import type { Part } from '../../../../packages/settings/src/parts';
 const { supabase, user, roles } = Astro.locals;
 if (!canManageShop(roles)) return Astro.redirect('/', 303);
 
+const { data: profile } = await supabase
+  .from('admin_profiles')
+  .select('reviewer_name')
+  .eq('user_id', user?.id ?? '')
+  .maybeSingle();
+const reviewerName = (profile as { reviewer_name: string } | null)?.reviewer_name ?? null;
 const today = new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 10);
 const gh = githubFromEnv();
 let cat: Catalogue | null = null;
@@ -178,6 +185,18 @@ if (gh && cat && Astro.request.method === 'POST') {
           );
         break;
       }
+      case 'check-part': {
+        const reviewer = reviewerName ?? '';
+        const { next, problems } = withPartChecked(current, field('id'), reviewer);
+        if (!reviewerName) error = 'Set your reviewer name in Profile first.';
+        else if (problems.length) error = problems.join('; ');
+        else
+          await save(next, `Part checked: ${field('id')}`, 'part_checked', {
+            id: field('id'),
+            reviewed_by: reviewer
+          });
+        break;
+      }
       case 'retire': {
         const id = field('id');
         const lessonIds = await gh.listDirs('content/lessons');
@@ -207,6 +226,7 @@ if (gh && cat && Astro.request.method === 'POST') {
 
 const filter = {
   due: Astro.url.searchParams.get('due') === '1',
+  unchecked: Astro.url.searchParams.get('unchecked') === '1',
   free: Astro.url.searchParams.get('free') === '1',
   kind: Astro.url.searchParams.get('kind') ?? '',
   topic: Astro.url.searchParams.get('topic') ?? ''
@@ -214,6 +234,7 @@ const filter = {
 const parts = ((cat as Catalogue | null)?.parts ?? []).filter(
   (p) =>
     (!filter.due || dueForCheck(p, today)) &&
+    (!filter.unchecked || p.reviewed_by === null) &&
     (!filter.free || p.zar[0] === 0) &&
     (!filter.kind || p.kind === filter.kind) &&
     (!filter.topic || p.machine === filter.topic || p.electronic === filter.topic)
@@ -240,7 +261,9 @@ const KINDS = ['material', 'consumable', 'tool', 'part', 'electronics'];
     Every part in the catalogue, priced for one part as a lesson counts it. Prices are rough rand
     ranges with the date they were checked; after 12 months a price is{' '}
     <strong>due for a check</strong>. Electrical parts are battery-only, 3–6 V: the checks refuse
-    anything higher, coin or button cells, and LiPo below Grade 7.
+    anything higher, coin or button cells, and LiPo below Grade 7. AI-sourced parts show on the
+    drafts preview only until a person checks the price, voltage, kit tier and micro:bit fit and
+    marks them <strong>checked</strong>.
   </p>
   <p>
     <a href="/shop/stores/">Shops and Where to buy links →</a> · <a href="/shop/kits/">Kits →</a> ·{' '}
@@ -251,6 +274,10 @@ const KINDS = ['material', 'consumable', 'tool', 'part', 'electronics'];
   <form method="get" class="filters" aria-label="Filter parts">
     <label class="check">
       <input type="checkbox" name="due" value="1" checked={filter.due} /> Due for a price check
+    </label>
+    <label class="check">
+      <input type="checkbox" name="unchecked" value="1" checked={filter.unchecked} /> Not checked
+      yet
     </label>
     <label class="check">
       <input type="checkbox" name="free" value="1" checked={filter.free} /> R0 stand-ins
@@ -295,7 +322,17 @@ const KINDS = ['material', 'consumable', 'tool', 'part', 'electronics'];
                 {p.id} · {p.kind}
                 {p.voltage && ` · ${p.voltage}`}
                 {p.adult_help && ' · adult help'}
+                {p.tier && ` · ${p.tier === 'class' ? 'class kit' : p.tier}`}
+                {p.microbit && ` · micro:bit: ${p.microbit === 'i2c' ? 'yes, I2C' : p.microbit}`}
               </small>
+              {p.reviewed_by === null && (
+                <form method="post">
+                  <strong>Not checked: drafts preview only</strong>{' '}
+                  <input type="hidden" name="action" value="check-part" />
+                  <input type="hidden" name="id" value={p.id} />
+                  <button type="submit">Mark checked</button>
+                </form>
+              )}
             </td>
             <td>{rand(p.zar)}</td>
             <td>per {p.per}</td>

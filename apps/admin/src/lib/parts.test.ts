@@ -11,6 +11,7 @@ import {
   parsePriceList,
   withNewPart,
   withoutPart,
+  withPartChecked,
   withPrices,
   wordsWith,
   checkLinks,
@@ -113,6 +114,22 @@ describe('Shop → Price list', () => {
     );
   });
 
+  it('marks an AI-sourced part checked, with the reviewer name (CAT-a)', () => {
+    const { next, problems } = withPartChecked(cat, 'ultrasonic-3v', ' Thandi M ');
+    expect(problems).toEqual([]);
+    expect(next.parts.find((p) => p.id === 'ultrasonic-3v')?.reviewed_by).toBe('Thandi M');
+    expect(next.parts.filter((p, i) => p !== cat.parts[i]).map((p) => p.id)).toEqual([
+      'ultrasonic-3v'
+    ]);
+    expect(withPartChecked(cat, 'hobby-motor', 'Thandi').problems).toEqual([
+      '"hobby-motor" needs no check'
+    ]);
+    expect(withPartChecked(cat, 'flux-capacitor', 'Thandi').problems).toEqual([
+      'no part "flux-capacitor" in the catalogue'
+    ]);
+    expect(withPartChecked(cat, 'bump-switch', ' ').problems).toEqual(['give your reviewer name']);
+  });
+
   it('marks prices due for a check after 12 months, and only shop managers and owners edit', () => {
     expect(dueForCheck({ checked: '2025-11-01' }, TODAY)).toBe(true);
     expect(dueForCheck({ checked: '2026-01-01' }, TODAY)).toBe(false);
@@ -137,7 +154,7 @@ describe('Shop → Shops and buy links (spec §2.6)', () => {
     expect(glue?.buy?.filter((l) => l.store === 'pna')).toEqual([
       { store: 'pna', url: 'https://www.pna.co.za/glue', checked: TODAY }
     ]);
-    expect(checkCatalogue(one, TODAY, topics, list.stores).problems).toEqual([]);
+    expect(checkCatalogue(one, '2027-01-01', topics, list.stores).problems).toEqual([]);
     const bad = withBuyLink(cat, 'glue-stick', 'pna', 'https://elsewhere.example/glue', TODAY);
     expect(checkCatalogue(bad, TODAY, topics, list.stores).problems.join()).toMatch(/not on PNA/);
     let none = cat;
